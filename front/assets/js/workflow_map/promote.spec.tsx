@@ -69,6 +69,31 @@ describe(`promote dialog`, () => {
     expect(posted).to.deep.eq([]);
     expect(root.querySelector(`.wf-map-dialog-error`).textContent).to.eq(`Fill in env first.`);
   });
+
+  test(`stays open when a press inside the dialog is released on the backdrop`, async () => {
+    await open([param(`note`, [], ``)]);
+    const backdrop = root.querySelector(`.wf-map-dialog-backdrop`);
+
+    await act(() => {
+      root.querySelector(`#wf-map-param-note`).dispatchEvent(new MouseEvent(`mousedown`, { bubbles: true }));
+      backdrop.dispatchEvent(new MouseEvent(`click`, { bubbles: true }));
+    });
+
+    expect(promoting.value).to.not.eq(null);
+    expect(root.querySelector(`.wf-map-dialog`)).to.not.eq(null);
+  });
+
+  test(`closes when the backdrop is pressed and released`, async () => {
+    await open([param(`note`, [], ``)]);
+    const backdrop = root.querySelector(`.wf-map-dialog-backdrop`);
+
+    await act(() => {
+      backdrop.dispatchEvent(new MouseEvent(`mousedown`, { bubbles: true }));
+      backdrop.dispatchEvent(new MouseEvent(`click`, { bubbles: true }));
+    });
+
+    expect(promoting.value).to.eq(null);
+  });
 });
 
 describe(`promote button`, () => {

@@ -145,6 +145,7 @@ const PromoteForm = ({ pipeline, promotion }: { pipeline: Pipeline, promotion: P
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(promotion.parameters.map((p) => [p.name, p.default_value ?? ``])));
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const pressedOnBackdrop = useRef(false);
   const close = () => {
     promoting.value = null;
   };
@@ -170,9 +171,13 @@ const PromoteForm = ({ pipeline, promotion }: { pipeline: Pipeline, promotion: P
   };
 
   return (
-    <div className="wf-map-dialog-backdrop" onClick={(e) => {
-      if (e.target === e.currentTarget) close();
-    }}>
+    <div
+      className="wf-map-dialog-backdrop"
+      onMouseDown={(e) => (pressedOnBackdrop.current = e.target === e.currentTarget)}
+      onClick={(e) => {
+        if (pressedOnBackdrop.current && e.target === e.currentTarget) close();
+      }}
+    >
       <form className="wf-map-dialog" role="dialog" aria-label={`Promote to ${promotion.name}`} onSubmit={(e) => void submit(e)}>
         <h3 className="wf-map-dialog-title">Promote to {promotion.name}?</h3>
         <p className="wf-map-dialog-from">From {pipeline.name}</p>
