@@ -1,6 +1,6 @@
 <%= if Map.has_key?(@job, :state) do %>
   <% reused = reused_job?(@job) or assigns[:block_reused?] == true %>
-  <%= link to: "/jobs/#{job_link_id(@job)}", data: job_data(@job, @conn), class: "link dark-gray flex items-center justify-between pv1 nh2 ph2 bt b--black-15 hover-bg-washed-gray#{if reused, do: " job-reused"}", style: "font-weight: normal;", "data-tippy-content": (if reused, do: "This job passed in a previous run and was reused here — it was not re-executed.") do %>
+  <%= link to: "/jobs/#{job_link_id(@job)}", data: job_data(@job, @conn) ++ job_resources_data(@job, @conn), class: "link dark-gray flex items-center justify-between pv1 nh2 ph2 bt b--black-15 hover-bg-washed-gray#{if reused, do: " job-reused"}", style: "font-weight: normal;", "data-tippy-content": (if reused, do: "This job passed in a previous run and was reused here; it was not re-executed.") do %>
     <div class="flex items-center pr3">
       <%= case {@job.state, @job.result} do %>
         <% {:ENQUEUED, _} -> %>
