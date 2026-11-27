@@ -121,6 +121,14 @@
           class: Front.Decorators.Header.Job.tab_class(@conn, report_path(@conn, :job, @job.id)) %>
       <% end %>
     <% end %>
+    <%= if Front.JobMetrics.enabled?(@conn.assigns[:organization_id]) do %>
+      <%= link raw(~s'
+          <svg width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.7 13.6V2.4a.7.7 0 10-1.4 0v11.9c0 .39.31.7.7.7h14a.7.7 0 100-1.4H1.7zm2.6-2.1a.7.7 0 01-.7-.7V8.2a.7.7 0 111.4 0v2.6a.7.7 0 01-.7.7zm2.8 0a.7.7 0 01-.7-.7V4.6a.7.7 0 111.4 0v6.2a.7.7 0 01-.7.7zm2.8 0a.7.7 0 01-.7-.7V6.6a.7.7 0 111.4 0v4.2a.7.7 0 01-.7.7zm2.8 0a.7.7 0 01-.7-.7V3a.7.7 0 111.4 0v7.8a.7.7 0 01-.7.7z"/></svg>
+          <span>Resources</span>
+        '),
+        to: "/jobs/#{@job.id}/resources",
+        class: Front.Decorators.Header.Job.tab_class(@conn, "/jobs/#{@job.id}/resources") %>
+    <% end %>
   </div>
   <%= Map.get(assigns, :nested_layout) || @inner_content %>
 <% end %>
