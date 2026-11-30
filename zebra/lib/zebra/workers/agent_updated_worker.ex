@@ -1,0 +1,184 @@
+defmodule Zebra.Workers.AgentUpdatedWorker do
+  @moduledoc """
+  Records the new address of a hosted agent whose address changed while its
+  job runs.
+
+  The secondary agent provider publishes AgentUpdated when the network address
+  of an occupied agent changes. Everything that talks to the agent of a running
+  job (log fetch through Describe, job stop, SSH debug) reads the address from
+  the job, so the job's agent ip address, ctrl port and ssh port are replaced.
+  The job's state is never changed.
+
+  Delivery is at least once and not ordered. The job keeps the time the
+  provider observed its address, and only a strictly newer address replaces
+  it. A message for an agent no job holds, or for a job that is finished,
+  unknown, not served by the secondary provider, or that runs on a different
+  agent is dropped, and so is a message that does not carry a usable address.
+
+  The dispatcher holds the job's row lock from occupy until it records the
+  agent, so a message for a job without a recorded agent is about an occupy
+  that did not go through. It is dropped as well.
+  """
+
+  use Tackle.Consumer,
+    url: Application.get_env(:zebra, :amqp_url),
+    exchange: "hosted_agent_events",
+    routing_key: "agent_updated",
+    service: "zebra.hosted_agent_events",
+    retry_limit: 30,
+    retry_delay: 10
+
+  require Logger
+  alias InternalApi.Chmura.MQ.AgentUpdated.AgentUpdated
+  alias Zebra.LegacyRepo, as: Repo
+  alias Zebra.Models.Job
+  alias Zebra.Workers.Agent.HostedAgent
+
+  def handle_message(raw_message) do
+    Watchman.benchmark("agent_updated.process.duration", fn ->
+      outcome =
+        case decode(raw_message) do
+          {:ok, message} ->
+            log(message.job_id, "Agent '#{message.agent_id}' moved to #{address(message)}")
+            {:ok, outcome} = Repo.transaction(fn -> process(message) end)
+            outcome
+
+          {:error, :idle} ->
+            :idle
+
+          {:error, reason} ->
+            Logger.warning("[AGENT UPDATED WORKER] Dropping malformed message: #{reason}")
+            :malformed
+        end
+
+      Watchman.increment({"agent_updated.processed", [Atom.to_string(outcome)]})
+
+      :ok
+    end)
+  end
+
+  defp process(message) do
+    case Job.find_for_update(message.job_id) do
+      {:ok, job} ->
+        update(job, message)
+
+      {:error, :not_found} ->
+        log(message.job_id, "Job not found, dropping message.")
+        :not_found
+    end
+  end
+
+  defp update(job, message) do
+    cond do
+      Job.finished?(job) ->
+        log(job.id, "Job already finished.")
+        :already_finished
+
+      not Job.hosted?(job.machine_type) ->
+        log(job.id, "Job is not on a hosted agent, ignoring.")
+        :ignored
+
+      job.agent_id in [nil, ""] ->
+        log(job.id, "Job has no agent recorded, ignoring.")
+        :ignored
+
+      job.agent_id != message.agent_id ->
+        log(job.id, "Job runs on agent '#{job.agent_id}', not '#{message.agent_id}', ignoring.")
+        :ignored
+
+      job.agent_provider != HostedAgent.secondary_provider() ->
+        log(job.id, "Job's agent is not from the secondary provider, ignoring.")
+        :ignored
+
+      not newer?(message.at, job.agent_address_updated_at) ->
+        log(job.id, "Address observed at #{message.at} is not newer, ignoring.")
+        :stale
+
+      true ->
+        save(job, message)
+    end
+  end
+
+  defp newer?(_at, nil), do: true
+  defp newer?(at, updated_at), do: DateTime.compare(at, updated_at) == :gt
+
+  defp save(job, message) do
+    params = %{
+      agent_ip_address: message.ip_address,
+      agent_ctrl_port: message.ctrl_port,
+      port: message.ssh_port,
+      agent_address_updated_at: message.at
+    }
+
+    case Job.update(job, params) do
+      {:ok, _} ->
+        log(job.id, "Agent address is now #{address(message)}")
+        :updated
+
+      {:error, e} ->
+        raise "could not update the agent address of job #{job.id}: #{inspect(e)}"
+    end
+  end
+
+  # Returns the message with `at` as a DateTime, or why it can not be used.
+  defp decode(raw_message) do
+    with {:ok, message} <- decode_payload(raw_message),
+         :ok <- held(message.job_id),
+         {:ok, _} <- Ecto.UUID.cast(message.job_id) |> or_error("invalid job id"),
+         :ok <- present(message.agent_id, "missing agent id"),
+         :ok <- ip_address(message.ip_address),
+         :ok <- port(message.ctrl_port, "ctrl port"),
+         :ok <- port(message.ssh_port, "ssh port"),
+         {:ok, at} <- timestamp(message.at) do
+      {:ok, %{message | at: at}}
+    end
+  end
+
+  # The protobuf decoder raises different errors on a broken payload.
+  defp decode_payload(raw_message) do
+    {:ok, AgentUpdated.decode(raw_message)}
+  rescue
+    _ -> {:error, "undecodable payload"}
+  end
+
+  # An agent that no job holds has nothing to update here.
+  defp held(""), do: {:error, :idle}
+  defp held(_job_id), do: :ok
+
+  defp or_error(:error, reason), do: {:error, reason}
+  defp or_error(ok, _reason), do: ok
+
+  defp present(value, reason) do
+    if is_binary(value) and value != "", do: :ok, else: {:error, reason}
+  end
+
+  defp ip_address(value) when is_binary(value) and value != "" do
+    case :inet.parse_strict_address(String.to_charlist(value)) do
+      {:ok, _} -> :ok
+      {:error, _} -> {:error, "invalid ip address"}
+    end
+  end
+
+  defp ip_address(_), do: {:error, "missing ip address"}
+
+  defp port(value, _name) when is_integer(value) and value > 0 and value < 65_536, do: :ok
+  defp port(_value, name), do: {:error, "invalid #{name}"}
+
+  defp timestamp(%Google.Protobuf.Timestamp{seconds: seconds, nanos: nanos})
+       when is_integer(seconds) and seconds > 0 do
+    case DateTime.from_unix(seconds * 1_000_000 + div(nanos || 0, 1_000), :microsecond) do
+      {:ok, at} -> {:ok, at}
+      {:error, _} -> {:error, "invalid timestamp"}
+    end
+  end
+
+  defp timestamp(_), do: {:error, "missing timestamp"}
+
+  defp address(message) do
+    "#{message.ip_address} (ctrl port #{message.ctrl_port}, ssh port #{message.ssh_port})"
+  end
+
+  defp log(job_id, message) do
+    Logger.info("[AGENT UPDATED WORKER][job_id: #{job_id}] #{message}")
+  end
+end

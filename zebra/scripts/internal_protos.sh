@@ -2,6 +2,7 @@ list='
 artifacthub
 cache
 chmura
+chmura.mq.agent_updated
 feature
 gofer.dt
 rbac

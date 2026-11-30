@@ -3,7 +3,6 @@ defmodule Zebra.Workers.AgentLostWorkerTest do
 
   alias InternalApi.HostedAgentEvents.AgentLost
   alias InternalApi.HostedAgentEvents.AgentLost.Reason
-  alias Zebra.LegacyRepo, as: Repo
   alias Zebra.Models.Job
   alias Zebra.Workers.AgentLostWorker, as: W
   alias Zebra.Workers.JobFinishedCallbackWorker
@@ -33,25 +32,6 @@ defmodule Zebra.Workers.AgentLostWorkerTest do
       )
 
     job
-  end
-
-  # Locks the job row in another connection, finishes the job there and keeps
-  # the lock for a while before committing.
-  defp finish_elsewhere(job_id, result, params) do
-    parent = self()
-
-    holder =
-      Task.async(fn ->
-        Repo.transaction(fn ->
-          {:ok, job} = Job.find_for_update(job_id)
-          send(parent, :locked)
-          {:ok, _} = Job.finish(job, result, params)
-          Process.sleep(500)
-        end)
-      end)
-
-    assert_receive :locked, 5_000
-    holder
   end
 
   describe ".handle_message" do
@@ -186,7 +166,7 @@ defmodule Zebra.Workers.AgentLostWorkerTest do
     test "a job that finishes while the loss is processed keeps its result" do
       job = started_job()
 
-      holder = finish_elsewhere(job.id, "passed", %{})
+      holder = Support.JobLock.finish_elsewhere(job.id, "passed", %{})
 
       assert :ok = W.handle_message(message(job.id, :MACHINE_TERMINATED))
       assert {:ok, _} = Task.await(holder)
@@ -199,7 +179,7 @@ defmodule Zebra.Workers.AgentLostWorkerTest do
     test "a finished callback that arrives while the loss is processed does not overwrite it" do
       job = started_job()
 
-      holder = finish_elsewhere(job.id, "failed", %{failure_reason: @terminated})
+      holder = Support.JobLock.finish_elsewhere(job.id, "failed", %{failure_reason: @terminated})
 
       payload = Poison.encode!(%{"result" => "passed"})
       callback = Poison.encode!(%{"job_hash_id" => job.id, "payload" => payload})

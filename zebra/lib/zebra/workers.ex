@@ -21,6 +21,7 @@ defmodule Zebra.Workers do
     @all
     |> Enum.filter(fn s -> System.get_env(s.flag) == "true" end)
     |> Enum.concat(agent_lost_worker())
+    |> Enum.concat(agent_updated_worker())
     |> Enum.concat([
       # Cache invalidator should always be started,
       %{name: Zebra.FeatureProviderInvalidatorWorker}
@@ -28,12 +29,19 @@ defmodule Zebra.Workers do
     |> Enum.map(fn %{name: name} -> name end)
   end
 
-  # Lost agents are reported only by the secondary agent provider. Unless
-  # START_AGENT_LOST_WORKER says otherwise, the worker runs next to the
-  # teardown callback worker whenever that provider is configured.
-  def agent_lost_worker do
+  # Lost agents and agent address changes are reported only by the secondary
+  # agent provider. Unless START_AGENT_LOST_WORKER or START_AGENT_UPDATED_WORKER
+  # says otherwise, each worker runs next to the teardown callback worker
+  # whenever that provider is configured.
+  def agent_lost_worker,
+    do: hosted_agent_event_worker(Zebra.Workers.AgentLostWorker, "START_AGENT_LOST_WORKER")
+
+  def agent_updated_worker,
+    do: hosted_agent_event_worker(Zebra.Workers.AgentUpdatedWorker, "START_AGENT_UPDATED_WORKER")
+
+  defp hosted_agent_event_worker(name, flag) do
     start? =
-      case System.get_env("START_AGENT_LOST_WORKER") do
+      case System.get_env(flag) do
         "true" ->
           true
 
@@ -45,6 +53,6 @@ defmodule Zebra.Workers do
             Zebra.Workers.Agent.HostedAgent.secondary_endpoint_configured?()
       end
 
-    if start?, do: [%{name: Zebra.Workers.AgentLostWorker}], else: []
+    if start?, do: [%{name: name}], else: []
   end
 end
