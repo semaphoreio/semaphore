@@ -10,8 +10,8 @@ This page contains Frequently Asked Questions.
 
 ### Is there a list of the platform IPs used by Semaphore?
 
-Yes. Semaphore publishes individual IP addresses and grouped CIDR ranges for Cloud hosted agents.
-For the current lists and guidance on keeping your firewall allowlist up to date, see
+Yes. Semaphore publishes individual IP addresses for Cloud hosted agents.
+For the current list and guidance on keeping your firewall allowlist up to date, see
 [Hosted-agent egress IPs](../reference/hosted-agent-egress-ips).
 
 ### Can I use my own machines to run workflows?

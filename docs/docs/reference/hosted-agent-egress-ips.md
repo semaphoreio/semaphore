@@ -1,21 +1,19 @@
 ---
 title: Hosted-agent egress IPs
-description: Find Semaphore Cloud hosted-agent IP ranges and keep firewall allowlists up to date.
+description: Find Semaphore Cloud hosted-agent IP addresses and keep firewall allowlists up to date.
 ---
 
 # Hosted-agent egress IPs
 
 When jobs on Semaphore Cloud hosted agents connect to your services, they use a pool of outbound
-(egress) IP addresses shared across Semaphore Cloud organizations. The addresses and ranges in
-this pool may change over time.
+(egress) IP addresses shared across Semaphore Cloud organizations. These addresses may change over
+time.
 
-## Published IP lists {#published-ip-lists}
+## Published IP list {#published-ip-lists}
 
-Semaphore publishes the current addresses in two formats. Use the format your firewall or web
-application firewall (WAF) accepts:
-
-- [Grouped IP ranges in CIDR notation](https://github.com/renderedtext/snippets/blob/master/ips-classes-S2.txt)
-- [Individual IP addresses](https://github.com/renderedtext/snippets/blob/master/ips-S2.txt)
+Use the [published list of individual IP addresses](https://github.com/renderedtext/snippets/blob/master/ips-S2.txt)
+for your firewall allowlist. If your firewall requires CIDR notation, append `/32` to each IPv4
+address to allow only that address.
 
 ## Keep your allowlist up to date {#keep-your-allowlist-up-to-date}
 
