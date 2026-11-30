@@ -47,7 +47,8 @@ defmodule Zebra.Workers.AgentUpdatedWorker do
             :idle
 
           {:error, outcome} when outcome in [:no_key, :unsigned, :bad_signature] ->
-            Logger.warning("[AGENT UPDATED WORKER] Dropping message: #{outcome}")
+            Logger.error("[AGENT UPDATED WORKER] Dead-lettering message: #{outcome}")
+            :ok = dead_letter(raw_message)
             outcome
 
           {:error, reason} ->
@@ -147,30 +148,61 @@ defmodule Zebra.Workers.AgentUpdatedWorker do
     _ -> {:error, "undecodable payload"}
   end
 
-  # The provider signs every message with the key both sides share, so that
+  @min_key_bytes 32
+
+  @doc """
+  Checks the keys AgentUpdated messages may be signed with, from the comma
+  separated AGENT_EVENTS_SIGNING_KEYS (entries trimmed, empty ones skipped).
+  More than one key lets the provider rotate its key without dropping
+  messages. Every key must be at least #{@min_key_bytes} bytes.
+  """
+  def check_signing_keys do
+    keys = signing_keys()
+
+    cond do
+      keys == [] ->
+        {:error, "AGENT_EVENTS_SIGNING_KEYS is empty"}
+
+      Enum.any?(keys, &(byte_size(&1) < @min_key_bytes)) ->
+        {:error,
+         "every key in AGENT_EVENTS_SIGNING_KEYS must be at least #{@min_key_bytes} bytes"}
+
+      true ->
+        {:ok, keys}
+    end
+  end
+
+  defp signing_keys do
+    (Application.get_env(:zebra, :agent_events_signing_keys) || "")
+    |> String.split(",")
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == ""))
+  end
+
+  # The provider signs every message with a key both sides share, so that
   # nothing else that can publish to the exchange can point a job at another
   # address. See the signature field of AgentUpdated for the signed input.
   defp verify(message) do
-    case Application.get_env(:zebra, :agent_events_signing_key) do
-      key when is_binary(key) and key != "" ->
-        verify(message, key)
-
-      _ ->
-        {:error, :no_key}
+    case check_signing_keys() do
+      {:ok, keys} -> verify(message, keys)
+      {:error, _} -> {:error, :no_key}
     end
   end
 
-  defp verify(%{signature: signature}, _key) when signature in [nil, ""],
-    do: {:error, :unsigned}
+  defp verify(message, keys) do
+    cond do
+      message.signature in [nil, ""] ->
+        {:error, :unsigned}
 
-  defp verify(message, key) do
-    if Plug.Crypto.secure_compare(sign(message, key), message.signature) do
-      :ok
-    else
-      {:error, :bad_signature}
+      Enum.any?(keys, &Plug.Crypto.secure_compare(sign(message, &1), message.signature)) ->
+        :ok
+
+      true ->
+        {:error, :bad_signature}
     end
   end
 
+  @doc false
   def sign(message, key) do
     at = message.at || %Google.Protobuf.Timestamp{seconds: 0, nanos: 0}
 
@@ -191,6 +223,21 @@ defmodule Zebra.Workers.AgentUpdatedWorker do
       )
 
     :crypto.mac(:hmac, :sha256, key, input)
+  end
+
+  @doc """
+  The queue that unsigned or wrongly signed messages are moved to, untouched,
+  for inspection. They are never retried: no retry makes them valid.
+  """
+  def dead_letter_queue, do: "zebra.hosted_agent_events.agent_updated.dead"
+
+  defp dead_letter(raw_message) do
+    Tackle.DelayedRetry.publish(
+      Application.get_env(:zebra, :amqp_url),
+      dead_letter_queue(),
+      raw_message,
+      persistent: true
+    )
   end
 
   # An agent that no job holds has nothing to update here.

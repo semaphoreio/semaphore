@@ -1,4 +1,6 @@
 defmodule Zebra.Workers do
+  require Logger
+
   @all [
     %{name: Zebra.Workers.JobDeletionPolicyMarker, flag: "START_JOB_DELETION_POLICY_MARKER"},
     %{name: Zebra.Workers.JobDeletionPolicyWorker, flag: "START_JOB_DELETION_POLICY_WORKER"},
@@ -36,8 +38,22 @@ defmodule Zebra.Workers do
   def agent_lost_worker,
     do: hosted_agent_event_worker(Zebra.Workers.AgentLostWorker, "START_AGENT_LOST_WORKER")
 
-  def agent_updated_worker,
-    do: hosted_agent_event_worker(Zebra.Workers.AgentUpdatedWorker, "START_AGENT_UPDATED_WORKER")
+  # The worker only accepts signed messages. Without valid keys it is left out,
+  # loudly, and everything else keeps running.
+  def agent_updated_worker do
+    workers =
+      hosted_agent_event_worker(Zebra.Workers.AgentUpdatedWorker, "START_AGENT_UPDATED_WORKER")
+
+    case workers != [] && Zebra.Workers.AgentUpdatedWorker.check_signing_keys() do
+      {:error, reason} ->
+        Logger.error("Not starting the agent updated worker: #{reason}")
+        Watchman.increment("agent_updated.worker.disabled")
+        []
+
+      _ ->
+        workers
+    end
+  end
 
   defp hosted_agent_event_worker(name, flag) do
     start? =

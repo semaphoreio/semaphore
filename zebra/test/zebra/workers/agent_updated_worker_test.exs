@@ -2,6 +2,7 @@ defmodule Zebra.Workers.AgentUpdatedWorkerTest do
   use Zebra.DataCase
 
   alias InternalApi.Chmura.MQ.AgentUpdated.AgentUpdated
+  alias Zebra.LegacyRepo, as: Repo
   alias Zebra.Models.Job
   alias Zebra.Workers.AgentUpdatedWorker, as: W
   alias Zebra.Workers.JobFinishedCallbackWorker
@@ -11,11 +12,61 @@ defmodule Zebra.Workers.AgentUpdatedWorkerTest do
   # The factory's started job runs on 1.2.3.4, ctrl port 443, ssh port 60000.
   @old {"1.2.3.4", 443, 60_000}
 
-  @key "test-signing-key"
+  @key "agent-events-test-key-0123456789abcdef"
 
   setup do
-    Application.put_env(:zebra, :agent_events_signing_key, @key)
-    on_exit(fn -> Application.delete_env(:zebra, :agent_events_signing_key) end)
+    Application.put_env(:zebra, :agent_events_signing_keys, @key)
+    on_exit(fn -> Application.delete_env(:zebra, :agent_events_signing_keys) end)
+
+    purge_dead_letters()
+  end
+
+  # The signed input documented on AgentUpdated, built independently of the
+  # worker.
+  defp hmac(message, key) do
+    input =
+      Enum.join(
+        [
+          "agent_updated",
+          message.agent_id,
+          message.job_id,
+          message.ip_address,
+          message.ctrl_port,
+          message.ssh_port,
+          (message.at && message.at.seconds) || 0,
+          (message.at && message.at.nanos) || 0,
+          message.agent_type
+        ],
+        "\n"
+      )
+
+    :crypto.mac(:hmac, :sha256, key, input)
+  end
+
+  defp with_dead_letter_queue(fun) do
+    {:ok, conn} = AMQP.Connection.open(Application.get_env(:zebra, :amqp_url))
+    {:ok, chan} = AMQP.Channel.open(conn)
+
+    {:ok, _} =
+      AMQP.Queue.declare(chan, W.dead_letter_queue(),
+        durable: true,
+        arguments: [{"x-message-ttl", :long, 604_800_000}]
+      )
+
+    try do
+      fun.(chan)
+    after
+      AMQP.Connection.close(conn)
+    end
+  end
+
+  defp purge_dead_letters do
+    with_dead_letter_queue(fn chan -> AMQP.Queue.purge(chan, W.dead_letter_queue()) end)
+  end
+
+  defp dead_letters do
+    Process.sleep(100)
+    with_dead_letter_queue(fn chan -> AMQP.Queue.message_count(chan, W.dead_letter_queue()) end)
   end
 
   # Signed with @key unless :key says otherwise; :key nil leaves it unsigned.
@@ -35,7 +86,7 @@ defmodule Zebra.Workers.AgentUpdatedWorkerTest do
     signature =
       case Keyword.get(opts, :key, @key) do
         nil -> ""
-        key -> W.sign(message, key)
+        key -> hmac(message, key)
       end
 
     %{message | signature: signature}
@@ -224,7 +275,8 @@ defmodule Zebra.Workers.AgentUpdatedWorkerTest do
       end
     end
 
-    test "the signature covers the documented input" do
+    test "the signature matches the publisher's for the documented input" do
+      # Same values, key and digest as the publisher's own test.
       message =
         AgentUpdated.new(
           agent_id: "a1",
@@ -236,44 +288,97 @@ defmodule Zebra.Workers.AgentUpdatedWorkerTest do
           agent_type: "e1-standard-2"
         )
 
-      input = "agent_updated\na1\nj1\n203.0.113.5\n8443\n22\n1700000000\n5\ne1-standard-2"
-      assert W.sign(message, "k") == :crypto.mac(:hmac, :sha256, "k", input)
+      assert Base.encode16(W.sign(message, "k"), case: :lower) ==
+               "73d7be8da9c42364de0d47ffb6b10a066eab905a8fdd5558bc2d4b5ca2ae1bcd"
     end
 
-    test "an unsigned or wrongly signed message is dropped" do
+    test "a message signed as documented is applied (cross-language vector)" do
+      # Publishers check their signing against this vector.
+      agent_id = "6f1c2a7e-3b4d-4e5f-8a9b-0c1d2e3f4a5b"
+      job_id = "0b9a8c7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d"
+      job = started_job(%{agent_id: agent_id})
+
+      {1, _} =
+        Repo.update_all(Ecto.Query.from(j in Job, where: j.id == ^job.id), set: [id: job_id])
+
+      raw =
+        AgentUpdated.new(
+          agent_id: agent_id,
+          job_id: job_id,
+          ip_address: "203.0.113.5",
+          ctrl_port: 8443,
+          ssh_port: 22,
+          at: timestamp(1_700_000_000, 5),
+          agent_type: "e1-standard-2",
+          signature:
+            Base.decode16!("7b12d1b72d45b1eda634413720328c8fef66c6e67cab72f60cb397cf44fb71f8",
+              case: :lower
+            )
+        )
+        |> AgentUpdated.encode()
+
+      assert :ok = W.handle_message(raw)
+
+      assert address(job_id) == {"203.0.113.5", 8443, 22}
+      assert dead_letters() == 0
+    end
+
+    test "an unsigned or wrongly signed message is dead-lettered" do
       job = started_job()
 
       assert :ok = W.handle_message(message(job.id, key: nil))
-      assert :ok = W.handle_message(message(job.id, key: "another-key"))
+      assert :ok = W.handle_message(message(job.id, key: "another-key-that-is-long-enough-000"))
       assert :ok = W.handle_message(message(job.id, tamper: [signature: <<1, 2, 3>>]))
 
       assert address(job.id) == @old
+      assert dead_letters() == 3
     end
 
-    test "a message changed after signing is dropped" do
+    test "a message changed after signing is dead-lettered" do
       job = started_job()
 
-      for tamper <- [
-            [ip_address: "198.51.100.9"],
-            [ctrl_port: 9443],
-            [ssh_port: 2223],
-            [at: timestamp(1_700_000_001)],
-            [agent_type: "e1-standard-4"]
-          ] do
+      tampers = [
+        [agent_id: Ecto.UUID.generate()],
+        [ip_address: "198.51.100.9"],
+        [ctrl_port: 9443],
+        [ssh_port: 2223],
+        [at: timestamp(1_700_000_001)],
+        [agent_type: "e1-standard-4"]
+      ]
+
+      for tamper <- tampers do
         assert :ok = W.handle_message(message(job.id, tamper: tamper)), "for #{inspect(tamper)}"
         assert address(job.id) == @old, "for #{inspect(tamper)}"
       end
+
+      assert dead_letters() == length(tampers)
     end
 
-    test "every message is dropped while no signing key is configured" do
+    test "a message signed with any of the configured keys is applied" do
+      old_key = "previous-key-0123456789abcdef-01234"
+      Application.put_env(:zebra, :agent_events_signing_keys, " #{old_key} , #{@key},")
+
+      job = started_job()
+      assert :ok = W.handle_message(message(job.id, key: old_key, at: timestamp(100)))
+      assert address(job.id) == {"10.0.0.7", 8443, 2222}
+
+      assert :ok = W.handle_message(message(job.id, ip: "10.0.0.8", at: timestamp(200)))
+      assert address(job.id) == {"10.0.0.8", 8443, 2222}
+
+      assert dead_letters() == 0
+    end
+
+    test "every message is dead-lettered while the keys are missing or too short" do
       job = started_job()
 
-      for key <- [nil, ""] do
-        Application.put_env(:zebra, :agent_events_signing_key, key)
+      for keys <- [nil, "", ",", "short-key"] do
+        Application.put_env(:zebra, :agent_events_signing_keys, keys)
 
         assert :ok = W.handle_message(message(job.id))
         assert address(job.id) == @old
       end
+
+      assert dead_letters() == 4
     end
 
     test "a signed message with a public address is applied" do
@@ -286,6 +391,25 @@ defmodule Zebra.Workers.AgentUpdatedWorkerTest do
 
     test "an undecodable payload is dropped" do
       assert :ok = W.handle_message(<<255, 255, 255>>)
+    end
+  end
+
+  describe ".check_signing_keys" do
+    test "returns every configured key, trimmed, skipping empty entries" do
+      Application.put_env(:zebra, :agent_events_signing_keys, " #{@key} ,, #{@key}-2 ,")
+
+      assert W.check_signing_keys() == {:ok, [@key, "#{@key}-2"]}
+    end
+
+    test "fails without keys or with a key shorter than 32 bytes" do
+      for keys <- [nil, "", " , ", "short", "#{@key},short", String.duplicate("k", 31)] do
+        Application.put_env(:zebra, :agent_events_signing_keys, keys)
+
+        assert {:error, _} = W.check_signing_keys(), "for #{inspect(keys)}"
+      end
+
+      Application.put_env(:zebra, :agent_events_signing_keys, String.duplicate("k", 32))
+      assert {:ok, _} = W.check_signing_keys()
     end
   end
 
