@@ -8,7 +8,7 @@ defmodule FrontWeb.LayoutView do
   # down to survive a Turbo render. They are cheap to opt out of, so navigating
   # to one performs a normal full page load instead.
   #
-  @turbo_full_reload_pages ~w(workflow_editor logs)
+  @turbo_full_reload_pages ~w(workflow_editor logs job_resources)
 
   def turbo_full_reload_page?(conn) do
     to_string(conn.assigns[:js]) in @turbo_full_reload_pages

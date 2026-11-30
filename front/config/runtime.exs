@@ -111,7 +111,8 @@ config :front,
   license_grpc_endpoint: System.get_env("INTERNAL_API_URL_LICENSE_CHECKER"),
   gofer_grpc_endpoint: System.get_env("INTERNAL_API_URL_GOFER"),
   groups_grpc_endpoint: System.get_env("INTERNAL_API_URL_GROUPS"),
-  loghub_api_grpc_endpoint: System.get_env("INTERNAL_API_URL_LOGHUB")
+  loghub_api_grpc_endpoint: System.get_env("INTERNAL_API_URL_LOGHUB"),
+  job_metrics_url: System.get_env("JOB_METRICS_API_URL")
 
 if config_env() == :prod do
   config :logger, level: (System.get_env("LOG_LEVEL") || "info") |> String.to_atom()
