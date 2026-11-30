@@ -124,6 +124,9 @@ if config_env() == :prod do
   config :zebra, chmura_endpoint: System.fetch_env!("INTERNAL_API_URL_CHMURA")
   # Optional second hosted agent provider; unset, every hosted job uses the one above.
   config :zebra, chmura_secondary_endpoint: System.get_env("INTERNAL_API_URL_CHMURA_SECONDARY")
+  # Shared key that agent events from the hosted agent provider are signed with.
+  # Unset, every signed agent event is rejected.
+  config :zebra, agent_events_signing_key: System.get_env("AGENT_EVENTS_SIGNING_KEY") # sobelow_skip ["Config.Secrets"]
   config :zebra, dt_api_endpoint: System.fetch_env!("INTERNAL_API_URL_GOFER")
   config :zebra, feature_api_endpoint: System.fetch_env!("INTERNAL_API_URL_FEATURE")
   config :zebra, loghub2_api_endpoint: System.fetch_env!("INTERNAL_API_URL_LOGHUB2")

@@ -9,9 +9,10 @@ defmodule InternalApi.Chmura.MQ.AgentUpdated.AgentUpdated do
           ctrl_port: integer,
           ssh_port: integer,
           at: Google.Protobuf.Timestamp.t(),
-          agent_type: String.t()
+          agent_type: String.t(),
+          signature: binary
         }
-  defstruct [:agent_id, :job_id, :ip_address, :ctrl_port, :ssh_port, :at, :agent_type]
+  defstruct [:agent_id, :job_id, :ip_address, :ctrl_port, :ssh_port, :at, :agent_type, :signature]
 
   field(:agent_id, 1, type: :string)
   field(:job_id, 2, type: :string)
@@ -20,4 +21,5 @@ defmodule InternalApi.Chmura.MQ.AgentUpdated.AgentUpdated do
   field(:ssh_port, 5, type: :int32)
   field(:at, 6, type: Google.Protobuf.Timestamp)
   field(:agent_type, 7, type: :string)
+  field(:signature, 8, type: :bytes)
 end

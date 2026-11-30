@@ -46,6 +46,10 @@ defmodule Zebra.Workers.AgentUpdatedWorker do
           {:error, :idle} ->
             :idle
 
+          {:error, outcome} when outcome in [:no_key, :unsigned, :bad_signature] ->
+            Logger.warning("[AGENT UPDATED WORKER] Dropping message: #{outcome}")
+            outcome
+
           {:error, reason} ->
             Logger.warning("[AGENT UPDATED WORKER] Dropping malformed message: #{reason}")
             :malformed
@@ -123,9 +127,11 @@ defmodule Zebra.Workers.AgentUpdatedWorker do
   # Returns the message with `at` as a DateTime, or why it can not be used.
   defp decode(raw_message) do
     with {:ok, message} <- decode_payload(raw_message),
+         :ok <- verify(message),
          :ok <- held(message.job_id),
+         {:ok, _} <- Ecto.UUID.cast(message.agent_id) |> or_error("invalid agent id"),
+         :ok <- single_line(message.agent_type, "invalid agent type"),
          {:ok, _} <- Ecto.UUID.cast(message.job_id) |> or_error("invalid job id"),
-         :ok <- present(message.agent_id, "missing agent id"),
          :ok <- ip_address(message.ip_address),
          :ok <- port(message.ctrl_port, "ctrl port"),
          :ok <- port(message.ssh_port, "ssh port"),
@@ -141,6 +147,52 @@ defmodule Zebra.Workers.AgentUpdatedWorker do
     _ -> {:error, "undecodable payload"}
   end
 
+  # The provider signs every message with the key both sides share, so that
+  # nothing else that can publish to the exchange can point a job at another
+  # address. See the signature field of AgentUpdated for the signed input.
+  defp verify(message) do
+    case Application.get_env(:zebra, :agent_events_signing_key) do
+      key when is_binary(key) and key != "" ->
+        verify(message, key)
+
+      _ ->
+        {:error, :no_key}
+    end
+  end
+
+  defp verify(%{signature: signature}, _key) when signature in [nil, ""],
+    do: {:error, :unsigned}
+
+  defp verify(message, key) do
+    if Plug.Crypto.secure_compare(sign(message, key), message.signature) do
+      :ok
+    else
+      {:error, :bad_signature}
+    end
+  end
+
+  def sign(message, key) do
+    at = message.at || %Google.Protobuf.Timestamp{seconds: 0, nanos: 0}
+
+    input =
+      Enum.join(
+        [
+          "agent_updated",
+          message.agent_id,
+          message.job_id,
+          message.ip_address,
+          message.ctrl_port,
+          message.ssh_port,
+          at.seconds,
+          at.nanos,
+          message.agent_type
+        ],
+        "\n"
+      )
+
+    :crypto.mac(:hmac, :sha256, key, input)
+  end
+
   # An agent that no job holds has nothing to update here.
   defp held(""), do: {:error, :idle}
   defp held(_job_id), do: :ok
@@ -148,8 +200,11 @@ defmodule Zebra.Workers.AgentUpdatedWorker do
   defp or_error(:error, reason), do: {:error, reason}
   defp or_error(ok, _reason), do: ok
 
-  defp present(value, reason) do
-    if is_binary(value) and value != "", do: :ok, else: {:error, reason}
+  # A newline would make the signed input ambiguous.
+  defp single_line(value, reason) do
+    if is_binary(value) and not String.contains?(value, "\n"),
+      do: :ok,
+      else: {:error, reason}
   end
 
   defp ip_address(value) when is_binary(value) and value != "" do

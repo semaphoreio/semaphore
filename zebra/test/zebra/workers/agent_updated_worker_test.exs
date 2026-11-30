@@ -11,16 +11,35 @@ defmodule Zebra.Workers.AgentUpdatedWorkerTest do
   # The factory's started job runs on 1.2.3.4, ctrl port 443, ssh port 60000.
   @old {"1.2.3.4", 443, 60_000}
 
+  @key "test-signing-key"
+
+  setup do
+    Application.put_env(:zebra, :agent_events_signing_key, @key)
+    on_exit(fn -> Application.delete_env(:zebra, :agent_events_signing_key) end)
+  end
+
+  # Signed with @key unless :key says otherwise; :key nil leaves it unsigned.
+  # :tamper changes fields after signing.
   defp message(job_id, opts \\ []) do
-    AgentUpdated.new(
-      agent_id: Keyword.get(opts, :agent_id, @agent_id),
-      job_id: job_id,
-      ip_address: Keyword.get(opts, :ip, "10.0.0.7"),
-      ctrl_port: Keyword.get(opts, :ctrl_port, 8443),
-      ssh_port: Keyword.get(opts, :ssh_port, 2222),
-      at: Keyword.get(opts, :at, timestamp(1_700_000_000)),
-      agent_type: "e1-standard-2"
-    )
+    message =
+      AgentUpdated.new(
+        agent_id: Keyword.get(opts, :agent_id, @agent_id),
+        job_id: job_id,
+        ip_address: Keyword.get(opts, :ip, "10.0.0.7"),
+        ctrl_port: Keyword.get(opts, :ctrl_port, 8443),
+        ssh_port: Keyword.get(opts, :ssh_port, 2222),
+        at: Keyword.get(opts, :at, timestamp(1_700_000_000)),
+        agent_type: Keyword.get(opts, :agent_type, "e1-standard-2")
+      )
+
+    signature =
+      case Keyword.get(opts, :key, @key) do
+        nil -> ""
+        key -> W.sign(message, key)
+      end
+
+    %{message | signature: signature}
+    |> Map.merge(Map.new(Keyword.get(opts, :tamper, [])))
     |> AgentUpdated.encode()
   end
 
@@ -187,6 +206,8 @@ defmodule Zebra.Workers.AgentUpdatedWorkerTest do
 
       for opts <- [
             [agent_id: ""],
+            [agent_id: "not-a-uuid"],
+            [agent_type: "e1-standard-2\nx"],
             [ip: ""],
             [ip: "not-an-ip"],
             [ip: "10.0.0.7/24"],
@@ -201,6 +222,66 @@ defmodule Zebra.Workers.AgentUpdatedWorkerTest do
         assert :ok = W.handle_message(message(job.id, opts)), "for #{inspect(opts)}"
         assert address(job.id) == @old, "for #{inspect(opts)}"
       end
+    end
+
+    test "the signature covers the documented input" do
+      message =
+        AgentUpdated.new(
+          agent_id: "a1",
+          job_id: "j1",
+          ip_address: "203.0.113.5",
+          ctrl_port: 8443,
+          ssh_port: 22,
+          at: timestamp(1_700_000_000, 5),
+          agent_type: "e1-standard-2"
+        )
+
+      input = "agent_updated\na1\nj1\n203.0.113.5\n8443\n22\n1700000000\n5\ne1-standard-2"
+      assert W.sign(message, "k") == :crypto.mac(:hmac, :sha256, "k", input)
+    end
+
+    test "an unsigned or wrongly signed message is dropped" do
+      job = started_job()
+
+      assert :ok = W.handle_message(message(job.id, key: nil))
+      assert :ok = W.handle_message(message(job.id, key: "another-key"))
+      assert :ok = W.handle_message(message(job.id, tamper: [signature: <<1, 2, 3>>]))
+
+      assert address(job.id) == @old
+    end
+
+    test "a message changed after signing is dropped" do
+      job = started_job()
+
+      for tamper <- [
+            [ip_address: "198.51.100.9"],
+            [ctrl_port: 9443],
+            [ssh_port: 2223],
+            [at: timestamp(1_700_000_001)],
+            [agent_type: "e1-standard-4"]
+          ] do
+        assert :ok = W.handle_message(message(job.id, tamper: tamper)), "for #{inspect(tamper)}"
+        assert address(job.id) == @old, "for #{inspect(tamper)}"
+      end
+    end
+
+    test "every message is dropped while no signing key is configured" do
+      job = started_job()
+
+      for key <- [nil, ""] do
+        Application.put_env(:zebra, :agent_events_signing_key, key)
+
+        assert :ok = W.handle_message(message(job.id))
+        assert address(job.id) == @old
+      end
+    end
+
+    test "a signed message with a public address is applied" do
+      job = started_job()
+
+      assert :ok = W.handle_message(message(job.id, ip: "203.0.113.5"))
+
+      assert address(job.id) == {"203.0.113.5", 8443, 2222}
     end
 
     test "an undecodable payload is dropped" do
