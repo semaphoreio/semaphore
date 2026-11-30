@@ -38,21 +38,40 @@ defmodule Zebra.Workers do
   def agent_lost_worker,
     do: hosted_agent_event_worker(Zebra.Workers.AgentLostWorker, "START_AGENT_LOST_WORKER")
 
-  # The worker only accepts signed messages. Without valid keys it is left out,
-  # loudly, and everything else keeps running.
+  # The worker only accepts signed messages. Without valid keys it is left out
+  # and everything else keeps running; boot/0 reports that once.
   def agent_updated_worker do
-    workers =
-      hosted_agent_event_worker(Zebra.Workers.AgentUpdatedWorker, "START_AGENT_UPDATED_WORKER")
+    if agent_updated_worker_disabled_reason(), do: [], else: requested_agent_updated_worker()
+  end
 
-    case workers != [] && Zebra.Workers.AgentUpdatedWorker.check_signing_keys() do
-      {:error, reason} ->
-        Logger.error("Not starting the agent updated worker: #{reason}")
-        Watchman.increment("agent_updated.worker.disabled")
-        []
+  defp requested_agent_updated_worker,
+    do: hosted_agent_event_worker(Zebra.Workers.AgentUpdatedWorker, "START_AGENT_UPDATED_WORKER")
 
-      _ ->
-        workers
+  defp agent_updated_worker_disabled_reason do
+    with [_] <- requested_agent_updated_worker(),
+         {:error, reason} <- Zebra.Workers.AgentUpdatedWorker.check_signing_keys() do
+      reason
+    else
+      _ -> nil
     end
+  end
+
+  @doc """
+  The workers to start, decided once at startup. A worker that was asked for
+  but can not run is reported here, once, instead of on every active/0 call
+  (the health check calls it on every probe).
+  """
+  def boot do
+    reason = agent_updated_worker_disabled_reason()
+
+    if reason do
+      Logger.error("Not starting the agent updated worker: #{reason}")
+      Zebra.Workers.AgentUpdatedWorker.declare_queue()
+    end
+
+    Watchman.submit("agent_updated.worker.disabled", if(reason, do: 1, else: 0), :gauge)
+
+    active()
   end
 
   defp hosted_agent_event_worker(name, flag) do

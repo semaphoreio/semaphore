@@ -229,15 +229,58 @@ defmodule Zebra.Workers.AgentUpdatedWorker do
   The queue that unsigned or wrongly signed messages are moved to, untouched,
   for inspection. They are never retried: no retry makes them valid.
   """
-  def dead_letter_queue, do: "zebra.hosted_agent_events.agent_updated.dead"
+  def dead_letter_queue, do: "#{queue()}.dead"
 
+  @doc false
+  def queue, do: "zebra.hosted_agent_events.agent_updated"
+
+  # Waits for the broker to confirm the copy before the original is acked.
+  # Without a confirm this raises, and the original is retried.
   defp dead_letter(raw_message) do
-    Tackle.DelayedRetry.publish(
-      Application.get_env(:zebra, :amqp_url),
-      dead_letter_queue(),
-      raw_message,
-      persistent: true
-    )
+    with_channel(fn channel ->
+      :ok = AMQP.Confirm.select(channel)
+      :ok = AMQP.Basic.publish(channel, "", dead_letter_queue(), raw_message, persistent: true)
+      true = AMQP.Confirm.wait_for_confirms(channel, 5_000)
+      :ok
+    end)
+  end
+
+  @doc """
+  Declares and binds the worker's queue as the consumer would, for when the
+  worker does not start: updates then wait in the queue instead of being
+  lost, and are processed once the worker runs. The queue's arguments must
+  stay the consumer's (none), or the consumer could not declare it later;
+  limits on it come from a broker policy. Never raises: a broker that can not
+  be reached here does not stop zebra.
+  """
+  def declare_queue do
+    with_channel(fn channel ->
+      exchange = queue()
+      :ok = AMQP.Exchange.direct(channel, exchange, durable: true)
+      :ok = AMQP.Exchange.direct(channel, "hosted_agent_events", durable: true)
+
+      :ok =
+        AMQP.Exchange.bind(channel, exchange, "hosted_agent_events", routing_key: "agent_updated")
+
+      {:ok, _} = AMQP.Queue.declare(channel, queue(), durable: true)
+      :ok = AMQP.Queue.bind(channel, queue(), exchange, routing_key: "agent_updated")
+      :ok
+    end)
+  rescue
+    e ->
+      Logger.error("[AGENT UPDATED WORKER] Could not declare its queue: #{Exception.message(e)}")
+      :error
+  end
+
+  defp with_channel(fun) do
+    {:ok, connection} = AMQP.Connection.open(Application.get_env(:zebra, :amqp_url))
+
+    try do
+      {:ok, channel} = AMQP.Channel.open(connection)
+      fun.(channel)
+    after
+      AMQP.Connection.close(connection)
+    end
   end
 
   # An agent that no job holds has nothing to update here.

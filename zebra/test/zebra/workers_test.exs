@@ -137,17 +137,47 @@ defmodule Zebra.Workers.Test do
       for keys <- [nil, "", " , ", "short", "#{String.duplicate("k", 32)},short"] do
         Application.put_env(:zebra, :agent_events_signing_keys, keys)
 
-        log =
-          ExUnit.CaptureLog.capture_log(fn ->
-            active = Zebra.Workers.active()
+        active = Zebra.Workers.active()
 
-            refute Zebra.Workers.AgentUpdatedWorker in active
-            assert Zebra.Workers.AgentLostWorker in active
-            assert Zebra.FeatureProviderInvalidatorWorker in active
-          end)
-
-        assert log =~ "Not starting the agent updated worker"
+        refute Zebra.Workers.AgentUpdatedWorker in active
+        assert Zebra.Workers.AgentLostWorker in active
+        assert Zebra.FeatureProviderInvalidatorWorker in active
       end
+    end
+
+    test "boot reports a missing key once and keeps its queue, active/0 stays silent" do
+      System.put_env("START_AGENT_UPDATED_WORKER", "true")
+      Application.put_env(:zebra, :agent_events_signing_keys, "short")
+      delete_agent_updated_queue()
+      on_exit(&delete_agent_updated_queue/0)
+
+      log = ExUnit.CaptureLog.capture_log(fn -> send(self(), {:booted, Zebra.Workers.boot()}) end)
+      assert_received {:booted, booted}
+
+      assert log =~ "Not starting the agent updated worker"
+      refute Zebra.Workers.AgentUpdatedWorker in booted
+
+      log = ExUnit.CaptureLog.capture_log(fn -> Zebra.Workers.active() end)
+      refute log =~ "Not starting the agent updated worker"
+
+      # An update published while the worker is off waits in its queue.
+      with_channel(fn channel ->
+        :ok = AMQP.Basic.publish(channel, "hosted_agent_events", "agent_updated", "update")
+        Process.sleep(200)
+        assert {:ok, 1} = message_count(channel)
+      end)
+    end
+
+    test "boot reports nothing and leaves the queue to the worker when it starts" do
+      System.put_env("START_AGENT_UPDATED_WORKER", "true")
+      delete_agent_updated_queue()
+
+      log = ExUnit.CaptureLog.capture_log(fn -> send(self(), {:booted, Zebra.Workers.boot()}) end)
+      assert_received {:booted, booted}
+
+      refute log =~ "Not starting the agent updated worker"
+      assert Zebra.Workers.AgentUpdatedWorker in booted
+      with_channel(fn channel -> assert {:error, :not_found} = message_count(channel) end)
     end
 
     test "does not need signing keys where it does not start" do
@@ -161,5 +191,32 @@ defmodule Zebra.Workers.Test do
 
       refute Zebra.Workers.AgentUpdatedWorker in Zebra.Workers.active()
     end
+  end
+
+  defp with_channel(fun) do
+    {:ok, connection} = AMQP.Connection.open(Application.get_env(:zebra, :amqp_url))
+
+    try do
+      {:ok, channel} = AMQP.Channel.open(connection)
+      fun.(channel)
+    after
+      AMQP.Connection.close(connection)
+    end
+  end
+
+  # A passive declare closes the channel when the queue is missing.
+  defp message_count(channel) do
+    case AMQP.Queue.declare(channel, Zebra.Workers.AgentUpdatedWorker.queue(), passive: true) do
+      {:ok, %{message_count: count}} -> {:ok, count}
+      _ -> {:error, :not_found}
+    end
+  catch
+    :exit, _ -> {:error, :not_found}
+  end
+
+  defp delete_agent_updated_queue do
+    with_channel(fn channel ->
+      AMQP.Queue.delete(channel, Zebra.Workers.AgentUpdatedWorker.queue())
+    end)
   end
 end

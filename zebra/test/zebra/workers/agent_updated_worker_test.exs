@@ -413,6 +413,25 @@ defmodule Zebra.Workers.AgentUpdatedWorkerTest do
     end
   end
 
+  describe "key list format shared with the publisher" do
+    test "\" k1 , k2\\n,\" is the two keys, and either one verifies" do
+      k1 = String.duplicate("1", 32)
+      k2 = String.duplicate("2", 32)
+      Application.put_env(:zebra, :agent_events_signing_keys, " #{k1} , #{k2}\n,")
+
+      assert W.check_signing_keys() == {:ok, [k1, k2]}
+
+      job = started_job()
+      assert :ok = W.handle_message(message(job.id, key: k1, at: timestamp(100)))
+      assert address(job.id) == {"10.0.0.7", 8443, 2222}
+
+      assert :ok = W.handle_message(message(job.id, key: k2, ip: "10.0.0.8", at: timestamp(200)))
+      assert address(job.id) == {"10.0.0.8", 8443, 2222}
+
+      assert dead_letters() == 0
+    end
+  end
+
   describe "concurrent finishes" do
     test "a job that finishes while the update is processed keeps its result and address" do
       job = started_job()

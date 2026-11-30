@@ -44,7 +44,7 @@ defmodule Zebra.Application do
       ])
 
     workers =
-      Workers.active()
+      Workers.boot()
       |> Enum.map(fn w ->
         %{
           id: w,
