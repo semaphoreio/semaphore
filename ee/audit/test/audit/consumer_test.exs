@@ -91,6 +91,27 @@ defmodule Audit.ConsumerTest do
     assert length(Audit.Event.all(%{org_id: org_id})) == 1
   end
 
+  test "keeps storing events of an organization with audit_logs after a reload hits an RPC error" do
+    stub_user()
+    stub_feature(:ENABLED)
+
+    org_id = Ecto.UUID.generate()
+
+    Audit.Consumer.handle_message(secret_event(org_id))
+    assert length(Audit.Event.all(%{org_id: org_id})) == 1
+
+    GrpcMock.stub(FeatureMock, :list_organization_features, fn _, _ ->
+      raise GRPC.RPCError, status: GRPC.Status.unavailable(), message: "unavailable"
+    end)
+
+    assert organization_features_changed(org_id) == :ok
+
+    stub_feature(:ENABLED)
+
+    Audit.Consumer.handle_message(secret_event(org_id))
+    assert length(Audit.Event.all(%{org_id: org_id})) == 2
+  end
+
   test "logs an event it skips for an organization without audit_logs" do
     stub_user()
     stub_feature(:HIDDEN)

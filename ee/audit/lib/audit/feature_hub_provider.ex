@@ -46,7 +46,7 @@ defmodule Audit.FeatureHubProvider do
         {:error, e} ->
           Logger.error("Error fetching organization features: #{inspect(e)}")
 
-          {:ok, []}
+          {:error, e}
       end
     end)
   end
