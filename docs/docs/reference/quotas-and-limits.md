@@ -26,8 +26,6 @@ the queue:
 2. Select **Activity Monitor**.
 3. Review machine quota utilization and identify the running workflows using the available capacity.
 
-![Activity Monitor showing global limits and cloud machine quotas](./img/quota-activity-monitor.png)
-
 You can also run [`sem get jobs`](./semaphore-cli#sem-get-job) to list running jobs.
 
 ## Jobs waiting for quota {#jobs-waiting-for-quota}
