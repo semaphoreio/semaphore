@@ -124,6 +124,19 @@ defmodule Audit.ConsumerTest do
     assert log =~ "Skipping Secret.Added event for org #{org_id}: audit_logs is not enabled"
   end
 
+  test "logs an event it skips because the feature lookup failed" do
+    stub_user()
+    close_feature_endpoint()
+
+    org_id = Ecto.UUID.generate()
+
+    log = capture_log(fn -> Audit.Consumer.handle_message(secret_event(org_id)) end)
+
+    assert Audit.Event.all(%{org_id: org_id}) == []
+    assert log =~ "Skipping Secret.Added event for org #{org_id}: feature lookup failed"
+    refute log =~ "is not enabled"
+  end
+
   defp organization_features_changed(org_id) do
     IA.Feature.OrganizationFeaturesChanged.new(org_id: org_id)
     |> IA.Feature.OrganizationFeaturesChanged.encode()
