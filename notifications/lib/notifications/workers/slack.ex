@@ -1,6 +1,8 @@
 defmodule Notifications.Workers.Slack do
   require Logger
 
+  alias Notifications.Util.Endpoint
+
   def publish(request_id, nil, _, _) do
     Watchman.increment("notification.slack.skipped")
 
@@ -24,7 +26,7 @@ defmodule Notifications.Workers.Slack do
   end
 
   def publish(request_id, url, channel, data) do
-    case Notifications.Util.Endpoint.check_destination(url) do
+    case Endpoint.check_destination(url) do
       :ok ->
         send_message(request_id, url, channel, data)
 
@@ -44,7 +46,8 @@ defmodule Notifications.Workers.Slack do
       case HTTPoison.request(:post, url, body, headers, []) do
         {:ok, response} ->
           Logger.info(fn ->
-            "#{request_id} Success with #{url} #{body}"
+            "#{request_id} Success with #{Endpoint.redact(url)} " <>
+              "status=#{response.status_code} #{body}"
           end)
 
           Watchman.increment("notification.slack.success")
@@ -53,7 +56,8 @@ defmodule Notifications.Workers.Slack do
 
         {:error, error} ->
           Logger.info(fn ->
-            "#{request_id} Failure with #{url} #{body}"
+            "#{request_id} Failure with #{Endpoint.redact(url)} " <>
+              "error=#{inspect(error)} #{body}"
           end)
 
           Watchman.increment("notification.slack.failure")

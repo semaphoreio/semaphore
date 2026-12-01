@@ -1,5 +1,6 @@
 defmodule Notifications.Workers.SlackTest do
   use Notifications.DataCase
+  import ExUnit.CaptureLog
   import Mock
 
   alias Notifications.Workers.Slack
@@ -39,5 +40,47 @@ defmodule Notifications.Workers.SlackTest do
         assert_not_called(HTTPoison.request(:_, :_, :_, :_, :_))
       end
     end
+
+    test "does not log the webhook URL" do
+      url = "https://hooks.slack.com/services/T000/B000/secret-token"
+      data = build_data()
+
+      with_mock HTTPoison,
+        request: fn _, _, _, _, _ -> {:ok, %HTTPoison.Response{status_code: 200}} end do
+        log = capture_log(fn -> Slack.publish("req-1", url, "#dev-null", data) end)
+
+        assert log =~ "req-1 Success with https://hooks.slack.com/[redacted] status=200"
+        refute log =~ "secret-token"
+      end
+
+      with_mock HTTPoison,
+        request: fn _, _, _, _, _ ->
+          {:error, %HTTPoison.Error{id: nil, reason: :econnrefused}}
+        end do
+        log = capture_log(fn -> Slack.publish("req-2", url, "#dev-null", data) end)
+
+        assert log =~ "req-2 Failure with https://hooks.slack.com/[redacted] error="
+        refute log =~ "secret-token"
+      end
+
+      log = capture_log(fn -> Slack.publish("req-3", url <> "\n", "#dev-null", data) end)
+
+      assert log =~ "req-3 Slack message not sent"
+      refute log =~ "secret-token"
+    end
+  end
+
+  defp build_data do
+    project = Support.Factories.Project.build()
+    workflow = Support.Factories.Workflow.build(project)
+
+    %{
+      project: project,
+      pipeline: Support.Factories.Pipeline.build(project, workflow),
+      blocks: [Support.Factories.Block.build()],
+      hook: Support.Factories.Hook.build(),
+      organization: Support.Factories.Organization.build(),
+      workflow: workflow
+    }
   end
 end
