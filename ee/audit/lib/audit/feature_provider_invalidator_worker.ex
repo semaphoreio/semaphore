@@ -27,15 +27,25 @@ defmodule Audit.FeatureProviderInvalidatorWorker do
 
   def features_changed(_message) do
     log("invalidating features")
-    {:ok, _} = FeatureProvider.list_features(reload: true)
-    :ok
+    reload([])
   end
 
   def organization_features_changed(message) do
     event = InternalApi.Feature.OrganizationFeaturesChanged.decode(message)
     log("invalidating features for org #{event.org_id}")
-    {:ok, _} = FeatureProvider.list_features(reload: true, param: event.org_id)
-    :ok
+    reload(param: event.org_id)
+  end
+
+  defp reload(opts) do
+    case FeatureProvider.list_features([reload: true] ++ opts) do
+      {:ok, _} ->
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("[FEATURE PROVIDER INVALIDATOR WORKER] reload failed: #{inspect(reason)}")
+        FeatureProvider.list_features([invalidate: true] ++ opts)
+        :ok
+    end
   end
 
   defp log(message) do
