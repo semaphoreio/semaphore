@@ -64,9 +64,28 @@ defmodule Audit.ConsumerTest do
     Audit.Consumer.handle_message(secret_event(org_id))
     assert Audit.Event.all(%{org_id: org_id}) == []
 
-    IA.Feature.OrganizationFeaturesChanged.new(org_id: org_id)
-    |> IA.Feature.OrganizationFeaturesChanged.encode()
-    |> Audit.FeatureProviderInvalidatorWorker.organization_features_changed()
+    organization_features_changed(org_id)
+
+    Audit.Consumer.handle_message(secret_event(org_id))
+    assert length(Audit.Event.all(%{org_id: org_id})) == 1
+  end
+
+  test "a failed reload returns :ok and the change applies once the feature service answers" do
+    stub_user()
+    stub_feature(:HIDDEN)
+
+    org_id = Ecto.UUID.generate()
+
+    Audit.Consumer.handle_message(secret_event(org_id))
+    assert Audit.Event.all(%{org_id: org_id}) == []
+
+    stub_feature(:ENABLED)
+    endpoint = close_feature_endpoint()
+
+    assert organization_features_changed(org_id) == :ok
+    assert Audit.FeatureProviderInvalidatorWorker.features_changed("") == :ok
+
+    Application.put_env(:audit, :feature_api_endpoint, endpoint)
 
     Audit.Consumer.handle_message(secret_event(org_id))
     assert length(Audit.Event.all(%{org_id: org_id})) == 1
@@ -82,6 +101,24 @@ defmodule Audit.ConsumerTest do
 
     assert Audit.Event.all(%{org_id: org_id}) == []
     assert log =~ "Skipping Secret.Added event for org #{org_id}: audit_logs is not enabled"
+  end
+
+  defp organization_features_changed(org_id) do
+    IA.Feature.OrganizationFeaturesChanged.new(org_id: org_id)
+    |> IA.Feature.OrganizationFeaturesChanged.encode()
+    |> Audit.FeatureProviderInvalidatorWorker.organization_features_changed()
+  end
+
+  defp close_feature_endpoint do
+    {:ok, socket} = :gen_tcp.listen(0, [])
+    {:ok, port} = :inet.port(socket)
+    :ok = :gen_tcp.close(socket)
+
+    endpoint = Application.fetch_env!(:audit, :feature_api_endpoint)
+    Application.put_env(:audit, :feature_api_endpoint, "127.0.0.1:#{port}")
+    on_exit(fn -> Application.put_env(:audit, :feature_api_endpoint, endpoint) end)
+
+    endpoint
   end
 
   defp secret_event(org_id) do
