@@ -172,6 +172,20 @@ defmodule RepositoryHub.Server.CreateBuildStatusGuardTest do
       assert :meck.num_calls(GithubClient, :create_build_status, :_) == 0
     end
 
+    test "rejects a status the enum does not know with a validation error, not a guard outage", ctx do
+      request = %{request(ctx, :SUCCESS) | status: 99}
+
+      with_mock Watchman, [:passthrough], [] do
+        error = assert_raise(GRPC.RPCError, fn -> Server.create_build_status(request, nil) end)
+
+        assert error.status == GRPC.Status.failed_precondition()
+        assert_not_called(Watchman.increment("build_status_guard.error"))
+      end
+
+      assert :meck.num_calls(GithubClient, :create_build_status, :_) == 0
+      assert {:ok, _fence} = BuildStatusGuard.claim(%{request | status: :SUCCESS})
+    end
+
     test "releases the lease when the provider definitively rejects the status", ctx do
       :meck.expect(GithubClient, :create_build_status, fn _params, _opts ->
         {:error, "Can't create a commit status on GitHub."}

@@ -135,12 +135,15 @@ defmodule RepositoryHub.BuildStatusGuard do
 
   # last_digest is set by finalize/2 and cleared by every later claim, so a
   # match means this status was the last thing delivered for the check.
-  defp delivered?(request, row) do
-    state = Atom.to_string(request.status)
+  defp delivered?(%{status: status} = request, row) when is_atom(status) do
+    state = Atom.to_string(status)
 
     state in @terminal_states and row.last_state == state and
       Map.get(row, :last_digest) == digest(request)
   end
+
+  # An unknown enum value decodes as an integer; request validation rejects it.
+  defp delivered?(_request, _row), do: false
 
   # The description is covered because a pipeline status is sent again in the
   # same state with its test summary.

@@ -98,6 +98,10 @@ defmodule RepositoryHub.BuildStatusGuardTest do
       assert {:ok, _fence} = BuildStatusGuard.claim(%{success | url: success.url <> "/other"})
     end
 
+    test "claims a status the enum does not know, leaving it to request validation", %{request: request} do
+      assert {:ok, _fence} = BuildStatusGuard.claim(%{request | status: 99})
+    end
+
     test "a later claim forgets the delivered status until it is finalized", %{request: request} do
       success = %{request | status: :SUCCESS}
       assert {:ok, fence} = BuildStatusGuard.claim(success)
