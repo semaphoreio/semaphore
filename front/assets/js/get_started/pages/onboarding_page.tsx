@@ -62,9 +62,9 @@ export const OnboardingPage = () => {
           .find((task) => task);
 
         if (task) {
-          navigate(`/${task.id}`);
+          void navigate(`/${task.id}`);
         } else {
-          navigate(`/`);
+          void navigate(`/`);
         }
       }
 
@@ -268,7 +268,7 @@ const Details = ({ signal }: DetailsProps) => {
 
   const navigate = useNavigate();
   const closeTask = () => {
-    navigate(`/`);
+    void navigate(`/`);
   };
 
   const Complete = () => {
@@ -434,7 +434,7 @@ const Task = ({ task, highlighted }: TaskProps) => {
 
   const nav = (id: string) => {
     if (task.isSelectable()) {
-      return () => navigate(`/${id}`);
+      return () => void navigate(`/${id}`);
     }
   };
 

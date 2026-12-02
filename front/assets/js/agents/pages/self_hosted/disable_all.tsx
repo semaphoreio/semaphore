@@ -21,7 +21,7 @@ export const DisableAll = () => {
       .then((message) => {
         Notice.notice(message);
         Notice.setTimoutForNotice();
-        navigate(`..`);
+        void navigate(`..`);
       })
       .catch(Notice.error);
   };
@@ -75,7 +75,7 @@ export const DisableAll = () => {
             </button>
             <button
               className="btn btn-secondary"
-              onClick={() => navigate(`..`)}
+              onClick={() => void navigate(`..`)}
             >
               Nevermind
             </button>
