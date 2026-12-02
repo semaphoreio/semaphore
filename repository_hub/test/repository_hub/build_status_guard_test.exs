@@ -7,6 +7,8 @@ defmodule RepositoryHub.BuildStatusGuardTest do
   alias RepositoryHub.{BuildStatusGuard, InternalApiFactory, Repo}
 
   setup do
+    BuildStatusGuard.forget_missing_digest_column()
+
     %{
       request:
         InternalApiFactory.create_build_status_request(
@@ -64,6 +66,92 @@ defmodule RepositoryHub.BuildStatusGuardTest do
       assert :ok = BuildStatusGuard.finalize(success, fence)
 
       assert {:ok, _fence} = BuildStatusGuard.claim(%{request | status: :FAILURE})
+    end
+
+    test "reports a terminal state that was already delivered as a duplicate", %{request: request} do
+      success = %{request | status: :SUCCESS}
+      assert {:ok, fence} = BuildStatusGuard.claim(success)
+      assert :ok = BuildStatusGuard.finalize(success, fence)
+
+      assert :duplicate = BuildStatusGuard.claim(success)
+      assert [[nil]] = select_field(success, "claimed_at")
+    end
+
+    test "allows the same terminal state with another description", %{request: request} do
+      success = %{request | status: :SUCCESS, description: "The build passed on Semaphore 2.0."}
+      assert {:ok, fence} = BuildStatusGuard.claim(success)
+      assert :ok = BuildStatusGuard.finalize(success, fence)
+
+      with_summary = %{success | description: "42 tests passed."}
+      assert {:ok, summary_fence} = BuildStatusGuard.claim(with_summary)
+      assert :ok = BuildStatusGuard.finalize(with_summary, summary_fence)
+
+      assert :duplicate = BuildStatusGuard.claim(with_summary)
+      assert {:ok, _fence} = BuildStatusGuard.claim(success)
+    end
+
+    test "allows the same terminal state and description with another url", %{request: request} do
+      success = %{request | status: :SUCCESS}
+      assert {:ok, fence} = BuildStatusGuard.claim(success)
+      assert :ok = BuildStatusGuard.finalize(success, fence)
+
+      assert {:ok, _fence} = BuildStatusGuard.claim(%{success | url: success.url <> "/other"})
+    end
+
+    test "a later claim forgets the delivered status until it is finalized", %{request: request} do
+      success = %{request | status: :SUCCESS}
+      assert {:ok, fence} = BuildStatusGuard.claim(success)
+      assert :ok = BuildStatusGuard.finalize(success, fence)
+
+      failure = %{request | status: :FAILURE}
+      assert {:ok, failure_fence} = BuildStatusGuard.claim(failure)
+      assert [["SUCCESS", nil]] = select_fields(success, "last_state, last_digest")
+      assert :ok = BuildStatusGuard.release(failure, failure_fence)
+
+      assert {:ok, _fence} = BuildStatusGuard.claim(success)
+    end
+
+    test "allows a repeated pending", %{request: request} do
+      assert {:ok, fence} = BuildStatusGuard.claim(request)
+      assert :ok = BuildStatusGuard.finalize(request, fence)
+
+      assert {:ok, _fence} = BuildStatusGuard.claim(request)
+    end
+
+    test "allows a repeated terminal state whose delivery was released", %{request: request} do
+      success = %{request | status: :SUCCESS}
+      assert {:ok, fence} = BuildStatusGuard.claim(success)
+      assert :ok = BuildStatusGuard.release(success, fence)
+
+      assert {:ok, _fence} = BuildStatusGuard.claim(success)
+    end
+
+    test "allows a terminal state that suppression only recorded", %{request: request} do
+      success = %{request | status: :SUCCESS}
+      assert :suppressed = BuildStatusGuard.claim(%{success | suppress: true})
+
+      assert {:ok, _fence} = BuildStatusGuard.claim(success)
+    end
+
+    test "a suppressed repeat of a delivered terminal state keeps it a duplicate", %{request: request} do
+      success = %{request | status: :SUCCESS}
+      assert {:ok, fence} = BuildStatusGuard.claim(success)
+      assert :ok = BuildStatusGuard.finalize(success, fence)
+
+      assert :suppressed = BuildStatusGuard.claim(%{success | suppress: true})
+      assert :duplicate = BuildStatusGuard.claim(success)
+    end
+
+    test "a suppressed terminal in another state forgets the delivered status", %{request: request} do
+      success = %{request | status: :SUCCESS}
+      assert {:ok, fence} = BuildStatusGuard.claim(success)
+      assert :ok = BuildStatusGuard.finalize(success, fence)
+
+      failure = %{request | status: :FAILURE}
+      assert :suppressed = BuildStatusGuard.claim(%{failure | suppress: true})
+      assert [["FAILURE", nil]] = select_fields(failure, "last_state, last_digest")
+
+      assert {:ok, _fence} = BuildStatusGuard.claim(failure)
     end
 
     test "suppresses a pending when the caller asked for suppression", %{request: request} do
@@ -186,6 +274,59 @@ defmodule RepositoryHub.BuildStatusGuardTest do
       end
     end
 
+    test "claims, finalizes and suppresses before the last_digest migration", %{request: request} do
+      hide_digest_column()
+
+      try do
+        success = %{request | status: :SUCCESS}
+
+        log =
+          capture_log(fn ->
+            assert {:ok, fence} = BuildStatusGuard.claim(success)
+            assert :ok = BuildStatusGuard.finalize(success, fence)
+          end)
+
+        assert log =~ "last_digest column is missing"
+        assert [["SUCCESS", nil]] = select_fields(success, "last_state, claimed_at")
+
+        assert :skip = BuildStatusGuard.claim(request)
+        assert :suppressed = BuildStatusGuard.claim(%{request | status: :FAILURE, suppress: true})
+
+        assert {:ok, repeat_fence} = BuildStatusGuard.claim(success)
+        assert :ok = BuildStatusGuard.release(success, repeat_fence)
+      after
+        show_digest_column()
+      end
+    end
+
+    test "probes for the missing last_digest column once per interval", %{request: request} do
+      hide_digest_column()
+
+      try do
+        with_mock Watchman, [:passthrough], [] do
+          capture_log(fn ->
+            assert {:ok, fence} = BuildStatusGuard.claim(request)
+            assert :ok = BuildStatusGuard.finalize(request, fence)
+            assert {:ok, _fence} = BuildStatusGuard.claim(%{request | status: :SUCCESS})
+          end)
+
+          assert_called_exactly(Watchman.increment("build_status_guard.digest_column_missing"), 1)
+        end
+      after
+        Repo.query!("ALTER TABLE build_status_guards RENAME COLUMN last_digest_hidden TO last_digest")
+      end
+
+      success = %{request | status: :SUCCESS, source_id: Ecto.UUID.generate()}
+      assert {:ok, fence} = BuildStatusGuard.claim(success)
+      assert :ok = BuildStatusGuard.finalize(success, fence)
+      assert [[nil]] = select_field(success, "last_digest")
+
+      BuildStatusGuard.forget_missing_digest_column()
+      assert {:ok, fence} = BuildStatusGuard.claim(success)
+      assert :ok = BuildStatusGuard.finalize(success, fence)
+      assert :duplicate = BuildStatusGuard.claim(success)
+    end
+
     test "guards checks independently per source_id", %{request: request} do
       success = %{request | status: :SUCCESS}
       assert {:ok, fence} = BuildStatusGuard.claim(success)
@@ -224,7 +365,8 @@ defmodule RepositoryHub.BuildStatusGuardTest do
       assert {:ok, fence} = BuildStatusGuard.claim(success)
       assert :ok = BuildStatusGuard.finalize(success, fence)
 
-      assert [["SUCCESS", nil]] = select_fields(success, "last_state, claimed_at")
+      assert [["SUCCESS", nil, digest]] = select_fields(success, "last_state, claimed_at, last_digest")
+      assert digest =~ ~r/\A[0-9a-f]{64}\z/
     end
 
     test "a stale fence does not overwrite newer state", %{request: request} do
@@ -311,6 +453,14 @@ defmodule RepositoryHub.BuildStatusGuardTest do
       assert {:error, :invalid_key} = BuildStatusGuard.mark_check_run(invalid)
       assert {:error, :invalid_key} = BuildStatusGuard.check_run_on_commit?(invalid)
     end
+  end
+
+  defp hide_digest_column,
+    do: Repo.query!("ALTER TABLE build_status_guards RENAME COLUMN last_digest TO last_digest_hidden")
+
+  defp show_digest_column do
+    Repo.query!("ALTER TABLE build_status_guards RENAME COLUMN last_digest_hidden TO last_digest")
+    BuildStatusGuard.forget_missing_digest_column()
   end
 
   defp backdate_claim(request, seconds) do
