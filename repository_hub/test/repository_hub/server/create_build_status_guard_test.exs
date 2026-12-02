@@ -51,6 +51,28 @@ defmodule RepositoryHub.Server.CreateBuildStatusGuardTest do
       assert :meck.num_calls(GithubClient, :create_build_status, :_) == 1
     end
 
+    test "delivers a terminal status once when it is sent again", ctx do
+      assert %CreateBuildStatusResponse{code: :OK, skipped: false} =
+               Server.create_build_status(request(ctx, :SUCCESS), nil)
+
+      assert %CreateBuildStatusResponse{code: :OK, skipped: true} =
+               Server.create_build_status(request(ctx, :SUCCESS), nil)
+
+      assert :meck.num_calls(GithubClient, :create_build_status, :_) == 1
+    end
+
+    test "delivers a terminal status again when its description changed", ctx do
+      assert %CreateBuildStatusResponse{code: :OK, skipped: false} =
+               Server.create_build_status(request(ctx, :SUCCESS), nil)
+
+      with_summary = %{request(ctx, :SUCCESS) | description: "42 tests passed."}
+
+      assert %CreateBuildStatusResponse{code: :OK, skipped: false} =
+               Server.create_build_status(with_summary, nil)
+
+      assert :meck.num_calls(GithubClient, :create_build_status, :_) == 2
+    end
+
     test "delivers pending and success arriving in order", ctx do
       assert %CreateBuildStatusResponse{code: :OK, skipped: false} =
                Server.create_build_status(request(ctx, :PENDING), nil)

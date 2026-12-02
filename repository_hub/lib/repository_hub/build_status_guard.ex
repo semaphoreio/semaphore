@@ -6,7 +6,8 @@ defmodule RepositoryHub.BuildStatusGuard do
   delivered state and an in-flight lease. `claim/1` decides under a row lock
   (`SELECT ... FOR UPDATE` inside a transaction): it acquires the lease unless
   another delivery currently holds it (`:busy`), a PENDING status arrives
-  after a terminal state was already delivered (`:skip`), or the caller asked
+  after a terminal state was already delivered (`:skip`), the same terminal
+  status was already delivered (`:duplicate`), or the caller asked
   to suppress a status that isn't reconciling an outstanding PENDING
   (`:suppressed`). The provider call
   happens outside the transaction; `finalize/2` and `release/2` complete or
@@ -40,34 +41,50 @@ defmodule RepositoryHub.BuildStatusGuard do
   Acquires the delivery lease for the request's check.
 
   Returns `{:ok, fence}` when the caller may deliver, `:skip` when the status
-  is a stale PENDING that must not be delivered, `:suppressed` when the caller
-  asked for suppression and no PENDING is outstanding for this check, `:busy`
-  when another delivery for the same check is in flight, or an error tuple.
+  is a stale PENDING that must not be delivered, `:duplicate` when the last
+  delivery for this check had the same terminal state and description,
+  `:suppressed` when the caller asked for suppression and no PENDING is
+  outstanding for this check, `:busy` when another delivery for the same check
+  is in flight, or an error tuple.
 
   A suppressed terminal state is still delivered when the last delivered state
   is PENDING, so a suppression decision that flipped mid-pipeline cannot leave
   a check pending forever.
   """
   @spec claim(CreateBuildStatusRequest.t()) ::
-          {:ok, DateTime.t()} | :skip | :suppressed | :busy | {:error, term}
+          {:ok, DateTime.t()} | :skip | :duplicate | :suppressed | :busy | {:error, term}
   def claim(request) do
     with {:ok, key} <- key(request) do
-      transaction(fn ->
+      with_description(fn described? ->
         ensure_row(key)
-        {row, db_now} = lock_row(key)
+        {row, db_now} = lock_row(key, described?)
         decide(key, request, row, db_now)
       end)
+    end
+  end
+
+  # Retries without last_description while the column is missing, so deliveries
+  # work when repository_hub starts before the front pods have migrated.
+  defp with_description(fun) do
+    case transaction(fn -> fun.(true) end) do
+      {:error, %Postgrex.Error{postgres: %{code: :undefined_column}}} ->
+        transaction(fn -> fun.(false) end)
+
+      result ->
+        result
     end
   end
 
   # Selects only the columns the decision reads, so claiming never depends on
   # a column added later (has_check_run): repository_hub can start before the
   # front pods have migrated, and a missing column would fail every delivery.
-  defp lock_row(key) do
+  defp lock_row(key, described?) do
+    columns = [:last_state, :claimed_at] ++ if(described?, do: [:last_description], else: [])
+
     key
     |> by_key()
     |> lock("FOR UPDATE")
-    |> select([g], {%{last_state: g.last_state, claimed_at: g.claimed_at}, fragment("now()")})
+    |> select([g], {map(g, ^columns), fragment("now()")})
     |> Repo.one!()
   end
 
@@ -80,8 +97,18 @@ defmodule RepositoryHub.BuildStatusGuard do
       live_lease?(row, db_now) -> :busy
       request.suppress == true -> suppressed_outcome(key, request, row, db_now)
       stale_pending?(request, row) -> :skip
+      delivered?(request, row) -> :duplicate
       true -> claim_lease(key, db_now)
     end
+  end
+
+  # Only finalize/2 writes last_description, so a match means it was delivered.
+  # A pipeline status is sent again in the same state with its test summary.
+  defp delivered?(request, row) do
+    state = Atom.to_string(request.status)
+
+    state in @terminal_states and row.last_state == state and
+      Map.get(row, :last_description) == request.description
   end
 
   # A suppressed terminal still records the state it stood for, so a PENDING
@@ -97,7 +124,7 @@ defmodule RepositoryHub.BuildStatusGuard do
         claim_lease(key, db_now)
 
       true ->
-        record_suppressed_state(key, request.status, db_now)
+        record_suppressed_state(key, request.status, row, db_now)
         :suppressed
     end
   end
@@ -123,13 +150,14 @@ defmodule RepositoryHub.BuildStatusGuard do
       {:ok, key} ->
         state = Atom.to_string(request.status)
 
-        transaction(fn ->
+        with_description(fn described? ->
           key
           |> by_key()
           |> where([g], g.claimed_at == ^fence)
           |> update([g],
             set: [last_state: ^state, claimed_at: nil, updated_at: fragment("now()")]
           )
+          |> set_description(request.description, described?)
           |> Repo.update_all([])
           |> case do
             {0, _} ->
@@ -276,14 +304,26 @@ defmodule RepositoryHub.BuildStatusGuard do
     {:ok, db_now}
   end
 
-  defp record_suppressed_state(key, status, db_now) do
+  # A state recorded here was not delivered, so the description of an earlier
+  # delivery in another state must not stay to match it.
+  defp record_suppressed_state(key, status, row, db_now) do
+    state = Atom.to_string(status)
+    stale_description? = Map.has_key?(row, :last_description) and row.last_state != state
+
     {1, _} =
       key
       |> by_key()
-      |> Repo.update_all(set: [last_state: Atom.to_string(status), updated_at: db_now])
+      |> update([g], set: [last_state: ^state, updated_at: ^db_now])
+      |> set_description(nil, stale_description?)
+      |> Repo.update_all([])
 
     :ok
   end
+
+  defp set_description(query, description, true),
+    do: update(query, [g], set: [last_description: ^description])
+
+  defp set_description(query, _description, false), do: query
 
   defp live_lease?(%{claimed_at: nil}, _db_now), do: false
 
