@@ -112,6 +112,7 @@ config :front,
   gofer_grpc_endpoint: System.get_env("INTERNAL_API_URL_GOFER"),
   groups_grpc_endpoint: System.get_env("INTERNAL_API_URL_GROUPS"),
   loghub_api_grpc_endpoint: System.get_env("INTERNAL_API_URL_LOGHUB"),
+  registry_grpc_endpoint: System.get_env("INTERNAL_API_URL_CACHEHUB"),
   job_metrics_url: System.get_env("JOB_METRICS_API_URL")
 
 if config_env() == :prod do

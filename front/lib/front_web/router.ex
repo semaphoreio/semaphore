@@ -630,6 +630,12 @@ defmodule FrontWeb.Router do
     get("/settings/contacts", OrganizationContactsController, :show)
     post("/settings/contacts", OrganizationContactsController, :modify)
 
+    # Container registry repositories
+    get("/settings/registry", OrganizationRegistryController, :show)
+    post("/settings/registry", OrganizationRegistryController, :create)
+    get("/settings/registry/delete/*name", OrganizationRegistryController, :confirm_delete)
+    delete("/settings/registry/*name", OrganizationRegistryController, :delete)
+
     # Branch Page
     get("/branches/:branch_id", BranchController, :show)
 

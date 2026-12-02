@@ -81,6 +81,7 @@ defmodule Support.FakeServices do
     GrpcMock.defmock(UsageMock, for: InternalApi.Usage.UsageService.Service)
 
     GrpcMock.defmock(LicenseMock, for: InternalApi.License.LicenseService.Service)
+    GrpcMock.defmock(RegistryMock, for: InternalApi.Registry.RegistryService.Service)
 
     excluded_stubs =
       System.get_env("EXCLUDE_STUBS", "")
@@ -124,7 +125,8 @@ defmodule Support.FakeServices do
         InstanceConfigMock,
         SuperjerryMock,
         ScouterMock,
-        LicenseMock
+        LicenseMock,
+        RegistryMock
       ]
       |> Enum.reject(&Enum.member?(excluded_stubs, &1))
 

@@ -1,0 +1,84 @@
+<h1 class="f3 f2-m mb0">Container registry</h1>
+<p class="mb3">Private Docker image repositories for this organization's jobs. Jobs can push only to repositories created here.</p>
+
+<%= if @unavailable do %>
+  <div class="bg-washed-yellow ba b--black-075 br3 pa3 mv3" data-test="registry-unavailable">
+    <p class="b mb1">The container registry is not available.</p>
+    <p class="f6 mb0"><%= @unavailable %></p>
+  </div>
+<% else %>
+  <div class="flex items-center justify-between mv3">
+    <div class="b" data-test="registry-usage"><%= usage(@repositories, @limit) %></div>
+  </div>
+
+  <%= if @can_manage do %>
+    <div class="bg-white shadow-1 mv3 ph3 pv2 br3" data-test="registry-create">
+      <%= form_for :repository, organization_registry_path(@conn, :create), [method: :post], fn f -> %>
+        <%= label f, :name, "New repository", class: "db b mb1" %>
+        <div class="flex items-center">
+          <%= text_input f, :name,
+            value: @name,
+            required: true,
+            maxlength: 256,
+            pattern: @name_pattern,
+            title: "Lowercase letters and digits, separated by single dots, dashes or underscores, in parts joined by single slashes",
+            placeholder: "team/app",
+            autocomplete: "off",
+            disabled: limit_reached?(@repositories, @limit),
+            class: "form-control w-100 #{if @name_error, do: "form-control-error"}" %>
+          <%= submit "Create", class: "btn btn-primary ml2", disabled: limit_reached?(@repositories, @limit) %>
+        </div>
+        <%= if @name_error do %>
+          <div class="mv1 f6 red" data-test="registry-name-error"><%= @name_error %></div>
+        <% end %>
+        <%= if limit_reached?(@repositories, @limit) do %>
+          <div class="mt1 f6 gray">The organization has reached its limit of repositories. Delete one to create another.</div>
+        <% else %>
+          <div class="mt1 f6 gray">Lowercase letters and digits, separated by single dots, dashes or underscores. Use slashes to group repositories, for example <code>team/app</code>.</div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= if @repositories == [] do %>
+    <div class="pv4 tc" data-test="registry-empty">
+      <p class="f6 measure-narrow center mv2">No repositories yet.</p>
+      <%= unless @can_manage do %>
+        <p class="f6 measure-narrow center gray mv2">Ask an organization admin to create one.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <%= for repository <- @repositories do %>
+      <div class="bg-white shadow-1 mv2 ph3 pv2 br3" data-test="registry-repository">
+        <div class="flex items-center justify-between">
+          <div class="b break-all"><%= repository.name %></div>
+          <div class="flex items-center flex-shrink-0 ml2">
+            <span class="f7 ph1 br2 <%= state_class(repository.state) %>"><%= state_label(repository.state) %></span>
+            <%= if @can_manage and repository.state == :READY do %>
+              <%= link "Delete…", to: delete_path(@conn, repository), class: "btn btn-small btn-secondary hover-red ml2", data: [test: "registry-delete"] %>
+            <% end %>
+          </div>
+        </div>
+        <code class="db f7 mt1 break-all" style="user-select: all"><%= repository.uri %></code>
+        <div class="f7 gray mt1"><%= created(repository, @creators) %></div>
+      </div>
+    <% end %>
+  <% end %>
+
+  <div class="mt4">
+    <h2 class="f4 mb1">Using a repository in a pipeline</h2>
+    <p class="f6 mb2">Jobs get the registry login in environment variables. <code>SEMAPHORE_REGISTRY_URL</code> points at this organization's repositories.</p>
+    <pre class="f6 bg-washed-yellow mb0 ph3 pv2 ba b--black-075 br3 overflow-auto">echo "$SEMAPHORE_REGISTRY_PASSWORD" | docker login -u "$SEMAPHORE_REGISTRY_USERNAME" --password-stdin "$SEMAPHORE_REGISTRY_HOST"
+docker build -t "$SEMAPHORE_REGISTRY_URL/<%= example_name(@repositories) %>:$SEMAPHORE_GIT_SHA" .
+docker push "$SEMAPHORE_REGISTRY_URL/<%= example_name(@repositories) %>:$SEMAPHORE_GIT_SHA"</pre>
+  </div>
+
+  <div class="mt4">
+    <h2 class="f4 mb1">Retention</h2>
+    <ul class="f6 mv1 pl3">
+      <li>Untagged images are deleted 7 days after they are pushed.</li>
+      <li>Images that are not pulled for 30 days are deleted.</li>
+      <li>Deleting a repository deletes all of its images.</li>
+    </ul>
+  </div>
+<% end %>

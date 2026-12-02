@@ -46,6 +46,7 @@ defmodule Support.Stubs do
     Support.Stubs.InstanceConfig.init()
     Support.Stubs.Switch.init()
     Support.Stubs.Secrethub.init()
+    Support.Stubs.Registry.init()
 
     :ok
   end
@@ -86,6 +87,7 @@ defmodule Support.Stubs do
     Support.Stubs.Switch.Grpc.init()
     Support.Stubs.Secrethub.Grpc.init()
     Support.Stubs.RepositoryIntegrator.init()
+    Support.Stubs.Registry.Grpc.init()
 
     :ok
   end

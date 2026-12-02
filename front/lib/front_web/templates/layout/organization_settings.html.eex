@@ -57,6 +57,13 @@
             <%= link "Contacts", to: organization_contacts_path(@conn, :show), class: "link db pv1 ph3 br3 dark-gray hover-bg-lightest-gray" %>
           <% end %>
         <% end %>
+        <%= if Front.Models.RegistryRepository.enabled?() and FeatureProvider.feature_enabled?(:secondary_hosted_agent_provider, param: @conn.assigns[:organization_id]) do %>
+          <%= if @conn.request_path =~ organization_registry_path(@conn, :show) do %>
+            <%= link "Container registry", to: organization_registry_path(@conn, :show), class: "link db pv1 ph3 br3 bg-green white" %>
+          <% else %>
+            <%= link "Container registry", to: organization_registry_path(@conn, :show), class: "link db pv1 ph3 br3 dark-gray hover-bg-lightest-gray" %>
+          <% end %>
+        <% end %>
         <%= if FeatureProvider.feature_enabled?(:open_id_connect_filter, param: @conn.assigns[:organization_id]) do %>
             <%= if @conn.request_path =~ organization_jwt_config_path(@conn, :show) do %>
               <%= link "OIDC Token", to: organization_jwt_config_path(@conn, :show), class: "link db pv1 ph3 br3 bg-green white" %>

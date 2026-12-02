@@ -1,0 +1,19 @@
+<h1 class="f3 f2-m mb1">Delete repository?</h1>
+<p class="b break-all mv2"><%= @name %></p>
+<p class="b red mv3">This cannot be undone.</p>
+<p>Deleting the repository deletes all of its images. Jobs that pull them will fail, and pushing to this name will fail until the repository is created again.</p>
+
+<%= form_for :confirmation, destroy_path(@conn, @name), [method: :delete], fn f -> %>
+  <div class="mv3">
+    <%= label f, :name, "Type the repository name to confirm", class: "db b mb1" %>
+    <%= text_input f, :name, required: true, autocomplete: "off", class: "form-control w-100 #{if @error, do: "form-control-error"}" %>
+    <%= if @error do %>
+      <div class="mv1 f6 red" data-test="registry-confirm-error"><%= @error %></div>
+    <% end %>
+  </div>
+
+  <div class="mt4">
+    <%= submit "Delete repository", class: "btn btn-danger w-100 w-auto-ns mb2 mb0-ns mr2" %>
+    <%= link "Cancel", to: organization_registry_path(@conn, :show), class: "btn btn-secondary w-100 w-auto-ns" %>
+  </div>
+<% end %>
