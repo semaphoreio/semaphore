@@ -61,6 +61,34 @@ defmodule RepositoryHub.Server.CreateBuildStatusGuardTest do
       assert :meck.num_calls(GithubClient, :create_build_status, :_) == 1
     end
 
+    test "counts a repeated terminal status as a skipped duplicate", ctx do
+      assert %CreateBuildStatusResponse{code: :OK} =
+               Server.create_build_status(request(ctx, :SUCCESS), nil)
+
+      with_mock Watchman, [:passthrough], [] do
+        assert %CreateBuildStatusResponse{code: :OK, skipped: true} =
+                 Server.create_build_status(request(ctx, :SUCCESS), nil)
+
+        assert_called(Watchman.increment("build_status_guard.skipped_duplicate"))
+      end
+    end
+
+    test "a repeat is busy while the first delivery is in flight and skipped once it is recorded", ctx do
+      success = request(ctx, :SUCCESS)
+      assert {:ok, fence} = BuildStatusGuard.claim(success)
+
+      assert_raise GRPC.RPCError, ~r/already in progress/, fn ->
+        Server.create_build_status(success, nil)
+      end
+
+      assert :ok = BuildStatusGuard.finalize(success, fence)
+
+      assert %CreateBuildStatusResponse{code: :OK, skipped: true} =
+               Server.create_build_status(success, nil)
+
+      assert :meck.num_calls(GithubClient, :create_build_status, :_) == 0
+    end
+
     test "delivers a terminal status again when its description changed", ctx do
       assert %CreateBuildStatusResponse{code: :OK, skipped: false} =
                Server.create_build_status(request(ctx, :SUCCESS), nil)
