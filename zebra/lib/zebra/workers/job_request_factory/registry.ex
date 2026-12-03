@@ -9,7 +9,7 @@ defmodule Zebra.Workers.JobRequestFactory.Registry do
 
   alias InternalApi.Registry.GetCredentialsRequest, as: Request
   alias InternalApi.Registry.RegistryService.Stub
-  alias Zebra.Workers.JobRequestFactory.{Cache, CredentialRefresh, JobRequest}
+  alias Zebra.Workers.JobRequestFactory.{Cache, CredentialRefresh, JobRequest, RegionalCopies}
 
   @doc """
   `refresh` asks for a refresh grant: `job_id`, `project_id` and
@@ -66,7 +66,35 @@ defmodule Zebra.Workers.JobRequestFactory.Registry do
          JobRequest.env_var("SEMAPHORE_REGISTRY_URL", url(credentials)),
          JobRequest.env_var("SEMAPHORE_REGISTRY_USERNAME", credentials.username),
          JobRequest.env_var("SEMAPHORE_REGISTRY_PASSWORD", credentials.password)
-       ] ++ CredentialRefresh.env_vars("SEMAPHORE_REGISTRY", :registry, credentials)}
+       ] ++
+         regional_env_vars(credentials) ++
+         CredentialRefresh.env_vars("SEMAPHORE_REGISTRY", :registry, credentials)}
+    end
+  end
+
+  # With copies in other regions, each region's host and password, home
+  # included, as SEMAPHORE_REGISTRY_HOST_<REGION> and
+  # SEMAPHORE_REGISTRY_PASSWORD_<REGION>. The repository prefix is the same.
+  defp regional_env_vars(credentials) do
+    home = RegionalCopies.registry_region(credentials.host)
+    copies = RegionalCopies.valid(credentials.replicas, home, [:host, :password])
+
+    if copies == [] do
+      []
+    else
+      home =
+        if home,
+          do: [%{region: home, host: credentials.host, password: credentials.password}],
+          else: []
+
+      Enum.flat_map(home ++ copies, fn copy ->
+        suffix = RegionalCopies.suffix(copy.region)
+
+        [
+          JobRequest.env_var("SEMAPHORE_REGISTRY_HOST_#{suffix}", copy.host),
+          JobRequest.env_var("SEMAPHORE_REGISTRY_PASSWORD_#{suffix}", copy.password)
+        ]
+      end)
     end
   end
 

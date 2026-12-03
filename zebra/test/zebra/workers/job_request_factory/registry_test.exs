@@ -179,6 +179,122 @@ defmodule Zebra.Workers.JobRequestFactory.RegistryTest do
     end
   end
 
+  describe ".env_vars with copies in other regions" do
+    @home_host "123456789012.dkr.ecr.us-east-1.amazonaws.com"
+    @eu_host "123456789012.dkr.ecr.eu-central-1.amazonaws.com"
+
+    test "each region's host and password, home first, after the home values" do
+      credentials = %{
+        credentials()
+        | host: @home_host,
+          replicas: [copy("eu-central-1", @eu_host, "eu-password")]
+      }
+
+      {:ok, vars} = Registry.env_vars(credentials, [])
+
+      assert Enum.map(vars, & &1["name"]) == [
+               "SEMAPHORE_REGISTRY_HOST",
+               "SEMAPHORE_REGISTRY_URL",
+               "SEMAPHORE_REGISTRY_USERNAME",
+               "SEMAPHORE_REGISTRY_PASSWORD",
+               "SEMAPHORE_REGISTRY_HOST_US_EAST_1",
+               "SEMAPHORE_REGISTRY_PASSWORD_US_EAST_1",
+               "SEMAPHORE_REGISTRY_HOST_EU_CENTRAL_1",
+               "SEMAPHORE_REGISTRY_PASSWORD_EU_CENTRAL_1",
+               "SEMAPHORE_REGISTRY_EXPIRES_AT"
+             ]
+
+      values = values(vars)
+      assert values["SEMAPHORE_REGISTRY_HOST"] == @home_host
+      assert values["SEMAPHORE_REGISTRY_URL"] == "#{@home_host}/orgs/#{@org_id}"
+      assert values["SEMAPHORE_REGISTRY_PASSWORD"] == @password
+      assert values["SEMAPHORE_REGISTRY_HOST_US_EAST_1"] == @home_host
+      assert values["SEMAPHORE_REGISTRY_PASSWORD_US_EAST_1"] == @password
+      assert values["SEMAPHORE_REGISTRY_HOST_EU_CENTRAL_1"] == @eu_host
+      assert values["SEMAPHORE_REGISTRY_PASSWORD_EU_CENTRAL_1"] == "eu-password"
+    end
+
+    test "copies with a malformed region, a blank field or the home region are left out" do
+      bad = [
+        copy("EU-CENTRAL-1", @eu_host, "p"),
+        copy("eu-central-1 x", @eu_host, "p"),
+        copy("eu-central-1\nX=1", @eu_host, "p"),
+        copy("us-east-1", @home_host, "p"),
+        copy("eu-west-1", " ", "p"),
+        copy("eu-west-2", "h", ""),
+        copy("eu-west-3", "h", nil),
+        copy(nil, "h", "p")
+      ]
+
+      credentials = %{credentials() | host: @home_host, replicas: bad}
+      assert {:ok, [_, _, _, _, _]} = Registry.env_vars(credentials, [])
+
+      credentials = %{
+        credentials
+        | replicas: bad ++ [copy("eu-central-1", @eu_host, "eu-password")]
+      }
+
+      {:ok, vars} = Registry.env_vars(credentials, [])
+
+      assert vars |> Enum.map(& &1["name"]) |> Enum.filter(&regional?/1) == [
+               "SEMAPHORE_REGISTRY_HOST_US_EAST_1",
+               "SEMAPHORE_REGISTRY_PASSWORD_US_EAST_1",
+               "SEMAPHORE_REGISTRY_HOST_EU_CENTRAL_1",
+               "SEMAPHORE_REGISTRY_PASSWORD_EU_CENTRAL_1"
+             ]
+    end
+
+    test "one copy per region, the first one given" do
+      credentials = %{
+        credentials()
+        | host: @home_host,
+          replicas: [
+            copy("eu-central-1", @eu_host, "first"),
+            copy("eu-central-1", @eu_host, "second")
+          ]
+      }
+
+      {:ok, vars} = Registry.env_vars(credentials, [])
+      assert values(vars)["SEMAPHORE_REGISTRY_PASSWORD_EU_CENTRAL_1"] == "first"
+      assert Enum.count(vars, &(&1["name"] == "SEMAPHORE_REGISTRY_HOST_EU_CENTRAL_1")) == 1
+    end
+
+    test "a home host with no region in it lists only the copies" do
+      credentials = %{
+        credentials()
+        | replicas: [copy("eu-central-1", @eu_host, "eu-password")]
+      }
+
+      {:ok, vars} = Registry.env_vars(credentials, [])
+
+      assert vars |> Enum.map(& &1["name"]) |> Enum.filter(&regional?/1) == [
+               "SEMAPHORE_REGISTRY_HOST_EU_CENTRAL_1",
+               "SEMAPHORE_REGISTRY_PASSWORD_EU_CENTRAL_1"
+             ]
+    end
+
+    test "sets none when the job sets a SEMAPHORE_REGISTRY_* variable itself" do
+      credentials = %{
+        credentials()
+        | host: @home_host,
+          replicas: [copy("eu-central-1", @eu_host, "eu-password")]
+      }
+
+      assert Registry.env_vars(credentials, ["SEMAPHORE_REGISTRY_HOST_EU_CENTRAL_1"]) ==
+               {:ok, []}
+
+      assert Registry.env_vars(credentials, ["SEMAPHORE_REGISTRY_URL"]) == {:ok, []}
+    end
+  end
+
+  defp copy(region, host, password),
+    do: %InternalApi.Registry.RegionalRegistry{region: region, host: host, password: password}
+
+  defp values(vars), do: Map.new(vars, &{&1["name"], Base.decode64!(&1["value"])})
+
+  defp regional?(name),
+    do: String.starts_with?(name, ["SEMAPHORE_REGISTRY_HOST_", "SEMAPHORE_REGISTRY_PASSWORD_"])
+
   defp credentials do
     InternalApi.Registry.GetCredentialsResponse.new(
       status: ResponseStatus.new(code: ResponseStatus.Code.value(:OK)),

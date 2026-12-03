@@ -272,6 +272,10 @@ defmodule Zebra.Workers.JobRequestFactory.JobRequest do
       name in @sensitive_semaphore_env_vars ->
         true
 
+      # Registry passwords of other regions: SEMAPHORE_REGISTRY_PASSWORD_<REGION>
+      String.starts_with?(name, "SEMAPHORE_REGISTRY_PASSWORD_") ->
+        true
+
       # Everything else is not sensitive
       true ->
         false

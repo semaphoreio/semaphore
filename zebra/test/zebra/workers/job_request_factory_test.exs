@@ -2094,6 +2094,80 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
       assert Enum.reject(injected, &(EnvVarPolicy.reserved?(&1) or &1 in @user_settable)) == []
     end
 
+    test "with copies in other regions, jobs get each region's bucket, host and password" do
+      enable_secondary_provider()
+
+      GrpcMock.stub(Support.FakeServers.CacheApi, :get_s3_credentials, fn _, _ ->
+        %{
+          s3_credentials_response()
+          | replicas: [
+              %InternalApi.Cache.RegionalBucket{
+                region: "eu-central-1",
+                bucket: "cache-bucket-ab2c"
+              }
+            ]
+        }
+      end)
+
+      GrpcMock.stub(Support.FakeServers.RegistryApi, :get_credentials, fn req, _ ->
+        %{
+          registry_credentials_response(req.organization_id)
+          | host: "123456789012.dkr.ecr.us-east-1.amazonaws.com",
+            replicas: [
+              %InternalApi.Registry.RegionalRegistry{
+                region: "eu-central-1",
+                host: "123456789012.dkr.ecr.eu-central-1.amazonaws.com",
+                password: "eu-registry-password"
+              }
+            ]
+        }
+      end)
+
+      job = create_pending_job()
+      {:ok, job} = Worker.process(job)
+      assert job.aasm_state == "enqueued"
+
+      assert env_value(job, "SEMAPHORE_CACHE_S3_BUCKET") == "cache-bucket"
+
+      assert env_value(job, "SEMAPHORE_CACHE_S3_BUCKETS") ==
+               "us-east-1=cache-bucket,eu-central-1=cache-bucket-ab2c"
+
+      assert env_value(job, "SEMAPHORE_REGISTRY_PASSWORD") == @registry_password
+      assert env_value(job, "SEMAPHORE_REGISTRY_PASSWORD_US_EAST_1") == @registry_password
+
+      assert env_value(job, "SEMAPHORE_REGISTRY_HOST_EU_CENTRAL_1") ==
+               "123456789012.dkr.ecr.eu-central-1.amazonaws.com"
+
+      assert env_value(job, "SEMAPHORE_REGISTRY_PASSWORD_EU_CENTRAL_1") == "eu-registry-password"
+
+      sanitized = JobRequest.sanitize(job.request)
+
+      for name <- [
+            "SEMAPHORE_REGISTRY_PASSWORD_US_EAST_1",
+            "SEMAPHORE_REGISTRY_PASSWORD_EU_CENTRAL_1"
+          ] do
+        assert raw_env_value(sanitized, name) == "{SANITIZED}"
+      end
+
+      for name <- [
+            "SEMAPHORE_CACHE_S3_BUCKETS",
+            "SEMAPHORE_REGISTRY_HOST_US_EAST_1",
+            "SEMAPHORE_REGISTRY_HOST_EU_CENTRAL_1"
+          ] do
+        assert raw_env_value(sanitized, name) == raw_env_value(job.request, name)
+      end
+
+      user_names = Enum.map(@job_spec["env_vars"], & &1["name"])
+
+      injected =
+        job.request["env_vars"]
+        |> Enum.map(& &1["name"])
+        |> Enum.filter(&String.starts_with?(&1, "SEMAPHORE"))
+        |> Enum.reject(&(&1 in user_names))
+
+      assert Enum.reject(injected, &(EnvVarPolicy.reserved?(&1) or user_settable?(&1))) == []
+    end
+
     test "with the job API configured, jobs get refresh grants scoped to them" do
       enable_secondary_provider()
       configure_credential_refresh()
@@ -2361,6 +2435,13 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
 
   defp raw_env_value(request, name) do
     request["env_vars"] |> Enum.find(&(&1["name"] == name)) |> Map.fetch!("value")
+  end
+
+  # Per-region copies of the cache and registry variables; their names
+  # depend on the regions, so they are matched by shape.
+  defp user_settable?(name) do
+    name in @user_settable or name == "SEMAPHORE_CACHE_S3_BUCKETS" or
+      Regex.match?(~r/\ASEMAPHORE_REGISTRY_(HOST|PASSWORD)_[A-Z]{2}(_[A-Z]+)+_[0-9]+\z/, name)
   end
 
   defp platform_cache_or_registry_var?(%{"name" => name}) do

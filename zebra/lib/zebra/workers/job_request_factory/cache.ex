@@ -7,6 +7,7 @@ defmodule Zebra.Workers.JobRequestFactory.Cache do
   alias Zebra.Workers.JobRequestFactory.CredentialRefresh
   alias Zebra.Workers.JobRequestFactory.JobRequest
   alias Zebra.Workers.JobRequestFactory.Machine
+  alias Zebra.Workers.JobRequestFactory.RegionalCopies
 
   #
   # If cache_id is nil, we skip injecting cache information,
@@ -229,7 +230,9 @@ defmodule Zebra.Workers.JobRequestFactory.Cache do
 
       refresh = CredentialRefresh.env_vars("SEMAPHORE_CACHE_S3", :s3, credentials)
 
-      {:ok, vars ++ refresh ++ archive_method_env_vars(organization_id)}
+      {:ok,
+       vars ++
+         buckets_env_vars(credentials) ++ refresh ++ archive_method_env_vars(organization_id)}
     end
   end
 
@@ -246,6 +249,26 @@ defmodule Zebra.Workers.JobRequestFactory.Cache do
     ]
 
     {:ok, vars ++ archive_method_env_vars(organization_id)}
+  end
+
+  # With copies in other regions, every region's bucket, home first:
+  # `us-east-1=<bucket>,eu-central-1=<bucket>`. The home values stay in
+  # SEMAPHORE_CACHE_S3_BUCKET and SEMAPHORE_CACHE_S3_REGION.
+  defp buckets_env_vars(credentials) do
+    copies =
+      credentials.replicas
+      |> RegionalCopies.valid(credentials.region, [:bucket])
+      |> Enum.filter(&RegionalCopies.bucket?(&1.bucket))
+
+    if copies == [] or not RegionalCopies.bucket?(credentials.bucket) do
+      []
+    else
+      value =
+        [credentials | copies]
+        |> Enum.map_join(",", &"#{&1.region}=#{&1.bucket}")
+
+      [JobRequest.env_var("SEMAPHORE_CACHE_S3_BUCKETS", value)]
+    end
   end
 
   defp archive_method_env_vars(organization_id) do

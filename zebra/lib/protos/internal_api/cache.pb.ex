@@ -151,7 +151,8 @@ defmodule InternalApi.Cache.GetS3CredentialsResponse do
           session_token: String.t(),
           expires_at: Google.Protobuf.Timestamp.t(),
           refresh_token: String.t(),
-          refresh_token_expires_at: Google.Protobuf.Timestamp.t()
+          refresh_token_expires_at: Google.Protobuf.Timestamp.t(),
+          replicas: [InternalApi.Cache.RegionalBucket.t()]
         }
   defstruct [
     :status,
@@ -163,7 +164,8 @@ defmodule InternalApi.Cache.GetS3CredentialsResponse do
     :session_token,
     :expires_at,
     :refresh_token,
-    :refresh_token_expires_at
+    :refresh_token_expires_at,
+    :replicas
   ]
 
   field(:status, 1, type: InternalApi.ResponseStatus)
@@ -176,6 +178,21 @@ defmodule InternalApi.Cache.GetS3CredentialsResponse do
   field(:expires_at, 8, type: Google.Protobuf.Timestamp)
   field(:refresh_token, 9, type: :string)
   field(:refresh_token_expires_at, 10, type: Google.Protobuf.Timestamp)
+  field(:replicas, 11, repeated: true, type: InternalApi.Cache.RegionalBucket)
+end
+
+defmodule InternalApi.Cache.RegionalBucket do
+  @moduledoc false
+  use Protobuf, syntax: :proto3
+
+  @type t :: %__MODULE__{
+          region: String.t(),
+          bucket: String.t()
+        }
+  defstruct [:region, :bucket]
+
+  field(:region, 1, type: :string)
+  field(:bucket, 2, type: :string)
 end
 
 defmodule InternalApi.Cache.CacheService.Service do

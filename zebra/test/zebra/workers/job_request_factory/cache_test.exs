@@ -492,6 +492,64 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
       assert {:ok, []} = Cache.env_vars(job, credentials, @org_id, ["SEMAPHORE_CACHE_BACKEND"])
     end
 
+    test "with copies in other regions, every region's bucket, home first", %{job: job} do
+      credentials = %{
+        s3_credentials()
+        | replicas: [bucket_copy("eu-central-1", "cache-bucket-ab2c")]
+      }
+
+      assert {:ok, envs} = Cache.env_vars(job, credentials, @org_id)
+
+      {expires_at, others} = List.pop_at(expected_s3_envs(), -1)
+
+      assert envs ==
+               others ++
+                 [
+                   %{
+                     "name" => "SEMAPHORE_CACHE_S3_BUCKETS",
+                     "value" =>
+                       Base.encode64("us-east-1=cache-bucket,eu-central-1=cache-bucket-ab2c")
+                   },
+                   expires_at
+                 ]
+    end
+
+    test "copies with a malformed region or bucket, or the home region, are left out",
+         %{job: job} do
+      bad = [
+        bucket_copy("EU-CENTRAL-1", "cache-bucket-ab2c"),
+        bucket_copy("eu-central-1 x", "cache-bucket-ab2c"),
+        bucket_copy("us-east-1", "cache-bucket-ab2c"),
+        bucket_copy("eu-west-1", ""),
+        bucket_copy("eu-west-2", "a,b=c"),
+        bucket_copy("eu-west-3", "Cache_Bucket"),
+        bucket_copy(nil, "cache-bucket-ab2c")
+      ]
+
+      assert {:ok, envs} = Cache.env_vars(job, %{s3_credentials() | replicas: bad}, @org_id)
+      assert envs == expected_s3_envs()
+
+      credentials = %{
+        s3_credentials()
+        | replicas: bad ++ [bucket_copy("eu-central-1", "cache-bucket-ab2c")]
+      }
+
+      assert {:ok, envs} = Cache.env_vars(job, credentials, @org_id)
+
+      assert Enum.find(envs, &(&1["name"] == "SEMAPHORE_CACHE_S3_BUCKETS"))["value"] ==
+               Base.encode64("us-east-1=cache-bucket,eu-central-1=cache-bucket-ab2c")
+    end
+
+    test "sets none when the job sets a SEMAPHORE_CACHE_* variable itself, copies included",
+         %{job: job} do
+      credentials = %{
+        s3_credentials()
+        | replicas: [bucket_copy("eu-central-1", "cache-bucket-ab2c")]
+      }
+
+      assert {:ok, []} = Cache.env_vars(job, credentials, @org_id, ["SEMAPHORE_CACHE_S3_BUCKETS"])
+    end
+
     test "the SFTP variables do not depend on the job's own variables", %{job: job} do
       assert {:ok, envs} = Cache.env_vars(job, @cache, @org_id, ["SEMAPHORE_CACHE_URL"])
       assert envs == expected_envs(false)
@@ -514,6 +572,9 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
       expires_at: Google.Protobuf.Timestamp.new(seconds: 1_800_000_000)
     )
   end
+
+  defp bucket_copy(region, bucket),
+    do: %InternalApi.Cache.RegionalBucket{region: region, bucket: bucket}
 
   defp stub_s3_credentials_not_called do
     test_pid = self()

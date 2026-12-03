@@ -108,6 +108,27 @@ defmodule Zebra.Workers.JobRequestFactory.JobRequestTest do
              } = JobRequest.sanitize(request)
     end
 
+    test "sanitizes the registry passwords of other regions, not their hosts" do
+      request = %{
+        "env_vars" => [
+          JobRequest.env_var("SEMAPHORE_REGISTRY_HOST_EU_CENTRAL_1", "host"),
+          JobRequest.env_var("SEMAPHORE_REGISTRY_PASSWORD_EU_CENTRAL_1", "very-sensitive"),
+          JobRequest.env_var("SEMAPHORE_CACHE_S3_BUCKETS", "us-east-1=b")
+        ]
+      }
+
+      assert %{
+               "env_vars" => [
+                 %{"name" => "SEMAPHORE_REGISTRY_HOST_EU_CENTRAL_1", "value" => "aG9zdA=="},
+                 %{
+                   "name" => "SEMAPHORE_REGISTRY_PASSWORD_EU_CENTRAL_1",
+                   "value" => "{SANITIZED}"
+                 },
+                 %{"name" => "SEMAPHORE_CACHE_S3_BUCKETS", "value" => "dXMtZWFzdC0xPWI="}
+               ]
+             } = JobRequest.sanitize(request)
+    end
+
     test "sanitizes all non SEMAPHORE_* environment variables (old request)" do
       request = %{
         "environment_variables" => [
