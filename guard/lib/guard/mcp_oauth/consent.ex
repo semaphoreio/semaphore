@@ -13,7 +13,8 @@ defmodule Guard.McpOAuth.Consent do
 
   @doc """
   The app's self-reported name as shown to the user: without control or
-  invisible formatting characters (e.g. bidirectional overrides), trimmed, and
+  invisible formatting characters (e.g. bidirectional overrides) or blank
+  filler letters (e.g. U+3164), trimmed, and
   cut to #{@max_name_length} characters. Falls back to the client_id when
   nothing is left.
   """
@@ -21,7 +22,7 @@ defmodule Guard.McpOAuth.Consent do
   def display_name(name, client_id) when is_binary(name) do
     if String.valid?(name) do
       name
-      |> String.replace(~r/[\p{Cc}\p{Cf}]/u, "")
+      |> String.replace(~r/[\p{Cc}\p{Cf}\x{115F}\x{1160}\x{2800}\x{3164}\x{FFA0}]/u, "")
       |> String.trim()
       |> truncate()
       |> case do
@@ -36,20 +37,31 @@ defmodule Guard.McpOAuth.Consent do
   def display_name(_name, client_id), do: client_id
 
   @doc """
-  Where the authorization code is sent, as `{host, kind}`:
-  - `:local` for loopback redirects (an app on the user's own computer),
-  - `:remote` for an ASCII host on the internet,
-  - `:unusual` for a host with non-ASCII characters, shown percent-encoded so a
-    look-alike of a known domain cannot pass for it.
+  Where the authorization code is sent, as `{shown, kind}`:
+  - `:local` for loopback http(s) redirects (an app on the user's own computer),
+  - `:remote` for an http(s) redirect to a plain host on the internet,
+  - `:app` for a private-use scheme (RFC 8252, section 7.1) such as
+    `cursor://...` or `com.example.app:/cb`: the app on this computer that
+    handles `<scheme>:` links, shown as `"<scheme>:"`,
+  - `:unusual` for anything that could make the shown host differ from where a
+    browser goes: userinfo, a backslash, whitespace or control characters, or a
+    host outside `[A-Za-z0-9.-]` (shown percent-encoded so a look-alike of a
+    known domain cannot pass for it).
 
   Only the host (and a non-default port) is shown: userinfo such as
   `https://semaphoreci.com@attacker.example/` never appears as the host.
   """
-  @spec redirect_destination(String.t() | nil) :: {String.t(), :local | :remote | :unusual}
+  @spec redirect_destination(String.t() | nil) ::
+          {String.t(), :local | :remote | :app | :unusual}
   def redirect_destination(redirect_uri) when is_binary(redirect_uri) do
     case URI.parse(redirect_uri) do
-      %URI{host: host} = uri when is_binary(host) and host != "" ->
-        destination(uri)
+      %URI{scheme: scheme} = uri when scheme in ["http", "https"] ->
+        web_destination(uri, redirect_uri)
+
+      %URI{scheme: scheme} when is_binary(scheme) ->
+        if scheme =~ ~r/\A[a-z][a-z0-9+.\-]*\z/ and not ambiguous?(redirect_uri),
+          do: {scheme <> ":", :app},
+          else: {"unknown", :unusual}
 
       _ ->
         {"unknown", :unusual}
@@ -65,21 +77,38 @@ defmodule Guard.McpOAuth.Consent do
     max(div(max_age, 86_400), 1)
   end
 
-  defp destination(%URI{host: host} = uri) when host in ["localhost", "127.0.0.1", "::1"] do
-    {with_port(host, uri), :local}
-  end
+  defp web_destination(%URI{host: host}, _raw) when host in [nil, ""],
+    do: {"unknown", :unusual}
 
-  defp destination(%URI{host: host} = uri) do
-    if ascii_host?(host) do
-      {with_port(host, uri), :remote}
-    else
-      {with_port(URI.encode(host), uri), :unusual}
+  defp web_destination(%URI{host: host, userinfo: userinfo} = uri, raw) do
+    cond do
+      # No host can be trusted: URI.parse and the browser would pick different ones.
+      ambiguous?(raw) ->
+        {"unknown", :unusual}
+
+      userinfo != nil or not plain_host?(host) ->
+        {with_port(URI.encode(host, &URI.char_unreserved?/1), uri), :unusual}
+
+      host in ["localhost", "127.0.0.1", "::1"] ->
+        {with_port(host, uri), :local}
+
+      true ->
+        {with_port(host, uri), :remote}
     end
   end
 
-  defp ascii_host?(host), do: host =~ ~r/\A[\x21-\x7e]+\z/
+  # Browsers (WHATWG URL) read a backslash as a slash in http(s) URLs while
+  # URI.parse keeps it in the authority, so `https://evil.example\@host/` would
+  # show `host` and deliver to evil.example. Whitespace and control characters
+  # are stripped or rejected differently by different parsers.
+  defp ambiguous?(raw), do: raw =~ ~r/[\\\s\x00-\x1f\x7f]/
+
+  # A DNS name, or an IPv6 literal (URI.parse drops the brackets).
+  defp plain_host?(host),
+    do: host =~ ~r/\A[A-Za-z0-9.\-]+\z/ or host =~ ~r/\A[0-9A-Fa-f:.]+\z/
 
   defp with_port(host, %URI{scheme: scheme, port: port}) do
+    host = if String.contains?(host, ":"), do: "[#{host}]", else: host
     if port in [nil, URI.default_port(scheme || "")], do: host, else: "#{host}:#{port}"
   end
 
