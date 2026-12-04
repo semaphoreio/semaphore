@@ -36,16 +36,24 @@ defmodule Zebra.Workers.JobFinishedCallbackWorker do
     job_id = job.id
     log(job_id, "Transitioning from #{job.aasm_state} -> finished with '#{result}' result.")
 
-    if Job.finished?(job) do
-      log(job_id, "Job already finished")
-    else
-      case Job.finish(job, result) do
-        {:ok, _} ->
-          log(job_id, "Job finished")
+    cond do
+      Job.finished?(job) ->
+        log(job_id, "Job already finished")
 
-        {:error, reason} ->
-          log(job_id, "Job could not be finished: #{inspect(reason)}, dropping callback.")
-      end
+      # Pending and enqueued jobs have not been handed to an agent. A finish
+      # for one comes from the agent of an earlier attempt that was lost and
+      # requeued; the attempt that runs now reports its own.
+      Job.pending?(job) or Job.enqueued?(job) ->
+        log(job_id, "Job is '#{job.aasm_state}', dropping callback of an earlier attempt.")
+
+      true ->
+        case Job.finish(job, result) do
+          {:ok, _} ->
+            log(job_id, "Job finished")
+
+          {:error, reason} ->
+            log(job_id, "Job could not be finished: #{inspect(reason)}, dropping callback.")
+        end
     end
   end
 

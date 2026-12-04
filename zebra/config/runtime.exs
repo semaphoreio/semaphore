@@ -127,6 +127,10 @@ if config_env() == :prod do
   # Comma separated keys that agent events from the hosted agent provider are
   # signed with. Required, at least 32 bytes each, where those events are consumed.
   config :zebra, agent_events_signing_keys: System.get_env("AGENT_EVENTS_SIGNING_KEYS") # sobelow_skip ["Config.Secrets"]
+  # How many times a job whose machine was taken back by the provider runs again
+  # before it fails. 0 fails it on the first loss.
+  config :zebra,
+    agent_lost_max_retries: String.to_integer(System.get_env("AGENT_LOST_MAX_RETRIES", "1"))
   config :zebra, dt_api_endpoint: System.fetch_env!("INTERNAL_API_URL_GOFER")
   config :zebra, feature_api_endpoint: System.fetch_env!("INTERNAL_API_URL_FEATURE")
   config :zebra, loghub2_api_endpoint: System.fetch_env!("INTERNAL_API_URL_LOGHUB2")

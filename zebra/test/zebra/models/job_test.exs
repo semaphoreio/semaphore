@@ -502,6 +502,36 @@ defmodule Zebra.Models.JobTest do
     end
   end
 
+  describe ".requeue_lost" do
+    test "a job handed to an agent goes back to pending and counts the retry" do
+      for state <- [:scheduled, :"waiting-for-agent", :started] do
+        {:ok, job} = Support.Factories.Job.create(state)
+
+        assert {:ok, job} = Job.requeue_lost(job)
+        assert Job.pending?(job)
+        assert job.agent_lost_retries == 1
+
+        {:ok, _} = Job.update(job, %{aasm_state: Job.state_started()})
+        {:ok, job} = Job.find(job.id)
+
+        assert {:ok, job} = Job.requeue_lost(job)
+        assert job.agent_lost_retries == 2
+      end
+    end
+
+    test "a job not handed to an agent, or finished, is not requeued" do
+      for state <- [:pending, :enqueued, :finished] do
+        {:ok, job} = Support.Factories.Job.create(state)
+
+        assert {:error, :invalid_transition} = Job.requeue_lost(job)
+
+        {:ok, again} = Job.find(job.id)
+        assert again.aasm_state == job.aasm_state
+        assert is_nil(again.agent_lost_retries)
+      end
+    end
+  end
+
   describe ".stop" do
     test "it stops the job" do
       [

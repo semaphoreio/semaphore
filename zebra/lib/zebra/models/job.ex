@@ -43,7 +43,7 @@ defmodule Zebra.Models.Job do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   @required_fields ~w(name organization_id project_id aasm_state created_at updated_at machine_type spec)a
-  @optional_fields ~w(build_id priority execution_time_limit deployment_target_id repository_id enqueued_at scheduled_at started_at finished_at request index port name machine_os_image failure_reason result agent_id agent_name agent_ip_address agent_ctrl_port agent_auth_token agent_provider agent_address_updated_at private_ssh_key expires_at original_job_id)a
+  @optional_fields ~w(build_id priority execution_time_limit deployment_target_id repository_id enqueued_at scheduled_at started_at finished_at request index port name machine_os_image failure_reason result agent_id agent_name agent_ip_address agent_ctrl_port agent_auth_token agent_provider agent_address_updated_at agent_lost_retries private_ssh_key expires_at original_job_id)a
 
   schema "jobs" do
     belongs_to(:task, Zebra.Models.Task, foreign_key: :build_id)
@@ -74,6 +74,9 @@ defmodule Zebra.Models.Job do
     # When the provider observed the agent address above; nil is the address
     # the agent had when the job got it.
     field(:agent_address_updated_at, :utc_datetime_usec)
+    # How many times the job went back to the queue because the machine under
+    # its agent was taken back; nil is never.
+    field(:agent_lost_retries, :integer)
     field(:private_ssh_key, :string)
     field(:execution_time_limit, :integer, default: 24 * 60 * 60)
     field(:priority, :integer)
@@ -561,6 +564,39 @@ defmodule Zebra.Models.Job do
     |> Zebra.LegacyRepo.all()
     |> Enum.map(fn {id, artifact_store_id} -> {Ecto.UUID.cast!(id), artifact_store_id} end)
     |> Map.new()
+  end
+
+  @doc """
+  Puts a job whose agent was lost back to pending, so it runs again from the
+  start on a new agent, under the same job id.
+
+  Only a job that has been handed to an agent can be requeued. Everything the
+  previous attempt was given is cleared: its agent, its request (rebuilt from
+  the spec with fresh secrets and keys by the request factory), and its
+  timestamps, so the time limit and the job duration count from the new start.
+  """
+  def requeue_lost(job) do
+    if job.aasm_state in [state_scheduled(), state_waiting_for_agent(), state_started()] do
+      update(job, %{
+        aasm_state: state_pending(),
+        agent_lost_retries: (job.agent_lost_retries || 0) + 1,
+        enqueued_at: nil,
+        scheduled_at: nil,
+        started_at: nil,
+        request: nil,
+        private_ssh_key: nil,
+        agent_id: nil,
+        agent_name: "",
+        agent_ip_address: nil,
+        agent_ctrl_port: nil,
+        agent_auth_token: nil,
+        agent_provider: nil,
+        agent_address_updated_at: nil,
+        port: nil
+      })
+    else
+      {:error, :invalid_transition}
+    end
   end
 
   def wait_for_agent(job) do

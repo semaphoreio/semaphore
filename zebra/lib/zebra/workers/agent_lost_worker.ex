@@ -1,11 +1,17 @@
 defmodule Zebra.Workers.AgentLostWorker do
   @moduledoc """
-  Fails the job of a hosted agent whose machine is gone.
+  Runs again, or fails, the job of a hosted agent whose machine is gone.
 
   The secondary agent provider publishes AgentLost when the machine under an
   occupied agent is taken back or terminated. That job can never report back,
-  so without this it would run until its execution time limit. The job is
-  finished as failed with a reason the job page shows. It is not retried.
+  so without this it would run until its execution time limit.
+
+  A machine taken back by the provider (PREEMPTED) is not the job's fault: the
+  job goes back to pending under the same id and runs again from the start on
+  a new agent, up to `agent_lost_max_retries` times (default 1). A job that
+  targets a deployment, that someone asked to stop, or that used up its
+  retries is finished as failed with a reason the job page shows, as is a job
+  whose machine was lost for any other reason.
 
   The provider has already released the agent, so nothing is released here.
   Delivery is at least once: a job that is already finished, that runs on a
@@ -26,7 +32,10 @@ defmodule Zebra.Workers.AgentLostWorker do
   alias InternalApi.HostedAgentEvents.AgentLost.Reason
   alias Zebra.LegacyRepo, as: Repo
   alias Zebra.Models.Job
+  alias Zebra.Models.JobStopRequest
   alias Zebra.Workers.Agent.HostedAgent
+
+  import Ecto.Query
 
   def handle_message(raw_message) do
     Watchman.benchmark("agent_lost.process.duration", fn ->
@@ -61,6 +70,17 @@ defmodule Zebra.Workers.AgentLostWorker do
         log(job.id, "Job already finished.")
         :already_finished
 
+      # Pending and enqueued jobs have not been handed to an agent, so no agent
+      # of theirs can be lost. This is a message about an earlier attempt that
+      # was already requeued.
+      Job.pending?(job) or Job.enqueued?(job) ->
+        log(job.id, "Job is '#{job.aasm_state}', it has no agent to lose, ignoring.")
+        :ignored
+
+      stale?(job, message) ->
+        log(job.id, "Loss happened before the job was scheduled again, ignoring.")
+        :ignored
+
       not Job.hosted?(job.machine_type) ->
         log(job.id, "Job is not on a hosted agent, ignoring.")
         :ignored
@@ -74,16 +94,76 @@ defmodule Zebra.Workers.AgentLostWorker do
         :ignored
 
       true ->
-        finish(job, message)
+        retry_or_finish(job, message)
     end
   end
+
+  # After a requeue the job is scheduled again without an agent recorded, so
+  # a redelivered loss of the earlier agent passes the agent check above. The
+  # loss time tells them apart: an earlier loss happened before this schedule.
+  defp stale?(job, message) do
+    (job.agent_lost_retries || 0) > 0 and not has_agent?(job) and
+      not is_nil(job.scheduled_at) and not is_nil(message.at) and
+      message.at.seconds < DateTime.to_unix(job.scheduled_at)
+  end
+
+  defp retry_or_finish(job, message) do
+    case retry_decision(job, message) do
+      :retry -> requeue(job, message)
+      {:no_retry, why} -> finish(job, message, why)
+    end
+  end
+
+  defp retry_decision(job, message) do
+    retries = job.agent_lost_retries || 0
+
+    cond do
+      message.reason != :PREEMPTED -> {:no_retry, :reason}
+      present?(job.deployment_target_id) -> {:no_retry, :deployment}
+      stop_requested?(job) -> {:no_retry, :stop_requested}
+      retries >= max_retries() and retries > 0 -> {:no_retry, :retries_exhausted}
+      retries >= max_retries() -> {:no_retry, :retries_disabled}
+      true -> :retry
+    end
+  end
+
+  defp requeue(job, message) do
+    case Job.requeue_lost(job) do
+      {:ok, job} ->
+        log(
+          job.id,
+          "Agent '#{message.agent_id}' lost, job requeued (retry #{job.agent_lost_retries})"
+        )
+
+        :requeued
+
+      {:error, :invalid_transition} ->
+        log(job.id, "Job is in '#{job.aasm_state}', can not requeue it.")
+        :ignored
+
+      {:error, e} ->
+        raise "could not requeue job #{job.id}: #{inspect(e)}"
+    end
+  end
+
+  defp stop_requested?(job) do
+    JobStopRequest
+    |> where([r], r.job_id == ^job.id)
+    |> Repo.exists?()
+  end
+
+  def max_retries, do: Application.get_env(:zebra, :agent_lost_max_retries, 1)
+
+  defp present?(nil), do: false
+  defp present?(""), do: false
+  defp present?(_), do: true
 
   # A job whose agent was occupied but not recorded yet has no agent id and no
   # provider. It can only be named by the provider that gave it the agent.
   defp has_agent?(job), do: job.agent_id not in [nil, ""]
 
-  defp finish(job, message) do
-    failure_reason = failure_reason(message.reason)
+  defp finish(job, message, why) do
+    failure_reason = failure_reason(message.reason, why)
 
     case Job.finish(job, Job.result_failed(), %{failure_reason: failure_reason}) do
       {:ok, _} ->
@@ -98,6 +178,13 @@ defmodule Zebra.Workers.AgentLostWorker do
         raise "could not fail job #{job.id}: #{inspect(e)}"
     end
   end
+
+  def failure_reason(:PREEMPTED, :retries_exhausted),
+    do:
+      "The machine running this job was stopped by the infrastructure provider, " <>
+        "also after the job was started again."
+
+  def failure_reason(reason, _why), do: failure_reason(reason)
 
   def failure_reason(:PREEMPTED),
     do: "The machine running this job was stopped by the infrastructure provider."

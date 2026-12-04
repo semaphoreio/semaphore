@@ -15,6 +15,11 @@ defmodule Zebra.Workers.JobTeardownCallbackWorker do
       job_id = message["job_hash_id"]
 
       case Job.find(job_id) do
+        {:ok, job} when job.aasm_state in ["pending", "enqueued"] ->
+          # Not handed to an agent: the teardown is from an earlier attempt
+          # whose agent was lost, and the provider already released it.
+          log(job_id, "Job is '#{job.aasm_state}', dropping teardown of an earlier attempt")
+
         {:ok, job} ->
           log(job_id, "Job found, releasing agent")
 

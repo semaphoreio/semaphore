@@ -22,6 +22,34 @@ defmodule Zebra.Workers.JobFinishedCallbackWorkerTest do
       refute is_nil(job.finished_at)
     end
 
+    test "a callback for a requeued job from the lost attempt is dropped" do
+      for state <- [:pending, :enqueued] do
+        {:ok, job} = Support.Factories.Job.create(state, %{agent_lost_retries: 1})
+
+        payload = %{"result" => "passed"} |> Poison.encode!()
+        callback_message = %{"job_hash_id" => job.id, "payload" => payload} |> Poison.encode!()
+
+        W.handle_message(callback_message)
+
+        {:ok, again} = Job.find(job.id)
+        assert again.aasm_state == job.aasm_state
+        assert is_nil(again.result)
+      end
+    end
+
+    test "a callback for a scheduled job without a recorded agent still finishes it" do
+      {:ok, job} = Support.Factories.Job.create(:scheduled)
+
+      payload = %{"result" => "passed"} |> Poison.encode!()
+      callback_message = %{"job_hash_id" => job.id, "payload" => payload} |> Poison.encode!()
+
+      W.handle_message(callback_message)
+
+      {:ok, job} = Job.find(job.id)
+      assert Job.finished?(job)
+      assert Job.passed?(job)
+    end
+
     test "when the payload result is nil => saves false" do
       {:ok, job} = Support.Factories.Job.create(:started)
 
