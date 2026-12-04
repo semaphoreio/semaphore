@@ -174,6 +174,130 @@ defmodule GithubNotifier.StatusTest do
       assert Cachex.get!(:store, "terminal/#{status_key()}") == nil
     end
 
+    test "raises a busy error and does not mark the status as sent while another delivery is in flight" do
+      stub_busy()
+
+      assert_raise GithubNotifier.Status.BusyError,
+                   ~r/retrying: #{Regex.escape(status_key())}/,
+                   fn ->
+                     GithubNotifier.Status.create(success_data(), "req-1")
+                   end
+
+      assert Cachex.get!(:store, "#{status_key()}/success/The build passed on Semaphore 2.0.") ==
+               nil
+
+      assert Cachex.get!(:store, "terminal/#{status_key()}") == nil
+    end
+
+    test "delivers the status on the retry after a busy reply" do
+      stub_busy()
+
+      assert_raise GithubNotifier.Status.BusyError, fn ->
+        GithubNotifier.Status.create(success_data(), "req-1")
+      end
+
+      test_pid = self()
+
+      GrpcMock.stub(RepositoryHubMock, :create_build_status, fn req, _stream ->
+        send(test_pid, {:build_status, req.status, req.context})
+        Support.Factories.create_build_status_response()
+      end)
+
+      assert :ok = GithubNotifier.Status.create(success_data(), "req-2")
+      assert_receive {:build_status, :SUCCESS, @context}
+      assert Cachex.get!(:store, "terminal/#{status_key()}") == true
+    end
+
+    test "keeps raising a busy error for as long as the check stays busy" do
+      stub_busy()
+
+      for attempt <- 1..3 do
+        assert_raise GithubNotifier.Status.BusyError, fn ->
+          GithubNotifier.Status.create(success_data(), "req-#{attempt}")
+        end
+      end
+
+      assert Cachex.get!(:store, "terminal/#{status_key()}") == nil
+    end
+
+    test "treats an unavailable reply with any other message as a failure, not as busy" do
+      GrpcMock.stub(RepositoryHubMock, :create_build_status, fn _req, _stream ->
+        raise GRPC.RPCError, status: GRPC.Status.unavailable(), message: "GitHub is unavailable."
+      end)
+
+      error =
+        assert_raise RuntimeError, fn ->
+          GithubNotifier.Status.create(success_data(), "req-1")
+        end
+
+      assert error.message =~ "Failed to deliver success status"
+    end
+
+    test "treats another status code with the busy message as a failure, not as busy" do
+      GrpcMock.stub(RepositoryHubMock, :create_build_status, fn _req, _stream ->
+        raise GRPC.RPCError,
+          status: GRPC.Status.failed_precondition(),
+          message: "Status delivery for this check is already in progress"
+      end)
+
+      assert_raise RuntimeError, ~r/Failed to deliver success status/, fn ->
+        GithubNotifier.Status.create(success_data(), "req-1")
+      end
+    end
+
+    test "raises a busy error for a list when every failed status was busy" do
+      test_pid = self()
+      block_context = "ci/semaphoreci/push: Block A"
+
+      GrpcMock.stub(RepositoryHubMock, :create_build_status, fn req, _stream ->
+        if req.context == block_context do
+          raise GRPC.RPCError,
+            status: GRPC.Status.unavailable(),
+            message: "Status delivery for this check is already in progress"
+        else
+          send(test_pid, {:build_status, req.status, req.context})
+          Support.Factories.create_build_status_response()
+        end
+      end)
+
+      statuses = [
+        success_data(context: block_context, description: "Block A passed"),
+        success_data()
+      ]
+
+      assert_raise GithubNotifier.Status.BusyError, ~r/1 of 2 statuses/, fn ->
+        GithubNotifier.Status.create(statuses, "req-1")
+      end
+
+      assert_receive {:build_status, :SUCCESS, @context}
+    end
+
+    test "raises a failure for a list when a busy status sits next to a real failure" do
+      block_context = "ci/semaphoreci/push: Block A"
+
+      GrpcMock.stub(RepositoryHubMock, :create_build_status, fn req, _stream ->
+        if req.context == block_context do
+          raise GRPC.RPCError,
+            status: GRPC.Status.unavailable(),
+            message: "Status delivery for this check is already in progress"
+        else
+          Support.Factories.create_build_status_response(:SERVICE_ERROR)
+        end
+      end)
+
+      statuses = [
+        success_data(context: block_context, description: "Block A passed"),
+        success_data()
+      ]
+
+      error =
+        assert_raise RuntimeError, fn ->
+          GithubNotifier.Status.create(statuses, "req-1")
+        end
+
+      assert error.message =~ "Failed to deliver 2 of 2 statuses"
+    end
+
     test "sends the pipeline id as source_id" do
       test_pid = self()
 
@@ -285,13 +409,21 @@ defmodule GithubNotifier.StatusTest do
           message: "Status delivery for this check is already in progress"
       end)
 
-      assert_raise RuntimeError, ~r/Failed to deliver success status/, fn ->
+      assert_raise GithubNotifier.Status.BusyError, ~r/retrying/, fn ->
         GithubNotifier.Status.create(success_data(), "req-2")
       end
 
       assert conn_pid(status_key()) == pid
       assert Process.alive?(pid)
     end
+  end
+
+  defp stub_busy do
+    GrpcMock.stub(RepositoryHubMock, :create_build_status, fn _req, _stream ->
+      raise GRPC.RPCError,
+        status: GRPC.Status.unavailable(),
+        message: "Status delivery for this check is already in progress"
+    end)
   end
 
   defp conn_pid(status_key) do
