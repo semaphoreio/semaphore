@@ -250,6 +250,21 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
       assert :counters.get(zebra_calls, 1) <= 20
     end
 
+    test "a page load through load/3 is capped at 5000 jobs too", ctx do
+      stub_pipeline_pages(ctx.counters, Enum.map(1..10, &[pipeline(&1)]))
+      zebra_calls = :counters.new(1, [])
+
+      GrpcMock.stub(InternalJobMock, :list, fn req, _stream ->
+        :counters.add(zebra_calls, 1, 1)
+        jobs_page(hd(req.ppl_ids), 500, "next-#{System.unique_integer([:positive])}")
+      end)
+
+      assert {:ok, data} = Repo.load(@org_id, "admin", %{})
+
+      assert length(data.active_jobs) == 5_000
+      assert :counters.get(zebra_calls, 1) <= 20
+    end
+
     test "every lookup gets its first page, even when one pipeline page has many jobs", ctx do
       # Slow plumber pages: the first lookup runs far ahead of the others.
       stub_pipeline_pages(ctx.counters, Enum.map(1..10, &[pipeline(&1)]), delay: 50)
@@ -296,7 +311,7 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
       on_exit(fn -> Application.delete_env(:front, :activity_monitor_fetch_timeout_ms) end)
     end
 
-    test "an organization failure requests nothing from plumber or zebra" do
+    test "an organization failure stops plumber and zebra paging" do
       GrpcMock.stub(OrganizationMock, :describe, fn _req, _stream ->
         raise GRPC.RPCError, status: 14, message: "unavailable"
       end)
@@ -335,6 +350,56 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
       record_backend_calls(self(), pipeline_delay: 100, zebra_delay: 50)
 
       assert {:error, :timeout} = Repo.load(@org_id, "admin", %{})
+      assert_no_backend_calls_after_return()
+    end
+  end
+
+  describe "pipeline paging" do
+    test "starts without waiting for the organization and projects lookups" do
+      GrpcMock.stub(OrganizationMock, :describe, fn _req, _stream ->
+        :timer.sleep(1_000)
+
+        InternalApi.Organization.DescribeResponse.new(
+          status: Support.Factories.status_ok(),
+          organization: Support.Factories.organization()
+        )
+      end)
+
+      GrpcMock.stub(ProjecthubMock, :list, fn _req, _stream ->
+        :timer.sleep(1_000)
+
+        InternalApi.Projecthub.ListResponse.new(
+          metadata: Support.Factories.response_meta(),
+          projects: [Support.Factories.listed_project(name: "front", id: "pr_1")],
+          pagination: InternalApi.Projecthub.PaginationResponse.new(total_pages: 1)
+        )
+      end)
+
+      test_pid = self()
+      started_at = System.monotonic_time(:millisecond)
+
+      GrpcMock.stub(PipelineMock, :list_activity, fn _req, _stream ->
+        send(test_pid, {:first_page_at, System.monotonic_time(:millisecond) - started_at})
+
+        %{next_page_token: "", previous_page_token: "", pipelines: [pipeline(1)]}
+        |> Util.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
+      end)
+
+      assert {:ok, data} = Repo.load(@org_id, "admin", %{})
+      assert ids_of_pipelines(data) == ["ppl_1"]
+      assert_received {:first_page_at, ms}
+      assert ms < 500
+    end
+
+    test "a projects failure stops plumber and zebra paging" do
+      GrpcMock.stub(ProjecthubMock, :list, fn _req, _stream ->
+        :timer.sleep(100)
+        raise GRPC.RPCError, status: 14, message: "unavailable"
+      end)
+
+      record_backend_calls(self(), pipeline_delay: 50, zebra_delay: 50)
+
+      assert {:error, _} = Repo.load(@org_id, "admin", %{})
       assert_no_backend_calls_after_return()
     end
   end
