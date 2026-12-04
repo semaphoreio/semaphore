@@ -49,7 +49,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
          {:ok, exit_func}        <- transition_to_state(ppl_req, {yaml, pfcs, settings}, next_state) do
       {:ok, exit_func}
     else
-      error -> handle_error(error)
+      error -> handle_error(error, psi)
     end
   end
 
@@ -82,7 +82,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
   defp get_and_validate_definition("git", _), do: {:ok, "", nil}
 
   defp get_and_validate_definition(_, ppl_req) do
-    with {:ok, yaml}       <- CodeRepo.get_file(ppl_req.request_args, ppl_req.wf_id),
+    with {:ok, yaml}       <- ppl_req.request_args |> CodeRepo.get_file(ppl_req.wf_id) |> tag_fetch_error(),
          {:ok, definition} <- DefinitionValidator.validate_yaml_string(yaml),
     do: {:ok, yaml, definition}
   end
@@ -148,14 +148,40 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
     do: ppl |> Ppls.changeset(params) |> Repo.update()
   end
 
-  defp handle_error({:error, {:malformed, msg}}) do
+  # Errors that are not :malformed are retried: the item stays in scheduling,
+  # Beholder recovers it until recovery_count reaches its threshold and then
+  # aborts it as "stuck" with no description. When fetching the YAML file still
+  # fails on that last attempt, fail it here instead, keeping the same result
+  # but saying why.
+  defp tag_fetch_error(e = {:error, {:malformed, _}}), do: e
+  defp tag_fetch_error({:error, reason}), do: {:error, {:fetch_failed, reason}}
+  defp tag_fetch_error(result), do: result
+
+  defp handle_error({:error, {:malformed, msg}}, _psi) do
     desc = "Error: #{inspect(msg)}"
     {:ok, fn _, _ ->
       {:ok, %{state: "done", error_description: desc, result: "failed", result_reason: "malformed"}}
     end}
   end
-  defp handle_error(e = {:error, _error}), do: {:ok, fn _, _ -> e end}
-  defp handle_error(error), do: {:ok, fn _, _ -> {:error, error} end}
+  defp handle_error(e = {:error, {:fetch_failed, reason}}, psi) do
+    if last_attempt?(psi) do
+      desc = "Error: could not fetch the pipeline file from the repository: #{describe(reason)}"
+      {:ok, fn _, _ ->
+        {:ok, %{state: "done", error_description: desc, result: "failed", result_reason: "stuck"}}
+      end}
+    else
+      {:ok, fn _, _ -> e end}
+    end
+  end
+  defp handle_error(e = {:error, _error}, _psi), do: {:ok, fn _, _ -> e end}
+  defp handle_error(error, _psi), do: {:ok, fn _, _ -> {:error, error} end}
+
+  defp last_attempt?(%{recovery_count: count}) when is_integer(count),
+    do: count >= Application.get_env(:ppl, :beholder_sub_init_threshold_count)
+  defp last_attempt?(_psi), do: false
+
+  defp describe(reason) when is_binary(reason), do: reason
+  defp describe(reason), do: inspect(reason)
 
   # credo:disable-for-next-line Credo.Check.Design.DuplicatedCode
   def epilogue_handler({:ok, data = %{user_exit_function: %{state: "done"}}}) do

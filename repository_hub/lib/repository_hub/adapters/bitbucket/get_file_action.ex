@@ -9,11 +9,25 @@ defimpl RepositoryHub.Server.GetFileAction, for: RepositoryHub.BitbucketAdapter 
   alias InternalApi.Repository.{GetFileResponse, File}
   import Toolkit
 
+  # guard answers GetRepositoryToken with these exact messages
+  # (guard/lib/guard/grpc_servers/user_server.ex, handle_token_error/3).
+  @token_missing "Token for not found."
+  @token_unavailable "Token temporarily unavailable"
+
+  @owner_must_reconnect "The Bitbucket connection of the project owner is not valid anymore. " <>
+                          "The project owner must reconnect Bitbucket under Account settings > Repository access, " <>
+                          "then start a new workflow."
+
+  @bitbucket_unavailable "Semaphore could not get a Bitbucket access token for the project owner. " <>
+                           "Bitbucket may be unavailable. If this keeps happening, the project owner should " <>
+                           "reconnect Bitbucket under Account settings > Repository access."
+
   @impl true
   def execute(adapter, request) do
     adapter
     |> BitbucketAdapter.multi(request.repository_id)
     |> RepositoryHub.Repo.transaction()
+    |> explain_token_error()
     |> unwrap(fn context ->
       # Bitbucket requires a ref in the URL path, so fall back to the stored default branch
       commit_sha =
@@ -36,6 +50,17 @@ defimpl RepositoryHub.Server.GetFileAction, for: RepositoryHub.BitbucketAdapter 
       |> wrap()
     end)
   end
+
+  # A missing or dead owner grant stays broken until the owner reconnects:
+  # answer NOT_FOUND so callers stop retrying. A transient token failure
+  # stays retryable (UNAVAILABLE). Both say what is wrong and who can fix it.
+  defp explain_token_error({:error, :bitbucket_token, @token_missing, _changes}),
+    do: fail_with(:not_found, @owner_must_reconnect)
+
+  defp explain_token_error({:error, :bitbucket_token, @token_unavailable <> _, _changes}),
+    do: fail_with(:unavailable, @bitbucket_unavailable)
+
+  defp explain_token_error(result), do: result
 
   @impl true
   def validate(_adapter, request) do
