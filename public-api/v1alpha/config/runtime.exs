@@ -18,9 +18,14 @@ config :pipelines_api, :audit_logging, System.get_env("AUDIT_LOGGING") == "true"
 config :pipelines_api, :amqp_url, System.get_env("AMQP_URL")
 
 # Job logs streamed at once per pod (see PipelinesAPI.Logs.Limiter).
-config :pipelines_api,
-       :logs_max_concurrent,
-       String.to_integer(System.get_env("LOGS_MAX_CONCURRENT") || "4")
+logs_max_concurrent = String.to_integer(System.get_env("LOGS_MAX_CONCURRENT") || "8")
+
+if logs_max_concurrent < 1 do
+  raise ArgumentError,
+        "LOGS_MAX_CONCURRENT must be at least 1, got #{logs_max_concurrent}"
+end
+
+config :pipelines_api, :logs_max_concurrent, logs_max_concurrent
 
 if System.get_env("AMQP_URL") != nil do
   config :amqp,
