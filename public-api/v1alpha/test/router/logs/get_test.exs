@@ -975,14 +975,17 @@ defmodule PipelinesAPI.Logs.Get.Test do
       GrpcMock.stub(LoghubMock, :stream_log_events, fn _, _ -> flunk("must not call loghub") end)
       holders = fill_limiter()
 
-      assert {503, _, "Logs are temporarily unavailable, please retry"} =
+      assert {503, headers, "Logs are temporarily unavailable, please retry"} =
                get_logs(ctx.cloud_job.id, ctx.user_id)
+
+      assert List.keyfind(headers, "retry-after", 0) == {"retry-after", "5"}
 
       Enum.each(holders, &send(&1, :finish))
       wait_for_free_slots()
 
       stub_small_log()
-      assert {200, _, _} = get_logs(ctx.cloud_job.id, ctx.user_id, false)
+      assert {200, headers, _} = get_logs(ctx.cloud_job.id, ctx.user_id, false)
+      refute List.keyfind(headers, "retry-after", 0)
     end
 
     test "self-hosted jobs are not capped", ctx do
