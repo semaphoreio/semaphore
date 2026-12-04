@@ -44,8 +44,23 @@ defmodule Guard.McpOAuth.Register do
     end
   end
 
+  # Only RFC 3986 characters. A backslash, whitespace or control character
+  # makes browsers and URI.parse disagree on the host (browsers read a backslash as
+  # a slash in https URLs), so the host shown on the consent screen would not be where
+  # the code goes. Userinfo is never needed in a redirect URI and only serves to
+  # disguise the host.
+  @rfc3986_chars ~r/\A[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+\z/
+
   defp valid_redirect_uri?(uri) when is_binary(uri) do
-    case URI.parse(uri) do
+    Regex.match?(@rfc3986_chars, uri) and valid_redirect_target?(URI.parse(uri))
+  end
+
+  defp valid_redirect_uri?(_), do: false
+
+  defp valid_redirect_target?(%URI{userinfo: userinfo}) when userinfo != nil, do: false
+
+  defp valid_redirect_target?(parsed) do
+    case parsed do
       %URI{scheme: "https", host: host} when is_binary(host) and host != "" ->
         true
 
@@ -59,8 +74,6 @@ defmodule Guard.McpOAuth.Register do
         false
     end
   end
-
-  defp valid_redirect_uri?(_), do: false
 
   defp create_client(metadata) do
     client_id = generate_client_id()
