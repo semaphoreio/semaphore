@@ -16,11 +16,11 @@ defmodule PipelinesAPI.Logs.Limiter do
   If the limiter itself can't be reached (e.g. while it restarts), callers
   get `{:error, :busy}` too, so the endpoint answers 503 instead of crashing.
 
-  Size: `LOGS_MAX_CONCURRENT` (default 4). A streamed log holds about 1MiB
-  before the response starts (the buffer that picks the response shape),
-  then one loghub batch plus well under 1MiB of flow-controlled read-ahead,
-  however slowly the client reads (see `PipelinesAPI.LoghubClient`). The
-  default fits small deployments; bigger pods can raise it. loghub caps its
+  Size: `LOGS_MAX_CONCURRENT` (default 8, must be at least 1). A streamed
+  log holds about 1MiB before the response starts (the buffer that picks the
+  response shape), then one loghub batch plus well under 1MiB of
+  flow-controlled read-ahead, however slowly the client reads (see
+  `PipelinesAPI.LoghubClient`), about 2MiB per stream in all. loghub caps its
   own concurrent streams per pod too, so a much higher cap here mostly turns
   into waiting on loghub.
 
@@ -31,7 +31,7 @@ defmodule PipelinesAPI.Logs.Limiter do
 
   alias PipelinesAPI.Util.Metrics
 
-  @default_max_concurrent 4
+  @default_max_concurrent 8
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: Keyword.get(opts, :name, __MODULE__))
