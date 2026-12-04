@@ -782,10 +782,13 @@ spec:
   precedence: 210
   timeout_ms: 30000
 ---
-# MCP OAuth Authorize endpoint - id. subdomain - REQUIRE auth (defense-in-depth).
+# MCP OAuth Authorize endpoint - id. subdomain - routed through edge auth.
 # On the id. host these paths otherwise fall through the bypass_auth:true id-host
 # catch-all (guard-id-http-api-root-redirect, prefix /), skipping edge auth.
-# Mirrors the mcp. mapping so edge auth is enforced on both hosts.
+# Edge auth does NOT reject unauthenticated requests on the id. host (its id-host
+# handler always answers 200); guard's session check stays the only gate. What
+# this mapping adds: client-sent x-semaphore-* headers are refused at the edge,
+# and an expired but refreshable OIDC session is refreshed before guard reads it.
 apiVersion: getambassador.io/v3alpha1
 kind: Mapping
 metadata:
@@ -801,8 +804,8 @@ spec:
   precedence: 210
   timeout_ms: 30000
 ---
-# MCP OAuth Grant Selection - id. subdomain - REQUIRE auth (defense-in-depth).
-# Mirrors the mcp. mapping (see mcp-oauth-authorize-mapping-id above).
+# MCP OAuth Grant Selection - id. subdomain - routed through edge auth.
+# Same effect and same limits as mcp-oauth-authorize-mapping-id above.
 apiVersion: getambassador.io/v3alpha1
 kind: Mapping
 metadata:
