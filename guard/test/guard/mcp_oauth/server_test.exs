@@ -650,6 +650,18 @@ defmodule Guard.McpOAuth.Server.Test do
       assert String.ends_with?(shown, "…")
     end
 
+    test "cannot be framed or cached", %{user_id: user_id} do
+      query = authorize_query(create_test_client().client_id)
+
+      {:ok, response} =
+        HTTPoison.get(mcp_oauth_url("/authorize#{query}"), session_headers(user_id))
+
+      assert response.status_code == 200
+      assert get_header(response, "x-frame-options") == "DENY"
+      assert get_header(response, "content-security-policy") == "frame-ancestors 'none'"
+      assert get_header(response, "cache-control") =~ "no-store"
+    end
+
     test "names the client by its id when it registered no name", %{user_id: user_id} do
       client = create_test_client(@redirect_uri, nil)
       body = consent_page(client, user_id)

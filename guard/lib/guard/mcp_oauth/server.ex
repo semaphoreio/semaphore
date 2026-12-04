@@ -396,8 +396,13 @@ defmodule Guard.McpOAuth.Server do
     </html>
     """
 
+    # No framing (clickjacking on the Authorize button), no caching (the page
+    # carries a CSRF token).
     conn
     |> put_resp_content_type("text/html")
+    |> put_resp_header("x-frame-options", "DENY")
+    |> put_resp_header("content-security-policy", "frame-ancestors 'none'")
+    |> put_resp_header("cache-control", "no-store")
     |> send_resp(200, html_response)
   end
 
