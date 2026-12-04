@@ -85,6 +85,9 @@ defmodule Front.ActivityMonitor.Repo do
 
       {:error, error} ->
         Task.shutdown(fetch_accessible_ids.task, :brutal_kill)
+        # The pages render empty (or 503) on this path, so nothing reaches
+        # Sentry; this counter is the signal.
+        Watchman.increment("activity_monitor.load.error")
         Logger.error("Failed to collect data for activity monitor page: #{inspect(error)}")
         {:error, error}
     end
@@ -98,17 +101,35 @@ defmodule Front.ActivityMonitor.Repo do
   """
   def load_org_activity(org_id, tracing_headers) do
     fallback = fn ->
-      case fetch_org_activity_bounded(org_id, tracing_headers) do
+      result =
+        Watchman.benchmark("activity_monitor.org_fetch.duration", fn ->
+          fetch_org_activity_bounded(org_id, tracing_headers)
+        end)
+
+      case result do
         {:ok, activity} -> {:commit, {:ok, activity}}
         {:error, _} = error -> {:ignore, error}
       end
     end
 
     case Cachex.fetch(@cache, org_id, fallback) do
-      {status, {:ok, activity}} when status in [:ok, :commit] -> {:ok, activity}
-      {:ignore, {:error, error}} -> {:error, error}
-      {:error, error} -> {:error, error}
-      other -> {:error, other}
+      {:ok, {:ok, activity}} ->
+        Watchman.increment({"activity_monitor.cache", ["hit"]})
+        {:ok, activity}
+
+      # A fresh fetch, or one shared with a concurrent request.
+      {:commit, {:ok, activity}} ->
+        Watchman.increment({"activity_monitor.cache", ["miss"]})
+        {:ok, activity}
+
+      {:ignore, {:error, error}} ->
+        {:error, error}
+
+      {:error, error} ->
+        {:error, error}
+
+      other ->
+        {:error, other}
     end
   end
 
@@ -191,23 +212,25 @@ defmodule Front.ActivityMonitor.Repo do
 
   defp fetch_org_activity(sup, org_id, tracing_headers) do
     fetch_organization = start_task(sup, fn -> describe_organization(org_id, tracing_headers) end)
-
     fetch_projects = start_task(sup, fn -> list_org_projects(org_id, tracing_headers) end)
     fetch_debugs = start_task(sup, fn -> list_detailed_debugs(org_id, tracing_headers) end)
 
-    # The organization and projects lookups are fast; a failure there stops
-    # the fetch before any pipeline page is requested.
+    # Pipeline paging starts right away, next to the organization and projects
+    # lookups. A failure in any of them ends the fetch, and stopping the fetch
+    # supervisor stops the paging and the job lookups it started.
+    pipelines_ref = make_ref()
+    fetch_jobs = start_pipelines_and_jobs_task(sup, org_id, tracing_headers, pipelines_ref)
+
     with {:ok, org} <- await(fetch_organization),
          {:ok, projects} <- await(fetch_projects),
-         {:ok, active_pipelines, job_tasks} <-
-           start_pipelines_and_jobs(sup, org_id, tracing_headers, new_job_budget()),
+         {:ok, active_pipelines} <- await_pipelines(pipelines_ref, fetch_jobs),
          {:ok, detailed_debugs} <- await(fetch_debugs, @debugs_timeout),
          # Users are looked up while the job lookups are still running.
          fetch_users <-
            start_task(sup, fn ->
              list_authors_of(active_pipelines, detailed_debugs, tracing_headers)
            end),
-         {:ok, active_jobs} <- await_jobs(job_tasks),
+         {:ok, active_jobs} <- await(fetch_jobs, @jobs_timeout + 5_000),
          {:ok, users} <- await(fetch_users),
          {:ok, detailed_pipelines} <- combine_data(active_pipelines, active_jobs) do
       {:ok,
@@ -222,6 +245,43 @@ defmodule Front.ActivityMonitor.Repo do
     else
       {:error, error} -> {:error, error}
       error -> {:error, error}
+    end
+  end
+
+  # Pages the org's pipelines and starts the job lookups in one task. The job
+  # lookups belong to that task, so it awaits them itself; the pipelines are
+  # sent to the caller as soon as the last page is in, so the users lookup can
+  # start while the job lookups are still running.
+  defp start_pipelines_and_jobs_task(sup, org_id, tracing_headers, pipelines_ref) do
+    caller = self()
+
+    start_task(sup, fn ->
+      with {:ok, pipelines, job_tasks} <-
+             start_pipelines_and_jobs(sup, org_id, tracing_headers, new_job_budget()) do
+        send(caller, {pipelines_ref, :pipelines, pipelines})
+        await_jobs(job_tasks)
+      end
+    end)
+  end
+
+  # Waits for the pipelines from start_pipelines_and_jobs_task/4. If paging
+  # fails, the task ends with the error (or exits) instead, and that is
+  # returned. The fetch cap bounds the wait.
+  defp await_pipelines(pipelines_ref, %Async{task: %Task{ref: task_ref}}) do
+    receive do
+      {^pipelines_ref, :pipelines, pipelines} ->
+        {:ok, pipelines}
+
+      {^task_ref, result} ->
+        Process.demonitor(task_ref, [:flush])
+
+        case result do
+          {:error, error} -> {:error, error}
+          other -> {:error, other}
+        end
+
+      {:DOWN, ^task_ref, :process, _pid, reason} ->
+        {:error, {:exit, reason}}
     end
   end
 
