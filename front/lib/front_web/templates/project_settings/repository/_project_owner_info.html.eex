@@ -19,15 +19,15 @@
     <%= if @project_token.valid do %>
       <p class="f6 measure-wide mt2 mb0">You are the owner of the OAuth API token, usually the one who created the project originally. You can change it in <a href="<%= project_settings_path(@conn, :general, @project.name) %>">general settings</a>.</p>
     <% else %>
-      <%= if @project_token.scope == :ONLY_PUBLIC do %>
-        <p class="f6 measure-wide mt2 mb3">There’s a connection issue. Looks like you revoked the access to private repositories for Semaphore on GitHub.</p>
+      <%= if @project_token.scope == :ONLY_PUBLIC and github_oauth_project?(@project) do %>
+        <p class="f6 measure-wide mt2 mb3">There’s a connection issue. Looks like you revoked the access to private repositories for Semaphore on <%= repository_provider_name(@project) %>.</p>
         <p class="f6 mv2">
-          Please check the connection between Semaphore and GitHub in <a href="<%= "//me.#{Application.get_env(:front, :domain)}/account" %>">account settings</a>.
+          Please check the connection between Semaphore and <%= repository_provider_name(@project) %> in <a href="<%= "//me.#{Application.get_env(:front, :domain)}/account" %>">account settings</a>.
         </p>
       <% else %>
-        <p class="f6 measure-wide mt2 mb3">There’s a connection issue. Looks like you revoked the access for Semaphore on GitHub.</p>
+        <p class="f6 measure-wide mt2 mb3">There’s a connection issue. Looks like you revoked the access for Semaphore on <%= repository_provider_name(@project) %>.</p>
         <p class="f6 mv2">
-          Please check the connection between Semaphore and GitHub in <a href="<%= "//me.#{Application.get_env(:front, :domain)}/account" %>">account settings</a>.
+          Please check the connection between Semaphore and <%= repository_provider_name(@project) %> in <a href="<%= "//me.#{Application.get_env(:front, :domain)}/account" %>">account settings</a>.
         </p>
       <% end %>
     <% end %>
@@ -35,10 +35,10 @@
     <%= if @project_token.valid do %>
       <p class="f6 measure-wide mt2 mb0">This person is the owner of the OAuth API token, usually the one who created the project originally. You can change it in <a href="<%= project_settings_path(@conn, :general, @project.name) %>">general settings</a>.</p>
     <% else %>
-      <%= if @project_token.scope == :ONLY_PUBLIC do %>
-        <p class="f6 measure-wide mt2 mb3">There’s a connection issue. Looks like the owner of the OAuth API token (usually the original project creator) revoked the access to private repositories for Semaphore on GitHub.</p>
+      <%= if @project_token.scope == :ONLY_PUBLIC and github_oauth_project?(@project) do %>
+        <p class="f6 measure-wide mt2 mb3">There’s a connection issue. Looks like the owner of the OAuth API token (usually the original project creator) revoked the access to private repositories for Semaphore on <%= repository_provider_name(@project) %>.</p>
         <p class="f6 mv2">
-          Please ask them to check the connection between Semaphore and GitHub in <a href="<%= "//me.#{Application.get_env(:front, :domain)}/account" %>">account settings</a>.
+          Please ask them to check the connection between Semaphore and <%= repository_provider_name(@project) %> in <a href="<%= "//me.#{Application.get_env(:front, :domain)}/account" %>">account settings</a>.
         </p>
       <% else %>
         <p class="f6 measure-wide mt2 mb3">There’s a connection issue. Looks like the owner of the OAuth API token (usually the original project creator) is no longer with your organization.</p>
@@ -46,7 +46,7 @@
           To update the OAuth API token owner and unblock the pipelines — <a href="<%= support_path(@conn, :new) %>">Contact Us</a>
         </p>
         <p class="f6 mv2">
-          If OAuth API token owner is a member of your organization, please ask them to check the connection between Semaphore and GitHub in <a href="<%= "//me.#{Application.get_env(:front, :domain)}/account" %>">account settings</a>.
+          If OAuth API token owner is a member of your organization, please ask them to check the connection between Semaphore and <%= repository_provider_name(@project) %> in <a href="<%= "//me.#{Application.get_env(:front, :domain)}/account" %>">account settings</a>.
         </p>
       <% end %>
     <% end %>

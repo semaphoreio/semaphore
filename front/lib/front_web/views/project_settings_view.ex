@@ -37,6 +37,16 @@ defmodule FrontWeb.ProjectSettingsView do
     }
   end
 
+  def repository_provider_name(project) do
+    case project.integration_type do
+      :BITBUCKET -> "Bitbucket"
+      :GITLAB -> "GitLab"
+      _ -> "GitHub"
+    end
+  end
+
+  def github_oauth_project?(project), do: project.integration_type == :GITHUB_OAUTH_TOKEN
+
   def project_owner_box_class(token) do
     if token.valid do
       "bg-washed-yellow"
