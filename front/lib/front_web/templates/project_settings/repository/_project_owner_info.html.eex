@@ -44,7 +44,7 @@
         <%= if github_oauth_project?(@project) do %>
           <p class="f6 measure-wide mt2 mb3">There’s a connection issue. Looks like the owner of the OAuth API token (usually the original project creator) is no longer with your organization.</p>
           <p class="f6 mv2">
-            To update the OAuth API token owner and unblock the pipelines — <a href="<%= support_path(@conn, :new) %>">Contact Us</a>
+            To update the OAuth API token owner and unblock the pipelines: <a href="<%= support_path(@conn, :new) %>">Contact Us</a>
           </p>
           <p class="f6 mv2">
             If OAuth API token owner is a member of your organization, please ask them to check the connection between Semaphore and <%= repository_provider_name(@project) %> in <a href="<%= "//me.#{Application.get_env(:front, :domain)}/account" %>">account settings</a>.
