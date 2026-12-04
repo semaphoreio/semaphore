@@ -164,6 +164,150 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
     end
   end
 
+  # Holds a row lock in another transaction until :release is sent.
+  defp hold_lock(sql, params) do
+    parent = self()
+
+    holder =
+      Task.async(fn ->
+        Repo.transaction(fn ->
+          Repo.query!(sql, params)
+          send(parent, :held)
+
+          receive do
+            :release -> :ok
+          after
+            10_000 -> :timeout
+          end
+        end)
+      end)
+
+    assert_receive :held, 5_000
+    holder
+  end
+
+  defp release(holder) do
+    send(holder.pid, :release)
+    Task.await(holder, 10_000)
+  end
+
+  defp cursor(name \\ "finished_job_cleaner") do
+    Repo.one(
+      from(c in "job_cleanup_cursors",
+        where: c.name == ^name,
+        select: {c.finished_at, c.job_id}
+      )
+    )
+  end
+
+  describe ".tick with locks held elsewhere" do
+    test "skips the tick without moving the cursor when another instance holds it" do
+      w = worker()
+      # creates the cursor row
+      assert {:ok, %{scanned: 0}} = Cleaner.tick(w)
+
+      job = finished_job(days_ago(10))
+      before = cursor()
+
+      holder =
+        hold_lock("SELECT name FROM job_cleanup_cursors WHERE name = $1 FOR UPDATE", [
+          "finished_job_cleaner"
+        ])
+
+      with_mock Watchman, [:passthrough], increment: fn _ -> :ok end do
+        assert {:ok, :locked} = Cleaner.tick(w)
+        assert_called_exactly(Watchman.increment("finished_job_cleaner.locked"), 1)
+      end
+
+      release(holder)
+
+      assert cursor() == before
+      assert Job.reload(job).agent_auth_token == "lol"
+      assert Cleaner.naptime(w, {:ok, :locked}) == w.longnaptime
+
+      # once the other instance lets go, the same worker does the work
+      assert {:ok, %{scanned: 1, cleaned: 1}} = Cleaner.tick(w)
+      assert is_nil(Job.reload(job).agent_auth_token)
+    end
+
+    test "does not wait on a locked job row and stops the cursor before it" do
+      first = finished_job(days_ago(12))
+      locked = finished_job(days_ago(11))
+      last = finished_job(days_ago(10))
+      w = worker()
+
+      holder =
+        hold_lock("SELECT id FROM jobs WHERE id = $1 FOR UPDATE", [Ecto.UUID.dump!(locked.id)])
+
+      {elapsed_us, result} = :timer.tc(fn -> Cleaner.tick(w) end)
+
+      assert {:ok, %{scanned: 1, cleaned: 1, lock_skipped: 2}} = result
+      # did not wait for the lock to be released
+      assert elapsed_us < 5_000_000
+      assert Cleaner.naptime(w, result) == w.naptime
+
+      assert is_nil(Job.reload(first).agent_auth_token)
+      assert Job.reload(locked).agent_auth_token == "lol"
+      assert Job.reload(last).agent_auth_token == "lol"
+
+      # while the lock is held, the cursor stays put
+      assert {:ok, %{scanned: 0, lock_skipped: 2}} = Cleaner.tick(w)
+
+      release(holder)
+
+      assert {:ok, %{scanned: 2, cleaned: 2, lock_skipped: 0}} = Cleaner.tick(w)
+      assert is_nil(Job.reload(locked).agent_auth_token)
+      assert is_nil(Job.reload(last).agent_auth_token)
+    end
+  end
+
+  describe "metrics" do
+    test "reports per-tick counts and how far the cursor is behind the cutoff" do
+      finished_job(days_ago(13))
+      finished_job(days_ago(10))
+      w = worker(batch_size: 1)
+
+      with_mock Watchman, [:passthrough],
+        submit: fn _, _ -> :ok end,
+        submit: fn _, _, _ -> :ok end do
+        assert {:ok, %{scanned: 1, cleaned: 1, lock_skipped: 0, cursor_lag_seconds: lag}} =
+                 Cleaner.tick(w)
+
+        # the cursor sits on the 13 days old job, the cutoff is 3 days ago
+        assert_in_delta lag, 10 * 86_400, 120
+
+        assert_called(Watchman.submit("finished_job_cleaner.scanned", 1, :count))
+        assert_called(Watchman.submit("finished_job_cleaner.cleaned", 1, :count))
+        assert_called(Watchman.submit("finished_job_cleaner.lock_skipped", 0, :count))
+        assert_called(Watchman.submit("finished_job_cleaner.cursor_lag_seconds", lag))
+
+        assert {:ok, %{scanned: 1, cursor_lag_seconds: lag2}} = Cleaner.tick(w)
+        assert_in_delta lag2, 7 * 86_400, 120
+
+        # caught up with the cutoff
+        assert {:ok, %{scanned: 0, cursor_lag_seconds: 0}} = Cleaner.tick(w)
+        assert_called(Watchman.submit("finished_job_cleaner.cursor_lag_seconds", 0))
+      end
+    end
+  end
+
+  describe "job_cleanup_cursors schema" do
+    test "matches the github_hooks migration: timestamp(6) without time zone" do
+      %{rows: rows} =
+        Repo.query!("""
+        SELECT column_name, data_type, datetime_precision
+        FROM information_schema.columns
+        WHERE table_name = 'job_cleanup_cursors' AND column_name IN ('finished_at', 'updated_at')
+        ORDER BY column_name
+        """)
+
+      assert rows == [
+               ["finished_at", "timestamp without time zone", 6],
+               ["updated_at", "timestamp without time zone", 6]
+             ]
+    end
+  end
+
   describe ".naptime" do
     test "short nap while full batches keep coming, long nap otherwise" do
       w = worker(batch_size: 10, naptime: 1_000, longnaptime: 600_000)
@@ -172,6 +316,8 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
       assert Cleaner.naptime(w, {:ok, %{scanned: 9, cleaned: 9}}) == 600_000
       assert Cleaner.naptime(w, {:ok, %{scanned: 0, cleaned: 0}}) == 600_000
       assert Cleaner.naptime(w, {:ok, :locked}) == 600_000
+      assert Cleaner.naptime(w, {:ok, %{scanned: 3, cleaned: 3, lock_skipped: 1}}) == 1_000
+      assert Cleaner.naptime(w, {:ok, %{scanned: 3, cleaned: 3, lock_skipped: 0}}) == 600_000
       assert Cleaner.naptime(w, {:error, :boom}) == 600_000
     end
   end
