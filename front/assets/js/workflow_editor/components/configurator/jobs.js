@@ -226,7 +226,7 @@ export class JobsConfig {
                       data-job-index=${index}
                       autocomplete="off"
                       class="form-control form-control-small w-100 f6 code"
-                      placeholder="Commands…" style="height:48px;overflow-y:hidden;"
+                      placeholder="${ job.commandsFile ? `Commands are loaded from ${escapeHtml(job.commandsFile)}. Typing here replaces it.` : "Commands…" }" style="height:48px;overflow-y:hidden;"
                       wrap="off">${ job.commands.join("\n") }</textarea>
           </div>
 
