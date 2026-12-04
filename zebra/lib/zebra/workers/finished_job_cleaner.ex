@@ -14,8 +14,16 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   the first pass drains old rows over time. Every update is guarded by the
   same predicates, so processing a row twice changes nothing.
 
+  Rows locked by another transaction (for example the retention workers) are
+  not waited on: the batch is cut short before the first locked row and the
+  cursor stops there, so the row is visited again on the next tick.
+
   Throttling: at most `batch_size` rows per tick, `naptime` ms between ticks
   while there is work, `longnaptime` ms once it has caught up with the cutoff.
+
+  Metrics: scanned, cleaned and lock_skipped rows per tick, locked ticks
+  (another replica holds the cursor) and cursor_lag_seconds, how far the
+  cursor is behind the cutoff (0 once caught up).
   """
 
   require Logger
@@ -58,11 +66,16 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   def naptime(worker, {:ok, %{scanned: scanned}}) when scanned >= worker.batch_size,
     do: worker.naptime
 
+  # a locked row cut the batch short: retry soon, the lock is usually brief
+  def naptime(worker, {:ok, %{lock_skipped: skipped}}) when skipped > 0,
+    do: worker.naptime
+
   def naptime(worker, _), do: worker.longnaptime
 
   @doc """
-  Processes one batch. Returns {:ok, %{scanned: n, cleaned: m}}, or
-  {:ok, :locked} when another instance holds the cursor.
+  Processes one batch. Returns
+  {:ok, %{scanned: n, cleaned: m, lock_skipped: k, cursor_lag_seconds: s}},
+  or {:ok, :locked} when another instance holds the cursor.
   """
   def tick(worker) do
     Watchman.benchmark("finished_job_cleaner.tick.duration", fn ->
@@ -74,6 +87,7 @@ defmodule Zebra.Workers.FinishedJobCleaner do
         {:ok, stats}
 
       {:ok, :locked} ->
+        Watchman.increment("finished_job_cleaner.locked")
         {:ok, :locked}
 
       {:error, reason} ->
@@ -97,15 +111,58 @@ defmodule Zebra.Workers.FinishedJobCleaner do
         cutoff = cutoff(worker)
         batch = next_batch(cursor_finished_at, cursor_id, cutoff, worker.batch_size)
 
-        cleaned = clean(batch)
+        {processed, lock_skipped} = claim(batch)
+        cleaned = clean(processed)
 
-        case List.last(batch) do
-          nil -> :ok
-          {finished_at, id} -> move_cursor(worker.cursor_name, finished_at, id)
-        end
+        cursor =
+          case List.last(processed) do
+            nil ->
+              {cursor_finished_at, cursor_id}
 
-        {:ok, %{scanned: length(batch), cleaned: cleaned}}
+            {finished_at, id} ->
+              move_cursor(worker.cursor_name, finished_at, id)
+              {finished_at, id}
+          end
+
+        caught_up? = length(batch) < worker.batch_size and lock_skipped == 0
+
+        {:ok,
+         %{
+           scanned: length(processed),
+           cleaned: cleaned,
+           lock_skipped: lock_skipped,
+           cursor_lag_seconds: cursor_lag(cursor, cutoff, caught_up?)
+         }}
     end
+  end
+
+  # Locks the batch rows without waiting (SKIP LOCKED). The batch is cut
+  # before the first row that could not be locked (held by another
+  # transaction, or deleted since it was read), so the cursor never moves past
+  # a row that was not processed. Returns {processed rows, skipped rows}.
+  defp claim([]), do: {[], 0}
+
+  defp claim(batch) do
+    ids = Enum.map(batch, fn {_, id} -> id end)
+
+    locked =
+      from(j in Job,
+        where: j.id in ^ids,
+        lock: "FOR UPDATE SKIP LOCKED",
+        select: j.id
+      )
+      |> Repo.all()
+      |> MapSet.new()
+
+    processed = Enum.take_while(batch, fn {_, id} -> MapSet.member?(locked, id) end)
+
+    {processed, length(batch) - length(processed)}
+  end
+
+  defp cursor_lag(_cursor, _cutoff, true), do: 0
+
+  defp cursor_lag({cursor_finished_at, _}, cutoff, false) do
+    max(NaiveDateTime.diff(DateTime.to_naive(cutoff), to_naive(cursor_finished_at)), 0)
   end
 
   defp cutoff(worker) do
@@ -201,9 +258,11 @@ defmodule Zebra.Workers.FinishedJobCleaner do
 
   defp now, do: NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
 
-  defp submit_metrics(%{scanned: scanned, cleaned: cleaned}) do
-    Watchman.submit("finished_job_cleaner.scanned", scanned, :count)
-    Watchman.submit("finished_job_cleaner.cleaned", cleaned, :count)
+  defp submit_metrics(stats) do
+    Watchman.submit("finished_job_cleaner.scanned", stats.scanned, :count)
+    Watchman.submit("finished_job_cleaner.cleaned", stats.cleaned, :count)
+    Watchman.submit("finished_job_cleaner.lock_skipped", stats.lock_skipped, :count)
+    Watchman.submit("finished_job_cleaner.cursor_lag_seconds", stats.cursor_lag_seconds)
   end
 
   #

@@ -161,13 +161,12 @@ defmodule Zebra.Models.Job do
   # PublicJobApi.Getter), so it is dropped on every transition to finished.
   # force_change writes the NULL even when the caller loaded the job without
   # that column, where a plain nil param would not register as a change.
-  defp finish_update(job, params) do
-    update_with(job, params, &force_change(&1, :private_ssh_key, nil))
-  end
-
   # The agent auth token is kept at finish: it is still needed by post-job
   # processing for a while. Workers.FinishedJobCleaner clears it a few days
   # later.
+  defp finish_update(job, params) do
+    update_with(job, params, &force_change(&1, :private_ssh_key, nil))
+  end
 
   defp update_with(job, params, changes_fun) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
