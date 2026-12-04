@@ -51,6 +51,13 @@ defmodule Guard.McpOAuth.Register do
   # disguise the host.
   @rfc3986_chars ~r/\A[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+\z/
 
+  # Private-use schemes (RFC 8252, section 7.1) must be reverse-DNS names the
+  # app's developer controls, such as com.example.app. Single-word schemes are
+  # mostly OS or app protocol handlers (ms-msdt, search-ms, smb, steam), which
+  # the consent page must not launch, so only known native MCP clients that
+  # predate the RFC rule are allowed by name.
+  @known_native_schemes ~w(cursor)
+
   defp valid_redirect_uri?(uri) when is_binary(uri) do
     Regex.match?(@rfc3986_chars, uri) and valid_redirect_target?(URI.parse(uri))
   end
@@ -70,9 +77,21 @@ defmodule Guard.McpOAuth.Register do
       %URI{scheme: "http", host: "127.0.0.1"} ->
         true
 
+      %URI{scheme: scheme, fragment: nil} when is_binary(scheme) ->
+        private_use_scheme?(scheme)
+
       _ ->
         false
     end
+  end
+
+  # Private-use URI schemes for native apps, such as
+  # cursor://anysphere.cursor-mcp/oauth/callback or com.example.app:/cb.
+  defp private_use_scheme?(scheme) do
+    scheme = String.downcase(scheme)
+
+    Regex.match?(~r/\A[a-z][a-z0-9+.\-]*\z/, scheme) and
+      (String.contains?(scheme, ".") or scheme in @known_native_schemes)
   end
 
   defp create_client(metadata) do
