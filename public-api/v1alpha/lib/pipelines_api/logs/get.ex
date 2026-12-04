@@ -19,6 +19,10 @@ defmodule PipelinesAPI.Logs.Get do
   alias PipelinesAPI.Util.{Metrics, RequestMetrics, ToTuple}
   alias Plug.Conn
 
+  # Seconds a client should wait after a 503 because every log slot of the
+  # pod is taken. Slots free up as streams finish, within the loghub deadline.
+  @busy_retry_after "5"
+
   @artifact_job_log_paths ["agent/job_logs.txt", "agent/job_logs.txt.gz"]
   @artifacts_api_disabled_message "The artifacts api feature is not enabled for your organization. Please contact support"
 
@@ -86,6 +90,8 @@ defmodule PipelinesAPI.Logs.Get do
   defp get_logs(conn, job = %{self_hosted: false}) do
     case Limiter.run(fn -> stream_logs(conn, job) end) do
       {:error, :busy} ->
+        conn = put_resp_header(conn, "retry-after", @busy_retry_after)
+
         RespCommon.respond(
           ToTuple.unavailable_error("Logs are temporarily unavailable, please retry"),
           conn
@@ -110,6 +116,8 @@ defmodule PipelinesAPI.Logs.Get do
           Logger.error(
             "Log stream for #{job.id} failed after the response started: #{inspect(error)}"
           )
+
+          Metrics.increment("PipelinesAPI.router", ["get_logs", "aborted"])
 
           Body.abort(body)
         else
