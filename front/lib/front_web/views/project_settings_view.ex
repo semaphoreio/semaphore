@@ -41,6 +41,7 @@ defmodule FrontWeb.ProjectSettingsView do
     case project.integration_type do
       :BITBUCKET -> "Bitbucket"
       :GITLAB -> "GitLab"
+      :GIT -> "the Git provider"
       _ -> "GitHub"
     end
   end
