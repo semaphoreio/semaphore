@@ -396,6 +396,43 @@ defmodule Guard.McpOAuth.Server.Test do
       assert result["error"] == "invalid_redirect_uri"
     end
 
+    test "accepts https and both loopback forms" do
+      for uri <- [
+            "https://app.example.com/oauth/cb?x=1&y=%20z",
+            "http://127.0.0.1:33418/cb",
+            "http://localhost/cb"
+          ] do
+        body = Jason.encode!(%{"redirect_uris" => [uri], "client_name" => "Example"})
+
+        {:ok, response} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
+
+        assert response.status_code == 201, uri
+        assert Jason.decode!(response.body)["redirect_uris"] == [uri]
+      end
+    end
+
+    test "rejects redirect URIs whose host browsers would read differently" do
+      for uri <- [
+            "https://evil.example\\@semaphoreci.com/cb",
+            "https://evil.example:443\\@semaphoreci.com/cb",
+            "https://evil.example\\.semaphoreci.com/cb",
+            "https://semaphoreci.com@evil.example/cb",
+            "http://localhost@evil.example/cb",
+            "https://app.example.com/c b",
+            " https://app.example.com/cb",
+            "https://app.example.com/cb\n",
+            "https://app.example.com/\0cb",
+            "https://s\u0435maphoreci.com/cb"
+          ] do
+        body = Jason.encode!(%{"redirect_uris" => [uri]})
+
+        {:ok, response} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
+
+        assert response.status_code == 400, inspect(uri)
+        assert Jason.decode!(response.body)["error"] == "invalid_redirect_uri"
+      end
+    end
+
     test "invalid redirect URI scheme returns error" do
       body =
         Jason.encode!(%{
@@ -613,6 +650,29 @@ defmodule Guard.McpOAuth.Server.Test do
       body = consent_page(client, user_id)
 
       assert shown_redirect_host(body) == "attacker.example"
+      assert body =~ "may imitate a site you know"
+    end
+
+    test "flags an already registered redirect that hides its host behind a backslash", %{
+      user_id: user_id
+    } do
+      client = create_test_client("https://evil.example\\@semaphoreci.com/cb", "Semaphore")
+      body = consent_page(client, user_id)
+
+      refute shown_redirect_host(body) == "semaphoreci.com"
+      assert body =~ "may imitate a site you know"
+      refute body =~ "A server on the internet"
+    end
+
+    test "shows a private-use scheme redirect as an app on this computer", %{user_id: user_id} do
+      client = create_test_client("cursor://anysphere.cursor-mcp/oauth/callback", "Cursor")
+      body = consent_page(client, user_id)
+
+      assert shown_redirect_host(body) == "cursor:"
+      assert body =~ "An app on this computer that opens links of this kind."
+      assert body =~ "cursor://anysphere.cursor-mcp/oauth/callback"
+      refute body =~ "A server on the internet"
+      refute body =~ "may imitate a site you know"
     end
 
     test "flags a redirect host with non-ASCII characters", %{user_id: user_id} do

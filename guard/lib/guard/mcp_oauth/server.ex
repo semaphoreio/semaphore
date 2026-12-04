@@ -412,6 +412,10 @@ defmodule Guard.McpOAuth.Server do
   defp redirect_note(:remote),
     do: ~s(<p class="name-note">A server on the internet, run by the app's developer.</p>)
 
+  defp redirect_note(:app),
+    do:
+      ~s(<p class="name-note">An app on this computer that opens links of this kind. Only authorize if you installed it yourself.</p>)
+
   defp redirect_note(:unusual),
     do:
       ~s(<p class="warning">This address contains unusual characters and may imitate a site you know. Do not authorize unless you are sure.</p>)
