@@ -395,6 +395,36 @@ defmodule PipelinesAPI.LoghubClient.Test do
     end
   end
 
+  describe "FlowControlledGun" do
+    # The client functions grpc dispatches to its adapter. If the wrapper
+    # missed one, or grpc renamed one, calls would fail only at runtime.
+    @dispatched [
+      connect: 2,
+      disconnect: 1,
+      send_request: 3,
+      send_headers: 2,
+      send_data: 3,
+      end_stream: 1,
+      cancel: 2,
+      recv_headers: 3,
+      recv_data_or_trailers: 3
+    ]
+
+    test "implements every function grpc dispatches to the gun adapter" do
+      wrapper = PipelinesAPI.LoghubClient.FlowControlledGun
+      Code.ensure_loaded!(wrapper)
+      Code.ensure_loaded!(GRPC.Adapter.Gun)
+
+      for {name, arity} <- @dispatched do
+        assert function_exported?(GRPC.Adapter.Gun, name, arity),
+               "grpc's gun adapter no longer exports #{name}/#{arity}"
+
+        assert function_exported?(wrapper, name, arity),
+               "FlowControlledGun is missing #{name}/#{arity}"
+      end
+    end
+  end
+
   describe ".stream_log_events/3 flow control" do
     # A reader slower than loghub: without flow control gun acknowledges and
     # delivers every frame as it arrives, so the log piles up in the reader's
