@@ -177,17 +177,36 @@ defmodule Guard.McpOAuth.Server.Test do
   defp form_headers,
     do: [{"content-type", "application/x-www-form-urlencoded"} | default_headers()]
 
-  defp create_test_client(redirect_uri \\ @redirect_uri) do
+  defp create_test_client(redirect_uri \\ @redirect_uri, client_name \\ "Test MCP Client") do
     client_id = "mcp_test_#{System.unique_integer([:positive])}"
 
     {:ok, client} =
       McpOAuthClient.create(%{
         client_id: client_id,
-        client_name: "Test MCP Client",
+        client_name: client_name,
         redirect_uris: [redirect_uri]
       })
 
     client
+  end
+
+  defp consent_page(client, user_id) do
+    query = authorize_query(client.client_id, redirect_uri: hd(client.redirect_uris))
+
+    {:ok, response} = HTTPoison.get(mcp_oauth_url("/authorize#{query}"), session_headers(user_id))
+
+    200 = response.status_code
+    response.body
+  end
+
+  defp shown_redirect_host(body) do
+    [_, host] = Regex.run(~r/<span class="redirect-host">([^<]*)<\/span>/, body)
+    host
+  end
+
+  defp submitted_redirect_uri(body) do
+    [_, uri] = Regex.run(~r/name="redirect_uri" value="([^"]*)"/, body)
+    uri
   end
 
   defp create_test_auth_code(user_id, client_id, opts \\ []) do
@@ -562,6 +581,91 @@ defmodule Guard.McpOAuth.Server.Test do
   # ====================
   # Token Endpoint
   # ====================
+
+  describe "GET /authorize consent screen" do
+    test "marks the app as unverified and its name as self-reported", %{user_id: user_id} do
+      body = consent_page(create_test_client(), user_id)
+
+      assert body =~ ~s(<span class="client-name">Test MCP Client</span>)
+      assert body =~ "Unverified app"
+      assert body =~ "provided by the app itself and is not verified by Semaphore"
+    end
+
+    test "shows a remote redirect host, the same one the form submits", %{user_id: user_id} do
+      client = create_test_client("https://callback.example.com/oauth/cb", "Remote App")
+      body = consent_page(client, user_id)
+
+      assert shown_redirect_host(body) == "callback.example.com"
+      assert URI.parse(submitted_redirect_uri(body)).host == shown_redirect_host(body)
+      assert body =~ "A server on the internet"
+      assert body =~ "https://callback.example.com/oauth/cb"
+    end
+
+    test "shows a loopback redirect as an app on this computer", %{user_id: user_id} do
+      body = consent_page(create_test_client(), user_id)
+
+      assert shown_redirect_host(body) == "localhost:3000"
+      assert body =~ "An app running on this computer."
+    end
+
+    test "shows the real host when the redirect hides it behind userinfo", %{user_id: user_id} do
+      client = create_test_client("https://semaphoreci.com@attacker.example/cb", "Semaphore")
+      body = consent_page(client, user_id)
+
+      assert shown_redirect_host(body) == "attacker.example"
+    end
+
+    test "flags a redirect host with non-ASCII characters", %{user_id: user_id} do
+      client = create_test_client("https://s\u0435maphoreci.com/cb", "Semaphore Official")
+      body = consent_page(client, user_id)
+
+      refute shown_redirect_host(body) =~ "s\u0435maphoreci"
+      assert shown_redirect_host(body) =~ "%D0%B5"
+      assert body =~ "may imitate a site you know"
+    end
+
+    test "discloses write access, every organization and the grant's lifetime", %{
+      user_id: user_id
+    } do
+      body = consent_page(create_test_client(), user_id)
+
+      assert body =~ "job logs, test results and artifacts"
+      assert body =~ "Run and rerun workflows and run tasks"
+      assert body =~ "every organization you belong to"
+      assert body =~ "for up to 90 days"
+      refute body =~ "Access to MCP tools based on your permissions"
+    end
+
+    test "escapes, cleans and caps a hostile client name", %{user_id: user_id} do
+      name =
+        "<script>alert(1)</script>\u202eSemaphore Official Integration " <>
+          String.duplicate("x", 100)
+
+      body = consent_page(create_test_client(@redirect_uri, name), user_id)
+
+      refute body =~ "<script>alert(1)</script>"
+      refute body =~ "\u202e"
+      [_, shown] = Regex.run(~r/<span class="client-name">([^<]*)<\/span>/, body)
+      assert String.starts_with?(shown, "&lt;script&gt;")
+      assert String.ends_with?(shown, "…")
+    end
+
+    test "names the client by its id when it registered no name", %{user_id: user_id} do
+      client = create_test_client(@redirect_uri, nil)
+      body = consent_page(client, user_id)
+
+      assert body =~ ~s(<span class="client-name">#{client.client_id}</span>)
+    end
+
+    test "still lets the user authorize: the code goes to the shown redirect", %{
+      user_id: user_id
+    } do
+      claims = complete_oauth_flow(create_test_client(), user_id)
+
+      assert claims["sub"] == user_id
+      assert claims["scope"] == "mcp"
+    end
+  end
 
   describe "POST /token" do
     test "valid token exchange", %{user_id: user_id} do
@@ -1148,6 +1252,9 @@ defmodule Guard.McpOAuth.Server.Test do
 
       {consent, {200, tokens}} = resource_flow(client, user_id, @computers_mcp_resource)
       assert consent =~ ~s(name="resource" value="#{@computers_mcp_resource}")
+      assert consent =~ "Create and control your Semaphore Computers"
+      assert consent =~ "through api.semaphore.computer.test."
+      refute consent =~ "Run and rerun workflows"
       assert tokens["scope"] == "computers"
 
       claims = computers_claims(tokens["access_token"])
