@@ -8,6 +8,7 @@ import (
 	"github.com/dgraph-io/ristretto"
 	"github.com/semaphoreio/semaphore/self_hosted_hub/pkg/feature"
 	log "github.com/sirupsen/logrus"
+	"golang.org/x/sync/singleflight"
 
 	watchman "github.com/renderedtext/go-watchman"
 )
@@ -20,6 +21,9 @@ const (
 type QuotaClient struct {
 	Cache           *ristretto.Cache
 	featureProvider feature.Provider
+
+	// Concurrent cache misses for the same organization share one lookup.
+	loads singleflight.Group
 }
 
 type OrganizationQuota struct {
@@ -70,6 +74,21 @@ func (c *QuotaClient) getQuotaWithTTL(ctx context.Context, orgID string, ttl tim
 		log.Errorf("Error unmarshaling organization quota for '%s': %v", orgID, err)
 	}
 
+	// Errors are returned to every waiter of the flight and are never cached,
+	// so the next call after a failure loads the quota again.
+	result, err, _ := c.loads.Do(orgID, func() (interface{}, error) {
+		return c.loadAndCacheQuota(ctx, orgID, ttl)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	// Every waiter gets its own copy.
+	orgQuota := *result.(*OrganizationQuota)
+	return &orgQuota, nil
+}
+
+func (c *QuotaClient) loadAndCacheQuota(ctx context.Context, orgID string, ttl time.Duration) (*OrganizationQuota, error) {
 	log.Infof("Loading quota for organization %s", orgID)
 	orgQuota, err := c.loadQuota(ctx, orgID)
 	if err != nil {
