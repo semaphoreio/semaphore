@@ -45,7 +45,10 @@ defmodule Guard.Invitees.LoginSegment do
   """
   @spec validate(term()) :: {:ok, String.t()} | {:error, :invalid_login_segment}
   def validate(login) when is_binary(login) do
-    if login != "" and Regex.match?(@allowed, login) do
+    # `.` and `..` match the allowlist but are path segments, not usernames:
+    # in the GitHub path they address `/users/` itself or its parent. Neither
+    # provider allows them as a username.
+    if login not in ["", ".", ".."] and Regex.match?(@allowed, login) do
       {:ok, login}
     else
       {:error, :invalid_login_segment}

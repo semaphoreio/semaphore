@@ -10,51 +10,51 @@ GHSA-r73h-97w8-m54h
 # here.
 #
 # --- hackney advisories still open at 1.25.0, all first patched only in hackney 4.0.1 ---
-# Two guard/lib call sites interpolate external data into the URL or query of an outbound
-# HTTPoison.get -> hackney request. Both are now guarded by Guard.Invitees.LoginSegment
-# (guard/lib/guard/invitees/login_segment.ex), which rejects any value containing a control
-# character (incl. CR/LF), space, `/`, `?`, or `#` before the request string is built:
-#   1. Guard.Invitees.resource/2 (guard/lib/guard/invitees.ex:91) builds a GitHub request path
+# guard reaches hackney two ways: HTTPoison, and Tesla/OAuth2 through Tesla.Adapter.Hackney
+# (config/prod.exs). Three guard/lib call sites splice external data into the URL of an outbound
+# request. Each is now validated against a character allowlist before the URL is built, so CR/LF,
+# other control characters, spaces and the URL delimiters (`/`, `?`, `#`, `%`, `&`, `=`, ...) never
+# reach hackney:
+#   1. Guard.Invitees.resource/2 (lib/guard/invitees.ex) builds a GitHub request path
 #      ("https://api.github.com/users/#{login}") and a GitLab request query
 #      ("https://gitlab.com/api/v4/users?username=#{login}") from an org admin-supplied invitee
-#      login, then Guard.Invitees.http_call/3 (invitees.ex:139-154) hands the string straight to
-#      HTTPoison.get/2 with no encoding. Its only production caller is the InviteCollaborators gRPC
-#      handler (guard/lib/guard/grpc_servers/guard_server.ex:153, invite_collaborators/2); the login
-#      is now validated in Guard.Invitees.extract_uid_from_provider/3 (invitees.ex:61) before the
-#      request is built.
-#   2. Guard.OnPrem.Init.get_github_user/1 (guard/lib/guard/on_prem/init.ex:137) builds
+#      login and passes it to HTTPoison.get/2 unencoded. Only production caller: the
+#      InviteCollaborators gRPC handler (Guard.GrpcServers.GuardServer.invite_collaborators/2).
+#      The login is checked by Guard.Invitees.LoginSegment.validate/1 (allowlist
+#      [A-Za-z0-9._-]) in Guard.Invitees.extract_uid_from_provider/3 first.
+#   2. Guard.OnPrem.Init.get_github_user/1 (lib/guard/on_prem/init.ex) builds
 #      "https://api.github.com/users/#{github_username}" from the
-#      ORGANIZATION_SEED_OWNER_GITHUB_USERNAME env var during on-prem org seeding and calls
-#      HTTPoison.get/1 (init.ex:152); github_username is now validated by the same LoginSegment
-#      guard before the request is built (a rejected value aborts the seed with
-#      exit({:shutdown, 1}) instead of issuing a malformed request).
-# The only other HTTPoison call in guard/lib, Guard.User.UpdateMails.migrate/2
-# (guard/lib/guard/user/update_mails.ex:30), requests a hardcoded constant URL
-# ("https://api.github.com/user/emails") and interpolates only a trusted DB-sourced OAuth token into
-# an Authorization header, never into the URL or query, so it feeds no caller-controlled data into
-# hackney's request-line/query construction; it is also a manual, run-by-hand maintenance script,
-# not a request-serving path. The 4.x rewrite that patches the four advisories below is blocked
-# fleet-wide: httpoison requires hackney ~> 1.17, so hackney cannot reach 4.x without a coordinated
-# httpoison migration (same acceptance as projecthub).
+#      ORGANIZATION_SEED_OWNER_GITHUB_USERNAME env var during on-prem org seeding (HTTPoison).
+#      Checked by the same LoginSegment allowlist; a rejected value aborts the seed with
+#      exit({:shutdown, 1}).
+#   3. Guard.Api.GithubApp.fetch/1 (lib/guard/api/github_app.ex) builds
+#      "/app-manifests/#{code}/conversions" (Tesla, BaseUrl api.github.com) from the `code` query
+#      parameter of the instance-config /github_app_manifest_callback, after the random state cookie
+#      check. The code is checked against [A-Za-z0-9_-] first.
+# Every other outbound request in guard/lib uses a constant URL or path (Guard.User.UpdateMails,
+# Guard.Api.Github, Guard.Api.Gitlab, Guard.Api.Bitbucket, Guard.Api.GithubApp.get/1, the
+# Bitbucket ueberauth strategy) or, for the Keycloak admin API (Guard.Api.OIDC), splices only a
+# Keycloak-assigned user id (from guard's own records or the signed OIDC token) and a fixed
+# provider name into the path.
+# Caller data goes only into headers, bodies or Tesla `query:` options, which Tesla encodes.
+# The 4.x rewrite that patches the four advisories below is blocked fleet-wide: httpoison requires
+# hackney ~> 1.17, so hackney cannot reach 4.x without a coordinated httpoison migration (same
+# acceptance as projecthub).
 #
-# Why each of the four is or isn't reachable through those interpolated values, per advisory:
-#   - GHSA-j9wq-vxxc-94wf (CRLF injection in the request QUERY): reachable. The GitLab call above
-#     puts login directly in the query string, and a login containing CR/LF reaches hackney's
-#     query-building code unescaped. Mitigated (not just theoretical): Guard.Invitees.LoginSegment
-#     (guard/lib/guard/invitees/login_segment.ex) rejects any login with a control character
-#     (incl. CR/LF), space, `/`, `?`, or `#` before either request is built, closing the axis this
-#     advisory needs. Suppressed with mitigation, not suppressed as unreachable.
+# Why each of the four is or isn't reachable, per advisory:
+#   - GHSA-j9wq-vxxc-94wf (CRLF injection in the request QUERY): reachable without the guards
+#     above. The GitLab invitee call puts login directly in the query string. Mitigated by the
+#     allowlists above, which reject CR/LF before any request is built. Suppressed with
+#     mitigation, not suppressed as unreachable.
 #   - GHSA-pj7v-xfvx-wmjq (SSRF allowlist bypass via percent-encoded host): not reachable. Every
-#     guard/lib request URL uses a hardcoded host literal (api.github.com in resource/2 and in
-#     on_prem/init.ex, gitlab.com in resource/2, the constant api.github.com URL in update_mails);
-#     external data is only ever spliced into a path or query, never into the host.
+#     guard/lib request uses a hardcoded host (api.github.com, gitlab.com, bitbucket.org,
+#     api.bitbucket.org); external data is only ever spliced into a path or query, never into the
+#     host.
 #   - GHSA-mp55-p8c9-rfw2 (CRLF injection in hackney's Set-Cookie domain/path handling): not
-#     reachable. Guard's HTTPoison calls pass no options at all (HTTPoison.get(resource, []) or
-#     with only an Authorization header), so no hackney :domain/:path option is ever set from
-#     lib/, and any cookie data involved comes from the (trusted) GitHub/GitLab response, not from
-#     login.
-#   - GHSA-gp9c-pm5m-5cxr (SOCKS5 TLS-upgrade ignores caller timeout): not reachable. Guard's
-#     HTTPoison calls configure no proxy, so hackney never routes through a SOCKS5 upgrade path.
+#     reachable. No guard/lib request sets hackney :domain/:path options, and any cookie data
+#     involved comes from the (trusted) provider response.
+#   - GHSA-gp9c-pm5m-5cxr (SOCKS5 TLS-upgrade ignores caller timeout): not reachable. No guard/lib
+#     request configures a proxy, so hackney never routes through a SOCKS5 upgrade path.
 GHSA-gp9c-pm5m-5cxr
 GHSA-j9wq-vxxc-94wf
 GHSA-mp55-p8c9-rfw2

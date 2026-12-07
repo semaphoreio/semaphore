@@ -87,6 +87,16 @@ defmodule Guard.Invitees.LoginSegmentTest do
       assert {:error, :invalid_login_segment} = LoginSegment.validate("radwo\n")
     end
 
+    test "rejects the dot path segments" do
+      assert {:error, :invalid_login_segment} = LoginSegment.validate(".")
+      assert {:error, :invalid_login_segment} = LoginSegment.validate("..")
+    end
+
+    test "still accepts logins that only start or end with dots" do
+      assert {:ok, "...a"} = LoginSegment.validate("...a")
+      assert {:ok, "a.."} = LoginSegment.validate("a..")
+    end
+
     test "rejects the empty string" do
       assert {:error, :invalid_login_segment} = LoginSegment.validate("")
     end
