@@ -61,7 +61,7 @@
     "preact": "^10.25.3",
     "preactement": "^1.8.2",
     "querystringify": "^2.1.1",
-    "react-router-dom": "^6.3.0",
+    "react-router-dom": "^7.18.7",
     "semver": "^7.5.4",
     "tippy.js": "^6.3.7",
     "tom-select": "^2.0.3",

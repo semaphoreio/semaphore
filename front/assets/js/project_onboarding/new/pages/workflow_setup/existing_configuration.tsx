@@ -28,7 +28,7 @@ export const ExistingConfiguration = () => {
 
   const onHandleCreateNew = (e: Event) => {
     e.preventDefault();
-    navigate(`/environment`);
+    void navigate(`/environment`);
   };
 
   return (
