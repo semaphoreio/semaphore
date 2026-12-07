@@ -10,7 +10,9 @@ This page contains Frequently Asked Questions.
 
 ### Is there a list of the platform IPs used by Semaphore?
 
-Yes. The list of the platform IPs used by Semaphore is [publicly available](https://github.com/renderedtext/snippets/blob/master/ips-S2.txt). You may whitelist these IPs in your firewall to allow access to all Semaphore services.
+Yes. Semaphore publishes individual IP addresses for Cloud hosted agents.
+For the current list and guidance on keeping your firewall allowlist up to date, see
+[Hosted-agent egress IPs](../reference/hosted-agent-egress-ips).
 
 ### Can I use my own machines to run workflows?
 
@@ -399,15 +401,25 @@ If you are using Docker containers when performing tests, it's possible that, wh
 
 If the test passes and fails randomly with the same commit SHA, then you might be facing a [flaky test](../using-semaphore/tests/flaky-tests).
 
-### Why my job is not starting?
+### Why is my job waiting for quota?
 
-You might be hitting the quota limitation. To see your activity across the organization
+This message means Semaphore cannot allocate a suitable machine to the job at the moment. It does
+not necessarily mean that you have exhausted your quota.
 
-1. Open the organization menu
-2. Select Activity Monitor
-3. Check your agent usage, jobs won't start until a suitable agent is free
+Check your machine quota usage in the [Activity Monitor](../reference/quotas-and-limits#check-quota-usage).
+If quota is available, check [Semaphore CI Status](https://status.semaphore.io/). If quota is
+available and the status page reports no service issue, contact [Semaphore Support](mailto:support@semaphore.io).
 
-You can also run [`sem get jobs`](../reference/semaphore-cli#sem-get-job) to display all running jobs to confirm how much of the quota is being used.
+:::note
+
+Pipelines use an initialization job before their workload jobs start. Check the
+[initialization job agent](../using-semaphore/organizations#init-agent) configuration as well: if
+its selected machine type is unavailable, the workflow cannot proceed even when its workload jobs
+use a different machine type.
+
+:::
+
+For the complete troubleshooting steps, see [Jobs waiting for quota](../reference/quotas-and-limits#jobs-waiting-for-quota).
 
 ### Why does my job fail when I specify "exit 0" in commands?
 
@@ -517,7 +529,14 @@ This can happen in self-hosted versions of Semaphore. The problem is that the ag
 
 ### Can I approve blocked workflow triggers? {#sem-approve}
 
-If you are using a [filter for contributors](../using-semaphore/workflows#project-triggers), you can still review and approve blocked pull requests by commenting with a `/sem-approve` message. Anyone who can run a forked pull request can also approve one.
+If you are using a [filter for contributors](../using-semaphore/workflows#project-triggers), you can still review and approve blocked pull requests by commenting with a `/sem-approve` message. Any Semaphore user with access to the project, whose GitHub account is connected to Semaphore, can approve one.
+
+You can also allow extra options for approved runs in **Project settings > General > Forked pull requests**:
+
+- `/sem-approve <sha> --include-secrets`
+- `/sem-approve <sha> --enable-cache`
+
+These options work only when the corresponding project settings are enabled, and only for approvers who can start pipelines in the project (`project.job.rerun`). `<sha>` is the fork commit you reviewed (at least 12 characters); if the fork pushes a new commit, review it and approve again with the new SHA.
 
 Approving forked pull requests is limited to new comments only and is not possible for comment edits. Due to security concerns, `/sem-approve` will work only once. Subsequent pushes to the forked pull request must be approved again.
 
