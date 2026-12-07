@@ -44,12 +44,13 @@ defmodule Support.Factories do
                   url: "git@github.com:renderedtext/github_notifier.git",
                   status:
                     struct(Repository.Status,
-                      pipeline_files: [
-                        struct(Repository.Status.PipelineFile,
-                          path: ".semaphore/semaphore.yml",
-                          level: Repository.Status.PipelineFile.Level.value(level)
-                        )
-                      ]
+                      pipeline_files:
+                        for level <- List.wrap(level) do
+                          struct(Repository.Status.PipelineFile,
+                            path: ".semaphore/semaphore.yml",
+                            level: Repository.Status.PipelineFile.Level.value(level)
+                          )
+                        end
                     )
                 )
             )
@@ -109,7 +110,14 @@ defmodule Support.Factories do
             hook_id: "3",
             branch_name: "master",
             commit_sha: "1234567",
-            state: :RUNNING,
+            state: Keyword.get(opts, :state, :RUNNING),
+            result: Keyword.get(opts, :result, :PASSED),
+            result_reason: Keyword.get(opts, :result_reason, :TEST),
+            queue:
+              struct(InternalApi.Plumber.Queue,
+                queue_id: "queue-1",
+                type: Keyword.get(opts, :queue_type, :IMPLICIT)
+              ),
             created_at: %Google.Protobuf.Timestamp{nanos: 0, seconds: 0},
             pending_at: %Google.Protobuf.Timestamp{nanos: 0, seconds: 0},
             queuing_at: %Google.Protobuf.Timestamp{nanos: 0, seconds: 0},

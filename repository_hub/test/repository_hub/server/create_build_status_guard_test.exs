@@ -5,6 +5,7 @@ defmodule RepositoryHub.Server.CreateBuildStatusGuardTest do
 
   alias RepositoryHub.{
     BuildStatusGuard,
+    GithubChecksClient,
     GithubClient,
     GithubClientFactory,
     InternalApiFactory,
@@ -27,7 +28,16 @@ defmodule RepositoryHub.Server.CreateBuildStatusGuardTest do
   end
 
   describe "create_build_status/2 with a source_id" do
-    setup_with_mocks(GithubClientFactory.mocks(), context) do
+    # The flag is off, so a terminal status also looks for a same-named
+    # check-run to mirror to; the commit has none.
+    setup_with_mocks(
+      GithubClientFactory.mocks() ++ [{GithubChecksClient, [], [list_check_runs: fn _params, _opts -> {:ok, []} end]}],
+      context
+    ) do
+      Tesla.Mock.mock(fn %{method: :get, url: "https://api.github.com/rate_limit"} ->
+        Tesla.Mock.json(%{"rate" => %{"remaining" => 5000}})
+      end)
+
       context
     end
 
@@ -39,6 +49,56 @@ defmodule RepositoryHub.Server.CreateBuildStatusGuardTest do
                Server.create_build_status(request(ctx, :PENDING), nil)
 
       assert :meck.num_calls(GithubClient, :create_build_status, :_) == 1
+    end
+
+    test "delivers a terminal status once when it is sent again", ctx do
+      assert %CreateBuildStatusResponse{code: :OK, skipped: false} =
+               Server.create_build_status(request(ctx, :SUCCESS), nil)
+
+      assert %CreateBuildStatusResponse{code: :OK, skipped: true} =
+               Server.create_build_status(request(ctx, :SUCCESS), nil)
+
+      assert :meck.num_calls(GithubClient, :create_build_status, :_) == 1
+    end
+
+    test "counts a repeated terminal status as a skipped duplicate", ctx do
+      assert %CreateBuildStatusResponse{code: :OK} =
+               Server.create_build_status(request(ctx, :SUCCESS), nil)
+
+      with_mock Watchman, [:passthrough], [] do
+        assert %CreateBuildStatusResponse{code: :OK, skipped: true} =
+                 Server.create_build_status(request(ctx, :SUCCESS), nil)
+
+        assert_called(Watchman.increment("build_status_guard.skipped_duplicate"))
+      end
+    end
+
+    test "a repeat is busy while the first delivery is in flight and skipped once it is recorded", ctx do
+      success = request(ctx, :SUCCESS)
+      assert {:ok, fence} = BuildStatusGuard.claim(success)
+
+      assert_raise GRPC.RPCError, ~r/already in progress/, fn ->
+        Server.create_build_status(success, nil)
+      end
+
+      assert :ok = BuildStatusGuard.finalize(success, fence)
+
+      assert %CreateBuildStatusResponse{code: :OK, skipped: true} =
+               Server.create_build_status(success, nil)
+
+      assert :meck.num_calls(GithubClient, :create_build_status, :_) == 0
+    end
+
+    test "delivers a terminal status again when its description changed", ctx do
+      assert %CreateBuildStatusResponse{code: :OK, skipped: false} =
+               Server.create_build_status(request(ctx, :SUCCESS), nil)
+
+      with_summary = %{request(ctx, :SUCCESS) | description: "42 tests passed."}
+
+      assert %CreateBuildStatusResponse{code: :OK, skipped: false} =
+               Server.create_build_status(with_summary, nil)
+
+      assert :meck.num_calls(GithubClient, :create_build_status, :_) == 2
     end
 
     test "delivers pending and success arriving in order", ctx do
@@ -110,6 +170,20 @@ defmodule RepositoryHub.Server.CreateBuildStatusGuardTest do
                ])
 
       assert :meck.num_calls(GithubClient, :create_build_status, :_) == 0
+    end
+
+    test "rejects a status the enum does not know with a validation error, not a guard outage", ctx do
+      request = %{request(ctx, :SUCCESS) | status: 99}
+
+      with_mock Watchman, [:passthrough], [] do
+        error = assert_raise(GRPC.RPCError, fn -> Server.create_build_status(request, nil) end)
+
+        assert error.status == GRPC.Status.failed_precondition()
+        assert_not_called(Watchman.increment("build_status_guard.error"))
+      end
+
+      assert :meck.num_calls(GithubClient, :create_build_status, :_) == 0
+      assert {:ok, _fence} = BuildStatusGuard.claim(%{request | status: :SUCCESS})
     end
 
     test "releases the lease when the provider definitively rejects the status", ctx do
