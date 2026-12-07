@@ -1273,11 +1273,58 @@ defmodule Guard.FrontRepo.RepoHostAccountTest do
       # A user-grant problem is per-account; a client-credential problem is
       # fleet-wide. Above the threshold we stop revoking rather than disconnect
       # every account on the provider over a wording change we mis-read.
-      insert_revoked_bitbucket_accounts!(5, DateTime.utc_now() |> DateTime.truncate(:second))
+      insert_revoked_bitbucket_accounts!(20, DateTime.utc_now() |> DateTime.truncate(:second))
       mock_dead_grant!()
 
       assert {:error, :transient} = RepoHostAccount.get_bitbucket_token(rha)
       refute FrontRepo.get!(RepoHostAccount, rha.id).revoked
+    end
+
+    test "the default threshold lets a normal burst of genuine dead grants through",
+         %{rha: rha} do
+      # Genuine dead grants are real users who need the reconnect prompt, so a
+      # normal burst below the default must not be held as transient.
+      insert_revoked_bitbucket_accounts!(15, DateTime.utc_now() |> DateTime.truncate(:second))
+      mock_dead_grant!()
+
+      assert {:error, :revoked} = RepoHostAccount.get_bitbucket_token(rha)
+      assert FrontRepo.get!(RepoHostAccount, rha.id).revoked == true
+    end
+
+    test "back-to-back revokes on one pod are counted, not hidden by the cached count" do
+      # The count is cached for a few seconds. If a revoke did not invalidate
+      # it, one pod could revoke any number of accounts inside the TTL.
+      put_revoke_threshold(3)
+      mock_dead_grant!()
+
+      results =
+        for _ <- 1..6 do
+          rha = insert_expired_rha!("bitbucket", revoked: false)
+          {RepoHostAccount.get_bitbucket_token(rha), rha}
+        end
+
+      revoked = Enum.count(results, fn {result, _} -> result == {:error, :revoked} end)
+      held = Enum.count(results, fn {result, _} -> result == {:error, :transient} end)
+
+      assert revoked == 3
+      assert held == 3
+
+      for {result, rha} <- results do
+        assert RepoHostAccount.reload(rha).revoked == (result == {:error, :revoked})
+      end
+    end
+
+    test "below the threshold, back-to-back revokes all go through" do
+      # The other direction: dropping the cached count after each revoke must
+      # not hold genuine dead grants while the rate is normal.
+      put_revoke_threshold(10)
+      mock_dead_grant!()
+
+      for _ <- 1..5 do
+        rha = insert_expired_rha!("bitbucket", revoked: false)
+        assert {:error, :revoked} = RepoHostAccount.get_bitbucket_token(rha)
+        assert RepoHostAccount.reload(rha).revoked == true
+      end
     end
 
     test "revokes outside the window do not count toward the threshold", %{rha: rha} do
@@ -1359,7 +1406,11 @@ defmodule Guard.FrontRepo.RepoHostAccountTest do
       # Their dead-grant codes are unambiguous in RFC 6749, so there is no
       # misreading for a rate limit to protect against - and a Bitbucket storm
       # must not stop them revoking.
+      put_revoke_threshold(3)
       insert_revoked_bitbucket_accounts!(10, DateTime.utc_now() |> DateTime.truncate(:second))
+
+      # GitLab's own recent revokes above the threshold must not hold it either.
+      for _ <- 1..5, do: insert_expired_rha!("gitlab", revoked: true)
 
       rha = insert_expired_rha!("gitlab", revoked: false)
 

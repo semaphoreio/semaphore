@@ -23,20 +23,20 @@ config :guard, :restricted_org_usernames, System.get_env("RESTRICTED_ORG_USERNAM
 # rolling window; above it, revocations are refused and reported as transient.
 # A user-grant problem is per-account, a client-credential problem is
 # fleet-wide, so the rate distinguishes them without matching error strings.
-# An unset, zero or unparseable value falls back to the in-code default.
+# An unset, out-of-range or unparseable value falls back to the in-code default.
 case System.get_env("OAUTH_REVOKE_RATE_THRESHOLD") do
   nil ->
     :ok
 
   value ->
     case Integer.parse(value) do
-      {threshold, ""} when threshold > 0 ->
+      {threshold, ""} when threshold > 0 and threshold <= 10_000 ->
         config :guard, :oauth_revoke_rate_threshold, threshold
 
       _ ->
         IO.warn(
           "Ignoring OAUTH_REVOKE_RATE_THRESHOLD=#{inspect(value)}: " <>
-            "expected a positive integer"
+            "expected an integer from 1 to 10000"
         )
     end
 end

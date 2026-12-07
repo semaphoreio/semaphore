@@ -259,9 +259,14 @@ defmodule Guard.Utils.OAuth do
       status == 401 ->
         log_unrecognised_ambiguous_code(repo_host, status, body)
 
+        # Name the provider and the OAuth error code: a real client-credential
+        # fault (`invalid_client`) fails every refresh on the provider, while a
+        # user-level 401 (Bitbucket's `access_denied` or `unauthorized_client`
+        # for one account) does not, and the two must be told apart in the logs.
         Logger.warning(
-          "#{repo_host} OAuth client credentials rejected (HTTP 401) - " <>
-            "config issue, not a user revoke"
+          "#{repo_host} token refresh rejected with HTTP 401 " <>
+            "(error=#{inspect(oauth_error_code(body))}): " <>
+            "possible OAuth client credentials problem, not treated as a user revoke"
         )
 
         :transient
@@ -346,7 +351,8 @@ defmodule Guard.Utils.OAuth do
     if repo_host == "bitbucket" and error in @ambiguous_revocation_codes do
       Logger.warning(
         "Unrecognised #{repo_host} #{error} wording (HTTP #{status}): " <>
-          "#{inspect(Map.get(body, "error_description"))}; treating as transient. " <>
+          "#{inspect(truncate_description(Map.get(body, "error_description")))}; " <>
+          "treating as transient. " <>
           "If the provider has reworded a dead-grant answer, add its exact " <>
           "signature to @bitbucket_dead_grants."
       )
@@ -364,6 +370,23 @@ defmodule Guard.Utils.OAuth do
   end
 
   defp log_unrecognised_ambiguous_code(_repo_host, _status, _body), do: :ok
+
+  # The provider controls this text; keep log lines bounded.
+  defp truncate_description(description) when is_binary(description),
+    do: String.slice(description, 0, 200)
+
+  defp truncate_description(description), do: description
+
+  defp oauth_error_code(body) when is_map(body), do: Map.get(body, "error")
+
+  defp oauth_error_code(body) when is_binary(body) do
+    case Jason.decode(body) do
+      {:ok, decoded} when is_map(decoded) -> oauth_error_code(decoded)
+      _ -> nil
+    end
+  end
+
+  defp oauth_error_code(_body), do: nil
 end
 
 defmodule Guard.Utils.Http do

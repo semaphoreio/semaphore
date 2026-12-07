@@ -255,7 +255,15 @@ defmodule Guard.FrontRepo.RepoHostAccount do
     if revoke_rate_exceeded?(fresh) do
       {:error, :transient}
     else
-      do_revoke_unrotated(rha, fresh)
+      result = do_revoke_unrotated(rha, fresh)
+
+      # The cached count does not include the revoke just written. Drop it so
+      # the next check counts again; otherwise one pod could revoke any number
+      # of accounts within the cache TTL, which is the burst this limit exists
+      # to stop.
+      if result == {:error, :revoked}, do: forget_revoke_count(fresh.repo_host)
+
+      result
     end
   end
 
@@ -277,9 +285,10 @@ defmodule Guard.FrontRepo.RepoHostAccount do
   # drains, a fleet-wide fault is held to N accounts per window.
   #
   # The threshold's invariant: below the provider's normal refresh rate, above
-  # its normal rate of new dead grants.
+  # its normal rate of new dead grants. The default leaves headroom over normal
+  # dead-grant rates; tune it with OAUTH_REVOKE_RATE_THRESHOLD.
   @revoke_rate_window_seconds 600
-  @default_revoke_rate_threshold 5
+  @default_revoke_rate_threshold 20
 
   # Cached briefly so a storm - the moment this matters most - cannot turn every
   # revoke attempt into its own query. Staleness can only delay tripping.
@@ -336,6 +345,8 @@ defmodule Guard.FrontRepo.RepoHostAccount do
         true
     end
   end
+
+  defp forget_revoke_count(repo_host), do: Cachex.del(@revoke_rate_cache, repo_host)
 
   defp recently_revoked_count(repo_host, threshold) do
     case Cachex.get(@revoke_rate_cache, repo_host) do

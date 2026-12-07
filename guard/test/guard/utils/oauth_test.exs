@@ -111,6 +111,59 @@ defmodule Guard.Utils.OAuthTest do
       assert log =~ "Unrecognised bitbucket unauthorized_client wording"
     end
 
+    test "the unrecognised-wording log bounds the provider's description" do
+      body = %{
+        "error" => "unauthorized_client",
+        "error_description" => String.duplicate("x", 5_000)
+      }
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert OAuth.classify_refresh_response("bitbucket", 403, body) == :transient
+        end)
+
+      assert log =~ String.duplicate("x", 200)
+      refute log =~ String.duplicate("x", 201)
+    end
+
+    test "a 401 log names the provider and the OAuth error code" do
+      # A real client-credential fault (invalid_client) and a user-level 401
+      # must be distinguishable in the logs.
+      for {repo_host, error} <- [{"bitbucket", "invalid_client"}, {"gitlab", "invalid_client"}] do
+        log =
+          ExUnit.CaptureLog.capture_log(fn ->
+            assert OAuth.classify_refresh_response(repo_host, 401, %{"error" => error}) ==
+                     :transient
+          end)
+
+        assert log =~ "#{repo_host} token refresh rejected with HTTP 401"
+        assert log =~ ~s(error="#{error}")
+      end
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert OAuth.classify_refresh_response(
+                   "bitbucket",
+                   401,
+                   ~s({"error":"unauthorized_client","error_description":"Token was globally revoked"})
+                 ) == :transient
+        end)
+
+      assert log =~ ~s(error="unauthorized_client")
+    end
+
+    test "a 401 user-level dead grant revokes without the client-credentials log" do
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert OAuth.classify_refresh_response("bitbucket", 401, %{
+                   "error" => "access_denied",
+                   "error_description" => "User is inactive"
+                 }) == :revoked
+        end)
+
+      refute log =~ "rejected with HTTP 401"
+    end
+
     test "a bare ambiguous code with no description is transient" do
       for error <- ["unauthorized_client", "invalid_request", "access_denied"] do
         assert OAuth.classify_refresh_response("bitbucket", 403, %{"error" => error}) ==
