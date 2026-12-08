@@ -11,7 +11,9 @@ defmodule GithubNotifier.StatusSender do
 
   A status is only marked as sent after a successful delivery; transport
   failures return `:error` so the caller can fail the message and have it
-  redelivered.
+  redelivered. When repository_hub reports that another delivery for the same
+  check is in flight, the reply is `:busy`: the other delivery usually lands
+  the same status, and the redelivery confirms it.
 
   Callers block until their own delivery attempt finishes. Each attempt is
   bounded by the connect and RPC timeouts, so a delivery is never failed
@@ -59,6 +61,11 @@ defmodule GithubNotifier.StatusSender.Worker do
   @terminal_states ["success", "failure", "stopped"]
   @cache_ttl :timer.hours(5)
 
+  # repository_hub's delivery guard replies UNAVAILABLE (14) with this message
+  # while another delivery for the same check holds the lease.
+  @unavailable 14
+  @busy_message "Status delivery for this check is already in progress"
+
   def start_link(name) do
     GenServer.start_link(__MODULE__, nil, name: name)
   end
@@ -100,6 +107,10 @@ defmodule GithubNotifier.StatusSender.Worker do
             mark_sent(dedupe_key, terminal_key, data.state)
             Logger.info("[#{request_id}] Creating Status Finished: #{dedupe_key}")
             {:ok, state}
+
+          :busy ->
+            Logger.warning("[#{request_id}] Status delivery busy, will retry: #{dedupe_key}")
+            {:busy, state}
 
           :error ->
             {:error, state}
@@ -203,8 +214,19 @@ defmodule GithubNotifier.StatusSender.Worker do
     report_failure(res)
   end
 
-  # repository_hub replied (busy guard, rejection, unavailable) — the channel
-  # itself is healthy, so keep it; the message is retried via redelivery.
+  # Another delivery for this check is in flight. Expected under concurrent
+  # senders, so it is counted on its own and not reported as a failure.
+  defp handle_response({:error, %GRPC.RPCError{status: @unavailable, message: @busy_message}}) do
+    Watchman.increment(
+      internal: "set_commit_status.busy",
+      external: {"set_commit_status", [result: "busy"]}
+    )
+
+    :busy
+  end
+
+  # repository_hub replied (rejection, unavailable): the channel itself is
+  # healthy, so keep it; the message is retried via redelivery.
   defp handle_response({:error, %GRPC.RPCError{} = error}) do
     report_failure(error)
   end

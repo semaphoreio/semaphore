@@ -4,6 +4,8 @@ defmodule GithubNotifier.Notifier do
   alias GithubNotifier.TaskSupervisor
   alias GithubNotifier.Utils.SkipPolicy
 
+  require Logger
+
   defmodule FetchError do
     defexception [:message]
   end
@@ -13,12 +15,16 @@ defmodule GithubNotifier.Notifier do
     project = fetch(:project, fn -> Models.Project.find(pipeline.project_id) end)
 
     if reports?(project, pipeline, block_id) do
-      repo_proxy = fetch(:repo_proxy, fn -> Models.RepoProxy.find(pipeline.hook_id) end)
+      case fetch(:repo_proxy, fn -> Models.RepoProxy.find(pipeline.hook_id) end) do
+        nil ->
+          skip_without_hook(request_id, pipeline)
 
-      pipeline
-      |> Extractor.extract(block_id, repo_proxy, project)
-      |> with_suppression(pipeline)
-      |> GithubNotifier.Status.create(request_id)
+        repo_proxy ->
+          pipeline
+          |> Extractor.extract(block_id, repo_proxy, project)
+          |> with_suppression(pipeline)
+          |> GithubNotifier.Status.create(request_id)
+      end
     end
   end
 
@@ -30,16 +36,32 @@ defmodule GithubNotifier.Notifier do
     pipeline_summary =
       fetch(:pipeline_summary, fn -> Models.PipelineSummary.find(pipeline_id) end)
 
-    case project do
-      nil ->
+    cond do
+      is_nil(project) ->
         nil
 
-      project ->
+      is_nil(repo_proxy) ->
+        skip_without_hook(request_id, pipeline)
+
+      true ->
         pipeline
         |> Extractor.extract_with_summary(repo_proxy, project, pipeline_summary)
         |> with_suppression(pipeline)
         |> GithubNotifier.Status.create(request_id)
     end
+  end
+
+  # A pipeline without a hook (no commit to report on, or the hook is gone)
+  # has no sha to put a status on. Retrying cannot change that, so the
+  # message is consumed.
+  defp skip_without_hook(request_id, pipeline) do
+    Watchman.increment("notify.skipped_no_hook")
+
+    Logger.info(
+      "[#{request_id}] Skipping status: pipeline #{pipeline.id} has no hook (hook_id: #{inspect(pipeline.hook_id)})"
+    )
+
+    nil
   end
 
   defp reports?(nil, _pipeline, _block_id), do: false
