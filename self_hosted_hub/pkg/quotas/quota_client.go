@@ -16,6 +16,10 @@ import (
 const (
 	SelfHostedAgentsFeature = "self_hosted_agents"
 	CacheKeyCost            = 1
+
+	// A shared lookup runs detached from the callers waiting on it,
+	// so it gets its own deadline.
+	loadTimeout = 10 * time.Second
 )
 
 type QuotaClient struct {
@@ -74,18 +78,34 @@ func (c *QuotaClient) getQuotaWithTTL(ctx context.Context, orgID string, ttl tim
 		log.Errorf("Error unmarshaling organization quota for '%s': %v", orgID, err)
 	}
 
-	// Errors are returned to every waiter of the flight and are never cached,
-	// so the next call after a failure loads the quota again.
-	result, err, _ := c.loads.Do(orgID, func() (interface{}, error) {
-		return c.loadAndCacheQuota(ctx, orgID, ttl)
-	})
-	if err != nil {
+	// The lookup is shared by every concurrent caller for this org, so it runs
+	// on a context detached from any one of them: a caller that goes away only
+	// stops its own wait and never fails the others. Errors from the lookup
+	// itself reach every waiter and are never cached, so the next call after
+	// a failure loads the quota again.
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 
-	// Every waiter gets its own copy.
-	orgQuota := *result.(*OrganizationQuota)
-	return &orgQuota, nil
+	loadCtx := context.WithoutCancel(ctx)
+	flight := c.loads.DoChan(orgID, func() (interface{}, error) {
+		loadCtx, cancel := context.WithTimeout(loadCtx, loadTimeout)
+		defer cancel()
+		return c.loadAndCacheQuota(loadCtx, orgID, ttl)
+	})
+
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case res := <-flight:
+		if res.Err != nil {
+			return nil, res.Err
+		}
+
+		// Every waiter gets its own copy.
+		orgQuota := *res.Val.(*OrganizationQuota)
+		return &orgQuota, nil
+	}
 }
 
 func (c *QuotaClient) loadAndCacheQuota(ctx context.Context, orgID string, ttl time.Duration) (*OrganizationQuota, error) {
