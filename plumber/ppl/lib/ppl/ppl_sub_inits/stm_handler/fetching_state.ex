@@ -6,6 +6,8 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
 
   import Ecto.Query
 
+  require Logger
+
   alias Ppl.PplSubInits.Model.PplSubInits
   alias Ppl.Ppls.Model.{Ppls, PplsQueries}
   alias Ppl.PplRequests.Model.{PplRequests, PplRequestsQueries}
@@ -165,7 +167,8 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
   end
   defp handle_error(e = {:error, {:fetch_failed, reason}}, psi) do
     if last_attempt?(psi) do
-      desc = "Error: could not fetch the pipeline file from the repository: #{describe(reason)}"
+      reason_text = describe(reason, psi)
+      desc = "Error: could not fetch the pipeline file from the repository: #{reason_text}"
       {:ok, fn _, _ ->
         {:ok, %{state: "done", error_description: desc, result: "failed", result_reason: "stuck"}}
       end}
@@ -180,8 +183,23 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
     do: count >= Application.get_env(:ppl, :beholder_sub_init_threshold_count)
   defp last_attempt?(_psi), do: false
 
-  defp describe(reason) when is_binary(reason), do: reason
-  defp describe(reason), do: inspect(reason)
+  @internal_fetch_error "An internal error occurred while fetching the pipeline file, please try again."
+
+  # The description is shown on the pipeline page. Only service answers (binaries)
+  # go there as is; anything else (crash terms with stacktraces, timeouts) is
+  # logged and replaced by a fixed text.
+  defp describe(reason, _psi) when is_binary(reason), do: reason
+
+  defp describe(reason, psi) do
+    ppl_id = Map.get(psi, :ppl_id)
+
+    Logger.error(
+      "Last attempt to fetch the pipeline file failed for ppl #{inspect(ppl_id)}: " <>
+        inspect(reason)
+    )
+
+    @internal_fetch_error
+  end
 
   # credo:disable-for-next-line Credo.Check.Design.DuplicatedCode
   def epilogue_handler({:ok, data = %{user_exit_function: %{state: "done"}}}) do

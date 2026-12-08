@@ -54,6 +54,10 @@ defimpl RepositoryHub.Server.GetFileAction, for: RepositoryHub.BitbucketAdapter 
   # A missing or dead owner grant stays broken until the owner reconnects:
   # answer NOT_FOUND so callers stop retrying. A transient token failure
   # stays retryable (UNAVAILABLE). Both say what is wrong and who can fix it.
+  # Note: guard also answers "Token for not found." from its catch-all
+  # handle_token_error/3 for unexpected errors, so those fail the pipeline at
+  # once with the reconnect text too. A missing Bitbucket integration is a
+  # different answer ("Integration 'BITBUCKET' not found.") and passes through.
   defp explain_token_error({:error, :bitbucket_token, @token_missing, _changes}),
     do: fail_with(:not_found, @owner_must_reconnect)
 

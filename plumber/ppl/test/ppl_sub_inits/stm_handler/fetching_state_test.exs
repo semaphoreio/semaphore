@@ -431,14 +431,58 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState.Test do
     end
 
     @tag :integration
-    test "a non-string error on the last attempt is described too" do
+    test "a non-string error on the last attempt is logged, not shown" do
       psi = fetching_psi() |> Map.put(:recovery_count, beholder_threshold())
 
-      with_mock Block.CodeRepo, [:passthrough], get_file: fn _args, _wf_id -> {:error, {:timeout, 3_000}} end do
-        assert {:ok, exit_func} = FetchingState.scheduling_handler(psi)
+      crash =
+        {:shutdown,
+         {%MatchError{term: {:error, :econnrefused}},
+          [
+            {Block.RepoHubClient, :get_file_, 3,
+             [file: ~c"lib/block/repo_hub_client.ex", line: 35]}
+          ]}}
 
-        assert {:ok, %{result_reason: "stuck", error_description: desc}} = exit_func.(:repo, :changes)
-        assert desc =~ "{:timeout, 3000}"
+      with_mock Block.CodeRepo, [:passthrough], get_file: fn _args, _wf_id -> {:error, crash} end do
+        log =
+          ExUnit.CaptureLog.capture_log(fn ->
+            assert {:ok, exit_func} = FetchingState.scheduling_handler(psi)
+
+            assert {:ok, %{result_reason: "stuck", error_description: desc}} =
+                     exit_func.(:repo, :changes)
+
+            assert desc ==
+                     "Error: could not fetch the pipeline file from the repository: " <>
+                       "An internal error occurred while fetching the pipeline file, please try again."
+
+            refute desc =~ "RepoHubClient"
+            refute desc =~ "repo_hub_client.ex"
+            refute desc =~ "econnrefused"
+          end)
+
+        assert log =~ "Last attempt to fetch the pipeline file failed"
+        assert log =~ "Block.RepoHubClient"
+        assert log =~ "econnrefused"
+      end
+    end
+
+    @tag :integration
+    test "a timeout on the last attempt is logged, not shown" do
+      psi = fetching_psi() |> Map.put(:recovery_count, beholder_threshold())
+
+      with_mock Block.CodeRepo, [:passthrough],
+        get_file: fn _args, _wf_id -> {:error, {:timeout, 3_000}} end do
+        log =
+          ExUnit.CaptureLog.capture_log(fn ->
+            assert {:ok, exit_func} = FetchingState.scheduling_handler(psi)
+
+            assert {:ok, %{result_reason: "stuck", error_description: desc}} =
+                     exit_func.(:repo, :changes)
+
+            assert desc =~ "An internal error occurred while fetching the pipeline file"
+            refute desc =~ "timeout"
+          end)
+
+        assert log =~ "{:timeout, 3000}"
       end
     end
 
