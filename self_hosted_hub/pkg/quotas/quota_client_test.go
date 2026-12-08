@@ -363,4 +363,41 @@ func Test__QuotaClientCoalescing(t *testing.T) {
 		assert.Equal(t, OrganizationQuota{Enabled: true, Quantity: 5}, *quota)
 		assert.Equal(t, 2, provider.callsFor("org-panic"))
 	})
+
+	t.Run("an incomplete self-hosted entry is an error, not quantity 0", func(t *testing.T) {
+		client, err := NewQuotaClient(&staticProvider{features: []feature.OrganizationFeature{
+			{Name: "other", Incomplete: true},
+			{Name: SelfHostedAgentsFeature, State: feature.Hidden, Quantity: 0, Incomplete: true},
+		}})
+		assert.Nil(t, err)
+
+		quota, err := client.GetQuota("org-incomplete")
+		assert.ErrorContains(t, err, "has no availability")
+		assert.Nil(t, quota)
+		assert.False(t, client.isCached("org-incomplete"))
+	})
+
+	t.Run("an incomplete entry for another feature leaves the quota unchanged", func(t *testing.T) {
+		client, err := NewQuotaClient(&staticProvider{features: []feature.OrganizationFeature{
+			{Name: "other", Incomplete: true},
+			{Name: SelfHostedAgentsFeature, State: feature.Enabled, Quantity: 8},
+		}})
+		assert.Nil(t, err)
+
+		quota, err := client.GetQuota("org-complete")
+		assert.Nil(t, err)
+		assert.Equal(t, OrganizationQuota{Enabled: true, Quantity: 8}, *quota)
+	})
+}
+
+type staticProvider struct {
+	features []feature.OrganizationFeature
+}
+
+func (p *staticProvider) ListFeatures(orgID string) ([]feature.OrganizationFeature, error) {
+	return p.ListFeaturesWithContext(context.Background(), orgID)
+}
+
+func (p *staticProvider) ListFeaturesWithContext(_ context.Context, _ string) ([]feature.OrganizationFeature, error) {
+	return p.features, nil
 }
