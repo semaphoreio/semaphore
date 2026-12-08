@@ -31,11 +31,16 @@ GHSA-r73h-97w8-m54h
 #      "/app-manifests/#{code}/conversions" (Tesla, BaseUrl api.github.com) from the `code` query
 #      parameter of the instance-config /github_app_manifest_callback, after the random state cookie
 #      check. The code is checked against [A-Za-z0-9_-] first.
-# Every other outbound request in guard/lib uses a constant URL or path (Guard.User.UpdateMails,
-# Guard.Api.Github, Guard.Api.Gitlab, Guard.Api.Bitbucket, Guard.Api.GithubApp.get/1, the
-# Bitbucket ueberauth strategy) or, for the Keycloak admin API (Guard.Api.OIDC), splices only a
-# Keycloak-assigned user id (from guard's own records or the signed OIDC token) and a fixed
-# provider name into the path.
+# Every other outbound request in guard/lib either uses a constant URL or path
+# (Guard.User.UpdateMails, Guard.Api.Gitlab, Guard.Api.GithubApp.get/1, the Bitbucket ueberauth
+# strategy, and the remaining Guard.Api.Github and Guard.Api.Bitbucket calls) or splices only a
+# provider- or Keycloak-assigned id, never caller-typed data, into the path:
+#   - Guard.Api.OIDC (Keycloak admin API): a Keycloak user id from guard's own records or the
+#     signed OIDC token, and a fixed provider name.
+#   - Guard.Api.Github.user/2 ("/user/<id>"): a GitHub user id from guard's stored account
+#     (Guard.User.GithubProfileSync) or a Keycloak federated identity (Guard.OIDC.User).
+#   - Guard.Api.Bitbucket.user/1 ("/api/2.0/users/<id>"): a Bitbucket user id from a Keycloak
+#     federated identity (Guard.OIDC, Guard.OIDC.User).
 # Caller data goes only into headers, bodies or Tesla `query:` options, which Tesla encodes.
 # The 4.x rewrite that patches the four advisories below is blocked fleet-wide: httpoison requires
 # hackney ~> 1.17, so hackney cannot reach 4.x without a coordinated httpoison migration (same
