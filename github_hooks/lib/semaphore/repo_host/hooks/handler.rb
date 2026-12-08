@@ -442,6 +442,8 @@ class Semaphore::RepoHost::Hooks::Handler # rubocop:disable Metrics/ClassLength
           # No merge ref exists until GitHub's async test-merge resolves, so
           # retry rather than treat unknown as a conflict and skip the build.
           if retries < App.mergeable_unknown_max_retries && !below_rate_limit_reserve?(meta[:rate_limit_remaining])
+            # An approval claim keeps its own state across the reschedule.
+            workflow.update(:state => Workflow::STATE_WAITING_MERGEABLE) if workflow.state == Workflow::STATE_PROCESSING
             sidekiq_job_id = Semaphore::RepoHost::Hooks::Handler::Worker.perform_in(2.minutes, workflow.id, hook_payload, signature, retries + 1, *Array(stale_attempts.nonzero?))
             logger.info("pr-mergeable-unknown-rescheduled", :sidekiq_job_id => sidekiq_job_id)
           else
@@ -1134,7 +1136,7 @@ class Semaphore::RepoHost::Hooks::Handler # rubocop:disable Metrics/ClassLength
   end
 
   def self.with_predecessors?(workflow)
-    Workflow.in_project(workflow.project_id).where(provider: "github").initial_state.created_before_with_limit(workflow.created_at, 10.minutes).exists?
+    Workflow.in_project(workflow.project_id).where(provider: "github").in_flight.created_before_with_limit(workflow.created_at, 10.minutes).exists?
   end
 
   def self.support_sequential_runs?(_workflow)

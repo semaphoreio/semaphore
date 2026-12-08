@@ -123,6 +123,38 @@ defmodule HooksProcessor.Hooks.Model.HooksQueries do
   end
 
   @doc """
+  Counts hooks of the provider stuck in processing for longer than threshold
+  (in milliseconds) and newer than deadline (in seconds). Hooks waiting on a
+  mergeability retry count as stuck only once they are older than
+  waiting_overdue (in seconds), past any retry budget.
+  """
+  def count_hooks_stuck_in_processing(provider, threshold, deadline, waiting_overdue) do
+    Hooks
+    |> where(provider: ^provider)
+    |> where([h], h.inserted_at > from_now(-1 * ^deadline, "second"))
+    |> where(
+      [h],
+      (h.state == "processing" and h.inserted_at < from_now(-1 * ^threshold, "millisecond")) or
+        (h.state == "waiting_mergeable" and h.inserted_at < from_now(-1 * ^waiting_overdue, "second"))
+    )
+    |> Repo.aggregate(:count)
+    |> return_ok_tuple()
+  end
+
+  @doc """
+  Counts hooks of the provider waiting on a mergeability retry that are still
+  within waiting_overdue (in seconds).
+  """
+  def count_hooks_waiting_mergeable(provider, waiting_overdue) do
+    Hooks
+    |> where(provider: ^provider)
+    |> where(state: "waiting_mergeable")
+    |> where([h], h.inserted_at >= from_now(-1 * ^waiting_overdue, "second"))
+    |> Repo.aggregate(:count)
+    |> return_ok_tuple()
+  end
+
+  @doc """
   Get a hook with a given id
   """
   def get_by_id(id) do
