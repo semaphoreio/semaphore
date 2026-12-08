@@ -259,15 +259,7 @@ defmodule Guard.Utils.OAuth do
       status == 401 ->
         log_unrecognised_ambiguous_code(repo_host, status, body)
 
-        # Name the provider and the OAuth error code: a real client-credential
-        # fault (`invalid_client`) fails every refresh on the provider, while a
-        # user-level 401 (Bitbucket's `access_denied` or `unauthorized_client`
-        # for one account) does not, and the two must be told apart in the logs.
-        Logger.warning(
-          "#{repo_host} token refresh rejected with HTTP 401 " <>
-            "(error=#{inspect(oauth_error_code(body))}): " <>
-            "possible OAuth client credentials problem, not treated as a user revoke"
-        )
+        log_rejected_401(repo_host, oauth_error_code(body))
 
         :transient
 
@@ -275,6 +267,23 @@ defmodule Guard.Utils.OAuth do
         log_unrecognised_ambiguous_code(repo_host, status, body)
         :transient
     end
+  end
+
+  # Only a missing code or `invalid_client` says our client_id/secret was
+  # rejected; that fails every refresh on the provider. Any other 401 code is
+  # about one account and must not be reported as a config issue.
+  defp log_rejected_401(repo_host, error) when error in [nil, "invalid_client"] do
+    Logger.warning(
+      "#{repo_host} OAuth client credentials rejected (HTTP 401, error=#{inspect(error)}) - " <>
+        "config issue, not a user revoke"
+    )
+  end
+
+  defp log_rejected_401(repo_host, error) do
+    Logger.warning(
+      "#{repo_host} token refresh rejected (HTTP 401, error=#{inspect(error)}): " <>
+        "not a recognised dead grant, treated as transient"
+    )
   end
 
   # Codes whose meaning is unambiguous in RFC 6749 and in GitHub's dialect: the
@@ -298,7 +307,17 @@ defmodule Guard.Utils.OAuth do
   @bitbucket_dead_grants [
     {"unauthorized_client", "refresh_token is invalid"},
     {"invalid_request", "invalid refresh_token"},
-    {"access_denied", "user is inactive"}
+    {"access_denied", "user is inactive"},
+    {"unauthorized_client", "token was globally revoked"}
+  ]
+
+  # Signatures that arrive on HTTP 401 and are still about one user's grant.
+  # Bitbucket sends "Token was globally revoked" and "User is inactive" on a
+  # 401 for a single account while refreshes for other accounts keep working,
+  # so these are about that user's grant, not our client being rejected.
+  @bitbucket_dead_grants_on_401 [
+    {"access_denied", "user is inactive"},
+    {"unauthorized_client", "token was globally revoked"}
   ]
 
   @doc """
@@ -307,10 +326,10 @@ defmodule Guard.Utils.OAuth do
   True for `invalid_grant` / `bad_refresh_token` on any provider, and for one of
   Bitbucket's exact dead-grant signatures. Everything else is transient.
 
-  `access_denied` describes the end user's account, so it is trusted on a 401.
-  The other two describe our own client or request when they are not an exact
-  match, and 401 is the status a provider returns when it rejects our
-  `Authorization: Basic client_id:secret`, so they are refused there.
+  On HTTP 401, the status a provider returns when it rejects our
+  `Authorization: Basic client_id:secret`, only the per-user signatures in
+  `@bitbucket_dead_grants_on_401` ("User is inactive", "Token was globally
+  revoked") are trusted; the others are refused there.
   """
   @spec genuine_grant_revocation?(String.t(), non_neg_integer(), term()) :: boolean()
   def genuine_grant_revocation?(repo_host, status, body) when is_map(body) do
@@ -333,7 +352,8 @@ defmodule Guard.Utils.OAuth do
        when is_binary(description) do
     signature = {error, normalize_description(description)}
 
-    signature in @bitbucket_dead_grants and (error == "access_denied" or status != 401)
+    signature in @bitbucket_dead_grants and
+      (status != 401 or signature in @bitbucket_dead_grants_on_401)
   end
 
   defp bitbucket_dead_grant?(_repo_host, _status, _error, _description), do: false

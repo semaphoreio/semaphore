@@ -1105,6 +1105,35 @@ defmodule Guard.FrontRepo.RepoHostAccountTest do
       assert FrontRepo.get!(RepoHostAccount, rha.id).revoked == true
     end
 
+    test "Bitbucket's per-user 401 \"Token was globally revoked\" revokes the row",
+         %{rha: rha} do
+      Tesla.Mock.mock_global(fn
+        %{method: :post, url: "https://bitbucket.org/site/oauth2/access_token"} ->
+          {:ok,
+           %Tesla.Env{
+             status: 401,
+             body:
+               Jason.encode!(%{
+                 "error" => "unauthorized_client",
+                 "error_description" => "Token was globally revoked"
+               })
+           }}
+      end)
+
+      assert {:error, :revoked} = RepoHostAccount.get_bitbucket_token(rha)
+      assert FrontRepo.get!(RepoHostAccount, rha.id).revoked == true
+    end
+
+    test "a bare 401 invalid_client does NOT revoke (our credentials)", %{rha: rha} do
+      Tesla.Mock.mock_global(fn
+        %{method: :post, url: "https://bitbucket.org/site/oauth2/access_token"} ->
+          {:ok, %Tesla.Env{status: 401, body: Jason.encode!(%{"error" => "invalid_client"})}}
+      end)
+
+      assert {:error, :transient} = RepoHostAccount.get_bitbucket_token(rha)
+      refute FrontRepo.get!(RepoHostAccount, rha.id).revoked
+    end
+
     test "a client-level 403 does NOT revoke (our consumer, not the user's grant)",
          %{rha: rha} do
       # The same error code without a refresh-token description is a statement

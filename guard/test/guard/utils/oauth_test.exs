@@ -38,11 +38,13 @@ defmodule Guard.Utils.OAuthTest do
                :revoked
     end
 
-    test "Bitbucket's three dead-grant signatures are revocations" do
+    test "Bitbucket's dead-grant signatures are revocations" do
       for {status, error, description} <- [
             {403, "unauthorized_client", "refresh_token is invalid"},
             {400, "invalid_request", "Invalid refresh_token"},
-            {401, "access_denied", "User is inactive"}
+            {401, "access_denied", "User is inactive"},
+            {401, "unauthorized_client", "Token was globally revoked"},
+            {403, "unauthorized_client", "Token was globally revoked."}
           ] do
         body = %{"error" => error, "error_description" => description}
 
@@ -126,42 +128,47 @@ defmodule Guard.Utils.OAuthTest do
       refute log =~ String.duplicate("x", 201)
     end
 
-    test "a 401 log names the provider and the OAuth error code" do
-      # A real client-credential fault (invalid_client) and a user-level 401
-      # must be distinguishable in the logs.
-      for {repo_host, error} <- [{"bitbucket", "invalid_client"}, {"gitlab", "invalid_client"}] do
+    test "a 401 claims a config issue only for invalid_client or no code" do
+      for {repo_host, body} <- [
+            {"bitbucket", %{"error" => "invalid_client"}},
+            {"gitlab", %{"error" => "invalid_client"}},
+            {"github", %{}}
+          ] do
         log =
           ExUnit.CaptureLog.capture_log(fn ->
-            assert OAuth.classify_refresh_response(repo_host, 401, %{"error" => error}) ==
-                     :transient
+            assert OAuth.classify_refresh_response(repo_host, 401, body) == :transient
           end)
 
-        assert log =~ "#{repo_host} token refresh rejected with HTTP 401"
-        assert log =~ ~s(error="#{error}")
+        assert log =~ "#{repo_host} OAuth client credentials rejected (HTTP 401"
+        assert log =~ "config issue"
       end
-
-      log =
-        ExUnit.CaptureLog.capture_log(fn ->
-          assert OAuth.classify_refresh_response(
-                   "bitbucket",
-                   401,
-                   ~s({"error":"unauthorized_client","error_description":"Token was globally revoked"})
-                 ) == :transient
-        end)
-
-      assert log =~ ~s(error="unauthorized_client")
     end
 
-    test "a 401 user-level dead grant revokes without the client-credentials log" do
+    test "a per-user 401 the classifier does not know is not called a config issue" do
       log =
         ExUnit.CaptureLog.capture_log(fn ->
           assert OAuth.classify_refresh_response("bitbucket", 401, %{
-                   "error" => "access_denied",
-                   "error_description" => "User is inactive"
-                 }) == :revoked
+                   "error" => "unauthorized_client",
+                   "error_description" => "some wording we have never seen"
+                 }) == :transient
         end)
 
-      refute log =~ "rejected with HTTP 401"
+      assert log =~ ~s|bitbucket token refresh rejected (HTTP 401, error="unauthorized_client")|
+      refute log =~ "config issue"
+    end
+
+    test "Bitbucket's per-user 401 dead grants revoke and log no 401 warning" do
+      for body <- [
+            %{"error" => "access_denied", "error_description" => "User is inactive"},
+            ~s({"error":"unauthorized_client","error_description":"Token was globally revoked"})
+          ] do
+        log =
+          ExUnit.CaptureLog.capture_log(fn ->
+            assert OAuth.classify_refresh_response("bitbucket", 401, body) == :revoked
+          end)
+
+        refute log =~ "HTTP 401"
+      end
     end
 
     test "a bare ambiguous code with no description is transient" do
@@ -203,6 +210,30 @@ defmodule Guard.Utils.OAuthTest do
       body = %{"error" => "access_denied", "error_description" => "User is inactive"}
 
       assert OAuth.classify_refresh_response("bitbucket", 401, body) == :revoked
+    end
+
+    test "unauthorized_client is trusted there only for \"Token was globally revoked\"" do
+      revoked = %{
+        "error" => "unauthorized_client",
+        "error_description" => "Token was globally revoked"
+      }
+
+      assert OAuth.classify_refresh_response("bitbucket", 401, revoked) == :revoked
+
+      for description <- [
+            "Token was revoked",
+            "Client token was globally revoked",
+            "Application credentials are invalid for refresh_token requests"
+          ] do
+        body = %{"error" => "unauthorized_client", "error_description" => description}
+
+        assert OAuth.classify_refresh_response("bitbucket", 401, body) == :transient,
+               "expected :transient on 401 for #{inspect(description)}"
+      end
+
+      for provider <- ["github", "gitlab"] do
+        assert OAuth.classify_refresh_response(provider, 401, revoked) == :transient
+      end
     end
   end
 
