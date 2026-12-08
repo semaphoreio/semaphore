@@ -38,7 +38,7 @@
     "dagre-d3": "github:dagrejs/dagre-d3#v0.6.4",
     "dedent": "1.5.3",
     "diff": "v4.0.1",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "domurl": "2.3.0",
     "elkjs": "^0.12.0",
     "highlight.js": "^9.16.2",
