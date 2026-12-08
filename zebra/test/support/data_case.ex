@@ -58,6 +58,11 @@ defmodule Zebra.DataCase do
                "truncate table job_stop_requests cascade;"
              )
 
+    # a cursor left by a FinishedJobCleaner test makes Job.create_copy/2 trim
+    # the request of old originals (FinishedJobCleaner.copy_request/1)
+    assert {:ok, _} =
+             Ecto.Adapters.SQL.query(Zebra.LegacyRepo, "truncate table job_cleanup_cursors;")
+
     :ok
   end
 

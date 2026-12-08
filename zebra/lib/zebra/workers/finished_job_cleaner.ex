@@ -7,6 +7,8 @@ defmodule Zebra.Workers.FinishedJobCleaner do
       after the job finishes, so it is not cleared at finish.
     - private_ssh_key: already cleared when the job finishes; cleared here
       too for rows written before that.
+    - request: reduced to its SEMAPHORE_GIT_* env vars, the only part still
+      read once the job is finished (see JobRequest.finished_payload/1).
 
   The worker walks jobs in (finished_at, id) order, which is served by the
   jobs (finished_at, id) index, one batch per tick. Progress is stored in
@@ -31,10 +33,18 @@ defmodule Zebra.Workers.FinishedJobCleaner do
 
   alias Zebra.LegacyRepo, as: Repo
   alias Zebra.Models.Job
+  alias Zebra.Apis.PublicJobApi.Serializer
+  alias Zebra.Workers.JobRequestFactory.JobRequest
 
-  @cursor_name "finished_job_cleaner"
+  # A new name starts a new pass from the oldest finished job; bump it when
+  # the worker starts cleaning something it did not clean before.
+  @cursor_name "finished_job_cleaner_v2"
   @start_finished_at ~N[1970-01-01 00:00:00]
   @start_job_id "00000000-0000-0000-0000-000000000000"
+
+  # copies up to this far ahead of the cursor are trimmed at copy time, see
+  # copy_request/1
+  @copy_margin_seconds 3_600
 
   defstruct [:cursor_name, :cutoff_days, :batch_size, :naptime, :longnaptime]
 
@@ -74,8 +84,9 @@ defmodule Zebra.Workers.FinishedJobCleaner do
 
   @doc """
   Processes one batch. Returns
-  {:ok, %{scanned: n, cleaned: m, lock_skipped: k, cursor_lag_seconds: s}},
-  or {:ok, :locked} when another instance holds the cursor.
+  {:ok, %{scanned: n, cleaned: m, trimmed: t, trim_skipped: s, lock_skipped: k,
+  cursor_lag_seconds: l}}, or {:ok, :locked} when another instance holds the
+  cursor.
   """
   def tick(worker) do
     Watchman.benchmark("finished_job_cleaner.tick.duration", fn ->
@@ -113,6 +124,7 @@ defmodule Zebra.Workers.FinishedJobCleaner do
 
         {processed, lock_skipped} = claim(batch)
         cleaned = clean(processed)
+        %{trimmed: trimmed, skipped: skipped} = trim_requests(processed)
 
         cursor =
           case List.last(processed) do
@@ -130,6 +142,8 @@ defmodule Zebra.Workers.FinishedJobCleaner do
          %{
            scanned: length(processed),
            cleaned: cleaned,
+           trimmed: trimmed,
+           trim_skipped: skipped,
            lock_skipped: lock_skipped,
            cursor_lag_seconds: cursor_lag(cursor, cutoff, caught_up?)
          }}
@@ -207,6 +221,121 @@ defmodule Zebra.Workers.FinishedJobCleaner do
     cleaned
   end
 
+  defp trim_requests([]), do: %{trimmed: 0, skipped: 0}
+
+  defp trim_requests(batch) do
+    ids = Enum.map(batch, fn {_, id} -> id end)
+
+    from(j in Job,
+      where: j.id in ^ids,
+      where: j.aasm_state == ^Job.state_finished(),
+      where: not is_nil(j.request),
+      select: {j.id, j.request}
+    )
+    |> Repo.all()
+    |> Enum.map(fn {id, request} -> trim_request(id, request) end)
+    |> then(fn results ->
+      %{
+        trimmed: Enum.count(results, &(&1 == :trimmed)),
+        skipped: Enum.count(results, &(&1 == :skipped))
+      }
+    end)
+  end
+
+  defp trim_request(id, request) do
+    case trim(request) do
+      :unchanged ->
+        :unchanged
+
+      {:trim, trimmed} ->
+        write_trimmed_request(id, trimmed)
+
+      :skipped ->
+        Logger.warning(
+          "FinishedJobCleaner: not trimming request of #{id}, git env vars would change"
+        )
+
+        :skipped
+    end
+  end
+
+  defp trim(request) do
+    case JobRequest.finished_payload(request) do
+      ^request ->
+        :unchanged
+
+      trimmed ->
+        if same_git_vars?(request, trimmed), do: {:trim, trimmed}, else: :skipped
+    end
+  end
+
+  @doc """
+  The request to store on a copy of `original` (Job.create_copy/2).
+
+  A copy keeps the original's finished_at, so it can be inserted behind the
+  cursor, where this worker never looks again (for example when a rebuild
+  reads the original just before a tick trims it). A copy whose finished_at
+  is not past the cursor (plus a margin) therefore gets the trimmed request
+  right away, under the same guard as the worker. Any other copy keeps the
+  full request: it is ahead of the cursor and is trimmed when the cursor gets
+  there. Where the worker never ran there is no cursor and nothing is trimmed.
+
+  The cursor never passes the worker's cutoff, so this never trims earlier
+  than the worker would (by more than the margin), whatever cutoff the pod
+  creating the copy is configured with.
+  """
+  def copy_request(%{request: request, finished_at: finished_at})
+      when is_map(request) and not is_nil(finished_at) do
+    with {:ok, cursor_finished_at} <- cursor_finished_at(@cursor_name),
+         true <- behind_cursor?(finished_at, cursor_finished_at),
+         {:trim, trimmed} <- trim(request) do
+      trimmed
+    else
+      _ -> request
+    end
+  end
+
+  def copy_request(%{request: request}), do: request
+
+  # The margin covers a copy that commits after a tick read its batch and
+  # moved the cursor past the copy's finished_at.
+  defp behind_cursor?(finished_at, cursor_finished_at) do
+    limit = NaiveDateTime.add(cursor_finished_at, @copy_margin_seconds, :second)
+
+    NaiveDateTime.compare(to_naive(finished_at), limit) == :lt
+  end
+
+  defp cursor_finished_at(name) do
+    from(c in "job_cleanup_cursors", where: c.name == ^name, select: c.finished_at)
+    |> Repo.one()
+    |> case do
+      nil -> :none
+      finished_at -> {:ok, to_naive(finished_at)}
+    end
+  end
+
+  # The trim cannot be undone, so it is only written when the public job API
+  # would serve exactly the same git env vars from the trimmed request.
+  defp same_git_vars?(request, trimmed) do
+    Serializer.request_git_vars(request) == Serializer.request_git_vars(trimmed)
+  rescue
+    _ -> false
+  end
+
+  # The row may have been deleted (retention) or changed since it was read:
+  # the update then matches nothing and the row is simply skipped.
+  defp write_trimmed_request(id, trimmed) do
+    from(j in Job,
+      where: j.id == ^id,
+      where: j.aasm_state == ^Job.state_finished()
+    )
+    |> Repo.update_all(set: [request: trimmed])
+    |> case do
+      {1, _} -> :trimmed
+      {0, _} -> :gone
+    end
+  end
+
   defp ensure_cursor(name) do
     Repo.insert_all(
       "job_cleanup_cursors",
@@ -261,6 +390,8 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   defp submit_metrics(stats) do
     Watchman.submit("finished_job_cleaner.scanned", stats.scanned, :count)
     Watchman.submit("finished_job_cleaner.cleaned", stats.cleaned, :count)
+    Watchman.submit("finished_job_cleaner.trimmed", stats.trimmed, :count)
+    Watchman.submit("finished_job_cleaner.trim_skipped", stats.trim_skipped, :count)
     Watchman.submit("finished_job_cleaner.lock_skipped", stats.lock_skipped, :count)
     Watchman.submit("finished_job_cleaner.cursor_lag_seconds", stats.cursor_lag_seconds)
   end
