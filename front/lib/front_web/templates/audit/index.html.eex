@@ -4,11 +4,11 @@
       <div>
         <p class="measure-wide mb2 mb0-m">List of all user generated events in the organization.</p>
         <p>Read more in <a href=<%= "https://#{Application.fetch_env!(:front, :docs_domain)}/security/audit-logs" %>>Docs: Audit Logs</a></p>
-        <p class="f6 gray mb0">CSV export dates are in UTC and inclusive. Leave both empty to export everything. For very large logs, export a narrower range.</p>
+        <p class="f6 gray mb0">CSV export dates are in UTC and inclusive. Leave both empty to export everything.</p>
       </div>
 
       <div class="button-group">
-          <form action="<%= audit_path(@conn, :csv) %>" method="get" class="flex items-center">
+          <form id="audit_csv_export" action="<%= audit_path(@conn, :csv) %>" data-page-url="<%= audit_path(@conn, :csv_page) %>" method="get" class="flex items-center">
             <span class="f6 gray mr1">From</span>
             <input id="audit_csv_from" name="from" type="date" class="form-control w4 mr2">
             <span class="f6 gray mr1">To</span>
@@ -19,6 +19,17 @@
           <%= if FeatureProvider.feature_enabled?(:audit_streaming, param: @conn.assigns[:organization_id]) do %>
             <%= link "Configure Streaming", to: audit_path(@conn, :show), class: "btn btn-secondary" %>
           <% end %>
+      </div>
+    </div>
+    <div id="audit_csv_export_modal" class="dn fixed top-0 left-0 w-100 h-100 z-9999 flex items-center justify-center" style="background-color: rgba(0,0,0,0.4);" role="dialog" aria-modal="true" aria-labelledby="audit_csv_export_title">
+      <div class="bg-white br3 shadow-1 pa4 mw6 w-90">
+        <h2 id="audit_csv_export_title" class="f3 mb2">Exporting audit logs</h2>
+        <p class="mb3">Keep this page open until the download finishes. Closing or leaving the page stops the export.</p>
+        <p class="f6 gray mb1" data-export-progress>Starting...</p>
+        <p class="f6 red mb3" data-export-status></p>
+        <div class="tr">
+          <button type="button" class="btn btn-secondary" data-export-cancel>Cancel</button>
+        </div>
       </div>
     </div>
     <div class="mb3 pv2 bg-white shadow-1 ph3 br3 ">
