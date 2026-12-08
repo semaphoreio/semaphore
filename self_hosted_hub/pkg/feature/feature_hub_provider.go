@@ -45,21 +45,34 @@ func (p *FeatureHubProvider) ListFeaturesWithContext(ctx context.Context, orgID 
 		return nil, err
 	}
 
-	organizationFeatures := make([]OrganizationFeature, 0, len(response.OrganizationFeatures))
-	for _, orgFeature := range response.OrganizationFeatures {
-		organizationFeatures = append(organizationFeatures, OrganizationFeature{
-			Name:     orgFeature.Feature.Type,
-			Quantity: orgFeature.Availability.Quantity,
-			State:    stateOfFeature(orgFeature),
-		})
-	}
+	organizationFeatures := toOrganizationFeatures(response.OrganizationFeatures)
 
 	_ = watchman.Increment("feature_hub.list_organization_features.success")
 	return organizationFeatures, nil
 }
 
+// toOrganizationFeatures skips entries without a feature and treats a
+// missing availability as hidden with quantity 0, so a partial response
+// can never panic.
+func toOrganizationFeatures(orgFeatures []*pb.OrganizationFeature) []OrganizationFeature {
+	organizationFeatures := make([]OrganizationFeature, 0, len(orgFeatures))
+	for _, orgFeature := range orgFeatures {
+		if orgFeature.GetFeature() == nil {
+			continue
+		}
+
+		organizationFeatures = append(organizationFeatures, OrganizationFeature{
+			Name:     orgFeature.GetFeature().GetType(),
+			Quantity: orgFeature.GetAvailability().GetQuantity(),
+			State:    stateOfFeature(orgFeature),
+		})
+	}
+
+	return organizationFeatures
+}
+
 func stateOfFeature(orgFeature *pb.OrganizationFeature) State {
-	switch orgFeature.Availability.State {
+	switch orgFeature.GetAvailability().GetState() {
 	case pb.Availability_ENABLED:
 		return Enabled
 	case pb.Availability_HIDDEN:

@@ -3,6 +3,7 @@ package quotas
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"time"
 
 	"github.com/dgraph-io/ristretto"
@@ -88,7 +89,16 @@ func (c *QuotaClient) getQuotaWithTTL(ctx context.Context, orgID string, ttl tim
 	}
 
 	loadCtx := context.WithoutCancel(ctx)
-	flight := c.loads.DoChan(orgID, func() (interface{}, error) {
+	flight := c.loads.DoChan(orgID, func() (result interface{}, err error) {
+		// DoChan re-raises a panic in its own goroutine, where nothing can
+		// recover it, so turn it into an error for every waiter here.
+		defer func() {
+			if r := recover(); r != nil {
+				log.Errorf("Panic loading quota for %s: %v", orgID, r)
+				result, err = nil, fmt.Errorf("loading quota for %s: panic: %v", orgID, r)
+			}
+		}()
+
 		loadCtx, cancel := context.WithTimeout(loadCtx, loadTimeout)
 		defer cancel()
 		return c.loadAndCacheQuota(loadCtx, orgID, ttl)
