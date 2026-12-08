@@ -81,6 +81,117 @@ defmodule Front.Audit.UI do
     end
   end
 
+  # Page mode: one HTTP request returns at most @csv_export_page_rows rows and
+  # stops early once @csv_export_page_budget_ms is spent, so every request ends
+  # well inside the 30 s edge timeout no matter how large the log is. The
+  # browser follows next_cursor until it is empty.
+  @csv_export_page_rows 5_000
+  @csv_export_page_budget_ms 8_000
+  @csv_export_call_timeout_ms 12_000
+
+  # Cursors are url-safe base64 tokens issued by the audit service.
+  @cursor_format ~r/\A[A-Za-z0-9_\-]*={0,2}\z/
+  @cursor_max_length 2_048
+
+  @doc """
+  Validates the optional "cursor" param of the page-mode CSV export.
+  An absent or empty cursor means the first page.
+  """
+  def parse_csv_cursor(params) do
+    case Map.get(params, "cursor") do
+      nil ->
+        {:ok, ""}
+
+      cursor when is_binary(cursor) and byte_size(cursor) <= @cursor_max_length ->
+        if Regex.match?(@cursor_format, cursor),
+          do: {:ok, cursor},
+          else: {:error, "Invalid \"cursor\""}
+
+      _ ->
+        {:error, "Invalid \"cursor\""}
+    end
+  end
+
+  @doc """
+  Fetches one page of the CSV export starting at `cursor` ("" = first page).
+
+  Returns `{:ok, %{csv: iodata, rows: n, next_cursor: token}}`, where an empty
+  `next_cursor` means the export is complete. The CSV header row is included
+  only on the first page, so concatenating every page gives one valid file.
+  If the audit service fails after at least one batch was read, the rows read
+  so far are returned with the cursor after them, so the caller resumes
+  without losing or repeating rows.
+  """
+  def csv_page(org_id, range, cursor, opts \\ []) do
+    max_rows = Keyword.get(opts, :max_rows, @csv_export_page_rows)
+    budget_ms = Keyword.get(opts, :budget_ms, @csv_export_page_budget_ms)
+    endpoint = Application.fetch_env!(:front, :audit_grpc_endpoint)
+    deadline = System.monotonic_time(:millisecond) + budget_ms
+
+    with {:ok, channel} <- GRPC.Stub.connect(endpoint) do
+      header = if cursor == "", do: [@csv_headers], else: []
+
+      try do
+        collect_page(channel, org_id, range, cursor, %{
+          batches: [header],
+          count: 0,
+          max_rows: max_rows,
+          deadline: deadline,
+          progressed?: false
+        })
+      after
+        GRPC.Stub.disconnect(channel)
+      end
+    end
+  end
+
+  defp collect_page(channel, org_id, range, cursor, acc) do
+    case fetch_page(channel, org_id, range, cursor, timeout: @csv_export_call_timeout_ms) do
+      {:ok, response} ->
+        next = response.next_page_token || ""
+
+        if next != "" and next == cursor do
+          Logger.error(
+            "Audit CSV page aborted: pagination did not advance (token=#{inspect(cursor)})"
+          )
+
+          {:error, :pagination_stalled}
+        else
+          rows = Enum.map(response.events, &event_to_csv_row/1)
+
+          acc = %{
+            acc
+            | batches: [rows | acc.batches],
+              count: acc.count + length(rows),
+              progressed?: true
+          }
+
+          if next == "" or page_full?(acc) do
+            {:ok, page_result(acc, next)}
+          else
+            collect_page(channel, org_id, range, next, acc)
+          end
+        end
+
+      {:error, reason} when acc.progressed? ->
+        Logger.warning("Audit CSV page cut short, returning rows read so far: #{inspect(reason)}")
+
+        {:ok, page_result(acc, cursor)}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp page_full?(acc) do
+    acc.count >= acc.max_rows or System.monotonic_time(:millisecond) >= acc.deadline
+  end
+
+  defp page_result(acc, next_cursor) do
+    csv = acc.batches |> Enum.reverse() |> Enum.concat() |> CSV.encode() |> Enum.to_list()
+    %{csv: csv, rows: acc.count, next_cursor: next_cursor}
+  end
+
   def stream_csv(conn, channel, first_page, org_id, range \\ @no_range) do
     header_row = [@csv_headers] |> CSV.encode() |> Enum.to_list()
 
@@ -128,7 +239,7 @@ defmodule Front.Audit.UI do
     end
   end
 
-  defp fetch_page(channel, org_id, range, page_token) do
+  defp fetch_page(channel, org_id, range, page_token, call_opts \\ []) do
     request =
       InternalApi.Audit.PaginatedListRequest.new(
         org_id: org_id,
@@ -139,7 +250,7 @@ defmodule Front.Audit.UI do
         to_timestamp: to_proto_timestamp(range.to)
       )
 
-    InternalApi.Audit.AuditService.Stub.paginated_list(channel, request)
+    InternalApi.Audit.AuditService.Stub.paginated_list(channel, request, call_opts)
   end
 
   defp to_proto_timestamp(nil), do: nil
