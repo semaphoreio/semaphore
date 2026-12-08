@@ -1,12 +1,34 @@
 class AddJobsOrganizationIdCreatedAtExpiringIndex < ActiveRecord::Migration[6.1]
   disable_ddl_transaction!
 
-  def change
+  INDEX_NAME = "index_jobs_on_organization_id_and_created_at_expiring".freeze
+
+  # On large installs, build the index by hand first (CREATE INDEX
+  # CONCURRENTLY with the same name and definition) and this migration
+  # keeps it. A valid index is kept as is. An INVALID one, left by an
+  # interrupted concurrent build, is dropped and rebuilt: if_not_exists
+  # alone would accept it, and the planner never uses an invalid index.
+  def up
+    remove_index :jobs, name: INDEX_NAME, algorithm: :concurrently if invalid_index?
+
     add_index :jobs,
               %i[organization_id created_at],
-              name: "index_jobs_on_organization_id_and_created_at_expiring",
+              name: INDEX_NAME,
               algorithm: :concurrently,
               where: "expires_at IS NOT NULL",
               if_not_exists: true
+  end
+
+  def down
+    remove_index :jobs, name: INDEX_NAME, algorithm: :concurrently, if_exists: true
+  end
+
+  private
+
+  def invalid_index?
+    select_value(<<~SQL.squish).present?
+      SELECT 1 FROM pg_index
+      WHERE indexrelid = to_regclass(#{quote(INDEX_NAME)}) AND NOT indisvalid
+    SQL
   end
 end
