@@ -73,6 +73,10 @@ type countingProvider struct {
 
 	mu    sync.Mutex
 	calls map[string]int
+
+	// What the lookup context looked like once the gate opened.
+	lookupCtxErr      error
+	lookupHasDeadline bool
 }
 
 func newCountingProvider(quantity uint32) *countingProvider {
@@ -104,6 +108,12 @@ func (p *countingProvider) ListFeaturesWithContext(ctx context.Context, orgID st
 	if p.gate != nil {
 		<-p.gate
 	}
+
+	_, hasDeadline := ctx.Deadline()
+	p.mu.Lock()
+	p.lookupCtxErr = ctx.Err()
+	p.lookupHasDeadline = hasDeadline
+	p.mu.Unlock()
 
 	if failure != nil {
 		return nil, failure
@@ -230,5 +240,98 @@ func Test__QuotaClientCoalescing(t *testing.T) {
 		}
 
 		assert.Equal(t, 1, provider.callsFor("org-warm"))
+	})
+
+	t.Run("a cancelled caller stops waiting without failing the others", func(t *testing.T) {
+		provider := newCountingProvider(6)
+		provider.gate = make(chan struct{})
+		client, err := NewQuotaClient(provider)
+		assert.Nil(t, err)
+
+		// The cancelled caller starts the shared lookup, so it owns the flight.
+		ctx, cancel := context.WithCancel(context.Background())
+		leader := make(chan quotaResult, 1)
+		go func() {
+			quota, err := client.GetQuotaWithContext(ctx, "org-cancel")
+			leader <- quotaResult{quota: quota, err: err}
+		}()
+		assert.Eventually(t, func() bool { return provider.callsFor("org-cancel") == 1 }, time.Second, 10*time.Millisecond)
+
+		results := make(chan quotaResult, 5)
+		for i := 0; i < 5; i++ {
+			go func() {
+				quota, err := client.GetQuota("org-cancel")
+				results <- quotaResult{quota: quota, err: err}
+			}()
+		}
+		time.Sleep(200 * time.Millisecond)
+
+		cancel()
+		select {
+		case r := <-leader:
+			assert.ErrorIs(t, r.err, context.Canceled)
+			assert.Nil(t, r.quota)
+		case <-time.After(2 * time.Second):
+			t.Fatal("cancelled caller kept waiting for the shared lookup")
+		}
+
+		close(provider.gate)
+		for i := 0; i < 5; i++ {
+			select {
+			case r := <-results:
+				assert.Nil(t, r.err)
+				assert.Equal(t, OrganizationQuota{Enabled: true, Quantity: 6}, *r.quota)
+			case <-time.After(10 * time.Second):
+				t.Fatal("waiters did not get the quota")
+			}
+		}
+
+		assert.Equal(t, 1, provider.callsFor("org-cancel"))
+		provider.mu.Lock()
+		assert.Nil(t, provider.lookupCtxErr)
+		assert.True(t, provider.lookupHasDeadline)
+		provider.mu.Unlock()
+	})
+
+	t.Run("a cancelled waiter does not fail the caller that owns the lookup", func(t *testing.T) {
+		provider := newCountingProvider(2)
+		provider.gate = make(chan struct{})
+		client, err := NewQuotaClient(provider)
+		assert.Nil(t, err)
+
+		leader := make(chan quotaResult, 1)
+		go func() {
+			quota, err := client.GetQuota("org-waiter")
+			leader <- quotaResult{quota: quota, err: err}
+		}()
+		assert.Eventually(t, func() bool { return provider.callsFor("org-waiter") == 1 }, time.Second, 10*time.Millisecond)
+
+		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+		defer cancel()
+		_, err = client.GetQuotaWithContext(ctx, "org-waiter")
+		assert.ErrorIs(t, err, context.DeadlineExceeded)
+
+		close(provider.gate)
+		select {
+		case r := <-leader:
+			assert.Nil(t, r.err)
+			assert.Equal(t, OrganizationQuota{Enabled: true, Quantity: 2}, *r.quota)
+		case <-time.After(10 * time.Second):
+			t.Fatal("lookup owner did not get the quota")
+		}
+		assert.Equal(t, 1, provider.callsFor("org-waiter"))
+	})
+
+	t.Run("an already cancelled caller makes no feature call", func(t *testing.T) {
+		provider := newCountingProvider(1)
+		client, err := NewQuotaClient(provider)
+		assert.Nil(t, err)
+
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		quota, err := client.GetQuotaWithContext(ctx, "org-gone")
+		assert.ErrorIs(t, err, context.Canceled)
+		assert.Nil(t, quota)
+		assert.Equal(t, 0, provider.callsFor("org-gone"))
 	})
 }
