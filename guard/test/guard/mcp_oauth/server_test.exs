@@ -447,6 +447,175 @@ defmodule Guard.McpOAuth.Server.Test do
       result = Jason.decode!(response.body)
       assert result["error"] == "invalid_redirect_uri"
     end
+
+    test "Cursor's registration with a private-use scheme succeeds" do
+      redirect_uris = [
+        "cursor://anysphere.cursor-mcp/oauth/callback",
+        "https://www.cursor.com/agents/mcp/oauth/callback",
+        "http://localhost:8787/callback"
+      ]
+
+      body = Jason.encode!(%{"redirect_uris" => redirect_uris, "client_name" => "Cursor"})
+
+      {:ok, response} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
+
+      assert response.status_code == 201
+      assert Jason.decode!(response.body)["redirect_uris"] == redirect_uris
+    end
+
+    test "reverse-domain private-use scheme succeeds" do
+      for uri <- ["com.example.app:/oauth2redirect", "com.example.app://callback"] do
+        body = Jason.encode!(%{"redirect_uris" => [uri]})
+
+        {:ok, response} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
+
+        assert response.status_code == 201, "expected #{uri} to be accepted"
+      end
+    end
+
+    test "dangerous or non-redirect URIs are rejected" do
+      for uri <- [
+            "javascript:alert(1)",
+            "JavaScript:alert(1)",
+            "javascript://example.com/%0aalert(1)",
+            "vbscript:msgbox(1)",
+            "data:text/html,<script>alert(1)</script>",
+            "file:///etc/passwd",
+            "blob:https://example.com/uuid",
+            "about:blank",
+            "ws://example.com/callback",
+            "http://evil.example.com/callback",
+            "HTTP://evil.example.com/callback",
+            "https:/no-host",
+            "https:///callback",
+            "cursor://anysphere.cursor-mcp/oauth/callback#fragment",
+            "java\tscript:alert(1)",
+            " javascript:alert(1)",
+            "/relative/callback",
+            "not a uri",
+            ""
+          ] do
+        body = Jason.encode!(%{"redirect_uris" => [uri]})
+
+        {:ok, response} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
+
+        assert response.status_code == 400, "expected #{inspect(uri)} to be rejected"
+        assert Jason.decode!(response.body)["error"] == "invalid_redirect_uri"
+      end
+    end
+
+    test "OS and app protocol handlers are rejected" do
+      for uri <- [
+            "ms-msdt:/id%20PCWDiagnostic",
+            "search-ms:query=x&crumb=location:%5C%5Cevil%5Cs",
+            "ms-officecmd:%7B%7D",
+            "smb://evil/share",
+            "steam://run/1",
+            "zoommtg://zoom.us/join",
+            "jar:https://example.com/a.jar!/",
+            "view-source:https://example.com",
+            "chrome://settings",
+            "x-javascript:alert(1)",
+            "intent://x/?a=1",
+            "vscode://callback"
+          ] do
+        body = Jason.encode!(%{"redirect_uris" => [uri]})
+
+        {:ok, response} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
+
+        assert response.status_code == 400, "expected #{inspect(uri)} to be rejected"
+        assert Jason.decode!(response.body)["error"] == "invalid_redirect_uri"
+      end
+    end
+
+    test "reverse-domain and known native client schemes are accepted in any case" do
+      for uri <- [
+            "com.example.app:/oauth2redirect",
+            "io.example.mcp-client://cb",
+            "Cursor://anysphere.cursor-mcp/oauth/callback"
+          ] do
+        body = Jason.encode!(%{"redirect_uris" => [uri]})
+
+        {:ok, response} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
+
+        assert response.status_code == 201, "expected #{inspect(uri)} to be accepted"
+      end
+    end
+
+    test "one bad URI rejects the whole registration" do
+      body =
+        Jason.encode!(%{
+          "redirect_uris" => [
+            "cursor://anysphere.cursor-mcp/oauth/callback",
+            "javascript:alert(1)"
+          ]
+        })
+
+      {:ok, response} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
+
+      assert response.status_code == 400
+      assert Jason.decode!(response.body)["error"] == "invalid_redirect_uri"
+    end
+
+    test "a client registered with a private-use scheme completes the code flow", %{
+      user_id: user_id
+    } do
+      redirect_uri = "cursor://anysphere.cursor-mcp/oauth/callback"
+      body = Jason.encode!(%{"redirect_uris" => [redirect_uri], "client_name" => "Cursor"})
+
+      {:ok, register_resp} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
+      201 = register_resp.status_code
+      client_id = Jason.decode!(register_resp.body)["client_id"]
+
+      {:ok, authorize_resp} =
+        HTTPoison.get(
+          mcp_oauth_url("/authorize#{authorize_query(client_id, redirect_uri: redirect_uri)}"),
+          session_headers(user_id)
+        )
+
+      assert authorize_resp.status_code == 200
+      assert authorize_resp.body =~ ~s(href="cursor://anysphere.cursor-mcp/oauth/callback?)
+
+      grant_body =
+        URI.encode_query(%{
+          "client_id" => client_id,
+          "redirect_uri" => redirect_uri,
+          "code_challenge" => PKCE.compute_challenge(@code_verifier),
+          "state" => "test-state",
+          "scope" => "mcp",
+          "_csrf_token" => extract_csrf_token(authorize_resp.body)
+        })
+
+      {:ok, grant_resp} =
+        HTTPoison.post(
+          mcp_oauth_url("/grant-selection"),
+          grant_body,
+          [
+            {"content-type", "application/x-www-form-urlencoded"},
+            {"cookie", extract_session_cookie(authorize_resp)}
+          ] ++ default_headers(),
+          follow_redirect: false
+        )
+
+      assert grant_resp.status_code == 302
+      location = get_header(grant_resp, "location")
+      assert String.starts_with?(location, redirect_uri <> "?")
+      assert location =~ "state=test-state"
+
+      token_body =
+        URI.encode_query(%{
+          "grant_type" => "authorization_code",
+          "code" => extract_code(location),
+          "redirect_uri" => redirect_uri,
+          "client_id" => client_id,
+          "code_verifier" => @code_verifier
+        })
+
+      {:ok, token_resp} = HTTPoison.post(mcp_oauth_url("/token"), token_body, form_headers())
+
+      assert token_resp.status_code == 200
+      assert is_binary(Jason.decode!(token_resp.body)["access_token"])
+    end
   end
 
   # ====================
