@@ -720,6 +720,7 @@ defmodule FrontWeb.Router do
     # Audit
     get("/audit", AuditController, :index)
     get("/audit/csv", AuditController, :csv)
+    get("/audit/csv/page", AuditController, :csv_page)
     get("/audit/streaming", AuditController, :show)
 
     get("/audit/streaming/setup", AuditController, :setup)

@@ -53,6 +53,7 @@ import { CronParser } from "./cron_parser";
 import { SelfHostedAgents } from "./self_hosted_agents/main.js";
 import { PreFlightChecks } from "./pre_flight_checks";
 import { AuditLogs } from "./audit.js";
+import { AuditCsvExport } from "./audit/csv_export.js";
 import { Tasks } from "./tasks";
 import { DeployKeyConfig } from "./project_settings/deploy_key_config"
 import { WebhookConfig } from "./project_settings/webhook_config"
@@ -155,6 +156,9 @@ export var App = {
   },
   audit_logs: function () {
     window.auditLogs = AuditLogs.init()
+  },
+  audit_csv_export: function () {
+    window.auditCsvExport = AuditCsvExport.init()
   },
   offboarding: function () {
     Offboarding.init();
