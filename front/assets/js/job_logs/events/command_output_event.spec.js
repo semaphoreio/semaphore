@@ -94,5 +94,17 @@ describe("CommandStartedEvent", () => {
       expect(event.output).to.eql("\n" + "x\n".repeat(40 * 1024))
       expect(elapsed).to.be.below(200)
     })
+
+    it("handles long carriage return runs without a newline in linear time", () => {
+      let output = "x" + "\r".repeat(64 * 1024) + "x"
+      let event = new CommandOutputEvent({ output: output, timestamp: 1 })
+
+      let start = Date.now()
+      event.usePosixStyleNewLine();
+      let elapsed = Date.now() - start
+
+      expect(event.output).to.eql(output)
+      expect(elapsed).to.be.below(200)
+    })
   })
 })
