@@ -70,6 +70,7 @@ type countingProvider struct {
 	gate     chan struct{}
 	quantity uint32
 	err      error // guarded by mu
+	panics   bool
 
 	mu    sync.Mutex
 	calls map[string]int
@@ -114,6 +115,10 @@ func (p *countingProvider) ListFeaturesWithContext(ctx context.Context, orgID st
 	p.lookupCtxErr = ctx.Err()
 	p.lookupHasDeadline = hasDeadline
 	p.mu.Unlock()
+
+	if p.panics {
+		panic("feature response without availability")
+	}
 
 	if failure != nil {
 		return nil, failure
@@ -333,5 +338,29 @@ func Test__QuotaClientCoalescing(t *testing.T) {
 		assert.ErrorIs(t, err, context.Canceled)
 		assert.Nil(t, quota)
 		assert.Equal(t, 0, provider.callsFor("org-gone"))
+	})
+
+	t.Run("a panic in the shared lookup reaches every waiter as an error", func(t *testing.T) {
+		provider := newCountingProvider(5)
+		provider.panics = true
+		client, err := NewQuotaClient(provider)
+		assert.Nil(t, err)
+
+		orgIDs := []string{"org-panic", "org-panic", "org-panic", "org-panic"}
+		results := lookupConcurrently(t, client, provider, orgIDs)
+
+		assert.Equal(t, 1, provider.callsFor("org-panic"))
+		for _, r := range results {
+			assert.ErrorContains(t, r.err, "panic: feature response without availability")
+			assert.Nil(t, r.quota)
+		}
+		assert.False(t, client.isCached("org-panic"))
+
+		// The process survived and the next lookup loads again.
+		provider.panics = false
+		quota, err := client.GetQuota("org-panic")
+		assert.Nil(t, err)
+		assert.Equal(t, OrganizationQuota{Enabled: true, Quantity: 5}, *quota)
+		assert.Equal(t, 2, provider.callsFor("org-panic"))
 	})
 }
