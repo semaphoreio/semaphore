@@ -3,6 +3,9 @@ class Workflow < ActiveRecord::Base
   RESULT_BAD_REQUEST = "BAD REQUEST"
 
   STATE_PROCESSING = "processing"
+  # Still in flight: GitHub has not computed mergeability yet and the hook is
+  # rescheduled. Kept apart from processing so it does not read as stuck.
+  STATE_WAITING_MERGEABLE = "waiting_mergeable"
   STATE_NO_PROJECT = "no_project"
   STATE_PR_APPROVAL = "pr_approval"
   # A /sem-approve was accepted, but between approval and launch the fork
@@ -48,7 +51,7 @@ class Workflow < ActiveRecord::Base
   scope :blocked_by_contributor, -> { where(:state => [STATE_SKIP_FILTERED_CONTRIBUTOR]) }
   scope :recent, ->(limit) { order(:created_at => :desc).limit(limit) }
   scope :pr_number_in_git_ref, ->(number) { where(:git_ref => "refs/pull/#{number}/merge") }
-  scope :initial_state, -> { where(:state => STATE_PROCESSING) }
+  scope :in_flight, -> { where(:state => [STATE_PROCESSING, STATE_WAITING_MERGEABLE]) }
   scope :with_commit_sha_prefix, ->(sha) { where("commit_sha LIKE ?", "#{sanitize_sql_like(sha)}%") }
   scope :created_before, -> (datetime) { where(Workflow.arel_table[:created_at].lt(datetime)) }
   scope :created_after, -> (datetime) { where(Workflow.arel_table[:created_at].gt(datetime)) }
