@@ -7,12 +7,6 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
 
   @ssh_key "fake-debug-ssh-key"
 
-  # DataCase truncates jobs between tests but not the cursor table
-  setup do
-    Repo.delete_all("job_cleanup_cursors")
-    :ok
-  end
-
   defp worker(overrides \\ []) do
     {:ok, worker} =
       Cleaner.build(
@@ -483,6 +477,74 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
       assert copy.original_job_id == old.id
       assert copy.request == git_only_request()
       assert copy.spec == Job.reload(old).spec
+    end
+
+    # A copy keeps the original's finished_at, so a rebuild that read the
+    # original just before a tick trimmed it inserts a copy behind the cursor.
+    test "a copy that lands behind the cursor gets the trimmed request" do
+      old = finished_job(days_ago(10), %{request: full_request()})
+      read_before_the_tick = Job.reload(old)
+
+      run_to_completion(worker())
+      assert Job.reload(old).request == git_only_request()
+
+      assert {:ok, copy} = Job.create_copy(read_before_the_tick, Ecto.UUID.generate())
+      assert copy.request == git_only_request()
+      assert Job.reload(copy).request == git_only_request()
+    end
+
+    test "a copy keeps the full request where the worker never ran" do
+      old = finished_job(days_ago(10), %{request: full_request()})
+
+      assert {:ok, copy} = Job.create_copy(Job.reload(old), Ecto.UUID.generate())
+      assert Job.reload(copy).request == full_request()
+    end
+
+    test "a copy ahead of the cursor keeps the full request until the cursor gets there" do
+      {:ok, _} = Cleaner.tick(worker())
+      past_cutoff = finished_job(days_ago(10), %{request: full_request()})
+      recent = finished_job(days_ago(2), %{request: full_request()})
+
+      copies =
+        for original <- [past_cutoff, recent] do
+          {:ok, copy} = Job.create_copy(Job.reload(original), Ecto.UUID.generate())
+          assert Job.reload(copy).request == full_request()
+          copy
+        end
+
+      run_to_completion(worker(cutoff_days: 1))
+
+      for copy <- copies, do: assert(Job.reload(copy).request == git_only_request())
+    end
+
+    test "a copy up to an hour ahead of the cursor is trimmed, further ahead it is not" do
+      finished_job(days_ago(10), %{request: full_request()})
+      run_to_completion(worker())
+
+      in_margin = finished_job(days_ago(10, -1800), %{request: full_request()})
+      outside_margin = finished_job(days_ago(10, -7200), %{request: full_request()})
+
+      assert {:ok, trimmed} = Job.create_copy(Job.reload(in_margin), Ecto.UUID.generate())
+      assert {:ok, kept} = Job.create_copy(Job.reload(outside_margin), Ecto.UUID.generate())
+
+      assert Job.reload(trimmed).request == git_only_request()
+      assert Job.reload(kept).request == full_request()
+    end
+
+    test "a copy keeps the full request when the git env vars served by the API would change" do
+      both = %{
+        "commands" => ["x"],
+        "env_vars" => [JobRequest.env_var("SEMAPHORE_JOB_ID", "id")],
+        "environment_variables" => [
+          %{"name" => "SEMAPHORE_GIT_BRANCH", "unencrypted_content" => Base.encode64("main")}
+        ]
+      }
+
+      old = finished_job(days_ago(10), %{request: both})
+      run_to_completion(worker())
+
+      assert {:ok, copy} = Job.create_copy(Job.reload(old), Ecto.UUID.generate())
+      assert Job.reload(copy).request == both
     end
   end
 

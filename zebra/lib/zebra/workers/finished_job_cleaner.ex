@@ -42,6 +42,10 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   @start_finished_at ~N[1970-01-01 00:00:00]
   @start_job_id "00000000-0000-0000-0000-000000000000"
 
+  # copies up to this far ahead of the cursor are trimmed at copy time, see
+  # copy_request/1
+  @copy_margin_seconds 3_600
+
   defstruct [:cursor_name, :cutoff_days, :batch_size, :naptime, :longnaptime]
 
   def start_link do
@@ -239,20 +243,74 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   end
 
   defp trim_request(id, request) do
+    case trim(request) do
+      :unchanged ->
+        :unchanged
+
+      {:trim, trimmed} ->
+        write_trimmed_request(id, trimmed)
+
+      :skipped ->
+        Logger.warning(
+          "FinishedJobCleaner: not trimming request of #{id}, git env vars would change"
+        )
+
+        :skipped
+    end
+  end
+
+  defp trim(request) do
     case JobRequest.finished_payload(request) do
       ^request ->
         :unchanged
 
       trimmed ->
-        if same_git_vars?(request, trimmed) do
-          write_trimmed_request(id, trimmed)
-        else
-          Logger.warning(
-            "FinishedJobCleaner: not trimming request of #{id}, git env vars would change"
-          )
+        if same_git_vars?(request, trimmed), do: {:trim, trimmed}, else: :skipped
+    end
+  end
 
-          :skipped
-        end
+  @doc """
+  The request to store on a copy of `original` (Job.create_copy/2).
+
+  A copy keeps the original's finished_at, so it can be inserted behind the
+  cursor, where this worker never looks again (for example when a rebuild
+  reads the original just before a tick trims it). A copy whose finished_at
+  is not past the cursor (plus a margin) therefore gets the trimmed request
+  right away, under the same guard as the worker. Any other copy keeps the
+  full request: it is ahead of the cursor and is trimmed when the cursor gets
+  there. Where the worker never ran there is no cursor and nothing is trimmed.
+
+  The cursor never passes the worker's cutoff, so this never trims earlier
+  than the worker would (by more than the margin), whatever cutoff the pod
+  creating the copy is configured with.
+  """
+  def copy_request(%{request: request, finished_at: finished_at})
+      when is_map(request) and not is_nil(finished_at) do
+    with {:ok, cursor_finished_at} <- cursor_finished_at(@cursor_name),
+         true <- behind_cursor?(finished_at, cursor_finished_at),
+         {:trim, trimmed} <- trim(request) do
+      trimmed
+    else
+      _ -> request
+    end
+  end
+
+  def copy_request(%{request: request}), do: request
+
+  # The margin covers a copy that commits after a tick read its batch and
+  # moved the cursor past the copy's finished_at.
+  defp behind_cursor?(finished_at, cursor_finished_at) do
+    limit = NaiveDateTime.add(cursor_finished_at, @copy_margin_seconds, :second)
+
+    NaiveDateTime.compare(to_naive(finished_at), limit) == :lt
+  end
+
+  defp cursor_finished_at(name) do
+    from(c in "job_cleanup_cursors", where: c.name == ^name, select: c.finished_at)
+    |> Repo.one()
+    |> case do
+      nil -> :none
+      finished_at -> {:ok, to_naive(finished_at)}
     end
   end
 
