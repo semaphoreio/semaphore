@@ -62,5 +62,37 @@ describe("CommandStartedEvent", () => {
       event.usePosixStyleNewLine();
       expect(event.output).to.eql("Hello\nThere\nIncom")
     })
+
+    it("collapses runs of carriage returns before a newline and blank lines", () => {
+      let event = new CommandOutputEvent({
+        output: "a\r\r\r\nb\n\n\nc\r\n\r\nd\rprogress\re",
+        timestamp: 1
+      })
+
+      event.usePosixStyleNewLine();
+      expect(event.output).to.eql("a\nb\nc\nd\rprogress\re")
+    })
+
+    it("keeps output without newlines untouched", () => {
+      let event = new CommandOutputEvent({output: "no newline here", timestamp: 1})
+
+      event.usePosixStyleNewLine();
+      expect(event.output).to.eql("no newline here")
+    })
+
+    it("handles large events in linear time", () => {
+      // 256 KB of blank lines and CRLFs took seconds with the old loop
+      let event = new CommandOutputEvent({
+        output: "\n".repeat(128 * 1024) + "x\r\n".repeat(40 * 1024),
+        timestamp: 1
+      })
+
+      let start = Date.now()
+      event.usePosixStyleNewLine();
+      let elapsed = Date.now() - start
+
+      expect(event.output).to.eql("\n" + "x\n".repeat(40 * 1024))
+      expect(elapsed).to.be.below(200)
+    })
   })
 })
