@@ -3,6 +3,7 @@ package feature
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"google.golang.org/grpc"
@@ -45,30 +46,36 @@ func (p *FeatureHubProvider) ListFeaturesWithContext(ctx context.Context, orgID 
 		return nil, err
 	}
 
-	organizationFeatures := toOrganizationFeatures(response.OrganizationFeatures)
+	organizationFeatures, err := toOrganizationFeatures(response.OrganizationFeatures)
+	if err != nil {
+		_ = watchman.Increment("feature_hub.list_organization_features.failure")
+		return nil, err
+	}
 
 	_ = watchman.Increment("feature_hub.list_organization_features.success")
 	return organizationFeatures, nil
 }
 
-// toOrganizationFeatures skips entries without a feature and treats a
-// missing availability as hidden with quantity 0, so a partial response
-// can never panic.
-func toOrganizationFeatures(orgFeatures []*pb.OrganizationFeature) []OrganizationFeature {
+// toOrganizationFeatures never panics on a partial response. An entry
+// without a feature can't be named, so it could be any feature, and the whole
+// response is rejected. An entry without availability is kept and marked
+// Incomplete, so callers don't mistake it for a hidden feature with quantity 0.
+func toOrganizationFeatures(orgFeatures []*pb.OrganizationFeature) ([]OrganizationFeature, error) {
 	organizationFeatures := make([]OrganizationFeature, 0, len(orgFeatures))
-	for _, orgFeature := range orgFeatures {
+	for i, orgFeature := range orgFeatures {
 		if orgFeature.GetFeature() == nil {
-			continue
+			return nil, fmt.Errorf("organization feature %d has no feature", i)
 		}
 
 		organizationFeatures = append(organizationFeatures, OrganizationFeature{
-			Name:     orgFeature.GetFeature().GetType(),
-			Quantity: orgFeature.GetAvailability().GetQuantity(),
-			State:    stateOfFeature(orgFeature),
+			Name:       orgFeature.GetFeature().GetType(),
+			Quantity:   orgFeature.GetAvailability().GetQuantity(),
+			State:      stateOfFeature(orgFeature),
+			Incomplete: orgFeature.GetAvailability() == nil,
 		})
 	}
 
-	return organizationFeatures
+	return organizationFeatures, nil
 }
 
 func stateOfFeature(orgFeature *pb.OrganizationFeature) State {

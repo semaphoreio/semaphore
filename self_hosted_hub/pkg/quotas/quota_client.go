@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"runtime/debug"
 	"time"
 
 	"github.com/dgraph-io/ristretto"
@@ -94,7 +95,7 @@ func (c *QuotaClient) getQuotaWithTTL(ctx context.Context, orgID string, ttl tim
 		// recover it, so turn it into an error for every waiter here.
 		defer func() {
 			if r := recover(); r != nil {
-				log.Errorf("Panic loading quota for %s: %v", orgID, r)
+				log.Errorf("Panic loading quota for %s: %v\n%s", orgID, r, debug.Stack())
 				result, err = nil, fmt.Errorf("loading quota for %s: panic: %v", orgID, r)
 			}
 		}()
@@ -164,6 +165,12 @@ func (c *QuotaClient) loadQuota(ctx context.Context, orgID string) (*Organizatio
 
 	for _, organizationFeature := range features {
 		if organizationFeature.Name == SelfHostedAgentsFeature {
+			// Unknown is not disabled: an error keeps callers on their
+			// failure path instead of treating the org as having no quota.
+			if organizationFeature.Incomplete {
+				return nil, fmt.Errorf("feature %s for org %s has no availability", SelfHostedAgentsFeature, orgID)
+			}
+
 			organizationQuota.Enabled = organizationFeature.State == feature.Enabled
 			organizationQuota.Quantity = organizationFeature.Quantity
 		}

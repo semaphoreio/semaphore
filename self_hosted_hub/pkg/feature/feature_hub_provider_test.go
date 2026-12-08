@@ -29,7 +29,7 @@ func Test__FeatureHubProvider(t *testing.T) {
 
 func Test__ToOrganizationFeatures(t *testing.T) {
 	t.Run("maps complete entries", func(t *testing.T) {
-		features := toOrganizationFeatures([]*pb.OrganizationFeature{
+		features, err := toOrganizationFeatures([]*pb.OrganizationFeature{
 			{
 				Feature:      &pb.Feature{Type: "self_hosted_agents"},
 				Availability: &pb.Availability{State: pb.Availability_ENABLED, Quantity: 3},
@@ -40,21 +40,39 @@ func Test__ToOrganizationFeatures(t *testing.T) {
 			},
 		})
 
+		assert.Nil(t, err)
 		assert.Equal(t, []OrganizationFeature{
 			{Name: "self_hosted_agents", State: Enabled, Quantity: 3},
 			{Name: "other", State: ZeroState, Quantity: 1},
 		}, features)
 	})
 
-	t.Run("nil feature or availability does not panic", func(t *testing.T) {
-		features := toOrganizationFeatures([]*pb.OrganizationFeature{
-			nil,
-			{Availability: &pb.Availability{State: pb.Availability_ENABLED, Quantity: 9}},
+	t.Run("an entry without availability is marked incomplete", func(t *testing.T) {
+		features, err := toOrganizationFeatures([]*pb.OrganizationFeature{
 			{Feature: &pb.Feature{Type: "self_hosted_agents"}},
 		})
 
+		assert.Nil(t, err)
 		assert.Equal(t, []OrganizationFeature{
-			{Name: "self_hosted_agents", State: Hidden, Quantity: 0},
+			{Name: "self_hosted_agents", State: Hidden, Quantity: 0, Incomplete: true},
 		}, features)
+	})
+
+	t.Run("an entry without a feature fails the response without panicking", func(t *testing.T) {
+		for _, entry := range []*pb.OrganizationFeature{
+			nil,
+			{Availability: &pb.Availability{State: pb.Availability_ENABLED, Quantity: 9}},
+		} {
+			features, err := toOrganizationFeatures([]*pb.OrganizationFeature{
+				{
+					Feature:      &pb.Feature{Type: "other"},
+					Availability: &pb.Availability{State: pb.Availability_ENABLED, Quantity: 1},
+				},
+				entry,
+			})
+
+			assert.ErrorContains(t, err, "organization feature 1 has no feature")
+			assert.Nil(t, features)
+		}
 	})
 }
