@@ -11,8 +11,12 @@ export class CommandOutputEvent {
 
   // One linear pass each. The previous replace-one-in-a-loop version was
   // quadratic in the event size, which froze the page on large output events.
+  // A run of \r is consumed whole (newline or not), so the regex never
+  // backtracks over it.
   usePosixStyleNewLine() {
-    this.output = this.output.replace(/\r+\n/g, "\n").replace(/\n\n+/g, "\n");
+    this.output = this.output
+      .replace(/\r+(\n?)/g, (run, newline) => newline ? "\n" : run)
+      .replace(/\n\n+/g, "\n");
   }
 
   forEachLine(cb) {
