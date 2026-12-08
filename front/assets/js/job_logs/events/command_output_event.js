@@ -9,18 +9,10 @@ export class CommandOutputEvent {
     if(Utils.isBlank(this.output)) throw("CommandOutputEvent can't have blank output");
   }
 
+  // One linear pass each. The previous replace-one-in-a-loop version was
+  // quadratic in the event size, which froze the page on large output events.
   usePosixStyleNewLine() {
-    let output = this.output;
-
-    while (output.includes("\r\n")) {
-      output = output.replace("\r\n", "\n")
-    }
-
-    while(output.includes("\n\n")) {
-      output = output.replace("\n\n", "\n")
-    }
-
-    this.output = output;
+    this.output = this.output.replace(/\r+\n/g, "\n").replace(/\n\n+/g, "\n");
   }
 
   forEachLine(cb) {
