@@ -306,12 +306,27 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   end
 
   defp cursor_finished_at(name) do
-    from(c in "job_cleanup_cursors", where: c.name == ^name, select: c.finished_at)
-    |> Repo.one()
-    |> case do
-      nil -> :none
-      finished_at -> {:ok, to_naive(finished_at)}
+    if cursors_table?() do
+      from(c in "job_cleanup_cursors", where: c.name == ^name, select: c.finished_at)
+      |> Repo.one()
+      |> case do
+        nil -> :none
+        finished_at -> {:ok, to_naive(finished_at)}
+      end
+    else
+      :none
     end
+  end
+
+  # A copy must not fail on this optimisation when the cursors table does
+  # not exist (its migration not run yet). Checked up front instead of
+  # rescuing the query: Job.create_copy/2 runs inside the schedule
+  # transaction, and a failed query aborts that transaction.
+  defp cursors_table? do
+    %{rows: [[exists]]} =
+      Ecto.Adapters.SQL.query!(Repo, "SELECT to_regclass('job_cleanup_cursors') IS NOT NULL", [])
+
+    exists
   end
 
   # The trim cannot be undone, so it is only written when the public job API

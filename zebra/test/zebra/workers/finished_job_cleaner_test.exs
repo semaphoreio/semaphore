@@ -7,6 +7,16 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
 
   @ssh_key "fake-debug-ssh-key"
 
+  # Tests here leave a cursor behind, and a cursor makes Job.create_copy/2
+  # trim old originals. Do not leak it to modules that skip DataCase's setup.
+  setup do
+    on_exit(fn ->
+      Ecto.Adapters.SQL.query!(Zebra.LegacyRepo, "truncate table job_cleanup_cursors;")
+    end)
+
+    :ok
+  end
+
   defp worker(overrides \\ []) do
     {:ok, worker} =
       Cleaner.build(
@@ -529,6 +539,25 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
 
       assert Job.reload(trimmed).request == git_only_request()
       assert Job.reload(kept).request == full_request()
+    end
+
+    test "a copy keeps the full request when the cursors table does not exist" do
+      old = finished_job(days_ago(10), %{request: full_request()})
+      run_to_completion(worker())
+      original = old |> Job.reload() |> Map.put(:request, full_request())
+
+      assert {:error, :done} =
+               Repo.transaction(fn ->
+                 Repo.query!("DROP TABLE job_cleanup_cursors")
+
+                 assert Cleaner.copy_request(original) == full_request()
+                 # the surrounding transaction is still usable
+                 assert %{rows: [[1]]} = Repo.query!("SELECT 1")
+
+                 Repo.rollback(:done)
+               end)
+
+      assert Cleaner.copy_request(original) == git_only_request()
     end
 
     test "a copy keeps the full request when the git env vars served by the API would change" do
