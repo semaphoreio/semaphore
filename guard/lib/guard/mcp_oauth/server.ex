@@ -18,7 +18,7 @@ defmodule Guard.McpOAuth.Server do
 
   use Plug.Router
 
-  alias Guard.McpOAuth.{Authorize, Computers, JWT, Metadata, Register, Token}
+  alias Guard.McpOAuth.{Authorize, Computers, Consent, JWT, Metadata, Register, Token}
   alias Guard.Store.{McpOAuthAuthCode, McpOAuthClient}
 
   # Note: Plug.Parsers is NOT used here because Guard.Id.Api already parses
@@ -322,7 +322,12 @@ defmodule Guard.McpOAuth.Server do
 
   # sobelow_skip ["XSS.SendResp"]
   defp render_grant_selection(conn, validated_params, user) do
-    # Render consent UI
+    # Every client that reaches this screen registered itself (DCR): its name is
+    # its own claim. The redirect host shown is derived from the same
+    # redirect_uri submitted in the form below.
+    client_name = Consent.display_name(validated_params.client_name, validated_params.client_id)
+    {redirect_host, redirect_kind} = Consent.redirect_destination(validated_params.redirect_uri)
+
     html_response = """
     <!DOCTYPE html>
     <html>
@@ -333,11 +338,18 @@ defmodule Guard.McpOAuth.Server do
         .container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         h1 { color: #333; margin-top: 0; font-size: 24px; }
         .client-info { background: #f8f9fa; padding: 15px; border-radius: 4px; margin: 20px 0; }
-        .client-name { font-weight: bold; color: #333; }
+        .client-name { font-weight: bold; color: #333; overflow-wrap: anywhere; }
+        .unverified { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 10px; background: #fff3cd; color: #7a5b00; border: 1px solid #e0c060; font-size: 12px; font-weight: bold; vertical-align: middle; }
+        .name-note { color: #666; font-size: 13px; margin: 8px 0 0; }
+        .redirect-info { border: 1px solid #e0c060; background: #fffbea; padding: 15px; border-radius: 4px; margin: 20px 0; }
+        .redirect-host { display: block; font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 18px; font-weight: bold; color: #222; margin: 6px 0; overflow-wrap: anywhere; }
+        .redirect-uri { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #666; overflow-wrap: anywhere; }
+        .warning { color: #a12a2a; font-size: 13px; font-weight: bold; }
         .scope-info { margin: 20px 0; }
         .scope-item { padding: 8px 0; border-bottom: 1px solid #eee; }
         .scope-item:last-child { border-bottom: none; }
         .user-info { color: #666; font-size: 14px; margin-bottom: 20px; }
+        .trust-note { color: #444; font-size: 13px; }
         .buttons { display: flex; gap: 10px; margin-top: 20px; }
         .buttons button, .buttons a { display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; text-decoration: none; }
         .authorize-btn { background: #4CAF50; color: white; flex: 1; }
@@ -351,13 +363,21 @@ defmodule Guard.McpOAuth.Server do
         <h1>Authorize MCP Access</h1>
         <p class="user-info">Logged in as: #{html_escape(user.name || user.id)}</p>
         <div class="client-info">
-          <span class="client-name">#{html_escape(validated_params.client_name)}</span>
+          <span class="client-name">#{html_escape(client_name)}</span><span class="unverified">Unverified app</span>
           <p>wants to access your Semaphore account via MCP.</p>
+          <p class="name-note">This name was provided by the app itself and is not verified by Semaphore. Any app can register under any name, including one that mentions Semaphore.</p>
+        </div>
+        <div class="redirect-info">
+          <strong>After you authorize, access will be sent to:</strong>
+          <span class="redirect-host">#{html_escape(redirect_host)}</span>
+          #{redirect_note(redirect_kind)}
+          <div class="redirect-uri">#{html_escape(validated_params.redirect_uri)}</div>
         </div>
         <div class="scope-info">
-          <strong>Requested permissions:</strong>
-          <div class="scope-item">Access to MCP tools based on your permissions</div>
+          <strong>If you authorize, this app can, as you and with your permissions:</strong>
+          #{scope_items(validated_params.resource)}
         </div>
+        <p class="trust-note">Only authorize apps you installed yourself and whose address above you recognize.</p>
         <form action="/mcp/oauth/grant-selection" method="post">
           <input type="hidden" name="client_id" value="#{html_escape(validated_params.client_id)}" />
           <input type="hidden" name="redirect_uri" value="#{html_escape(validated_params.redirect_uri)}" />
@@ -376,9 +396,58 @@ defmodule Guard.McpOAuth.Server do
     </html>
     """
 
+    # No framing (clickjacking on the Authorize button), no caching (the page
+    # carries a CSRF token).
     conn
     |> put_resp_content_type("text/html")
+    |> put_resp_header("x-frame-options", "DENY")
+    |> put_resp_header("content-security-policy", "frame-ancestors 'none'")
+    |> put_resp_header("cache-control", "no-store")
     |> send_resp(200, html_response)
+  end
+
+  defp redirect_note(:local),
+    do: ~s(<p class="name-note">An app running on this computer.</p>)
+
+  defp redirect_note(:remote),
+    do: ~s(<p class="name-note">A server on the internet, run by the app's developer.</p>)
+
+  defp redirect_note(:app),
+    do:
+      ~s(<p class="name-note">An app on this computer that opens links of this kind. Only authorize if you installed it yourself.</p>)
+
+  defp redirect_note(:unusual),
+    do:
+      ~s(<p class="warning">This address contains unusual characters and may imitate a site you know. Do not authorize unless you are sure.</p>)
+
+  # The access a grant gives: an MCP token for Semaphore's MCP server, or, for
+  # one of semaphore.computer's MCP servers (RFC 8707 resource), a token for it.
+  # Keep in line with the tools in mcp_server/pkg/tools.
+  defp scope_items(resource) when is_binary(resource) do
+    {host, _} = Consent.redirect_destination(resource)
+
+    scope_list([
+      "Create and control your Semaphore Computers and run commands on them, through #{host}.",
+      access_duration()
+    ])
+  end
+
+  defp scope_items(_resource) do
+    scope_list([
+      "Read your organizations, projects, workflows, pipelines, jobs, job logs, test results and artifacts.",
+      "Run and rerun workflows and run tasks, which start pipelines.",
+      "Act in every organization you belong to.",
+      access_duration()
+    ])
+  end
+
+  defp access_duration,
+    do: "Keep this access for up to #{Consent.max_access_days()} days without asking you again."
+
+  defp scope_list(items) do
+    Enum.map_join(items, "\n", fn item ->
+      ~s(<div class="scope-item">#{html_escape(item)}</div>)
+    end)
   end
 
   defp render_grant_selection_form(conn) do
