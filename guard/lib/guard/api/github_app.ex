@@ -22,7 +22,24 @@ defmodule Guard.Api.GithubApp do
     Tesla.client(middleware)
   end
 
-  def fetch(code) do
+  # The manifest code arrives in the callback query string and is spliced into
+  # the request path below, which Tesla hands to hackney unencoded. GitHub's
+  # manifest codes are plain tokens, so anything outside this set (CR/LF, `/`,
+  # `?`, `#`, `%`, `.`, ...) is refused before a request is built.
+  @manifest_code_format ~r/\A[A-Za-z0-9_-]+\z/
+
+  def fetch(code) when is_binary(code) do
+    if Regex.match?(@manifest_code_format, code) do
+      convert_manifest(code)
+    else
+      Logger.warning("[fetch] Refused a GitHub App manifest code with unsupported characters")
+      {:error, "Invalid GitHub App manifest code"}
+    end
+  end
+
+  def fetch(_code), do: {:error, "Invalid GitHub App manifest code"}
+
+  defp convert_manifest(code) do
     case Tesla.post(client(), "/app-manifests/#{code}/conversions", %{}) do
       {:ok, res} ->
         if res.status in 200..299 do

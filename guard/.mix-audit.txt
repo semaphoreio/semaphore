@@ -1,27 +1,69 @@
-# hackney 1.22.0 — fails to release HTTP connections to pool
-GHSA-9fm9-hp7p-53mf
-
 # decimal 2.3.0 — DoS via unbounded exponent in Decimal.new
 GHSA-rhv4-8758-jx7v
 
 # postgrex 0.20.0 — channel-name SQL injection in Notifications.listen/3 (not used by guard)
 GHSA-r73h-97w8-m54h
 
-# --- hackney 1.22.0 advisories, all fixed in 4.0.1 ---
-# Bump to 4.0.1 is blocked: httpoison ~> 1.x requires hackney ~> 1.17, so hackney cannot move to
-# 4.x without a fleet-wide httpoison/grpc upgrade. Real fix tracked for the dep-bump branch.
+# GHSA-9fm9-hp7p-53mf (hackney fails to release HTTP connections to pool) is fixed upstream in
+# hackney 1.24.0, so it is bumped away instead of suppressed: see the hackney 1.22.0 -> 1.25.0
+# bump in mix.lock (mix.exs's existing {:hackney, "~> 1.20"} already allows it). Do not re-add it
+# here.
 #
-# ssl:connect/2 post-handshake upgrade has no timeout (operational DoS; outbound bounded, same
-# class as GHSA-9fm9 above)
+# --- hackney advisories still open at 1.25.0, all first patched only in hackney 4.0.1 ---
+# guard reaches hackney two ways: HTTPoison, and Tesla/OAuth2 through Tesla.Adapter.Hackney
+# (config/prod.exs). Three guard/lib call sites splice external data into the URL of an outbound
+# request. Each is now validated against a character allowlist before the URL is built, so CR/LF,
+# other control characters, spaces and the URL delimiters (`/`, `?`, `#`, `%`, `&`, `=`, ...) never
+# reach hackney:
+#   1. Guard.Invitees.resource/2 (lib/guard/invitees.ex) builds a GitHub request path
+#      ("https://api.github.com/users/#{login}") and a GitLab request query
+#      ("https://gitlab.com/api/v4/users?username=#{login}") from an org admin-supplied invitee
+#      login and passes it to HTTPoison.get/2 unencoded. Only production caller: the
+#      InviteCollaborators gRPC handler (Guard.GrpcServers.GuardServer.invite_collaborators/2).
+#      The login is checked by Guard.Invitees.LoginSegment.validate/1 (allowlist
+#      [A-Za-z0-9._-]) in Guard.Invitees.extract_uid_from_provider/3 first.
+#   2. Guard.OnPrem.Init.get_github_user/1 (lib/guard/on_prem/init.ex) builds
+#      "https://api.github.com/users/#{github_username}" from the
+#      ORGANIZATION_SEED_OWNER_GITHUB_USERNAME env var during on-prem org seeding (HTTPoison).
+#      Checked by the same LoginSegment allowlist; a rejected value aborts the seed with
+#      exit({:shutdown, 1}).
+#   3. Guard.Api.GithubApp.fetch/1 (lib/guard/api/github_app.ex) builds
+#      "/app-manifests/#{code}/conversions" (Tesla, BaseUrl api.github.com) from the `code` query
+#      parameter of the instance-config /github_app_manifest_callback, after the random state cookie
+#      check. The code is checked against [A-Za-z0-9_-] first.
+# Every other outbound request in guard/lib either uses a constant URL or path
+# (Guard.User.UpdateMails, Guard.Api.Gitlab, Guard.Api.GithubApp.get/1, the Bitbucket ueberauth
+# strategy, and the remaining Guard.Api.Github and Guard.Api.Bitbucket calls) or splices only a
+# provider- or Keycloak-assigned id, never caller-typed data, into the path:
+#   - Guard.Api.OIDC (Keycloak admin API): a Keycloak user id from guard's own records or the
+#     signed OIDC token, and a fixed provider name.
+#   - Guard.Api.Github.user/2 ("/user/<id>"): a GitHub user id from guard's stored account
+#     (Guard.User.GithubProfileSync) or a Keycloak federated identity (Guard.OIDC.User).
+#   - Guard.Api.Bitbucket.user/1 ("/api/2.0/users/<id>"): a Bitbucket user id from a Keycloak
+#     federated identity (Guard.OIDC, Guard.OIDC.User).
+# Caller data goes only into headers, bodies or Tesla `query:` options, which Tesla encodes.
+# The 4.x rewrite that patches the four advisories below is blocked fleet-wide: httpoison requires
+# hackney ~> 1.17, so hackney cannot reach 4.x without a coordinated httpoison migration (same
+# acceptance as projecthub).
+#
+# Why each of the four is or isn't reachable, per advisory:
+#   - GHSA-j9wq-vxxc-94wf (CRLF injection in the request QUERY): reachable without the guards
+#     above. The GitLab invitee call puts login directly in the query string. Mitigated by the
+#     allowlists above, which reject CR/LF before any request is built. Suppressed with
+#     mitigation, not suppressed as unreachable.
+#   - GHSA-pj7v-xfvx-wmjq (SSRF allowlist bypass via percent-encoded host): not reachable. Every
+#     guard/lib request uses a hardcoded host (api.github.com, gitlab.com, bitbucket.org,
+#     api.bitbucket.org); external data is only ever spliced into a path or query, never into the
+#     host.
+#   - GHSA-mp55-p8c9-rfw2 (CRLF injection in hackney's Set-Cookie domain/path handling): not
+#     reachable. No guard/lib request sets hackney :domain/:path options, and any cookie data
+#     involved comes from the (trusted) provider response.
+#   - GHSA-gp9c-pm5m-5cxr (SOCKS5 TLS-upgrade ignores caller timeout): not reachable. No guard/lib
+#     request configures a proxy, so hackney never routes through a SOCKS5 upgrade path.
 GHSA-gp9c-pm5m-5cxr
-# CR/LF injection in query parameter (no user-controlled data fed to hackney query params from lib/)
 GHSA-j9wq-vxxc-94wf
-# SSRF allowlist bypass in hackney_url:normalize/2 via percent-encoded host (no user-controlled URL
-# fed to hackney from lib/)
-GHSA-pj7v-xfvx-wmjq
-# CRLF / header injection via unvalidated `domain` and `path` options (no user-controlled domain/path
-# fed to hackney from lib/)
 GHSA-mp55-p8c9-rfw2
+GHSA-pj7v-xfvx-wmjq
 
 # --- tesla 1.11.2 advisories, fixed in 1.18.3 ---
 # Bump is blocked pending investigation: with tesla 1.20 the bitbucket oauth request
