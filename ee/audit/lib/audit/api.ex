@@ -35,6 +35,10 @@ defmodule Audit.Api do
   end
 
   defp paginated_list(req) do
+    unless valid_page_token?(req.page_token) do
+      raise RPCError.exception(Status.invalid_argument(), "page_token is invalid")
+    end
+
     {:ok, page_size} = non_empty_value_or_default(req, :page_size, 500)
     {from_timestamp, to_timestamp} = time_range(req)
 
@@ -56,6 +60,18 @@ defmodule Audit.Api do
       previous_page_token: previous_token
     )
   end
+
+  # page_token is client-supplied: reject anything that isn't a cursor issued
+  # by us up front, instead of letting Paginator crash on it.
+  defp valid_page_token?(token) when token in ["", nil], do: true
+
+  defp valid_page_token?(token) when is_binary(token) do
+    match?(%{timestamp: _, operation_id: _}, Paginator.Cursor.decode(token))
+  rescue
+    _ -> false
+  end
+
+  defp valid_page_token?(_token), do: false
 
   defp time_range(req) do
     from_timestamp = proto_timestamp_to_datetime(req.from_timestamp, "from_timestamp")
