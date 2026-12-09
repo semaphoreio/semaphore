@@ -128,7 +128,9 @@ defmodule Front.Audit.UI do
     endpoint = Application.fetch_env!(:front, :audit_grpc_endpoint)
     deadline = System.monotonic_time(:millisecond) + budget_ms
 
-    with {:ok, channel} <- GRPC.Stub.connect(endpoint) do
+    # A connect failure is a transport problem, not a bad request: tag it so
+    # the caller doesn't mistake grpc's string error for a parse error.
+    with {:ok, channel} <- connect_for_page(endpoint) do
       header = if cursor == "", do: [@csv_headers], else: []
 
       try do
@@ -142,6 +144,13 @@ defmodule Front.Audit.UI do
       after
         GRPC.Stub.disconnect(channel)
       end
+    end
+  end
+
+  defp connect_for_page(endpoint) do
+    case GRPC.Stub.connect(endpoint) do
+      {:ok, channel} -> {:ok, channel}
+      {:error, reason} -> {:error, {:connect, reason}}
     end
   end
 

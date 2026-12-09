@@ -527,6 +527,33 @@ defmodule Front.Audit.UI.Test do
       assert sent(requests) == []
     end
 
+    test "an unreachable audit service is a retriable 502 with no internal text", %{conn: conn} do
+      original = Application.fetch_env!(:front, :audit_grpc_endpoint)
+      {:ok, socket} = :gen_tcp.listen(0, [])
+      {:ok, port} = :inet.port(socket)
+      :gen_tcp.close(socket)
+
+      Application.put_env(:front, :audit_grpc_endpoint, "127.0.0.1:#{port}")
+      on_exit(fn -> Application.put_env(:front, :audit_grpc_endpoint, original) end)
+
+      assert {:error, {:connect, _reason}} =
+               Front.Audit.UI.csv_page("org", %{from: nil, to: nil}, "")
+
+      conn = get(conn, "/audit/csv/page")
+
+      assert conn.status == 502
+      assert conn.resp_body == "Failed to export audit logs"
+      refute conn.resp_body =~ "connection"
+      assert get_resp_header(conn, "x-audit-next-cursor") == []
+    end
+
+    test "bad input stays a 400 and is never retried as a transport failure", %{conn: conn} do
+      for params <- [%{"from" => "yesterday"}, %{"cursor" => "not*base64"}] do
+        conn = get(conn, "/audit/csv/page", params)
+        assert conn.status == 400, "expected 400 for #{inspect(params)}"
+      end
+    end
+
     test "an audit failure on the first batch is a 502", %{conn: conn} do
       GrpcMock.stub(AuditMock, :paginated_list, fn _req, _ ->
         raise GRPC.RPCError, status: GRPC.Status.unavailable(), message: "audit unavailable"
