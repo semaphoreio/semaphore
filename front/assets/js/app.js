@@ -578,6 +578,11 @@ export var App = {
     DiagramDrag.stop();
     unmountIslands();
 
+    if (window.auditCsvExport) {
+      window.auditCsvExport.dispose();
+      window.auditCsvExport = null;
+    }
+
     if (window.FaviconUpdater) {
       window.FaviconUpdater.stop();
       window.FaviconUpdater = null;

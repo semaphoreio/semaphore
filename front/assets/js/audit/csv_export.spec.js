@@ -537,5 +537,110 @@ describe("audit CSV export", () => {
       expect(exporter.running).to.equal(false);
       expect(modal().classList.contains("dn")).to.equal(true);
     });
+
+    describe("page teardown", () => {
+      function hangingExporter() {
+        let aborted = false;
+        const exporter = AuditCsvExport.init({
+          fetchFn: (_url, options) =>
+            new Promise((_resolve, reject) =>
+              options.signal.addEventListener("abort", () => {
+                aborted = true;
+                reject(new Error("aborted"));
+              })
+            ),
+        });
+        return { exporter, wasAborted: () => aborted };
+      }
+
+      const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+      ["turbo:before-render", "turbo:before-cache"].forEach((name) => {
+        it(`cancels a running export on ${name} (history restoration)`, async () => {
+          setupPage();
+          const { exporter, wasAborted } = hangingExporter();
+          const running = exporter.start();
+          await tick();
+          expect(exporter.running).to.equal(true);
+
+          document.dispatchEvent(new window.Event(name));
+          await running;
+
+          expect(wasAborted()).to.equal(true);
+          expect(exporter.running).to.equal(false);
+          expect(modal().classList.contains("dn")).to.equal(true);
+          expect(beforeUnloadPrevented()).to.equal(false);
+          expect(savedFile.aborted).to.equal(true);
+          expect(savedFile.closed).to.equal(false);
+        });
+      });
+
+      it("cancels a running export on dispose() (App.teardownPage)", async () => {
+        setupPage();
+        const { exporter, wasAborted } = hangingExporter();
+        const running = exporter.start();
+        await tick();
+
+        exporter.dispose();
+        await running;
+
+        expect(wasAborted()).to.equal(true);
+        expect(exporter.running).to.equal(false);
+        expect(modal().classList.contains("dn")).to.equal(true);
+        expect(beforeUnloadPrevented()).to.equal(false);
+        expect(savedFile.aborted).to.equal(true);
+      });
+
+      it("leaves an idle export alone", () => {
+        setupPage();
+        const exporter = AuditCsvExport.init({ fetchFn: async () => ({}) });
+
+        exporter.dispose();
+        document.dispatchEvent(new window.Event("turbo:before-render"));
+
+        expect(exporter.running).to.equal(false);
+        expect(savedFile.aborted).to.equal(false);
+      });
+
+      it("leaves a finished export alone and keeps no stale listeners", async () => {
+        setupPage();
+        const server = fakeServer({ total: 10, perPage: 5 });
+        const { fetchFn } = fetchFor(server);
+        const exporter = AuditCsvExport.init({ fetchFn, sleep: noSleep });
+        await exporter.start();
+        expect(savedFile.closed).to.equal(true);
+
+        exporter.dispose();
+        document.dispatchEvent(new window.Event("turbo:before-render"));
+        document.dispatchEvent(new window.Event("turbo:before-cache"));
+
+        expect(savedFile.aborted).to.equal(false);
+        expect(savedFile.closed).to.equal(true);
+      });
+
+      it("still asks for confirmation on a normal Turbo visit, then cancels at render", async () => {
+        setupPage();
+        const { exporter, wasAborted } = hangingExporter();
+        const running = exporter.start();
+        await tick();
+
+        window.confirm = () => false;
+        const declined = new window.Event("turbo:before-visit", { cancelable: true });
+        document.dispatchEvent(declined);
+        expect(declined.defaultPrevented).to.equal(true);
+        expect(exporter.running).to.equal(true);
+        expect(wasAborted()).to.equal(false);
+
+        window.confirm = () => true;
+        const accepted = new window.Event("turbo:before-visit", { cancelable: true });
+        document.dispatchEvent(accepted);
+        await running;
+        delete window.confirm;
+
+        expect(accepted.defaultPrevented).to.equal(false);
+        expect(wasAborted()).to.equal(true);
+        expect(exporter.running).to.equal(false);
+      });
+    });
   });
 });
