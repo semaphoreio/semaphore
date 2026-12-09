@@ -178,6 +178,55 @@ defmodule Audit.ApiTest do
       assert res.next_page_token in [nil, ""]
     end
 
+    test "a page_token that is not a cursor is INVALID_ARGUMENT" do
+      org_id = Ecto.UUID.generate()
+      create_events(org_id)
+
+      not_a_map = :erlang.term_to_binary([1, 2]) |> Base.url_encode64()
+      wrong_keys = :erlang.term_to_binary(%{id: 1}) |> Base.url_encode64()
+
+      cursor = fn fields ->
+        fields |> Map.new() |> :erlang.term_to_binary() |> Base.url_encode64()
+      end
+
+      now = DateTime.utc_now()
+      op = Ecto.UUID.generate()
+
+      wrong_types = [
+        cursor.(timestamp: "yesterday", operation_id: op, id: 1),
+        cursor.(timestamp: 123, operation_id: op, id: 1),
+        cursor.(timestamp: now, operation_id: 42, id: 1),
+        cursor.(timestamp: now, operation_id: op, id: "1")
+      ]
+
+      for token <- ["not-a-cursor", "AAAA", not_a_map, wrong_keys | wrong_types] do
+        assert {:error, %GRPC.RPCError{status: status, message: "page_token is invalid"}} =
+                 list_timestamps(org_id, page_token: token)
+
+        assert status == GRPC.Status.invalid_argument()
+      end
+    end
+
+    test "a cursor without id (issued before id was a cursor field) is still accepted and pages on" do
+      org_id = Ecto.UUID.generate()
+      create_events(org_id)
+
+      newest = Audit.Repo.all(Audit.Event) |> Enum.filter(&(&1.org_id == org_id))
+      newest = Enum.max_by(newest, &DateTime.to_unix(&1.timestamp))
+      legacy = Paginator.cursor_for_record(newest, [:timestamp, :operation_id])
+
+      assert {:ok, timestamps, _res} = list_timestamps(org_id, page_token: legacy)
+      assert timestamps != []
+    end
+
+    test "a valid page_token is still accepted" do
+      org_id = Ecto.UUID.generate()
+      create_events(org_id)
+
+      assert {:ok, [45], res} = list_timestamps(org_id, page_size: 1)
+      assert {:ok, [40, 30, 20, 0], _} = list_timestamps(org_id, page_token: res.next_page_token)
+    end
+
     test "a range never returns another organization's events" do
       org_id = Ecto.UUID.generate()
       other_org_id = Ecto.UUID.generate()
