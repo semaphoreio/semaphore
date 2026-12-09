@@ -3,11 +3,14 @@ package quotas
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"runtime/debug"
 	"time"
 
 	"github.com/dgraph-io/ristretto"
 	"github.com/semaphoreio/semaphore/self_hosted_hub/pkg/feature"
 	log "github.com/sirupsen/logrus"
+	"golang.org/x/sync/singleflight"
 
 	watchman "github.com/renderedtext/go-watchman"
 )
@@ -15,11 +18,18 @@ import (
 const (
 	SelfHostedAgentsFeature = "self_hosted_agents"
 	CacheKeyCost            = 1
+
+	// A shared lookup runs detached from the callers waiting on it,
+	// so it gets its own deadline.
+	loadTimeout = 10 * time.Second
 )
 
 type QuotaClient struct {
 	Cache           *ristretto.Cache
 	featureProvider feature.Provider
+
+	// Concurrent cache misses for the same organization share one lookup.
+	loads singleflight.Group
 }
 
 type OrganizationQuota struct {
@@ -70,6 +80,46 @@ func (c *QuotaClient) getQuotaWithTTL(ctx context.Context, orgID string, ttl tim
 		log.Errorf("Error unmarshaling organization quota for '%s': %v", orgID, err)
 	}
 
+	// The lookup is shared by every concurrent caller for this org, so it runs
+	// on a context detached from any one of them: a caller that goes away only
+	// stops its own wait and never fails the others. Errors from the lookup
+	// itself reach every waiter and are never cached, so the next call after
+	// a failure loads the quota again.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	loadCtx := context.WithoutCancel(ctx)
+	flight := c.loads.DoChan(orgID, func() (result interface{}, err error) {
+		// DoChan re-raises a panic in its own goroutine, where nothing can
+		// recover it, so turn it into an error for every waiter here.
+		defer func() {
+			if r := recover(); r != nil {
+				log.Errorf("Panic loading quota for %s: %v\n%s", orgID, r, debug.Stack())
+				result, err = nil, fmt.Errorf("loading quota for %s: panic: %v", orgID, r)
+			}
+		}()
+
+		loadCtx, cancel := context.WithTimeout(loadCtx, loadTimeout)
+		defer cancel()
+		return c.loadAndCacheQuota(loadCtx, orgID, ttl)
+	})
+
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case res := <-flight:
+		if res.Err != nil {
+			return nil, res.Err
+		}
+
+		// Every waiter gets its own copy.
+		orgQuota := *res.Val.(*OrganizationQuota)
+		return &orgQuota, nil
+	}
+}
+
+func (c *QuotaClient) loadAndCacheQuota(ctx context.Context, orgID string, ttl time.Duration) (*OrganizationQuota, error) {
 	log.Infof("Loading quota for organization %s", orgID)
 	orgQuota, err := c.loadQuota(ctx, orgID)
 	if err != nil {
@@ -115,6 +165,12 @@ func (c *QuotaClient) loadQuota(ctx context.Context, orgID string) (*Organizatio
 
 	for _, organizationFeature := range features {
 		if organizationFeature.Name == SelfHostedAgentsFeature {
+			// Unknown is not disabled: an error keeps callers on their
+			// failure path instead of treating the org as having no quota.
+			if organizationFeature.Incomplete {
+				return nil, fmt.Errorf("feature %s for org %s has no availability", SelfHostedAgentsFeature, orgID)
+			}
+
 			organizationQuota.Enabled = organizationFeature.State == feature.Enabled
 			organizationQuota.Quantity = organizationFeature.Quantity
 		}
