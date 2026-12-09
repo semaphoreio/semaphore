@@ -207,16 +207,16 @@ defmodule Audit.ApiTest do
       end
     end
 
-    test "a cursor without id (issued before id was a cursor field) is still accepted" do
+    test "a cursor without id (issued before id was a cursor field) is still accepted and pages on" do
       org_id = Ecto.UUID.generate()
       create_events(org_id)
 
-      legacy =
-        %{timestamp: DateTime.from_unix!(45), operation_id: Ecto.UUID.generate()}
-        |> :erlang.term_to_binary()
-        |> Base.url_encode64()
+      newest = Audit.Repo.all(Audit.Event) |> Enum.filter(&(&1.org_id == org_id))
+      newest = Enum.max_by(newest, &DateTime.to_unix(&1.timestamp))
+      legacy = Paginator.cursor_for_record(newest, [:timestamp, :operation_id])
 
-      assert {:ok, _events, _res} = list_timestamps(org_id, page_token: legacy)
+      assert {:ok, timestamps, _res} = list_timestamps(org_id, page_token: legacy)
+      assert timestamps != []
     end
 
     test "a valid page_token is still accepted" do
