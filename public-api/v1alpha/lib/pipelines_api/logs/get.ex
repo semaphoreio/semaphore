@@ -106,11 +106,15 @@ defmodule PipelinesAPI.Logs.Get do
   end
 
   defp stream_within_deadline(conn, job),
-    do: Deadline.run(conn, job.id, fn -> stream_logs(conn, job) end)
+    do: Deadline.run(conn, job.id, fn stop_deadline -> stream_logs(conn, job, stop_deadline) end)
 
-  defp stream_logs(conn, job) do
+  # A response that hasn't started yet is sent whole below, so the deadline is
+  # stopped first: once a whole response is out, cowboy may hand the
+  # connection to the next request, which a late deadline must not cut.
+  defp stream_logs(conn, job, stop_deadline) do
     case LoghubClient.stream_log_events(source_job_id(job), Body.new(conn), &add_events/2) do
       {:ok, body} ->
+        unless Body.sent?(body), do: stop_deadline.()
         Body.finish(body)
 
       # The client went away.
@@ -127,6 +131,7 @@ defmodule PipelinesAPI.Logs.Get do
 
           Body.abort(body)
         else
+          stop_deadline.()
           respond_error(error, job, conn)
         end
     end
