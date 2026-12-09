@@ -36,14 +36,19 @@ defmodule PipelinesAPI.Logs.Deadline do
   Runs `fun` in the calling process (the request process of `conn`) and
   returns its result, or ends the response if `fun` is still running after
   `timeout_ms/0`.
+
+  `fun` gets a function that stops the deadline early, for when it is about
+  to send a whole response that can't block on the client. Stopping it more
+  than once is fine.
   """
   def run(conn, job_id, fun) do
     watchdog = start(self(), target(conn), job_id, timeout_ms())
 
     try do
-      fun.()
+      fun.(fn -> cancel(watchdog) end)
     after
       cancel(watchdog)
+      Process.delete({__MODULE__, watchdog})
     end
   end
 
@@ -84,15 +89,19 @@ defmodule PipelinesAPI.Logs.Deadline do
   # Synchronous, so a watchdog that was cancelled can't fire later and cut
   # the next response on the same keep-alive connection. If it already
   # fired, this process is going down.
-  defp cancel({pid, ref}) do
-    send(pid, {:cancel, self()})
+  defp cancel(watchdog = {pid, ref}) do
+    if Process.get({__MODULE__, watchdog}) != :cancelled do
+      send(pid, {:cancel, self()})
 
-    receive do
-      {:deadline_cancelled, ^pid} -> :ok
-      {:DOWN, ^ref, :process, ^pid, _} -> :ok
+      receive do
+        {:deadline_cancelled, ^pid} -> :ok
+        {:DOWN, ^ref, :process, ^pid, _} -> :ok
+      end
+
+      Process.demonitor(ref, [:flush])
+      Process.put({__MODULE__, watchdog}, :cancelled)
     end
 
-    Process.demonitor(ref, [:flush])
     :ok
   end
 end
