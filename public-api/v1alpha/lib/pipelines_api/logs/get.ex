@@ -137,6 +137,7 @@ defmodule PipelinesAPI.Logs.Get do
     end
   rescue
     e ->
+      stop_deadline.()
       Logger.error("Error getting logs for #{job.id}: #{inspect(e)}")
       RespCommon.respond(e, conn)
   end
