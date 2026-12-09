@@ -641,6 +641,57 @@ describe("audit CSV export", () => {
         expect(wasAborted()).to.equal(true);
         expect(exporter.running).to.equal(false);
       });
+
+      it("asks before a Turbo form submit elsewhere and stops the submission when declined", async () => {
+        setupPage();
+        const other = document.createElement("form");
+        document.body.appendChild(other);
+        const { exporter, wasAborted } = hangingExporter();
+        const running = exporter.start();
+        await tick();
+
+        let stopped = false;
+        const detail = { formSubmission: { stop: () => (stopped = true) } };
+        const fire = () => {
+          const event = new window.CustomEvent("turbo:submit-start", {
+            bubbles: true,
+            cancelable: true,
+            detail,
+          });
+          other.dispatchEvent(event);
+          return event;
+        };
+
+        window.confirm = () => false;
+        const declined = fire();
+        expect(declined.defaultPrevented).to.equal(true);
+        expect(stopped).to.equal(true);
+        expect(exporter.running).to.equal(true);
+        expect(wasAborted()).to.equal(false);
+
+        stopped = false;
+        window.confirm = () => true;
+        const accepted = fire();
+        await running;
+        delete window.confirm;
+
+        expect(accepted.defaultPrevented).to.equal(false);
+        expect(stopped).to.equal(false);
+        expect(wasAborted()).to.equal(true);
+        expect(exporter.running).to.equal(false);
+      });
+
+      it("does not ask when a Turbo submit fires with no export running", () => {
+        setupPage();
+        const exporter = AuditCsvExport.init({ fetchFn: async () => ({}) });
+        let asked = false;
+        window.confirm = () => (asked = true);
+        document.dispatchEvent(new window.Event("turbo:submit-start", { cancelable: true }));
+        delete window.confirm;
+
+        expect(asked).to.equal(false);
+        expect(exporter.running).to.equal(false);
+      });
     });
   });
 });
