@@ -317,6 +317,11 @@ export class AuditCsvExport {
       }
     };
 
+    // Back/Forward restores a page through Turbo without turbo:before-visit or
+    // beforeunload, so the page being replaced or cached has to stop the export
+    // itself. (Normal visits were already confirmed by turbo:before-visit.)
+    this.onPageReplaced = () => this.dispose();
+
     this.form.addEventListener("submit", (event) => {
       event.preventDefault();
       this.start();
@@ -368,6 +373,8 @@ export class AuditCsvExport {
     this.controller = new AbortController();
     this.win.addEventListener("beforeunload", this.onBeforeUnload);
     this.doc.addEventListener("turbo:before-visit", this.onTurboBeforeVisit);
+    this.doc.addEventListener("turbo:before-render", this.onPageReplaced);
+    this.doc.addEventListener("turbo:before-cache", this.onPageReplaced);
     this.showModal();
 
     try {
@@ -398,11 +405,24 @@ export class AuditCsvExport {
     if (this.controller) this.controller.abort();
   }
 
+  // The page is going away or being cached: cancel a running export, drop the
+  // guards and hide the modal so a cached snapshot doesn't restore it. Does
+  // nothing for an idle or finished export.
+  dispose() {
+    if (!this.running) return;
+
+    this.cancel();
+    this.stop();
+    this.hideModal();
+  }
+
   stop() {
     this.running = false;
     this.controller = null;
     this.win.removeEventListener("beforeunload", this.onBeforeUnload);
     this.doc.removeEventListener("turbo:before-visit", this.onTurboBeforeVisit);
+    this.doc.removeEventListener("turbo:before-render", this.onPageReplaced);
+    this.doc.removeEventListener("turbo:before-cache", this.onPageReplaced);
   }
 
   showModal() {
