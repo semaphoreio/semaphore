@@ -14,13 +14,15 @@ defmodule PipelinesAPI.Logs.Get do
   alias PipelinesAPI.LoghubClient
   alias PipelinesAPI.Loghub2Client
   alias PipelinesAPI.Logs.Body
+  alias PipelinesAPI.Logs.Deadline
   alias PipelinesAPI.Logs.Limiter
   alias PipelinesAPI.Logs.Params, as: LogsParams
   alias PipelinesAPI.Util.{Metrics, RequestMetrics, ToTuple}
   alias Plug.Conn
 
   # Seconds a client should wait after a 503 because every log slot of the
-  # pod is taken. Slots free up as streams finish, within the loghub deadline.
+  # pod is taken. Slots free up as streams finish, within the response
+  # deadline (PipelinesAPI.Logs.Deadline).
   @busy_retry_after "5"
 
   @artifact_job_log_paths ["agent/job_logs.txt", "agent/job_logs.txt.gz"]
@@ -86,9 +88,10 @@ defmodule PipelinesAPI.Logs.Get do
 
   # Streams the log through to the client as loghub sends it (see
   # PipelinesAPI.Logs.Body for how the status is chosen and what happens
-  # when the stream fails after the response started).
+  # when the stream fails after the response started). The whole response,
+  # however slowly the client reads, ends at PipelinesAPI.Logs.Deadline.
   defp get_logs(conn, job = %{self_hosted: false}) do
-    case Limiter.run(fn -> stream_logs(conn, job) end) do
+    case Limiter.run(fn -> stream_within_deadline(conn, job) end) do
       {:error, :busy} ->
         conn = put_resp_header(conn, "retry-after", @busy_retry_after)
 
@@ -101,6 +104,9 @@ defmodule PipelinesAPI.Logs.Get do
         conn
     end
   end
+
+  defp stream_within_deadline(conn, job),
+    do: Deadline.run(conn, job.id, fn -> stream_logs(conn, job) end)
 
   defp stream_logs(conn, job) do
     case LoghubClient.stream_log_events(source_job_id(job), Body.new(conn), &add_events/2) do
