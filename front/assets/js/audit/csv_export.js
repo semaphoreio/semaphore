@@ -317,6 +317,21 @@ export class AuditCsvExport {
       }
     };
 
+    // A Turbo form submit elsewhere on the page ends in a render that would
+    // cancel the export, so it gets the same confirmation. Declining stops
+    // the submission. The export form itself is not a Turbo submission.
+    this.onTurboSubmitStart = (event) => {
+      if (!this.running || event.target === this.form) return;
+
+      if (this.win.confirm("An audit log export is in progress. Leave the page and stop it?")) {
+        this.cancel();
+      } else {
+        const submission = event.detail && event.detail.formSubmission;
+        if (submission && typeof submission.stop === "function") submission.stop();
+        event.preventDefault();
+      }
+    };
+
     // Back/Forward restores a page through Turbo without turbo:before-visit or
     // beforeunload, so the page being replaced or cached has to stop the export
     // itself. (Normal visits were already confirmed by turbo:before-visit.)
@@ -373,6 +388,7 @@ export class AuditCsvExport {
     this.controller = new AbortController();
     this.win.addEventListener("beforeunload", this.onBeforeUnload);
     this.doc.addEventListener("turbo:before-visit", this.onTurboBeforeVisit);
+    this.doc.addEventListener("turbo:submit-start", this.onTurboSubmitStart);
     this.doc.addEventListener("turbo:before-render", this.onPageReplaced);
     this.doc.addEventListener("turbo:before-cache", this.onPageReplaced);
     this.showModal();
@@ -421,6 +437,7 @@ export class AuditCsvExport {
     this.controller = null;
     this.win.removeEventListener("beforeunload", this.onBeforeUnload);
     this.doc.removeEventListener("turbo:before-visit", this.onTurboBeforeVisit);
+    this.doc.removeEventListener("turbo:submit-start", this.onTurboSubmitStart);
     this.doc.removeEventListener("turbo:before-render", this.onPageReplaced);
     this.doc.removeEventListener("turbo:before-cache", this.onPageReplaced);
   }
