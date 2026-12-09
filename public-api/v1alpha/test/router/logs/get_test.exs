@@ -1065,6 +1065,288 @@ defmodule PipelinesAPI.Logs.Get.Test do
     end
   end
 
+  describe "GET /logs/:job_id response deadline" do
+    alias PipelinesAPI.Logs.{Deadline, Limiter}
+
+    # The test loghub deadline is 1s (config/test.exs), so the response
+    # deadline is 2s.
+    @event_size 256 * 1024
+
+    setup do
+      previous = Application.get_env(:pipelines_api, :logs_commit_bytes)
+      Application.put_env(:pipelines_api, :logs_commit_bytes, 1)
+
+      on_exit(fn ->
+        if previous,
+          do: Application.put_env(:pipelines_api, :logs_commit_bytes, previous),
+          else: Application.delete_env(:pipelines_api, :logs_commit_bytes)
+      end)
+
+      statsd = open_statsd()
+      on_exit(fn -> :gen_udp.close(statsd) end)
+
+      :ok
+    end
+
+    # A log of `count` events of @event_size bytes each, sent as fast as the
+    # reader takes it: far more than the socket buffers between this service
+    # and a client hold, so a client that stops reading blocks the writes.
+    defp stub_big_log(count) do
+      GrpcMock.stub(LoghubMock, :stream_log_events, fn _, stream ->
+        for i <- 1..count do
+          GRPC.Server.send_reply(stream, %InternalApi.Loghub.GetLogEventsResponse{
+            status: %InternalApi.ResponseStatus{
+              code: InternalApi.ResponseStatus.Code.value(:OK),
+              message: ""
+            },
+            events: [big_event(i)],
+            final: true
+          })
+        end
+      end)
+    end
+
+    defp big_event(i) do
+      ~s({"n":#{i},"output":") <> String.duplicate("a", @event_size) <> ~s("})
+    end
+
+    defp big_body(count),
+      do: ~s({ "events": [) <> Enum.map_join(1..count, ",", &big_event/1) <> "] }"
+
+    defp put_loghub_deadline(ms) do
+      previous = Application.get_env(:pipelines_api, :loghub_stream_timeout)
+      Application.put_env(:pipelines_api, :loghub_stream_timeout, ms)
+      on_exit(fn -> Application.put_env(:pipelines_api, :loghub_stream_timeout, previous) end)
+    end
+
+    # Watchman sends statsd packets to localhost:8125 in test.
+    defp open_statsd do
+      {:ok, socket} = :gen_udp.open(8125, [:binary, active: true, reuseaddr: true])
+      socket
+    end
+
+    defp aborted_metrics(timeout) do
+      receive do
+        {:udp, _, _, _, packet} ->
+          if packet =~ ~r/get_logs.*aborted/,
+            do: [packet | aborted_metrics(timeout)],
+            else: aborted_metrics(timeout)
+      after
+        timeout -> []
+      end
+    end
+
+    # A client with a small receive buffer that sends the request and then
+    # reads nothing.
+    defp stalled_request(job_id, user_id, opts \\ []) do
+      {:ok, socket} =
+        :gen_tcp.connect(~c"localhost", 4004, [:binary, active: false, recbuf: 4096])
+
+      :ok = :gen_tcp.send(socket, request_line(job_id, user_id, opts))
+      socket
+    end
+
+    defp request_line(job_id, user_id, opts) do
+      connection = Keyword.get(opts, :connection, "close")
+
+      "GET /logs/#{job_id} HTTP/1.1\r\nhost: localhost\r\nconnection: #{connection}\r\n" <>
+        "x-semaphore-user-id: #{user_id}\r\n" <>
+        "x-semaphore-org-id: #{Support.Stubs.Organization.default_org_id()}\r\n\r\n"
+    end
+
+    # Reads until the server closes the connection (or resets it).
+    defp read_until_closed(socket, acc \\ []) do
+      case :gen_tcp.recv(socket, 0, 10_000) do
+        {:ok, data} -> read_until_closed(socket, [acc | data])
+        {:error, _closed_or_reset} -> IO.iodata_to_binary(acc)
+      end
+    end
+
+    # Reads one chunked response off a keep-alive connection.
+    defp read_chunked_response(socket, acc \\ "") do
+      if String.ends_with?(acc, "\r\n0\r\n\r\n") do
+        parse_response(acc)
+      else
+        {:ok, data} = :gen_tcp.recv(socket, 0, 10_000)
+        read_chunked_response(socket, acc <> data)
+      end
+    end
+
+    defp parse_response(data) do
+      [head, body] = String.split(data, "\r\n\r\n", parts: 2)
+      [status_line | _] = String.split(head, "\r\n")
+      [_, status | _] = String.split(status_line, " ")
+      {chunks, complete?} = decode_chunks(body, [])
+      %{status: String.to_integer(status), body: Enum.join(chunks), complete?: complete?}
+    end
+
+    defp wait_until_free(deadline_ms) do
+      cond do
+        Limiter.in_use() == 0 ->
+          :ok
+
+        System.monotonic_time(:millisecond) > deadline_ms ->
+          flunk("#{Limiter.in_use()} slots still taken")
+
+        true ->
+          Process.sleep(20)
+          wait_until_free(deadline_ms)
+      end
+    end
+
+    test "the response deadline is the loghub deadline plus a second" do
+      assert Deadline.timeout_ms() == 2_000
+    end
+
+    test "stalled readers are cut at the deadline, every one logged, counted and freed", ctx do
+      stub_big_log(128)
+      readers = 3
+
+      log =
+        capture_log(fn ->
+          started = System.monotonic_time(:millisecond)
+          sockets = for _ <- 1..readers, do: stalled_request(ctx.cloud_job.id, ctx.user_id)
+
+          # The responses started and are blocked on the stalled clients.
+          Process.sleep(500)
+          assert Limiter.in_use() == readers
+
+          # Freed within the 2s deadline plus a small margin, not after the
+          # 30s socket send timeout.
+          wait_until_free(started + 3_500)
+          assert System.monotonic_time(:millisecond) - started >= 1_900
+
+          for socket <- sockets do
+            response = socket |> read_until_closed() |> parse_response()
+            assert response.status == 200
+            refute response.complete?
+            :gen_tcp.close(socket)
+          end
+
+          assert length(aborted_metrics(500)) == readers
+        end)
+
+      assert length(Regex.scan(~r/cut at the 2000ms response deadline/, log)) == readers
+    end
+
+    test "over HTTP/2, a stalled reader's stream is reset at the deadline", ctx do
+      stub_big_log(128)
+
+      log =
+        capture_log(fn ->
+          started = System.monotonic_time(:millisecond)
+          {:ok, conn} = :gun.open(~c"localhost", 4004, %{protocols: [:http2]})
+          {:ok, :http2} = :gun.await_up(conn)
+
+          # flow: 1 stops gun from granting the stream more window after the
+          # first DATA frame, so the server can't send any further.
+          ref =
+            :gun.get(
+              conn,
+              "/logs/#{ctx.cloud_job.id}",
+              [
+                {"x-semaphore-user-id", ctx.user_id},
+                {"x-semaphore-org-id", Support.Stubs.Organization.default_org_id()}
+              ],
+              %{flow: 1}
+            )
+
+          assert {:response, :nofin, 200, _headers} = :gun.await(conn, ref, 5_000)
+          assert {:error, {:stream_error, _}} = :gun.await_body(conn, ref, 5_000)
+          wait_until_free(started + 3_500)
+          :gun.close(conn)
+
+          assert length(aborted_metrics(500)) == 1
+        end)
+
+      assert log =~ "cut at the 2000ms response deadline"
+    end
+
+    test "a fast reader gets the whole log, and the deadline doesn't cut its connection later",
+         ctx do
+      count = 32
+      stub_big_log(count)
+
+      log =
+        capture_log(fn ->
+          {:ok, socket} = :gen_tcp.connect(~c"localhost", 4004, [:binary, active: false])
+
+          :ok =
+            :gen_tcp.send(
+              socket,
+              request_line(ctx.cloud_job.id, ctx.user_id, connection: "keep-alive")
+            )
+
+          response = read_chunked_response(socket)
+          assert response.status == 200
+          assert response.complete?
+          assert response.body == big_body(count)
+
+          # Past the deadline of the first response, the same connection
+          # still serves the next one.
+          Process.sleep(Deadline.timeout_ms() + 500)
+
+          :ok =
+            :gen_tcp.send(
+              socket,
+              request_line(ctx.cloud_job.id, ctx.user_id, connection: "keep-alive")
+            )
+
+          assert %{status: 200, complete?: true, body: body} = read_chunked_response(socket)
+          assert body == big_body(count)
+          :gen_tcp.close(socket)
+
+          assert aborted_metrics(300) == []
+        end)
+
+      refute log =~ "response deadline"
+    end
+
+    test "a slow reader that finishes before the deadline gets the whole log", ctx do
+      # A 5s response deadline; the reader below takes about 2s.
+      put_loghub_deadline(4_000)
+      count = 64
+      stub_big_log(count)
+
+      log =
+        capture_log(fn ->
+          socket = stalled_request(ctx.cloud_job.id, ctx.user_id)
+          started = System.monotonic_time(:millisecond)
+
+          data = read_slowly(socket)
+          elapsed = System.monotonic_time(:millisecond) - started
+
+          response = parse_response(data)
+          assert response.status == 200
+          assert response.complete?
+          assert response.body == big_body(count)
+          assert elapsed > 1_000 and elapsed < 5_000
+
+          assert aborted_metrics(300) == []
+        end)
+
+      refute log =~ "response deadline"
+    end
+
+    # Reads at about 8 MiB/s, about 2s for this log.
+    defp read_slowly(socket) do
+      read_slowly(socket, [], 0, System.monotonic_time(:millisecond))
+    end
+
+    defp read_slowly(socket, acc, bytes, started) do
+      case :gen_tcp.recv(socket, 0, 10_000) do
+        {:ok, data} ->
+          bytes = bytes + byte_size(data)
+          due = started + div(bytes * 1_000, 8 * 1024 * 1024)
+          Process.sleep(max(due - System.monotonic_time(:millisecond), 0))
+          read_slowly(socket, [acc | data], bytes, started)
+
+        {:error, :closed} ->
+          IO.iodata_to_binary(acc)
+      end
+    end
+  end
+
   defp header(headers, name) do
     Enum.find_value(headers, fn {key, value} ->
       if String.downcase(key) == name, do: value

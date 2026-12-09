@@ -8,10 +8,9 @@ defmodule PipelinesAPI.Logs.Limiter do
   because when a client hangs up cowboy kills the request process and no
   `after` block runs.
 
-  A slot is held for as long as the response takes. That is bounded by the
-  loghub deadline while loghub streams, and by the gateway timeout
-  for a client that reads slowly: the gateway then closes the connection
-  and cowboy kills the request process.
+  A slot is held for as long as the response takes, which is never longer
+  than the response deadline (`PipelinesAPI.Logs.Deadline`, the loghub
+  deadline plus a second), however slowly the client reads.
 
   If the limiter itself can't be reached (e.g. while it restarts), callers
   get `{:error, :busy}` too, so the endpoint answers 503 instead of crashing.
