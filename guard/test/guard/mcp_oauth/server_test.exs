@@ -17,14 +17,30 @@ defmodule Guard.McpOAuth.Server.Test do
     FunRegistry.clear!()
     Guard.FakeServers.setup_responses_for_development()
 
+    # Each session user needs a row in BOTH stores: the RBAC user satisfies the
+    # oidc_sessions.user_id foreign key, and the front user is what the OAuth
+    # identity actually resolves against (Guard.FrontRepo.User.active_user_by_id/1),
+    # so it must exist there and be unblocked. A salt is stored so the same user
+    # can also authenticate through a legacy warden session.
     user_id = Ecto.UUID.generate()
     user_name = "session-user-#{System.unique_integer([:positive])}"
-    {:ok, _user} = Support.Factories.RbacUser.insert(user_id, user_name)
-    {:ok, _user} = Support.Factories.FrontUser.insert(id: user_id, name: user_name)
+    user_salt = "salt-#{System.unique_integer([:positive])}"
+    {:ok, _rbac_user} = Support.Factories.RbacUser.insert(user_id, user_name)
+
+    {:ok, _user} =
+      Support.Factories.FrontUser.insert(id: user_id, name: user_name, salt: user_salt)
 
     other_user_id = Ecto.UUID.generate()
     other_user_name = "other-user-#{System.unique_integer([:positive])}"
-    {:ok, _other_user} = Support.Factories.RbacUser.insert(other_user_id, other_user_name)
+    other_user_salt = "salt-#{System.unique_integer([:positive])}"
+    {:ok, _other_rbac_user} = Support.Factories.RbacUser.insert(other_user_id, other_user_name)
+
+    {:ok, _other_user} =
+      Support.Factories.FrontUser.insert(
+        id: other_user_id,
+        name: other_user_name,
+        salt: other_user_salt
+      )
 
     System.put_env("MCP_OAUTH_JWT_KEYS", "test-secret-key-for-mcp-oauth-tests")
 
@@ -35,8 +51,10 @@ defmodule Guard.McpOAuth.Server.Test do
     {:ok,
      user_id: user_id,
      user_name: user_name,
+     user_salt: user_salt,
      other_user_id: other_user_id,
-     other_user_name: other_user_name}
+     other_user_name: other_user_name,
+     other_user_salt: other_user_salt}
   end
 
   defp mcp_oauth_url(path), do: "#{@base_url}#{path}"
@@ -76,6 +94,19 @@ defmodule Guard.McpOAuth.Server.Test do
       |> Guard.Session.encrypt_cookie()
 
     {"cookie", "#{Application.get_env(:guard, :session_key)}=#{value}"}
+  end
+
+  # Builds a genuine legacy Devise/warden authenticated session for user_id
+  # (session key [[user_id], salt], exactly as Guard.Session.serialize_into_session
+  # writes it) and returns the request headers carrying its signed+encrypted
+  # session cookie.
+  defp warden_session_headers(user_id, salt, extra_headers \\ []) do
+    value =
+      %{"warden.user.user.key" => [[user_id], salt]}
+      |> Guard.Session.encrypt_cookie()
+
+    cookie = {"cookie", "#{Application.get_env(:guard, :session_key)}=#{value}"}
+    [cookie | extra_headers ++ default_headers()]
   end
 
   # Extracts the session cookie set on a response (it now carries the CSRF
@@ -131,10 +162,16 @@ defmodule Guard.McpOAuth.Server.Test do
         header_user_id -> [{"x-semaphore-user-id", header_user_id}]
       end
 
+    # get_lazy: the default must NOT be built when :auth_headers is supplied,
+    # otherwise a caller driving a warden session would also create an unused
+    # OIDC session.
+    auth_headers =
+      Keyword.get_lazy(opts, :auth_headers, fn -> session_headers(session_user_id) end)
+
     {:ok, authorize_resp} =
       HTTPoison.get(
         mcp_oauth_url("/authorize#{authorize_query(client.client_id)}"),
-        session_headers(session_user_id)
+        auth_headers
       )
 
     200 = authorize_resp.status_code
@@ -493,6 +530,194 @@ defmodule Guard.McpOAuth.Server.Test do
       refute response.body =~ user_name
     end
 
+    test "a blocked user with a live OIDC session is not authenticated and gets no code" do
+      blocked_id = Ecto.UUID.generate()
+      # Exists in RBAC (so a real session row can reference it) but is blocked
+      # in the front users table.
+      {:ok, _} = Support.Factories.RbacUser.insert(blocked_id, "blocked-user")
+
+      {:ok, _} =
+        Support.Factories.FrontUser.insert(
+          id: blocked_id,
+          name: "blocked-user",
+          blocked_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        )
+
+      client = create_test_client()
+      query = authorize_query(client.client_id)
+
+      {:ok, response} =
+        HTTPoison.get(mcp_oauth_url("/authorize#{query}"), session_headers(blocked_id),
+          follow_redirect: false
+        )
+
+      # A blocked account resolves to not-authenticated even with a live session
+      # cookie: redirected to login, no authorization code minted.
+      assert response.status_code == 302
+      location = get_header(response, "location")
+      assert location =~ "/login"
+      refute location =~ "code="
+      refute location =~ @redirect_uri
+    end
+
+    test "a deactivated user with a live OIDC session is not authenticated and gets no code" do
+      deactivated_id = Ecto.UUID.generate()
+      {:ok, _} = Support.Factories.RbacUser.insert(deactivated_id, "deactivated-user")
+
+      {:ok, _} =
+        Support.Factories.FrontUser.insert(
+          id: deactivated_id,
+          name: "deactivated-user",
+          deactivated: true,
+          deactivated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        )
+
+      client = create_test_client()
+      query = authorize_query(client.client_id)
+
+      {:ok, response} =
+        HTTPoison.get(mcp_oauth_url("/authorize#{query}"), session_headers(deactivated_id),
+          follow_redirect: false
+        )
+
+      assert response.status_code == 302
+      location = get_header(response, "location")
+      assert location =~ "/login"
+      refute location =~ "code="
+      refute location =~ @redirect_uri
+    end
+
+    test "a legacy warden session with the correct salt returns the consent page", %{
+      user_id: user_id,
+      user_name: user_name,
+      user_salt: user_salt
+    } do
+      client = create_test_client()
+      query = authorize_query(client.client_id)
+
+      {:ok, response} =
+        HTTPoison.get(
+          mcp_oauth_url("/authorize#{query}"),
+          warden_session_headers(user_id, user_salt)
+        )
+
+      assert response.status_code == 200
+      assert_content_type(response, "text/html")
+      assert response.body =~ "Authorize MCP Access"
+      assert response.body =~ user_name
+    end
+
+    test "a warden session with a stale salt is not authenticated and gets no code", %{
+      user_id: user_id
+    } do
+      client = create_test_client()
+      query = authorize_query(client.client_id)
+
+      {:ok, response} =
+        HTTPoison.get(
+          mcp_oauth_url("/authorize#{query}"),
+          warden_session_headers(user_id, "stale-salt-does-not-match"),
+          follow_redirect: false
+        )
+
+      # The stored session salt no longer matches (password reset /
+      # sign-out-everywhere): the warden session is rejected, no code minted.
+      assert response.status_code == 302
+      location = get_header(response, "location")
+      assert location =~ "/login"
+      refute location =~ "code="
+      refute location =~ @redirect_uri
+    end
+
+    test "a warden session for a user with no stored salt is not authenticated (fails closed, no crash)" do
+      # A legacy/OIDC-only account can have a nil salt. A salt-bearing warden
+      # session for it must fail closed (login redirect), never raise a 500 in
+      # the secure_compare.
+      nil_salt_id = Ecto.UUID.generate()
+      {:ok, _} = Support.Factories.RbacUser.insert(nil_salt_id, "nil-salt-user")
+      {:ok, _} = Support.Factories.FrontUser.insert(id: nil_salt_id, name: "nil-salt-user")
+
+      client = create_test_client()
+      query = authorize_query(client.client_id)
+
+      {:ok, response} =
+        HTTPoison.get(
+          mcp_oauth_url("/authorize#{query}"),
+          warden_session_headers(nil_salt_id, "any-salt-here"),
+          follow_redirect: false
+        )
+
+      assert response.status_code == 302
+      location = get_header(response, "location")
+      assert location =~ "/login"
+      refute location =~ "code="
+      refute location =~ @redirect_uri
+    end
+
+    test "a revoked OIDC session (refresh token nulled) is not authenticated and gets no code", %{
+      user_id: user_id
+    } do
+      session = create_oidc_session(user_id)
+
+      # Revocation as production records it (Guard.Store.OIDCSession.remove_refresh_token/1):
+      # the refresh token is nulled, expires_at is left in the future. This is how
+      # "sign out everywhere" and the refresh-resolved-to-a-different-user path
+      # revoke a session. AuthServer rejects it; the MCP flow must too.
+      {:ok, _} = Guard.Store.OIDCSession.remove_refresh_token(session)
+      {:ok, revoked} = Guard.Store.OIDCSession.get(session.id)
+      # Guard against a false pass: the session is genuinely NOT expired, so this
+      # exercises the refresh-token check, not the expiry check.
+      refute Guard.Store.OIDCSession.expired?(revoked)
+
+      client = create_test_client()
+      query = authorize_query(client.client_id)
+
+      {:ok, response} =
+        HTTPoison.get(
+          mcp_oauth_url("/authorize#{query}"),
+          [session_cookie_header(session) | default_headers()],
+          follow_redirect: false
+        )
+
+      assert response.status_code == 302
+      location = get_header(response, "location")
+      assert location =~ "/login"
+      refute location =~ "code="
+      refute location =~ @redirect_uri
+    end
+
+    test "an expired OIDC session that still holds its refresh token is not authenticated and gets no code",
+         %{user_id: user_id} do
+      session = create_oidc_session(user_id)
+
+      # The MCP flow never refreshes a session, so expiry is its only time bound:
+      # an expired session must send the browser to login even though its refresh
+      # token is still there (AuthServer would refresh it; this flow must not mint).
+      {:ok, expired} =
+        session
+        |> Ecto.Changeset.change(expires_at: DateTime.utc_now() |> DateTime.add(-60, :second))
+        |> Repo.update()
+
+      assert expired.refresh_token_enc
+      assert Guard.Store.OIDCSession.expired?(expired)
+
+      client = create_test_client()
+      query = authorize_query(client.client_id)
+
+      {:ok, response} =
+        HTTPoison.get(
+          mcp_oauth_url("/authorize#{query}"),
+          [session_cookie_header(expired) | default_headers()],
+          follow_redirect: false
+        )
+
+      assert response.status_code == 302
+      location = get_header(response, "location")
+      assert location =~ "/login"
+      refute location =~ "code="
+      refute location =~ @redirect_uri
+    end
+
     test "missing client_id returns error" do
       code_challenge = PKCE.compute_challenge(@code_verifier)
 
@@ -591,6 +816,53 @@ defmodule Guard.McpOAuth.Server.Test do
       signer = Joken.Signer.create("HS256", System.get_env("MCP_OAUTH_JWT_KEYS"))
       assert {:ok, claims} = Joken.verify(result["access_token"], signer)
       assert claims["exp"] - claims["iat"] == 3_600
+    end
+
+    test "refuses a code whose user was blocked or deactivated after the grant", %{
+      user_id: user_id
+    } do
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      user = from(u in FrontRepo.User, where: u.id == ^user_id)
+      client = create_test_client()
+
+      for change <- [[blocked_at: now], [deactivated: true]] do
+        auth_code = create_test_auth_code(user_id, client.client_id)
+        FrontRepo.update_all(user, set: change)
+
+        assert {400, %{"error" => "invalid_grant"} = body} =
+                 post_token(%{
+                   "grant_type" => "authorization_code",
+                   "code" => auth_code.code,
+                   "redirect_uri" => @redirect_uri,
+                   "client_id" => client.client_id,
+                   "code_verifier" => @code_verifier
+                 })
+
+        refute Map.has_key?(body, "access_token")
+        refute Map.has_key?(body, "refresh_token")
+
+        FrontRepo.update_all(user, set: [blocked_at: nil, deactivated: false])
+      end
+
+      assert Repo.aggregate(McpOAuthRefreshTokenFamily, :count) == 0
+    end
+
+    test "still exchanges a code for an active user who is not the only user", %{
+      user_id: user_id,
+      other_user_id: other_user_id
+    } do
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      # Blocking someone else must not affect this user's exchange.
+      FrontRepo.update_all(from(u in FrontRepo.User, where: u.id == ^other_user_id),
+        set: [blocked_at: now]
+      )
+
+      client = create_test_client()
+      tokens = exchange_code(client, user_id)
+
+      assert is_binary(tokens["access_token"])
+      assert is_binary(tokens["refresh_token"])
     end
 
     test "token exchange honors configured TTL", %{user_id: user_id} do
@@ -874,6 +1146,21 @@ defmodule Guard.McpOAuth.Server.Test do
       assert claims["semaphore_user_id"] == user_id
     end
 
+    test "a legacy warden session with the correct salt mints a token bound to that user", %{
+      user_id: user_id,
+      user_salt: user_salt
+    } do
+      client = create_test_client()
+
+      claims =
+        complete_oauth_flow(client, user_id,
+          auth_headers: warden_session_headers(user_id, user_salt)
+        )
+
+      assert claims["sub"] == user_id
+      assert claims["semaphore_user_id"] == user_id
+    end
+
     test "an x-semaphore-user-id header does not change which user a session's grant is bound to",
          %{user_id: user_id, other_user_id: other_user_id} do
       client = create_test_client()
@@ -1073,6 +1360,20 @@ defmodule Guard.McpOAuth.Server.Test do
       assert jwt.fields["scope"] == "computers"
       assert jwt.fields["semaphore_user_id"] == user_id
       assert jwt.fields["exp"] > System.system_time(:second)
+    end
+
+    test "issues no token for a user blocked after the code was issued", %{user_id: user_id} do
+      code = user_id |> computers_authorize() |> get_header("location") |> extract_code()
+
+      FrontRepo.update_all(from(u in FrontRepo.User, where: u.id == ^user_id),
+        set: [blocked_at: DateTime.utc_now() |> DateTime.truncate(:second)]
+      )
+
+      response = computers_token(code, %{"client_secret" => @computers_client_secret})
+
+      assert response.status_code == 400
+      assert Jason.decode!(response.body)["error"] == "invalid_grant"
+      refute Jason.decode!(response.body)["access_token"]
     end
 
     test "issues no token without the client secret, and keeps the code", %{user_id: user_id} do
