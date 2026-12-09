@@ -39,23 +39,33 @@ type OrganizationQuota struct {
 
 func NewQuotaClient(featureProvider feature.Provider) (*QuotaClient, error) {
 
-	/*
-	 * We keep the quota in the cache for at most 10000 orgs at the same time (MaxCost=10000).
-	 * The information we have to keep for each cache key is pretty small (~32 bytes),
-	 * so for a full cache, we'd have 320k of memory.
-	 */
-	ristrettoCache, err := ristretto.NewCache(&ristretto.Config{
-		NumCounters: 100000,
-		MaxCost:     10000,
-		BufferItems: 64,
-		Metrics:     false,
-	})
-
+	ristrettoCache, err := ristretto.NewCache(newCacheConfig())
 	if err != nil {
 		return nil, err
 	}
 
 	return &QuotaClient{Cache: ristrettoCache, featureProvider: featureProvider}, nil
+}
+
+// newCacheConfig sizes the cache by number of organizations: each org costs
+// CacheKeyCost (1), so MaxCost is the number of orgs kept at once.
+//
+// IgnoreInternalCost matters here. Without it, ristretto adds the size of
+// its own per-item struct to every item's cost, and MaxCost=10000 only
+// fits about 175 orgs; the rest miss the cache on every lookup.
+//
+// 10000 orgs is far more than the orgs that run self-hosted agents, so in
+// practice nothing is evicted. Measured heap: about 0.7 MB for the empty
+// cache (admission counters for NumCounters, recommended at 10x the number
+// of items) plus about 240 bytes per org, so about 3 MB when full.
+func newCacheConfig() *ristretto.Config {
+	return &ristretto.Config{
+		NumCounters:        100000,
+		MaxCost:            10000,
+		BufferItems:        64,
+		IgnoreInternalCost: true,
+		Metrics:            false,
+	}
 }
 
 func (c *QuotaClient) GetQuota(orgID string) (*OrganizationQuota, error) {
@@ -143,7 +153,13 @@ func (c *QuotaClient) loadAndCacheQuota(ctx context.Context, orgID string, ttl t
 	// so we just log that and move on.
 	if !saved {
 		log.Infof("Quota for organization %s not saved in cache.", orgID)
+		return orgQuota, nil
 	}
+
+	// ristretto applies sets asynchronously. Wait until this one is visible,
+	// so callers that arrive after the shared load returns hit the cache
+	// instead of starting another load.
+	c.Cache.Wait()
 
 	return orgQuota, nil
 }
