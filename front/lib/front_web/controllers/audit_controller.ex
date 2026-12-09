@@ -434,8 +434,8 @@ defmodule FrontWeb.AuditController do
     Watchman.benchmark("audit.csv_page.duration", fn ->
       org_id = conn.assigns.organization_id
 
-      with {:ok, range} <- Front.Audit.UI.parse_csv_range(params),
-           {:ok, cursor} <- Front.Audit.UI.parse_csv_cursor(params),
+      with {:ok, range} <- invalid_input(Front.Audit.UI.parse_csv_range(params)),
+           {:ok, cursor} <- invalid_input(Front.Audit.UI.parse_csv_cursor(params)),
            {:ok, page} <- Front.Audit.UI.csv_page(org_id, range, cursor) do
         Watchman.increment("audit.csv_page.success")
 
@@ -446,7 +446,7 @@ defmodule FrontWeb.AuditController do
         |> put_resp_header("x-audit-rows", Integer.to_string(page.rows))
         |> send_resp(200, page.csv)
       else
-        {:error, message} when is_binary(message) ->
+        {:error, {:invalid_input, message}} ->
           send_text(conn, :bad_request, message)
 
         {:error, %GRPC.RPCError{status: @grpc_invalid_argument, message: message}} ->
@@ -459,6 +459,13 @@ defmodule FrontWeb.AuditController do
       end
     end)
   end
+
+  # Only request parse errors are the client's fault (400); every other error
+  # shape, including grpc's string connect errors, stays a retriable 502.
+  defp invalid_input({:error, message}) when is_binary(message),
+    do: {:error, {:invalid_input, message}}
+
+  defp invalid_input(result), do: result
 
   defp send_text(conn, status, message) do
     conn
