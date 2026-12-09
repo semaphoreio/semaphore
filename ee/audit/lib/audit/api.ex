@@ -66,7 +66,15 @@ defmodule Audit.Api do
   defp valid_page_token?(token) when token in ["", nil], do: true
 
   defp valid_page_token?(token) when is_binary(token) do
-    match?(%{timestamp: _, operation_id: _}, Paginator.Cursor.decode(token))
+    case Paginator.Cursor.decode(token) do
+      %{timestamp: %DateTime{}, operation_id: operation_id} = cursor
+      when is_binary(operation_id) ->
+        # Tokens issued before id became a cursor field have no id.
+        not is_map_key(cursor, :id) or is_integer(cursor.id)
+
+      _ ->
+        false
+    end
   rescue
     _ -> false
   end

@@ -185,12 +185,38 @@ defmodule Audit.ApiTest do
       not_a_map = :erlang.term_to_binary([1, 2]) |> Base.url_encode64()
       wrong_keys = :erlang.term_to_binary(%{id: 1}) |> Base.url_encode64()
 
-      for token <- ["not-a-cursor", "AAAA", not_a_map, wrong_keys] do
+      cursor = fn fields ->
+        fields |> Map.new() |> :erlang.term_to_binary() |> Base.url_encode64()
+      end
+
+      now = DateTime.utc_now()
+      op = Ecto.UUID.generate()
+
+      wrong_types = [
+        cursor.(timestamp: "yesterday", operation_id: op, id: 1),
+        cursor.(timestamp: 123, operation_id: op, id: 1),
+        cursor.(timestamp: now, operation_id: 42, id: 1),
+        cursor.(timestamp: now, operation_id: op, id: "1")
+      ]
+
+      for token <- ["not-a-cursor", "AAAA", not_a_map, wrong_keys | wrong_types] do
         assert {:error, %GRPC.RPCError{status: status, message: "page_token is invalid"}} =
                  list_timestamps(org_id, page_token: token)
 
         assert status == GRPC.Status.invalid_argument()
       end
+    end
+
+    test "a cursor without id (issued before id was a cursor field) is still accepted" do
+      org_id = Ecto.UUID.generate()
+      create_events(org_id)
+
+      legacy =
+        %{timestamp: DateTime.from_unix!(45), operation_id: Ecto.UUID.generate()}
+        |> :erlang.term_to_binary()
+        |> Base.url_encode64()
+
+      assert {:ok, _events, _res} = list_timestamps(org_id, page_token: legacy)
     end
 
     test "a valid page_token is still accepted" do
