@@ -129,10 +129,8 @@ func Test__RegisterQuotaLookup(t *testing.T) {
 		}
 
 		// While holding the lock, the other session takes the last available slot.
-		require.NoError(t, lockTx.Exec(
-			"INSERT INTO agents (organization_id, agent_type_name, name, token_hash, state) VALUES (?, ?, ?, ?, ?)",
-			orgID.String(), agentType.Name, "quota-lock-0", "not-a-real-hash", models.AgentStateRegistered,
-		).Error)
+		_, _, err = models.RegisterAgentInTransaction(lockTx, orgID, agentType.Name, "quota-lock-0", nil, models.AgentMetadata{})
+		require.NoError(t, err)
 		require.NoError(t, lockTx.Commit().Error)
 
 		// The agent count is checked after the lock is acquired, so the slot taken above is seen.
@@ -200,12 +198,14 @@ func useConnectionPool(t *testing.T, size int) {
 	sqlDB, err := database.Conn().DB()
 	require.NoError(t, err)
 
+	previous := sqlDB.Stats().MaxOpenConnections
+
 	sqlDB.SetMaxOpenConns(size)
 	sqlDB.SetMaxIdleConns(size)
 
 	t.Cleanup(func() {
-		sqlDB.SetMaxOpenConns(1)
-		sqlDB.SetMaxIdleConns(1)
+		sqlDB.SetMaxOpenConns(previous)
+		sqlDB.SetMaxIdleConns(previous)
 	})
 }
 
