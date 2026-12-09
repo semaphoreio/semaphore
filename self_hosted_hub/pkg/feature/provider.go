@@ -19,4 +19,8 @@ type OrganizationFeature struct {
 	Name     string
 	State    State
 	Quantity uint32
+
+	// Incomplete is set when the entry came without availability, so State
+	// and Quantity are unknown, not hidden or 0.
+	Incomplete bool
 }
