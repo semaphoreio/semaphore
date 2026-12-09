@@ -20,7 +20,6 @@ defmodule Audit.Application do
 
     children = [
       {{Audit.Repo, []}, true},
-      {{Cachex, [name: Audit.Cache]}, true},
       {Supervisor.child_spec({Cachex, :feature_provider_cache}, id: :feature_provider_cache),
        true},
       {provider, System.get_env("FEATURE_YAML_PATH") != nil},
@@ -32,7 +31,7 @@ defmodule Audit.Application do
 
     children = filter_enabled_children(children)
 
-    opts = [strategy: :one_for_one, name: Audit.Supervisor]
+    opts = [strategy: :one_for_one, name: Audit.Supervisor, max_restarts: 1000]
     Supervisor.start_link(children, opts)
   end
 

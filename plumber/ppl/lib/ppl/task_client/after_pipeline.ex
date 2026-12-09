@@ -17,6 +17,7 @@ defmodule Ppl.TaskClient.AfterPipeline do
          {:ok, task_definition} <- inject_pipeline_metrics(task_definition, ppl_trace, ppl),
          {:ok, task_definition} <- prologue_epilogue_transformation(task_definition),
          {:ok, task_definition} <- matrix_transformations(task_definition),
+         {:ok, task_definition} <- inherit_exec_time_limit(task_definition, ppl),
          {:ok, {raw_jobs, task_settings}} <- split_task_def(task_definition),
          ppl_args <- Map.get(additional_params, "ppl_args", %{}),
          ppl_priority <- Map.get(ppl_args, "ppl_priority", 45),
@@ -56,17 +57,15 @@ defmodule Ppl.TaskClient.AfterPipeline do
       |> Map.get("ppl_env_variables", [])
 
     env_to_inject = %{
-      "SEMAPHORE_PIPELINE_TOTAL_DURATION" =>
-        "#{DateTime.to_unix(ppl_trace.done_at) - DateTime.to_unix(ppl_trace.created_at)}",
+      "SEMAPHORE_PIPELINE_TOTAL_DURATION" => duration(ppl_trace.created_at, ppl_trace.done_at),
       "SEMAPHORE_PIPELINE_INIT_DURATION" =>
-        "#{DateTime.to_unix(ppl_trace.pending_at) - DateTime.to_unix(ppl_trace.created_at)}",
+        duration(ppl_trace.created_at, ppl_trace.pending_at || ppl_trace.done_at),
       "SEMAPHORE_PIPELINE_QUEUEING_DURATION" =>
-        "#{DateTime.to_unix(ppl_trace.queuing_at) - DateTime.to_unix(ppl_trace.created_at)}",
-      "SEMAPHORE_PIPELINE_RUNNING_DURATION" =>
-        "#{DateTime.to_unix(ppl_trace.done_at) - DateTime.to_unix(ppl_trace.running_at)}",
-      "SEMAPHORE_PIPELINE_CREATED_AT" => "#{DateTime.to_unix(ppl_trace.created_at)}",
-      "SEMAPHORE_PIPELINE_STARTED_AT" => "#{DateTime.to_unix(ppl_trace.running_at)}",
-      "SEMAPHORE_PIPELINE_DONE_AT" => "#{DateTime.to_unix(ppl_trace.done_at)}"
+        duration(ppl_trace.queuing_at, ppl_trace.running_at || ppl_trace.done_at),
+      "SEMAPHORE_PIPELINE_RUNNING_DURATION" => duration(ppl_trace.running_at, ppl_trace.done_at),
+      "SEMAPHORE_PIPELINE_CREATED_AT" => unix_timestamp(ppl_trace.created_at),
+      "SEMAPHORE_PIPELINE_STARTED_AT" => unix_timestamp(ppl_trace.running_at),
+      "SEMAPHORE_PIPELINE_DONE_AT" => unix_timestamp(ppl_trace.done_at)
     }
 
     result =
@@ -97,6 +96,12 @@ defmodule Ppl.TaskClient.AfterPipeline do
     |> Map.put("ppl_env_variables", current_env_variables ++ injected_env_variables)
     |> ToTuple.ok()
   end
+
+  defp duration(nil, _until), do: "0"
+  defp duration(since, until), do: "#{DateTime.to_unix(until) - DateTime.to_unix(since)}"
+
+  defp unix_timestamp(nil), do: ""
+  defp unix_timestamp(timestamp), do: "#{DateTime.to_unix(timestamp)}"
 
   ###########
   defp prologue_epilogue_transformation(definition) do
@@ -151,6 +156,28 @@ defmodule Ppl.TaskClient.AfterPipeline do
   end
 
   defp set_exec_time_limit(job) when is_map(job), do: job
+
+  ###########
+
+  defp inherit_exec_time_limit(task_definition, ppl) do
+    case Map.get(ppl, :exec_time_limit_min) do
+      limit when is_integer(limit) and limit > 0 ->
+        jobs =
+          task_definition
+          |> Map.get("jobs", [])
+          |> Enum.map(&put_inherited_limit(&1, limit))
+
+        task_definition |> Map.put("jobs", jobs) |> ToTuple.ok()
+
+      _ ->
+        ToTuple.ok(task_definition)
+    end
+  end
+
+  defp put_inherited_limit(job = %{"execution_time_limit" => _}, _limit), do: job
+
+  defp put_inherited_limit(job, limit) when is_map(job),
+    do: Map.put(job, "execution_time_limit", %{"minutes" => limit})
 
   ###########
 

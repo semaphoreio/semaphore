@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -118,10 +119,24 @@ func (s *Server) RefreshToken(w http.ResponseWriter, r *http.Request) {
 
 	logging.ForAgent(agent).Infof("Refresh token requested")
 
+	// a disabled agent is only allowed to sync until it shuts down.
+	if agent.DisabledAt != nil {
+		logging.ForAgent(agent).Warning("Agent is disabled")
+		respondWith404(w)
+		return
+	}
+
 	// agent is not assigned any jobs,
 	// so it should not be refreshing any tokens.
 	if agent.AssignedJobID == nil {
 		logging.ForAgent(agent).Warning("Agent is not assigned any jobs")
+		respondWith422(w)
+		return
+	}
+
+	// the job is being stopped, so no new tokens should be issued for it.
+	if agent.JobStopRequestedAt != nil {
+		logging.ForAgent(agent).Warningf("Job %s was stopped", agent.AssignedJobID.String())
 		respondWith422(w)
 		return
 	}
@@ -161,6 +176,13 @@ func (s *Server) DescribeJob(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// a disabled agent is only allowed to sync until it shuts down.
+	if agent.DisabledAt != nil {
+		logging.ForAgent(agent).Warningf("Agent is disabled - not serving job %s", jobID)
+		respondWith404(w)
+		return
+	}
+
 	payload, err := zebraclient.GetJobPayload(jobID)
 	if err != nil {
 		logging.ForAgent(agent).Errorf("Error fetching job payload for %s: %v", jobID, err)
@@ -169,8 +191,9 @@ func (s *Server) DescribeJob(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = respondWithString(w, http.StatusOK, payload)
+	err = respondWithJobPayload(w, payload)
 	if err != nil {
+		logging.ForAgent(agent).Errorf("Error serving job payload for %s: %v", strconv.Quote(jobID), err)
 		respondWith500(w)
 	}
 }
@@ -234,24 +257,30 @@ func (s *Server) Register(w http.ResponseWriter, r *http.Request) {
 		IPAddress:               r.RemoteAddr, // populated by handlers.ProxyHeaders middleware
 	}
 
-	// We use a blocking advisory lock here because counting the current number of agents
-	// and inserting a new one is not an atomic operation.
-	// If we don't use a lock, and multiple agents register around
-	// the same time, we can end up allowing the organization to go beyond its quota.
-	// The blocking advisory lock makes it atomic, and guarantees that this issue doesn't happen.
-	// We use the request's context to cancel the operation if the lock isn't grabbed on time.
+	// The organization quota is looked up before taking the lock below.
+	// It does not depend on the agents table, so there's no need to hold
+	// the organization-wide lock while fetching it.
 	var agent *models.Agent
 	var agentToken string
-	err = database.WithBlockingAdvisoryLock(r.Context(), agentType.OrganizationID.String(), func(tx *gorm.DB) error {
-		a, t, err := s.registerAgent(r.Context(), tx, agentType, agentName, info.JobID, metadata)
-		if err != nil {
-			return err
-		}
+	orgQuota, err := s.findQuotaForNewAgent(r.Context(), agentType.OrganizationID.String())
+	if err == nil {
+		// We use a blocking advisory lock here because counting the current number of agents
+		// and inserting a new one is not an atomic operation.
+		// If we don't use a lock, and multiple agents register around
+		// the same time, we can end up allowing the organization to go beyond its quota.
+		// The blocking advisory lock makes it atomic, and guarantees that this issue doesn't happen.
+		// We use the request's context to cancel the operation if the lock isn't grabbed on time.
+		err = database.WithBlockingAdvisoryLock(r.Context(), agentType.OrganizationID.String(), func(tx *gorm.DB) error {
+			a, t, err := s.registerAgent(r.Context(), tx, agentType, orgQuota, agentName, info.JobID, metadata)
+			if err != nil {
+				return err
+			}
 
-		agent = a
-		agentToken = t
-		return nil
-	})
+			agent = a
+			agentToken = t
+			return nil
+		})
+	}
 
 	// If everything was successful, we publish an audit log
 	// and write the response back to the agent.
@@ -303,8 +332,8 @@ func (s *Server) parseJobID(job string) (*uuid.UUID, error) {
 	return &jobID, nil
 }
 
-func (s *Server) registerAgent(ctx context.Context, tx *gorm.DB, agentType *models.AgentType, agentName, job string, metadata models.AgentMetadata) (*models.Agent, string, error) {
-	err := s.checkQuotaForNewAgent(ctx, tx, agentType.OrganizationID.String())
+func (s *Server) registerAgent(ctx context.Context, tx *gorm.DB, agentType *models.AgentType, orgQuota *quotas.OrganizationQuota, agentName, job string, metadata models.AgentMetadata) (*models.Agent, string, error) {
+	err := checkAgentCountForNewAgent(ctx, tx, agentType.OrganizationID.String(), orgQuota)
 	if err != nil {
 		return nil, "", err
 	}
@@ -340,21 +369,30 @@ func (s *Server) registerAgent(ctx context.Context, tx *gorm.DB, agentType *mode
 	)
 }
 
-func (s *Server) checkQuotaForNewAgent(ctx context.Context, tx *gorm.DB, orgID string) error {
+// findQuotaForNewAgent must be called outside of the organization advisory lock.
+// It may call the feature service, and holding the lock while doing so
+// would serialize every registration for the organization behind that call.
+func (s *Server) findQuotaForNewAgent(ctx context.Context, orgID string) (*quotas.OrganizationQuota, error) {
 	orgQuota, err := s.quotaClient.GetQuotaWithContext(ctx, orgID)
 
 	// if we can't get the quotas, we don't let any agents register.
 	if err != nil {
 		log.Errorf("Error finding agent quota for organization %s: %v", orgID, err)
-		return fmt.Errorf("unknown agent quota for organization %s", orgID)
+		return nil, fmt.Errorf("unknown agent quota for organization %s", orgID)
 	}
 
 	// self-hosted feature is not enabled for organization
 	if !orgQuota.Enabled {
 		log.Infof("Self-hosted is not available for %s - rejecting", orgID)
-		return ErrFeatureNotAvailable
+		return nil, ErrFeatureNotAvailable
 	}
 
+	return orgQuota, nil
+}
+
+// checkAgentCountForNewAgent must be called while holding the organization advisory lock,
+// so that counting the current agents and inserting the new one is atomic.
+func checkAgentCountForNewAgent(ctx context.Context, tx *gorm.DB, orgID string, orgQuota *quotas.OrganizationQuota) error {
 	currentCount, err := models.CountAgentsInOrganizationInTransaction(ctx, tx, orgID)
 	if err != nil {
 		log.Errorf("Error finding current agent count for organization %s: %v", orgID, err)
@@ -532,6 +570,12 @@ func (s *Server) Sync(w http.ResponseWriter, r *http.Request) {
 
 	response, err := agentsync.Process(r.Context(), s.quotaClient, s.agentCounter, s.publisher, agent, request)
 	if err != nil {
+		if errors.Is(err, agentsync.ErrInvalidStateTransition) {
+			logging.ForAgent(agent).Warningf("Invalid sync state transition: %v", err)
+			respondWith422(w)
+			return
+		}
+
 		logging.ForAgent(agent).Errorf("Error processing sync request: %v", err)
 		_ = watchman.IncrementWithTags("server.error", []string{"sync_error", orgID})
 		respondWith500(w)

@@ -739,7 +739,7 @@ func Test__Sync(t *testing.T) {
 
 	// This test makes sure backwards compatibility with the deprecated callback broker models works.
 	// We can remove it once we are sure no more old agents are being registered.
-	t.Run("finished-job => already released agent leads waits for jobs", func(t *testing.T) {
+	t.Run("finished-job => already released agent is rejected", func(t *testing.T) {
 		_ = declareExchangeAndQueue()
 		agent, token, err := newAgent(agentType)
 		require.Nil(t, err)
@@ -775,13 +775,14 @@ func Test__Sync(t *testing.T) {
 		_, err = models.ReleaseAgent(testOrgID, agent.AgentTypeName, jobId)
 		require.Nil(t, err)
 
-		// finished-job => wait-for-jobs
-		sync(t, syncAssertion{
-			state:          agentsync.AgentStateFinishedJob,
-			token:          token,
-			action:         agentsync.AgentActionWaitForJobs,
-			jobIdOnRequest: jobId.String(),
-		})
+		req := &agentsync.Request{
+			State:     agentsync.AgentStateFinishedJob,
+			JobID:     jobId.String(),
+			JobResult: agentsync.JobResultPassed,
+		}
+
+		res := run("POST", "/sync", token, req)
+		require.Equal(t, http.StatusUnprocessableEntity, res.Code)
 
 		checkNoFinishedEventReceived(t)
 		checkNoTeardownFinishedEventReceived(t)
@@ -1058,6 +1059,99 @@ func Test__Sync(t *testing.T) {
 		checkTeardownFinishedEventReceived(t, jobId.String())
 		_ = purgeExchangeAndQueue()
 	})
+
+	t.Run("finished-job => job_id from request is ignored, only the assigned job is finished", func(t *testing.T) {
+		_ = declareExchangeAndQueue()
+		agent, token, err := newAgent(agentType)
+		require.Nil(t, err)
+		otherAgent, otherToken, err := newAgent(agentType)
+		require.Nil(t, err)
+
+		// both agents pick up a job each
+		jobId := database.UUID()
+		models.CreateOccupationRequest(testOrgID, agentType.Name, jobId)
+		sync(t, syncAssertion{
+			state:           agentsync.AgentStateWaitingForJobs,
+			token:           token,
+			action:          agentsync.AgentActionRunJob,
+			jobIdOnResponse: jobId.String(),
+		})
+
+		otherJobId := database.UUID()
+		models.CreateOccupationRequest(testOrgID, agentType.Name, otherJobId)
+		sync(t, syncAssertion{
+			state:           agentsync.AgentStateWaitingForJobs,
+			token:           otherToken,
+			action:          agentsync.AgentActionRunJob,
+			jobIdOnResponse: otherJobId.String(),
+		})
+
+		// first agent claims the other agent's job finished
+		sync(t, syncAssertion{
+			state:          agentsync.AgentStateFinishedJob,
+			token:          token,
+			action:         agentsync.AgentActionWaitForJobs,
+			jobIdOnRequest: otherJobId.String(),
+			jobResult:      agentsync.JobResultFailed,
+		})
+
+		// only the agent's own job is finished, with the result it sent
+		checkFinishedEventReceived(t, jobId.String(), agentsync.JobResultFailed)
+		checkTeardownFinishedEventReceived(t, jobId.String())
+		checkNoFinishedEventReceived(t)
+		checkNoTeardownFinishedEventReceived(t)
+
+		// first agent is released, other agent keeps its assignment
+		agent, err = models.FindAgentByToken(testOrgID.String(), agent.TokenHash)
+		require.Nil(t, err)
+		require.Nil(t, agent.AssignedJobID)
+
+		otherAgent, err = models.FindAgentByToken(testOrgID.String(), otherAgent.TokenHash)
+		require.Nil(t, err)
+		require.True(t, otherAgent.IsRunningJob(otherJobId.String()))
+
+		_ = purgeExchangeAndQueue()
+		require.Nil(t, agent.Disconnect())
+		require.Nil(t, otherAgent.Disconnect())
+	})
+
+	t.Run("finished-job => agent without an assigned job is rejected", func(t *testing.T) {
+		_ = declareExchangeAndQueue()
+		agent, token, err := newAgent(agentType)
+		require.Nil(t, err)
+
+		otherAgent, otherToken, err := newAgent(agentType)
+		require.Nil(t, err)
+
+		otherJobId := database.UUID()
+		models.CreateOccupationRequest(testOrgID, agentType.Name, otherJobId)
+		sync(t, syncAssertion{
+			state:           agentsync.AgentStateWaitingForJobs,
+			token:           otherToken,
+			action:          agentsync.AgentActionRunJob,
+			jobIdOnResponse: otherJobId.String(),
+		})
+
+		req := &agentsync.Request{
+			State:     agentsync.AgentStateFinishedJob,
+			JobID:     otherJobId.String(),
+			JobResult: agentsync.JobResultFailed,
+		}
+
+		res := run("POST", "/sync", token, req)
+		require.Equal(t, http.StatusUnprocessableEntity, res.Code)
+
+		checkNoFinishedEventReceived(t)
+		checkNoTeardownFinishedEventReceived(t)
+
+		otherAgent, err = models.FindAgentByToken(testOrgID.String(), otherAgent.TokenHash)
+		require.Nil(t, err)
+		require.True(t, otherAgent.IsRunningJob(otherJobId.String()))
+
+		_ = purgeExchangeAndQueue()
+		require.Nil(t, agent.Disconnect())
+		require.Nil(t, otherAgent.Disconnect())
+	})
 }
 
 func Test__DescribeJob(t *testing.T) {
@@ -1082,6 +1176,22 @@ func Test__DescribeJob(t *testing.T) {
 		res := run("GET", "/jobs/"+jobID.String(), token, nil)
 
 		require.Equal(t, http.StatusOK, res.Code)
+		require.Equal(t, "application/json", res.Header().Get("Content-Type"))
+		require.JSONEq(t, `{"id": "123", "fake": "payload"}`, res.Body.String())
+	})
+
+	t.Run("when the agent is disabled", func(t *testing.T) {
+		agent, token, err := newAgent(agentType)
+		require.Nil(t, err)
+
+		jobID, err := models.ForcefullyOccupyAgentWithJobID(agent)
+		require.Nil(t, err)
+
+		_, err = models.DisableAgent(testOrgID, agentType.Name, agent.Name)
+		require.Nil(t, err)
+
+		res := run("GET", "/jobs/"+jobID.String(), token, nil)
+		require.Equal(t, http.StatusNotFound, res.Code)
 	})
 }
 
@@ -1174,8 +1284,49 @@ func Test__Disconnect(t *testing.T) {
 	})
 }
 
+func Test__DisconnectAfterFinishedJob(t *testing.T) {
+	database.TruncateTables()
+	grpcmock.Start()
+	_ = declareExchangeAndQueue()
+
+	agentType, _, err := newAgentTypeWithSettings("s1-test", models.AgentNameSettings{ReleaseNameAfter: 60})
+	require.NoError(t, err)
+
+	agent, token, err := newAgentWithMetadata(agentType, models.AgentMetadata{SingleJob: true})
+	require.NoError(t, err)
+
+	jobID, err := models.ForcefullyOccupyAgentWithJobID(agent)
+	require.NoError(t, err)
+
+	sync(t, syncAssertion{
+		state:          agentsync.AgentStateFinishedJob,
+		token:          token,
+		action:         agentsync.AgentActionShutdown,
+		jobIdOnRequest: jobID.String(),
+		jobResult:      agentsync.JobResultPassed,
+	})
+
+	checkFinishedEventReceived(t, jobID.String(), agentsync.JobResultPassed)
+	checkTeardownFinishedEventReceived(t, jobID.String())
+	_ = purgeExchangeAndQueue()
+
+	synced, err := models.FindAgentByToken(agent.OrganizationID.String(), agent.TokenHash)
+	require.NoError(t, err)
+	require.NotNil(t, synced.JobFinishedAt)
+	require.NotNil(t, synced.AssignedJobID)
+
+	res := run("POST", "/disconnect", token, nil)
+	require.Equal(t, http.StatusOK, res.Code)
+
+	disconnected, err := models.FindAgentByToken(agent.OrganizationID.String(), agent.TokenHash)
+	require.NoError(t, err)
+	require.Equal(t, models.AgentStateDisconnected, disconnected.State)
+	require.Nil(t, disconnected.AssignedJobID)
+}
+
 func Test__RefreshToken(t *testing.T) {
 	database.TruncateTables()
+	grpcmock.Start()
 
 	t.Run("agent not found", func(t *testing.T) {
 		token := "token-not-connected-to-an-agent"
@@ -1211,6 +1362,40 @@ func Test__RefreshToken(t *testing.T) {
 		err = unmarshalJSON(res.Body, response)
 		require.Nil(t, err)
 		require.NotEmpty(t, response.Token)
+	})
+
+	t.Run("agent has job assigned but is disabled", func(t *testing.T) {
+		agentType, _, err := newAgentType("s1-test-3")
+		require.Nil(t, err)
+
+		agent, token, err := newAgent(agentType)
+		require.Nil(t, err)
+
+		_, err = models.ForcefullyOccupyAgentWithJobID(agent)
+		require.Nil(t, err)
+
+		_, err = models.DisableAgent(testOrgID, agentType.Name, agent.Name)
+		require.Nil(t, err)
+
+		res := run("POST", "/refresh", token, nil)
+		require.Equal(t, http.StatusNotFound, res.Code)
+	})
+
+	t.Run("agent has job assigned but job was stopped", func(t *testing.T) {
+		agentType, _, err := newAgentType("s1-test-4")
+		require.Nil(t, err)
+
+		agent, token, err := newAgent(agentType)
+		require.Nil(t, err)
+
+		jobID, err := models.ForcefullyOccupyAgentWithJobID(agent)
+		require.Nil(t, err)
+
+		err = models.StopJob(testOrgID, jobID)
+		require.Nil(t, err)
+
+		res := run("POST", "/refresh", token, nil)
+		require.Equal(t, http.StatusUnprocessableEntity, res.Code)
 	})
 }
 
@@ -1335,6 +1520,10 @@ func newAgentWithMetadata(agentType *models.AgentType, metadata models.AgentMeta
 }
 
 func run(method, path, token string, body interface{}) *httptest.ResponseRecorder {
+	return runOn(testServer, testOrgID, method, path, token, body)
+}
+
+func runOn(server *Server, orgID uuid.UUID, method, path, token string, body interface{}) *httptest.ResponseRecorder {
 	stringBody := ""
 
 	if body != nil {
@@ -1352,13 +1541,13 @@ func run(method, path, token string, body interface{}) *httptest.ResponseRecorde
 
 	req, _ := http.NewRequest(method, "/api/v1/self_hosted_agents"+path, bodyReader)
 	req.Header.Add("Authorization", "Token "+token)
-	req.Header.Add("x-semaphore-org-id", testOrgID.String())
+	req.Header.Add("x-semaphore-org-id", orgID.String())
 	req.Header.Add("x-forwarded-for", "1.1.1.1")
 	req.Header.Add("user-agent", "Agent/v1.2.3")
 
 	rr := httptest.NewRecorder()
 
-	testServer.Router.ServeHTTP(rr, req)
+	server.Router.ServeHTTP(rr, req)
 
 	return rr
 }
@@ -1450,7 +1639,7 @@ func purgeExchangeAndQueue() error {
 		return err
 	}
 
-	_, err = channel.QueueDelete("test_queue.teardown_finished", false, false, true)
+	_, err = channel.QueueDelete("test_queue.job_teardown_finished", false, false, true)
 	if err != nil {
 		return err
 	}

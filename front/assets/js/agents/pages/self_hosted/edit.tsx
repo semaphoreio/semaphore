@@ -78,7 +78,7 @@ export const Edit = () => {
       .catch(Notice.error)
       .then(() => {
         Notice.notice(`Agent type ${agentType.name} updated`);
-        navigate(`..`);
+        void navigate(`..`);
       })
       .finally(() => setLoading(false));
   };
@@ -254,7 +254,7 @@ export const Edit = () => {
                   </button>
                   <button
                     className="btn btn-secondary"
-                    onClick={() => navigate(`..`)}
+                    onClick={() => void navigate(`..`)}
                     disabled={loading}
                   >
                     Cancel

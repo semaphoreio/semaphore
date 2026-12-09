@@ -3,6 +3,7 @@
   window.InjectedDataByBackend.JumpTo.Starred = <%= raw Poison.encode!(@layout_model.starred_items) %>;
   window.InjectedDataByBackend.JumpTo.Projects = <%= raw Poison.encode!(@layout_model.unstarred_projects) %>;
   window.InjectedDataByBackend.JumpTo.Dashboards = <%= raw Poison.encode!(@layout_model.unstarred_dashboards) %>;
+  window.InjectedDataByBackend.JumpTo.CurrentProjectId = <%= raw Poison.encode!(@conn.assigns[:project] && @conn.assigns.project.id) %>;
   <%= if FeatureProvider.feature_enabled?(:billing, param: @conn.assigns[:organization_id]) do %>
     <%= if FrontWeb.BillingView.with_plan_overlay?(@conn) do %>
       window.InjectedDataByBackend.InitialPlan = <%= raw FrontWeb.BillingView.initial_plan_config(@conn) %>
@@ -27,11 +28,7 @@
 
 <%= case suspension_banner(assigns) do %>
   <% {:error, message} -> %>
-    <div class="fixed bottom-0 left-0 z-5">
-      <a href="<%= support_path(@conn, :new) %>" class="db link white f6 lh-title ph2 ph3-ns pv1 pointer bg-red hover-bg-dark-red">
-        <%= message %>
-      </a>
-    </div>
+    <%= render "_suspension_banner.html", message: message %>
 
   <% nil -> %>
     <%= if FeatureProvider.feature_enabled?(:billing, param: @conn.assigns[:organization_id]) do %>
