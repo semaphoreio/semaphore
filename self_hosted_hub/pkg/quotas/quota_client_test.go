@@ -3,6 +3,7 @@ package quotas
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"sync"
 	"testing"
@@ -227,6 +228,102 @@ func Test__QuotaClientCoalescing(t *testing.T) {
 		assert.Nil(t, err)
 		assert.Equal(t, OrganizationQuota{Enabled: true, Quantity: 3}, *quota)
 		assert.Equal(t, 2, provider.callsFor("org-err"))
+	})
+
+	t.Run("a burst right after a shared load hits the cache", func(t *testing.T) {
+		provider := newCountingProvider(7)
+		client, err := NewQuotaClient(provider)
+		assert.Nil(t, err)
+
+		orgIDs := []string{}
+		for i := 0; i < 50; i++ {
+			for j := 0; j < 10; j++ {
+				orgIDs = append(orgIDs, fmt.Sprintf("org-burst-%d", i))
+			}
+		}
+
+		// First burst: one load per org, every caller gets the quota.
+		for _, r := range lookupConcurrently(t, client, provider, orgIDs) {
+			assert.Nil(t, r.err)
+			assert.Equal(t, OrganizationQuota{Enabled: true, Quantity: 7}, *r.quota)
+		}
+		for i := 0; i < 50; i++ {
+			assert.Equal(t, 1, provider.callsFor(fmt.Sprintf("org-burst-%d", i)))
+		}
+
+		// Second burst, with no wait in between: the cache write of the first
+		// load is already visible, so nothing loads again.
+		for _, r := range lookupConcurrently(t, client, provider, orgIDs) {
+			assert.Nil(t, r.err)
+			assert.Equal(t, OrganizationQuota{Enabled: true, Quantity: 7}, *r.quota)
+		}
+		for i := 0; i < 50; i++ {
+			assert.Equal(t, 1, provider.callsFor(fmt.Sprintf("org-burst-%d", i)))
+		}
+	})
+
+	t.Run("back-to-back lookups for one org load once", func(t *testing.T) {
+		provider := newCountingProvider(3)
+		client, err := NewQuotaClient(provider)
+		assert.Nil(t, err)
+
+		for i := 0; i < 500; i++ {
+			orgID := fmt.Sprintf("org-seq-%d", i)
+			for j := 0; j < 2; j++ {
+				quota, err := client.GetQuota(orgID)
+				assert.Nil(t, err)
+				assert.Equal(t, OrganizationQuota{Enabled: true, Quantity: 3}, *quota)
+			}
+			assert.Equal(t, 1, provider.callsFor(orgID))
+		}
+	})
+
+	t.Run("thousands of distinct orgs fit in the cache", func(t *testing.T) {
+		provider := newCountingProvider(2)
+		client, err := NewQuotaClient(provider)
+		assert.Nil(t, err)
+
+		const orgs = 5000
+		for i := 0; i < orgs; i++ {
+			_, err := client.GetQuota(fmt.Sprintf("org-many-%d", i))
+			assert.Nil(t, err)
+		}
+
+		cached := 0
+		for i := 0; i < orgs; i++ {
+			if client.isCached(fmt.Sprintf("org-many-%d", i)) {
+				cached++
+			}
+		}
+		assert.Equal(t, orgs, cached)
+
+		// A second pass over every org makes no feature call.
+		for i := 0; i < orgs; i++ {
+			_, err := client.GetQuota(fmt.Sprintf("org-many-%d", i))
+			assert.Nil(t, err)
+		}
+		for i := 0; i < orgs; i++ {
+			assert.Equal(t, 1, provider.callsFor(fmt.Sprintf("org-many-%d", i)))
+		}
+	})
+
+	t.Run("an expired quota is loaded again", func(t *testing.T) {
+		provider := newCountingProvider(4)
+		client, err := NewQuotaClient(provider)
+		assert.Nil(t, err)
+
+		_, err = client.getQuotaWithTTL(context.Background(), "org-ttl", time.Second)
+		assert.Nil(t, err)
+		_, err = client.getQuotaWithTTL(context.Background(), "org-ttl", time.Second)
+		assert.Nil(t, err)
+		assert.Equal(t, 1, provider.callsFor("org-ttl"))
+
+		time.Sleep(1500 * time.Millisecond)
+
+		quota, err := client.getQuotaWithTTL(context.Background(), "org-ttl", time.Second)
+		assert.Nil(t, err)
+		assert.Equal(t, OrganizationQuota{Enabled: true, Quantity: 4}, *quota)
+		assert.Equal(t, 2, provider.callsFor("org-ttl"))
 	})
 
 	t.Run("a warm cache makes no feature call", func(t *testing.T) {
