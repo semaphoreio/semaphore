@@ -625,6 +625,40 @@ defmodule Zebra.Models.JobTest do
       assert {:error, :invalid_transition} = Job.finish(job, "passed")
     end
 
+    test "extra params are saved, but never override the state or the result" do
+      {:ok, job} = Support.Factories.Job.create(:started)
+
+      assert {:ok, job} =
+               Job.finish(job, "failed", %{
+                 failure_reason: "The machine running this job was lost.",
+                 aasm_state: "started",
+                 result: "passed"
+               })
+
+      assert Job.finished?(job)
+      assert Job.failed?(job)
+      assert job.failure_reason == "The machine running this job was lost."
+
+      {:ok, job} = Job.find(job.id)
+      assert Job.finished?(job)
+      assert job.failure_reason == "The machine running this job was lost."
+    end
+  end
+
+  describe ".find_for_update" do
+    test "finds the job inside a transaction" do
+      {:ok, job} = Support.Factories.Job.create(:started)
+
+      assert {:ok, {:ok, found}} =
+               Zebra.LegacyRepo.transaction(fn -> Job.find_for_update(job.id) end)
+
+      assert found.id == job.id
+    end
+
+    test "unknown job => not found" do
+      assert {:error, :not_found} = Job.find_for_update(Ecto.UUID.generate())
+    end
+
     test "when the result is passed => finishes the job" do
       {:ok, job} = Support.Factories.Job.create(:started)
 

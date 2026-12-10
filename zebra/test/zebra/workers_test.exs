@@ -35,4 +35,28 @@ defmodule Zebra.Workers.Test do
              ]
     end
   end
+
+  describe "agent lost worker" do
+    setup do
+      on_exit(fn -> System.delete_env("START_JOB_TEARDOWN_CALLBACK_WORKER") end)
+    end
+
+    test "starts next to the teardown callback worker" do
+      System.put_env("START_JOB_TEARDOWN_CALLBACK_WORKER", "true")
+
+      assert Zebra.Workers.active() == [
+               Zebra.Workers.JobTeardownCallbackWorker,
+               Zebra.Workers.AgentLostWorker,
+               Zebra.FeatureProviderInvalidatorWorker
+             ]
+    end
+
+    test "does not start where the teardown callback worker does not run" do
+      for value <- ["false", ""] do
+        System.put_env("START_JOB_TEARDOWN_CALLBACK_WORKER", value)
+
+        refute Zebra.Workers.AgentLostWorker in Zebra.Workers.active()
+      end
+    end
+  end
 end
