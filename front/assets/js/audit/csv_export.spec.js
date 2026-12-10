@@ -132,6 +132,17 @@ describe("audit CSV export", () => {
       expect(page.nextCursor).to.equal("p1");
     });
 
+    it("sends no Accept header (front's browser pipeline answers text/csv with 406)", async () => {
+      let options;
+      await fetchPage(async (_url, opts) => {
+        options = opts;
+        return fakeResponse({ status: 200, body: "", rows: 0, nextCursor: "" });
+      }, "/x");
+
+      expect(options.headers).to.equal(undefined);
+      expect(options.credentials).to.equal("same-origin");
+    });
+
     it("server errors and network errors are retryable", async () => {
       for (const status of [500, 502, 503, 504, 429, 408]) {
         const error = await fetchPage(async () => fakeResponse({ status }), "/x").catch((e) => e);
