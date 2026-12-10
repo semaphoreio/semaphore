@@ -530,6 +530,32 @@ defmodule Front.JobMetricsTest do
       end
     end
 
+    test "sparse entries: omitted fields count as zero, a sample with no values is kept" do
+      stored = [
+        %{"type" => "meta", "t" => @t0, "ci" => -1, "ncpu" => 2, "mem_total" => 8 * @gib},
+        %{"type" => "s", "t" => @t0 + 2000, "ci" => -1, "src" => "agent"},
+        %{"type" => "cmd_started", "t" => @t0 + 2500, "ci" => 0},
+        %{"type" => "s", "t" => @t0 + 4000, "ci" => 0, "cpu" => 37.5, "mem" => @gib, "rx" => 1},
+        %{"type" => "s", "t" => @t0 + 6000, "ci" => 0, "dr" => 4096},
+        %{"type" => "cmd_finished", "t" => @t0 + 7000, "ci" => 0, "exit" => 255},
+        %{"type" => "job_finished", "t" => @t0 + 8000, "ci" => -1}
+      ]
+
+      stripped = JobMetrics.strip(stored)
+      assert Enum.count(stripped, &(&1["type"] == "s")) == 3
+      refute Enum.any?(stripped, &Map.has_key?(&1, "src"))
+
+      a = Analysis.run(stripped, ctx())
+      assert a.job.samples == 3
+      refute a.job.partial
+      assert [c0] = a.commands
+      assert c0.text == ""
+      assert length(a.series["t"]) == 3
+      refute Map.has_key?(a.series, "tx")
+      assert a.series["rx"] == [nil, 0.5, nil]
+      assert a.series["cpu"] == [nil, 37.5, nil]
+    end
+
     test "no entries: empty analysis, no crash" do
       a = Analysis.run([], ctx())
       assert a.commands == []
