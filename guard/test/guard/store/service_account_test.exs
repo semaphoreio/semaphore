@@ -475,6 +475,61 @@ defmodule Guard.Store.ServiceAccountTest do
     end
   end
 
+  describe "a creator who deletes their account" do
+    test "leaves the service account in place without a creator, still editable" do
+      {:ok, %{service_account: sa, user: user}} = ServiceAccountFactory.insert()
+      creator_id = sa.creator_id
+
+      assert {:ok, :deleted} = Guard.Store.User.Front.delete_user(creator_id)
+
+      assert nil == FrontRepo.get(User, creator_id)
+      assert %{creator_id: nil} = FrontRepo.get!(FrontRepo.ServiceAccount, sa.id)
+
+      assert {:ok, found} = ServiceAccount.find(sa.id, user.org_id)
+      assert found.id == sa.id
+
+      assert {:ok, updated} =
+               ServiceAccount.update(sa.id, user.org_id, %{description: "Still here"})
+
+      assert updated.description == "Still here"
+    end
+
+    test "does not touch service accounts someone else created" do
+      {:ok, %{service_account: sa}} = ServiceAccountFactory.insert()
+      {:ok, other} = Support.Factories.FrontUser.insert()
+
+      assert {:ok, :deleted} = Guard.Store.User.Front.delete_user(other.id)
+
+      assert FrontRepo.get!(FrontRepo.ServiceAccount, sa.id).creator_id == sa.creator_id
+    end
+  end
+
+  describe "a service account whose creator is gone" do
+    test "is skipped by the owner backfill instead of crashing it" do
+      {:ok, %{service_account: sa, user: user}} = ServiceAccountFactory.insert()
+      assert {:ok, :deleted} = Guard.Store.User.Front.delete_user(sa.creator_id)
+
+      assert 0 = ServiceAccount.backfill_owners()
+
+      assert {:ok, %{owner_id: nil}} = ServiceAccount.find(sa.id, user.org_id)
+    end
+  end
+
+  describe "update/3 description validation" do
+    test "still rejects a description over 500 characters and keeps the old one" do
+      {:ok, %{service_account: sa, user: user}} =
+        ServiceAccountFactory.insert(description: "original")
+
+      assert {:error, errors} =
+               ServiceAccount.update(sa.id, user.org_id, %{
+                 description: String.duplicate("a", 501)
+               })
+
+      assert Keyword.has_key?(errors, :description)
+      assert FrontRepo.get!(FrontRepo.ServiceAccount, sa.id).description == "original"
+    end
+  end
+
   describe "deactivate/2" do
     test "soft deletes service account by deactivating user" do
       {:ok, %{service_account: sa, user: user}} = ServiceAccountFactory.insert()
