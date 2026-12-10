@@ -206,10 +206,12 @@ describe("JobMetricsSidebar", () => {
       expect(body().dataset.state).to.equal("live");
       expect(fetch.callCount).to.equal(1);
 
-      await clock.tickAsync(1000);
+      await clock.tickAsync(1999);
+      expect(fetch.callCount).to.equal(1);
+      await clock.tickAsync(1);
       expect(fetch.callCount).to.equal(2);
       expect(fetch.secondCall.args[0]).to.equal("/jobs/job-1/resources/data.json?since=c1");
-      await clock.tickAsync(1000);
+      await clock.tickAsync(2000);
       expect(fetch.thirdCall.args[0]).to.equal("/jobs/job-1/resources/data.json?since=c2");
 
       document.querySelector(".jrm-close").click();
@@ -227,7 +229,7 @@ describe("JobMetricsSidebar", () => {
 
       icon("job-1").click();
       await clock.tickAsync(0);
-      await clock.tickAsync(1000);
+      await clock.tickAsync(2000);
       await clock.tickAsync(10);
 
       expect(fetch.thirdCall.args[0]).to.equal("/jobs/job-1/resources/summary.json");

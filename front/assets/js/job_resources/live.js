@@ -1,5 +1,5 @@
 // Live view of a running job: a model built from the stripped metrics entries, and a poller that
-// asks for the entries after the last cursor about once a second while the view is visible.
+// asks for the entries after the last cursor every 2 s while the view is visible.
 
 const RATE_COLS = ["dr", "dw", "dro", "dwo", "rx", "tx", "rxp", "txp"];
 const LEVEL_COLS = ["cpu", "mem"];
@@ -69,12 +69,12 @@ export function LiveModel(job = {}) {
   return { ingest, snapshot };
 }
 
-// Polls /jobs/<id>/resources/data.json?since=<cursor> while the job runs: every second while the
-// page has focus, every 15 s while it does not (blurred window or hidden tab), with one read right
+// Polls /jobs/<id>/resources/data.json?since=<cursor> while the job runs: every 2 s (the agent's
+// push interval) while the page has focus, every 15 s while it does not (blurred window or hidden tab), with one read right
 // away when focus comes back. onEntries(entries) for every batch, onDone() once the job finished,
-// onWaiting() while there is no data yet. A response with more: true is read on at once. Errors back off 1, 2, 4, 8 then every 10 s (never faster
+// onWaiting() while there is no data yet. A response with more: true is read on at once. Errors back off 2, 4, 8 then every 10 s (never faster
 // than the unfocused interval while unfocused); a success resets it.
-export function Poller({ jobId, cursor = null, more = false, intervalMs = 1000, idleMs = 15000, onEntries, onDone, onWaiting, fetchImpl, doc, win }) {
+export function Poller({ jobId, cursor = null, more = false, intervalMs = 2000, idleMs = 15000, onEntries, onDone, onWaiting, fetchImpl, doc, win }) {
   const d = doc || document;
   const w = win || window;
   const get = fetchImpl || ((url, opts) => w.fetch(url, opts));
@@ -91,7 +91,7 @@ export function Poller({ jobId, cursor = null, more = false, intervalMs = 1000, 
   function delay() {
     const base = focused() ? intervalMs : idleMs;
     if (!failures) return base;
-    const backoff = Math.min(10000, 1000 * 2 ** (failures - 1));
+    const backoff = Math.min(10000, intervalMs * 2 ** (failures - 1));
     return focused() ? backoff : Math.max(backoff, idleMs);
   }
 
