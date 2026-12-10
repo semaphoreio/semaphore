@@ -398,6 +398,23 @@ defmodule Front.Audit.UI.Test do
       assert hd(lines(conn)) == @header
     end
 
+    test "accepts the browser's default Accept header", %{conn: conn} do
+      fake_audit(2, 2)
+
+      conn = conn |> put_req_header("accept", "*/*") |> get("/audit/csv/page")
+
+      assert conn.status == 200
+      assert get_resp_header(conn, "content-type") |> hd() =~ "text/csv"
+    end
+
+    test "an Accept header of only text/csv is refused by the browser pipeline", %{conn: conn} do
+      fake_audit(2, 2)
+
+      assert_error_sent(406, fn ->
+        conn |> put_req_header("accept", "text/csv") |> get("/audit/csv/page")
+      end)
+    end
+
     test "a middle page has no header and continues from the cursor", %{conn: conn} do
       requests = fake_audit(10, 2)
 
