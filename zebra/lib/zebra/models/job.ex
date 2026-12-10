@@ -705,16 +705,21 @@ defmodule Zebra.Models.Job do
     end
   end
 
+  @unreachable_agent_release_timeout 3_000
+
   defp release_unreachable_agent(job) when job.agent_id in [nil, ""], do: :ok
 
   # The job is being stopped either way, so a failed release must not stop it
-  # from finishing; the agent is then reclaimed later.
+  # from finishing; the agent is then reclaimed later. This runs while the stop
+  # holds the job row and a DB connection, so a slow chmura gets a short timeout.
+  # Releasing cuts the VM's teardown: if the terminate failed only transiently,
+  # the stopped job loses its epilogue output (artifacts, test results).
   defp release_unreachable_agent(job) do
     Logger.info("Agent of job '#{job.id}' is unreachable, releasing agent '#{job.agent_id}'")
 
     result =
       try do
-        Zebra.Workers.Agent.HostedAgent.release(job)
+        Zebra.Workers.Agent.HostedAgent.release(job, timeout: @unreachable_agent_release_timeout)
       rescue
         e -> {:error, e}
       end

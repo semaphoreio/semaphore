@@ -632,6 +632,23 @@ defmodule Zebra.Models.JobTest do
       end
     end
 
+    test "hosted job, agent unreachable and chmura slow => the release times out quickly" do
+      GrpcMock.stub(Support.FakeServers.ChmuraApi, :release_agent, fn _, _ ->
+        :timer.sleep(8_000)
+        %InternalApi.Chmura.ReleaseAgentResponse{}
+      end)
+
+      {:ok, job} = Support.Factories.Job.create(:started, %{agent_id: @agent_id})
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.failure() end do
+        {micros, result} = :timer.tc(fn -> Job.stop(job) end)
+
+        assert {:ok, job} = result
+        assert Job.stopped?(job)
+        assert micros < 6_000_000
+      end
+    end
+
     test "hosted job with an agent but no agent address => releases its agent" do
       stub_release()
 
