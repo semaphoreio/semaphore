@@ -174,6 +174,15 @@ defmodule Guard.McpOAuth.Server.Test do
   defp json_headers,
     do: [{"content-type", "application/json"} | default_headers()]
 
+  defp assert_registration_rejected(uri) do
+    body = Jason.encode!(%{"redirect_uris" => [uri]})
+
+    {:ok, response} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
+
+    assert response.status_code == 400, "expected #{inspect(uri)} to be rejected"
+    assert Jason.decode!(response.body)["error"] == "invalid_redirect_uri"
+  end
+
   defp form_headers,
     do: [{"content-type", "application/x-www-form-urlencoded"} | default_headers()]
 
@@ -495,12 +504,7 @@ defmodule Guard.McpOAuth.Server.Test do
             "not a uri",
             ""
           ] do
-        body = Jason.encode!(%{"redirect_uris" => [uri]})
-
-        {:ok, response} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
-
-        assert response.status_code == 400, "expected #{inspect(uri)} to be rejected"
-        assert Jason.decode!(response.body)["error"] == "invalid_redirect_uri"
+        assert_registration_rejected(uri)
       end
     end
 
@@ -519,12 +523,7 @@ defmodule Guard.McpOAuth.Server.Test do
             "intent://x/?a=1",
             "vscode://callback"
           ] do
-        body = Jason.encode!(%{"redirect_uris" => [uri]})
-
-        {:ok, response} = HTTPoison.post(mcp_oauth_url("/register"), body, json_headers())
-
-        assert response.status_code == 400, "expected #{inspect(uri)} to be rejected"
-        assert Jason.decode!(response.body)["error"] == "invalid_redirect_uri"
+        assert_registration_rejected(uri)
       end
     end
 
