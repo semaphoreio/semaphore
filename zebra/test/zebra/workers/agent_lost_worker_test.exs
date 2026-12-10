@@ -117,7 +117,9 @@ defmodule Zebra.Workers.AgentLostWorkerTest do
       assert is_nil(job.result)
     end
 
-    test "a lost agent that answered no probes fails its running job" do
+    # The default hosted agent provider records no provider on the job. Its
+    # losses must fail the job whatever other provider is configured.
+    test "a job on the default hosted provider whose agent stopped answering is failed" do
       job = started_job(%{machine_type: "f1-standard-2"})
 
       assert :ok = W.handle_message(message(job.id, :MACHINE_MISSING))

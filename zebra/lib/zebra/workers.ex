@@ -29,10 +29,15 @@ defmodule Zebra.Workers do
   end
 
   # Lost hosted agents are handled where the hosted agents' teardown
-  # callbacks are.
+  # callbacks are, unless START_AGENT_LOST_WORKER says otherwise.
   defp agent_lost_worker do
-    if System.get_env("START_JOB_TEARDOWN_CALLBACK_WORKER") == "true",
-      do: [%{name: Zebra.Workers.AgentLostWorker}],
-      else: []
+    start? =
+      case System.get_env("START_AGENT_LOST_WORKER") do
+        "true" -> true
+        "false" -> false
+        _ -> System.get_env("START_JOB_TEARDOWN_CALLBACK_WORKER") == "true"
+      end
+
+    if start?, do: [%{name: Zebra.Workers.AgentLostWorker}], else: []
   end
 end
