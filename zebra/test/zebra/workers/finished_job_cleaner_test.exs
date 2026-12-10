@@ -29,6 +29,10 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
     worker
   end
 
+  # the :request mode, FinishedJobRequestTrimmer, with the cleaner's 3 days
+  # cutoff unless overridden
+  defp trimmer(overrides \\ []), do: worker(Keyword.merge([mode: :request], overrides))
+
   defp days_ago(days, extra_seconds \\ 0) do
     DateTime.utc_now()
     |> DateTime.add(-days * 86_400 - extra_seconds, :second)
@@ -53,8 +57,8 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
 
     acc = %{
       scanned: acc.scanned + stats.scanned,
-      cleaned: acc.cleaned + stats.cleaned,
-      trimmed: acc.trimmed + stats.trimmed,
+      cleaned: acc.cleaned + Map.get(stats, :cleaned, 0),
+      trimmed: acc.trimmed + Map.get(stats, :trimmed, 0),
       ticks: acc.ticks + 1
     }
 
@@ -335,7 +339,7 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
     test "reduces the request of jobs finished before the cutoff to their git env vars" do
       old = finished_job(days_ago(10), %{request: full_request()})
 
-      assert {:ok, %{scanned: 1, trimmed: 1}} = Cleaner.tick(worker())
+      assert {:ok, %{scanned: 1, trimmed: 1}} = Cleaner.tick(trimmer())
 
       assert Job.reload(old).request == git_only_request()
     end
@@ -357,7 +361,7 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
           }
         })
 
-      run_to_completion(worker())
+      run_to_completion(trimmer())
 
       assert Job.reload(old).request == %{"environment_variables" => [git_var]}
     end
@@ -372,7 +376,7 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
           finished_at: days_ago(9)
         })
 
-      assert %{trimmed: 0} = run_to_completion(worker())
+      assert %{trimmed: 0} = run_to_completion(trimmer())
 
       for job <- [recent, running, odd] do
         assert Job.reload(job).request == full_request()
@@ -384,17 +388,17 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
       finished_job(days_ago(8), %{request: nil})
       finished_job(days_ago(9), %{request: %{}})
 
-      assert %{scanned: 5, trimmed: 3} = run_to_completion(worker())
+      assert %{scanned: 5, trimmed: 3} = run_to_completion(trimmer())
 
       Repo.delete_all("job_cleanup_cursors")
 
-      assert %{scanned: 5, cleaned: 0, trimmed: 0} = run_to_completion(worker())
+      assert %{scanned: 5, trimmed: 0} = run_to_completion(trimmer())
     end
 
     test "respects the batch size" do
       for d <- 10..14, do: finished_job(days_ago(d), %{request: full_request()})
 
-      assert {:ok, %{scanned: 2, trimmed: 2}} = Cleaner.tick(worker(batch_size: 2))
+      assert {:ok, %{scanned: 2, trimmed: 2}} = Cleaner.tick(trimmer(batch_size: 2))
     end
 
     test "a row claimed by retention is not waited on, and is gone on the next tick" do
@@ -436,8 +440,8 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
 
       # the claimed row cuts the batch: the rows before it are trimmed, the
       # cursor stops before it
-      assert {:ok, %{scanned: 1, trimmed: 1, trim_skipped: 0, lock_skipped: 1}} =
-               Cleaner.tick(worker())
+      assert {:ok, %{scanned: 1, trimmed: 1, trim_skipped: 0, trim_gone: 0, lock_skipped: 1}} =
+               Cleaner.tick(trimmer())
 
       Task.await(deleter, 10_000)
 
@@ -445,7 +449,7 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
       assert {:error, :not_found} = Job.find(victim.id)
 
       # the deleted row is no longer there to block the cursor
-      assert {:ok, %{scanned: 0, lock_skipped: 0}} = Cleaner.tick(worker())
+      assert {:ok, %{scanned: 0, lock_skipped: 0}} = Cleaner.tick(trimmer())
     end
 
     test "does not trim when the git env vars served by the API would change" do
@@ -473,7 +477,7 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
         finished_job(days_ago(11), %{request: broken})
       ]
 
-      assert %{trimmed: 0} = run_to_completion(worker())
+      assert %{trimmed: 0} = run_to_completion(trimmer())
       assert Enum.map(jobs, &Job.reload(&1).request) == [both, broken]
     end
 
@@ -481,7 +485,7 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
       {:ok, task} = Support.Factories.Task.create()
       old = finished_job(days_ago(10), %{request: full_request(), build_id: task.id})
 
-      run_to_completion(worker())
+      run_to_completion(trimmer())
 
       assert {:ok, copy} = Job.create_copy(Job.reload(old), Ecto.UUID.generate())
       assert copy.original_job_id == old.id
@@ -495,7 +499,7 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
       old = finished_job(days_ago(10), %{request: full_request()})
       read_before_the_tick = Job.reload(old)
 
-      run_to_completion(worker())
+      run_to_completion(trimmer())
       assert Job.reload(old).request == git_only_request()
 
       assert {:ok, copy} = Job.create_copy(read_before_the_tick, Ecto.UUID.generate())
@@ -511,7 +515,7 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
     end
 
     test "a copy ahead of the cursor keeps the full request until the cursor gets there" do
-      {:ok, _} = Cleaner.tick(worker())
+      {:ok, _} = Cleaner.tick(trimmer())
       past_cutoff = finished_job(days_ago(10), %{request: full_request()})
       recent = finished_job(days_ago(2), %{request: full_request()})
 
@@ -522,14 +526,14 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
           copy
         end
 
-      run_to_completion(worker(cutoff_days: 1))
+      run_to_completion(trimmer(cutoff_days: 1))
 
       for copy <- copies, do: assert(Job.reload(copy).request == git_only_request())
     end
 
     test "a copy up to an hour ahead of the cursor is trimmed, further ahead it is not" do
       finished_job(days_ago(10), %{request: full_request()})
-      run_to_completion(worker())
+      run_to_completion(trimmer())
 
       in_margin = finished_job(days_ago(10, -1800), %{request: full_request()})
       outside_margin = finished_job(days_ago(10, -7200), %{request: full_request()})
@@ -543,7 +547,7 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
 
     test "a copy keeps the full request when the cursors table does not exist" do
       old = finished_job(days_ago(10), %{request: full_request()})
-      run_to_completion(worker())
+      run_to_completion(trimmer())
       original = old |> Job.reload() |> Map.put(:request, full_request())
 
       assert {:error, :done} =
@@ -570,10 +574,73 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
       }
 
       old = finished_job(days_ago(10), %{request: both})
-      run_to_completion(worker())
+      run_to_completion(trimmer())
 
       assert {:ok, copy} = Job.create_copy(Job.reload(old), Ecto.UUID.generate())
       assert Job.reload(copy).request == both
+    end
+
+    test "each mode only touches its own columns" do
+      old = finished_job(days_ago(10), %{request: full_request()})
+
+      assert %{cleaned: 1, trimmed: 0} = run_to_completion(worker())
+      reloaded = Job.reload(old)
+      assert reloaded.request == full_request()
+      assert is_nil(reloaded.agent_auth_token)
+
+      Repo.update_all(from(j in Job, where: j.id == ^old.id),
+        set: [agent_auth_token: "lol", private_ssh_key: @ssh_key]
+      )
+
+      assert %{cleaned: 0, trimmed: 1} = run_to_completion(trimmer())
+      reloaded = Job.reload(old)
+      assert reloaded.request == git_only_request()
+      assert reloaded.agent_auth_token == "lol"
+      assert reloaded.private_ssh_key == @ssh_key
+    end
+
+    test "the two modes walk with their own cutoffs and cursors" do
+      ten_days = finished_job(days_ago(10), %{request: full_request()})
+      forty_days = finished_job(days_ago(40), %{request: full_request()})
+
+      assert %{scanned: 2, cleaned: 2} = run_to_completion(worker(cutoff_days: 3))
+      assert %{scanned: 1, trimmed: 1} = run_to_completion(trimmer(cutoff_days: 30))
+
+      # credentials cleared on both, request trimmed only past 30 days
+      assert Enum.all?([ten_days, forty_days], &is_nil(Job.reload(&1).agent_auth_token))
+      assert Job.reload(ten_days).request == full_request()
+      assert Job.reload(forty_days).request == git_only_request()
+
+      assert cursor("finished_job_cleaner") != cursor("finished_job_request_trimmer")
+
+      # the trimmer's cursor picks the 10 day old job up once it is past its cutoff
+      assert %{trimmed: 1} = run_to_completion(trimmer(cutoff_days: 5))
+      assert Job.reload(ten_days).request == git_only_request()
+    end
+
+    test "writes a full batch in one statement" do
+      jobs = for d <- 10..19, do: finished_job(days_ago(d), %{request: full_request()})
+
+      assert {:ok, %{scanned: 10, trimmed: 10, trim_gone: 0}} = Cleaner.tick(trimmer())
+      assert Enum.all?(jobs, &(Job.reload(&1).request == git_only_request()))
+    end
+
+    test "reports its own metrics" do
+      finished_job(days_ago(10), %{request: full_request()})
+
+      with_mock Watchman, [:passthrough],
+        submit: fn _, _ -> :ok end,
+        submit: fn _, _, _ -> :ok end do
+        assert {:ok, %{scanned: 1, trimmed: 1}} = Cleaner.tick(trimmer())
+
+        assert_called(Watchman.submit("finished_job_request_trimmer.scanned", 1, :count))
+        assert_called(Watchman.submit("finished_job_request_trimmer.trimmed", 1, :count))
+        assert_called(Watchman.submit("finished_job_request_trimmer.trim_skipped", 0, :count))
+        assert_called(Watchman.submit("finished_job_request_trimmer.trim_gone", 0, :count))
+        assert_called(Watchman.submit("finished_job_request_trimmer.lock_skipped", 0, :count))
+        assert_called(Watchman.submit("finished_job_request_trimmer.cursor_lag_seconds", :_))
+        refute called(Watchman.submit("finished_job_cleaner.scanned", :_, :_))
+      end
     end
   end
 
@@ -595,6 +662,31 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
     test "accepts a valid configuration" do
       assert {:ok, %Cleaner{cutoff_days: 3, batch_size: 250, naptime: 1000, longnaptime: 5}} =
                Cleaner.build(cutoff_days: 3, batch_size: 250, naptime: 1000, longnaptime: 5)
+    end
+
+    test "defaults to the credentials mode and its cursor" do
+      assert {:ok, %Cleaner{mode: :credentials, cursor_name: "finished_job_cleaner"}} =
+               Cleaner.build(cutoff_days: 3, batch_size: 250, naptime: 1000, longnaptime: 5)
+
+      assert {:ok, %Cleaner{mode: :request, cursor_name: "finished_job_request_trimmer"}} =
+               Cleaner.build(
+                 mode: :request,
+                 cutoff_days: 30,
+                 batch_size: 250,
+                 naptime: 1000,
+                 longnaptime: 5
+               )
+    end
+
+    test "rejects an unknown mode" do
+      assert {:error, _} =
+               Cleaner.build(
+                 mode: :spec,
+                 cutoff_days: 3,
+                 batch_size: 250,
+                 naptime: 1000,
+                 longnaptime: 5
+               )
     end
 
     test "rejects missing or non positive values" do

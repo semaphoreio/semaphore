@@ -1845,7 +1845,13 @@ defmodule Zebra.Api.PublicJobApiTest do
     Zebra.LegacyRepo.delete_all("job_cleanup_cursors")
 
     {:ok, worker} =
-      FinishedJobCleaner.build(cutoff_days: 3, batch_size: 10, naptime: 1, longnaptime: 1)
+      FinishedJobCleaner.build(
+        mode: :request,
+        cutoff_days: 3,
+        batch_size: 10,
+        naptime: 1,
+        longnaptime: 1
+      )
 
     assert {:ok, %{trimmed: 1}} = FinishedJobCleaner.tick(worker)
     refute Map.has_key?(Zebra.Models.Job.reload(job).request, "commands")

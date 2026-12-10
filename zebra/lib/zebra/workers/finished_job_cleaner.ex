@@ -1,12 +1,16 @@
 defmodule Zebra.Workers.FinishedJobCleaner do
   @moduledoc """
   Drops data that finished jobs no longer need, once they are older than a
-  cutoff (3 days by default):
+  cutoff. Runs in one of two modes, each with its own cursor, cutoff,
+  throttling and start flag:
 
+  :credentials (this module, 3 days by default)
     - agent_auth_token: still needed by post-job processing for a while
       after the job finishes, so it is not cleared at finish.
     - private_ssh_key: already cleared when the job finishes; cleared here
       too for rows written before that.
+
+  :request (Zebra.Workers.FinishedJobRequestTrimmer, 30 days by default)
     - request: reduced to its SEMAPHORE_GIT_* env vars, the only part still
       read once the job is finished (see JobRequest.finished_payload/1).
 
@@ -23,9 +27,11 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   Throttling: at most `batch_size` rows per tick, `naptime` ms between ticks
   while there is work, `longnaptime` ms once it has caught up with the cutoff.
 
-  Metrics: scanned, cleaned and lock_skipped rows per tick, locked ticks
-  (another replica holds the cursor) and cursor_lag_seconds, how far the
-  cursor is behind the cutoff (0 once caught up).
+  Metrics (prefixed with the mode's metric name): scanned and lock_skipped
+  rows per tick, cleaned (credentials) or trimmed, trim_skipped and trim_gone
+  (request), locked ticks (another replica holds the cursor) and
+  cursor_lag_seconds, how far the cursor is behind the cutoff (0 once caught
+  up).
   """
 
   require Logger
@@ -37,8 +43,15 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   alias Zebra.Workers.JobRequestFactory.JobRequest
 
   # A new name starts a new pass from the oldest finished job; bump it when
-  # the worker starts cleaning something it did not clean before.
-  @cursor_name "finished_job_cleaner_v2"
+  # a mode starts cleaning something it did not clean before.
+  @cursor_names %{
+    credentials: "finished_job_cleaner",
+    request: "finished_job_request_trimmer"
+  }
+  @metric_names %{
+    credentials: "finished_job_cleaner",
+    request: "finished_job_request_trimmer"
+  }
   @start_finished_at ~N[1970-01-01 00:00:00]
   @start_job_id "00000000-0000-0000-0000-000000000000"
 
@@ -46,17 +59,23 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   # copy_request/1
   @copy_margin_seconds 3_600
 
-  defstruct [:cursor_name, :cutoff_days, :batch_size, :naptime, :longnaptime]
+  defstruct [:mode, :cursor_name, :cutoff_days, :batch_size, :naptime, :longnaptime]
 
-  def start_link do
-    with {:ok, config} <- fetch_config(),
-         {:ok, worker} <- build(config) do
+  def start_link, do: start_link(__MODULE__, :credentials)
+
+  @doc """
+  Starts the worker in `mode`, configured by the application env under
+  `config_key`.
+  """
+  def start_link(config_key, mode) do
+    with {:ok, config} <- fetch_config(config_key),
+         {:ok, worker} <- build(Keyword.put(config, :mode, mode)) do
       pid = spawn_link(fn -> loop(worker) end)
-      Logger.info("FinishedJobCleaner started with config: #{inspect(worker)}")
+      Logger.info("#{inspect(config_key)} started with config: #{inspect(worker)}")
       {:ok, pid}
     else
       {:error, reason} ->
-        Logger.error("Failed to start FinishedJobCleaner: #{reason}")
+        Logger.error("Failed to start #{inspect(config_key)}: #{reason}")
         {:error, reason}
     end
   end
@@ -83,31 +102,33 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   def naptime(worker, _), do: worker.longnaptime
 
   @doc """
-  Processes one batch. Returns
-  {:ok, %{scanned: n, cleaned: m, trimmed: t, trim_skipped: s, lock_skipped: k,
-  cursor_lag_seconds: l}}, or {:ok, :locked} when another instance holds the
-  cursor.
+  Processes one batch. Returns {:ok, stats}, or {:ok, :locked} when another
+  instance holds the cursor. stats has scanned, lock_skipped and
+  cursor_lag_seconds, plus cleaned (:credentials) or trimmed, trim_skipped
+  and trim_gone (:request).
   """
   def tick(worker) do
-    Watchman.benchmark("finished_job_cleaner.tick.duration", fn ->
+    metric = @metric_names[worker.mode]
+
+    Watchman.benchmark("#{metric}.tick.duration", fn ->
       Repo.transaction(fn -> process_batch(worker) end)
     end)
     |> case do
       {:ok, {:ok, stats}} ->
-        submit_metrics(stats)
+        submit_metrics(metric, stats)
         {:ok, stats}
 
       {:ok, :locked} ->
-        Watchman.increment("finished_job_cleaner.locked")
+        Watchman.increment("#{metric}.locked")
         {:ok, :locked}
 
       {:error, reason} ->
-        Logger.error("FinishedJobCleaner tick failed: #{inspect(reason)}")
+        Logger.error("#{metric} tick failed: #{inspect(reason)}")
         {:error, reason}
     end
   rescue
     e ->
-      Logger.error("FinishedJobCleaner tick raised: #{inspect(e)}")
+      Logger.error("#{@metric_names[worker.mode]} tick raised: #{inspect(e)}")
       {:error, e}
   end
 
@@ -123,8 +144,7 @@ defmodule Zebra.Workers.FinishedJobCleaner do
         batch = next_batch(cursor_finished_at, cursor_id, cutoff, worker.batch_size)
 
         {processed, lock_skipped} = claim(batch)
-        cleaned = clean(processed)
-        %{trimmed: trimmed, skipped: skipped} = trim_requests(processed)
+        done = process(worker.mode, processed)
 
         cursor =
           case List.last(processed) do
@@ -139,14 +159,11 @@ defmodule Zebra.Workers.FinishedJobCleaner do
         caught_up? = length(batch) < worker.batch_size and lock_skipped == 0
 
         {:ok,
-         %{
+         Map.merge(done, %{
            scanned: length(processed),
-           cleaned: cleaned,
-           trimmed: trimmed,
-           trim_skipped: skipped,
            lock_skipped: lock_skipped,
            cursor_lag_seconds: cursor_lag(cursor, cutoff, caught_up?)
-         }}
+         })}
     end
   end
 
@@ -205,6 +222,9 @@ defmodule Zebra.Workers.FinishedJobCleaner do
     |> Repo.all()
   end
 
+  defp process(:credentials, processed), do: %{cleaned: clean(processed)}
+  defp process(:request, processed), do: trim_requests(processed)
+
   defp clean([]), do: 0
 
   defp clean(batch) do
@@ -221,42 +241,39 @@ defmodule Zebra.Workers.FinishedJobCleaner do
     cleaned
   end
 
-  defp trim_requests([]), do: %{trimmed: 0, skipped: 0}
+  defp trim_requests([]), do: %{trimmed: 0, trim_skipped: 0, trim_gone: 0}
 
   defp trim_requests(batch) do
     ids = Enum.map(batch, fn {_, id} -> id end)
 
-    from(j in Job,
-      where: j.id in ^ids,
-      where: j.aasm_state == ^Job.state_finished(),
-      where: not is_nil(j.request),
-      select: {j.id, j.request}
-    )
-    |> Repo.all()
-    |> Enum.map(fn {id, request} -> trim_request(id, request) end)
-    |> then(fn results ->
-      %{
-        trimmed: Enum.count(results, &(&1 == :trimmed)),
-        skipped: Enum.count(results, &(&1 == :skipped))
-      }
-    end)
+    results =
+      from(j in Job,
+        where: j.id in ^ids,
+        where: j.aasm_state == ^Job.state_finished(),
+        where: not is_nil(j.request),
+        select: {j.id, j.request}
+      )
+      |> Repo.all()
+      |> Enum.map(fn {id, request} -> {id, trim(request)} end)
+
+    to_write = for {id, {:trim, trimmed}} <- results, do: {id, trimmed}
+    skipped = for {id, :skipped} <- results, do: id
+
+    log_skipped(skipped)
+
+    trimmed = write_trimmed_requests(to_write)
+
+    %{trimmed: trimmed, trim_skipped: length(skipped), trim_gone: length(to_write) - trimmed}
   end
 
-  defp trim_request(id, request) do
-    case trim(request) do
-      :unchanged ->
-        :unchanged
+  # One line per tick, not per row: legacy rows can be skipped in bulk.
+  defp log_skipped([]), do: :ok
 
-      {:trim, trimmed} ->
-        write_trimmed_request(id, trimmed)
-
-      :skipped ->
-        Logger.warning(
-          "FinishedJobCleaner: not trimming request of #{id}, git env vars would change"
-        )
-
-        :skipped
-    end
+  defp log_skipped(ids = [first | _]) do
+    Logger.info(
+      "FinishedJobRequestTrimmer: left #{length(ids)} requests untrimmed, " <>
+        "git env vars would change (first: #{first})"
+    )
   end
 
   defp trim(request) do
@@ -280,13 +297,14 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   full request: it is ahead of the cursor and is trimmed when the cursor gets
   there. Where the worker never ran there is no cursor and nothing is trimmed.
 
-  The cursor never passes the worker's cutoff, so this never trims earlier
-  than the worker would (by more than the margin), whatever cutoff the pod
-  creating the copy is configured with.
+  The cursor is the :request mode's (FinishedJobRequestTrimmer). It never
+  passes that worker's cutoff, so this never trims earlier than the worker
+  would (by more than the margin), whatever cutoff the pod creating the copy
+  is configured with.
   """
   def copy_request(%{request: request, finished_at: finished_at})
       when is_map(request) and not is_nil(finished_at) do
-    with {:ok, cursor_finished_at} <- cursor_finished_at(@cursor_name),
+    with {:ok, cursor_finished_at} <- cursor_finished_at(@cursor_names.request),
          true <- behind_cursor?(finished_at, cursor_finished_at),
          {:trim, trimmed} <- trim(request) do
       trimmed
@@ -337,18 +355,24 @@ defmodule Zebra.Workers.FinishedJobCleaner do
     _ -> false
   end
 
-  # The row may have been deleted (retention) or changed since it was read:
-  # the update then matches nothing and the row is simply skipped.
-  defp write_trimmed_request(id, trimmed) do
-    from(j in Job,
-      where: j.id == ^id,
-      where: j.aasm_state == ^Job.state_finished()
-    )
-    |> Repo.update_all(set: [request: trimmed])
-    |> case do
-      {1, _} -> :trimmed
-      {0, _} -> :gone
-    end
+  # One statement per tick. The rows are locked by claim/1, the state guard
+  # only keeps the write as strict as the select. Returns the rows written.
+  defp write_trimmed_requests([]), do: 0
+
+  defp write_trimmed_requests(rows) do
+    {ids, requests} = Enum.unzip(rows)
+
+    %{num_rows: written} =
+      Repo.query!(
+        """
+        UPDATE jobs AS j SET request = t.request
+        FROM unnest($1::uuid[], $2::jsonb[]) AS t(id, request)
+        WHERE j.id = t.id AND j.aasm_state = $3
+        """,
+        [Enum.map(ids, &dump_uuid/1), requests, Job.state_finished()]
+      )
+
+    written
   end
 
   defp ensure_cursor(name) do
@@ -402,39 +426,47 @@ defmodule Zebra.Workers.FinishedJobCleaner do
 
   defp now, do: NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
 
-  defp submit_metrics(stats) do
-    Watchman.submit("finished_job_cleaner.scanned", stats.scanned, :count)
-    Watchman.submit("finished_job_cleaner.cleaned", stats.cleaned, :count)
-    Watchman.submit("finished_job_cleaner.trimmed", stats.trimmed, :count)
-    Watchman.submit("finished_job_cleaner.trim_skipped", stats.trim_skipped, :count)
-    Watchman.submit("finished_job_cleaner.lock_skipped", stats.lock_skipped, :count)
-    Watchman.submit("finished_job_cleaner.cursor_lag_seconds", stats.cursor_lag_seconds)
+  defp submit_metrics(metric, stats) do
+    stats
+    |> Map.delete(:cursor_lag_seconds)
+    |> Enum.each(fn {key, value} -> Watchman.submit("#{metric}.#{key}", value, :count) end)
+
+    Watchman.submit("#{metric}.cursor_lag_seconds", stats.cursor_lag_seconds)
   end
 
   #
   # Config
   #
 
-  defp fetch_config do
-    case Application.fetch_env(:zebra, __MODULE__) do
+  defp fetch_config(config_key) do
+    case Application.fetch_env(:zebra, config_key) do
       {:ok, config} -> {:ok, config}
       :error -> {:error, "Worker configuration is missing"}
     end
   end
 
   def build(config) do
-    with {:ok, cutoff_days} <- positive(config, :cutoff_days),
+    with {:ok, mode} <- mode(config),
+         {:ok, cutoff_days} <- positive(config, :cutoff_days),
          {:ok, batch_size} <- positive(config, :batch_size),
          {:ok, naptime} <- positive(config, :naptime),
          {:ok, longnaptime} <- positive(config, :longnaptime) do
       {:ok,
        %__MODULE__{
-         cursor_name: Keyword.get(config, :cursor_name, @cursor_name),
+         mode: mode,
+         cursor_name: Keyword.get(config, :cursor_name, @cursor_names[mode]),
          cutoff_days: cutoff_days,
          batch_size: batch_size,
          naptime: naptime,
          longnaptime: longnaptime
        }}
+    end
+  end
+
+  defp mode(config) do
+    case Keyword.get(config, :mode, :credentials) do
+      mode when is_map_key(@cursor_names, mode) -> {:ok, mode}
+      invalid -> {:error, "Invalid mode: #{inspect(invalid)}"}
     end
   end
 
