@@ -17,7 +17,9 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
     {:ok, worker} =
       Cleaner.build(
         Keyword.merge(
-          [cutoff_days: 3, batch_size: 100, naptime: 1, longnaptime: 2],
+          # most tests walk from the oldest job; the default is covered in
+          # "first start"
+          [cutoff_days: 3, batch_size: 100, naptime: 1, longnaptime: 2, first_start: :beginning],
           overrides
         )
       )
@@ -161,6 +163,61 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
       assert %{scanned: 1} = run_to_completion(worker(cursor_name: "a"))
       assert %{scanned: 0} = run_to_completion(worker(cursor_name: "a"))
       assert %{scanned: 1, cleaned: 0} = run_to_completion(worker(cursor_name: "b"))
+    end
+  end
+
+  describe "first start" do
+    defp default_worker(overrides \\ []) do
+      {:ok, worker} =
+        Cleaner.build(
+          Keyword.merge([cutoff_days: 3, batch_size: 100, naptime: 1, longnaptime: 2], overrides)
+        )
+
+      worker
+    end
+
+    test "starts the cursor at the cutoff and leaves older jobs alone" do
+      old = finished_job(days_ago(10))
+      older = finished_job(days_ago(400))
+
+      assert %{scanned: 0, cleaned: 0} = run_to_completion(default_worker())
+
+      for job <- [old, older] do
+        reloaded = Job.reload(job)
+        assert reloaded.agent_auth_token == "lol"
+        assert reloaded.private_ssh_key == @ssh_key
+      end
+
+      {cursor_finished_at, _} = cursor("finished_job_cleaner")
+
+      assert_in_delta NaiveDateTime.diff(NaiveDateTime.utc_now(), cursor_finished_at),
+                      3 * 86_400,
+                      120
+    end
+
+    test "cleans jobs that pass the cutoff after the first start" do
+      old = finished_job(days_ago(10))
+      w = default_worker()
+      # first tick: cursor at now - 3 days
+      assert %{scanned: 0} = run_to_completion(w)
+
+      new = finished_job(days_ago(2))
+      assert %{cleaned: 0} = run_to_completion(w)
+      assert Job.reload(new).agent_auth_token == "lol"
+
+      # later the new job is past the cutoff (simulated with a shorter one)
+      assert %{scanned: 1, cleaned: 1} = run_to_completion(default_worker(cutoff_days: 1))
+      assert is_nil(Job.reload(new).agent_auth_token)
+      assert is_nil(Job.reload(new).private_ssh_key)
+      assert Job.reload(old).agent_auth_token == "lol"
+    end
+
+    test "an existing cursor is kept, whatever first_start says" do
+      old = finished_job(days_ago(10))
+      assert %{scanned: 0} = run_to_completion(default_worker())
+
+      assert %{scanned: 0} = run_to_completion(worker(first_start: :beginning))
+      assert Job.reload(old).agent_auth_token == "lol"
     end
   end
 
@@ -326,6 +383,20 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
     test "accepts a valid configuration" do
       assert {:ok, %Cleaner{cutoff_days: 3, batch_size: 250, naptime: 1000, longnaptime: 5}} =
                Cleaner.build(cutoff_days: 3, batch_size: 250, naptime: 1000, longnaptime: 5)
+    end
+
+    test "starts new cursors at the cutoff by default" do
+      assert {:ok, %Cleaner{first_start: :cutoff}} =
+               Cleaner.build(cutoff_days: 3, batch_size: 250, naptime: 1000, longnaptime: 5)
+
+      assert {:error, _} =
+               Cleaner.build(
+                 cutoff_days: 3,
+                 batch_size: 250,
+                 naptime: 1000,
+                 longnaptime: 5,
+                 first_start: :yesterday
+               )
     end
 
     test "rejects missing or non positive values" do

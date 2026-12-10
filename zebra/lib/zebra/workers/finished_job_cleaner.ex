@@ -10,8 +10,12 @@ defmodule Zebra.Workers.FinishedJobCleaner do
 
   The worker walks jobs in (finished_at, id) order, which is served by the
   jobs (finished_at, id) index, one batch per tick. Progress is stored in
-  job_cleanup_cursors, so a restarted worker resumes where it stopped and
-  the first pass drains old rows over time. Every update is guarded by the
+  job_cleanup_cursors, so a restarted worker resumes where it stopped.
+
+  The cursor is created on the first tick at the cutoff of that moment, so
+  the worker only handles jobs that pass the cutoff from then on. Jobs that
+  were already past it are left alone (they are cleaned once, by hand, up
+  to the cursor's starting point). Every update is guarded by the
   same predicates, so processing a row twice changes nothing.
 
   Rows locked by another transaction (for example the retention workers) are
@@ -33,10 +37,12 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   alias Zebra.Models.Job
 
   @cursor_name "finished_job_cleaner"
-  @start_finished_at ~N[1970-01-01 00:00:00]
+  # first_start: :beginning starts a new cursor at the oldest job instead
+  # of at the cutoff (tests, or a deliberate full pass)
+  @beginning ~N[1970-01-01 00:00:00]
   @start_job_id "00000000-0000-0000-0000-000000000000"
 
-  defstruct [:cursor_name, :cutoff_days, :batch_size, :naptime, :longnaptime]
+  defstruct [:cursor_name, :cutoff_days, :batch_size, :naptime, :longnaptime, :first_start]
 
   def start_link do
     with {:ok, config} <- fetch_config(),
@@ -101,14 +107,14 @@ defmodule Zebra.Workers.FinishedJobCleaner do
   end
 
   defp process_batch(worker) do
-    ensure_cursor(worker.cursor_name)
+    cutoff = cutoff(worker)
+    ensure_cursor(worker, cutoff)
 
     case lock_cursor(worker.cursor_name) do
       nil ->
         :locked
 
       {cursor_finished_at, cursor_id} ->
-        cutoff = cutoff(worker)
         batch = next_batch(cursor_finished_at, cursor_id, cutoff, worker.batch_size)
 
         {processed, lock_skipped} = claim(batch)
@@ -207,13 +213,19 @@ defmodule Zebra.Workers.FinishedJobCleaner do
     cleaned
   end
 
-  defp ensure_cursor(name) do
+  defp ensure_cursor(worker, cutoff) do
+    start =
+      case worker.first_start do
+        :cutoff -> to_naive(cutoff)
+        :beginning -> @beginning
+      end
+
     Repo.insert_all(
       "job_cleanup_cursors",
       [
         %{
-          name: name,
-          finished_at: @start_finished_at,
+          name: worker.cursor_name,
+          finished_at: start,
           job_id: dump_uuid(@start_job_id),
           updated_at: now()
         }
@@ -280,15 +292,24 @@ defmodule Zebra.Workers.FinishedJobCleaner do
     with {:ok, cutoff_days} <- positive(config, :cutoff_days),
          {:ok, batch_size} <- positive(config, :batch_size),
          {:ok, naptime} <- positive(config, :naptime),
-         {:ok, longnaptime} <- positive(config, :longnaptime) do
+         {:ok, longnaptime} <- positive(config, :longnaptime),
+         {:ok, first_start} <- first_start(config) do
       {:ok,
        %__MODULE__{
          cursor_name: Keyword.get(config, :cursor_name, @cursor_name),
          cutoff_days: cutoff_days,
          batch_size: batch_size,
          naptime: naptime,
-         longnaptime: longnaptime
+         longnaptime: longnaptime,
+         first_start: first_start
        }}
+    end
+  end
+
+  defp first_start(config) do
+    case Keyword.get(config, :first_start, :cutoff) do
+      value when value in [:cutoff, :beginning] -> {:ok, value}
+      invalid -> {:error, "Invalid first_start: #{inspect(invalid)}"}
     end
   end
 
