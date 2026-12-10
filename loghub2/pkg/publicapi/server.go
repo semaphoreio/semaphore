@@ -101,6 +101,9 @@ func (s *Server) HealthCheck(w http.ResponseWriter, r *http.Request) {
 func (s *Server) ReceiveLogs(w http.ResponseWriter, r *http.Request) {
 	defer watchman.Benchmark(time.Now(), "logs.push")
 
+	// Tells agents that request bodies may be gzip-encoded (RFC 7694).
+	w.Header().Set("Accept-Encoding", "gzip")
+
 	vars := mux.Vars(r)
 	jobId := vars["job_id"]
 	if jobId == "" {
@@ -130,10 +133,18 @@ func (s *Server) ReceiveLogs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	body, err := io.ReadAll(r.Body)
+	body, err := readLogsBody(r, s.redisStorage.MaxKeySize)
 	if err != nil {
-		log.Printf("Error reading request body: %v", err)
-		http.Error(w, "can't read body", http.StatusBadRequest)
+		switch {
+		case errors.Is(err, errUnsupportedContentEncoding):
+			http.Error(w, "unsupported content encoding", http.StatusUnsupportedMediaType)
+		case errors.Is(err, errDecodedBodyTooLarge):
+			http.Error(w, "body too large", http.StatusRequestEntityTooLarge)
+		default:
+			log.Printf("Error reading request body: %v", err)
+			http.Error(w, "can't read body", http.StatusBadRequest)
+		}
+
 		return
 	}
 
