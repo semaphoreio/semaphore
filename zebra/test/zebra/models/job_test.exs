@@ -575,6 +575,134 @@ defmodule Zebra.Models.JobTest do
       end)
     end
 
+    test "hosted job, agent reachable => sends terminate and leaves the release to teardown" do
+      stub_release()
+      {:ok, job} = Support.Factories.Job.create(:started, %{agent_id: @agent_id})
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.success() end do
+        assert {:ok, job} = Job.stop(job)
+
+        assert Job.stopped?(job)
+        assert called(HTTPoison.post("https://1.2.3.4:443/jobs/terminate", :_, :_, :_))
+      end
+
+      refute_received {:released, _}
+    end
+
+    test "hosted job, agent unreachable => releases its agent" do
+      stub_release()
+      {:ok, job} = Support.Factories.Job.create(:started, %{agent_id: @agent_id})
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.failure() end do
+        assert {:ok, job} = Job.stop(job)
+
+        assert Job.stopped?(job)
+        assert Job.finished?(job)
+      end
+
+      assert_received {:released, @agent_id}
+    end
+
+    test "hosted job, agent answers with an error => releases its agent" do
+      stub_release()
+      {:ok, job} = Support.Factories.Job.create(:started, %{agent_id: @agent_id})
+      response = {:ok, %HTTPoison.Response{body: "signature is invalid", status_code: 401}}
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> response end do
+        assert {:ok, job} = Job.stop(job)
+
+        assert Job.stopped?(job)
+      end
+
+      assert_received {:released, @agent_id}
+    end
+
+    test "hosted job, agent unreachable and release fails => still stops the job" do
+      GrpcMock.stub(Support.FakeServers.ChmuraApi, :release_agent, fn _, _ ->
+        raise "chmura is down"
+      end)
+
+      {:ok, job} = Support.Factories.Job.create(:started, %{agent_id: @agent_id})
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.failure() end do
+        assert {:ok, job} = Job.stop(job)
+
+        assert Job.stopped?(job)
+        assert Job.finished?(Job.reload(job))
+      end
+    end
+
+    test "hosted job, agent unreachable and chmura slow => the release times out quickly" do
+      GrpcMock.stub(Support.FakeServers.ChmuraApi, :release_agent, fn _, _ ->
+        :timer.sleep(8_000)
+        %InternalApi.Chmura.ReleaseAgentResponse{}
+      end)
+
+      {:ok, job} = Support.Factories.Job.create(:started, %{agent_id: @agent_id})
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.failure() end do
+        {micros, result} = :timer.tc(fn -> Job.stop(job) end)
+
+        assert {:ok, job} = result
+        assert Job.stopped?(job)
+        assert micros < 6_000_000
+      end
+    end
+
+    test "hosted job with an agent but no agent address => releases its agent" do
+      stub_release()
+
+      {:ok, job} =
+        Support.Factories.Job.create(:scheduled, %{agent_id: @agent_id, agent_ip_address: nil})
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.success() end do
+        assert {:ok, job} = Job.stop(job)
+
+        assert Job.stopped?(job)
+        refute called(HTTPoison.post(:_, :_, :_, :_))
+      end
+
+      assert_received {:released, @agent_id}
+    end
+
+    test "hosted job without an agent => nothing to release" do
+      stub_release()
+
+      [
+        Support.Factories.Job.create(:pending),
+        Support.Factories.Job.create(:enqueued),
+        Support.Factories.Job.create(:scheduled)
+      ]
+      |> Enum.map(fn job -> elem(job, 1) end)
+      |> Enum.each(fn job ->
+        assert job.agent_id in [nil, ""]
+
+        with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.failure() end do
+          assert {:ok, job} = Job.stop(job)
+
+          assert Job.stopped?(job)
+        end
+      end)
+
+      refute_received {:released, _}
+    end
+
+    test "self-hosted job => never releases a hosted agent" do
+      stub_release()
+
+      GrpcMock.stub(Support.FakeServers.SelfHosted, :stop_job, fn _, _ ->
+        raise "self-hosted hub is down"
+      end)
+
+      {:ok, job} =
+        Support.Factories.Job.create(:started, %{machine_type: "s1-job-test", agent_id: @agent_id})
+
+      assert {:ok, job} = Job.stop(job)
+      assert Job.stopped?(job)
+
+      refute_received {:released, _}
+    end
+
     test "stops self-hosted job even if self hosted grpc endpoint fails" do
       GrpcMock.stub(Support.FakeServers.SelfHosted, :stop_job, fn _, _ ->
         raise "muahhahaaha"
@@ -989,6 +1117,16 @@ defmodule Zebra.Models.JobTest do
       String.contains?(encoded, Base.encode64(@secret_file_content)) or
       String.contains?(encoded, @secret_value) or
       String.contains?(encoded, @secret_file_content)
+  end
+
+  # Records every release chmura receives as {:released, agent_id} in the test process.
+  defp stub_release do
+    test_pid = self()
+
+    GrpcMock.stub(Support.FakeServers.ChmuraApi, :release_agent, fn req, _ ->
+      send(test_pid, {:released, req.agent_id})
+      %InternalApi.Chmura.ReleaseAgentResponse{}
+    end)
   end
 
   defp sensitive_request do
