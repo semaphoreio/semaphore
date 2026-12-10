@@ -83,8 +83,9 @@ export async function fetchPage(fetchFn, url, signal) {
 
   try {
     response = await fetchFn(url, {
+      // No Accept header: the browser pipeline only accepts html, and the
+      // browser default (*/*) is what lets this request through it.
       credentials: "same-origin",
-      headers: { Accept: "text/csv" },
       signal,
     });
   } catch (error) {
