@@ -116,7 +116,9 @@ defmodule Zebra.Models.Job do
       machine_type: original.machine_type,
       machine_os_image: original.machine_os_image,
       spec: encode_spec(original.spec),
-      request: original.request,
+      # trimmed right away when the copy would land behind the cleaner's
+      # cursor, see FinishedJobCleaner.copy_request/1
+      request: Zebra.Workers.FinishedJobCleaner.copy_request(original),
       organization_id: original.organization_id,
       project_id: original.project_id,
       deployment_target_id: original.deployment_target_id,
