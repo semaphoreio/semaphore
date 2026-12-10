@@ -683,6 +683,9 @@ defmodule Zebra.Models.Job do
     end
   end
 
+  # A hosted agent is released when it reports teardown_finished. An agent that
+  # can not be reached never will, so its agent is released here instead;
+  # otherwise it stays occupied until something reclaims it.
   def stop_hosted_job(job) do
     # Ideally, this would be async
     if job.agent_ip_address do
@@ -692,8 +695,40 @@ defmodule Zebra.Models.Job do
       body = Poison.encode!(%{"job_hash_id" => job.id})
 
       Logger.info("Sending terminate request to the agent job_id:'#{job.id}'")
-      Zebra.Workers.Agent.HostedAgent.send(host, port, token, "/jobs/terminate", body)
+
+      case Zebra.Workers.Agent.HostedAgent.send(host, port, token, "/jobs/terminate", body) do
+        :ok -> :ok
+        _ -> release_unreachable_agent(job)
+      end
+    else
+      release_unreachable_agent(job)
     end
+  end
+
+  defp release_unreachable_agent(job) when job.agent_id in [nil, ""], do: :ok
+
+  # The job is being stopped either way, so a failed release must not stop it
+  # from finishing; the agent is then reclaimed later.
+  defp release_unreachable_agent(job) do
+    Logger.info("Agent of job '#{job.id}' is unreachable, releasing agent '#{job.agent_id}'")
+
+    result =
+      try do
+        Zebra.Workers.Agent.HostedAgent.release(job)
+      rescue
+        e -> {:error, e}
+      end
+
+    case result do
+      :ok ->
+        Watchman.increment({"job.stop.unreachable_agent_release", ["ok"]})
+
+      {:error, e} ->
+        Logger.error("Failed to release unreachable agent of job '#{job.id}': #{inspect(e)}")
+        Watchman.increment({"job.stop.unreachable_agent_release", ["failed"]})
+    end
+
+    :ok
   end
 
   def stop_self_hosted_job(job) do
