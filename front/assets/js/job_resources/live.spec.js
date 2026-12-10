@@ -52,7 +52,7 @@ describe("Poller", () => {
   beforeEach(() => { clock = sinon.useFakeTimers(); });
   afterEach(() => clock.restore());
 
-  it("polls every second while focused, passing the latest cursor, and appends entries", async () => {
+  it("polls every 2 s while focused, passing the latest cursor, and appends entries", async () => {
     const page = fakePage();
     const fetch = sinon.stub();
     fetch.onCall(0).returns(ok({ mode: "delta", running: true, cursor: "c2", entries: [{ type: "s", t: 1 }] }));
@@ -61,9 +61,13 @@ describe("Poller", () => {
     Poller({ jobId: "j1", cursor: "c1", fetchImpl: fetch, doc: page.doc, win: page.win, onEntries: (e) => got.push(...e) }).start();
 
     expect(fetch.called).to.equal(false);
-    await clock.tickAsync(1000);
+    await clock.tickAsync(1999);
+    expect(fetch.called).to.equal(false);
+    await clock.tickAsync(1);
     expect(fetch.firstCall.args[0]).to.equal("/jobs/j1/resources/data.json?since=c1");
-    await clock.tickAsync(1000);
+    await clock.tickAsync(1999);
+    expect(fetch.callCount).to.equal(1);
+    await clock.tickAsync(1);
     expect(fetch.secondCall.args[0]).to.equal("/jobs/j1/resources/data.json?since=c2");
     expect(got).to.have.length(1);
   });
@@ -81,7 +85,7 @@ describe("Poller", () => {
     page.focus();
     await settle();
     expect(fetch.callCount).to.equal(2);
-    await clock.tickAsync(1000);
+    await clock.tickAsync(2000);
     expect(fetch.callCount).to.equal(3);
 
     page.blur();
@@ -95,9 +99,9 @@ describe("Poller", () => {
     const page = fakePage({ focused: true, hidden: true });
     const fetch = sinon.stub().returns(ok({ mode: "delta", running: true, cursor: "c", entries: [] }));
     Poller({ jobId: "j1", cursor: "c", fetchImpl: fetch, doc: page.doc, win: page.win }).start();
-    await clock.tickAsync(1000);
+    await clock.tickAsync(2000);
     expect(fetch.callCount).to.equal(0);
-    await clock.tickAsync(14000);
+    await clock.tickAsync(13000);
     expect(fetch.callCount).to.equal(1);
   });
 
@@ -123,7 +127,7 @@ describe("Poller", () => {
     expect(fetch.callCount).to.equal(0);
   });
 
-  it("backs off on errors 1, 2, 4, 8, 10 s and resets after a success", async () => {
+  it("backs off on errors 2, 4, 8, 10 s and resets after a success", async () => {
     const page = fakePage();
     const fetch = sinon.stub();
     for (let i = 0; i < 6; i++) fetch.onCall(i).returns(i === 2 ? Promise.reject(new Error("net")) : status(503));
@@ -133,12 +137,12 @@ describe("Poller", () => {
 
     const at = [];
     let last = 0;
-    for (let t = 0; t <= 40000 && at.length < 8; t += 250) {
+    for (let t = 0; t <= 60000 && at.length < 8; t += 250) {
       await clock.tickAsync(250);
       if (fetch.callCount > last) { last = fetch.callCount; at.push(Date.now()); }
     }
     const gaps = at.slice(1).map((x, i) => x - at[i]);
-    expect(gaps.slice(0, 7)).to.deep.equal([1000, 2000, 4000, 8000, 10000, 10000, 1000]);
+    expect(gaps.slice(0, 7)).to.deep.equal([2000, 4000, 8000, 10000, 10000, 10000, 2000]);
   });
 
   it("no cursor yet: asks without since and picks up the cursor from the first answer", async () => {
@@ -148,7 +152,7 @@ describe("Poller", () => {
     fetch.onCall(1).returns(ok({ mode: "live", running: true, cursor: "c9", entries: [] }));
     fetch.returns(ok({ mode: "delta", running: true, cursor: "c9", entries: [] }));
     Poller({ jobId: "j1", fetchImpl: fetch, doc: page.doc, win: page.win }).start();
-    await clock.tickAsync(3000);
+    await clock.tickAsync(6000);
     expect(fetch.getCall(0).args[0]).to.equal("/jobs/j1/resources/data.json");
     expect(fetch.getCall(1).args[0]).to.equal("/jobs/j1/resources/data.json");
     expect(fetch.getCall(2).args[0]).to.equal("/jobs/j1/resources/data.json?since=c9");
@@ -164,14 +168,14 @@ describe("Poller", () => {
     const got = [];
     Poller({ jobId: "j1", cursor: "p0", fetchImpl: fetch, doc: page.doc, win: page.win, onEntries: (e) => got.push(...e) }).start();
 
-    await clock.tickAsync(1000);
+    await clock.tickAsync(2000);
     await clock.tickAsync(10);
     expect(fetch.callCount).to.equal(3);
     expect(fetch.getCall(1).args[0]).to.equal("/jobs/j1/resources/data.json?since=p1");
     expect(fetch.getCall(2).args[0]).to.equal("/jobs/j1/resources/data.json?since=p2");
     expect(got).to.have.length(3);
 
-    await clock.tickAsync(900);
+    await clock.tickAsync(1900);
     expect(fetch.callCount).to.equal(3);
     await clock.tickAsync(100);
     expect(fetch.callCount).to.equal(4);
@@ -185,10 +189,10 @@ describe("Poller", () => {
     fetch.returns(ok({ mode: "delta", running: true, cursor: "p2", more: false, entries: [] }));
     Poller({ jobId: "j1", cursor: "p0", fetchImpl: fetch, doc: page.doc, win: page.win }).start();
 
-    await clock.tickAsync(1000);
+    await clock.tickAsync(2000);
     await clock.tickAsync(10);
     expect(fetch.callCount).to.equal(2);
-    await clock.tickAsync(900);
+    await clock.tickAsync(1900);
     expect(fetch.callCount).to.equal(2);
     await clock.tickAsync(100);
     expect(fetch.callCount).to.equal(3);
@@ -201,7 +205,7 @@ describe("Poller", () => {
     const page = fakePage();
     const fetch = sinon.stub().returns(ok({ mode: "delta", running: true, cursor: "c", entries: [] }));
     Poller({ jobId: "j1", cursor: "c", fetchImpl: fetch, doc: page.doc, win: page.win }).start();
-    await clock.tickAsync(1000);
+    await clock.tickAsync(2000);
     const opts = fetch.firstCall.args[1] || {};
     expect(opts.headers).to.equal(undefined);
     expect(opts.credentials).to.equal("same-origin");
@@ -217,7 +221,9 @@ describe("Poller", () => {
 
     const fetch2 = sinon.stub().returns(ok({ mode: "delta", running: true, cursor: "p2", more: false, entries: [] }));
     Poller({ jobId: "j2", cursor: "p1", more: false, fetchImpl: fetch2, doc: page.doc, win: page.win }).start();
-    await clock.tickAsync(500);
+    await clock.tickAsync(1999);
     expect(fetch2.callCount).to.equal(0);
+    await clock.tickAsync(1);
+    expect(fetch2.callCount).to.equal(1);
   });
 });

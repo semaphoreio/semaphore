@@ -196,7 +196,7 @@ function renderState(name, state) {
 }
 
 // Click on a job icon: open the side bar at once in a loading state, then fetch that job only.
-// Running job: compact live panel, new entries appended about once a second until the job
+// Running job: compact live panel, new entries appended every 2 s until the job
 // finished or the side bar closes; then the finished summary is loaded.
 function renderLive(jobId, name, d) {
   const sb = ensureSidebar();
