@@ -12,4 +12,7 @@
 <% end %>
 
 <%= render "_workflow.html", conn: @conn, workflow_id: @workflow.id, selected_pipeline_id: @selected_pipeline_id, permissions: @permissions %>
+<%= if Front.JobMetrics.enabled?(@conn.assigns[:organization_id]) do %>
+  <div id="job-resource-metrics" class="dn" data-enabled="true"></div>
+<% end %>
 <%= render FrontWeb.SharedView, "_tips.html", conn: @conn, project: @project, right_or_left: "right", workflow: @workflow %>

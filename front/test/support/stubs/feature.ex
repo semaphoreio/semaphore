@@ -130,6 +130,7 @@ defmodule Support.Stubs.Feature do
       {"project_level_roles", state: :HIDDEN, quantity: 0},
       {"project_level_secrets", state: :ENABLED, quantity: 1},
       {"toggle_skipped_blocks", state: :ENABLED, quantity: 1},
+      {"job_resource_metrics", state: :HIDDEN, quantity: 0},
       {"just_run", state: :ENABLED, quantity: 1},
       {"rbac__custom_roles", state: :HIDDEN, quantity: 0},
       {"zendesk_support", state: :HIDDEN, quantity: 0},
