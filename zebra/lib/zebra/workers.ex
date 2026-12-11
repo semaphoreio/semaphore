@@ -20,10 +20,24 @@ defmodule Zebra.Workers do
   def active do
     @all
     |> Enum.filter(fn s -> System.get_env(s.flag) == "true" end)
+    |> Enum.concat(agent_lost_worker())
     |> Enum.concat([
       # Cache invalidator should always be started,
       %{name: Zebra.FeatureProviderInvalidatorWorker}
     ])
     |> Enum.map(fn %{name: name} -> name end)
+  end
+
+  # Lost hosted agents are handled where the hosted agents' teardown
+  # callbacks are, unless START_AGENT_LOST_WORKER says otherwise.
+  defp agent_lost_worker do
+    start? =
+      case System.get_env("START_AGENT_LOST_WORKER") do
+        "true" -> true
+        "false" -> false
+        _ -> System.get_env("START_JOB_TEARDOWN_CALLBACK_WORKER") == "true"
+      end
+
+    if start?, do: [%{name: Zebra.Workers.AgentLostWorker}], else: []
   end
 end
