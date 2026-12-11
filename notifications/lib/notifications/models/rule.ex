@@ -15,9 +15,9 @@ defmodule Notifications.Models.Rule do
     field(:org_id, :binary_id)
 
     field(:name, :string)
-    field(:slack, :map)
+    field(:slack, :map, redact: true)
     field(:email, :map)
-    field(:webhook, :map)
+    field(:webhook, :map, redact: true)
 
     timestamps()
   end

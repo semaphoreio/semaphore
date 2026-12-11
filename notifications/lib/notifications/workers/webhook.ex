@@ -41,6 +41,7 @@ defmodule Notifications.Workers.Webhook do
       req = %{
         method: method,
         endpoint: settings.endpoint,
+        log_endpoint: Endpoint.redact(settings.endpoint),
         body: body,
         headers: headers,
         options: options,
@@ -68,7 +69,7 @@ defmodule Notifications.Workers.Webhook do
     case HTTPoison.request(req.method, req.endpoint, req.body, req.headers, req.options) do
       {:ok, response} ->
         Logger.debug(fn ->
-          "#{request_id} #{req.webhook_id} Success with #{req.endpoint} #{req.body} and signature '#{req.signature}'"
+          "#{request_id} #{req.webhook_id} Success with #{req.log_endpoint} #{req.body} and signature '#{req.signature}'"
         end)
 
         Watchman.increment("notification.webhook.success")
@@ -83,7 +84,7 @@ defmodule Notifications.Workers.Webhook do
 
       {:error, error} ->
         Logger.error(fn ->
-          "#{request_id} #{req.webhook_id} Failure with #{req.endpoint} error: #{inspect(error)}"
+          "#{request_id} #{req.webhook_id} Failure with #{req.log_endpoint} error: #{inspect(error)}"
         end)
 
         Watchman.increment("notification.webhook.failure")
@@ -98,7 +99,7 @@ defmodule Notifications.Workers.Webhook do
       new_req = increase_timeouts(req, attempt + 1)
 
       Logger.warning(fn ->
-        "#{request_id} #{req.webhook_id} Timeout on attempt #{attempt + 1}/#{req.max_retries + 1} with #{req.endpoint}, " <>
+        "#{request_id} #{req.webhook_id} Timeout on attempt #{attempt + 1}/#{req.max_retries + 1} with #{req.log_endpoint}, " <>
           "retrying in #{delay}ms with increased timeouts. Error: #{inspect(error)}"
       end)
 
@@ -112,7 +113,7 @@ defmodule Notifications.Workers.Webhook do
       end
     else
       Logger.error(fn ->
-        "#{request_id} #{req.webhook_id} Failure with #{req.endpoint} after #{req.max_retries + 1} attempts, error: #{inspect(error)}"
+        "#{request_id} #{req.webhook_id} Failure with #{req.log_endpoint} after #{req.max_retries + 1} attempts, error: #{inspect(error)}"
       end)
 
       Watchman.increment("notification.webhook.failure")

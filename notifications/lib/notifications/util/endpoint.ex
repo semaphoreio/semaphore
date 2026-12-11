@@ -41,27 +41,52 @@ defmodule Notifications.Util.Endpoint do
     {{0x0064, 0xFF9B, 0, 0, 0, 0, 0, 0}, 96}
   ]
 
-  def validate_url(url) when is_binary(url) do
+  def validate_url(url), do: validate_url(url, inspect(url))
+
+  defp validate_url(url, shown) when is_binary(url) do
     uri = URI.parse(url)
 
     cond do
       not String.match?(url, ~r/\A[\x21-\x7E]+\z/) ->
-        {:error, "Endpoint #{inspect(url)} contains characters that are not allowed in a URL"}
+        {:error, "Endpoint #{shown} contains characters that are not allowed in a URL"}
 
       uri.scheme not in ["http", "https"] or not String.starts_with?(url, uri.scheme <> "://") ->
-        {:error, "Endpoint #{inspect(url)} must start with http:// or https://"}
+        {:error, "Endpoint #{shown} must start with http:// or https://"}
 
       not is_binary(uri.host) or not String.match?(uri.host, ~r/\A[a-zA-Z0-9._:-]+\z/) or
           hackney_host(url) != String.downcase(uri.host) ->
-        {:error, "Endpoint #{inspect(url)} does not have a valid host"}
+        {:error, "Endpoint #{shown} does not have a valid host"}
 
       true ->
         :ok
     end
   end
 
-  def validate_url(url),
-    do: {:error, "Endpoint #{inspect(url)} must start with http:// or https://"}
+  defp validate_url(_url, shown),
+    do: {:error, "Endpoint #{shown} must start with http:// or https://"}
+
+  @doc """
+  Returns a form of an endpoint URL that is safe to write to logs.
+
+  Slack incoming webhook URLs carry their secret in the path, and other
+  webhook URLs can carry credentials in the userinfo, path or query, so only
+  the scheme, host and port are kept.
+  """
+  def redact(url) when is_binary(url) do
+    uri = URI.parse(url)
+
+    if uri.scheme in ["http", "https"] and is_binary(uri.host) and
+         String.match?(uri.host, ~r/\A[a-zA-Z0-9._:-]+\z/) do
+      host = if String.contains?(uri.host, ":"), do: "[#{uri.host}]", else: uri.host
+      port = if uri.port in [nil, URI.default_port(uri.scheme)], do: "", else: ":#{uri.port}"
+
+      "#{uri.scheme}://#{host}#{port}/[redacted]"
+    else
+      "[redacted]"
+    end
+  end
+
+  def redact(_url), do: "[redacted]"
 
   def method(nil), do: method("")
 
@@ -79,7 +104,7 @@ defmodule Notifications.Util.Endpoint do
     do: {:error, "Webhook action #{inspect(action)} is not supported, use POST, PUT or PATCH"}
 
   def check_destination(url) do
-    with :ok <- validate_url(url),
+    with :ok <- validate_url(url, redact(url)),
          true <- Application.get_env(:notifications, :block_internal_endpoints, true) do
       host = URI.parse(url).host
       charlist = String.to_charlist(host)
