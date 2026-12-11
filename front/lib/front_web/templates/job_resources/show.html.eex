@@ -1,0 +1,5 @@
+<div id="job-resources" class="mt3"></div>
+
+<script nonce="<%= @conn.assigns[:script_src_nonce] %>">
+  window.InjectedDataByBackend.JobResources = <%= raw Jason.encode!(Map.put(@resources, :job_id, @job.id), escape: :html_safe) %>;
+</script>

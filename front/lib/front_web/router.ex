@@ -685,6 +685,9 @@ defmodule FrontWeb.Router do
       get("/summary", TestResultsController, :job_summary)
       get("/logs", JobController, :logs)
       get("/report", ReportController, :job)
+      get("/resources", JobResourcesController, :show)
+      get("/resources/data.json", JobResourcesController, :data)
+      get("/resources/summary.json", JobResourcesController, :summary)
 
       get("/edit_workflow", JobController, :edit_workflow)
 
