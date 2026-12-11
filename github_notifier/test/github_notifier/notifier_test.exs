@@ -209,6 +209,75 @@ defmodule GithubNotifier.NotifierTest do
     end
   end
 
+  describe "notify/3 with a pipeline that has no hook" do
+    test "sends no status and consumes the message on a pipeline event" do
+      stub_services(triggered_by: :HOOK)
+      GrpcMock.stub(RepoProxyMock, :describe, Support.Factories.repo_proxy_not_found_response())
+
+      assert GithubNotifier.Notifier.notify("asd", "123") == nil
+      assert collect_build_statuses() == []
+    end
+
+    test "sends no status and consumes the message on a block event" do
+      stub_services(triggered_by: :HOOK)
+      GrpcMock.stub(RepoProxyMock, :describe, Support.Factories.repo_proxy_not_found_response())
+
+      assert GithubNotifier.Notifier.notify("asd", "123", "1") == nil
+      assert collect_build_statuses() == []
+    end
+
+    test "sends no status and consumes the message on a summary event" do
+      stub_services(triggered_by: :HOOK)
+      stub_summary()
+      GrpcMock.stub(RepoProxyMock, :describe, Support.Factories.repo_proxy_not_found_response())
+
+      assert GithubNotifier.Notifier.notify_with_summary("asd", "123") == nil
+      assert collect_build_statuses() == []
+    end
+  end
+
+  describe "notify/3 commit sha per hook type" do
+    test "a branch hook reports on the head commit" do
+      stub_services(triggered_by: :HOOK)
+      stub_hook(git_ref_type: :BRANCH, head_commit_sha: "1111111", pr_sha: "2222222")
+
+      GithubNotifier.Notifier.notify("asd", "123", "1")
+
+      assert [%{commit_sha: "1111111", context: "ci/semaphoreci/push: " <> _}] =
+               collect_build_statuses()
+    end
+
+    test "a tag hook reports on the head commit" do
+      stub_services(triggered_by: :HOOK)
+      stub_hook(git_ref_type: :TAG, head_commit_sha: "1111111", pr_sha: "2222222")
+
+      GithubNotifier.Notifier.notify("asd", "123", "1")
+
+      assert [%{commit_sha: "1111111", context: "ci/semaphoreci/tag: " <> _}] =
+               collect_build_statuses()
+    end
+
+    test "a pull request hook reports on the PR commit" do
+      stub_services(triggered_by: :HOOK)
+      stub_hook(git_ref_type: :PR, head_commit_sha: "1111111", pr_sha: "2222222")
+
+      GithubNotifier.Notifier.notify("asd", "123", "1")
+
+      assert [%{commit_sha: "2222222", context: "ci/semaphoreci/pr: " <> _}] =
+               collect_build_statuses()
+    end
+
+    test "a summary event on a pull request hook reports on the PR commit" do
+      stub_services(triggered_by: :HOOK)
+      stub_summary()
+      stub_hook(git_ref_type: :PR, head_commit_sha: "1111111", pr_sha: "2222222")
+
+      GithubNotifier.Notifier.notify_with_summary("asd", "123")
+
+      assert [%{commit_sha: "2222222"}] = collect_build_statuses()
+    end
+  end
+
   describe "notify/3 with a run canceled by the strategy" do
     test "asks repository_hub to suppress every status, with no task behind the run" do
       stub_services(
@@ -306,6 +375,14 @@ defmodule GithubNotifier.NotifierTest do
       assert Task.Supervisor.children(GithubNotifier.TaskSupervisor) == []
       refute_received {:build_status, _}
     end
+  end
+
+  defp stub_hook(overrides) do
+    GrpcMock.stub(
+      RepoProxyMock,
+      :describe,
+      Support.Factories.repo_proxy_describe_response(overrides)
+    )
   end
 
   defp collect_build_statuses(acc \\ []) do
