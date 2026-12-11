@@ -7,7 +7,7 @@ defmodule FrontWeb.AuditController do
   alias Front.Models.AuditLog
 
   plug(:restrict_access)
-  plug(:restrict_streaming_access when action not in [:index, :csv])
+  plug(:restrict_streaming_access when action not in [:index, :csv, :csv_page])
   plug(FrontWeb.Plugs.FetchPermissions, scope: "org")
   plug(FrontWeb.Plugs.PageAccess, permissions: "organization.view")
 
@@ -20,7 +20,7 @@ defmodule FrontWeb.AuditController do
   plug(
     FrontWeb.Plugs.PageAccess,
     [permissions: "organization.audit_logs.view"]
-    when action in [:show, :csv]
+    when action in [:show, :csv, :csv_page]
   )
 
   plug(FrontWeb.Plugs.Header when action in [:index, :show, :setup, :create, :update])
@@ -59,6 +59,7 @@ defmodule FrontWeb.AuditController do
         conn: conn,
         permissions: conn.assigns.permissions,
         title: "Audit Logs・Semaphore",
+        js: :audit_csv_export,
         events: events,
         org: org,
         pagination: pagination,
@@ -423,6 +424,53 @@ defmodule FrontWeb.AuditController do
           |> send_resp(:bad_request, message)
       end
     end)
+  end
+
+  # One page of the export per request (see Front.Audit.UI.csv_page/4), so
+  # the UI can export logs of any size without hitting the edge timeout.
+  # The body is CSV; the cursor for the next request is in x-audit-next-cursor
+  # (empty when the export is complete).
+  def csv_page(conn, params) do
+    Watchman.benchmark("audit.csv_page.duration", fn ->
+      org_id = conn.assigns.organization_id
+
+      with {:ok, range} <- invalid_input(Front.Audit.UI.parse_csv_range(params)),
+           {:ok, cursor} <- invalid_input(Front.Audit.UI.parse_csv_cursor(params)),
+           {:ok, page} <- Front.Audit.UI.csv_page(org_id, range, cursor) do
+        Watchman.increment("audit.csv_page.success")
+
+        conn
+        |> put_resp_content_type("text/csv")
+        |> put_resp_header("cache-control", "no-store")
+        |> put_resp_header("x-audit-next-cursor", page.next_cursor)
+        |> put_resp_header("x-audit-rows", Integer.to_string(page.rows))
+        |> send_resp(200, page.csv)
+      else
+        {:error, {:invalid_input, message}} ->
+          send_text(conn, :bad_request, message)
+
+        {:error, %GRPC.RPCError{status: @grpc_invalid_argument, message: message}} ->
+          send_text(conn, :bad_request, message)
+
+        {:error, reason} ->
+          Watchman.increment("audit.csv_page.failure")
+          Logger.error("Audit CSV page failed: #{inspect(reason)}")
+          send_text(conn, :bad_gateway, "Failed to export audit logs")
+      end
+    end)
+  end
+
+  # Only request parse errors are the client's fault (400); every other error
+  # shape, including grpc's string connect errors, stays a retriable 502.
+  defp invalid_input({:error, message}) when is_binary(message),
+    do: {:error, {:invalid_input, message}}
+
+  defp invalid_input(result), do: result
+
+  defp send_text(conn, status, message) do
+    conn
+    |> put_resp_content_type("text/plain")
+    |> send_resp(status, message)
   end
 
   defp export_csv(conn, org_id, range, filename) do
