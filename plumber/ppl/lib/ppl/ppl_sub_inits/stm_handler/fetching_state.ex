@@ -43,6 +43,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
     with {:ok, ppl_req}          <- PplRequestsQueries.get_by_id(psi.ppl_id),
          :ok                     <- ReservedEnvVarsValidator.validate_parameters(ppl_req),
          {:ok, yaml, definition} <- acquire_definition(psi, ppl_req),
+         {:ok, _}                <- set_name_from_definition(ppl_req.id, definition),
          {:ok, pfcs}             <- acquire_pre_flight_checks(ppl_req),
          {:ok, settings}         <- acquire_organization_settings(ppl_req),
          {:ok, next_state}       <- next_state(ppl_req, definition, pfcs),
@@ -141,6 +142,19 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
          params   <- %{request_args: req_args, pre_flight_checks: pfcs},
     do: ppl_req |> PplRequests.changeset_compilation(params) |> Repo.update()
   end
+
+  # Lets a pipeline that fails in compilation report under its own name.
+  defp set_name_from_definition(ppl_id, %{"name" => name})
+       when is_binary(name) and name != "" do
+    if Compilation.Decider.templates_expression("name", name) do
+      {:ok, :skipped}
+    else
+      with {:ok, ppl} <- PplsQueries.get_by_id(ppl_id),
+      do: ppl |> Ppls.changeset(%{name: name}) |> Repo.update()
+    end
+  end
+
+  defp set_name_from_definition(_ppl_id, _definition), do: {:ok, :skipped}
 
   defp update_pipeline(ppl_id, compl_task_id) do
     with {:ok, ppl} <- PplsQueries.get_by_id(ppl_id),
