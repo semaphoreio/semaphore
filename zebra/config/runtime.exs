@@ -49,6 +49,14 @@ config :zebra, Zebra.Workers.FinishedJobCleaner,
   naptime: String.to_integer(System.get_env("FINISHED_JOB_CLEANER_NAPTIME_MS") || "1000"),
   longnaptime: String.to_integer(System.get_env("FINISHED_JOB_CLEANER_LONGNAPTIME_MS") || "600000")
 
+# Same throttling defaults as the cleaner. Every trimmed row rewrites its
+# request, so set a lower batch size for the first pass on large tables.
+config :zebra, Zebra.Workers.FinishedJobRequestTrimmer,
+  cutoff_days: String.to_integer(System.get_env("FINISHED_JOB_REQUEST_TRIMMER_CUTOFF_DAYS") || "3"),
+  batch_size: String.to_integer(System.get_env("FINISHED_JOB_REQUEST_TRIMMER_BATCH_SIZE") || "250"),
+  naptime: String.to_integer(System.get_env("FINISHED_JOB_REQUEST_TRIMMER_NAPTIME_MS") || "1000"),
+  longnaptime: String.to_integer(System.get_env("FINISHED_JOB_REQUEST_TRIMMER_LONGNAPTIME_MS") || "600000")
+
 config :zebra, Zebra.Workers.JobDeletionPolicyMarker,
   grace_period_days: String.to_integer(System.get_env("JOB_DELETION_POLICY_MARKER_GRACE_PERIOD_DAYS") || "15"),
   batch_size: String.to_integer(System.get_env("JOB_DELETION_POLICY_MARKER_BATCH_SIZE") || "1000")
