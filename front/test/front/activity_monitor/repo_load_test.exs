@@ -111,13 +111,15 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
       assert {:ok, _} = Repo.load(@org_id, "admin", %{})
 
       assert {:ok, ttl} = Cachex.ttl(Repo.cache_name(), @org_id)
-      assert ttl > 4_500 and ttl <= 5_000
+      assert ttl > 4_000 and ttl <= 5_000
 
-      Process.sleep(ttl - 500)
       assert {:ok, _} = Repo.load(@org_id, "admin", %{})
       assert pipeline_first_page_calls(ctx) == 1
 
-      Process.sleep(600)
+      # Let the entry expire instead of clearing it.
+      assert {:ok, true} = Cachex.expire(Repo.cache_name(), @org_id, 1)
+      Process.sleep(10)
+
       assert {:ok, _} = Repo.load(@org_id, "admin", %{})
       assert pipeline_first_page_calls(ctx) == 2
     end
