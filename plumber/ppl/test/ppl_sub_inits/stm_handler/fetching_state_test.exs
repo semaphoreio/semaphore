@@ -107,10 +107,10 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState.Test do
     {:ok, %{ppl_id: ppl_id}} =
       %{
         "repo_name" => "22_skip_block",
-        "file_name" => "one_path.yml",
+        "file_name" => "malformed.yml",
         "working_dir" => ".semaphore/change_in",
-        "label" => "one_path",
-        "branch_name" => "one_path"
+        "label" => "malformed",
+        "branch_name" => "malformed"
       }
       |> Test.Helpers.schedule_request_factory(:local)
       |> Actions.schedule()
@@ -143,6 +143,8 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState.Test do
                 result: "failed",
                 result_reason: "malformed"
               }}
+
+    assert {:ok, %{name: "Malformed change_in call"}} = PplsQueries.get_by_id(ppl_id)
 
     GrpcMock.verify!(OrganizationServiceMock)
 
