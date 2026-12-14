@@ -16,7 +16,19 @@ defmodule PipelinesAPI.Metrics.Pipeline do
   defdelegate track_request_metrics(conn, opts), to: Common
   defdelegate feature_enabled(conn, opts), to: Common
 
+  @uuid ~r/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+
+  # The id ends up in the metrics service path: only a plain lowercase UUID
+  # gets that far.
   def project_of_pipeline(conn, _opts) do
+    if Regex.match?(@uuid, conn.params["pipeline_id"] || "") do
+      lookup_project(conn)
+    else
+      RespCommon.respond({:error, {:not_found, "Not found"}}, conn) |> halt()
+    end
+  end
+
+  defp lookup_project(conn) do
     case PipelinesClient.get_project_id(conn.params["pipeline_id"]) do
       {:ok, project_id} ->
         assign(conn, :pipeline_project_id, project_id)

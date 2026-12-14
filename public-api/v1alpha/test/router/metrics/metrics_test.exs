@@ -230,6 +230,20 @@ defmodule PipelinesAPI.Metrics.RouterTest do
       assert forwarded() == []
     end
 
+    test "a pipeline id that is not a plain UUID never reaches the services", ctx do
+      GrpcMock.stub(PipelineMock, :get_project_id, fn _, _ -> raise "must not be called" end)
+
+      for id <- [
+            String.upcase(ctx.pipeline.ppl_id),
+            ctx.pipeline.ppl_id <> "%3Forg_id%3Dx",
+            "abc"
+          ] do
+        assert {404, _, _} = get("/metrics/pipelines/#{id}", ctx)
+      end
+
+      assert forwarded() == []
+    end
+
     test "no project.view is 401", ctx do
       deny_project_view()
       assert {401, _, _} = get("/metrics/pipelines/#{ctx.pipeline.ppl_id}", ctx)
