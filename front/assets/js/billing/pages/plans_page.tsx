@@ -107,7 +107,7 @@ const PlanConfirmation = (props: PlanConfirmationProps) => {
         window.location.href = data.payment_method_url;
       } else {
         setTimeout(() => {
-          navigate(`/overview?spending_id=${data.spending_id}`);
+          void navigate(`/overview?spending_id=${data.spending_id}`);
         }, 2000);
       }
     }

@@ -1,4 +1,5 @@
 ---
+title: Ruby
 description: Ruby Guide
 sidebar_position: 3
 ---
@@ -15,27 +16,42 @@ This guide will help build Ruby projects on Semaphore.
 
 ## Overview
 
-The Ruby interpreters are pre-installed in the Linux and macOS Semaphore environments. You can switch the active interpreter using [sem-version](../../reference/toolbox#sem-version). You may also use Docker images.
+Semaphore Cloud Linux and macOS VM images come with Ruby preinstalled. The installed versions
+depend on the image. For example, see the [Ruby versions on Ubuntu 24.04](../../reference/os-ubuntu-images/ubuntu-2404-image#ruby).
 
 ## How to select Ruby versions {#switch}
 
-Change the active Ruby versions on Linux and macOS with [sem-version](../../reference/toolbox#sem-version). This command ignores `.ruby-versions`
+After checkout, `rbenv` reads your project's `.ruby-version` file and selects that version if
+it's already installed. To see which versions are installed in the job, run `rbenv versions`.
+
+If you need an exact patch version, such as a security release that isn't on the image yet, use
+[`sem-version`](../../reference/toolbox#sem-version). It uses the version you pass as an argument.
+To keep `.ruby-version` as the single source of truth for local development and CI, pass the
+file's contents after checkout:
 
 ```shell
-sem-version ruby 3.2.2
+checkout
+sem-version ruby "$(cat .ruby-version)"
+ruby --version
 ```
 
-Semaphore uses `rbenv` to switch versions for Ruby. The available Ruby versions depend on the OS image you're using. You can check the available Ruby versions by executing the following command inside a Semaphore job:
+If the requested version isn't installed, `sem-version` downloads a prebuilt Ruby package when
+one is available for the job's OS and architecture. Otherwise, it tries to compile Ruby from
+source using `ruby-build`. Installation adds time to the job, especially when it compiles
+from source. Use a full version in `.ruby-version` to select a specific patch release.
 
-```shell
-rbenv install --list
-```
+If you pass a version that differs from `.ruby-version`, add `-f` to make that version take
+precedence in the current shell. Without `-f`, `sem-version` sets the `rbenv` global version,
+which the project file overrides.
 
 ### Using Docker containers {#containers}
 
-The `sem-version` tool does not work on Docker containers. You must use a pre-built Docker image with the language versions you need and run the job using [Docker environments](../../using-semaphore/pipelines#docker-environments).
+In [Docker environments](../pipelines#docker-environments), use an image that includes the Ruby
+version you need. You can use a [prebuilt Ruby image](../containers/container-registry#ruby) or
+build your own using the [Semaphore Dockerfiles](https://github.com/semaphoreci/docker-images).
 
-You can use the pre-build [Ruby images](../../using-semaphore/containers/container-registry#ruby) or build your own. Find Dockerfiles to build your custom images in the [semaphoreci/docker-images](https://github.com/semaphoreci/docker-images) repository.
+On [self-hosted agents](../self-hosted), install Ruby on the agent or include it in the job image.
+`sem-version` is unavailable in Docker environments and on self-hosted agents.
 
 ## How to cache Gems {#caching}
 
