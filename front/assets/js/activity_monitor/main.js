@@ -2,6 +2,16 @@ import $ from "jquery"
 import { Gauges } from "./gauges"
 import { Items } from "./items"
 
+// Polls start at least POLL_INTERVAL_MS apart, so a fast response does not
+// make the page poll faster than the backend caches the org's data (5 s), and
+// wait at least POLL_GAP_MS after the previous response, as before.
+export const POLL_INTERVAL_MS = 5000
+export const POLL_GAP_MS = 3000
+
+export function nextPollDelay(elapsedMs) {
+  return Math.max(POLL_INTERVAL_MS - elapsedMs, POLL_GAP_MS)
+}
+
 export class ActivityMonitor {
   //
   // Main entry-point for the activity monitor. Initiatied in the backend
@@ -64,10 +74,14 @@ export class ActivityMonitor {
   }
 
   poll() {
+    const startedAt = Date.now()
+
     fetch(this.refreshDataURL)
     .then((response) => { return response.json() })
     .then((data) => { this.update(data) })
-    .finally(() => { setTimeout(() => this.poll(), 3000) })
+    .finally(() => {
+      setTimeout(() => this.poll(), nextPollDelay(Date.now() - startedAt))
+    })
   }
 
   update(newData) {
