@@ -53,6 +53,7 @@ defmodule Guard.McpOAuth.Token do
            :ok <- validate_pkce(auth_code, params),
            :ok <- validate_redirect_uri(auth_code, params),
            :ok <- validate_resource(auth_code, params),
+           :ok <- validate_code_user(auth_code),
            {:ok, _} <- McpOAuthAuthCode.mark_code_used(auth_code),
            scope = scope(auth_code.client_id, auth_code.resource),
            {:ok, response} <- issue(auth_code.user_id, scope, auth_code.resource) do
@@ -183,6 +184,27 @@ defmodule Guard.McpOAuth.Token do
       :ok
     else
       {:error, error_response("invalid_target", "resource must be the one authorized")}
+    end
+  end
+
+  # The code was bound to an active user at grant-selection, but the user can be
+  # blocked or deactivated in the minutes before the client exchanges it. The
+  # refresh grant re-checks the user on every use (validate_user/1); the code
+  # exchange must too, or it mints a token for an account that was just shut.
+  # The error is the generic one, so it does not tell the client why.
+  defp validate_code_user(auth_code) do
+    case FrontRepo.User.active_user_by_id(auth_code.user_id) do
+      {:ok, _user} ->
+        :ok
+
+      {:error, :not_found} ->
+        Logger.warning(
+          "[McpOAuth.Token] Refused a code for a blocked or deactivated user: " <>
+            "client=#{auth_code.client_id} user=#{auth_code.user_id}"
+        )
+
+        {:error,
+         error_response("invalid_grant", "Invalid, expired, or already used authorization code")}
     end
   end
 
