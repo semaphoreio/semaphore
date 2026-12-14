@@ -383,6 +383,63 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
     end
   end
 
+  describe "failed ticks" do
+    test "a tick that raises is counted in tick.failed, per mode" do
+      w = worker()
+      t = trimmer()
+
+      with_mock Watchman, [:passthrough], increment: fn _ -> :ok end do
+        # a missing cursors table makes the tick's first query raise
+        for worker <- [w, t] do
+          assert {:error, :done} =
+                   Repo.transaction(fn ->
+                     Repo.query!("DROP TABLE job_cleanup_cursors")
+
+                     assert {:error, %Postgrex.Error{}} = Cleaner.tick(worker)
+
+                     Repo.rollback(:done)
+                   end)
+        end
+
+        assert_called_exactly(Watchman.increment("finished_job_cleaner.tick.failed"), 1)
+        assert_called_exactly(Watchman.increment("finished_job_request_trimmer.tick.failed"), 1)
+      end
+
+      assert Cleaner.naptime(w, {:error, :boom}) == w.longnaptime
+    end
+
+    test "a transaction that returns an error is counted in tick.failed" do
+      with_mock Zebra.LegacyRepo, [:passthrough], transaction: fn _ -> {:error, :boom} end do
+        with_mock Watchman, [:passthrough], increment: fn _ -> :ok end do
+          assert {:error, :boom} = Cleaner.tick(trimmer())
+          assert_called_exactly(Watchman.increment("finished_job_request_trimmer.tick.failed"), 1)
+        end
+      end
+    end
+
+    test "a tick that works, or is locked, does not count as failed" do
+      finished_job(days_ago(10), %{request: full_request()})
+      w = worker()
+
+      with_mock Watchman, [:passthrough], increment: fn _ -> :ok end do
+        assert {:ok, %{scanned: 1}} = Cleaner.tick(w)
+        assert {:ok, %{scanned: 1, trimmed: 1}} = Cleaner.tick(trimmer())
+        assert {:ok, %{scanned: 0}} = Cleaner.tick(w)
+
+        holder =
+          hold_lock("SELECT name FROM job_cleanup_cursors WHERE name = $1 FOR UPDATE", [
+            w.cursor_name
+          ])
+
+        assert {:ok, :locked} = Cleaner.tick(w)
+        release(holder)
+
+        refute called(Watchman.increment("finished_job_cleaner.tick.failed"))
+        refute called(Watchman.increment("finished_job_request_trimmer.tick.failed"))
+      end
+    end
+  end
+
   describe "job_cleanup_cursors schema" do
     test "matches the github_hooks migration: timestamp(6) without time zone" do
       %{rows: rows} =
@@ -476,6 +533,17 @@ defmodule Zebra.Workers.FinishedJobCleanerTest do
       Repo.delete_all("job_cleanup_cursors")
 
       assert %{scanned: 5, trimmed: 0} = run_to_completion(trimmer())
+    end
+
+    test "a second :request cursor over the same rows trims nothing" do
+      jobs = for d <- 5..9, do: finished_job(days_ago(d), %{request: full_request()})
+
+      assert %{scanned: 5, trimmed: 5} = run_to_completion(trimmer())
+
+      assert %{scanned: 5, trimmed: 0} =
+               run_to_completion(trimmer(cursor_name: "finished_job_request_backfill"))
+
+      assert Enum.all?(jobs, &(Job.reload(&1).request == git_only_request()))
     end
 
     test "respects the batch size" do
