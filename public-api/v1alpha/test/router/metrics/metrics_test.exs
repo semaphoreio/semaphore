@@ -224,6 +224,12 @@ defmodule PipelinesAPI.Metrics.RouterTest do
       assert query == %{"org_id" => ctx.org.id, "sort" => "cpu_core_s"}
     end
 
+    test "an uppercase pipeline id is downcased", ctx do
+      {200, _, _} = get("/metrics/pipelines/#{String.upcase(ctx.pipeline.ppl_id)}", ctx)
+      assert [{path, _}] = forwarded()
+      assert path == "/internal/v1/metrics/pipelines/#{ctx.pipeline.ppl_id}"
+    end
+
     test "pipeline of another org and unknown pipeline are 404", ctx do
       assert {404, _, _} = get("/metrics/pipelines/#{ctx.other_pipeline.ppl_id}", ctx)
       assert {404, _, _} = get("/metrics/pipelines/#{UUID.uuid4()}", ctx)
@@ -234,9 +240,9 @@ defmodule PipelinesAPI.Metrics.RouterTest do
       GrpcMock.stub(PipelineMock, :get_project_id, fn _, _ -> raise "must not be called" end)
 
       for id <- [
-            String.upcase(ctx.pipeline.ppl_id),
             ctx.pipeline.ppl_id <> "%3Forg_id%3Dx",
-            "abc"
+            "abc",
+            ctx.pipeline.ppl_id <> "x"
           ] do
         assert {404, _, _} = get("/metrics/pipelines/#{id}", ctx)
       end

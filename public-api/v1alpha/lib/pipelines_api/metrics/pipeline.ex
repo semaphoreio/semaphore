@@ -18,18 +18,20 @@ defmodule PipelinesAPI.Metrics.Pipeline do
 
   @uuid ~r/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
-  # The id ends up in the metrics service path: only a plain lowercase UUID
-  # gets that far.
+  # The id ends up in the metrics service path: only a plain UUID gets that
+  # far, downcased (the form the services store).
   def project_of_pipeline(conn, _opts) do
-    if Regex.match?(@uuid, conn.params["pipeline_id"] || "") do
-      lookup_project(conn)
+    id = String.downcase(conn.params["pipeline_id"] || "")
+
+    if Regex.match?(@uuid, id) do
+      conn |> assign(:pipeline_id, id) |> lookup_project()
     else
       RespCommon.respond({:error, {:not_found, "Not found"}}, conn) |> halt()
     end
   end
 
   defp lookup_project(conn) do
-    case PipelinesClient.get_project_id(conn.params["pipeline_id"]) do
+    case PipelinesClient.get_project_id(conn.assigns.pipeline_id) do
       {:ok, project_id} ->
         assign(conn, :pipeline_project_id, project_id)
 
@@ -44,7 +46,7 @@ defmodule PipelinesAPI.Metrics.Pipeline do
   def authorize(conn, _opts), do: Common.authorize_project(conn, conn.assigns.pipeline_project_id)
 
   def respond(conn, _opts) do
-    path = "/internal/v1/metrics/pipelines/" <> conn.params["pipeline_id"]
+    path = "/internal/v1/metrics/pipelines/" <> conn.assigns.pipeline_id
     Common.forward(conn, path, [], ["sort", "limit"])
   end
 end
