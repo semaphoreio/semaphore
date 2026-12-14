@@ -33,9 +33,9 @@ defmodule Zebra.Workers.FinishedJobCleaner do
 
   Metrics (prefixed with the mode's metric name): scanned and lock_skipped
   rows per tick, cleaned (credentials) or trimmed, trim_skipped and trim_gone
-  (request), locked ticks (another replica holds the cursor) and
-  cursor_lag_seconds, how far the cursor is behind the cutoff (0 once caught
-  up).
+  (request), locked ticks (another replica holds the cursor), failed ticks
+  (tick.failed) and cursor_lag_seconds, how far the cursor is behind the
+  cutoff (0 once caught up).
   """
 
   require Logger
@@ -136,13 +136,20 @@ defmodule Zebra.Workers.FinishedJobCleaner do
         {:ok, :locked}
 
       {:error, reason} ->
-        Logger.error("#{metric} tick failed: #{inspect(reason)}")
+        tick_failed(metric, "tick failed: #{inspect(reason)}")
         {:error, reason}
     end
   rescue
     e ->
-      Logger.error("#{@metric_names[worker.mode]} tick raised: #{inspect(e)}")
+      tick_failed(@metric_names[worker.mode], "tick raised: #{inspect(e)}")
       {:error, e}
+  end
+
+  # A failed tick submits no stats, so cursor_lag_seconds would only go
+  # stale. Count the failure so it can be alerted on.
+  defp tick_failed(metric, message) do
+    Logger.error("#{metric} #{message}")
+    Watchman.increment("#{metric}.tick.failed")
   end
 
   defp process_batch(worker) do
