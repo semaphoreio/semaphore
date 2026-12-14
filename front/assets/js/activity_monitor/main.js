@@ -74,13 +74,13 @@ export class ActivityMonitor {
   }
 
   poll() {
-    const startedAt = Date.now()
+    const startedAt = performance.now()
 
     fetch(this.refreshDataURL)
     .then((response) => { return response.json() })
     .then((data) => { this.update(data) })
     .finally(() => {
-      setTimeout(() => this.poll(), nextPollDelay(Date.now() - startedAt))
+      setTimeout(() => this.poll(), nextPollDelay(performance.now() - startedAt))
     })
   }
 
