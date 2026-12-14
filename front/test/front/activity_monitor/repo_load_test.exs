@@ -1,6 +1,8 @@
 defmodule Front.ActivityMonitor.RepoLoadTest do
   use ExUnit.Case
 
+  import Mock
+
   alias Front.ActivityMonitor.Repo
   alias InternalApi.ServerFarm.Job.Job
 
@@ -100,6 +102,57 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
       end)
 
       assert {:error, %GRPC.RPCError{}} = Repo.load(@org_id, "admin", %{})
+    end
+  end
+
+  describe "cache lifetime" do
+    test "an entry lives 5 seconds: loads within the window hit, the first load after it refetches",
+         ctx do
+      assert {:ok, _} = Repo.load(@org_id, "admin", %{})
+
+      assert {:ok, ttl} = Cachex.ttl(Repo.cache_name(), @org_id)
+      assert ttl > 4_500 and ttl <= 5_000
+
+      Process.sleep(ttl - 500)
+      assert {:ok, _} = Repo.load(@org_id, "admin", %{})
+      assert pipeline_first_page_calls(ctx) == 1
+
+      Process.sleep(600)
+      assert {:ok, _} = Repo.load(@org_id, "admin", %{})
+      assert pipeline_first_page_calls(ctx) == 2
+    end
+  end
+
+  describe "metrics" do
+    test "a cold load counts one miss and times one fetch, a warm load counts one hit and no fetch" do
+      with_mock Watchman, [:passthrough], [] do
+        assert {:ok, _} = Repo.load(@org_id, "admin", %{})
+
+        assert_called_exactly(Watchman.increment({"activity_monitor.cache", ["miss"]}), 1)
+        assert_called_exactly(Watchman.increment({"activity_monitor.cache", ["hit"]}), 0)
+        assert_called_exactly(Watchman.benchmark("activity_monitor.org_fetch.duration", :_), 1)
+
+        assert {:ok, _} = Repo.load(@org_id, "admin", %{})
+
+        assert_called_exactly(Watchman.increment({"activity_monitor.cache", ["miss"]}), 1)
+        assert_called_exactly(Watchman.increment({"activity_monitor.cache", ["hit"]}), 1)
+        assert_called_exactly(Watchman.benchmark("activity_monitor.org_fetch.duration", :_), 1)
+        assert_called_exactly(Watchman.increment("activity_monitor.load.error"), 0)
+      end
+    end
+
+    test "a failed load counts one load error and no cache hit or miss" do
+      GrpcMock.stub(PipelineMock, :list_activity, fn _req, _stream ->
+        raise GRPC.RPCError, status: 14, message: "unavailable"
+      end)
+
+      with_mock Watchman, [:passthrough], [] do
+        assert {:error, _} = Repo.load(@org_id, "admin", %{})
+
+        assert_called_exactly(Watchman.increment("activity_monitor.load.error"), 1)
+        assert_called_exactly(Watchman.benchmark("activity_monitor.org_fetch.duration", :_), 1)
+        assert_called_exactly(Watchman.increment({"activity_monitor.cache", :_}), 0)
+      end
     end
   end
 
