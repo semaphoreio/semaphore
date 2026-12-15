@@ -18,6 +18,12 @@ defmodule FrontWeb.LayoutView do
     to_string(conn.assigns[:js]) in @turbo_full_reload_pages
   end
 
+  # Job logs replay the stream from the beginning on every visit. Restoring
+  # a snapshot would put the previous render underneath the new one.
+  def turbo_cache_control(conn) do
+    if to_string(conn.assigns[:js]) == "logs", do: "no-cache", else: "no-preview"
+  end
+
   #
   # Single source of truth for the flag. The head renders before the scripts
   # partial, so both need to ask the same question, and an organization

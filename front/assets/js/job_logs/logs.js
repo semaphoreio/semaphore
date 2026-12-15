@@ -42,6 +42,11 @@ export class JobLogs {
       JobLogs.pendingTimeout = null
     }
 
+    JobLogs.artifactRequest?.abort()
+    JobLogs.artifactRequest = null
+    JobLogs.layout?.disconnect()
+    JobLogs.layout = null
+    State.onUpdate(null)
     EventsFetcher.stop()
     Render.stop()
     SleepDetector.stop()
@@ -83,8 +88,12 @@ export class JobLogs {
       return
     }
 
-    fetch(this.config.artifactLogsURL, {method: "HEAD"})
+    const request = new AbortController()
+    JobLogs.artifactRequest = request
+    return fetch(this.config.artifactLogsURL, {method: "HEAD", signal: request.signal})
       .then(response => {
+        if (request.signal.aborted) { return }
+
         if(response.ok) {
           State.set("trimmed_logs", true)
           return
@@ -97,7 +106,9 @@ export class JobLogs {
             throw new Error(`Unexpected response status: ${response.status}`);
         }
       })
-      .catch(error => {
+      .catch(() => {
+        if (request.signal.aborted) { return }
+
         if(State.get("fetching") == "ready") {
           this.startLogs()
         }
@@ -112,7 +123,7 @@ export class JobLogs {
       jumps: "#job-log-jump"
     }
 
-    new Layout.MaxHeight(divs.logs, 50, 800)
+    JobLogs.layout = new Layout.MaxHeight(divs.logs, 50, 800, "resize.jobLogs")
     Timer.init();
 
     this.components = {
