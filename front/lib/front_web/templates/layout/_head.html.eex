@@ -25,10 +25,10 @@
     <!--
       Turbo paints a cached snapshot before the fresh response arrives, but it
       only fires turbo:load for the real render. The preview would therefore show
-      a page whose tooltips, hotkeys and per-page init have not run yet. Snapshots
-      are still cached and reused for back/forward, which do fire turbo:load.
+      a page whose tooltips, hotkeys and per-page init have not run yet. Only
+      pages that can be restored on back/forward keep a cached snapshot.
     -->
-    <meta name="turbo-cache-control" content="no-preview">
+    <meta name="turbo-cache-control" content="<%= turbo_cache_control(@conn) %>">
 
     <!--
       Turbo 8 prefetches a link's target on hover unless told otherwise, which
