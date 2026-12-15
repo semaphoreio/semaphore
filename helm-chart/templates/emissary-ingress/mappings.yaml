@@ -205,6 +205,11 @@ spec:
   host: "^id\\..*"
   host_regex: true
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   prefix: /
   rewrite: ""
   service: guard-id-http-api.{{ .Release.Namespace }}:80
@@ -699,6 +704,11 @@ spec:
   rewrite: /mcp/oauth/.well-known/oauth-protected-resource
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 200
   timeout_ms: 5000
 ---
@@ -715,6 +725,11 @@ spec:
   rewrite: /mcp/oauth/register
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 210
   timeout_ms: 30000
 ---
@@ -731,6 +746,11 @@ spec:
   rewrite: /mcp/oauth/token
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 210
   timeout_ms: 30000
 ---
@@ -747,6 +767,11 @@ spec:
   rewrite: /mcp/oauth/jwks
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 210
   timeout_ms: 10000
 ---
@@ -796,6 +821,11 @@ spec:
   rewrite: /mcp/oauth/.well-known/oauth-authorization-server
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 200
   timeout_ms: 10000
 ---
@@ -813,6 +843,11 @@ spec:
   rewrite: /mcp/oauth/.well-known/openid-configuration
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 200
   timeout_ms: 10000
 ---
@@ -830,6 +865,11 @@ spec:
   rewrite: /mcp/oauth/.well-known/openid-configuration
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 210
   timeout_ms: 10000
 {{- end }}
@@ -875,6 +915,11 @@ spec:
   service: storage-artifacts.{{ .Release.Namespace }}:9000
   timeout_ms: 30000
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   envoy_override:
     retry_policy:
       retry_on: connect-failure
