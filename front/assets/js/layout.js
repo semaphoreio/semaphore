@@ -28,7 +28,7 @@ class MaxHeight {
   //     layout.update()
   //   })
   //
-  constructor(panelSelector, bottom = 0, min = 0) {
+  constructor(panelSelector, bottom = 0, min = 0, resizeEvent = "resize") {
     this.panelSelector = panelSelector
     this.element = $(this.panelSelector)
     this.bottom = bottom
@@ -36,8 +36,15 @@ class MaxHeight {
 
     this.update()
 
-    // update sizes on window size change
-    $(window).on("resize", this.update.bind(this))
+    this.resizeEvent = resizeEvent
+    this.onResize = this.update.bind(this)
+    $(window).on(this.resizeEvent, this.onResize)
+  }
+
+  disconnect() {
+    $(window).off(this.resizeEvent, this.onResize)
+    clearTimeout(this.timeout)
+    this.timeout = null
   }
 
   update() {
@@ -47,7 +54,9 @@ class MaxHeight {
     // The browser needs a bit time to calculate the sizes correctly.
     // We give it 50ms.
     //
-    setTimeout(() => {
+    if (this.timeout) { return }
+    this.timeout = setTimeout(() => {
+      this.timeout = null
       let height = $(window).height() - this.element.offset().top - this.bottom
       height = Math.max(...[this.min,height])
 

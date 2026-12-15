@@ -1,15 +1,14 @@
 import { State } from "./state"
 import { Events } from "./events"
 
-// Thrown to unwind the fetch chain when the loop is stopped mid-flight.
-class StoppedError extends Error {}
-
 export var EventsFetcher = {
+  gen: 0,
+
   init(options) {
     // Drop a loop left over from a previous job page before starting a new one.
     this.stop()
 
-    this.stopped = false
+    this.controller = new AbortController()
     this.next = 0
     this.consecutiveErrorsCounter = 0
     this.maxConsecutiveErrors = options.maxConsecutiveErrors
@@ -21,67 +20,62 @@ export var EventsFetcher = {
     State.set("fetching", "in_progress")
   },
 
-  //
-  // Cancels the loop.
-  //
-  // The next tick is scheduled from inside the promise chain, so clearing the
-  // pending timeout is not enough on its own - a fetch that is already in
-  // flight would resolve afterwards and schedule another one. The flag makes
-  // those continuations return instead.
-  //
+  // Invalidate continuations even if the response arrived before abort()
+  // and a new job has already started by the time its body is decoded.
   stop() {
-    this.stopped = true
-
+    this.gen++
+    this.controller?.abort()
+    this.controller = null
     clearTimeout(this.timeout)
     this.timeout = null
   },
 
-  scheduleTick(interval) {
-    if (this.stopped) { return }
+  scheduleTick(interval, gen) {
+    if (!this.controller || gen !== this.gen) { return }
 
-    this.timeout = setTimeout(this.tick.bind(this), interval)
+    this.timeout = setTimeout(() => this.tick(gen), interval)
   },
 
-  tick() {
-    if (this.stopped) { return }
+  async tick(gen = this.gen) {
+    if (!this.controller || gen !== this.gen) { return }
 
-    fetch(this.fetchUrl(), {credentials: 'same-origin', headers: this.fetchHeaders()})
-    .then((response) => {
-      if (this.stopped) { throw new StoppedError() }
+    try {
+      const response = await fetch(this.fetchUrl(), {
+        credentials: 'same-origin',
+        headers: this.fetchHeaders(),
+        signal: this.controller.signal
+      })
+      if (gen !== this.gen) { return }
 
-      if (response.status == 200) {
-        return response.json()
+      if (response.status !== 200) {
+        throw new Error(`Log request returned ${response.status}`)
       }
 
-      throw `Log request returned ${response.status}`
-    })
-    .then((data) => {
-      this.resetConsecutiveErrorsCounter()
+      const data = await response.json()
+      if (gen !== this.gen) { return }
 
+      this.resetConsecutiveErrorsCounter()
       Events.addItems(data.events)
       this.next = data.next
 
       if (this.hasNoMoreEventsToFetch()) {
         this.finish()
         this.afterFinish()
-      } else if (data.events.length > 0) {
-        this.scheduleTick(this.regularInterval)
-      } else if (data.events.length == 0) {
-        this.scheduleTick(this.backOffInterval)
+      } else {
+        this.scheduleTick(data.events.length ? this.regularInterval : this.backOffInterval, gen)
       }
-    })
-    .catch((error) => {
-      if (this.stopped || error instanceof StoppedError) { return }
+    } catch (error) {
+      if (gen !== this.gen) { return }
 
       this.consecutiveErrorsCounter += 1
 
       if (this.consecutiveErrorsCounter < this.maxConsecutiveErrors) {
-        this.scheduleTick(this.backOffInterval)
+        this.scheduleTick(this.backOffInterval, gen)
       } else {
         this.setFailureState()
         this.afterFinish()
       }
-    })
+    }
   },
 
   setAfterFinish(callback) {

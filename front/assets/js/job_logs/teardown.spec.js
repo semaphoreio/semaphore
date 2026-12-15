@@ -1,4 +1,9 @@
 import { expect } from "chai"
+import $ from "jquery"
+import sinon from "sinon"
+import { JobLogs } from "./logs"
+import { Highlight } from "./highlight"
+import { State } from "./state"
 import { Events } from "./events"
 import { EventsFetcher } from "./events_fetcher"
 import { Render } from "./render"
@@ -32,46 +37,146 @@ describe("job log teardown", () => {
   })
 
   describe("EventsFetcher.stop", () => {
-    it("stops the loop from scheduling another tick", () => {
-      EventsFetcher.init({
-        url: "localhost",
-        maxConsecutiveErrors: 5,
-        backOffInterval: 0,
-        regularInterval: 0
-      })
+    const options = { url: "/events", maxConsecutiveErrors: 5, backOffInterval: 5000, regularInterval: 200 }
+    let fetch
 
+    beforeEach(() => {
+      Events.reset()
+      EventsFetcher.init(options)
+      fetch = sinon.stub(global, "fetch")
+    })
+
+    afterEach(() => {
       EventsFetcher.stop()
-      EventsFetcher.scheduleTick(0)
+      Events.reset()
+      fetch.restore()
+    })
 
+    it("ignores scheduled ticks from the previous job", async () => {
+      const gen = EventsFetcher.gen
+      EventsFetcher.stop()
+      await EventsFetcher.tick()
+      EventsFetcher.init(options)
+      EventsFetcher.scheduleTick(0, gen)
+      await EventsFetcher.tick(gen)
+
+      expect(fetch.called).to.equal(false)
       expect(EventsFetcher.timeout).to.equal(null)
     })
 
-    it("makes tick a no-op once stopped", () => {
-      EventsFetcher.init({
-        url: "localhost",
-        maxConsecutiveErrors: 5,
-        backOffInterval: 0,
-        regularInterval: 0
-      })
-      EventsFetcher.stop()
+    it("aborts the old request and skips its response after restarting", async () => {
+      const json = sinon.spy()
+      fetch.resolves({ status: 200, json })
+      const pending = EventsFetcher.tick()
+      const { signal } = fetch.firstCall.args[1]
 
-      // Would otherwise start a fetch and reschedule itself.
-      expect(() => EventsFetcher.tick()).to.not.throw()
+      EventsFetcher.init(options)
+      await pending
+
+      expect(signal.aborted).to.equal(true)
+      expect(json.called).to.equal(false)
       expect(EventsFetcher.timeout).to.equal(null)
     })
 
-    it("clears the stopped flag when a new job page initialises", () => {
-      EventsFetcher.stop()
-      expect(EventsFetcher.stopped).to.equal(true)
-
-      EventsFetcher.init({
-        url: "localhost",
-        maxConsecutiveErrors: 5,
-        backOffInterval: 0,
-        regularInterval: 0
+    it("discards a body decoded after the next job starts polling", async () => {
+      const json = sinon.stub().resolves({ events: [{ event: "old" }], next: 42 })
+      fetch.onFirstCall().resolves({ status: 200, json })
+      fetch.onSecondCall().resolves({
+        status: 200, json: async () => ({ events: [{ event: "new" }], next: 1 })
       })
+      const pending = EventsFetcher.tick()
+      await Promise.resolve()
+      expect(json.calledOnce).to.equal(true)
 
-      expect(EventsFetcher.stopped).to.equal(false)
+      EventsFetcher.init(options)
+      await pending
+      expect(EventsFetcher.timeout).to.equal(null)
+      expect(EventsFetcher.next).to.equal(0)
+
+      await EventsFetcher.tick()
+      expect(Events.getAllItems()).to.deep.equal([{ event: "new" }])
+      expect(EventsFetcher.next).to.equal(1)
+      expect(EventsFetcher.timeout).to.not.equal(null)
+    })
+
+    it("does not count or retry errors from the previous job", async () => {
+      fetch.rejects(new Error("request aborted"))
+      const pending = EventsFetcher.tick()
+      EventsFetcher.init(options)
+      await pending
+
+      expect(EventsFetcher.consecutiveErrorsCounter).to.equal(0)
+      expect(EventsFetcher.timeout).to.equal(null)
+      expect(State.get("fetching")).to.equal("in_progress")
+    })
+  })
+
+  describe("JobLogs.stop", () => {
+    afterEach(() => {
+      JobLogs.stop()
+      sinon.restore()
+    })
+
+    it("ignores a successful artifact check from the previous job", async () => {
+      sinon.stub(global, "fetch").resolves({ ok: true })
+      const pending = JobLogs.prototype.start.call({ config: { artifactLogsURL: "/artifact" } })
+      JobLogs.stop()
+      State.init({ fetching: "ready" })
+      await pending
+
+      expect(State.get("trimmed_logs")).to.equal(undefined)
+    })
+
+    it("does not fall back to streaming when a previous artifact check fails", async () => {
+      const fetch = sinon.stub(global, "fetch").rejects(new Error("request aborted"))
+      const startLogs = sinon.spy()
+      State.init({ fetching: "ready" })
+      const pending = JobLogs.prototype.start.call({ config: { artifactLogsURL: "/artifact" }, startLogs })
+
+      JobLogs.stop()
+      await pending
+
+      expect(fetch.firstCall.args[1].signal.aborted).to.equal(true)
+      expect(startLogs.called).to.equal(false)
+    })
+
+    it("cancels pending layout work and removes only the job resize handler", () => {
+      const clock = sinon.useFakeTimers()
+      const other = sinon.spy()
+      const panel = $('<div id="job-log-container"></div>').appendTo(document.body)
+      $(window).on("resize.other", other)
+      try {
+        sinon.stub(Highlight, "init")
+        sinon.stub(JobLogs.prototype, "on")
+        new JobLogs({ isJobFinished: true, logState: {} })
+        clock.tick(50)
+        expect(panel.height()).to.equal(800)
+        panel.height(0)
+        $(window).trigger("resize")
+        JobLogs.stop()
+        $(window).trigger("resize")
+        clock.tick(50)
+
+        expect(other.callCount).to.equal(2)
+        expect(panel.height()).to.equal(0)
+      } finally {
+        $(window).off("resize.other", other)
+        panel.remove()
+      }
+    })
+  })
+
+  describe("Render.start", () => {
+    it("clears restored commands before replaying events", () => {
+      const log = $('<div id="job-log"><div class="job-log-fold"></div></div>').appendTo(document.body)
+      try {
+        Events.reset()
+        Render.start({ div: "#job-log", isJobFinished: true })
+        expect(log.children().length).to.equal(0)
+      } finally {
+        Render.stop()
+        log.remove()
+      }
     })
   })
 

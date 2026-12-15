@@ -20,6 +20,7 @@ export var Render = {
 
     this.stopped = false;
     this.init(options);
+    $(this.div).empty();
     this.tick();
   },
 
