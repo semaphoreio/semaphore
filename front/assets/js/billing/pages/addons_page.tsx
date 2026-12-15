@@ -6,7 +6,10 @@ import * as types from "../types";
 
 export const AddonsPage = () => {
   const config = useContext(stores.Config.Context);
+  const spendings = useContext(stores.Spendings.Context);
   const [state, dispatch] = useReducer(stores.Addons.Reducer, stores.Addons.EmptyState);
+  const plan = spendings.state.currentSpending?.plan;
+  const needsPaymentMethod = config.isBasicPlan && plan && !plan.withPaymentDetails();
 
   const fetchGroups = () => {
     if (!config.addonsUrl) return;
@@ -80,6 +83,22 @@ export const AddonsPage = () => {
           )}
         </div>
       </div>
+
+      {needsPaymentMethod && (
+        <div className="bb b--black-075 br3 shadow-3 bg-white pa3 mb3">
+          <div className="mb2">
+            Add a payment method to buy an add-on. Until then, you can see the tiers and their prices, but not select them.
+          </div>
+          {config.isBillingManager && plan.hasPaymentMethodUrl() && (
+            <a href={plan.paymentMethodUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+              Add payment method ↗
+            </a>
+          )}
+          {!config.isBillingManager && (
+            <div className="f6 gray">Contact your organization owner to add a payment method.</div>
+          )}
+        </div>
+      )}
 
       {state.status === stores.Addons.Status.Loading && (
         <components.Loader.LoadingSpinner text="Loading add-ons..."/>
