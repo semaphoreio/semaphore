@@ -31,8 +31,31 @@ func IsSTSURL(URL *url.URL) bool {
 	return URL.Scheme == "https" && URL.Host == "sts.amazonaws.com"
 }
 
-func AssignNameFromSTS(ctx context.Context, httpClient *http.Client, accountID string, rolePatterns []string, URL string) (string, error) {
-	response, err := execRequest(ctx, httpClient, URL)
+// UserAgent builds the User-Agent sent on sts:GetCallerIdentity requests,
+// so the calls can be attributed to Semaphore, the agent type and the agent
+// software being registered when looking at them on the AWS side (CloudTrail).
+func UserAgent(orgID, agentType, agentUserAgent string) string {
+	ua := fmt.Sprintf("Semaphore-SelfHostedHub (org=%s; agent-type=%s", orgID, printable(agentType))
+	if agent := printable(strings.TrimSpace(agentUserAgent)); agent != "" {
+		ua += "; agent=" + agent
+	}
+
+	return ua + ")"
+}
+
+// agentType and agentUserAgent are client-supplied, and net/http rejects
+// requests with control characters in headers, so replace those.
+func printable(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 || r > 0x7e {
+			return '_'
+		}
+		return r
+	}, s)
+}
+
+func AssignNameFromSTS(ctx context.Context, httpClient *http.Client, accountID string, rolePatterns []string, URL, userAgent string) (string, error) {
+	response, err := execRequest(ctx, httpClient, URL, userAgent)
 	if err != nil {
 		return "", err
 	}
@@ -64,7 +87,7 @@ func Validate(accountID string, rolePatterns []string, response *GetCallerIdenti
 	return sessionId, nil
 }
 
-func execRequest(ctx context.Context, httpClient *http.Client, URL string) (*GetCallerIdentityResult, error) {
+func execRequest(ctx context.Context, httpClient *http.Client, URL, userAgent string) (*GetCallerIdentityResult, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, URL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error building request to AWS STS: %v", err)
@@ -73,6 +96,7 @@ func execRequest(ctx context.Context, httpClient *http.Client, URL string) (*Get
 	// We need to explicit set application/json.
 	// AWS will give us XML back, if not.
 	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", userAgent)
 
 	res, err := httpClient.Do(req)
 	if err != nil {
