@@ -2,6 +2,10 @@ defmodule HooksProcessor.Retention.Queries do
   @moduledoc """
   Marks hooks for expiration from an organization's retention policy and
   deletes the expired ones that no build refers to any more.
+
+  Known limit: a rerun or promotion of a workflow old enough to expire has no
+  build until its first block starts. A hook deleted in that gap fails the
+  new pipeline.
   """
 
   import Ecto.Query
@@ -15,32 +19,36 @@ defmodule HooksProcessor.Retention.Queries do
 
   @doc """
   Hooks of `org_id` received before `cutoff` get `expires_at`, the ones
-  received since lose it. Returns `{marked, unmarked}`.
+  received since lose it. Stops starting new batches after `budget_ms`; the
+  next policy message carries on from there. Returns `{marked, unmarked}`.
   """
-  @spec mark_expiring(String.t(), NaiveDateTime.t(), NaiveDateTime.t(), pos_integer()) ::
+  @spec mark_expiring(String.t(), NaiveDateTime.t(), NaiveDateTime.t(), pos_integer(), non_neg_integer()) ::
           {non_neg_integer(), non_neg_integer()}
-  def mark_expiring(org_id, cutoff, expires_at, batch_size) do
+  def mark_expiring(org_id, cutoff, expires_at, batch_size, budget_ms) do
+    deadline = System.monotonic_time(:millisecond) + budget_ms
     organization_hooks = from(h in @table, where: h.organization_id == type(^org_id, Ecto.UUID))
 
     marked =
       organization_hooks
       |> where([h], h.created_at < ^cutoff and is_nil(h.expires_at))
-      |> update_in_batches([expires_at: expires_at], batch_size, 0)
+      |> update_in_batches([expires_at: expires_at], batch_size, deadline, 0)
 
     unmarked =
       organization_hooks
       |> where([h], h.created_at >= ^cutoff and not is_nil(h.expires_at))
-      |> update_in_batches([expires_at: nil], batch_size, 0)
+      |> update_in_batches([expires_at: nil], batch_size, deadline, 0)
 
     {marked, unmarked}
   end
 
-  defp update_in_batches(query, changes, batch_size, acc) do
+  defp update_in_batches(query, changes, batch_size, deadline, acc) do
     ids = query |> select([h], h.id) |> limit(^batch_size)
+    {count, _} = Repo.update_all(from(h in @table, where: h.id in subquery(ids)), set: changes)
 
-    case Repo.update_all(from(h in @table, where: h.id in subquery(ids)), set: changes) do
-      {0, _} -> acc
-      {count, _} -> update_in_batches(query, changes, batch_size, acc + count)
+    if count == 0 or System.monotonic_time(:millisecond) >= deadline do
+      acc + count
+    else
+      update_in_batches(query, changes, batch_size, deadline, acc + count)
     end
   end
 

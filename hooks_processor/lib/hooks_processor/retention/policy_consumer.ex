@@ -19,12 +19,14 @@ defmodule HooksProcessor.Retention.PolicyConsumer do
   # zebra deletes a hook's jobs and builds when the grace period ends; a hook
   # that expired with them would still be in use on its first attempt.
   @days_after_jobs 1
+  # Well under RabbitMQ's 30 minute delivery acknowledgement timeout.
+  @marking_budget_ms 15 * 60 * 1_000
 
   def handle_message(message) do
     with {:ok, event} <- decode(message),
          {:ok, org_id} <- Ecto.UUID.cast(event.org_id),
          {:ok, cutoff} <- cutoff(event.cutoff_date) do
-      {marked, unmarked} = Queries.mark_expiring(org_id, cutoff, expires_at(), config(:batch_size))
+      {marked, unmarked} = Queries.mark_expiring(org_id, cutoff, expires_at(), config(:batch_size), @marking_budget_ms)
 
       Watchman.submit("retention.hooks_marked", marked, :count)
       Watchman.submit("retention.hooks_unmarked", unmarked, :count)

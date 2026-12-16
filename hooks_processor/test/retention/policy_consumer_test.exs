@@ -44,6 +44,30 @@ defmodule HooksProcessor.Retention.PolicyConsumerTest do
     assert_in_delta days_until(Fixtures.expires_at(old)), 8, 0.01
   end
 
+  test "started as a supervised child, it applies a policy published to the exchange", ctx do
+    Application.put_env(:hooks_processor, PolicyConsumer, grace_period_days: 30, batch_size: 100)
+    old = Fixtures.insert_hook(ctx.org_id, days_ago: 401)
+
+    start_supervised!(PolicyConsumer)
+
+    Tackle.publish(message(ctx.org_id, 400), %{
+      url: Application.get_env(:hooks_processor, :amqp_url),
+      exchange: "usage_internal_api",
+      routing_key: "usage.apply_organization_policy"
+    })
+
+    assert Test.Helpers.assert_finished_for_less_than(__MODULE__, :wait_until_marked, [old], 10_000)
+  end
+
+  def wait_until_marked(hook) do
+    if Fixtures.expires_at(hook) do
+      true
+    else
+      :timer.sleep(100)
+      wait_until_marked(hook)
+    end
+  end
+
   test "rejects a message without a valid organization id", ctx do
     old = Fixtures.insert_hook(ctx.org_id, days_ago: 401)
 

@@ -21,13 +21,13 @@ defmodule HooksProcessor.Retention.QueriesTest do
     refute :expires_at in HooksProcessor.Hooks.Model.Hooks.__schema__(:fields)
   end
 
-  describe "mark_expiring/4" do
+  describe "mark_expiring/5" do
     test "marks the organization's hooks received before the cutoff", ctx do
       old = Fixtures.insert_hook(ctx.org_id, days_ago: 401)
       recent = Fixtures.insert_hook(ctx.org_id, days_ago: 399)
       other_org = Fixtures.insert_hook(UUID.uuid4(), days_ago: 401)
 
-      assert {1, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100)
+      assert {1, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100, 60_000)
 
       assert Fixtures.expires_at(old) == ctx.expires_at
       assert Fixtures.expires_at(recent) == nil
@@ -38,7 +38,7 @@ defmodule HooksProcessor.Retention.QueriesTest do
       earlier = NaiveDateTime.add(ctx.now, 86_400, :second)
       marked = Fixtures.insert_hook(ctx.org_id, days_ago: 401, expires_at: earlier)
 
-      assert {0, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100)
+      assert {0, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100, 60_000)
 
       assert Fixtures.expires_at(marked) == earlier
     end
@@ -46,7 +46,7 @@ defmodule HooksProcessor.Retention.QueriesTest do
     test "unmarks hooks that a longer retention period keeps", ctx do
       marked = Fixtures.insert_hook(ctx.org_id, days_ago: 399, expires_at: ctx.expires_at)
 
-      assert {0, 1} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100)
+      assert {0, 1} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100, 60_000)
 
       assert Fixtures.expires_at(marked) == nil
     end
@@ -54,7 +54,14 @@ defmodule HooksProcessor.Retention.QueriesTest do
     test "goes through all the hooks when they exceed one batch", ctx do
       for _ <- 1..5, do: Fixtures.insert_hook(ctx.org_id, days_ago: 401)
 
-      assert {5, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 2)
+      assert {5, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 2, 60_000)
+    end
+
+    test "stops after the batch that uses up the time budget and carries on in the next call", ctx do
+      for _ <- 1..5, do: Fixtures.insert_hook(ctx.org_id, days_ago: 401)
+
+      assert {2, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 2, 0)
+      assert {3, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 2, 60_000)
     end
   end
 
