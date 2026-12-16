@@ -20,7 +20,7 @@ export const ResetTokenButton = () => {
           <button
             className="btn btn-secondary btn-tiny"
             onClick={() =>
-              navigate(`./reset`, {
+              void navigate(`./reset`, {
                 state: { targetId: `agents-header` },
                 replace: true,
               })
