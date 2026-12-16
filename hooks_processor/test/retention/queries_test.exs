@@ -1,0 +1,92 @@
+defmodule HooksProcessor.Retention.QueriesTest do
+  use ExUnit.Case
+
+  alias HooksProcessor.EctoRepo, as: Repo
+  alias HooksProcessor.Hooks.Model.Hooks
+  alias HooksProcessor.Retention.Queries
+  alias Support.RetentionFixtures, as: Fixtures
+
+  setup do
+    Fixtures.truncate()
+    now = NaiveDateTime.utc_now()
+
+    {:ok,
+     %{
+       org_id: UUID.uuid4(),
+       now: now,
+       cutoff: NaiveDateTime.add(now, -400 * 86_400, :second),
+       expires_at: NaiveDateTime.add(now, 15 * 86_400, :second)
+     }}
+  end
+
+  describe "mark_expiring/4" do
+    test "marks the organization's hooks received before the cutoff", ctx do
+      old = Fixtures.insert_hook(ctx.org_id, days_ago: 401)
+      recent = Fixtures.insert_hook(ctx.org_id, days_ago: 399)
+      other_org = Fixtures.insert_hook(UUID.uuid4(), days_ago: 401)
+
+      assert {1, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100)
+
+      assert Repo.get(Hooks, old).expires_at == ctx.expires_at
+      assert Repo.get(Hooks, recent).expires_at == nil
+      assert Repo.get(Hooks, other_org).expires_at == nil
+    end
+
+    test "leaves an already marked hook with the date it had", ctx do
+      earlier = NaiveDateTime.add(ctx.now, 86_400, :second)
+      marked = Fixtures.insert_hook(ctx.org_id, days_ago: 401, expires_at: earlier)
+
+      assert {0, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100)
+
+      assert Repo.get(Hooks, marked).expires_at == earlier
+    end
+
+    test "unmarks hooks that a longer retention period keeps", ctx do
+      marked = Fixtures.insert_hook(ctx.org_id, days_ago: 399, expires_at: ctx.expires_at)
+
+      assert {0, 1} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100)
+
+      assert Repo.get(Hooks, marked).expires_at == nil
+    end
+
+    test "goes through all the hooks when they exceed one batch", ctx do
+      for _ <- 1..5, do: Fixtures.insert_hook(ctx.org_id, days_ago: 401)
+
+      assert {5, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 2)
+    end
+  end
+
+  describe "delete_expired_batch/2" do
+    test "deletes expired hooks and keeps the ones not expired yet", ctx do
+      expired = Fixtures.insert_hook(ctx.org_id, expires_at: NaiveDateTime.add(ctx.now, -60, :second))
+      pending = Fixtures.insert_hook(ctx.org_id, expires_at: NaiveDateTime.add(ctx.now, 60, :second))
+      unmarked = Fixtures.insert_hook(ctx.org_id, [])
+
+      assert {:ok, {1, 0}} = Queries.delete_expired_batch(100, ctx.now)
+
+      assert Repo.get(Hooks, expired) == nil
+      assert Repo.get(Hooks, pending) != nil
+      assert Repo.get(Hooks, unmarked) != nil
+    end
+
+    test "keeps a hook that a build still refers to and tries it a day later", ctx do
+      in_use = Fixtures.insert_hook(ctx.org_id, expires_at: NaiveDateTime.add(ctx.now, -60, :second))
+      Fixtures.insert_build(in_use)
+
+      assert {:ok, {0, 1}} = Queries.delete_expired_batch(100, ctx.now)
+
+      assert Repo.get(Hooks, in_use).expires_at == NaiveDateTime.add(ctx.now, 86_400, :second)
+      assert {:ok, {0, 0}} = Queries.delete_expired_batch(100, ctx.now)
+    end
+
+    test "deletes at most the given number of hooks, oldest expiry first", ctx do
+      first = Fixtures.insert_hook(ctx.org_id, expires_at: NaiveDateTime.add(ctx.now, -120, :second))
+      second = Fixtures.insert_hook(ctx.org_id, expires_at: NaiveDateTime.add(ctx.now, -60, :second))
+
+      assert {:ok, {1, 0}} = Queries.delete_expired_batch(1, ctx.now)
+
+      assert Repo.get(Hooks, first) == nil
+      assert Repo.get(Hooks, second) != nil
+    end
+  end
+end

@@ -1,0 +1,82 @@
+defmodule HooksProcessor.Retention.Queries do
+  @moduledoc """
+  Marks hooks for expiration from an organization's retention policy and
+  deletes the expired ones that no build refers to any more.
+  """
+
+  import Ecto.Query
+
+  alias HooksProcessor.EctoRepo, as: Repo
+  alias HooksProcessor.Hooks.Model.Hooks
+
+  @postpone_seconds 86_400
+
+  @doc """
+  Hooks of `org_id` received before `cutoff` get `expires_at`, the ones
+  received since lose it. Returns `{marked, unmarked}`.
+  """
+  @spec mark_expiring(String.t(), NaiveDateTime.t(), NaiveDateTime.t(), pos_integer()) ::
+          {non_neg_integer(), non_neg_integer()}
+  def mark_expiring(org_id, cutoff, expires_at, batch_size) do
+    marked =
+      Hooks
+      |> where([h], h.organization_id == ^org_id)
+      |> where([h], h.inserted_at < ^cutoff and is_nil(h.expires_at))
+      |> update_in_batches([expires_at: expires_at], batch_size, 0)
+
+    unmarked =
+      Hooks
+      |> where([h], h.organization_id == ^org_id)
+      |> where([h], h.inserted_at >= ^cutoff and not is_nil(h.expires_at))
+      |> update_in_batches([expires_at: nil], batch_size, 0)
+
+    {marked, unmarked}
+  end
+
+  defp update_in_batches(query, changes, batch_size, acc) do
+    ids = query |> select([h], h.id) |> limit(^batch_size)
+
+    case Repo.update_all(from(h in Hooks, where: h.id in subquery(ids)), set: changes) do
+      {0, _} -> acc
+      {count, _} -> update_in_batches(query, changes, batch_size, acc + count)
+    end
+  end
+
+  @doc """
+  Deletes up to `limit` expired hooks. A hook that a build still refers to
+  (a rerun reuses the hook of the original workflow) is kept and tried again
+  a day later. Returns `{:ok, {deleted, postponed}}`.
+  """
+  @spec delete_expired_batch(pos_integer(), NaiveDateTime.t()) ::
+          {:ok, {non_neg_integer(), non_neg_integer()}} | {:error, term()}
+  def delete_expired_batch(limit, now \\ NaiveDateTime.utc_now()) do
+    sql = """
+    WITH expired AS (
+      SELECT w.id, EXISTS (SELECT 1 FROM builds b WHERE b.hook_id = w.id) AS in_use
+      FROM workflows w
+      WHERE w.expires_at < $1
+      ORDER BY w.expires_at
+      LIMIT $2
+      FOR UPDATE OF w SKIP LOCKED
+    ),
+    deleted AS (
+      DELETE FROM workflows USING expired
+      WHERE workflows.id = expired.id AND NOT expired.in_use
+      RETURNING 1
+    ),
+    postponed AS (
+      UPDATE workflows SET expires_at = $3 FROM expired
+      WHERE workflows.id = expired.id AND expired.in_use
+      RETURNING 1
+    )
+    SELECT (SELECT count(*) FROM deleted), (SELECT count(*) FROM postponed)
+    """
+
+    retry_at = NaiveDateTime.add(now, @postpone_seconds, :second)
+
+    case Ecto.Adapters.SQL.query(Repo, sql, [now, limit, retry_at]) do
+      {:ok, %{rows: [[deleted, postponed]]}} -> {:ok, {deleted, postponed}}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+end
