@@ -7,8 +7,10 @@ defmodule HooksProcessor.Retention.Queries do
   import Ecto.Query
 
   alias HooksProcessor.EctoRepo, as: Repo
-  alias HooksProcessor.Hooks.Model.Hooks
 
+  # Read without the Hooks schema: hook processing must not depend on expires_at,
+  # which a github_hooks migration adds on its own schedule.
+  @table "workflows"
   @postpone_seconds 86_400
 
   @doc """
@@ -18,16 +20,16 @@ defmodule HooksProcessor.Retention.Queries do
   @spec mark_expiring(String.t(), NaiveDateTime.t(), NaiveDateTime.t(), pos_integer()) ::
           {non_neg_integer(), non_neg_integer()}
   def mark_expiring(org_id, cutoff, expires_at, batch_size) do
+    organization_hooks = from(h in @table, where: h.organization_id == type(^org_id, Ecto.UUID))
+
     marked =
-      Hooks
-      |> where([h], h.organization_id == ^org_id)
-      |> where([h], h.inserted_at < ^cutoff and is_nil(h.expires_at))
+      organization_hooks
+      |> where([h], h.created_at < ^cutoff and is_nil(h.expires_at))
       |> update_in_batches([expires_at: expires_at], batch_size, 0)
 
     unmarked =
-      Hooks
-      |> where([h], h.organization_id == ^org_id)
-      |> where([h], h.inserted_at >= ^cutoff and not is_nil(h.expires_at))
+      organization_hooks
+      |> where([h], h.created_at >= ^cutoff and not is_nil(h.expires_at))
       |> update_in_batches([expires_at: nil], batch_size, 0)
 
     {marked, unmarked}
@@ -36,7 +38,7 @@ defmodule HooksProcessor.Retention.Queries do
   defp update_in_batches(query, changes, batch_size, acc) do
     ids = query |> select([h], h.id) |> limit(^batch_size)
 
-    case Repo.update_all(from(h in Hooks, where: h.id in subquery(ids)), set: changes) do
+    case Repo.update_all(from(h in @table, where: h.id in subquery(ids)), set: changes) do
       {0, _} -> acc
       {count, _} -> update_in_batches(query, changes, batch_size, acc + count)
     end

@@ -1,8 +1,6 @@
 defmodule HooksProcessor.Retention.DeleterTest do
   use ExUnit.Case
 
-  alias HooksProcessor.EctoRepo, as: Repo
-  alias HooksProcessor.Hooks.Model.Hooks
   alias HooksProcessor.Retention.Deleter
   alias Support.RetentionFixtures, as: Fixtures
 
@@ -28,7 +26,7 @@ defmodule HooksProcessor.Retention.DeleterTest do
 
     assert :ok = Deleter.delete_batch(2)
 
-    assert hooks |> Enum.map(&Repo.get(Hooks, &1)) |> Enum.count(&is_nil/1) == 2
+    assert Enum.count(hooks, &Fixtures.exists?/1) == 1
   end
 
   test "deletes expired hooks on every tick" do
@@ -41,7 +39,7 @@ defmodule HooksProcessor.Retention.DeleterTest do
   end
 
   def wait_until_deleted(hook) do
-    if Repo.get(Hooks, hook) do
+    if Fixtures.exists?(hook) do
       :timer.sleep(50)
       wait_until_deleted(hook)
     else

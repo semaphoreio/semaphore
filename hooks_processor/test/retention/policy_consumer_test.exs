@@ -1,8 +1,6 @@
 defmodule HooksProcessor.Retention.PolicyConsumerTest do
   use ExUnit.Case
 
-  alias HooksProcessor.EctoRepo, as: Repo
-  alias HooksProcessor.Hooks.Model.Hooks
   alias HooksProcessor.Retention.PolicyConsumer
   alias InternalApi.Usage.OrganizationPolicyApply
   alias Support.RetentionFixtures, as: Fixtures
@@ -26,15 +24,15 @@ defmodule HooksProcessor.Retention.PolicyConsumerTest do
 
   defp days_until(expires_at), do: NaiveDateTime.diff(expires_at, NaiveDateTime.utc_now(), :second) / 86_400
 
-  test "marks the hooks older than the cutoff to expire after the grace period", ctx do
+  test "marks the hooks older than the cutoff to expire a day after the grace period", ctx do
     Application.put_env(:hooks_processor, PolicyConsumer, grace_period_days: 30, batch_size: 100)
     old = Fixtures.insert_hook(ctx.org_id, days_ago: 401)
     recent = Fixtures.insert_hook(ctx.org_id, days_ago: 399)
 
     PolicyConsumer.handle_message(message(ctx.org_id, 400))
 
-    assert_in_delta days_until(Repo.get(Hooks, old).expires_at), 30, 0.01
-    assert Repo.get(Hooks, recent).expires_at == nil
+    assert_in_delta days_until(Fixtures.expires_at(old)), 31, 0.01
+    assert Fixtures.expires_at(recent) == nil
   end
 
   test "uses the minimum grace period when a shorter one is configured", ctx do
@@ -43,7 +41,7 @@ defmodule HooksProcessor.Retention.PolicyConsumerTest do
 
     PolicyConsumer.handle_message(message(ctx.org_id, 400))
 
-    assert_in_delta days_until(Repo.get(Hooks, old).expires_at), 7, 0.01
+    assert_in_delta days_until(Fixtures.expires_at(old)), 8, 0.01
   end
 
   test "rejects a message without a valid organization id", ctx do
@@ -51,7 +49,7 @@ defmodule HooksProcessor.Retention.PolicyConsumerTest do
 
     assert_raise ArgumentError, fn -> PolicyConsumer.handle_message(message("not-a-uuid", 400)) end
 
-    assert Repo.get(Hooks, old).expires_at == nil
+    assert Fixtures.expires_at(old) == nil
   end
 
   test "rejects a message without a cutoff date", ctx do
@@ -60,6 +58,6 @@ defmodule HooksProcessor.Retention.PolicyConsumerTest do
 
     assert_raise ArgumentError, fn -> PolicyConsumer.handle_message(message) end
 
-    assert Repo.get(Hooks, old).expires_at == nil
+    assert Fixtures.expires_at(old) == nil
   end
 end

@@ -16,6 +16,9 @@ defmodule HooksProcessor.Retention.PolicyConsumer do
   alias InternalApi.Usage.OrganizationPolicyApply
 
   @min_grace_period_days 7
+  # zebra deletes a hook's jobs and builds when the grace period ends; a hook
+  # that expired with them would still be in use on its first attempt.
+  @days_after_jobs 1
 
   def handle_message(message) do
     with {:ok, event} <- decode(message),
@@ -45,7 +48,7 @@ defmodule HooksProcessor.Retention.PolicyConsumer do
 
   defp expires_at do
     days = max(config(:grace_period_days), @min_grace_period_days)
-    NaiveDateTime.add(NaiveDateTime.utc_now(), days * 86_400, :second)
+    NaiveDateTime.add(NaiveDateTime.utc_now(), (days + @days_after_jobs) * 86_400, :second)
   end
 
   defp config(key), do: Application.fetch_env!(:hooks_processor, __MODULE__) |> Keyword.fetch!(key)

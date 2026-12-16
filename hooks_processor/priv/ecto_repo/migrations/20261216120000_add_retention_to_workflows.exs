@@ -13,8 +13,7 @@ defmodule HooksProcessor.EctoRepo.Migrations.AddRetentionToWorkflows do
            )
 
     create index(:workflows, [:organization_id, :created_at],
-             name: "index_workflows_on_organization_created_expires_is_null",
-             where: "expires_at IS NULL"
+             name: "index_workflows_on_organization_id_and_created_at"
            )
 
     create table(:builds, primary_key: false) do

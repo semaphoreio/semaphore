@@ -1,6 +1,8 @@
 defmodule Support.RetentionFixtures do
   @moduledoc false
 
+  import Ecto.Query
+
   alias HooksProcessor.EctoRepo, as: Repo
   alias HooksProcessor.Hooks.Model.Hooks
 
@@ -23,14 +25,23 @@ defmodule Support.RetentionFixtures do
           state: "launching",
           request: %{},
           received_at: DateTime.utc_now(),
-          expires_at: Keyword.get(opts, :expires_at),
           inserted_at: created_at,
           updated_at: created_at
         }
       ])
 
+    if expires_at = Keyword.get(opts, :expires_at) do
+      Repo.update_all(hook(id), set: [expires_at: expires_at])
+    end
+
     id
   end
+
+  def exists?(id), do: Repo.exists?(hook(id))
+
+  def expires_at(id), do: Repo.one(from(h in hook(id), select: type(h.expires_at, :naive_datetime_usec)))
+
+  defp hook(id), do: from(h in "workflows", where: h.id == type(^id, Ecto.UUID))
 
   def insert_build(hook_id) do
     {:ok, _} =

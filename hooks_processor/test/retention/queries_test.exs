@@ -1,8 +1,6 @@
 defmodule HooksProcessor.Retention.QueriesTest do
   use ExUnit.Case
 
-  alias HooksProcessor.EctoRepo, as: Repo
-  alias HooksProcessor.Hooks.Model.Hooks
   alias HooksProcessor.Retention.Queries
   alias Support.RetentionFixtures, as: Fixtures
 
@@ -19,6 +17,10 @@ defmodule HooksProcessor.Retention.QueriesTest do
      }}
   end
 
+  test "the schema used for hook processing does not read expires_at" do
+    refute :expires_at in HooksProcessor.Hooks.Model.Hooks.__schema__(:fields)
+  end
+
   describe "mark_expiring/4" do
     test "marks the organization's hooks received before the cutoff", ctx do
       old = Fixtures.insert_hook(ctx.org_id, days_ago: 401)
@@ -27,9 +29,9 @@ defmodule HooksProcessor.Retention.QueriesTest do
 
       assert {1, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100)
 
-      assert Repo.get(Hooks, old).expires_at == ctx.expires_at
-      assert Repo.get(Hooks, recent).expires_at == nil
-      assert Repo.get(Hooks, other_org).expires_at == nil
+      assert Fixtures.expires_at(old) == ctx.expires_at
+      assert Fixtures.expires_at(recent) == nil
+      assert Fixtures.expires_at(other_org) == nil
     end
 
     test "leaves an already marked hook with the date it had", ctx do
@@ -38,7 +40,7 @@ defmodule HooksProcessor.Retention.QueriesTest do
 
       assert {0, 0} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100)
 
-      assert Repo.get(Hooks, marked).expires_at == earlier
+      assert Fixtures.expires_at(marked) == earlier
     end
 
     test "unmarks hooks that a longer retention period keeps", ctx do
@@ -46,7 +48,7 @@ defmodule HooksProcessor.Retention.QueriesTest do
 
       assert {0, 1} = Queries.mark_expiring(ctx.org_id, ctx.cutoff, ctx.expires_at, 100)
 
-      assert Repo.get(Hooks, marked).expires_at == nil
+      assert Fixtures.expires_at(marked) == nil
     end
 
     test "goes through all the hooks when they exceed one batch", ctx do
@@ -64,9 +66,9 @@ defmodule HooksProcessor.Retention.QueriesTest do
 
       assert {:ok, {1, 0}} = Queries.delete_expired_batch(100, ctx.now)
 
-      assert Repo.get(Hooks, expired) == nil
-      assert Repo.get(Hooks, pending) != nil
-      assert Repo.get(Hooks, unmarked) != nil
+      refute Fixtures.exists?(expired)
+      assert Fixtures.exists?(pending)
+      assert Fixtures.exists?(unmarked)
     end
 
     test "keeps a hook that a build still refers to and tries it a day later", ctx do
@@ -75,7 +77,7 @@ defmodule HooksProcessor.Retention.QueriesTest do
 
       assert {:ok, {0, 1}} = Queries.delete_expired_batch(100, ctx.now)
 
-      assert Repo.get(Hooks, in_use).expires_at == NaiveDateTime.add(ctx.now, 86_400, :second)
+      assert Fixtures.expires_at(in_use) == NaiveDateTime.add(ctx.now, 86_400, :second)
       assert {:ok, {0, 0}} = Queries.delete_expired_batch(100, ctx.now)
     end
 
@@ -85,8 +87,8 @@ defmodule HooksProcessor.Retention.QueriesTest do
 
       assert {:ok, {1, 0}} = Queries.delete_expired_batch(1, ctx.now)
 
-      assert Repo.get(Hooks, first) == nil
-      assert Repo.get(Hooks, second) != nil
+      refute Fixtures.exists?(first)
+      assert Fixtures.exists?(second)
     end
   end
 end

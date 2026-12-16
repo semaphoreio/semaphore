@@ -25,7 +25,6 @@ defmodule HooksProcessor.Hooks.Model.Hooks do
     field(:received_at, :utc_datetime_usec)
     field(:wf_id, :binary_id)
     field(:organization_id, :binary_id)
-    field(:expires_at, :naive_datetime_usec)
 
     timestamps(inserted_at_source: :created_at)
   end
