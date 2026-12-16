@@ -96,8 +96,10 @@ defmodule PipelinesAPI.Metrics.Common do
   end
 
   defp resolve_project(project, org_id) do
-    if Regex.match?(@uuid, project) do
-      {:ok, project}
+    id = String.downcase(project)
+
+    if Regex.match?(@uuid, id) do
+      {:ok, id}
     else
       case ProjectClient.describe_by_name(project, org_id) do
         {:ok, %{metadata: %{id: id}}} when is_binary(id) and id != "" -> {:ok, id}
