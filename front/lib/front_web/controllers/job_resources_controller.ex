@@ -11,6 +11,10 @@ defmodule FrontWeb.JobResourcesController do
   alias Front.Models.{Organization, Pipeline, RepoProxy, Workflow}
   alias FrontWeb.Plugs
 
+  # The service reports `running` until it finalizes, which can lag the job's end for a long time.
+  # Once the job itself has been finished for longer than this, the job's own state wins.
+  @finished_grace_seconds 60
+
   plug(:require_feature)
   plug(Plugs.PutProjectAssigns)
   plug(Plugs.FetchPermissions, scope: "project")
@@ -68,7 +72,7 @@ defmodule FrontWeb.JobResourcesController do
         {:ok, fetched} ->
           json(conn, %{
             mode: "delta",
-            running: fetched.state == "running",
+            running: service_running?(fetched, job),
             cursor: fetched.cursor || since,
             more: fetched.more,
             entries: fetched.entries
@@ -98,17 +102,19 @@ defmodule FrontWeb.JobResourcesController do
     base = %{job_id: job.id, job_name: job.name, detail_url: "/jobs/#{job.id}/resources"}
 
     case fetch(conn, job) do
-      {:ok, %{state: "running"} = fetched} ->
-        json(conn, Map.merge(base, live(fetched, job)))
-
       {:ok, fetched} ->
-        json(
-          conn,
-          Map.merge(base, %{
-            mode: "ok",
-            summary: fetched |> JobMetrics.analyze(job) |> JobMetrics.summary()
-          })
-        )
+        if service_running?(fetched, job) do
+          json(conn, Map.merge(base, live(fetched, job)))
+        else
+          json(
+            conn,
+            Map.merge(base, %{
+              mode: "ok",
+              running: false,
+              summary: fetched |> JobMetrics.analyze(job) |> JobMetrics.summary()
+            })
+          )
+        end
 
       {:error, :not_found} ->
         json(conn, Map.merge(base, %{mode: "none", running: job.state in ["pending", "running"]}))
@@ -120,11 +126,12 @@ defmodule FrontWeb.JobResourcesController do
 
   defp resources(conn, job) do
     case fetch(conn, job) do
-      {:ok, %{state: "running"} = fetched} ->
-        live(fetched, job)
-
       {:ok, fetched} ->
-        %{mode: "analysis", running: false, analysis: JobMetrics.analyze(fetched, job)}
+        if service_running?(fetched, job) do
+          live(fetched, job)
+        else
+          %{mode: "analysis", running: false, analysis: JobMetrics.analyze(fetched, job)}
+        end
 
       {:error, :not_found} ->
         %{mode: "none", running: job.state in ["pending", "running"]}
@@ -133,6 +140,22 @@ defmodule FrontWeb.JobResourcesController do
         %{mode: "unavailable", running: false}
     end
   end
+
+  defp service_running?(fetched, job),
+    do: fetched.state == "running" and not finished_past_grace?(job)
+
+  defp finished_past_grace?(%{state: state} = job)
+       when state in ["passed", "failed", "stopped"] do
+    case job.timeline do
+      %{finished_at: finished_at} when is_integer(finished_at) ->
+        System.os_time(:second) - finished_at > @finished_grace_seconds
+
+      _ ->
+        true
+    end
+  end
+
+  defp finished_past_grace?(_job), do: false
 
   # A running job: the stripped entries so far and the cursor; the client renders and appends.
   defp live(fetched, job) do
