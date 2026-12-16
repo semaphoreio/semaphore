@@ -58,7 +58,8 @@ defmodule FrontWeb.JobResourcesControllerTest do
             timeline:
               Job.Timeline.new(
                 started_at: Google.Protobuf.Timestamp.new(seconds: @t0),
-                finished_at: Google.Protobuf.Timestamp.new(seconds: @t0 + 20)
+                finished_at:
+                  Google.Protobuf.Timestamp.new(seconds: opts[:finished_at] || @t0 + 20)
               ),
             state: Job.State.value(opts[:state]),
             result: Job.Result.value(:PASSED),
@@ -166,6 +167,102 @@ defmodule FrontWeb.JobResourcesControllerTest do
     end
   end
 
+  describe "authorization" do
+    setup %{org_id: org_id} do
+      enable(org_id)
+      user = DB.first(:users)
+      Support.Stubs.PermissionPatrol.remove_all_permissions()
+      Support.Stubs.PermissionPatrol.allow_everything_except(org_id, user.id, "project.view")
+      :ok
+    end
+
+    test "without project.view every route answers 404 and the metrics service is never called",
+         %{conn: conn, job: job} do
+      with_mock HTTPoison, get: fn _u, _h, _o -> raise "must not be called" end do
+        for path <- [
+              "/jobs/#{job.id}/resources",
+              "/jobs/#{job.id}/resources/data.json",
+              "/jobs/#{job.id}/resources/data.json?since=c-1",
+              "/jobs/#{job.id}/resources/summary.json"
+            ] do
+          assert conn |> get(path) |> response(404)
+        end
+
+        assert_not_called(HTTPoison.get(:_, :_, :_))
+      end
+    end
+  end
+
+  describe "a job that finished while the service still says running" do
+    setup %{org_id: org_id} do
+      enable(org_id)
+      :ok
+    end
+
+    defp paths(job) do
+      [
+        "/jobs/#{job.id}/resources/data.json",
+        "/jobs/#{job.id}/resources/data.json?since=c-1",
+        "/jobs/#{job.id}/resources/summary.json"
+      ]
+    end
+
+    test "past the grace period every JSON route answers running: false",
+         %{conn: conn, job: job, org_id: org_id} do
+      stub_job_describe(
+        state: :FINISHED,
+        self_hosted: false,
+        finished_at: System.os_time(:second) - 3600
+      )
+
+      with_mock HTTPoison, get: metrics_ok(org_id, job.id, "running") do
+        for path <- paths(job) do
+          data = conn |> get(path) |> json_response(200)
+          assert data["running"] == false, path
+          refute data["mode"] == "live", path
+        end
+
+        html = conn |> get("/jobs/#{job.id}/resources") |> html_response(200)
+        refute html =~ ~s("mode":"live")
+        assert html =~ ~s("running":false)
+      end
+    end
+
+    test "within the grace period the service's value is used",
+         %{conn: conn, job: job, org_id: org_id} do
+      stub_job_describe(
+        state: :FINISHED,
+        self_hosted: false,
+        finished_at: System.os_time(:second) - 5
+      )
+
+      with_mock HTTPoison, get: metrics_ok(org_id, job.id, "running") do
+        for path <- paths(job) do
+          assert conn |> get(path) |> json_response(200) |> Map.fetch!("running") == true, path
+        end
+      end
+    end
+
+    test "a running job is unchanged", %{conn: conn, job: job, org_id: org_id} do
+      stub_job_describe(state: :STARTED, self_hosted: false)
+
+      with_mock HTTPoison, get: metrics_ok(org_id, job.id, "running") do
+        for path <- paths(job) do
+          assert conn |> get(path) |> json_response(200) |> Map.fetch!("running") == true, path
+        end
+      end
+    end
+
+    test "a finished job the service also reports finished stays not running",
+         %{conn: conn, job: job, org_id: org_id} do
+      with_mock HTTPoison, get: metrics_ok(org_id, job.id, "finished") do
+        for path <- paths(job) do
+          assert conn |> get(path) |> json_response(200) |> Map.fetch!("running") == false, path
+        end
+      end
+    end
+  end
+
   describe "with the feature on" do
     setup %{org_id: org_id} do
       enable(org_id)
@@ -231,6 +328,8 @@ defmodule FrontWeb.JobResourcesControllerTest do
 
     test "data.json for a running job returns the stripped entries and the cursor",
          %{conn: conn, job: job, org_id: org_id} do
+      stub_job_describe(state: :STARTED, self_hosted: false)
+
       with_mock HTTPoison, get: metrics_ok(org_id, job.id, "running") do
         data = conn |> get("/jobs/#{job.id}/resources/data.json") |> json_response(200)
 
@@ -246,6 +345,8 @@ defmodule FrontWeb.JobResourcesControllerTest do
 
     test "data.json with since passes the cursor through and returns only the delta",
          %{conn: conn, job: job, org_id: org_id} do
+      stub_job_describe(state: :STARTED, self_hosted: false)
+
       with_mock HTTPoison, get: metrics_ok(org_id, job.id, "running") do
         data =
           conn
@@ -311,6 +412,8 @@ defmodule FrontWeb.JobResourcesControllerTest do
         |> put_req_header("sec-fetch-site", "same-origin")
         |> put_req_header("referer", "http://localhost/jobs/#{job.id}/resources")
 
+      stub_job_describe(state: :STARTED, self_hosted: false)
+
       with_mock HTTPoison, get: metrics_ok(org_id, job.id, "running") do
         for path <- [
               "/jobs/#{job.id}/resources/data.json",
@@ -338,6 +441,8 @@ defmodule FrontWeb.JobResourcesControllerTest do
 
     test "a running job's page carries the more flag for the browser to follow",
          %{conn: conn, job: job, org_id: org_id} do
+      stub_job_describe(state: :STARTED, self_hosted: false)
+
       get = fn _u, _h, _o ->
         body = %{
           "job_id" => job.id,
@@ -387,6 +492,8 @@ defmodule FrontWeb.JobResourcesControllerTest do
       job: job,
       org_id: org_id
     } do
+      stub_job_describe(state: :STARTED, self_hosted: false)
+
       with_mock HTTPoison, get: metrics_ok(org_id, job.id, "running") do
         data = conn |> get("/jobs/#{job.id}/resources/summary.json") |> json_response(200)
         assert data["mode"] == "live"
