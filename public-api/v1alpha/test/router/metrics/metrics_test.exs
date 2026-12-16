@@ -281,6 +281,20 @@ defmodule PipelinesAPI.Metrics.RouterTest do
              }
     end
 
+    test "an uppercase project id is downcased, not looked up as a name", ctx do
+      {200, _, _} = get("/metrics/jobs", ctx, %{"project" => String.upcase(ctx.project.id)})
+
+      assert [{"/internal/v1/metrics/jobs", %{"project_id" => id}}] = forwarded()
+      assert id == ctx.project.id
+    end
+
+    test "an uppercase id of another org's project is still 404", ctx do
+      assert {404, _, _} =
+               get("/metrics/jobs", ctx, %{"project" => String.upcase(ctx.other_project.id)})
+
+      assert forwarded() == []
+    end
+
     test "project by name in the caller's org", ctx do
       {200, _, _} =
         get("/metrics/usage", ctx, %{"project" => ctx.project.name, "group_by" => "machine_type"})

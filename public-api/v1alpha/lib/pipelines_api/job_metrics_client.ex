@@ -1,9 +1,7 @@
 defmodule PipelinesAPI.JobMetricsClient do
   @moduledoc """
-  Calls the internal job metrics service over HTTP (`JOB_METRICS_API_URL`).
-
-  The service has no authentication of its own: callers authorize first and
-  always pass the org (and, for aggregates, the projects) they authorized.
+  HTTP client for the job metrics service (`JOB_METRICS_API_URL`). Requests
+  carry the org (and, for aggregates, the projects) the caller authorized.
   When the URL is not set the metrics routes do not exist in this deployment.
   """
 
