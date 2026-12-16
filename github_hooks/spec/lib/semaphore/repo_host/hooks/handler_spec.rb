@@ -1645,6 +1645,37 @@ RSpec.describe Semaphore::RepoHost::Hooks::Handler do
             described_class.run(@workflow, @logger)
           end
 
+          it "marks the hook as waiting while a stale merge commit is rescheduled" do
+            @workflow.update(:state => Workflow::STATE_PROCESSING)
+            stub_github_pr(repo_host, :head => webhook_head, :parents => [base_sha, other_head], :merge_sha => merge_sha)
+            allow(Semaphore::RepoHost::Hooks::Handler::Worker).to receive(:perform_in)
+
+            described_class.run(@workflow, @logger)
+
+            expect(@workflow.reload.state).to eq(Workflow::STATE_WAITING_MERGEABLE)
+          end
+
+          it "keeps waiting on a later stale merge reschedule" do
+            @workflow.update(:state => Workflow::STATE_WAITING_MERGEABLE)
+            stub_github_pr(repo_host, :head => webhook_head, :parents => [base_sha, other_head], :merge_sha => merge_sha)
+            expect(Semaphore::RepoHost::Hooks::Handler::Worker)
+              .to receive(:perform_in).with(1.minute, @workflow.id, anything, anything, 2, 2)
+
+            described_class.run(@workflow, @logger, "", "", 1, 1)
+
+            expect(@workflow.reload.state).to eq(Workflow::STATE_WAITING_MERGEABLE)
+          end
+
+          it "does not mark the hook as waiting when it gives up on the stale merge retries" do
+            @workflow.update(:state => Workflow::STATE_PROCESSING)
+            stub_github_pr(repo_host, :head => webhook_head, :parents => [base_sha, other_head], :merge_sha => merge_sha)
+            expect(Semaphore::RepoHost::Hooks::Handler::Worker).not_to receive(:perform_in)
+
+            described_class.run(@workflow, @logger, "", "", 3, 3)
+
+            expect(@workflow.reload.state).to eq(Workflow::STATE_PR_STALE_MERGE_COMMIT)
+          end
+
           it "gives up with its own state once the stale merge retries are exhausted" do
             stub_github_pr(repo_host, :head => webhook_head, :parents => [base_sha, other_head], :merge_sha => merge_sha)
             expect(Semaphore::RepoHost::Hooks::Handler::Worker).not_to receive(:perform_in)

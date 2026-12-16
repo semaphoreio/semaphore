@@ -755,6 +755,9 @@ class Semaphore::RepoHost::Hooks::Handler # rubocop:disable Metrics/ClassLength
       Watchman.increment("hook.processing.pr_stale_merge_commit_attempt", :tags => tags)
 
       if stale_attempts < App.stale_merge_commit_max_retries && !below_rate_limit_reserve?(meta[:rate_limit_remaining])
+        # Same GitHub merge lag as mergeable_unknown: a healthy in-flight hook,
+        # not a stuck one. An approval claim keeps its own state.
+        workflow.update(:state => Workflow::STATE_WAITING_MERGEABLE) if workflow.state == Workflow::STATE_PROCESSING
         sidekiq_job_id = Semaphore::RepoHost::Hooks::Handler::Worker.perform_in(1.minute, workflow.id, hook_payload, signature, retries + 1, stale_attempts + 1)
         logger.info("pr-stale-merge-commit-rescheduled", log_fields.merge(:sidekiq_job_id => sidekiq_job_id))
       else
