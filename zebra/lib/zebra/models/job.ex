@@ -531,14 +531,43 @@ defmodule Zebra.Models.Job do
 
     case publish_job_deletion_events(jobs_with_artifacts) do
       :ok ->
+        build_ids = build_ids_of(job_ids)
         {:ok, deleted_stop_requests} = delete_job_stop_requests(job_ids)
         {:ok, deleted_jobs} = delete_jobs(job_ids)
+        {:ok, deleted_builds} = delete_builds_without_jobs(build_ids)
+        Watchman.submit({"retention.builds_deleted", []}, deleted_builds, :count)
         {deleted_stop_requests, deleted_jobs}
 
       {:error, reason} ->
         Logger.error("Failed to publish deletion events: #{reason}")
         Zebra.LegacyRepo.rollback({:error, reason})
     end
+  end
+
+  defp build_ids_of(job_ids) do
+    import Ecto.Query, only: [from: 2]
+
+    from(j in __MODULE__,
+      where: j.id in ^job_ids and not is_nil(j.build_id),
+      distinct: true,
+      select: j.build_id
+    )
+    |> Zebra.LegacyRepo.all()
+  end
+
+  defp delete_builds_without_jobs([]), do: {:ok, 0}
+
+  defp delete_builds_without_jobs(build_ids) do
+    import Ecto.Query, only: [from: 2]
+
+    {deleted_count, _} =
+      from(t in Zebra.Models.Task,
+        where: t.id in ^build_ids,
+        where: fragment("NOT EXISTS (SELECT 1 FROM jobs j WHERE j.build_id = ?)", t.id)
+      )
+      |> Zebra.LegacyRepo.delete_all()
+
+    {:ok, deleted_count}
   end
 
   defp enrich_jobs_with_artifact_store_ids(jobs) do

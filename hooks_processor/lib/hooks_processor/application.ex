@@ -38,6 +38,8 @@ defmodule HooksProcessor.Application do
         {{Plug.Cowboy, scheme: :http, plug: HealthCheck, options: [port: 4000]}, enabled?("START_HOOK_WORKERS", true)},
         {{WorkersSupervisor, []}, enabled?("START_HOOK_WORKERS")},
         {{Resurrector, []}, enabled?("START_HOOK_WORKERS")},
+        {{HooksProcessor.Retention.PolicyConsumer, []}, enabled?("START_RETENTION_MARKER")},
+        {{HooksProcessor.Retention.Deleter, []}, enabled?("START_RETENTION_DELETER")},
         {{Metrics, []}, enabled?("START_METRICS")}
       ])
 

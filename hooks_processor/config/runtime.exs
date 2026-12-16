@@ -22,6 +22,14 @@ config :hooks_processor, HooksProcessor.EctoRepo,
     verify: :verify_none
   ]
 
+config :hooks_processor, HooksProcessor.Retention.PolicyConsumer,
+  grace_period_days: String.to_integer(System.get_env("RETENTION_GRACE_PERIOD_DAYS") || "15"),
+  batch_size: String.to_integer(System.get_env("RETENTION_APPLIER_BATCH_SIZE") || "10000")
+
+config :hooks_processor, HooksProcessor.Retention.Deleter,
+  sleep_period_sec: String.to_integer(System.get_env("RETENTION_DELETER_SLEEP_PERIOD_SEC") || "30"),
+  batch_size: String.to_integer(System.get_env("RETENTION_DELETER_BATCH_SIZE") || "100")
+
 config :logger, level: (System.get_env("LOG_LEVEL") || "info") |> String.to_atom()
 
 if config_env() == :prod do

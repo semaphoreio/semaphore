@@ -981,6 +981,55 @@ defmodule Zebra.Models.JobTest do
       # Verify the job still exists
       assert Zebra.LegacyRepo.get(Zebra.Models.Job, job.id) != nil
     end
+
+    test "deletes the build when its last job is deleted" do
+      past = DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second)
+
+      {:ok, task} = Support.Factories.Task.create()
+      {:ok, _} = Support.Factories.Job.create(:finished, %{build_id: task.id, expires_at: past})
+      {:ok, _} = Support.Factories.Job.create(:finished, %{build_id: task.id, expires_at: past})
+
+      {:ok, _deleted_stop_requests, deleted_jobs} = Job.claim_and_delete_expired_jobs(10)
+
+      assert deleted_jobs == 2
+      assert Zebra.LegacyRepo.get(Zebra.Models.Task, task.id) == nil
+    end
+
+    test "keeps the build while it still has a job" do
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      {:ok, task} = Support.Factories.Task.create()
+
+      {:ok, _} =
+        Support.Factories.Job.create(:finished, %{
+          build_id: task.id,
+          expires_at: DateTime.add(now, -3600, :second)
+        })
+
+      {:ok, kept} =
+        Support.Factories.Job.create(:finished, %{
+          build_id: task.id,
+          expires_at: DateTime.add(now, 3600, :second)
+        })
+
+      {:ok, _deleted_stop_requests, deleted_jobs} = Job.claim_and_delete_expired_jobs(10)
+
+      assert deleted_jobs == 1
+      assert Zebra.LegacyRepo.get(Zebra.Models.Job, kept.id) != nil
+      assert Zebra.LegacyRepo.get(Zebra.Models.Task, task.id) != nil
+    end
+
+    test "keeps builds of jobs that were not deleted" do
+      past = DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second)
+
+      {:ok, other_task} = Support.Factories.Task.create()
+      {:ok, _} = Support.Factories.Job.create(:finished, %{build_id: nil, expires_at: past})
+
+      {:ok, _deleted_stop_requests, deleted_jobs} = Job.claim_and_delete_expired_jobs(10)
+
+      assert deleted_jobs == 1
+      assert Zebra.LegacyRepo.get(Zebra.Models.Task, other_task.id) != nil
+    end
   end
 
   describe ".create_copy" do
