@@ -4,6 +4,9 @@ defmodule HooksProcessor.Metrics do
   N minutes. The metrics that we send are:
 
     - hooks.processing.stuck.count
+    - hooks.processing.waiting_mergeable
+
+  The counts cover the whole DB, so run this in one pod only (START_METRICS).
   """
 
   alias HooksProcessor.Hooks.Model.HooksQueries
@@ -15,6 +18,9 @@ defmodule HooksProcessor.Metrics do
 
   # in seconds
   @deadline 24 * 60 * 60
+  # A hook waiting on GitHub mergeability is rescheduled every 2 minutes, 10
+  # times by default. Past this age the retries are gone, so it counts as stuck.
+  @waiting_overdue 45 * 60
 
   @provider "github"
 
@@ -41,22 +47,34 @@ defmodule HooksProcessor.Metrics do
   end
 
   def measure do
-    {:ok, hooks} = load_hooks()
-    total_stuck_hook_count = length(hooks)
+    measure_stuck()
+    measure_waiting_mergeable()
+  end
 
-    metric_name = "hooks.processing.stuck.count"
-    external_metric_name = "IncomingHooks.processing"
+  defp measure_stuck do
+    {:ok, count} = HooksQueries.count_hooks_stuck_in_processing(@provider, @treshold, @deadline, @waiting_overdue)
 
     Watchman.submit(
-      [internal: {metric_name, ["total"]}, external: {external_metric_name, [state: "stuck"]}],
-      total_stuck_hook_count
+      [internal: {"hooks.processing.stuck.count", ["total"]}, external: {"IncomingHooks.processing", [state: "stuck"]}],
+      count
     )
   rescue
     e ->
       LT.warn(e, "Failed to count stuck hooks")
   end
 
-  defp load_hooks do
-    HooksQueries.hooks_stuck_in_processing(@provider, @treshold, @deadline)
+  defp measure_waiting_mergeable do
+    {:ok, count} = HooksQueries.count_hooks_waiting_mergeable(@provider, @waiting_overdue)
+
+    Watchman.submit(
+      [
+        internal: {"hooks.processing.waiting_mergeable", ["total"]},
+        external: {"IncomingHooks.processing", [state: "waiting_mergeable"]}
+      ],
+      count
+    )
+  rescue
+    e ->
+      LT.warn(e, "Failed to count hooks waiting on mergeability")
   end
 end
