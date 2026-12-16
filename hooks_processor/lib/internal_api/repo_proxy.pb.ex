@@ -56,6 +56,9 @@ defmodule InternalApi.RepoProxy.Hook do
   field :pr_sha, 19, type: :string, json_name: "prSha"
   field :pr_mergeable, 22, type: :bool, json_name: "prMergeable"
   field :pr_branch_name, 23, type: :string, json_name: "prBranchName"
+  field :approval_include_secrets, 26, type: :bool, json_name: "approvalIncludeSecrets"
+  field :approval_enable_cache, 27, type: :bool, json_name: "approvalEnableCache"
+  field :pr_base_sha, 28, type: :string, json_name: "prBaseSha"
   field :tag_name, 14, type: :string, json_name: "tagName"
   field :branch_name, 16, type: :string, json_name: "branchName"
 end
