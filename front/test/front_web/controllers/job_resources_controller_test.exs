@@ -113,6 +113,13 @@ defmodule FrontWeb.JobResourcesControllerTest do
   defp metrics_status(code),
     do: fn _u, _h, _o -> {:ok, %HTTPoison.Response{status_code: code, body: ""}} end
 
+  # The conn the pipeline partial renders job boxes with: org plus the viewer's project permissions.
+  defp box_conn(org_id, project_view?) do
+    Phoenix.ConnTest.build_conn()
+    |> Plug.Conn.assign(:organization_id, org_id)
+    |> Plug.Conn.assign(:permissions, %{"project.view" => project_view?})
+  end
+
   defp enable(org_id), do: Support.Stubs.Feature.enable_feature(org_id, :job_resource_metrics)
   defp disable(org_id), do: Support.Stubs.Feature.disable_feature(org_id, :job_resource_metrics)
 
@@ -145,8 +152,11 @@ defmodule FrontWeb.JobResourcesControllerTest do
     end
 
     test "job boxes carry no resources marker", %{org_id: org_id} do
-      conn = Plug.Conn.assign(Phoenix.ConnTest.build_conn(), :organization_id, org_id)
-      assert FrontWeb.PipelineView.job_resources_data(%{id: "job-1"}, conn) == []
+      assert FrontWeb.PipelineView.job_resources_data(%{id: "job-1"}, box_conn(org_id, true)) ==
+               []
+
+      assert FrontWeb.PipelineView.job_resources_data(%{id: "job-1"}, box_conn(org_id, false)) ==
+               []
     end
 
     test "the workflow page has no side bar marker", %{conn: conn, workflow: workflow} do
@@ -190,6 +200,65 @@ defmodule FrontWeb.JobResourcesControllerTest do
         end
 
         assert_not_called(HTTPoison.get(:_, :_, :_))
+      end
+    end
+  end
+
+  describe "who sees the tab and the side bar" do
+    setup %{org_id: org_id} do
+      enable(org_id)
+      :ok
+    end
+
+    defp guest_on_public_project do
+      Support.Stubs.Project.switch_project_visibility(DB.first(:projects), "public")
+      Support.Stubs.PermissionPatrol.remove_all_permissions()
+    end
+
+    defp job_page(conn, job), do: conn |> get("/jobs/#{job.id}") |> html_response(200)
+
+    defp workflow_page(conn, workflow),
+      do: conn |> get("/workflows/#{workflow.id}") |> html_response(200)
+
+    test "a guest on a public project gets no tab, no side bar marker and no icon targets",
+         %{conn: conn, job: job, workflow: workflow, org_id: org_id} do
+      guest_on_public_project()
+
+      conn = get(conn, "/jobs/#{job.id}")
+      assert conn.assigns.authorization == :guest
+      refute html_response(conn, 200) =~ "/jobs/#{job.id}/resources"
+
+      refute workflow_page(recycle(conn), workflow) =~ "job-resource-metrics"
+
+      assert FrontWeb.PipelineView.job_resources_data(%{id: "job-1"}, box_conn(org_id, false)) ==
+               []
+    end
+
+    test "a member with project.view gets the tab, the side bar marker and icon targets",
+         %{conn: conn, job: job, workflow: workflow, org_id: org_id} do
+      assert job_page(conn, job) =~ "/jobs/#{job.id}/resources"
+      assert workflow_page(conn, workflow) =~ ~s(id="job-resource-metrics")
+
+      assert FrontWeb.PipelineView.job_resources_data(%{id: "job-1"}, box_conn(org_id, true)) ==
+               [job_resources_id: "job-1"]
+    end
+
+    test "with the feature off neither a member nor a guest sees them",
+         %{conn: conn, job: job, workflow: workflow, org_id: org_id} do
+      disable(org_id)
+
+      refute job_page(conn, job) =~ "/jobs/#{job.id}/resources"
+      refute workflow_page(conn, workflow) =~ "job-resource-metrics"
+
+      guest_on_public_project()
+      refute job_page(conn, job) =~ "/jobs/#{job.id}/resources"
+      refute workflow_page(conn, workflow) =~ "job-resource-metrics"
+
+      for project_view? <- [true, false] do
+        assert FrontWeb.PipelineView.job_resources_data(
+                 %{id: "job-1"},
+                 box_conn(org_id, project_view?)
+               ) == []
       end
     end
   end
@@ -277,7 +346,7 @@ defmodule FrontWeb.JobResourcesControllerTest do
 
     test "job boxes carry the resources marker, reused jobs point at the original job",
          %{org_id: org_id} do
-      conn = Plug.Conn.assign(Phoenix.ConnTest.build_conn(), :organization_id, org_id)
+      conn = box_conn(org_id, true)
 
       assert FrontWeb.PipelineView.job_resources_data(%{id: "job-1"}, conn) ==
                [job_resources_id: "job-1"]
