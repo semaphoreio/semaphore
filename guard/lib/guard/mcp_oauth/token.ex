@@ -7,7 +7,7 @@ defmodule Guard.McpOAuth.Token do
 
   require Logger
 
-  alias Guard.Repo
+  alias Guard.{FrontRepo, Repo}
   alias Guard.Store.McpOAuthAuthCode
   alias Guard.McpOAuth.{JWT, PKCE}
 
@@ -38,6 +38,7 @@ defmodule Guard.McpOAuth.Token do
       with {:ok, auth_code} <- lock_code(params),
            :ok <- validate_pkce(auth_code, params),
            :ok <- validate_redirect_uri(auth_code, params),
+           :ok <- validate_code_user(auth_code),
            {:ok, _} <- McpOAuthAuthCode.mark_code_used(auth_code),
            {:ok, token} <- create_token(auth_code) do
         build_response(token)
@@ -117,6 +118,22 @@ defmodule Guard.McpOAuth.Token do
         else
           {:error, error_response("invalid_grant", "redirect_uri does not match")}
         end
+    end
+  end
+
+  defp validate_code_user(auth_code) do
+    case FrontRepo.User.active_user_by_id(auth_code.user_id) do
+      {:ok, _user} ->
+        :ok
+
+      {:error, :not_found} ->
+        Logger.warning(
+          "[McpOAuth.Token] Refused a code for a blocked or deactivated user: " <>
+            "client=#{auth_code.client_id} user=#{auth_code.user_id}"
+        )
+
+        {:error,
+         error_response("invalid_grant", "Invalid, expired, or already used authorization code")}
     end
   end
 
