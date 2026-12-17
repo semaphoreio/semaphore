@@ -16,7 +16,8 @@ defmodule Zebra.Workers.JobRequestFactory.OpenIDConnect do
   def load(job, repo_env_vars, org, proj, job_type \\ :pipeline_job, spec_env_vars \\ []) do
     if enabled?(job.organization_id) do
       Watchman.benchmark("zebra.external.secrethub.generate_open_id_token", fn ->
-        {wf_id, ppl_id} = find_wf_and_ppl_ids(job)
+        task = find_task(job)
+        {wf_id, ppl_id} = wf_and_ppl_ids(task)
 
         repo = find_env_var(repo_env_vars, "SEMAPHORE_GIT_REPO_NAME")
         ref_type = find_env_var(repo_env_vars, "SEMAPHORE_GIT_REF_TYPE")
@@ -41,7 +42,7 @@ defmodule Zebra.Workers.JobRequestFactory.OpenIDConnect do
             git_pull_request_number: find_env_var(repo_env_vars, "SEMAPHORE_GIT_PR_NUMBER"),
             git_pull_request_branch: find_env_var(repo_env_vars, "SEMAPHORE_GIT_PR_BRANCH"),
             org_username: org.org_username,
-            job_type: to_string(job_type),
+            job_type: oidc_job_type(job_type, task),
             repo_slug: find_env_var(repo_env_vars, "SEMAPHORE_GIT_REPO_SLUG"),
             user_id: fetch_pipeline_actor(spec_env_vars, job_type),
             triggerer: construct_triggerer(wf_id, ppl_id, job.id, spec_env_vars, job_type)
@@ -62,16 +63,25 @@ defmodule Zebra.Workers.JobRequestFactory.OpenIDConnect do
     end
   end
 
-  defp find_wf_and_ppl_ids(job) do
-    if job.build_id do
-      {:ok, task} = Zebra.Models.Task.find(job.build_id)
+  # debug jobs have no task
+  defp find_task(%{build_id: nil}), do: nil
 
-      {task.workflow_id, task.ppl_id}
-    else
-      # debug jobs don't have have this info
-      {"", ""}
-    end
+  defp find_task(job) do
+    {:ok, task} = Zebra.Models.Task.find(job.build_id)
+    task
   end
+
+  defp wf_and_ppl_ids(nil), do: {"", ""}
+  defp wf_and_ppl_ids(task), do: {task.workflow_id, task.ppl_id}
+
+  # Plumber schedules a pipeline's single compilation (initialization) task with
+  # request_token = ppl_id (Ppl.TaskClient.Compilation); every other task gets a
+  # distinct token. Only the OIDC claim changes: SEMAPHORE_JOB_TYPE stays pipeline_job.
+  defp oidc_job_type(:pipeline_job, %{ppl_id: ppl_id, build_request_id: ppl_id})
+       when is_binary(ppl_id),
+       do: "pipeline_init_job"
+
+  defp oidc_job_type(job_type, _task), do: to_string(job_type)
 
   defp find_env_var(env_vars, name) do
     var = Enum.find(env_vars, fn e -> e["name"] == name end)

@@ -109,14 +109,48 @@ defmodule Zebra.Workers.JobRequestFactory.OpenIDConnectTest do
 
       assert load_user_id(ctx, spec_env_vars) == "pusher"
     end
+
+    test "sends pipeline_init_job for the pipeline's compilation task", ctx do
+      ppl_id = Ecto.UUID.generate()
+      {:ok, task} = Support.Factories.Task.create(%{ppl_id: ppl_id, build_request_id: ppl_id})
+      {:ok, job} = Support.Factories.Job.create(:pending, %{build_id: task.id})
+
+      assert load_job_type(ctx, job, :pipeline_job) == "pipeline_init_job"
+    end
+
+    test "sends pipeline_job for block tasks", ctx do
+      assert load_job_type(ctx, ctx.job, :pipeline_job) == "pipeline_job"
+    end
+
+    test "sends pipeline_job for a block job named Compilation", ctx do
+      {:ok, task} = Support.Factories.Task.create()
+
+      {:ok, job} =
+        Support.Factories.Job.create(:pending, %{build_id: task.id, name: "Compilation"})
+
+      assert load_job_type(ctx, job, :pipeline_job) == "pipeline_job"
+    end
+
+    test "sends the debug job types unchanged", ctx do
+      {:ok, job} = Support.Factories.Job.create(:pending, %{build_id: nil})
+
+      assert load_job_type(ctx, job, :debug_job) == "debug_job"
+      assert load_job_type(ctx, job, :project_debug_job) == "project_debug_job"
+    end
   end
 
-  defp load_user_id(ctx, spec_env_vars, job_type \\ :pipeline_job) do
+  defp load_job_type(ctx, job, job_type),
+    do: load_request(ctx, job, job_type, ctx.spec_env_vars).job_type
+
+  defp load_user_id(ctx, spec_env_vars, job_type \\ :pipeline_job),
+    do: load_request(ctx, ctx.job, job_type, spec_env_vars).user_id
+
+  defp load_request(ctx, job, job_type, spec_env_vars) do
     assert {:ok, [%{"name" => "SEMAPHORE_OIDC_TOKEN"}]} =
-             OpenIDConnect.load(ctx.job, [], ctx.org, ctx.project, job_type, spec_env_vars)
+             OpenIDConnect.load(job, [], ctx.org, ctx.project, job_type, spec_env_vars)
 
     assert_receive {:oidc_request, req}
-    req.user_id
+    req
   end
 
   describe "construct_triggerer/1" do

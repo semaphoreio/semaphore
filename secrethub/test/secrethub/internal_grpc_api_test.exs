@@ -1013,6 +1013,53 @@ defmodule Secrethub.InternalGrpcApi.Test do
                "testera:#{project_id}:#{repo}:br:heads/main"
     end
 
+    test "pipeline_init_job only changes the job_type value, not the claim or tag keys" do
+      Support.FakeServices.enable_features(["open_id_connect_aws_tags"])
+      project_id = Ecto.UUID.generate()
+
+      req =
+        GenerateOpenIDConnectTokenRequest.new(
+          org_id: Ecto.UUID.generate(),
+          org_username: "testera",
+          expires_in: 3600,
+          subject: "org:testera:project:#{project_id}:repo:my-repo:ref_type:branch:ref:main",
+          project_id: project_id,
+          workflow_id: Ecto.UUID.generate(),
+          pipeline_id: Ecto.UUID.generate(),
+          job_id: Ecto.UUID.generate(),
+          git_branch_name: "main",
+          repository_name: "my-repo",
+          git_ref_type: "branch",
+          git_ref: "refs/heads/main",
+          repo_slug: "renderedtext/front",
+          triggerer: "h:f-i:f"
+        )
+
+      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+
+      [{job_token, job_claims}, {init_token, init_claims}] =
+        for job_type <- ["pipeline_job", "pipeline_init_job"] do
+          req = %{req | job_type: job_type}
+
+          assert {:ok, response} = SecretService.Stub.generate_open_id_connect_token(channel, req)
+          assert {true, jwt, _} = Secrethub.OpenIDConnect.JWT.verify(response.token)
+          {response.token, jwt.fields}
+        end
+
+      assert init_claims["job_type"] == "pipeline_init_job"
+
+      assert Map.keys(init_claims) == Map.keys(job_claims)
+
+      init_tags = init_claims["https://aws.amazon.com/tags"]
+      job_tags = job_claims["https://aws.amazon.com/tags"]
+      assert init_tags["principal_tags"]["job_type"] == ["pipeline_init_job"]
+      assert Map.keys(init_tags["principal_tags"]) == Map.keys(job_tags["principal_tags"])
+      assert init_tags["transitive_tag_keys"] == job_tags["transitive_tag_keys"]
+
+      # the 5 extra characters appear twice (claim and principal tag), base64-encoded
+      assert (byte_size(init_token) - byte_size(job_token)) in 0..16
+    end
+
     test "sub127 claim sanitizes values, trims refs/ prefix, caps lengths, and stays within 127 chars" do
       long_org = String.duplicate("org-with:colon:", 10)
       long_repo = String.duplicate("repo-with:colon:", 10)
