@@ -50,7 +50,7 @@ class Policy::Sobelow < Policy
           command = [
             "mix local.hex --force",
             "mix local.rebar --force",
-            "mix escript.install hex sobelow --force"
+            "mix escript.install hex sobelow 0.19.0 --force"
           ]
 
           `#{command.join(" && ")}`
