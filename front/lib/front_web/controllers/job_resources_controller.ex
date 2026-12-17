@@ -8,7 +8,7 @@ defmodule FrontWeb.JobResourcesController do
   use FrontWeb, :controller
 
   alias Front.{Async, JobMetrics}
-  alias Front.Models.{Organization, Pipeline, RepoProxy, Workflow}
+  alias Front.Models.{Job, Organization, Pipeline, RepoProxy, Workflow}
   alias FrontWeb.Plugs
 
   # The service reports `running` until it finalizes, which can lag the job's end for a long time.
@@ -175,9 +175,13 @@ defmodule FrontWeb.JobResourcesController do
   end
 
   # Self-hosted jobs report no metrics: skip the call.
+  # A reused job never ran: its metrics are recorded under the job that did. The copy carries
+  # that job's timeline and machine type, so only the id changes.
   defp fetch(conn, job, opts \\ [])
   defp fetch(_conn, %{self_hosted: true}, _opts), do: {:error, :not_found}
-  defp fetch(conn, job, opts), do: JobMetrics.fetch(conn.assigns.organization_id, job.id, opts)
+
+  defp fetch(conn, job, opts),
+    do: JobMetrics.fetch(conn.assigns.organization_id, Job.source_job_id(job), opts)
 
   defp require_feature(conn, _opts) do
     if JobMetrics.enabled?(conn.assigns[:organization_id]) do
