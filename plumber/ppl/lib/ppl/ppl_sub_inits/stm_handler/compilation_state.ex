@@ -58,6 +58,7 @@ defmodule Ppl.PplSubInits.STMHandler.CompilationState do
     else
       {:error, {:not_found, error}} ->
         LT.warn(error, "Failed to fetch compilation logs from artifacts for pipeline #{ppl_req.id}")
+        send_output_missing_metric("logs")
         {:ok, fn _, _ -> {:ok, prepare_failing_params(ppl_req.request_args, "")} end}
 
       error -> error
@@ -74,6 +75,7 @@ defmodule Ppl.PplSubInits.STMHandler.CompilationState do
     else
       {:error, {:not_found, error}} ->
         LT.warn(error, "Failed to fetch compiled yaml from artifacts for pipeline #{ppl_req.id}")
+        send_output_missing_metric("yaml")
         {:ok, fn _, _ -> {:ok, prepare_failing_params(ppl_req.request_args, "")} end}
 
       error -> error
@@ -87,6 +89,17 @@ defmodule Ppl.PplSubInits.STMHandler.CompilationState do
   # If it is not "done" we treat task as "running"
   defp transition_to_state(_ppl_req, _state, _result),
     do: {:ok, fn _, _ -> {:ok, %{state: "compilation"}} end}
+
+  # epilogue_always_cmds uploads both files, so a missing one means the job ended
+  # before uploading. PipelineInitializations.state counts these as failed-stuck,
+  # like Beholder aborts; this metric tells them apart. It is sent before the
+  # transition commits, so a retried transition counts the same init again.
+  defp send_output_missing_metric(artifact) do
+    Watchman.increment(
+      internal: {"StateWatch.compilation_output_missing", ["PplSubInits", artifact]},
+      external: {"PipelineInitializations.compilation_output_missing", [artifact: artifact]}
+    )
+  end
 
   defp fetch_file(ppl_req, art_id, wf_id, partial_path) do
     path = "compilation/#{ppl_req.id}-" <> partial_path
