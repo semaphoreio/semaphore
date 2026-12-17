@@ -15,6 +15,7 @@ import { LiveSettings } from "./components/live_settings"
 import { EventsFetcher } from "./events_fetcher"
 import { Render } from "./render"
 import { SleepDetector } from "../sleep_detector"
+import { Events } from "./events"
 
 export class JobLogs {
   static init() {
@@ -29,12 +30,40 @@ export class JobLogs {
     return new JobLogs(config)
   }
 
+  //
+  // Releases everything this page owns, so a Turbo visit does not leave a log
+  // stream, a render loop or a sleep detector running against a body that has
+  // been swapped out. The click handlers are delegated off document.body,
+  // which Turbo replaces, so they go away on their own.
+  //
+  static stop() {
+    if (JobLogs.pendingTimeout) {
+      clearTimeout(JobLogs.pendingTimeout)
+      JobLogs.pendingTimeout = null
+    }
+
+    JobLogs.artifactRequest?.abort()
+    JobLogs.artifactRequest = null
+    JobLogs.layout?.disconnect()
+    JobLogs.layout = null
+    State.onUpdate(null)
+    EventsFetcher.stop()
+    Render.stop()
+    SleepDetector.stop()
+    Live.disconnect()
+    Highlight.disconnect()
+    Timer.stop()
+    Events.reset()
+  }
+
   constructor(config) {
     this.slept = false
     this.config = config
     this.startTime = performance.now();
     this.metricTags = [];
 
+    // Module level singletons that outlive the page under Turbo.
+    JobLogs.stop()
     State.init(config.logState)
 
     SleepDetector.init(() => {
@@ -47,7 +76,7 @@ export class JobLogs {
 
   start() {
     if (State.get("state") == "pending") {
-      setTimeout(this.start.bind(this), 5000)
+      JobLogs.pendingTimeout = setTimeout(this.start.bind(this), 5000)
       return
     }
 
@@ -59,8 +88,12 @@ export class JobLogs {
       return
     }
 
-    fetch(this.config.artifactLogsURL, {method: "HEAD"})
+    const request = new AbortController()
+    JobLogs.artifactRequest = request
+    return fetch(this.config.artifactLogsURL, {method: "HEAD", signal: request.signal})
       .then(response => {
+        if (request.signal.aborted) { return }
+
         if(response.ok) {
           State.set("trimmed_logs", true)
           return
@@ -73,7 +106,9 @@ export class JobLogs {
             throw new Error(`Unexpected response status: ${response.status}`);
         }
       })
-      .catch(error => {
+      .catch(() => {
+        if (request.signal.aborted) { return }
+
         if(State.get("fetching") == "ready") {
           this.startLogs()
         }
@@ -88,7 +123,7 @@ export class JobLogs {
       jumps: "#job-log-jump"
     }
 
-    new Layout.MaxHeight(divs.logs, 50, 800)
+    JobLogs.layout = new Layout.MaxHeight(divs.logs, 50, 800, "resize.jobLogs")
     Timer.init();
 
     this.components = {

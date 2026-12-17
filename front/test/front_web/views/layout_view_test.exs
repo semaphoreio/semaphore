@@ -53,16 +53,31 @@ defmodule FrontWeb.LayoutViewTest do
     end
   end
 
-  describe "turbo_full_reload_page?/1" do
-    defp conn_with_js(js), do: %Plug.Conn{assigns: %{js: js}}
+  defp conn_with_js(js), do: %Plug.Conn{assigns: %{js: js}}
 
+  describe "turbo_cache_control/1" do
+    test "never restores a snapshot of a rendered job log" do
+      assert @view.turbo_cache_control(conn_with_js(:logs)) == "no-cache"
+      assert @view.turbo_cache_control(conn_with_js("logs")) == "no-cache"
+    end
+
+    test "keeps history snapshots without previews on other pages" do
+      assert @view.turbo_cache_control(conn_with_js(:workflow_view)) == "no-preview"
+      assert @view.turbo_cache_control(%Plug.Conn{}) == "no-preview"
+    end
+  end
+
+  describe "turbo_full_reload_page?/1" do
     test "opts pages owning long lived client state out of Turbo rendering" do
       assert FrontWeb.LayoutView.turbo_full_reload_page?(conn_with_js(:workflow_editor))
-      assert FrontWeb.LayoutView.turbo_full_reload_page?(conn_with_js(:logs))
     end
 
     test "matches the assign whether it is an atom or a string" do
       assert FrontWeb.LayoutView.turbo_full_reload_page?(conn_with_js("workflow_editor"))
+    end
+
+    test "lets the job log page render through Turbo now that it tears itself down" do
+      refute FrontWeb.LayoutView.turbo_full_reload_page?(conn_with_js(:logs))
     end
 
     test "lets every other page render through Turbo" do
