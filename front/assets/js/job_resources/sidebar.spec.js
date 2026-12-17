@@ -174,6 +174,49 @@ describe("JobMetricsSidebar", () => {
     expect(body().dataset.state).to.equal("none");
   });
 
+  it("job boxes added later are decorated, until stop()", async () => {
+    page();
+    JobMetricsSidebar.init();
+    document.body.insertAdjacentHTML("beforeend", '<a href="/jobs/job-3" data-job-resources-id="job-3"><div>job-3 name</div></a>');
+    await flush();
+    expect(icon("job-3")).to.not.equal(null);
+
+    JobMetricsSidebar.stop();
+    document.body.insertAdjacentHTML("beforeend", '<a href="/jobs/job-4" data-job-resources-id="job-4"><div>job-4 name</div></a>');
+    await flush();
+    expect(icon("job-4")).to.equal(null);
+  });
+
+  it("Escape closes the side bar; stop() removes the side bar and the same document listener init() added", async () => {
+    const add = sinon.spy(document, "addEventListener");
+    const remove = sinon.spy(document, "removeEventListener");
+    fetch.returns(response(summary(false)));
+    page();
+    JobMetricsSidebar.init();
+    icon("job-1").click();
+    await flush();
+    expect(document.querySelector(".jrm-side").classList.contains("open")).to.equal(true);
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
+    expect(document.querySelector(".jrm-side").classList.contains("open")).to.equal(false);
+
+    JobMetricsSidebar.stop();
+    expect(document.querySelector(".jrm-side")).to.equal(null);
+    const added = add.getCalls().filter((c) => c.args[0] === "keydown");
+    expect(added).to.have.length(1);
+    expect(remove.getCalls().some((c) => c.args[0] === "keydown" && c.args[1] === added[0].args[1])).to.equal(true);
+  });
+
+  it("init() again, as on the next Turbo visit, keeps one document listener", () => {
+    page();
+    JobMetricsSidebar.init();
+    const add = sinon.spy(document, "addEventListener");
+    const remove = sinon.spy(document, "removeEventListener");
+    JobMetricsSidebar.init();
+    const added = add.getCalls().filter((c) => c.args[0] === "keydown");
+    expect(added).to.have.length(1);
+    expect(remove.getCalls().some((c) => c.args[0] === "keydown" && c.args[1] === added[0].args[1])).to.equal(true);
+  });
+
   describe("running job", () => {
     let clock;
     beforeEach(() => {
@@ -218,6 +261,20 @@ describe("JobMetricsSidebar", () => {
       const n = fetch.callCount;
       await clock.tickAsync(20000);
       expect(fetch.callCount).to.equal(n);
+    });
+
+    it("stop(), as on a Turbo navigation, ends polling for an open running job", async () => {
+      fetch.onFirstCall().returns(response(live));
+      fetch.returns(response({ mode: "delta", running: true, cursor: "c2", entries: [] }));
+      page();
+      JobMetricsSidebar.init();
+      icon("job-1").click();
+      await clock.tickAsync(2000);
+      expect(fetch.callCount).to.equal(2);
+
+      JobMetricsSidebar.stop();
+      await clock.tickAsync(60000);
+      expect(fetch.callCount).to.equal(2);
     });
 
     it("loads the finished summary once the job is done", async () => {
