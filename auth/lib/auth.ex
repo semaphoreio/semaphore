@@ -5,6 +5,7 @@ defmodule Auth do
   use Sentry.PlugCapture
 
   plug(Auth.RefuseXSemaphoreHeaders)
+  plug(Auth.EnsureIdentityHeaders)
 
   plug(Plug.Logger, log: :debug)
   plug(RemoteIp, proxies: {__MODULE__, :proxies, []})
@@ -52,6 +53,12 @@ defmodule Auth do
     else
       redirect_to_id_page(conn)
     end
+  end
+
+  match "/exauth/api:path/*rest", host: "id." do
+    log_request(conn, "id.#{Application.fetch_env!(:auth, :domain)}/api")
+
+    send_resp(conn, 404, "")
   end
 
   #

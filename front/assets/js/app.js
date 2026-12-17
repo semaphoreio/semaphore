@@ -53,6 +53,7 @@ import { CronParser } from "./cron_parser";
 import { SelfHostedAgents } from "./self_hosted_agents/main.js";
 import { PreFlightChecks } from "./pre_flight_checks";
 import { AuditLogs } from "./audit.js";
+import { AuditCsvExport } from "./audit/csv_export.js";
 import { Tasks } from "./tasks";
 import { DeployKeyConfig } from "./project_settings/deploy_key_config"
 import { WebhookConfig } from "./project_settings/webhook_config"
@@ -70,6 +71,8 @@ import { default as EditPerson } from "./people/edit_person";
 import { default as SyncPeople } from "./people/sync_people";
 import { default as ServiceAccounts } from "./service_accounts";
 import { default as Report } from "./report";
+import { JobResources } from "./job_resources/job_resources";
+import { JobMetricsSidebar } from "./job_resources/sidebar";
 import { initPylonChatDraggable } from "./pylon_chat_draggable";
 
 import { InitializingScreen } from "./project_onboarding/initializing";
@@ -156,6 +159,9 @@ export var App = {
   audit_logs: function () {
     window.auditLogs = AuditLogs.init()
   },
+  audit_csv_export: function () {
+    window.auditCsvExport = AuditCsvExport.init()
+  },
   offboarding: function () {
     Offboarding.init();
   },
@@ -179,6 +185,7 @@ export var App = {
     window.WorkflowEditor = WorkflowEditor.init();
   },
   workflow_view: function () {
+    JobMetricsSidebar.init();
     window.Diagram = Diagram;
     window.Switch = Switch;
     window.InteractivePipelineTree = InteractivePipelineTree;
@@ -499,6 +506,9 @@ export var App = {
       config: InjectedDataByBackend.GetStartedConfig,
     })
   },
+  job_resources: function () {
+    JobResources.init(document.getElementById("job-resources"), InjectedDataByBackend.JobResources);
+  },
   report: function() {
     Report({
       dom: islandRoot(document.getElementById("report-app")),
@@ -573,6 +583,11 @@ export var App = {
     Timer.stop();
     DiagramDrag.stop();
     unmountIslands();
+
+    if (window.auditCsvExport) {
+      window.auditCsvExport.dispose();
+      window.auditCsvExport = null;
+    }
 
     if (window.FaviconUpdater) {
       window.FaviconUpdater.stop();
