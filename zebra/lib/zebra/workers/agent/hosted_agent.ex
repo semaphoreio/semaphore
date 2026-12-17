@@ -87,13 +87,15 @@ defmodule Zebra.Workers.Agent.HostedAgent do
     |> Task.await(:infinity)
   end
 
-  def release(job) do
+  def release(job, opts \\ []) do
+    timeout = Keyword.get(opts, :timeout, 30_000)
+
     Watchman.benchmark("zebra.external.chmura.occupy", fn ->
       Logger.info("Releasing agent for job '#{job.id}' agent_id: '#{job.agent_id}'")
 
       request = ReleaseAgentRequest.new(agent_id: job.agent_id)
 
-      case Stub.release_agent(channel(), request, timeout: 30_000) do
+      case Stub.release_agent(channel(), request, timeout: timeout) do
         {:ok, _} ->
           :ok
 

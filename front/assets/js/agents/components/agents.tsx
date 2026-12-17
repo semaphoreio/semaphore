@@ -63,7 +63,7 @@ export const SelfHostedList = () => {
           <div className="mt3">
             <a
               className="btn btn-primary"
-              onClick={() => navigate(`/self_hosted/new`)}
+              onClick={() => void navigate(`/self_hosted/new`)}
             >
               Add your first self-hosted agent
             </a>
@@ -90,14 +90,14 @@ export const SelfHostedList = () => {
               <SelectableAgent
                 key={idx}
                 className={`w5-ns pa3 br3 mh2 mb3 hover-border-black bg-white shadow-1 dark-gray pointer`}
-                onClick={() => navigate(`/self_hosted/${agent.name}`)}
+                onClick={() => void navigate(`/self_hosted/${agent.name}`)}
               >
                 <AgentItem item={agent}/>
               </SelectableAgent>
             ))}
             {config.accessProvider.canManageAgents() && (
               <a
-                onClick={() => navigate(`/self_hosted/new`)}
+                onClick={() => void navigate(`/self_hosted/new`)}
                 className="w5-ns link shadow-1 pa3 br3 mh2 mb3 flex items-center justify-center btn-primary pointer"
               >
                 <span className="material-symbols-outlined mr1 f2 b">add</span>

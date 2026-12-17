@@ -1228,12 +1228,13 @@ Using job matrices causes Semaphore to run an [initialization job](./pipelines#i
 
 ## Job priority {#priority}
 
-Every job in Semaphore has an internal priority value from 0 to 100. Job prioritization determines which jobs will get a machine assigned first when all agents are in use.
+Every job has a priority from 0 to 100, with 100 being the highest. When selecting jobs to schedule
+from an organization's queue, Semaphore considers higher-priority jobs first.
 
-The priority of a job matters when there are more jobs than available agents. Because paid plans do not enforce limits on the number of available agents, the job priority value is only useful in two situations:
-
-- For projects on organizations on free and open source plans. These plans enforce concurrency limits
-- For projects running on a limited number of [self-hosted agents](./self-hosted)
+For both Semaphore Cloud machines and [self-hosted agents](./self-hosted), a job starts when a
+compatible agent is available and the organization's applicable concurrency and machine quotas
+allow it to run. See [Quotas and limits](../reference/quotas-and-limits) for details and instructions
+on checking quota usage.
 
 ### Default priorities {#default-priority}
 

@@ -178,7 +178,7 @@ defmodule FrontWeb.LayoutView do
     cond do
       :VIOLATION_OF_TOS in suspensions ->
         {:error,
-         "Our abuse detector has flagged your organization. All processing is blocked. If you think this is a mistake, please contact support."}
+         "Our abuse detector has flagged your organization. All processing is blocked. If you think this is a mistake, please reach out to abuseprevention@semaphore.io."}
 
       :REPEATED_FAILED_CHARGES in suspensions ->
         {:error,

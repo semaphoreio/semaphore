@@ -28,7 +28,7 @@ export const New = () => {
         dispatchSelfHostedAgent({ type: `SET_TOKEN`, value: agentType.token });
 
         dispatchSelfHostedAgent({ type: `JUST_CREATED` });
-        navigate(`/self_hosted/${agentType.name}`);
+        void navigate(`/self_hosted/${agentType.name}`);
       })
       .catch(Notice.error)
       .finally(() => {
@@ -90,7 +90,7 @@ export const New = () => {
               </button>
 
               <button
-                onClick={() => navigate(`/`)}
+                onClick={() => void navigate(`/`)}
                 className="btn btn-secondary ml2"
               >
                 Cancel
@@ -127,7 +127,7 @@ export const NewAgentPage = () => {
         dispatchSelfHostedAgent({ type: `SET_TOKEN`, value: agentType.token });
 
         dispatchSelfHostedAgent({ type: `JUST_CREATED` });
-        navigate(`/self_hosted/${agentType.name}`);
+        void navigate(`/self_hosted/${agentType.name}`);
       })
       .catch(Notice.error)
       .finally(() => {
@@ -189,7 +189,7 @@ export const NewAgentPage = () => {
               </button>
 
               <button
-                onClick={() => navigate(`/`)}
+                onClick={() => void navigate(`/`)}
                 className="btn btn-secondary ml2"
               >
                 Cancel
