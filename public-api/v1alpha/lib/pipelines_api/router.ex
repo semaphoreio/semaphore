@@ -266,6 +266,13 @@ defmodule PipelinesAPI.Router do
 
   match("/logs/:job_id", via: :get, to: PipelinesAPI.Logs.Get)
 
+  match("/metrics/jobs/:job_id/series", via: :get, to: PipelinesAPI.Metrics.JobSeries)
+  match("/metrics/jobs/:job_id", via: :get, to: PipelinesAPI.Metrics.Job)
+  match("/metrics/jobs", via: :get, to: PipelinesAPI.Metrics.Jobs)
+  match("/metrics/pipelines/:pipeline_id", via: :get, to: PipelinesAPI.Metrics.Pipeline)
+  match("/metrics/commands", via: :get, to: PipelinesAPI.Metrics.Commands)
+  match("/metrics/usage", via: :get, to: PipelinesAPI.Metrics.Usage)
+
   get "/health_check/ping" do
     send_resp(conn, 200, "pong")
   end
