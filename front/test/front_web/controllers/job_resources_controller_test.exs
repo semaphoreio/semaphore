@@ -66,7 +66,8 @@ defmodule FrontWeb.JobResourcesControllerTest do
             machine_type: "f1-standard-2",
             self_hosted: opts[:self_hosted],
             name: task_job.name,
-            index: task_job.index
+            index: task_job.index,
+            original_job_id: opts[:original_job_id] || ""
           )
       )
     end)
@@ -545,6 +546,58 @@ defmodule FrontWeb.JobResourcesControllerTest do
       with_mock HTTPoison, get: metrics_status(500) do
         assert %{"mode" => "unavailable"} =
                  conn |> get("/jobs/#{job.id}/resources/data.json") |> json_response(503)
+      end
+    end
+
+    test "a reused job reads the metrics of the job that ran", %{
+      conn: conn,
+      job: job,
+      org_id: org_id
+    } do
+      source_id = Ecto.UUID.generate()
+      stub_job_describe(state: :FINISHED, self_hosted: false, original_job_id: source_id)
+
+      with_mock HTTPoison, get: metrics_ok(org_id, source_id) do
+        assert conn |> get("/jobs/#{job.id}/resources") |> html_response(200) =~ "make test"
+
+        assert conn
+               |> get("/jobs/#{job.id}/resources/data.json")
+               |> json_response(200)
+               |> Map.fetch!("mode") == "analysis"
+
+        assert conn
+               |> get("/jobs/#{job.id}/resources/summary.json")
+               |> json_response(200)
+               |> Map.fetch!("mode") == "ok"
+
+        assert_called(
+          HTTPoison.get(
+            "#{@url}/internal/v1/jobs/#{source_id}/metrics?org_id=#{org_id}&points=600",
+            :_,
+            :_
+          )
+        )
+
+        refute Enum.any?(call_history(HTTPoison), fn {_, {_, :get, [url | _]}, _} ->
+                 url =~ job.id
+               end)
+      end
+    end
+
+    test "a job that ran reads its own metrics", %{conn: conn, job: job, org_id: org_id} do
+      with_mock HTTPoison, get: metrics_ok(org_id, job.id) do
+        assert conn
+               |> get("/jobs/#{job.id}/resources/summary.json")
+               |> json_response(200)
+               |> Map.fetch!("mode") == "ok"
+
+        assert_called(
+          HTTPoison.get(
+            "#{@url}/internal/v1/jobs/#{job.id}/metrics?org_id=#{org_id}&points=600",
+            :_,
+            :_
+          )
+        )
       end
     end
 
