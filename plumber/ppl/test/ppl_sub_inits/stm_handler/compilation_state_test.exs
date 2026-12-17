@@ -134,7 +134,7 @@ defmodule Ppl.PplSubInits.STMHandler.CompilationState.Test do
       assert result.result == "failed"
       assert result.result_reason == "malformed"
       assert result.error_description == expected_logs()
-      refute output_missing_metric_sent?()
+      assert_not_called Watchman.increment(output_missing_metric(:_))
     end
 
     GrpcMock.verify!(ProjectServiceMock)
@@ -260,7 +260,7 @@ defmodule Ppl.PplSubInits.STMHandler.CompilationState.Test do
       assert result.result == "failed"
       assert result.result_reason == "stuck"
       assert result.error_description == expected_logs(:generic)
-      refute output_missing_metric_sent?()
+      assert_not_called Watchman.increment(output_missing_metric(:_))
     end
 
     GrpcMock.verify!(ProjectServiceMock)
@@ -382,7 +382,7 @@ defmodule Ppl.PplSubInits.STMHandler.CompilationState.Test do
       ])  do
       assert {:ok, exit_func} = CompilationState.scheduling_handler(psi)
       assert {:ok, %{state: "regular_init"}} == exit_func.(:repo, :changes)
-      refute output_missing_metric_sent?()
+      assert_not_called Watchman.increment(output_missing_metric(:_))
 
       assert {:ok, ppl_or} = PplOriginsQueries.get_by_id(ppl_id)
       assert ppl_or.initial_definition == expected_definition()
@@ -443,15 +443,6 @@ defmodule Ppl.PplSubInits.STMHandler.CompilationState.Test do
       internal: {"StateWatch.compilation_output_missing", ["PplSubInits", artifact]},
       external: {"PipelineInitializations.compilation_output_missing", [artifact: artifact]}
     ]
-  end
-
-  defp output_missing_metric_sent? do
-    calls = for {_pid, {Watchman, :increment, [args]}, _result} <- :meck.history(Watchman), do: args
-
-    Enum.any?(calls, fn args ->
-      Keyword.keyword?(args) and
-        match?({"PipelineInitializations.compilation_output_missing", _}, args[:external])
-    end)
   end
 
   defp expected_definition() do
