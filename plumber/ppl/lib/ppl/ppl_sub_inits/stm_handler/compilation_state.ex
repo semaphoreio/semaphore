@@ -90,10 +90,9 @@ defmodule Ppl.PplSubInits.STMHandler.CompilationState do
   defp transition_to_state(_ppl_req, _state, _result),
     do: {:ok, fn _, _ -> {:ok, %{state: "compilation"}} end}
 
-  # epilogue_always_cmds uploads both files, so a missing one means the job ended
-  # before uploading. PipelineInitializations.state counts these as failed-stuck,
-  # like Beholder aborts; this metric tells them apart. It is sent before the
-  # transition commits, so a retried transition counts the same init again.
+  # epilogue_always_cmds pushes both files, so a 404 usually means the job
+  # never produced or uploaded them. Sent before the transition commits, so a
+  # retried transition counts the same init again.
   defp send_output_missing_metric(artifact) do
     Watchman.increment(
       internal: {"StateWatch.compilation_output_missing", ["PplSubInits", artifact]},
