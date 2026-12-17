@@ -49,6 +49,15 @@ defmodule Front.JobMetrics do
 
   def enabled?(_), do: false
 
+  @doc """
+  True when the Resources tab and the side bar are shown to this viewer: the feature is
+  enabled and the viewer has project.view, which every resources route requires.
+  """
+  def visible?(%Plug.Conn{assigns: assigns}) do
+    permissions = assigns[:permissions] || %{}
+    permissions["project.view"] == true and enabled?(assigns[:organization_id])
+  end
+
   # Reads are paged by the service (about 1 MiB each, `more: true` until caught up).
   # A finished job is read with `points`: the service returns the whole series folded into
   # that many time buckets in one response. If the service answers in pages anyway, front reads
