@@ -140,17 +140,17 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
     expect([...openBlocks.value]).to.deep.equal([after.id, run.id]);
   });
 
-  test(`"Open matches" opens the tab that holds all of a pipeline's matches, and leaves a pipeline with matches on both`, () => {
+  test(`"Open matches" opens the tab that holds all of a pipeline's matches, leaves a pipeline with matches on both, and moves one with matches on both off Init`, () => {
     const only = (id: string) => ({ ...pipeline({ after: true }), id });
-    const [a, b, c] = [only(`a`), only(`b`), only(`c`)];
-    for (const p of [a, b, c]) for (const blk of p.blocks) Object.assign(blk, { pipeline: p, id: `${p.id}/${blk.name}` });
-    pipelineTabs.value = new Map([[`b`, `after`], [`c`, `after`]]);
-    const blocks = [a.blocks[1], b.blocks[0], c.blocks[0], c.blocks[1]];
-    const h: Hits = { active: true, jobs: new Set(blocks.flatMap((blk) => blk.jobs)), blocks: new Set(blocks), pipelines: new Set([a, b, c]), perPipeline: new Map(), ordered: blocks.flatMap((blk) => blk.jobs) };
+    const [a, b, c, d] = [only(`a`), only(`b`), only(`c`), only(`d`)];
+    for (const p of [a, b, c, d]) for (const blk of p.blocks) Object.assign(blk, { pipeline: p, id: `${p.id}/${blk.name}` });
+    pipelineTabs.value = new Map([[`b`, `after`], [`c`, `after`], [`d`, `init`]]);
+    const blocks = [a.blocks[1], b.blocks[0], c.blocks[0], c.blocks[1], d.blocks[0], d.blocks[1]];
+    const h: Hits = { active: true, jobs: new Set(blocks.flatMap((blk) => blk.jobs)), blocks: new Set(blocks), pipelines: new Set([a, b, c, d]), perPipeline: new Map(), ordered: blocks.flatMap((blk) => blk.jobs) };
 
     openMatches(h);
-    expect([...pipelineTabs.value]).to.deep.equal([[`b`, `run`], [`c`, `after`], [`a`, `after`]]);
-    expect([...openPipelines.value]).to.deep.equal([`a`, `b`, `c`]);
+    expect([...pipelineTabs.value]).to.deep.equal([[`b`, `run`], [`c`, `after`], [`d`, `run`], [`a`, `after`]]);
+    expect([...openPipelines.value]).to.deep.equal([`a`, `b`, `c`, `d`]);
     expect([...openBlocks.value]).to.deep.equal(blocks.map((blk) => blk.id));
   });
 });

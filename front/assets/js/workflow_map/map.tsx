@@ -112,7 +112,10 @@ export function openMatches(h: Hits) {
   const sides = new Map<string, Set<Tab>>();
   for (const b of h.blocks) sides.set(b.pipeline.id, (sides.get(b.pipeline.id) ?? new Set<Tab>()).add(b.after ? `after` : `run`));
   const tabs = new Map(pipelineTabs.value);
-  for (const [id, s] of sides) if (s.size === 1) tabs.set(id, [...s][0]);
+  for (const [id, s] of sides) {
+    if (s.size === 1) tabs.set(id, [...s][0]);
+    else if (tabs.get(id) === `init`) tabs.set(id, `run`);
+  }
   pipelineTabs.value = tabs;
   openPipelines.value = new Set([...openPipelines.value, ...[...h.pipelines].map((p) => p.id)]);
   if (h.ordered.length <= 40) openBlocks.value = new Set([...openBlocks.value, ...[...h.blocks].map((b) => b.id)]);
