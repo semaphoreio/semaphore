@@ -44,7 +44,7 @@ defmodule Secrethub.OpenIDConnect.JWT do
     "branch",
     # the pull-request number that triggered the job
     "pr",
-    # job type - "pipeline_job" or "debug_job" or "debug_project_job"
+    # job type - "pipeline_job", "pipeline_init_job", "debug_job" or "project_debug_job"
     "job_type",
     # the branch name which pull request originated from
     "pr_branch",

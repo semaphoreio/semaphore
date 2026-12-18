@@ -220,7 +220,8 @@ defmodule Secrethub.OpenIDConnect.JWTClaim do
       },
       "job_type" => %__MODULE__{
         name: "job_type",
-        description: "Job type (pipeline_job, debug_job, or debug_project_job)",
+        description:
+          "Job type (pipeline_job, pipeline_init_job, debug_job, or project_debug_job)",
         is_system_claim: true,
         is_aws_tag: true,
         is_mandatory: false,
