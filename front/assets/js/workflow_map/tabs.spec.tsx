@@ -91,7 +91,7 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
     }
   });
 
-  test(`keeps counting the Run and After tabs while their next jobs wait for a machine`, async () => {
+  test(`keeps counting the Run and After tabs while their next jobs wait for a machine, also after a failed after job`, async () => {
     const p = { ...pipeline({ after: true }), status: `running`, doneAt: null } as Pipeline;
     const [run, after] = p.blocks;
     run.jobs = [
@@ -99,8 +99,8 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
       { ...run.jobs[0], key: `p/Build#1`, status: `queued`, startedAt: null, finishedAt: null },
     ];
     after.jobs = [
-      { ...after.jobs[0], status: `passed`, startedAt: 1700000070, finishedAt: 1700000080 },
-      { ...after.jobs[0], key: `p/after#1`, status: `queued`, startedAt: null, finishedAt: null },
+      { ...after.jobs[0], status: `failed`, startedAt: 1700000070, finishedAt: 1700000080 },
+      { ...after.jobs[0], key: `p/after#1`, status: `pending`, startedAt: null, finishedAt: null },
     ];
     const real = now.value;
     try {

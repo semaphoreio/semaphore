@@ -286,7 +286,7 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
         >
           <StatusIcon status={t.status} size={12}/>
           <span className="wf-map-tab-label">{t.label}</span>
-          <Duration start={t.start} end={t.end} running={t.id === `run` ? p.status === `running` : t.status === `running` || t.status === `queued`}/>
+          <Duration start={t.start} end={t.end} running={t.id === `run` ? p.status === `running` : t.end === null}/>
         </button>
       ))}
     </div>
