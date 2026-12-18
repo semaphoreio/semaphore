@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
-import { Block, Pipeline, Status, Workflow, blockStatus, pipelineJobs, plural, rollup, stopReason } from "./model";
+import { Block, Pipeline, Promotion, Status, Workflow, blockStatus, pipelineJobs, plural, rollup, stopReason } from "./model";
 import { FocusTarget, focus, hits, layoutError, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
 import { FRAME, MapLayout, Point, Tab, groupLabel, groupOf, layoutMap, promotionLabel, tabBlocks } from "./layout";
 import { PromoteButton, RunCounts } from "./promote";
@@ -147,13 +147,51 @@ const PipelineActions = ({ p, compact }: { p: Pipeline, compact?: boolean, }) =>
   );
 };
 
+export const CardMeta = ({ p }: { p: Pipeline, }) => {
+  const h = hits.value;
+  const n = h.perPipeline.get(p) ?? 0;
+  const jobs = pipelineJobs(p);
+  const params = p.parameters.filter((v) => v.value).sort((a, b) => (a.name < b.name ? -1 : 1));
+  return (
+    <span className="wf-map-card-row wf-map-card-meta">
+      {p.errorHtml ? (
+        <span className="wf-map-error">Pipeline failed to start · see why</span>
+      ) : !p.blocks ? (
+        <span>Loading blocks…</span>
+      ) : !p.blocks.length && p.initJob ? (
+        <span>
+          {p.initJob.status === `running` || p.initJob.status === `pending` ? `Initializing` : `Initialization`} ·{` `}
+          <a href={p.initJob.url} onClick={(e) => e.stopPropagation()}>
+          log
+          </a>
+        </span>
+      ) : stopReason(p) ? (
+        <StopReason p={p}/>
+      ) : groupOf(p) && params.length ? (
+        <span className="wf-map-card-params" title={params.map((v) => `${v.name}=${v.value}`).join(` `)}>
+          {params.map((v) => v.value).join(` · `)}
+        </span>
+      ) : (
+        <span>
+          {plural(p.blocks.length, `block`)} · {plural(jobs.length, `job`)}
+        </span>
+      )}
+      <span className="wf-map-card-end">
+        {h.active ? <span className={`wf-map-match ${n ? `` : `zero`}`}>{n} matching</span> : <Counts jobs={jobs}/>}
+        <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
+        {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
+        <Triggered p={p}/>
+      </span>
+    </span>
+  );
+};
+
 const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
   const p = workflow.value?.pipelineById.get(data.id);
   const h = hits.value;
   if (!p) return null;
   const n = h.perPipeline.get(p) ?? 0;
   const jobs = pipelineJobs(p);
-  const params = p.parameters.filter((v) => v.value).sort((a, b) => (a.name < b.name ? -1 : 1));
   const open = (card: Element) => {
     selected.value = p.id;
     if (p.errorHtml) return togglePopover(`error`, p.id, card);
@@ -180,36 +218,7 @@ const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node
         <PipelineActions p={p} compact/>
       </span>
       {p.blocks ? <StatusBar jobs={jobs}/> : <span className="wf-map-bar loading"/>}
-      <span className="wf-map-card-row wf-map-card-meta">
-        {p.errorHtml ? (
-          <span className="wf-map-error">Pipeline failed to start · see why</span>
-        ) : !p.blocks ? (
-          <span>Loading blocks…</span>
-        ) : !p.blocks.length && p.initJob ? (
-          <span>
-            {p.initJob.status === `running` || p.initJob.status === `pending` ? `Initializing` : `Initialization`} ·{` `}
-            <a href={p.initJob.url} onClick={(e) => e.stopPropagation()}>
-              log
-            </a>
-          </span>
-        ) : stopReason(p) ? (
-          <StopReason p={p}/>
-        ) : groupOf(p) && params.length ? (
-          <span className="wf-map-card-params" title={params.map((v) => `${v.name}=${v.value}`).join(` `)}>
-            {params.map((v) => v.value).join(` · `)}
-          </span>
-        ) : (
-          <span>
-            {plural(p.blocks.length, `block`)} · {plural(jobs.length, `job`)}
-          </span>
-        )}
-        <span className="wf-map-card-end">
-          {h.active ? <span className={`wf-map-match ${n ? `` : `zero`}`}>{n} matching</span> : <Counts jobs={jobs}/>}
-          <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
-          {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
-          <Triggered p={p}/>
-        </span>
-      </span>
+      <CardMeta p={p}/>
       <Handle type="source" id="out" position={Position.Right} isConnectable={false}/>
     </div>
   );
@@ -273,32 +282,76 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
   );
 };
 
-const GroupNode = ({ data }: NodeProps<Node<{ id: string, }>>) => {
-  const g = workflow.value?.pipelines.map(groupOf).find((x) => x?.id === data.id);
-  if (!g) return null;
-  const runs = g.promotion.pipelines;
-  const failed = runs.filter((r) => r.status === `failed`).length;
+export const FrameHead = ({ id, promotion }: { id: string, promotion: Promotion, }) => {
+  const failed = promotion.pipelines.filter((r) => r.status === `failed`).length;
   return (
-    <div className="wf-map-frame">
-      <Handle type="target" id="in" position={Position.Left} isConnectable={false} style={{ top: FRAME.head / 2 }}/>
-      <div className="wf-map-frame-head" style={{ height: FRAME.head }}>
-        <span className="material-symbols-outlined wf-map-frame-icon" aria-hidden="true">rocket_launch</span>
-        <Name className="wf-map-frame-name">{g.promotion.name}</Name>
-        <RunCounts passed={0} failed={failed}/>
-        <button
-          className="btn btn-secondary btn-tiny wf-map-frame-runs"
-          data-popover-trigger=""
-          aria-haspopup="dialog"
-          aria-expanded={popover.value?.kind === `runs` && popover.value.id === data.id}
-          data-tippy-content="Lists the runs with their parameters"
-          onClick={(e) => togglePopover(`runs`, data.id, e.currentTarget, e.currentTarget.closest(`.wf-map-frame`))}
-        >
-          {runs.length} runs ▾
-        </button>
-      </div>
+    <div className="wf-map-frame-head" style={{ height: FRAME.head }}>
+      <span className="material-symbols-outlined wf-map-frame-icon" aria-hidden="true">rocket_launch</span>
+      <Name className="wf-map-frame-name">{promotion.name}</Name>
+      <RunCounts passed={0} failed={failed}/>
+      <button
+        className="btn btn-secondary btn-tiny wf-map-frame-runs"
+        data-popover-trigger=""
+        aria-haspopup="dialog"
+        aria-expanded={popover.value?.kind === `runs` && popover.value.id === id}
+        data-tippy-content="Lists the runs with their parameters"
+        onClick={(e) => togglePopover(`runs`, id, e.currentTarget, e.currentTarget.closest(`.wf-map-frame`))}
+      >
+        {promotion.pipelines.length} runs ▾
+      </button>
     </div>
   );
 };
+
+const GroupNode = ({ data }: NodeProps<Node<{ id: string, }>>) => {
+  const g = workflow.value?.pipelines.map(groupOf).find((x) => x?.id === data.id);
+  if (!g) return null;
+  return (
+    <div className="wf-map-frame">
+      <Handle type="target" id="in" position={Position.Left} isConnectable={false} style={{ top: FRAME.head / 2 }}/>
+      <FrameHead id={data.id} promotion={g.promotion}/>
+    </div>
+  );
+};
+
+export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
+  <div className="wf-map-pipeline-head">
+    <div className="wf-map-pipeline-row">
+      <button
+        className="wf-map-collapse"
+        aria-label={`Collapse ${p.name}`}
+        aria-expanded={true}
+        onClick={(e) => {
+          e.stopPropagation();
+          aim({ id: p.id, how: `keep`, at });
+          toggle(openPipelines, p.id, false);
+        }}
+      >
+        <Chevron open/>
+      </button>
+      <StatusIcon status={p.status} size={18}/>
+      <span className="wf-map-pipeline-title">
+        <PipelineTitle p={p} number={groupOf(p)?.number}/>
+      </span>
+      <Counts jobs={pipelineJobs(p).filter((j) => !j.block.after)}/>
+      <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
+      {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
+      <Triggered p={p}/>
+    </div>
+    <div className="wf-map-pipeline-row wf-map-pipeline-sub">
+      <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
+      <StopReason
+        p={p}
+        open={openDetails.value.has(p.id)}
+        onToggle={() => {
+          aim({ id: p.id, how: `keep`, at });
+          toggle(openDetails, p.id);
+        }}
+      />
+      <PipelineActions p={p}/>
+    </div>
+  </div>
+);
 
 const PipelineNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
   const p = workflow.value?.pipelineById.get(data.id);
@@ -308,42 +361,7 @@ const PipelineNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<
   return (
     <div className={`wf-map-pipeline ${selected.value === p.id ? `selected` : ``} ${h.active && !h.pipelines.has(p) ? `dim` : ``}`} onClick={(e) => plainClick(e, () => (selected.value = p.id))}>
       <Handle type="target" id="in" position={Position.Left} isConnectable={false} style={{ top: 34 }}/>
-      <div className="wf-map-pipeline-head">
-        <div className="wf-map-pipeline-row">
-          <button
-            className="wf-map-collapse"
-            aria-label={`Collapse ${p.name}`}
-            aria-expanded={true}
-            onClick={(e) => {
-              e.stopPropagation();
-              aim({ id: p.id, how: `keep`, at });
-              toggle(openPipelines, p.id, false);
-            }}
-          >
-            <Chevron open/>
-          </button>
-          <StatusIcon status={p.status} size={18}/>
-          <span className="wf-map-pipeline-title">
-            <PipelineTitle p={p} number={groupOf(p)?.number}/>
-          </span>
-          <Counts jobs={pipelineJobs(p).filter((j) => !j.block.after)}/>
-          <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
-          {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
-          <Triggered p={p}/>
-        </div>
-        <div className="wf-map-pipeline-row wf-map-pipeline-sub">
-          <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
-          <StopReason
-            p={p}
-            open={openDetails.value.has(p.id)}
-            onToggle={() => {
-              aim({ id: p.id, how: `keep`, at });
-              toggle(openDetails, p.id);
-            }}
-          />
-          <PipelineActions p={p}/>
-        </div>
-      </div>
+      <PipelineHead p={p} at={at}/>
       {detailsBand(p, openDetails.value) > 0 && <StopDetails p={p}/>}
       <PipelineTabs p={p} at={at}/>
       <Handle type="source" id="out" position={Position.Right} isConnectable={false} style={{ top: 34 }}/>

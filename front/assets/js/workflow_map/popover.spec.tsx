@@ -218,6 +218,20 @@ describe(`runs pop-up of a promotion frame`, () => {
     expect(focus.value).to.deep.include({ kind: `pipeline`, id: `run2` });
   });
 
+  for (const key of [`metaKey`, `ctrlKey`, `shiftKey`, `altKey`]) {
+    test(`leaves a ${key} click on a run to the browser and keeps the list open`, async () => {
+      await show(six().slice(0, 2));
+      focus.value = null;
+      const click = new MouseEvent(`click`, { bubbles: true, cancelable: true, [key]: true });
+      await act(() => {
+        root.querySelector(`.wf-map-run-row`).dispatchEvent(click);
+      });
+      expect(click.defaultPrevented).to.equal(false);
+      expect(popover.value).to.not.equal(null);
+      expect(focus.value).to.equal(null);
+    });
+  }
+
   test(`opens beside the frame, right of it when there is room, else left of it, else under its button`, async () => {
     const real = { innerWidth: window.innerWidth, innerHeight: window.innerHeight };
     Object.assign(window, { innerWidth: 1440, innerHeight: 900 });
