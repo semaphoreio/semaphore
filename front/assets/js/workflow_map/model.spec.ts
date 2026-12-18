@@ -122,6 +122,33 @@ describe(`buildWorkflow`, () => {
     expect(wf.blocks.get(init.id)).to.eq(init);
     expect(wf.jobs.get(init.jobs[0].key)).to.eq(init.jobs[0]);
   });
+
+  test(`keeps blocks named like the initialization or the after pipeline apart from them`, () => {
+    const detail: ApiPipelineDetail = {
+      id: `ci`,
+      state: `DONE`,
+      result: `PASSED`,
+      error_html: null,
+      init_job: { url: `/jobs/init-1`, status: `passed`, started_at: 1, finished_at: 8 },
+      done: true,
+      promotions: [],
+      blocks: [
+        { name: `Initialization`, dependencies: [], jobs: [job(`migrate`)] },
+        { name: AFTER_PIPELINE, dependencies: [`Initialization`], jobs: [job(`report`)] },
+      ],
+      after_jobs: [job(`cleanup`)],
+    };
+
+    const wf = buildWorkflow({ root_pipeline_id: `ci`, pipelines: [apiPipeline(`ci`)] }, { ci: detail });
+    const [initialization, afterNamed, after] = wf.root.blocks;
+
+    expect(wf.blocks.size).to.eq(4);
+    expect([initialization, afterNamed, after, wf.root.initBlock].every((b) => wf.blocks.get(b.id) === b)).to.eq(true);
+    expect(initialization.jobs.map((j) => wf.jobs.get(j.key).name)).to.deep.eq([`migrate`]);
+    expect(afterNamed.jobs.map((j) => wf.jobs.get(j.key).name)).to.deep.eq([`report`]);
+    expect(after.jobs.map((j) => wf.jobs.get(j.key).name)).to.deep.eq([`cleanup`]);
+    expect(wf.root.initBlock.jobs.map((j) => wf.jobs.get(j.key).name)).to.deep.eq([`Initialization`]);
+  });
 });
 
 describe(`buildWorkflow promotions`, () => {

@@ -204,7 +204,7 @@ function buildBlocks(p: Pipeline, detail: ApiPipelineDetail, wf: Workflow, hideS
   if (hideSkipped) for (const b of blocks) b.deps = [...new Set(b.deps.flatMap(through))];
   if (detail.after_jobs.length) {
     const sinks = blocks.filter((b) => !blocks.some((other) => other.deps.includes(b)));
-    const after: Block = { id: `${p.id}/${AFTER_PIPELINE}`, name: AFTER_PIPELINE, deps: sinks, jobs: [], pipeline: p, after: true };
+    const after: Block = { id: `${p.id}#after`, name: AFTER_PIPELINE, deps: sinks, jobs: [], pipeline: p, after: true };
     after.jobs = detail.after_jobs.map((j, n) => ({
       key: `${after.id}#${n}`,
       id: j.id,
@@ -288,7 +288,7 @@ export function buildWorkflow(tree: ApiWorkflow, details: Record<string, ApiPipe
       p.errorHtml = detail.error_html;
       p.initJob = detail.init_job;
       if (detail.init_job) {
-        const b: Block = { id: `${p.id}/Initialization`, name: `Initialization`, deps: [], jobs: [], pipeline: p, init: true };
+        const b: Block = { id: `${p.id}#init`, name: `Initialization`, deps: [], jobs: [], pipeline: p, init: true };
         const j = detail.init_job;
         b.jobs = [{ key: `${b.id}#0`, id: null, url: j.url, name: `Initialization`, status: j.status, startedAt: j.started_at, finishedAt: j.finished_at, reused: false, block: b }];
         p.initBlock = b;
