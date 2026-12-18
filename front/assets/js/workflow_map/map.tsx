@@ -3,8 +3,8 @@ import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
 import { Block, Pipeline, Status, Workflow, blockStatus, pipelineJobs, plural, rollup, stopReason } from "./model";
 import { focus, hits, layoutError, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
-import { MapLayout, Point, Tab, layoutMap, promotionLabel, tabBlocks } from "./layout";
-import { PromoteButton } from "./promote";
+import { FRAME, MapLayout, Point, Tab, groupLabel, groupOf, layoutMap, promotionLabel, tabBlocks } from "./layout";
+import { PromoteButton, RunCounts } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
 import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, PipelineTitle, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, plainClick } from "./ui";
 import { BLOCK_HEAD_H, blockSize, jobRow } from "./lines";
@@ -141,6 +141,7 @@ const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node
   if (!p) return null;
   const n = h.perPipeline.get(p) ?? 0;
   const jobs = pipelineJobs(p);
+  const params = p.parameters.filter((v) => v.value).sort((a, b) => (a.name < b.name ? -1 : 1));
   const open = (card: Element) => {
     selected.value = p.id;
     if (p.errorHtml) return togglePopover(`error`, p.id, card);
@@ -162,7 +163,7 @@ const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node
         {!p.errorHtml && <Chevron open={false}/>}
         <StatusIcon status={p.status} size={18}/>
         <span className="wf-map-card-title">
-          <PipelineTitle p={p}/>
+          <PipelineTitle p={p} numbered={!!groupOf(p)}/>
         </span>
         <PipelineActions p={p} compact/>
       </span>
@@ -181,6 +182,10 @@ const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node
           </span>
         ) : stopReason(p) ? (
           <StopReason p={p}/>
+        ) : groupOf(p) && params.length ? (
+          <span className="wf-map-card-params" title={params.map((v) => `${v.name}=${v.value}`).join(` `)}>
+            {params.map((v) => v.value).join(` · `)}
+          </span>
         ) : (
           <span>
             {plural(p.blocks.length, `block`)} · {plural(jobs.length, `job`)}
@@ -254,6 +259,33 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
   );
 };
 
+const GroupNode = ({ data }: NodeProps<Node<{ id: string, }>>) => {
+  const g = workflow.value?.pipelines.map(groupOf).find((x) => x?.id === data.id);
+  if (!g) return null;
+  const runs = g.promotion.pipelines;
+  const failed = runs.filter((r) => r.status === `failed`).length;
+  return (
+    <div className="wf-map-frame">
+      <Handle type="target" id="in" position={Position.Left} isConnectable={false} style={{ top: FRAME.head / 2 }}/>
+      <div className="wf-map-frame-head" style={{ height: FRAME.head }}>
+        <span className="material-symbols-outlined wf-map-frame-icon" aria-hidden="true">rocket_launch</span>
+        <Name className="wf-map-frame-name">{g.promotion.name}</Name>
+        <RunCounts passed={0} failed={failed}/>
+        <button
+          className="btn btn-secondary btn-tiny wf-map-frame-runs"
+          data-popover-trigger=""
+          aria-haspopup="dialog"
+          aria-expanded={popover.value?.kind === `runs` && popover.value.id === data.id}
+          data-tippy-content="Lists the runs with their parameters"
+          onClick={(e) => togglePopover(`runs`, data.id, e.currentTarget, e.currentTarget.closest(`.wf-map-frame`))}
+        >
+          {runs.length} runs ▾
+        </button>
+      </div>
+    </div>
+  );
+};
+
 const PipelineNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
   const p = workflow.value?.pipelineById.get(data.id);
   const h = hits.value;
@@ -278,7 +310,7 @@ const PipelineNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<
           </button>
           <StatusIcon status={p.status} size={18}/>
           <span className="wf-map-pipeline-title">
-            <PipelineTitle p={p}/>
+            <PipelineTitle p={p} numbered={!!groupOf(p)}/>
           </span>
           <Counts jobs={pipelineJobs(p).filter((j) => !j.block.after)}/>
           <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
@@ -374,7 +406,7 @@ const RouteEdge = ({ id, data, source, target }: EdgeProps<Edge<{ points: Point[
   );
 };
 
-const nodeTypes = { card: CardNode, pipeline: PipelineNode, block: BlockNode };
+const nodeTypes = { card: CardNode, pipeline: PipelineNode, block: BlockNode, promotion: GroupNode };
 const edgeTypes = { route: RouteEdge };
 
 function build(wf: Workflow, L: MapLayout) {
@@ -396,7 +428,7 @@ function build(wf: Workflow, L: MapLayout) {
         }
       }
     }
-    if (p.parent && L.pipelines.has(p.parent.id)) {
+    if (p.parent && L.pipelines.has(p.parent.id) && !groupOf(p)) {
       const kind = p.trigger === `AUTO_PROMOTION` ? `auto` : p.trigger === `PIPELINE_PARTIAL_RERUN` ? `rerun` : `manual`;
       const id = `${p.parent.id}=>${p.id}`;
       edges.push({
@@ -411,6 +443,22 @@ function build(wf: Workflow, L: MapLayout) {
         data: { points: L.routes.get(id) ?? [], label: promotionLabel(p), labelAt: L.labels.get(id) },
       });
     }
+  }
+  for (const [id, box] of L.groups) {
+    const g = wf.pipelines.map(groupOf).find((x) => x?.id === id);
+    nodes.unshift({ id, type: `promotion`, position: { x: box.x, y: box.y }, width: box.w, height: box.h, style: CLICKABLE, data: { id }, draggable: false, selectable: false });
+    const eid = `${g.parent.id}=>${id}`;
+    edges.push({
+      id: eid,
+      type: `route`,
+      source: g.parent.id,
+      sourceHandle: `out`,
+      target: id,
+      targetHandle: `in`,
+      className: `promo ${g.promotion.events.every((e) => e.auto) ? `auto` : `manual`}`,
+      focusable: false,
+      data: { points: L.routes.get(eid) ?? [], label: groupLabel(g.promotion), labelAt: L.labels.get(eid) },
+    });
   }
   return { nodes, edges };
 }

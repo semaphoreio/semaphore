@@ -1,5 +1,5 @@
 import ElkConstructor, { ELK, ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
-import { Block, Pipeline, Workflow } from "./model";
+import { Block, Pipeline, Promotion, Workflow } from "./model";
 import { BLOCK, BLOCK_GAP } from "./lines";
 
 export interface Box {
@@ -19,6 +19,21 @@ export interface MapLayout {
   blocks: Map<string, Box>;
   routes: Map<string, Point[]>;
   labels: Map<string, Point>;
+  groups: Map<string, Box>;
+}
+
+export const FRAME = { head: 38, pad: 10, gap: 8 };
+const INLINE = { "elk.edgeLabels.inline": `true` };
+
+export function groupOf(p: Pipeline) {
+  if (!p.parent || p.trigger === `PIPELINE_PARTIAL_RERUN`) return null;
+  const promotion = p.parent.promotions?.find((x) => x.pipelines.includes(p));
+  return promotion && promotion.pipelines.length > 1 ? { id: `group:${p.parent.id}:${promotion.name}`, promotion, parent: p.parent } : null;
+}
+
+export function groupLabel(promotion: Promotion) {
+  const people = [...new Set(promotion.events.filter((e) => !e.auto).map((e) => e.author ?? `someone`))];
+  return people.length === 0 ? `auto-promoted` : people.length === 1 ? `by ${people[0]}` : `by ${people.length} people`;
 }
 
 export type Tab = `init` | `run` | `after`;
@@ -33,7 +48,7 @@ export function promotionLabel(p: Pipeline) {
   if (!promotion) return null;
   const event = promotion.events.find((e) => e.pipeline_id === p.id);
   const name = promotion.name.toLowerCase() === p.name.toLowerCase() ? null : promotion.name;
-  const by = event && !event.auto && event.author ? `by ${event.author}` : null;
+  const by = event?.auto ? `auto-promoted` : event?.author ? `by ${event.author}` : null;
   return [name, by].filter(Boolean).join(` · `) || null;
 }
 
@@ -137,6 +152,25 @@ export async function layoutMap(
   );
   const inners = perTab.map((all, i) => all && all[Math.max(0, tabsOf(wf.pipelines[i]).indexOf(tab(wf.pipelines[i])))]);
   const room = perTab.map((all) => all && { width: Math.max(MIN_OPEN_W, ...all.map((g) => g.width)), height: Math.max(...all.map((g) => g.height)) });
+  const groups = [...new Map(wf.pipelines.map(groupOf).filter(Boolean).map((g) => [g.id, g])).values()];
+  const size = new Map(wf.pipelines.map((p, i) => [p.id, room[i] ? { w: room[i].width, h: room[i].height, out: 34 } : { w: closed.w, h: closed.h, out: closed.h / 2 }]));
+  const frames = new Map(
+    groups.map((g) => {
+      let y = FRAME.head;
+      const runs = g.promotion.pipelines.map((p) => {
+        const at = { id: p.id, x: FRAME.pad, y, ...size.get(p.id) };
+        y += at.h + FRAME.gap;
+        return at;
+      });
+      return [g.id, { runs, w: Math.max(...runs.map((r) => r.w)) + 2 * FRAME.pad, h: y - FRAME.gap + FRAME.pad }];
+    })
+  );
+  const out = (p: Pipeline) => {
+    const g = groupOf(p);
+    return g ? `${g.id}/${p.id}` : p.id;
+  };
+  const placed = new Set<string>();
+  const linked = new Set<string>();
   const outer = await elk.layout({
     id: `workflow`,
     layoutOptions: {
@@ -148,29 +182,52 @@ export async function layoutMap(
       "elk.layered.considerModelOrder.strategy": `NODES_AND_EDGES`,
       "elk.layered.nodePlacement.strategy": `BRANDES_KOEPF`,
     },
-    children: wf.pipelines.map((p, i) => {
-      const g = room[i];
-      return { id: p.id, width: g ? g.width : closed.w, height: g ? g.height : closed.h };
+    children: wf.pipelines.flatMap((p): ElkNode[] => {
+      const g = groupOf(p);
+      if (!g) return [{ id: p.id, width: size.get(p.id).w, height: size.get(p.id).h }];
+      if (placed.has(g.id)) return [];
+      placed.add(g.id);
+      const f = frames.get(g.id);
+      return [
+        {
+          id: g.id,
+          width: f.w,
+          height: f.h,
+          layoutOptions: { "elk.portConstraints": `FIXED_POS` },
+          ports: [{ id: `${g.id}/in`, x: 0, y: FRAME.head / 2, width: 0, height: 0 }, ...f.runs.map((r) => ({ id: `${g.id}/${r.id}`, x: f.w, y: r.y + r.out, width: 0, height: 0 }))],
+        },
+      ];
     }),
-    edges: [
-      ...wf.pipelines
-        .filter((p) => p.parent)
-        .map((p): ElkExtendedEdge => {
-          const label = promotionLabel(p);
-          return {
-            id: `${p.parent.id}=>${p.id}`,
-            sources: [p.parent.id],
-            targets: [p.id],
-            labels: label ? [{ text: label, ...LABEL }] : [],
-          };
-        }),
-    ],
+    edges: wf.pipelines
+      .filter((p) => p.parent)
+      .flatMap((p): ElkExtendedEdge[] => {
+        const g = groupOf(p);
+        if (g && linked.has(g.id)) return [];
+        if (g) linked.add(g.id);
+        const label = g ? groupLabel(g.promotion) : promotionLabel(p);
+        return [
+          {
+            id: `${p.parent.id}=>${g ? g.id : p.id}`,
+            sources: [out(p.parent)],
+            targets: [g ? `${g.id}/in` : p.id],
+            labels: label ? [{ text: label, ...LABEL, layoutOptions: INLINE }] : [],
+          },
+        ];
+      }),
   });
 
-  const layout: MapLayout = { pipelines: new Map(), blocks: new Map(), routes: new Map(), labels: new Map() };
-  for (const c of outer.children ?? []) layout.pipelines.set(c.id, { x: c.x, y: c.y, w: c.width, h: c.height, open: false });
+  const layout: MapLayout = { pipelines: new Map(), blocks: new Map(), routes: new Map(), labels: new Map(), groups: new Map() };
+  for (const c of outer.children ?? []) {
+    const f = frames.get(c.id);
+    if (f) {
+      layout.groups.set(c.id, { x: c.x, y: c.y, w: c.width, h: c.height });
+      f.runs.forEach((r) => layout.pipelines.set(r.id, { x: c.x + r.x, y: c.y + r.y, w: r.w, h: r.h, open: false }));
+    } else layout.pipelines.set(c.id, { x: c.x, y: c.y, w: c.width, h: c.height, open: false });
+  }
   for (const e of outer.edges ?? []) {
-    layout.routes.set(e.id, sectionPoints(e, 0, 0));
+    const pts = sectionPoints(e, 0, 0);
+    if (e.sources[0].includes(`/`) && pts.length) pts[0] = { x: pts[0].x - FRAME.pad, y: pts[0].y };
+    layout.routes.set(e.id, pts);
     const l = e.labels?.[0];
     if (l) layout.labels.set(e.id, { x: l.x + l.width / 2, y: l.y + l.height / 2 });
   }

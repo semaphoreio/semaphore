@@ -1,8 +1,8 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Pipeline, Promotion } from "./model";
-import { popover, promote, togglePopover } from "./store";
-import { Name, TimeAgo } from "./ui";
+import { Pipeline, Promotion, formatAgo } from "./model";
+import { focusOn, now, popover, promote, togglePopover } from "./store";
+import { Duration, Name, StatusIcon, TimeAgo } from "./ui";
 
 export const promoting = signal<{ pipeline: Pipeline, promotion: Promotion, } | null>(null);
 
@@ -21,6 +21,90 @@ export const PromoteButton = ({ p, compact }: { p: Pipeline, compact?: boolean, 
     >
       {compact ? <span className="material-symbols-outlined" aria-hidden="true">rocket_launch</span> : `Promote ▾`}
     </button>
+  );
+};
+
+export const RunCounts = ({ passed, failed }: { passed: number, failed: number, }) => (
+  <span className="wf-map-counts">
+    {passed > 0 && (
+      <span className="wf-map-count" title={`${passed} passed`}>
+        <StatusIcon status="passed" size={12}/>
+        {passed}
+      </span>
+    )}
+    {failed > 0 && (
+      <span className="wf-map-count" title={`${failed} failed`}>
+        <StatusIcon status="failed" size={12}/>
+        {failed}
+      </span>
+    )}
+  </span>
+);
+
+const FILTER_RUNS_FROM = 5;
+
+export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
+  const [filter, setFilter] = useState(``);
+  const q = filter.trim().toLowerCase();
+  const who = (run: Pipeline) => {
+    const event = promotion.events.find((e) => e.pipeline_id === run.id);
+    return event?.auto ? `auto-promoted` : `by ${event?.author ?? `someone`}`;
+  };
+  const all = [...promotion.pipelines].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+  const runs = all.filter((run) => [who(run), ...run.parameters.map((v) => `${v.name}=${v.value}`)].join(` `).toLowerCase().includes(q));
+  const failed = all.filter((run) => run.status === `failed`).length;
+  return (
+    <div role="dialog" aria-label={`Runs of ${promotion.name}`}>
+      <div className="wf-map-runs-head">
+        <Name className="wf-map-runs-title">{promotion.name}</Name>
+        <span className="wf-map-runs-total">{all.length} runs</span>
+        <RunCounts passed={all.length - failed} failed={failed}/>
+      </div>
+      {all.length > FILTER_RUNS_FROM && (
+        <input
+          type="text"
+          className="form-control form-control-small wf-map-promotion-filter"
+          placeholder="Filter by parameter or person"
+          aria-label="Filter runs"
+          value={filter}
+          onInput={(e) => setFilter(e.currentTarget.value)}
+        />
+      )}
+      {!runs.length && <p className="wf-map-promotion-none">No run matches “{filter.trim()}”</p>}
+      <ul className="wf-map-run-rows" aria-label={`Runs of ${promotion.name}`}>
+        {runs.map((run) => {
+          const params = run.parameters.filter((v) => v.value).sort((a, b) => (a.name < b.name ? -1 : 1));
+          return (
+            <li key={run.id}>
+              <a
+                className="wf-map-run-row"
+                href={`?pipeline_id=${run.id}`}
+                title={`Show run #${run.attempt} on the map`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  popover.value = null;
+                  focusOn(`pipeline`, run.id);
+                }}
+              >
+                <StatusIcon status={run.status} size={14}/>
+                <span className="wf-map-run-number">#{run.attempt}</span>
+                <span className="wf-map-run-text">
+                  {params.length > 0 && (
+                    <span className="wf-map-run-params">
+                      {params.map((v) => <span key={v.name}>{v.name}={v.value}</span>)}
+                    </span>
+                  )}
+                  <span className="wf-map-run-who">{who(run)}</span>
+                </span>
+                <Duration start={run.runningAt} end={run.doneAt} running={run.status === `running`}/>
+                <span className="wf-map-run-ago">{run.createdAt && formatAgo(now.value - run.createdAt)}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 };
 

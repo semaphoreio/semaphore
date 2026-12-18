@@ -197,12 +197,12 @@ export const BlockCard = ({ block, onHeaderClick }: { block: Block, onHeaderClic
   );
 };
 
-export const PipelineTitle = ({ p }: { p: Pipeline, }) => (
+export const PipelineTitle = ({ p, numbered }: { p: Pipeline, numbered?: boolean, }) => (
   <span className="wf-map-title">
     <Name className="wf-map-title-name">
       <Highlight text={p.name}/>
     </Name>
-    {p.attempt > 1 && <span className="wf-map-attempt">#{p.attempt}</span>}
+    {(numbered || p.attempt > 1) && <span className="wf-map-attempt">#{p.attempt}</span>}
   </span>
 );
 

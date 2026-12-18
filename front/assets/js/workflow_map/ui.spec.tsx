@@ -35,6 +35,13 @@ describe(`names the map may shorten`, () => {
     expect(root.querySelector(`.wf-map-attempt`).textContent).to.equal(`#2`);
   });
 
+  test(`a pipeline title in a frame of runs is numbered from its first run`, async () => {
+    await act(() => render(<PipelineTitle p={{ name: `Deploy`, attempt: 1 } as Pipeline}/>, root));
+    expect(root.querySelector(`.wf-map-attempt`)).to.equal(null);
+    await act(() => render(<PipelineTitle p={{ name: `Deploy`, attempt: 1 } as Pipeline} numbered/>, root));
+    expect(root.querySelector(`.wf-map-attempt`).textContent).to.equal(`#1`);
+  });
+
   test(`an open block shows the full block and job names with no name tooltips and no measured heights`, async () => {
     const job = { key: `b#0`, id: null, name: `a very long job name`, status: `passed`, startedAt: null, finishedAt: null, reused: false } as Job;
     const block = { id: `b`, name: `a very long block name`, deps: [], jobs: [job] } as Block;

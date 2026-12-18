@@ -2,8 +2,8 @@ import { expect } from "chai";
 import { after, before, describe, test } from "mocha";
 import { Worker as ElkWorker } from "elkjs/lib/elk-worker.min.js";
 
-import { Block, Pipeline, Workflow } from "./model";
-import { MIN_OPEN_W, MapLayout, initLayout, layoutMap } from "./layout";
+import { ApiPromotionEvent, Block, Pipeline, Promotion, Workflow } from "./model";
+import { FRAME, MIN_OPEN_W, MapLayout, groupLabel, initLayout, layoutMap, promotionLabel } from "./layout";
 
 const CLOSED = { w: 300, h: 72 };
 const SIZE = { w: 240, h: 80 };
@@ -24,6 +24,13 @@ const workflowOf = (blocks: [string, string[]][]) => {
     pipeline.blocks.push({ id: name, name, deps: deps.map((d) => pipeline.blocks.find((b) => b.name === d)), jobs: [], pipeline } as Block);
   }
   return { pipelines: [pipeline] } as unknown as Workflow;
+};
+
+const promoted = (runs: number) => {
+  const root = { id: `ci`, name: `Build`, parent: null, blocks: [], promotions: [] } as unknown as Pipeline;
+  const kids = Array.from({ length: runs }, (_, i) => ({ id: `run${i + 1}`, name: `Deploy`, parent: root, blocks: [], promotions: [], trigger: `PROMOTION`, attempt: i + 1 }) as unknown as Pipeline);
+  root.promotions = [{ name: `Deploy`, pipelines: kids, events: kids.map((k) => ({ pipeline_id: k.id, auto: false, author: `Ana` })) } as unknown as Promotion];
+  return { pipelines: [root, ...kids] } as unknown as Workflow;
 };
 
 const layout = (wf: Workflow, open: boolean) => layoutMap(wf, () => open, () => SIZE, CLOSED);
@@ -147,4 +154,56 @@ describe(`layoutMap`, () => {
     const L = await layout(workflowOf([[`f1`, []], [`f2`, [`f1`]], [`f3`, [`f1`]], [`c`, []]]), true);
     expect(L.blocks.get(`c`).y).to.be.greaterThan(L.blocks.get(`f3`).y);
   });
+
+  test(`stacks the runs of a promotion that ran more than once inside one frame, with one line from the pipeline into the frame`, async () => {
+    const L = await layout(promoted(3), false);
+    const frame = L.groups.get(`group:ci:Deploy`);
+    const runs = [`run1`, `run2`, `run3`].map((id) => L.pipelines.get(id));
+    expect(runs.map((r) => [r.x - frame.x, r.y - frame.y])).to.deep.equal([[FRAME.pad, FRAME.head], [FRAME.pad, FRAME.head + 72 + FRAME.gap], [FRAME.pad, FRAME.head + 2 * (72 + FRAME.gap)]]);
+    expect([frame.w, frame.h]).to.deep.equal([300 + 2 * FRAME.pad, FRAME.head + 3 * 72 + 2 * FRAME.gap + FRAME.pad]);
+    expect([...L.routes.keys()]).to.deep.equal([`ci=>group:ci:Deploy`]);
+    expect(L.routes.get(`ci=>group:ci:Deploy`).at(-1).y).to.equal(frame.y + FRAME.head / 2);
+  });
+
+  test(`keeps a promotion that ran once as a plain card on its own line`, async () => {
+    const L = await layout(promoted(1), false);
+    expect(L.groups.size).to.equal(0);
+    expect([...L.routes.keys()]).to.deep.equal([`ci=>run1`]);
+  });
+
+  test(`starts the line out of a run in a frame at the run's card, not at the frame's border`, async () => {
+    const wf = promoted(2);
+    const run1 = wf.pipelines[1];
+    const rerun = { id: `rerun`, name: `Deploy`, parent: run1, blocks: [], promotions: [], trigger: `PIPELINE_PARTIAL_RERUN`, attempt: 1 } as unknown as Pipeline;
+    wf.pipelines.push(rerun);
+    const L = await layout(wf, false);
+    const box = L.pipelines.get(`run1`);
+    expect(L.routes.get(`run1=>rerun`)[0]).to.deep.equal({ x: box.x + box.w, y: box.y + 72 / 2 });
+    expect(L.pipelines.get(`rerun`).x).to.be.greaterThan(L.groups.get(`group:ci:Deploy`).x + L.groups.get(`group:ci:Deploy`).w);
+  });
 });
+
+describe(`promotion line tags`, () => {
+  const event = (over: Partial<ApiPromotionEvent>) => ({ pipeline_id: `run`, processed: true, result: `PASSED`, auto: false, triggered_at: 1, author: `Ana Novak`, ...over }) as ApiPromotionEvent;
+  const promotion = (events: ApiPromotionEvent[]) => ({ name: `Deploy`, events }) as unknown as Promotion;
+
+  test(`tag a frame once for all its runs: automatic, one person, or how many people`, () => {
+    expect(groupLabel(promotion([event({ auto: true, author: null }), event({ auto: true, author: null })]))).to.equal(`auto-promoted`);
+    expect(groupLabel(promotion([event({}), event({}), event({ auto: true, author: null })]))).to.equal(`by Ana Novak`);
+    expect(groupLabel(promotion([event({}), event({ author: `Luka Horvat` })]))).to.equal(`by 2 people`);
+    expect(groupLabel(promotion([event({ author: null })]))).to.equal(`by someone`);
+  });
+
+  test(`tag a single run as auto-promoted or with who promoted it, after a promotion name that differs from the pipeline's`, () => {
+    const root = { id: `ci`, name: `Build` } as unknown as Pipeline;
+    const run = (name: string, e: ApiPromotionEvent) => {
+      const p = { id: `run`, name, parent: root, trigger: `PROMOTION` } as unknown as Pipeline;
+      root.promotions = [{ name: `Deploy`, events: [e], pipelines: [p] } as unknown as Promotion];
+      return p;
+    };
+    expect(promotionLabel(run(`Deploy`, event({ auto: true, author: null })))).to.equal(`auto-promoted`);
+    expect(promotionLabel(run(`Deploy`, event({})))).to.equal(`by Ana Novak`);
+    expect(promotionLabel(run(`deploy.yml`, event({})))).to.equal(`Deploy · by Ana Novak`);
+  });
+});
+

@@ -14,7 +14,7 @@ export const tree = signal<ApiWorkflow | null>(null);
 export const details = signal<Record<string, ApiPipelineDetail>>({});
 export const loadError = signal<string | null>(null);
 export const layoutError = signal<string | null>(null);
-export const popover = signal<{ kind: `promote` | `error`, id: string, x: number, y: number, } | null>(null);
+export const popover = signal<{ kind: `promote` | `error` | `runs`, id: string, x: number, y: number, beside?: { left: number, right: number, top: number, }, } | null>(null);
 export const showSkipped = signal(false);
 export const workflow = computed(() => (tree.value ? buildWorkflow(tree.value, details.value, !showSkipped.value) : null));
 export const now = signal(Math.floor(Date.now() / 1000));
@@ -154,10 +154,11 @@ export function resetState(selectedPipelineId: string) {
   selected.value = selectedPipelineId;
 }
 
-export function togglePopover(kind: `promote` | `error`, id: string, anchor: Element) {
+export function togglePopover(kind: `promote` | `error` | `runs`, id: string, anchor: Element, beside?: Element) {
   const open = popover.value;
   const r = anchor.getBoundingClientRect();
-  popover.value = open?.kind === kind && open.id === id ? null : { kind, id, x: r.left, y: r.bottom + 4 };
+  const b = beside?.getBoundingClientRect();
+  popover.value = open?.kind === kind && open.id === id ? null : { kind, id, x: r.left, y: r.bottom + 4, ...(b && { beside: { left: b.left, right: b.right, top: b.top } }) };
 }
 
 export function toggleStatus(s: Status) {

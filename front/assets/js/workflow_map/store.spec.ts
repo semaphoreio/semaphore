@@ -2,7 +2,7 @@ import { expect } from "chai";
 import { afterEach, beforeEach, describe, test } from "mocha";
 
 import { ApiPipelineDetail } from "./model";
-import { Config, cursor, details, ensureSelection, focus, focusOn, hits, promote, query, queryJobs, refresh, resetState, results, scope, selected, showSkipped, statuses, step, toggleStatus, tree, workflow, writePipelineId } from "./store";
+import { Config, cursor, details, ensureSelection, focus, focusOn, hits, popover, promote, query, queryJobs, refresh, resetState, results, scope, selected, showSkipped, statuses, step, togglePopover, toggleStatus, tree, workflow, writePipelineId } from "./store";
 
 const detail = (id: string, blocks: ApiPipelineDetail[`blocks`]): ApiPipelineDetail => ({
   id,
@@ -400,5 +400,22 @@ describe(`refresh`, () => {
 
     expect(tree.value).to.eq(null);
     expect(details.value).to.deep.eq({});
+  });
+});
+
+describe(`togglePopover`, () => {
+  const at = (left: number, top: number, right: number, bottom: number) => ({ getBoundingClientRect: () => ({ left, top, right, bottom }) }) as unknown as Element;
+
+  afterEach(() => {
+    popover.value = null;
+  });
+
+  test(`opens under its button, remembers the frame it belongs to, and closes on a second click`, () => {
+    togglePopover(`runs`, `group:ci:Deploy`, at(300, 100, 360, 124), at(40, 80, 380, 400));
+    expect(popover.value).to.deep.equal({ kind: `runs`, id: `group:ci:Deploy`, x: 300, y: 128, beside: { left: 40, right: 380, top: 80 } });
+    togglePopover(`runs`, `group:ci:Deploy`, at(300, 100, 360, 124));
+    expect(popover.value).to.equal(null);
+    togglePopover(`promote`, `ci`, at(10, 20, 60, 44));
+    expect(popover.value).to.deep.equal({ kind: `promote`, id: `ci`, x: 10, y: 48 });
   });
 });
