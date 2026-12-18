@@ -5,6 +5,7 @@ import { act } from "preact/test-utils";
 
 import { PipelineTabs, pipelineTabs } from "./map";
 import { Block, Pipeline, Status } from "./model";
+import { now } from "./store";
 
 const pipeline = ({ init = false, after = false }) => {
   const p = { id: `p`, name: `Build & Test`, blocks: [], initJob: null, runningAt: 1700000000, doneAt: 1700000060, status: `passed` } as unknown as Pipeline;
@@ -64,5 +65,26 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
     expect(pipelineTabs.value.get(`p`)).to.equal(`after`);
     expect(tabs().map((t) => t.getAttribute(`aria-selected`))).to.deep.equal([`false`, `true`]);
     expect(selected).to.equal(0);
+  });
+
+  test(`shows no time on the After tab before the after pipeline starts, and counts up while it runs`, async () => {
+    const p = pipeline({ after: true });
+    const after = p.blocks[1];
+    const timeOfAfter = () => tabs()[1].querySelector(`.wf-map-time`).textContent;
+    const real = now.value;
+    try {
+      after.jobs = [{ ...after.jobs[0], status: `pending`, startedAt: null, finishedAt: null }];
+      await show(p);
+      expect(timeOfAfter()).to.equal(`--:--`);
+      now.value = 1700000200;
+      after.jobs = [
+        { ...after.jobs[0], status: `running`, startedAt: 1700000100, finishedAt: null },
+        { ...after.jobs[0], key: `p/after#1`, status: `passed`, startedAt: 1700000150, finishedAt: 1700000160 },
+      ];
+      await show({ ...p });
+      expect(timeOfAfter()).to.equal(`01:40`);
+    } finally {
+      now.value = real;
+    }
   });
 });

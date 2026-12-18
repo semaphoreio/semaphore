@@ -228,11 +228,13 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
   const current = tabOf(p);
   const after = p.blocks?.find((b) => b.after);
   const run = (p.blocks ?? []).filter((b) => !b.after);
-  const span = (b: Block) => [Math.min(...b.jobs.map((j) => j.startedAt ?? Infinity)), Math.max(...b.jobs.map((j) => j.finishedAt ?? 0))];
+  const started = after?.jobs.filter((j) => j.startedAt) ?? [];
+  const start = started.length ? Math.min(...started.map((j) => j.startedAt)) : null;
+  const end = after?.jobs.every((j) => j.finishedAt) ? Math.max(...after.jobs.map((j) => j.finishedAt)) : null;
   const tabs: { id: Tab, label: string, hint: string, status: Status, start: number | null, end: number | null, }[] = [
     p.initJob && { id: `init` as Tab, label: `Init`, hint: `Initialization`, status: p.initJob.status, start: p.initJob.started_at, end: p.initJob.finished_at },
     { id: `run` as Tab, label: `Run`, hint: `Blocks and jobs`, status: rollup(run.map(blockStatus)), start: p.runningAt, end: p.doneAt },
-    after && { id: `after` as Tab, label: `After`, hint: `After pipeline`, status: blockStatus(after), start: span(after)[0], end: span(after)[1] },
+    after && { id: `after` as Tab, label: `After`, hint: `After pipeline`, status: blockStatus(after), start, end },
   ].filter(Boolean);
   if (tabs.length < 2) return null;
   return (
