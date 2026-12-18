@@ -23,7 +23,7 @@ defmodule Zebra.Workers.JobDeletionPolicyMarker do
          {:ok, days} <- validate_policy_days() do
       batch_size = get_batch_size()
 
-      marked = batch_mark_jobs_for_deletion(org_id, cutoff_date, days, batch_size, 0)
+      marked = batch_mark_jobs_for_deletion(org_id, cutoff_date, days, batch_size)
       unmarked = batch_unmark_jobs_for_deletion(org_id, cutoff_date, batch_size, 0)
 
       Logger.info(
@@ -36,14 +36,26 @@ defmodule Zebra.Workers.JobDeletionPolicyMarker do
     end
   end
 
-  defp batch_mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, acc) do
-    case Job.mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size) do
+  defp batch_mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size) do
+    batch_mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, nil, 0)
+  end
+
+  defp batch_mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, cursor, acc) do
+    case Job.mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, cursor) do
       {0, _} ->
         acc
 
-      {marked, _} ->
+      {marked, next_cursor} ->
         Watchman.submit({"retention.marked", [org_id]}, marked, :count)
-        batch_mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, acc + marked)
+
+        batch_mark_jobs_for_deletion(
+          org_id,
+          cutoff_date,
+          deletion_days,
+          batch_size,
+          next_cursor,
+          acc + marked
+        )
     end
   end
 

@@ -283,5 +283,46 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
       {:ok, updated_job} = Job.find(job_to_mark.id)
       assert updated_job.expires_at
     end
+
+    test "marks every eligible job when they span several batches", %{
+      original_config: original_config
+    } do
+      Application.put_env(:zebra, Worker, Keyword.put(original_config, :batch_size, 2))
+
+      org_id = Ecto.UUID.generate()
+
+      cutoff_date =
+        DateTime.utc_now()
+        |> DateTime.add(-3600, :second)
+        |> DateTime.truncate(:second)
+
+      jobs =
+        Enum.map([300, 200, 200, 200, 100], fn seconds ->
+          created_at = DateTime.add(cutoff_date, -seconds, :second)
+
+          {:ok, job} =
+            Support.Factories.Job.create(:finished, %{
+              organization_id: org_id,
+              created_at: created_at,
+              updated_at: created_at
+            })
+
+          job
+        end)
+
+      message =
+        %OrganizationPolicyApply{
+          org_id: org_id,
+          cutoff_date: Timestamp.new(seconds: DateTime.to_unix(cutoff_date))
+        }
+        |> OrganizationPolicyApply.encode()
+
+      Worker.handle_message(message)
+
+      for job <- jobs do
+        {:ok, updated_job} = Job.find(job.id)
+        assert updated_job.expires_at
+      end
+    end
   end
 end

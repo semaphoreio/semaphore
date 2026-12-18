@@ -723,6 +723,74 @@ defmodule Zebra.Models.JobTest do
     end
   end
 
+  describe ".mark_jobs_for_deletion" do
+    setup do
+      cutoff = DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second)
+      org_id = Ecto.UUID.generate()
+
+      create = fn seconds_before_cutoff ->
+        created_at = DateTime.add(cutoff, -seconds_before_cutoff, :second)
+
+        {:ok, job} =
+          Support.Factories.Job.create(:finished, %{
+            organization_id: org_id,
+            created_at: created_at,
+            updated_at: created_at
+          })
+
+        job
+      end
+
+      {:ok, cutoff: cutoff, org_id: org_id, create: create}
+    end
+
+    test "marks the oldest jobs first and returns the last marked job as cursor", ctx do
+      newest = ctx.create.(100)
+      oldest = ctx.create.(300)
+      middle = ctx.create.(200)
+
+      assert {2, cursor} = Job.mark_jobs_for_deletion(ctx.org_id, ctx.cutoff, 7, 2)
+
+      assert cursor == {middle.created_at, middle.id}
+      assert Job.reload(oldest).expires_at
+      assert Job.reload(middle).expires_at
+      assert is_nil(Job.reload(newest).expires_at)
+    end
+
+    test "continues after the cursor without reading jobs before it", ctx do
+      newest = ctx.create.(100)
+      oldest = ctx.create.(300)
+      middle = ctx.create.(200)
+
+      cursor = {middle.created_at, middle.id}
+
+      assert {1, {created_at, id}} =
+               Job.mark_jobs_for_deletion(ctx.org_id, ctx.cutoff, 7, 10, cursor)
+
+      assert {created_at, id} == {newest.created_at, newest.id}
+      assert is_nil(Job.reload(oldest).expires_at)
+    end
+
+    test "orders jobs with the same created_at by id", ctx do
+      jobs = Enum.map(1..3, fn _ -> ctx.create.(100) end) |> Enum.sort_by(& &1.id)
+      [first, second, third] = jobs
+
+      assert {1, cursor} = Job.mark_jobs_for_deletion(ctx.org_id, ctx.cutoff, 7, 1)
+      assert cursor == {first.created_at, first.id}
+
+      assert {2, cursor} = Job.mark_jobs_for_deletion(ctx.org_id, ctx.cutoff, 7, 10, cursor)
+      assert cursor == {third.created_at, third.id}
+      assert Job.reload(second).expires_at
+    end
+
+    test "returns the given cursor when nothing is left to mark", ctx do
+      job = ctx.create.(100)
+      cursor = {job.created_at, job.id}
+
+      assert {0, ^cursor} = Job.mark_jobs_for_deletion(ctx.org_id, ctx.cutoff, 7, 10, cursor)
+    end
+  end
+
   describe ".claim_and_delete_expired_jobs" do
     test "claims and deletes expired jobs in a transaction" do
       now = DateTime.utc_now() |> DateTime.truncate(:second)

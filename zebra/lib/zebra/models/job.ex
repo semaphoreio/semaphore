@@ -423,7 +423,9 @@ defmodule Zebra.Models.Job do
     Zebra.LegacyRepo.update_all(unmark_query, set: [expires_at: nil])
   end
 
-  def mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, limit) do
+  # Keyset cursor: without it every batch rereads the dead entries that earlier
+  # batches left in the `expires_at IS NULL` partial index.
+  def mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, limit, cursor \\ nil) do
     import Ecto.Query, only: [from: 2, subquery: 1]
 
     expires_at =
@@ -437,15 +439,39 @@ defmodule Zebra.Models.Job do
           is_nil(j.expires_at) and
             j.organization_id == ^org_id and
             j.created_at <= ^cutoff_date,
+        order_by: [asc: j.created_at, asc: j.id],
         limit: ^limit,
         select: j.id
       )
+      |> after_marking_cursor(cursor)
 
-    mark_query = from(j in Zebra.Models.Job, where: j.id in subquery(mark_ids))
+    mark_query =
+      from(j in Zebra.Models.Job,
+        where: j.id in subquery(mark_ids),
+        select: {j.created_at, j.id}
+      )
 
-    Zebra.LegacyRepo.update_all(mark_query,
-      set: [expires_at: expires_at]
+    {marked, rows} = Zebra.LegacyRepo.update_all(mark_query, set: [expires_at: expires_at])
+
+    {marked, last_marked(rows, cursor)}
+  end
+
+  defp after_marking_cursor(query, nil), do: query
+
+  defp after_marking_cursor(query, {created_at, id}) do
+    import Ecto.Query, only: [where: 3]
+
+    where(
+      query,
+      [j],
+      j.created_at >= ^created_at and (j.created_at > ^created_at or j.id > ^id)
     )
+  end
+
+  defp last_marked([], cursor), do: cursor
+
+  defp last_marked(rows, _cursor) do
+    Enum.max_by(rows, fn {created_at, id} -> {DateTime.to_unix(created_at), id} end)
   end
 
   def delete_job_stop_requests(job_ids) do
