@@ -129,8 +129,9 @@ export const JobRow = ({ job, text = job.name, height }: { job: Job, text?: stri
       {job.reused ? <span className="wf-map-time">reused</span> : <Duration start={job.startedAt} end={job.finishedAt} running={job.status === `running`}/>}
     </>
   );
-  return job.id ? (
-    <a className={cls} style={{ height }} title={text === job.name ? undefined : job.name} href={`/jobs/${job.id}`} draggable={false} key={flash ? `${job.key}:${f.seq}` : job.key} onClick={(e) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.preventDefault(), plainClick(e, () => window.location.assign(`/jobs/${job.id}`)))}>
+  const href = job.url ?? (job.id && `/jobs/${job.id}`);
+  return href ? (
+    <a className={cls} style={{ height }} title={text === job.name ? undefined : job.name} href={href} draggable={false} key={flash ? `${job.key}:${f.seq}` : job.key} onClick={(e) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.preventDefault(), plainClick(e, () => window.location.assign(href)))}>
       {body}
     </a>
   ) : (
@@ -152,20 +153,6 @@ export const StatusBar = ({ jobs }: { jobs: Job[], }) => {
   );
 };
 
-export const AFTER_INFO = `Runs after the pipeline completes`;
-
-const AfterInfo = () => (
-  <span
-    className="material-symbols-outlined wf-map-after-info"
-    role="img"
-    aria-label={AFTER_INFO}
-    data-tippy-content={AFTER_INFO}
-    onClick={(e) => e.stopPropagation()}
-  >
-    info
-  </span>
-);
-
 export const BlockSummary = ({ block, onClick }: { block: Block, onClick: () => void, }) => {
   const f = focus.value;
   return (
@@ -176,7 +163,6 @@ export const BlockSummary = ({ block, onClick }: { block: Block, onClick: () => 
         <Name className="wf-map-block-name">
           <Highlight text={block.name}/>
         </Name>
-        {block.after && <AfterInfo/>}
       </span>
       <StatusBar jobs={block.jobs}/>
       <span className="wf-map-summary-meta">{blockSummary(block)}</span>
@@ -197,7 +183,6 @@ export const BlockCard = ({ block, onHeaderClick }: { block: Block, onHeaderClic
         <Name className="wf-map-block-name">
           <Highlight text={block.name}/>
         </Name>
-        {block.after && <AfterInfo/>}
       </button>
       {jobRows(block).rows.map((r) =>
         r.job ? (

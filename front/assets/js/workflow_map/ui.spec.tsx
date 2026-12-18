@@ -145,6 +145,12 @@ describe(`names the map may shorten`, () => {
       expect(toggled).to.equal(0);
     });
 
+    test(`a job row with its own address links there, as the initialization job does to its log`, async () => {
+      const job = { key: `p/Initialization#0`, id: null, url: `/jobs/init-1`, name: `Initialization`, status: `passed`, startedAt: null, finishedAt: null, reused: false } as Job;
+      await act(() => render(<JobRow job={job}/>, root));
+      expect(root.querySelector(`a.wf-map-job`).getAttribute(`href`)).to.equal(`/jobs/init-1`);
+    });
+
     test(`a job row keeps a modifier click for the browser and swallows a selecting click`, async () => {
       const job = { key: `b#0`, id: `j1`, name: `a very long job name`, status: `passed`, startedAt: null, finishedAt: null, reused: false } as Job;
       await act(() => render(<JobRow job={job}/>, root));

@@ -21,6 +21,13 @@ export interface MapLayout {
   labels: Map<string, Point>;
 }
 
+export type Tab = `init` | `run` | `after`;
+
+export const tabBlocks = (p: Pipeline, tab: Tab): Block[] =>
+  tab === `init` && p.initBlock ? [p.initBlock] : tab === `after` && p.blocks?.some((b) => b.after) ? p.blocks.filter((b) => b.after) : (p.blocks ?? []).filter((b) => !b.after);
+
+const tabsOf = (p: Pipeline): Tab[] => [`run`, ...(p.initBlock ? [`init` as Tab] : []), ...(p.blocks?.some((b) => b.after) ? [`after` as Tab] : [])];
+
 export function promotionLabel(p: Pipeline) {
   const promotion = p.trigger === `PIPELINE_PARTIAL_RERUN` ? null : p.parent?.promotions?.find((x) => x.pipelines.includes(p));
   if (!promotion) return null;
@@ -35,7 +42,7 @@ export const MIN_OPEN_W = 460;
 const LABEL = { width: 160, height: 20 };
 const LAYER_GAP = 64;
 const ASPECT = 2.4;
-const INIT_TAB = 10;
+const TABS = 30;
 
 let elk: ELK | null = null;
 const innerCache = new Map<string, Promise<ElkNode>>();
@@ -70,7 +77,7 @@ function component(p: Pipeline, blocks: Block[], size: (b: Block) => { w: number
         "elk.padding": `[top=0,left=0,bottom=0,right=0]`,
       },
       children: blocks.map((b, i) => ({ id: b.id, width: sizes[i].w, height: sizes[i].h })),
-      edges: blocks.flatMap((b) => b.deps.map((d) => ({ id: `${d.id}->${b.id}`, sources: [d.id], targets: [b.id] }))),
+      edges: blocks.flatMap((b) => b.deps.filter((d) => blocks.includes(d)).map((d) => ({ id: `${d.id}->${b.id}`, sources: [d.id], targets: [b.id] }))),
     });
     layout.catch(() => innerCache.delete(key));
     innerCache.set(key, layout);
@@ -81,8 +88,8 @@ function component(p: Pipeline, blocks: Block[], size: (b: Block) => { w: number
 const sectionPoints = (e: ElkExtendedEdge, dx: number, dy: number): Point[] =>
   (e.sections ?? []).flatMap((s) => [s.startPoint, ...(s.bendPoints ?? []), s.endPoint]).map((pt) => ({ x: pt.x + dx, y: pt.y + dy }));
 
-async function inner(p: Pipeline, size: (b: Block) => { w: number, h: number, }, top: number) {
-  const blocks = (p.blocks ?? []).filter((b) => !b.after);
+async function inner(p: Pipeline, size: (b: Block) => { w: number, h: number, }, top: number, tab: Tab) {
+  const blocks = tabBlocks(p, tab);
   const group = new Map(blocks.map((b) => [b, b]));
   const find = (b: Block): Block => (group.get(b) === b ? b : find(group.get(b)));
   blocks.forEach((b) => b.deps.forEach((d) => group.has(d) && group.set(find(b), find(d))));
@@ -114,13 +121,6 @@ async function inner(p: Pipeline, size: (b: Block) => { w: number, h: number, },
     rowH = Math.max(rowH, g.height);
   });
   out.height = y + rowH + PIPE_PAD.bottom;
-  const after = p.blocks.find((b) => b.after);
-  if (after) {
-    const { w, h } = size(after);
-    out.blocks.set(after.id, { x: out.width - PIPE_PAD.side + LAYER_GAP, y: top, w, h });
-    out.width += LAYER_GAP + w;
-    out.height = Math.max(out.height, top + h + PIPE_PAD.bottom);
-  }
   return out;
 }
 
@@ -129,11 +129,14 @@ export async function layoutMap(
   isOpen: (p: Pipeline) => boolean,
   blockSize: (b: Block) => { w: number, h: number, },
   closed: { w: number, h: number, },
-  head: (p: Pipeline) => number = () => 0
+  head: (p: Pipeline) => number = () => 0,
+  tab: (p: Pipeline) => Tab = () => `run`
 ): Promise<MapLayout> {
-  const inners = await Promise.all(
-    wf.pipelines.map((p) => (isOpen(p) && p.blocks?.some((b) => !b.after) ? inner(p, blockSize, PIPE_PAD.top + head(p) + (p.initJob ? INIT_TAB : 0)) : null))
+  const perTab = await Promise.all(
+    wf.pipelines.map((p) => (isOpen(p) && p.blocks?.some((b) => !b.after) ? Promise.all(tabsOf(p).map((t) => inner(p, blockSize, PIPE_PAD.top + head(p) + (tabsOf(p).length > 1 ? TABS : 0), t))) : null))
   );
+  const inners = perTab.map((all, i) => all && all[Math.max(0, tabsOf(wf.pipelines[i]).indexOf(tab(wf.pipelines[i])))]);
+  const room = perTab.map((all) => all && { width: Math.max(MIN_OPEN_W, ...all.map((g) => g.width)), height: Math.max(...all.map((g) => g.height)) });
   const outer = await elk.layout({
     id: `workflow`,
     layoutOptions: {
@@ -146,8 +149,8 @@ export async function layoutMap(
       "elk.layered.nodePlacement.strategy": `BRANDES_KOEPF`,
     },
     children: wf.pipelines.map((p, i) => {
-      const g = inners[i];
-      return { id: p.id, width: g ? Math.max(MIN_OPEN_W, g.width) : closed.w, height: g ? g.height : closed.h };
+      const g = room[i];
+      return { id: p.id, width: g ? g.width : closed.w, height: g ? g.height : closed.h };
     }),
     edges: [
       ...wf.pipelines

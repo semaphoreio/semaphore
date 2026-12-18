@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
-import { Block, InitJob, Pipeline, Workflow, blockStatus, pipelineJobs, plural, stopReason } from "./model";
+import { Block, Pipeline, Status, Workflow, blockStatus, pipelineJobs, plural, rollup, stopReason } from "./model";
 import { focus, hits, layoutError, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
-import { MapLayout, Point, layoutMap, promotionLabel } from "./layout";
+import { MapLayout, Point, Tab, layoutMap, promotionLabel, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
 import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, PipelineTitle, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, plainClick } from "./ui";
-import { blockSize, jobRow } from "./lines";
+import { BLOCK_HEAD_H, blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
 
@@ -19,6 +19,10 @@ export const openDetails = signal<Set<string>>(new Set());
 export const DETAILS_H = 48;
 export const detailsBand = (p: Pipeline, open: Set<string>) => (open.has(p.id) && stopReason(p) ? DETAILS_H : 0);
 const hovered = signal<string | null>(null);
+export const pipelineTabs = signal<Map<string, Tab>>(new Map());
+const tabOf = (p: Pipeline): Tab => pipelineTabs.value.get(p.id) ?? `run`;
+const bare = (b: Block) => Boolean(b.init || b.after);
+const sizeOf = (b: Block, open: boolean) => (bare(b) ? { w: blockSize(b, true).w, h: blockSize(b, true).h - BLOCK_HEAD_H + 6 } : blockSize(b, open));
 
 const lineage = computed(() => {
   const start = hovered.value && workflow.value?.blocks.get(hovered.value);
@@ -194,21 +198,6 @@ const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node
   );
 };
 
-export const AfterBand = ({ block, box, at }: { block: Block, box: Point, at: Point, }) => {
-  const open = openBlocks.value.has(block.id);
-  const h = hits.value;
-  const flip = () => {
-    aim({ id: block.pipeline.id, how: `keep`, at });
-    toggle(openBlocks, block.id);
-  };
-  const { w, h: height } = blockSize(block, open);
-  return (
-    <div className={`wf-map-after ${h.active && !h.blocks.has(block) ? `dim` : ``}`} style={{ left: box.x, top: box.y, width: w, height }}>
-      {open ? <BlockCard block={block} onHeaderClick={flip}/> : <BlockSummary block={block} onClick={flip}/>}
-    </div>
-  );
-};
-
 export const BlocksToggle = ({ pipelines, anchor }: { pipelines: Pipeline[], anchor: Target | null, }) => {
   const blocks = pipelines.flatMap((p) => p.blocks ?? []);
   const open = blocks.length > 0 && blocks.every((b) => openBlocks.value.has(b.id));
@@ -230,19 +219,45 @@ export const BlocksToggle = ({ pipelines, anchor }: { pipelines: Pipeline[], anc
   );
 };
 
-export const InitTab = ({ job }: { job: InitJob, }) => (
-  <a className="wf-map-init-tab" href={job.url} data-tippy-content="Opens the initialization log" onClick={(e) => e.stopPropagation()}>
-    <StatusIcon status={job.status} size={12}/>
-    Initialization
-    <Duration start={job.started_at} end={job.finished_at} running={job.status === `running`}/>
-  </a>
-);
+export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
+  const current = tabOf(p);
+  const after = p.blocks?.find((b) => b.after);
+  const run = (p.blocks ?? []).filter((b) => !b.after);
+  const span = (b: Block) => [Math.min(...b.jobs.map((j) => j.startedAt ?? Infinity)), Math.max(...b.jobs.map((j) => j.finishedAt ?? 0))];
+  const tabs: { id: Tab, label: string, hint: string, status: Status, start: number | null, end: number | null, }[] = [
+    p.initJob && { id: `init` as Tab, label: `Init`, hint: `Initialization`, status: p.initJob.status, start: p.initJob.started_at, end: p.initJob.finished_at },
+    { id: `run` as Tab, label: `Run`, hint: `Blocks and jobs`, status: rollup(run.map(blockStatus)), start: p.runningAt, end: p.doneAt },
+    after && { id: `after` as Tab, label: `After`, hint: `After pipeline`, status: blockStatus(after), start: span(after)[0], end: span(after)[1] },
+  ].filter(Boolean);
+  if (tabs.length < 2) return null;
+  return (
+    <div className="wf-map-tabs" role="tablist" aria-label={`Phases of ${p.name}`}>
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          role="tab"
+          aria-selected={t.id === current}
+          className={`wf-map-tab ${t.id === current ? `active` : ``} ${t.status === `failed` ? `failed` : ``}`}
+          data-tippy-content={t.hint}
+          onClick={(e) => {
+            e.stopPropagation();
+            aim({ id: p.id, how: `keep`, at });
+            pipelineTabs.value = new Map(pipelineTabs.value).set(p.id, t.id);
+          }}
+        >
+          <StatusIcon status={t.status} size={12}/>
+          <span className="wf-map-tab-label">{t.label}</span>
+          <Duration start={t.start} end={t.end} running={t.status === `running`}/>
+        </button>
+      ))}
+    </div>
+  );
+};
 
-const PipelineNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, after?: Point, }>>) => {
+const PipelineNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
   const p = workflow.value?.pipelineById.get(data.id);
   const h = hits.value;
   if (!p) return null;
-  const after = p.blocks?.find((b) => b.after);
   const at = { x: positionAbsoluteX, y: positionAbsoluteY };
   return (
     <div className={`wf-map-pipeline ${selected.value === p.id ? `selected` : ``} ${h.active && !h.pipelines.has(p) ? `dim` : ``}`} onClick={(e) => plainClick(e, () => (selected.value = p.id))}>
@@ -265,7 +280,7 @@ const PipelineNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<
           <span className="wf-map-pipeline-title">
             <PipelineTitle p={p}/>
           </span>
-          <Counts jobs={pipelineJobs(p)}/>
+          <Counts jobs={pipelineJobs(p).filter((j) => !j.block.after)}/>
           <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
           {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
           <Triggered p={p}/>
@@ -284,8 +299,7 @@ const PipelineNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<
         </div>
       </div>
       {detailsBand(p, openDetails.value) > 0 && <StopDetails p={p}/>}
-      {p.initJob && <InitTab job={p.initJob}/>}
-      {after && data.after && <AfterBand block={after} box={data.after} at={at}/>}
+      <PipelineTabs p={p} at={at}/>
       <Handle type="source" id="out" position={Position.Right} isConnectable={false} style={{ top: 34 }}/>
     </div>
   );
@@ -303,12 +317,12 @@ const BlockNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Nod
   const inChain = l?.chain.has(b.id);
   return (
     <div
-      className={`wf-map-node ${h.active && !h.blocks.has(b) ? `dim` : ``} ${inChain ? `lit` : l?.pipelineId === b.pipeline.id ? `faded` : ``} ${hovered.value === b.id ? `hovered` : ``}`}
+      className={`wf-map-node ${bare(b) ? `bare` : ``} ${h.active && !h.blocks.has(b) ? `dim` : ``} ${inChain ? `lit` : l?.pipelineId === b.pipeline.id ? `faded` : ``} ${hovered.value === b.id ? `hovered` : ``}`}
       onMouseEnter={() => (hovered.value = b.id)}
       onMouseLeave={() => hovered.value === b.id && (hovered.value = null)}
     >
       <Handle type="target" position={Position.Left} isConnectable={false}/>
-      {openBlocks.value.has(b.id) ? (
+      {bare(b) || openBlocks.value.has(b.id) ? (
         <BlockCard block={b} onHeaderClick={flip}/>
       ) : (
         <BlockSummary block={b} onClick={flip}/>
@@ -369,14 +383,14 @@ function build(wf: Workflow, L: MapLayout) {
   for (const p of wf.pipelines) {
     const box = L.pipelines.get(p.id);
     if (!box) continue;
-    const after = p.blocks?.find((b) => b.after);
-    nodes.push({ id: p.id, type: box.open ? `pipeline` : `card`, position: { x: box.x, y: box.y }, width: box.w, height: box.h, style: CLICKABLE, data: { id: p.id, after: after && L.blocks.get(after.id) }, draggable: false, selectable: false });
+    nodes.push({ id: p.id, type: box.open ? `pipeline` : `card`, position: { x: box.x, y: box.y }, width: box.w, height: box.h, style: CLICKABLE, data: { id: p.id }, draggable: false, selectable: false });
     if (box.open) {
-      for (const b of p.blocks ?? []) {
+      const shown = tabBlocks(p, tabOf(p));
+      for (const b of shown) {
         const bb = L.blocks.get(b.id);
-        if (!bb || b.after) continue;
+        if (!bb) continue;
         nodes.push({ id: b.id, type: `block`, parentId: p.id, position: { x: bb.x, y: bb.y }, width: bb.w, height: bb.h, style: CLICKABLE, data: { id: b.id }, draggable: false, selectable: false });
-        for (const d of b.deps) {
+        for (const d of b.deps.filter((x) => shown.includes(x))) {
           const id = `${d.id}->${b.id}`;
           edges.push({ id, type: `route`, source: d.id, target: b.id, className: `dep`, focusable: false, data: { points: L.routes.get(id) ?? [] } });
         }
@@ -447,7 +461,8 @@ const WorkflowMap = () => {
   const [layout, setLayout] = useState<MapLayout | null>(null);
   const handledSeq = useRef(0);
   const seeded = useRef(new Set<string>());
-  const key = wf ? structureKey(wf, P, B, D) : ``;
+  const T = pipelineTabs.value;
+  const key = wf ? `${structureKey(wf, P, B, D)}|${[...T].join(`,`)}` : ``;
 
   useEffect(() => {
     const next = wf && seedBlocks(wf.pipelines, P, seeded.current, openBlocks.value);
@@ -499,7 +514,7 @@ const WorkflowMap = () => {
     if (!wf) return;
     let alive = true;
     document.fonts.ready
-      .then(() => layoutMap(wf, (p) => P.has(p.id), (b) => blockSize(b, B.has(b.id)), CARD, (p) => detailsBand(p, D)))
+      .then(() => layoutMap(wf, (p) => P.has(p.id), (b) => sizeOf(b, B.has(b.id)), CARD, (p) => detailsBand(p, D), (p) => T.get(p.id) ?? `run`))
       .then((L) => alive && setLayout(L))
       .catch(() => {
         if (alive) layoutError.value = `Couldn't lay out this workflow. Reload the page to try again.`;

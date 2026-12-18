@@ -108,6 +108,7 @@ export interface ApiPipelineDetail {
 export interface Job {
   key: string;
   id: string | null;
+  url?: string;
   name: string;
   status: Status;
   startedAt: number | null;
@@ -123,6 +124,7 @@ export interface Block {
   jobs: Job[];
   pipeline: Pipeline;
   after?: boolean;
+  init?: boolean;
 }
 
 export interface Promotion extends ApiPromotion {
@@ -154,6 +156,7 @@ export interface Pipeline {
   promotions: Promotion[] | null;
   errorHtml: string | null;
   initJob: InitJob | null;
+  initBlock: Block | null;
 }
 
 export interface Workflow {
@@ -248,6 +251,7 @@ export function buildWorkflow(tree: ApiWorkflow, details: Record<string, ApiPipe
       promotions: null,
       errorHtml: null,
       initJob: null,
+      initBlock: null,
     });
   }
   const root = pipelineById.get(tree.root_pipeline_id) ?? [...pipelineById.values()][0];
@@ -283,6 +287,14 @@ export function buildWorkflow(tree: ApiWorkflow, details: Record<string, ApiPipe
       p.blocks = buildBlocks(p, detail, wf, hideSkipped);
       p.errorHtml = detail.error_html;
       p.initJob = detail.init_job;
+      if (detail.init_job) {
+        const b: Block = { id: `${p.id}/Initialization`, name: `Initialization`, deps: [], jobs: [], pipeline: p, init: true };
+        const j = detail.init_job;
+        b.jobs = [{ key: `${b.id}#0`, id: null, url: j.url, name: `Initialization`, status: j.status, startedAt: j.started_at, finishedAt: j.finished_at, reused: false, block: b }];
+        p.initBlock = b;
+        wf.blocks.set(b.id, b);
+        wf.jobs.set(b.jobs[0].key, b.jobs[0]);
+      }
       p.promotions = detail.promotions.map((promotion) => ({
         ...promotion,
         pipelines: promotion.events.map((e) => pipelineById.get(e.pipeline_id)).filter(Boolean),

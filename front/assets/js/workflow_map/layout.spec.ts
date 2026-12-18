@@ -69,47 +69,54 @@ describe(`layoutMap`, () => {
     expect(L.pipelines.get(`p`)).to.include({ w: CLOSED.w, h: CLOSED.h, open: false });
   });
 
-  test(`widens the pipeline by the after block and leaves the other blocks where they are`, async () => {
+  test(`shows only the Run tab's blocks, moved down by the tab strip, when the pipeline has an after pipeline`, async () => {
     const plain = await layout(workflowWith([`build`, `test`], true), true);
-    const withAfter = await layout(workflowWith([`build`, `test`], true, true), true);
-    expect(withAfter.blocks.get(`build`)).to.deep.equal(plain.blocks.get(`build`));
-    expect(withAfter.blocks.get(`test`)).to.deep.equal(plain.blocks.get(`test`));
-    expect(withAfter.pipelines.get(`p`).w - plain.pipelines.get(`p`).w).to.equal(64 + SIZE.w);
-    expect(withAfter.pipelines.get(`p`).h).to.equal(plain.pipelines.get(`p`).h);
+    const tabbed = await layout(workflowWith([`build`, `test`], true, true), true);
+    expect(tabbed.blocks.has(`after`)).to.equal(false);
+    expect(tabbed.blocks.get(`build`).y - plain.blocks.get(`build`).y).to.equal(30);
+    expect(tabbed.blocks.get(`test`).x).to.equal(plain.blocks.get(`test`).x);
+    expect(tabbed.pipelines.get(`p`).h - plain.pipelines.get(`p`).h).to.equal(30);
   });
 
-  test(`grows the pipeline to hold an after block taller than the other blocks`, async () => {
+  test(`shows only the after pipeline's jobs on the After tab, in a box the same size as on the Run tab`, async () => {
+    const wf = workflowWith([`build`, `test`], true, true);
+    const run = await layout(wf, true);
+    const after = await layoutMap(wf, () => true, () => SIZE, CLOSED, () => 0, () => `after`);
+    expect([...after.blocks.keys()]).to.deep.equal([`after`]);
+    expect(after.blocks.get(`after`)).to.deep.equal({ ...run.blocks.get(`build`), ...SIZE });
+    expect(after.pipelines.get(`p`)).to.deep.equal(run.pipelines.get(`p`));
+  });
+
+  test(`shows only the initialization job on the Init tab`, async () => {
+    const wf = workflowWith([`build`], false);
+    const p = wf.pipelines[0];
+    p.initBlock = { id: `p/Initialization`, name: `Initialization`, deps: [], jobs: [], pipeline: p, init: true } as Block;
+    const init = await layoutMap(wf, () => true, () => SIZE, CLOSED, () => 0, () => `init`);
+    expect([...init.blocks.keys()]).to.deep.equal([`p/Initialization`]);
+    expect(init.blocks.get(`p/Initialization`).y).to.equal((await layout(wf, true)).blocks.get(`build`).y);
+  });
+
+  test(`sizes the box for its largest tab, so switching tabs does not move the map`, async () => {
     const wf = workflowWith([`build`], false, true);
-    const tall = await layoutMap(wf, () => true, (b) => (b.after ? { w: SIZE.w, h: SIZE.h + 300 } : SIZE), CLOSED);
-    expect(tall.pipelines.get(`p`).h - (await layout(wf, true)).pipelines.get(`p`).h).to.equal(300);
+    const tall = (tab: `run` | `after`) => layoutMap(wf, () => true, (b) => (b.after ? { w: SIZE.w + 400, h: SIZE.h + 300 } : SIZE), CLOSED, () => 0, () => tab);
+    const [run, after] = [await tall(`run`), await tall(`after`)];
+    expect(run.pipelines.get(`p`)).to.deep.equal(after.pipelines.get(`p`));
+    expect(run.pipelines.get(`p`).h - (await layout(wf, true)).pipelines.get(`p`).h).to.equal(300);
+    expect(run.pipelines.get(`p`).w).to.equal(28 + SIZE.w + 400 + 28);
   });
 
-  test(`moves the blocks and the after block down to leave room for the init tab, and grows the pipeline by it`, async () => {
-    const plain = await layout(workflowWith([`build`], false, true), true);
-    const wf = workflowWith([`build`], false, true);
-    wf.pipelines[0].initJob = { url: `/jobs/init`, status: `passed`, started_at: 1, finished_at: 8 };
-    const tabbed = await layout(wf, true);
-    expect(tabbed.blocks.get(`after`).y - plain.blocks.get(`after`).y).to.equal(10);
-    expect(tabbed.blocks.get(`build`).y - plain.blocks.get(`build`).y).to.equal(10);
-    expect(tabbed.pipelines.get(`p`).h - plain.pipelines.get(`p`).h).to.equal(10);
+  test(`falls back to the Run tab when the remembered tab is gone`, async () => {
+    const wf = workflowWith([`build`], false);
+    const L = await layoutMap(wf, () => true, () => SIZE, CLOSED, () => 0, () => `after`);
+    expect([...L.blocks.keys()]).to.deep.equal([`build`]);
   });
 
-  test(`moves the blocks and the after block down by the details band under the header`, async () => {
+  test(`moves the blocks down by the details band under the header`, async () => {
     const wf = workflowWith([`build`], false, true);
     const plain = await layout(wf, true);
     const detailed = await layoutMap(wf, () => true, () => SIZE, CLOSED, () => 44);
-    expect(detailed.blocks.get(`after`).y - plain.blocks.get(`after`).y).to.equal(44);
     expect(detailed.blocks.get(`build`).y - plain.blocks.get(`build`).y).to.equal(44);
     expect(detailed.pipelines.get(`p`).h - plain.pipelines.get(`p`).h).to.equal(44);
-  });
-
-  test(`keeps the init tab's room under an open details band, so the tab hangs from the band`, async () => {
-    const plain = await layout(workflowWith([`build`], false, true), true);
-    const wf = workflowWith([`build`], false, true);
-    wf.pipelines[0].initJob = { url: `/jobs/init`, status: `passed`, started_at: 1, finished_at: 8 };
-    const detailed = await layoutMap(wf, () => true, () => SIZE, CLOSED, () => 48);
-    expect(detailed.blocks.get(`after`).y - plain.blocks.get(`after`).y).to.equal(48 + 10);
-    expect(detailed.blocks.get(`build`).y - plain.blocks.get(`build`).y).to.equal(48 + 10);
   });
 
   test(`opens a block without reordering: earlier blocks stay, its row's later blocks move right by its growth, later rows move down`, async () => {
@@ -139,12 +146,5 @@ describe(`layoutMap`, () => {
   test(`places the groups in the order of the pipeline's YAML, not by size`, async () => {
     const L = await layout(workflowOf([[`f1`, []], [`f2`, [`f1`]], [`f3`, [`f1`]], [`c`, []]]), true);
     expect(L.blocks.get(`c`).y).to.be.greaterThan(L.blocks.get(`f3`).y);
-  });
-
-  test(`places the after block last: right of the last block, level with the first row`, async () => {
-    const L = await layout(workflowWith([`build`, `test`], true, true), true);
-    const last = L.blocks.get(`test`);
-    expect(L.blocks.get(`after`)).to.deep.equal({ x: last.x + last.w + 64, y: 88, ...SIZE });
-    expect(L.pipelines.get(`p`).w).to.equal(L.blocks.get(`after`).x + SIZE.w + 28);
   });
 });

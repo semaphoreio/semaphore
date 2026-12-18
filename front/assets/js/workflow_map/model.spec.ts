@@ -99,6 +99,29 @@ describe(`buildWorkflow`, () => {
     expect(wf.jobs.get(`ci/Unit#1`).status).to.eq(`failed`);
     expect(wf.blocks.get(`ci/Lint`).pipeline).to.eq(wf.root);
   });
+
+  test(`turns the initialization job into its own block that links to its log, outside the pipeline's blocks`, () => {
+    const detail: ApiPipelineDetail = {
+      id: `ci`,
+      state: `DONE`,
+      result: `PASSED`,
+      error_html: null,
+      init_job: { url: `/jobs/init-1`, status: `failed`, started_at: 1, finished_at: 8 },
+      done: true,
+      promotions: [],
+      blocks: [{ name: `Build`, dependencies: [], jobs: [job(`compile`)] }],
+      after_jobs: [],
+    };
+
+    const wf = buildWorkflow({ root_pipeline_id: `ci`, pipelines: [apiPipeline(`ci`)] }, { ci: detail });
+    const init = wf.root.initBlock;
+
+    expect(wf.root.blocks.map((b) => b.name)).to.deep.eq([`Build`]);
+    expect(init.init).to.eq(true);
+    expect(init.jobs.map((j) => [j.name, j.url, j.status, j.startedAt, j.finishedAt])).to.deep.eq([[`Initialization`, `/jobs/init-1`, `failed`, 1, 8]]);
+    expect(wf.blocks.get(init.id)).to.eq(init);
+    expect(wf.jobs.get(init.jobs[0].key)).to.eq(init.jobs[0]);
+  });
 });
 
 describe(`buildWorkflow promotions`, () => {
