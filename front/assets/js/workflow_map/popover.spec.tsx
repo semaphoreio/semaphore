@@ -180,6 +180,11 @@ describe(`runs pop-up of a promotion frame`, () => {
     expect(rows().map((r) => r[0])).to.deep.equal([`#2`, `#1`]);
   });
 
+  test(`counts only the runs that passed as passed`, async () => {
+    await show([run(1, `PASSED`, `Ana Novak`, {}), { ...run(2, ``, `Ana Novak`, {}), state: `RUNNING` }, run(3, `STOPPED`, `Ana Novak`, {}), run(4, `FAILED`, `Ana Novak`, {})]);
+    expect([...root.querySelectorAll(`.wf-map-runs-head .wf-map-count`)].map((c) => c.getAttribute(`title`))).to.deep.equal([`1 passed`, `1 failed`]);
+  });
+
   test(`filters more than five runs by a parameter or by who started them, and leaves out empty values`, async () => {
     await show(six());
     expect(rows()[0]).to.deep.equal([`#6`, `CHANNEL=beta`, `by Ana Novak`]);

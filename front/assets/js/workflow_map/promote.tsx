@@ -53,13 +53,13 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
   };
   const all = [...promotion.pipelines].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
   const runs = all.filter((run) => [who(run), ...run.parameters.map((v) => `${v.name}=${v.value}`)].join(` `).toLowerCase().includes(q));
-  const failed = all.filter((run) => run.status === `failed`).length;
+  const count = (status: string) => all.filter((run) => run.status === status).length;
   return (
     <div role="dialog" aria-label={`Runs of ${promotion.name}`}>
       <div className="wf-map-runs-head">
         <Name className="wf-map-runs-title">{promotion.name}</Name>
         <span className="wf-map-runs-total">{all.length} runs</span>
-        <RunCounts passed={all.length - failed} failed={failed}/>
+        <RunCounts passed={count(`passed`)} failed={count(`failed`)}/>
       </div>
       {all.length > FILTER_RUNS_FROM && (
         <input
