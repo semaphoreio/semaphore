@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import { describe, test } from "mocha";
 
-import { AFTER_PIPELINE, ApiPipeline, ApiPipelineDetail, Block, Job, blockSummary, buildWorkflow, formatAgo, formatDuration, plural, rollup, shortName, stopReason } from "./model";
+import { AFTER_PIPELINE, ApiPipeline, ApiPipelineDetail, Block, Job, blockSummary, buildWorkflow, formatAgo, formatDuration, plural, rollup, stopReason } from "./model";
 
 const apiPipeline = (id: string, overrides: Partial<ApiPipeline> = {}): ApiPipeline => ({
   id,
@@ -226,23 +226,6 @@ describe(`stopReason`, () => {
 describe(`plural`, () => {
   test(`says one of something in the singular and any other count in the plural`, () => {
     expect([plural(0, `job`), plural(1, `job`), plural(1, `block`), plural(2, `block`)]).to.deep.equal([`0 jobs`, `1 job`, `1 block`, `2 blocks`]);
-  });
-});
-
-describe(`shortName`, () => {
-  test(`keeps the first name and the last name's initial`, () => {
-    expect(shortName(`Michał Kowalski`)).to.eq(`Michał K.`);
-    expect(shortName(`Ludwig van Beethoven`)).to.eq(`Ludwig B.`);
-    expect(shortName(`Jean-Luc Picard`)).to.eq(`Jean-Luc P.`);
-    expect(shortName(`  Ana   Łukasiewicz `)).to.eq(`Ana Ł.`);
-    expect(shortName(`Ana \u0141ukasiewicz`)).to.eq(`Ana Ł.`);
-    expect(shortName(`Ana L\u0301opez`)).to.eq(`Ana Ĺ.`);
-  });
-
-  test(`leaves alone what is not a capitalised first and last name`, () => {
-    for (const name of [`octocat`, `dependabot[bot]`, `[Deleted User]`, `branch deletion`, `admin`, `John Doe (Acme)`, `john doe`, `山田 太郎`]) {
-      expect(shortName(name)).to.eq(name);
-    }
   });
 });
 
