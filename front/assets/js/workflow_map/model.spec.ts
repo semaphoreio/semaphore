@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import { describe, test } from "mocha";
 
-import { AFTER_PIPELINE, ApiPipeline, ApiPipelineDetail, Block, Job, blockSummary, buildWorkflow, formatAgo, formatDuration, plural, rollup, shortName, stopReason } from "./model";
+import { AFTER_PIPELINE, ApiPipeline, ApiPipelineDetail, Block, Job, blockSummary, buildWorkflow, formatAgo, formatDuration, plural, rollup, stopReason } from "./model";
 
 const apiPipeline = (id: string, overrides: Partial<ApiPipeline> = {}): ApiPipeline => ({
   id,
@@ -98,6 +98,56 @@ describe(`buildWorkflow`, () => {
     expect(blocks.map((b) => Boolean(b.after))).to.deep.eq([false, false, false, true]);
     expect(wf.jobs.get(`ci/Unit#1`).status).to.eq(`failed`);
     expect(wf.blocks.get(`ci/Lint`).pipeline).to.eq(wf.root);
+  });
+
+  test(`turns the initialization job into its own block that links to its log, outside the pipeline's blocks`, () => {
+    const detail: ApiPipelineDetail = {
+      id: `ci`,
+      state: `DONE`,
+      result: `PASSED`,
+      error_html: null,
+      init_job: { url: `/jobs/init-1`, status: `failed`, started_at: 1, finished_at: 8 },
+      done: true,
+      promotions: [],
+      blocks: [{ name: `Build`, dependencies: [], jobs: [job(`compile`)] }],
+      after_jobs: [],
+    };
+
+    const wf = buildWorkflow({ root_pipeline_id: `ci`, pipelines: [apiPipeline(`ci`)] }, { ci: detail });
+    const init = wf.root.initBlock;
+
+    expect(wf.root.blocks.map((b) => b.name)).to.deep.eq([`Build`]);
+    expect(init.init).to.eq(true);
+    expect(init.jobs.map((j) => [j.name, j.url, j.status, j.startedAt, j.finishedAt])).to.deep.eq([[`Initialization`, `/jobs/init-1`, `failed`, 1, 8]]);
+    expect(wf.blocks.get(init.id)).to.eq(init);
+    expect(wf.jobs.get(init.jobs[0].key)).to.eq(init.jobs[0]);
+  });
+
+  test(`keeps blocks named like the initialization or the after pipeline apart from them`, () => {
+    const detail: ApiPipelineDetail = {
+      id: `ci`,
+      state: `DONE`,
+      result: `PASSED`,
+      error_html: null,
+      init_job: { url: `/jobs/init-1`, status: `passed`, started_at: 1, finished_at: 8 },
+      done: true,
+      promotions: [],
+      blocks: [
+        { name: `Initialization`, dependencies: [], jobs: [job(`migrate`)] },
+        { name: AFTER_PIPELINE, dependencies: [`Initialization`], jobs: [job(`report`)] },
+      ],
+      after_jobs: [job(`cleanup`)],
+    };
+
+    const wf = buildWorkflow({ root_pipeline_id: `ci`, pipelines: [apiPipeline(`ci`)] }, { ci: detail });
+    const [initialization, afterNamed, after] = wf.root.blocks;
+
+    expect(wf.blocks.size).to.eq(4);
+    expect([initialization, afterNamed, after, wf.root.initBlock].every((b) => wf.blocks.get(b.id) === b)).to.eq(true);
+    expect(initialization.jobs.map((j) => wf.jobs.get(j.key).name)).to.deep.eq([`migrate`]);
+    expect(afterNamed.jobs.map((j) => wf.jobs.get(j.key).name)).to.deep.eq([`report`]);
+    expect(after.jobs.map((j) => wf.jobs.get(j.key).name)).to.deep.eq([`cleanup`]);
+    expect(wf.root.initBlock.jobs.map((j) => wf.jobs.get(j.key).name)).to.deep.eq([`Initialization`]);
   });
 });
 
@@ -203,23 +253,6 @@ describe(`stopReason`, () => {
 describe(`plural`, () => {
   test(`says one of something in the singular and any other count in the plural`, () => {
     expect([plural(0, `job`), plural(1, `job`), plural(1, `block`), plural(2, `block`)]).to.deep.equal([`0 jobs`, `1 job`, `1 block`, `2 blocks`]);
-  });
-});
-
-describe(`shortName`, () => {
-  test(`keeps the first name and the last name's initial`, () => {
-    expect(shortName(`Michał Kowalski`)).to.eq(`Michał K.`);
-    expect(shortName(`Ludwig van Beethoven`)).to.eq(`Ludwig B.`);
-    expect(shortName(`Jean-Luc Picard`)).to.eq(`Jean-Luc P.`);
-    expect(shortName(`  Ana   Łukasiewicz `)).to.eq(`Ana Ł.`);
-    expect(shortName(`Ana \u0141ukasiewicz`)).to.eq(`Ana Ł.`);
-    expect(shortName(`Ana L\u0301opez`)).to.eq(`Ana Ĺ.`);
-  });
-
-  test(`leaves alone what is not a capitalised first and last name`, () => {
-    for (const name of [`octocat`, `dependabot[bot]`, `[Deleted User]`, `branch deletion`, `admin`, `John Doe (Acme)`, `john doe`, `山田 太郎`]) {
-      expect(shortName(name)).to.eq(name);
-    }
   });
 });
 

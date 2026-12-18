@@ -2,8 +2,8 @@ import { expect } from "chai";
 import { after, before, describe, test } from "mocha";
 import { Worker as ElkWorker } from "elkjs/lib/elk-worker.min.js";
 
-import { Block, Pipeline, Workflow } from "./model";
-import { MIN_OPEN_W, MapLayout, initLayout, layoutMap } from "./layout";
+import { ApiPromotionEvent, Block, Pipeline, Promotion, Workflow } from "./model";
+import { FRAME, MIN_OPEN_W, MapLayout, groupLabel, initLayout, layoutMap, promotionLabel } from "./layout";
 
 const CLOSED = { w: 300, h: 72 };
 const SIZE = { w: 240, h: 80 };
@@ -26,10 +26,17 @@ const workflowOf = (blocks: [string, string[]][]) => {
   return { pipelines: [pipeline] } as unknown as Workflow;
 };
 
-const layout = (wf: Workflow, open: boolean, band = 0) => layoutMap(wf, () => open, () => SIZE, CLOSED, () => band);
+const promoted = (runs: number) => {
+  const root = { id: `ci`, name: `Build`, parent: null, blocks: [], promotions: [] } as unknown as Pipeline;
+  const kids = Array.from({ length: runs }, (_, i) => ({ id: `run${i + 1}`, name: `Deploy`, parent: root, blocks: [], promotions: [], trigger: `PROMOTION`, attempt: i + 1 }) as unknown as Pipeline);
+  root.promotions = [{ name: `Deploy`, pipelines: kids, events: kids.map((k) => ({ pipeline_id: k.id, auto: false, author: `Ana` })) } as unknown as Promotion];
+  return { pipelines: [root, ...kids] } as unknown as Workflow;
+};
+
+const layout = (wf: Workflow, open: boolean) => layoutMap(wf, () => open, () => SIZE, CLOSED);
 
 const grown = (wf: Workflow, name: string | null, dw: number, dh: number) =>
-  layoutMap(wf, () => true, (b) => (b.name === name ? { w: SIZE.w + dw, h: SIZE.h + dh } : SIZE), CLOSED, () => 0);
+  layoutMap(wf, () => true, (b) => (b.name === name ? { w: SIZE.w + dw, h: SIZE.h + dh } : SIZE), CLOSED);
 
 const moves = (before: MapLayout, after: MapLayout) =>
   Object.fromEntries([...before.blocks].map(([id, b]) => [id, [after.blocks.get(id).x - b.x, after.blocks.get(id).y - b.y]]));
@@ -69,40 +76,54 @@ describe(`layoutMap`, () => {
     expect(L.pipelines.get(`p`)).to.include({ w: CLOSED.w, h: CLOSED.h, open: false });
   });
 
-  test(`moves the blocks down by the after band and grows the pipeline by it`, async () => {
+  test(`shows only the Run tab's blocks, moved down by the tab strip, when the pipeline has an after pipeline`, async () => {
+    const plain = await layout(workflowWith([`build`, `test`], true), true);
+    const tabbed = await layout(workflowWith([`build`, `test`], true, true), true);
+    expect(tabbed.blocks.has(`after`)).to.equal(false);
+    expect(tabbed.blocks.get(`build`).y - plain.blocks.get(`build`).y).to.equal(30);
+    expect(tabbed.blocks.get(`test`).x).to.equal(plain.blocks.get(`test`).x);
+    expect(tabbed.pipelines.get(`p`).h - plain.pipelines.get(`p`).h).to.equal(30);
+  });
+
+  test(`shows only the after pipeline's jobs on the After tab, in a box the same size as on the Run tab`, async () => {
+    const wf = workflowWith([`build`, `test`], true, true);
+    const run = await layout(wf, true);
+    const after = await layoutMap(wf, () => true, () => SIZE, CLOSED, () => 0, () => `after`);
+    expect([...after.blocks.keys()]).to.deep.equal([`after`]);
+    expect(after.blocks.get(`after`)).to.deep.equal({ ...run.blocks.get(`build`), ...SIZE });
+    expect(after.pipelines.get(`p`)).to.deep.equal(run.pipelines.get(`p`));
+  });
+
+  test(`shows only the initialization job on the Init tab`, async () => {
     const wf = workflowWith([`build`], false);
+    const p = wf.pipelines[0];
+    p.initBlock = { id: `p/Initialization`, name: `Initialization`, deps: [], jobs: [], pipeline: p, init: true } as Block;
+    const init = await layoutMap(wf, () => true, () => SIZE, CLOSED, () => 0, () => `init`);
+    expect([...init.blocks.keys()]).to.deep.equal([`p/Initialization`]);
+    expect(init.blocks.get(`p/Initialization`).y).to.equal((await layout(wf, true)).blocks.get(`build`).y);
+  });
+
+  test(`sizes the box for its largest tab, so switching tabs does not move the map`, async () => {
+    const wf = workflowWith([`build`], false, true);
+    const tall = (tab: `run` | `after`) => layoutMap(wf, () => true, (b) => (b.after ? { w: SIZE.w + 400, h: SIZE.h + 300 } : SIZE), CLOSED, () => 0, () => tab);
+    const [run, after] = [await tall(`run`), await tall(`after`)];
+    expect(run.pipelines.get(`p`)).to.deep.equal(after.pipelines.get(`p`));
+    expect(run.pipelines.get(`p`).h - (await layout(wf, true)).pipelines.get(`p`).h).to.equal(300);
+    expect(run.pipelines.get(`p`).w).to.equal(28 + SIZE.w + 400 + 28);
+  });
+
+  test(`falls back to the Run tab when the remembered tab is gone`, async () => {
+    const wf = workflowWith([`build`], false);
+    const L = await layoutMap(wf, () => true, () => SIZE, CLOSED, () => 0, () => `after`);
+    expect([...L.blocks.keys()]).to.deep.equal([`build`]);
+  });
+
+  test(`moves the blocks down by the details band under the header`, async () => {
+    const wf = workflowWith([`build`], false, true);
     const plain = await layout(wf, true);
-    const banded = await layout(wf, true, 50);
-    expect(banded.blocks.get(`build`).y - plain.blocks.get(`build`).y).to.equal(50);
-    expect(banded.pipelines.get(`p`).h - plain.pipelines.get(`p`).h).to.equal(50);
-  });
-
-  test(`moves the blocks and the after block down to leave room for the init tab, and grows the pipeline by it`, async () => {
-    const plain = await layout(workflowWith([`build`], false, true), true, SIZE.h + 20);
-    const wf = workflowWith([`build`], false, true);
-    wf.pipelines[0].initJob = { url: `/jobs/init`, status: `passed`, started_at: 1, finished_at: 8 };
-    const tabbed = await layout(wf, true, SIZE.h + 20);
-    expect(tabbed.blocks.get(`after`).y - plain.blocks.get(`after`).y).to.equal(10);
-    expect(tabbed.blocks.get(`build`).y - plain.blocks.get(`build`).y).to.equal(10);
-    expect(tabbed.pipelines.get(`p`).h - plain.pipelines.get(`p`).h).to.equal(10);
-  });
-
-  test(`moves the blocks and the after block down by the details band under the header`, async () => {
-    const wf = workflowWith([`build`], false, true);
-    const plain = await layout(wf, true, SIZE.h + 20);
-    const detailed = await layoutMap(wf, () => true, () => SIZE, CLOSED, () => SIZE.h + 20, () => 44);
-    expect(detailed.blocks.get(`after`).y - plain.blocks.get(`after`).y).to.equal(44);
+    const detailed = await layoutMap(wf, () => true, () => SIZE, CLOSED, () => 44);
     expect(detailed.blocks.get(`build`).y - plain.blocks.get(`build`).y).to.equal(44);
     expect(detailed.pipelines.get(`p`).h - plain.pipelines.get(`p`).h).to.equal(44);
-  });
-
-  test(`keeps the init tab's room under an open details band, so the tab hangs from the band`, async () => {
-    const plain = await layout(workflowWith([`build`], false, true), true, SIZE.h + 20);
-    const wf = workflowWith([`build`], false, true);
-    wf.pipelines[0].initJob = { url: `/jobs/init`, status: `passed`, started_at: 1, finished_at: 8 };
-    const detailed = await layoutMap(wf, () => true, () => SIZE, CLOSED, () => SIZE.h + 20, () => 48);
-    expect(detailed.blocks.get(`after`).y - plain.blocks.get(`after`).y).to.equal(48 + 10);
-    expect(detailed.blocks.get(`build`).y - plain.blocks.get(`build`).y).to.equal(48 + 10);
   });
 
   test(`opens a block without reordering: earlier blocks stay, its row's later blocks move right by its growth, later rows move down`, async () => {
@@ -134,9 +155,55 @@ describe(`layoutMap`, () => {
     expect(L.blocks.get(`c`).y).to.be.greaterThan(L.blocks.get(`f3`).y);
   });
 
-  test(`places the after block in its band, above the other blocks`, async () => {
-    const L = await layout(workflowWith([`build`], false, true), true, SIZE.h + 20);
-    expect(L.blocks.get(`after`)).to.deep.equal({ x: 28, y: 88, ...SIZE });
-    expect(L.blocks.get(`build`).y).to.equal(88 + SIZE.h + 20);
+  test(`stacks the runs of a promotion that ran more than once inside one frame, with one line from the pipeline into the frame`, async () => {
+    const L = await layout(promoted(3), false);
+    const frame = L.groups.get(`group:ci:Deploy`);
+    const runs = [`run1`, `run2`, `run3`].map((id) => L.pipelines.get(id));
+    expect(runs.map((r) => [r.x - frame.x, r.y - frame.y])).to.deep.equal([[FRAME.pad, FRAME.head], [FRAME.pad, FRAME.head + 72 + FRAME.gap], [FRAME.pad, FRAME.head + 2 * (72 + FRAME.gap)]]);
+    expect([frame.w, frame.h]).to.deep.equal([300 + 2 * FRAME.pad, FRAME.head + 3 * 72 + 2 * FRAME.gap + FRAME.pad]);
+    expect([...L.routes.keys()]).to.deep.equal([`ci=>group:ci:Deploy`]);
+    expect(L.routes.get(`ci=>group:ci:Deploy`).at(-1).y).to.equal(frame.y + FRAME.head / 2);
+  });
+
+  test(`keeps a promotion that ran once as a plain card on its own line`, async () => {
+    const L = await layout(promoted(1), false);
+    expect(L.groups.size).to.equal(0);
+    expect([...L.routes.keys()]).to.deep.equal([`ci=>run1`]);
+  });
+
+  test(`starts the line out of a run in a frame at the run's card, not at the frame's border`, async () => {
+    const wf = promoted(2);
+    const run1 = wf.pipelines[1];
+    const rerun = { id: `rerun`, name: `Deploy`, parent: run1, blocks: [], promotions: [], trigger: `PIPELINE_PARTIAL_RERUN`, attempt: 1 } as unknown as Pipeline;
+    wf.pipelines.push(rerun);
+    const L = await layout(wf, false);
+    const box = L.pipelines.get(`run1`);
+    expect(L.routes.get(`run1=>rerun`)[0]).to.deep.equal({ x: box.x + box.w, y: box.y + 72 / 2 });
+    expect(L.pipelines.get(`rerun`).x).to.be.greaterThan(L.groups.get(`group:ci:Deploy`).x + L.groups.get(`group:ci:Deploy`).w);
   });
 });
+
+describe(`promotion line tags`, () => {
+  const event = (over: Partial<ApiPromotionEvent>) => ({ pipeline_id: `run`, processed: true, result: `PASSED`, auto: false, triggered_at: 1, author: `Ana Novak`, ...over }) as ApiPromotionEvent;
+  const promotion = (events: ApiPromotionEvent[]) => ({ name: `Deploy`, events }) as unknown as Promotion;
+
+  test(`tag a frame once for all its runs: automatic, one person, or how many people`, () => {
+    expect(groupLabel(promotion([event({ auto: true, author: null }), event({ auto: true, author: null })]))).to.equal(`auto-promoted`);
+    expect(groupLabel(promotion([event({}), event({}), event({ auto: true, author: null })]))).to.equal(`by Ana Novak`);
+    expect(groupLabel(promotion([event({}), event({ author: `Luka Horvat` })]))).to.equal(`by 2 people`);
+    expect(groupLabel(promotion([event({ author: null })]))).to.equal(`by someone`);
+  });
+
+  test(`tag a single run as auto-promoted or with who promoted it, after a promotion name that differs from the pipeline's`, () => {
+    const root = { id: `ci`, name: `Build` } as unknown as Pipeline;
+    const run = (name: string, e: ApiPromotionEvent) => {
+      const p = { id: `run`, name, parent: root, trigger: `PROMOTION` } as unknown as Pipeline;
+      root.promotions = [{ name: `Deploy`, events: [e], pipelines: [p] } as unknown as Promotion];
+      return p;
+    };
+    expect(promotionLabel(run(`Deploy`, event({ auto: true, author: null })))).to.equal(`auto-promoted`);
+    expect(promotionLabel(run(`Deploy`, event({})))).to.equal(`by Ana Novak`);
+    expect(promotionLabel(run(`deploy.yml`, event({})))).to.equal(`Deploy · by Ana Novak`);
+  });
+});
+

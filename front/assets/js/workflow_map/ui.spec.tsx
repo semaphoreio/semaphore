@@ -35,6 +35,13 @@ describe(`names the map may shorten`, () => {
     expect(root.querySelector(`.wf-map-attempt`).textContent).to.equal(`#2`);
   });
 
+  test(`a pipeline title in a frame of runs shows the number it is given, not its attempt`, async () => {
+    await act(() => render(<PipelineTitle p={{ name: `Deploy`, attempt: 1 } as Pipeline}/>, root));
+    expect(root.querySelector(`.wf-map-attempt`)).to.equal(null);
+    await act(() => render(<PipelineTitle p={{ name: `Deploy`, attempt: 1 } as Pipeline} number={3}/>, root));
+    expect(root.querySelector(`.wf-map-attempt`).textContent).to.equal(`#3`);
+  });
+
   test(`an open block shows the full block and job names with no name tooltips and no measured heights`, async () => {
     const job = { key: `b#0`, id: null, name: `a very long job name`, status: `passed`, startedAt: null, finishedAt: null, reused: false } as Job;
     const block = { id: `b`, name: `a very long block name`, deps: [], jobs: [job] } as Block;
@@ -46,6 +53,18 @@ describe(`names the map may shorten`, () => {
     expect(root.querySelector(`.wf-map-job-name`).textContent).to.equal(job.name);
     expect(root.querySelectorAll(`.wf-map-name [data-tippy-content], .wf-map-name[data-tippy-content], [title]`)).to.have.length(0);
     expect(root.querySelector<HTMLElement>(`.wf-map-job`).style.height).to.equal(``);
+  });
+
+  test(`marks a failed block and its failed job, collapsed or open`, async () => {
+    const jobs = [`passed`, `failed`].map((status, i) => ({ key: `b#${i}`, id: null, name: `job ${i}`, status, startedAt: null, finishedAt: null, reused: false }) as Job);
+    const block = { id: `b`, name: `tests`, deps: [], jobs } as Block;
+
+    await act(() => render(<BlockSummary block={block} onClick={() => undefined}/>, root));
+    expect(root.querySelector(`.wf-map-summary`).classList.contains(`failed`)).to.equal(true);
+
+    await act(() => render(<BlockCard block={block}/>, root));
+    expect(root.querySelector(`.wf-map-block`).classList.contains(`failed`)).to.equal(true);
+    expect([...root.querySelectorAll(`.wf-map-job`)].map((r) => r.classList.contains(`failed`))).to.deep.equal([false, true]);
   });
 
   test(`a collapsed block shows the full name, selectable in place`, async () => {
@@ -131,6 +150,12 @@ describe(`names the map may shorten`, () => {
       click(root.querySelector(`.wf-map-name-text`), { clientX: 60 });
       await wait();
       expect(toggled).to.equal(0);
+    });
+
+    test(`a job row with its own address links there, as the initialization job does to its log`, async () => {
+      const job = { key: `p/Initialization#0`, id: null, url: `/jobs/init-1`, name: `Initialization`, status: `passed`, startedAt: null, finishedAt: null, reused: false } as Job;
+      await act(() => render(<JobRow job={job}/>, root));
+      expect(root.querySelector(`a.wf-map-job`).getAttribute(`href`)).to.equal(`/jobs/init-1`);
     });
 
     test(`a job row keeps a modifier click for the browser and swallows a selecting click`, async () => {

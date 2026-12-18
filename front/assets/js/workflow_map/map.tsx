@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
-import { Block, InitJob, Pipeline, Workflow, blockStatus, pipelineJobs, plural, stopReason } from "./model";
-import { focus, hits, layoutError, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
-import { MapLayout, Point, layoutMap, promotionLabel } from "./layout";
-import { PromoteButton } from "./promote";
+import { Block, Pipeline, Promotion, Status, Workflow, blockStatus, pipelineJobs, plural, rollup, stopReason } from "./model";
+import { FocusTarget, Hits, focus, hits, layoutError, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
+import { FRAME, MapLayout, Point, Tab, groupLabel, groupOf, layoutMap, promotionLabel, tabBlocks } from "./layout";
+import { PromoteButton, RunCounts } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
 import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, PipelineTitle, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, plainClick } from "./ui";
-import { BLOCK_GAP, JOB_ROW_H, blockSize, jobTop } from "./lines";
+import { blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
 
@@ -19,6 +19,9 @@ export const openDetails = signal<Set<string>>(new Set());
 export const DETAILS_H = 48;
 export const detailsBand = (p: Pipeline, open: Set<string>) => (open.has(p.id) && stopReason(p) ? DETAILS_H : 0);
 const hovered = signal<string | null>(null);
+export const pipelineTabs = signal<Map<string, Tab>>(new Map());
+const tabOf = (p: Pipeline): Tab => pipelineTabs.value.get(p.id) ?? `run`;
+const bare = (b: Block) => Boolean(b.init || b.after);
 
 const lineage = computed(() => {
   const start = hovered.value && workflow.value?.blocks.get(hovered.value);
@@ -37,20 +40,20 @@ const lineage = computed(() => {
   return { chain, pipelineId: start.pipeline.id };
 });
 
-interface Target { id: string, how: `fit` | `focus` | `all` | `keep` | `keepRight` | `open`, job?: number, at?: Point, }
+export interface Target { id: string, how: `fit` | `focus` | `all` | `keep` | `open`, job?: number, at?: Point, }
 let target: Target | null = null;
 
 const READABLE = 0.75;
 const GLIDE_MS = 250;
 const EDGE = 40;
+const TOOLS = 64;
 
 interface Box { x: number, y: number, w: number, h: number, }
 export interface View { x: number, y: number, zoom: number, }
 
-export function nextView(how: `fit` | `focus` | `keep` | `keepRight` | `open`, box: Box, pad: number, v: View, vw: number, vh: number, at?: Point): View | null {
+export function nextView(how: `fit` | `focus` | `keep` | `open`, box: Box, pad: number, v: View, vw: number, vh: number, at?: Point): View | null {
   if (how !== `fit` && how !== `focus`) {
-    const x = how === `keepRight` ? box.x + box.w : box.x;
-    const kept = { x: v.x - (x - at.x) * v.zoom, y: v.y - (box.y - at.y) * v.zoom, zoom: v.zoom };
+    const kept = { x: v.x - (box.x - at.x) * v.zoom, y: v.y - (box.y - at.y) * v.zoom, zoom: v.zoom };
     if (how !== `open`) return kept;
     const into = (start: number, size: number, room: number) => {
       const end = start + size * v.zoom;
@@ -59,17 +62,30 @@ export function nextView(how: `fit` | `focus` | `keep` | `keepRight` | `open`, b
     return { x: kept.x + into(box.x * v.zoom + kept.x, box.w, vw), y: kept.y + into(box.y * v.zoom + kept.y, box.h, vh), zoom: v.zoom };
   }
   const fit = Math.max(0.1, Math.min(1, vw / (box.w * pad), vh / (box.h * pad)));
-  const zoom = how === `fit` ? fit : Math.max(v.zoom, Math.min(READABLE, fit));
+  const wide = Math.max(0.1, Math.min(1, vw / (box.w * pad)));
+  const zoom = how === `fit` ? Math.max(fit, Math.min(wide, READABLE)) : Math.max(v.zoom, Math.min(READABLE, fit));
   const left = box.x * v.zoom + v.x;
   const top = box.y * v.zoom + v.y;
   const shown = left >= EDGE && top >= EDGE && left + box.w * v.zoom <= vw - EDGE && top + box.h * v.zoom <= vh - EDGE;
   if (how === `focus` && zoom === v.zoom && shown) return null;
-  const place = (start: number, size: number, room: number) => (how === `focus` && size * zoom > room - 2 * EDGE ? EDGE - start * zoom : room / 2 - (start + size / 2) * zoom);
-  return { x: place(box.x, box.w, vw), y: place(box.y, box.h, vh), zoom };
+  const place = (start: number, size: number, room: number, edge: number, slack: number) => (size * zoom > room - slack ? edge - start * zoom : room / 2 - (start + size / 2) * zoom);
+  return { x: place(box.x, box.w, vw, EDGE, how === `focus` ? 2 * EDGE : 0), y: place(box.y, box.h, vh, TOOLS, 2 * TOOLS), zoom };
+}
+
+export function firstView(all: Box, root: Box, v: View, vw: number, vh: number): View {
+  const whole = nextView(`fit`, all, 1.12, v, vw, vh);
+  const zoom = Math.max(0.1, Math.min(READABLE, vw / (root.w * 1.12)));
+  if (whole.zoom >= zoom) return whole;
+  return { x: EDGE - root.x * zoom, y: TOOLS - root.y * zoom, zoom };
 }
 
 export const aim = (next: Target | null) => {
   target = next;
+};
+
+export const closeAllPipelines = () => {
+  aim({ id: ``, how: `all` });
+  openPipelines.value = new Set();
 };
 
 const toggle = (s: typeof openPipelines, id: string, on?: boolean) => {
@@ -77,6 +93,33 @@ const toggle = (s: typeof openPipelines, id: string, on?: boolean) => {
   (on ?? !next.has(id)) ? next.add(id) : next.delete(id);
   s.value = next;
 };
+
+export function reveal(wf: Workflow, f: FocusTarget) {
+  const block = f.kind === `job` ? wf.jobs.get(f.id)?.block : f.kind === `block` ? wf.blocks.get(f.id) : null;
+  const p = block ? block.pipeline : wf.pipelineById.get(f.id);
+  if (!p) return false;
+  const job = f.kind === `job` ? block.jobs.findIndex((j) => j.key === f.id) : undefined;
+  const tab: Tab = block?.after ? `after` : block?.init ? `init` : `run`;
+  if (block && tab !== tabOf(p)) pipelineTabs.value = new Map(pipelineTabs.value).set(p.id, tab);
+  aim({ id: block?.id ?? p.id, how: `focus`, job });
+  if (!openPipelines.value.has(p.id)) toggle(openPipelines, p.id, true);
+  if (f.kind === `job` && !openBlocks.value.has(block.id)) toggle(openBlocks, block.id, true);
+  return true;
+}
+
+export function openMatches(h: Hits) {
+  aim({ id: ``, how: `all` });
+  const sides = new Map<string, Set<Tab>>();
+  for (const b of h.blocks) sides.set(b.pipeline.id, (sides.get(b.pipeline.id) ?? new Set<Tab>()).add(b.after ? `after` : `run`));
+  const tabs = new Map(pipelineTabs.value);
+  for (const [id, s] of sides) {
+    if (s.size === 1) tabs.set(id, [...s][0]);
+    else if (tabs.get(id) === `init`) tabs.set(id, `run`);
+  }
+  pipelineTabs.value = tabs;
+  openPipelines.value = new Set([...openPipelines.value, ...[...h.pipelines].map((p) => p.id)]);
+  if (h.ordered.length <= 40) openBlocks.value = new Set([...openBlocks.value, ...[...h.blocks].map((b) => b.id)]);
+}
 
 const PipelineActions = ({ p, compact }: { p: Pipeline, compact?: boolean, }) => {
   const [busy, setBusy] = useState<`stop` | `rerun` | null>(null);
@@ -118,6 +161,45 @@ const PipelineActions = ({ p, compact }: { p: Pipeline, compact?: boolean, }) =>
   );
 };
 
+export const CardMeta = ({ p }: { p: Pipeline, }) => {
+  const h = hits.value;
+  const n = h.perPipeline.get(p) ?? 0;
+  const jobs = pipelineJobs(p);
+  const params = p.parameters.filter((v) => v.value).sort((a, b) => (a.name < b.name ? -1 : 1));
+  return (
+    <span className="wf-map-card-row wf-map-card-meta">
+      {p.errorHtml ? (
+        <span className="wf-map-error">Pipeline failed to start · see why</span>
+      ) : !p.blocks ? (
+        <span>Loading blocks…</span>
+      ) : !p.blocks.length && p.initJob ? (
+        <span>
+          {p.initJob.status === `running` || p.initJob.status === `pending` ? `Initializing` : `Initialization`} ·{` `}
+          <a href={p.initJob.url} onClick={(e) => e.stopPropagation()}>
+          log
+          </a>
+        </span>
+      ) : stopReason(p) ? (
+        <StopReason p={p}/>
+      ) : groupOf(p) && params.length ? (
+        <span className="wf-map-card-params" title={params.map((v) => `${v.name}=${v.value}`).join(` `)}>
+          {params.map((v) => v.value).join(` · `)}
+        </span>
+      ) : (
+        <span>
+          {plural(p.blocks.length, `block`)} · {plural(jobs.length, `job`)}
+        </span>
+      )}
+      <span className="wf-map-card-end">
+        {h.active ? <span className={`wf-map-match ${n ? `` : `zero`}`}>{n} matching</span> : <Counts jobs={jobs}/>}
+        <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
+        {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
+        <Triggered p={p}/>
+      </span>
+    </span>
+  );
+};
+
 const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
   const p = workflow.value?.pipelineById.get(data.id);
   const h = hits.value;
@@ -136,7 +218,7 @@ const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node
       tabIndex={0}
       data-popover-trigger={p.errorHtml ? `` : undefined}
       aria-expanded={p.errorHtml ? undefined : false}
-      className={`wf-map-card ${selected.value === p.id ? `selected` : ``} ${h.active && !n ? `dim` : ``}`}
+      className={`wf-map-card ${p.status === `failed` ? `failed` : ``} ${selected.value === p.id ? `selected` : ``} ${h.active && !n ? `dim` : ``}`}
       onClick={(e) => plainClick(e, open)}
       onKeyDown={(e) => (e.key === `Enter` || e.key === ` `) && (e.preventDefault(), open(e.currentTarget))}
     >
@@ -145,142 +227,159 @@ const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node
         {!p.errorHtml && <Chevron open={false}/>}
         <StatusIcon status={p.status} size={18}/>
         <span className="wf-map-card-title">
-          <PipelineTitle p={p}/>
+          <NumberedTitle p={p}/>
         </span>
         <PipelineActions p={p} compact/>
       </span>
       {p.blocks ? <StatusBar jobs={jobs}/> : <span className="wf-map-bar loading"/>}
-      <span className="wf-map-card-row wf-map-card-meta">
-        {p.errorHtml ? (
-          <span className="wf-map-error">Pipeline failed to start · see why</span>
-        ) : !p.blocks ? (
-          <span>Loading blocks…</span>
-        ) : !p.blocks.length && p.initJob ? (
-          <span>
-            {p.initJob.status === `running` || p.initJob.status === `pending` ? `Initializing` : `Initialization`} ·{` `}
-            <a href={p.initJob.url} onClick={(e) => e.stopPropagation()}>
-              log
-            </a>
-          </span>
-        ) : stopReason(p) ? (
-          <StopReason p={p}/>
-        ) : (
-          <span>
-            {plural(p.blocks.length, `block`)} · {plural(jobs.length, `job`)}
-          </span>
-        )}
-        <span className="wf-map-card-end">
-          {h.active ? <span className={`wf-map-match ${n ? `` : `zero`}`}>{n} matching</span> : <Counts jobs={jobs}/>}
-          <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
-          {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
-          <Triggered p={p}/>
-        </span>
-      </span>
+      <CardMeta p={p}/>
       <Handle type="source" id="out" position={Position.Right} isConnectable={false}/>
     </div>
   );
 };
 
-export const afterBand = (p: Pipeline, open: Set<string>) => {
-  const a = p.blocks?.find((b) => b.after);
-  return a ? blockSize(a, open.has(a.id)).h + BLOCK_GAP : 0;
-};
-
-export const AfterBand = ({ block, at }: { block: Block, at: Point, }) => {
-  const open = openBlocks.value.has(block.id);
-  const h = hits.value;
-  const flip = () => {
-    aim({ id: block.pipeline.id, how: `keep`, at });
-    toggle(openBlocks, block.id);
-  };
-  const { w, h: height } = blockSize(block, open);
-  return (
-    <div className={`wf-map-after ${h.active && !h.blocks.has(block) ? `dim` : ``}`} style={{ width: w, height }}>
-      {open ? <BlockCard block={block} onHeaderClick={flip}/> : <BlockSummary block={block} onClick={flip}/>}
-    </div>
-  );
-};
-
-export const BlocksToggle = ({ p, at }: { p: Pipeline, at: Point, }) => {
-  const blocks = p.blocks ?? [];
+export const BlocksToggle = ({ pipelines, anchor }: { pipelines: Pipeline[], anchor: Target | null, }) => {
+  const blocks = pipelines.flatMap((p) => p.blocks ?? []);
   const open = blocks.length > 0 && blocks.every((b) => openBlocks.value.has(b.id));
-  const label = `${open ? `Collapse` : `Expand`} all blocks`;
   return (
     <button
-      className="wf-map-collapse wf-map-blocks-toggle"
-      aria-label={`${label} of ${p.name}`}
-      data-tippy-content={label}
+      className="btn btn-secondary btn-small wf-map-blocks-toggle"
+      data-tippy-content={`${open ? `Collapses` : `Expands`} the blocks of every open pipeline`}
       disabled={blocks.length === 0}
-      onClick={(e) => {
-        e.stopPropagation();
-        aim({ id: p.id, how: `keepRight`, at });
+      onClick={() => {
+        aim(anchor);
         const next = new Set(openBlocks.value);
         blocks.forEach((b) => (open ? next.delete(b.id) : next.add(b.id)));
         openBlocks.value = next;
       }}
     >
       <span className="material-symbols-outlined" aria-hidden="true">{open ? `unfold_less` : `unfold_more`}</span>
+      {open ? `Collapse all blocks` : `Expand all blocks`}
     </button>
   );
 };
 
-export const InitTab = ({ job }: { job: InitJob, }) => (
-  <a className="wf-map-init-tab" href={job.url} data-tippy-content="Opens the initialization log" onClick={(e) => e.stopPropagation()}>
-    <StatusIcon status={job.status} size={12}/>
-    Initialization
-    <Duration start={job.started_at} end={job.finished_at} running={job.status === `running`}/>
-  </a>
+export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
+  const current = tabOf(p);
+  const after = p.blocks?.find((b) => b.after);
+  const run = (p.blocks ?? []).filter((b) => !b.after);
+  const started = after?.jobs.filter((j) => j.startedAt) ?? [];
+  const start = started.length ? Math.min(...started.map((j) => j.startedAt)) : null;
+  const end = after?.jobs.every((j) => j.finishedAt) ? Math.max(...after.jobs.map((j) => j.finishedAt)) : null;
+  const tabs: { id: Tab, label: string, hint: string, status: Status, start: number | null, end: number | null, }[] = [
+    p.initJob && { id: `init` as Tab, label: `Init`, hint: `Initialization`, status: p.initJob.status, start: p.initJob.started_at, end: p.initJob.finished_at },
+    { id: `run` as Tab, label: `Run`, hint: `Blocks and jobs`, status: rollup(run.map(blockStatus)), start: p.runningAt, end: p.doneAt },
+    after && { id: `after` as Tab, label: `After`, hint: `After pipeline`, status: blockStatus(after), start, end },
+  ].filter(Boolean);
+  if (tabs.length < 2) return null;
+  return (
+    <div className="wf-map-tabs" role="tablist" aria-label={`Phases of ${p.name}`}>
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          role="tab"
+          aria-selected={t.id === current}
+          className={`wf-map-tab ${t.id === current ? `active` : ``} ${t.status === `failed` ? `failed` : ``}`}
+          data-tippy-content={t.hint}
+          onClick={(e) => {
+            e.stopPropagation();
+            aim({ id: p.id, how: `keep`, at });
+            pipelineTabs.value = new Map(pipelineTabs.value).set(p.id, t.id);
+          }}
+        >
+          <StatusIcon status={t.status} size={12}/>
+          <span className="wf-map-tab-label">{t.label}</span>
+          <Duration start={t.start} end={t.end} running={t.id === `run` ? p.status === `running` : t.end === null}/>
+        </button>
+      ))}
+    </div>
+  );
+};
+
+export const FrameHead = ({ id, promotion }: { id: string, promotion: Promotion, }) => {
+  const failed = promotion.pipelines.filter((r) => r.status === `failed`).length;
+  return (
+    <div className="wf-map-frame-head" style={{ height: FRAME.head }}>
+      <span className="material-symbols-outlined wf-map-frame-icon" aria-hidden="true">rocket_launch</span>
+      <Name className="wf-map-frame-name">{promotion.name}</Name>
+      <RunCounts passed={0} failed={failed}/>
+      <button
+        className="btn btn-secondary btn-tiny wf-map-frame-runs"
+        data-popover-trigger=""
+        aria-haspopup="dialog"
+        aria-expanded={popover.value?.kind === `runs` && popover.value.id === id}
+        data-tippy-content="Lists the runs with their parameters"
+        onClick={(e) => togglePopover(`runs`, id, e.currentTarget, e.currentTarget.closest(`.wf-map-frame`))}
+      >
+        {promotion.pipelines.length} runs ▾
+      </button>
+    </div>
+  );
+};
+
+const GroupNode = ({ data }: NodeProps<Node<{ id: string, }>>) => {
+  const g = workflow.value?.pipelines.map(groupOf).find((x) => x?.id === data.id);
+  if (!g) return null;
+  return (
+    <div className="wf-map-frame">
+      <Handle type="target" id="in" position={Position.Left} isConnectable={false} style={{ top: FRAME.head / 2 }}/>
+      <FrameHead id={data.id} promotion={g.promotion}/>
+    </div>
+  );
+};
+
+const NumberedTitle = ({ p }: { p: Pipeline, }) => <PipelineTitle p={p} number={groupOf(p)?.number}/>;
+
+export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
+  <div className="wf-map-pipeline-head">
+    <div className="wf-map-pipeline-row">
+      <button
+        className="wf-map-collapse"
+        aria-label={`Collapse ${p.name}`}
+        aria-expanded={true}
+        onClick={(e) => {
+          e.stopPropagation();
+          aim({ id: p.id, how: `keep`, at });
+          toggle(openPipelines, p.id, false);
+        }}
+      >
+        <Chevron open/>
+      </button>
+      <StatusIcon status={p.status} size={18}/>
+      <span className="wf-map-pipeline-title">
+        <NumberedTitle p={p}/>
+      </span>
+      <Counts jobs={pipelineJobs(p).filter((j) => !j.block.after)}/>
+      <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
+      {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
+      <Triggered p={p}/>
+    </div>
+    <div className="wf-map-pipeline-row wf-map-pipeline-sub">
+      <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
+      <StopReason
+        p={p}
+        open={openDetails.value.has(p.id)}
+        onToggle={() => {
+          aim({ id: p.id, how: `keep`, at });
+          toggle(openDetails, p.id);
+        }}
+      />
+      <PipelineActions p={p}/>
+    </div>
+  </div>
 );
 
-const PipelineNode = ({ data, width, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
+const PipelineNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
   const p = workflow.value?.pipelineById.get(data.id);
   const h = hits.value;
   if (!p) return null;
-  const after = p.blocks?.find((b) => b.after);
   const at = { x: positionAbsoluteX, y: positionAbsoluteY };
   return (
     <div className={`wf-map-pipeline ${selected.value === p.id ? `selected` : ``} ${h.active && !h.pipelines.has(p) ? `dim` : ``}`} onClick={(e) => plainClick(e, () => (selected.value = p.id))}>
       <Handle type="target" id="in" position={Position.Left} isConnectable={false} style={{ top: 34 }}/>
-      <div className="wf-map-pipeline-head">
-        <div className="wf-map-pipeline-row">
-          <button
-            className="wf-map-collapse"
-            aria-label={`Collapse ${p.name}`}
-            aria-expanded={true}
-            onClick={(e) => {
-              e.stopPropagation();
-              aim({ id: p.id, how: `keep`, at });
-              toggle(openPipelines, p.id, false);
-            }}
-          >
-            <Chevron open/>
-          </button>
-          <StatusIcon status={p.status} size={18}/>
-          <span className="wf-map-pipeline-title">
-            <PipelineTitle p={p}/>
-          </span>
-          <Counts jobs={pipelineJobs(p)}/>
-          <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
-          {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
-          <Triggered p={p}/>
-          <BlocksToggle p={p} at={{ x: at.x + width, y: at.y }}/>
-        </div>
-        <div className="wf-map-pipeline-row wf-map-pipeline-sub">
-          <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
-          <StopReason
-            p={p}
-            open={openDetails.value.has(p.id)}
-            onToggle={() => {
-              aim({ id: p.id, how: `keep`, at });
-              toggle(openDetails, p.id);
-            }}
-          />
-          <PipelineActions p={p}/>
-        </div>
-      </div>
+      <PipelineHead p={p} at={at}/>
       {detailsBand(p, openDetails.value) > 0 && <StopDetails p={p}/>}
-      {p.initJob && <InitTab job={p.initJob}/>}
-      {after && <AfterBand block={after} at={at}/>}
+      <PipelineTabs p={p} at={at}/>
       <Handle type="source" id="out" position={Position.Right} isConnectable={false} style={{ top: 34 }}/>
     </div>
   );
@@ -298,12 +397,12 @@ const BlockNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Nod
   const inChain = l?.chain.has(b.id);
   return (
     <div
-      className={`wf-map-node ${h.active && !h.blocks.has(b) ? `dim` : ``} ${inChain ? `lit` : l?.pipelineId === b.pipeline.id ? `faded` : ``} ${hovered.value === b.id ? `hovered` : ``}`}
+      className={`wf-map-node ${bare(b) ? `bare` : ``} ${h.active && !h.blocks.has(b) ? `dim` : ``} ${inChain ? `lit` : l?.pipelineId === b.pipeline.id ? `faded` : ``} ${hovered.value === b.id ? `hovered` : ``}`}
       onMouseEnter={() => (hovered.value = b.id)}
       onMouseLeave={() => hovered.value === b.id && (hovered.value = null)}
     >
       <Handle type="target" position={Position.Left} isConnectable={false}/>
-      {openBlocks.value.has(b.id) ? (
+      {bare(b) || openBlocks.value.has(b.id) ? (
         <BlockCard block={b} onHeaderClick={flip}/>
       ) : (
         <BlockSummary block={b} onClick={flip}/>
@@ -335,7 +434,7 @@ const flowing = (target: string) => {
   const wf = workflow.value;
   const b = wf?.blocks.get(target);
   const st = b ? blockStatus(b) : wf?.pipelineById.get(target)?.status;
-  return st === `running` || st === `queued` ? `wf-map-edge-${st}` : ``;
+  return st === `running` || st === `queued` || st === `failed` ? `wf-map-edge-${st}` : ``;
 };
 
 const RouteEdge = ({ id, data, source, target }: EdgeProps<Edge<{ points: Point[], label?: string, labelAt?: Point, }>>) => {
@@ -355,7 +454,7 @@ const RouteEdge = ({ id, data, source, target }: EdgeProps<Edge<{ points: Point[
   );
 };
 
-const nodeTypes = { card: CardNode, pipeline: PipelineNode, block: BlockNode };
+const nodeTypes = { card: CardNode, pipeline: PipelineNode, block: BlockNode, promotion: GroupNode };
 const edgeTypes = { route: RouteEdge };
 
 function build(wf: Workflow, L: MapLayout) {
@@ -366,17 +465,18 @@ function build(wf: Workflow, L: MapLayout) {
     if (!box) continue;
     nodes.push({ id: p.id, type: box.open ? `pipeline` : `card`, position: { x: box.x, y: box.y }, width: box.w, height: box.h, style: CLICKABLE, data: { id: p.id }, draggable: false, selectable: false });
     if (box.open) {
-      for (const b of p.blocks ?? []) {
+      const shown = tabBlocks(p, tabOf(p));
+      for (const b of shown) {
         const bb = L.blocks.get(b.id);
-        if (!bb || b.after) continue;
+        if (!bb) continue;
         nodes.push({ id: b.id, type: `block`, parentId: p.id, position: { x: bb.x, y: bb.y }, width: bb.w, height: bb.h, style: CLICKABLE, data: { id: b.id }, draggable: false, selectable: false });
-        for (const d of b.deps) {
+        for (const d of b.deps.filter((x) => shown.includes(x))) {
           const id = `${d.id}->${b.id}`;
           edges.push({ id, type: `route`, source: d.id, target: b.id, className: `dep`, focusable: false, data: { points: L.routes.get(id) ?? [] } });
         }
       }
     }
-    if (p.parent && L.pipelines.has(p.parent.id)) {
+    if (p.parent && L.pipelines.has(p.parent.id) && !groupOf(p)) {
       const kind = p.trigger === `AUTO_PROMOTION` ? `auto` : p.trigger === `PIPELINE_PARTIAL_RERUN` ? `rerun` : `manual`;
       const id = `${p.parent.id}=>${p.id}`;
       edges.push({
@@ -392,6 +492,22 @@ function build(wf: Workflow, L: MapLayout) {
       });
     }
   }
+  for (const [id, box] of L.groups) {
+    const g = wf.pipelines.map(groupOf).find((x) => x?.id === id);
+    nodes.unshift({ id, type: `promotion`, position: { x: box.x, y: box.y }, width: box.w, height: box.h, style: CLICKABLE, data: { id }, draggable: false, selectable: false });
+    const eid = `${g.parent.id}=>${id}`;
+    edges.push({
+      id: eid,
+      type: `route`,
+      source: g.parent.id,
+      sourceHandle: `out`,
+      target: id,
+      targetHandle: `in`,
+      className: `promo ${g.promotion.events.every((e) => e.auto) ? `auto` : `manual`}`,
+      focusable: false,
+      data: { points: L.routes.get(eid) ?? [], label: groupLabel(g.promotion), labelAt: L.labels.get(eid) },
+    });
+  }
   return { nodes, edges };
 }
 
@@ -401,7 +517,7 @@ export function seedBlocks(pipelines: Pipeline[], open: Set<string>, seeded: Set
     if (!open.has(p.id) || !p.blocks?.length || seeded.has(p.id)) continue;
     seeded.add(p.id);
     for (const b of p.blocks) {
-      if ((!p.done || blockStatus(b) === `failed`) && !blocks.has(b.id)) (next ??= new Set(blocks)).add(b.id);
+      if (!blocks.has(b.id)) (next ??= new Set(blocks)).add(b.id);
     }
   }
   return next;
@@ -441,26 +557,43 @@ const WorkflowMap = () => {
   const [layout, setLayout] = useState<MapLayout | null>(null);
   const handledSeq = useRef(0);
   const seeded = useRef(new Set<string>());
-  const key = wf ? structureKey(wf, P, B, D) : ``;
+  const T = pipelineTabs.value;
+  const key = wf ? `${structureKey(wf, P, B, D)}|${[...T].join(`,`)}` : ``;
 
   useEffect(() => {
     const next = wf && seedBlocks(wf.pipelines, P, seeded.current, openBlocks.value);
     if (next) openBlocks.value = next;
   }, [wf, P]);
 
+  const wholeBox = (L: MapLayout) => {
+    const boxes = [...L.pipelines.values()];
+    const x = Math.min(...boxes.map((b) => b.x));
+    const y = Math.min(...boxes.map((b) => b.y));
+    return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
+  };
+  const fitAll = (L: MapLayout) => {
+    void rf.setViewport(nextView(`fit`, wholeBox(L), 1.12, rf.getViewport(), vw, vh));
+  };
+
   const go = (L: MapLayout, t: Target) => {
     if (!vw || !vh) return false;
     const p = wf.pipelineById.get(t.id);
     if (t.how === `all` || (!p && !wf.blocks.has(t.id))) {
-      void rf.fitView({ padding: 0.06, maxZoom: 1 });
+      fitAll(L);
       return true;
     }
     const laidOpen = p && L.pipelines.get(p.id)?.open;
     if (p && (P.has(p.id) ? p.blocks === null || (p.blocks.length && !laidOpen) : laidOpen)) return false;
+    const rootBox = t.how === `fit` && p === wf.root && L.pipelines.get(p.id);
+    if (rootBox) {
+      void rf.setViewport(firstView(wholeBox(L), rootBox, rf.getViewport(), vw, vh));
+      return true;
+    }
     const b = boxOf(wf, L, t.id);
     const blk = t.job === undefined ? undefined : wf.blocks.get(t.id);
-    if (!b || (blk && (!blk.jobs[t.job] || b.h < jobTop(t.job)))) return false;
-    const box = blk ? { x: b.x, y: b.y + jobTop(t.job), w: b.w, h: JOB_ROW_H } : b;
+    const row = blk?.jobs[t.job] && jobRow(blk, t.job);
+    if (!b || (blk && (!row || b.h < row.top))) return false;
+    const box = row ? { x: b.x, y: b.y + row.top, w: b.w, h: row.h } : b;
     const v = rf.getViewport();
     if (t.how === `open`) void rf.setViewport(nextView(`keep`, box, 1, v, vw, vh, t.at));
     const next = nextView(t.how, box, p ? 1.12 : 1.6, v, vw, vh, t.at);
@@ -477,7 +610,7 @@ const WorkflowMap = () => {
     if (!wf) return;
     let alive = true;
     document.fonts.ready
-      .then(() => layoutMap(wf, (p) => P.has(p.id), (b) => blockSize(b, B.has(b.id)), CARD, (p) => afterBand(p, B), (p) => detailsBand(p, D)))
+      .then(() => layoutMap(wf, (p) => P.has(p.id), (b) => blockSize(b, bare(b) || B.has(b.id)), CARD, (p) => detailsBand(p, D), (p) => T.get(p.id) ?? `run`))
       .then((L) => alive && setLayout(L))
       .catch(() => {
         if (alive) layoutError.value = `Couldn't lay out this workflow. Reload the page to try again.`;
@@ -494,25 +627,13 @@ const WorkflowMap = () => {
   }, [graph, vw, vh]);
 
   useEffect(() => {
-    if (!f || !wf || f.seq === handledSeq.current) return;
-    const blockId = f.kind === `job` ? wf.jobs.get(f.id)?.block.id : f.kind === `block` ? f.id : null;
-    const p = blockId ? wf.blocks.get(blockId)?.pipeline : wf.pipelineById.get(f.id);
-    if (!p) return;
+    if (!f || !wf || f.seq === handledSeq.current || !reveal(wf, f)) return;
     handledSeq.current = f.seq;
-    const job = f.kind === `job` ? wf.jobs.get(f.id).block.jobs.findIndex((j) => j.key === f.id) : undefined;
-    aim({ id: blockId ?? p.id, how: `focus`, job });
-    if (!P.has(p.id)) toggle(openPipelines, p.id, true);
-    if (f.kind === `job` && !B.has(blockId)) toggle(openBlocks, blockId, true);
     if (layout) settle(layout);
   }, [f?.seq, wf]);
 
-  const openMatches = () => {
-    aim({ id: ``, how: `all` });
-    openPipelines.value = new Set([...P, ...[...h.pipelines].map((p) => p.id)]);
-    if (h.ordered.length <= 40) openBlocks.value = new Set([...B, ...[...h.blocks].map((b) => b.id)]);
-  };
-
   if (!graph) return <div className="wf-map-loading">Loading the workflow…</div>;
+  const lead = layout.pipelines.get(selected.value);
   return (
     <ReactFlow
       nodes={graph.nodes}
@@ -521,6 +642,7 @@ const WorkflowMap = () => {
       edgeTypes={edgeTypes}
       minZoom={0.05}
       maxZoom={2}
+      panOnScroll
       onlyRenderVisibleElements
       nodesConnectable={false}
       nodesDraggable={false}
@@ -548,15 +670,16 @@ const WorkflowMap = () => {
       />
       <Panel position="top-right">
         <div className="wf-map-tools">
-          <button className="btn btn-secondary btn-small" onClick={() => void rf.fitView({ padding: 0.06 })}>
+          <button className="btn btn-secondary btn-small" onClick={() => fitAll(layout)}>
             Fit workflow
           </button>
           <button className="btn btn-secondary btn-small" onClick={() => (aim({ id: ``, how: `all` }), (openPipelines.value = new Set(wf.pipelines.map((p) => p.id))))}>
-            Open all
+            Open all pipelines
           </button>
-          <button className="btn btn-secondary btn-small" onClick={() => (aim({ id: ``, how: `all` }), (openPipelines.value = new Set()), (openBlocks.value = new Set()))}>
-            Close all
+          <button className="btn btn-secondary btn-small" onClick={closeAllPipelines}>
+            Close all pipelines
           </button>
+          <BlocksToggle pipelines={wf.pipelines.filter((p) => P.has(p.id))} anchor={lead ? { id: selected.value, how: `keep`, at: lead } : null}/>
           <span className="wf-map-zoom">{Math.round(zoom * 100)}%</span>
         </div>
       </Panel>
@@ -566,7 +689,7 @@ const WorkflowMap = () => {
           <Chips/>
           <Stepper/>
           {h.active && (
-            <button className="btn btn-secondary btn-small" onClick={openMatches} disabled={!h.pipelines.size}>
+            <button className="btn btn-secondary btn-small" onClick={() => openMatches(h)} disabled={!h.pipelines.size}>
               Open matches
             </button>
           )}

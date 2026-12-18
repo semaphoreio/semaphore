@@ -28,6 +28,7 @@ export interface ApiPipeline {
   state: string;
   result: string;
   result_reason: string | null;
+  parameters?: { name: string, value: string, }[];
   parent_id: string | null;
   trigger: string;
   triggerer: ApiTriggerer;
@@ -107,6 +108,7 @@ export interface ApiPipelineDetail {
 export interface Job {
   key: string;
   id: string | null;
+  url?: string;
   name: string;
   status: Status;
   startedAt: number | null;
@@ -122,6 +124,7 @@ export interface Block {
   jobs: Job[];
   pipeline: Pipeline;
   after?: boolean;
+  init?: boolean;
 }
 
 export interface Promotion extends ApiPromotion {
@@ -135,6 +138,7 @@ export interface Pipeline {
   yamlFile: string;
   status: Status;
   resultReason: string | null;
+  parameters: { name: string, value: string, }[];
   done: boolean;
   trigger: string;
   triggerer: ApiTriggerer;
@@ -152,6 +156,7 @@ export interface Pipeline {
   promotions: Promotion[] | null;
   errorHtml: string | null;
   initJob: InitJob | null;
+  initBlock: Block | null;
 }
 
 export interface Workflow {
@@ -199,7 +204,7 @@ function buildBlocks(p: Pipeline, detail: ApiPipelineDetail, wf: Workflow, hideS
   if (hideSkipped) for (const b of blocks) b.deps = [...new Set(b.deps.flatMap(through))];
   if (detail.after_jobs.length) {
     const sinks = blocks.filter((b) => !blocks.some((other) => other.deps.includes(b)));
-    const after: Block = { id: `${p.id}/${AFTER_PIPELINE}`, name: AFTER_PIPELINE, deps: sinks, jobs: [], pipeline: p, after: true };
+    const after: Block = { id: `${p.id}#after`, name: AFTER_PIPELINE, deps: sinks, jobs: [], pipeline: p, after: true };
     after.jobs = detail.after_jobs.map((j, n) => ({
       key: `${after.id}#${n}`,
       id: j.id,
@@ -228,6 +233,7 @@ export function buildWorkflow(tree: ApiWorkflow, details: Record<string, ApiPipe
       yamlFile: a.yaml_file,
       status: pipelineStatus(a.state, a.result),
       resultReason: a.result_reason,
+      parameters: a.parameters ?? [],
       done: a.state === `DONE`,
       trigger: a.trigger,
       triggerer: a.triggerer,
@@ -245,6 +251,7 @@ export function buildWorkflow(tree: ApiWorkflow, details: Record<string, ApiPipe
       promotions: null,
       errorHtml: null,
       initJob: null,
+      initBlock: null,
     });
   }
   const root = pipelineById.get(tree.root_pipeline_id) ?? [...pipelineById.values()][0];
@@ -280,6 +287,14 @@ export function buildWorkflow(tree: ApiWorkflow, details: Record<string, ApiPipe
       p.blocks = buildBlocks(p, detail, wf, hideSkipped);
       p.errorHtml = detail.error_html;
       p.initJob = detail.init_job;
+      if (detail.init_job) {
+        const b: Block = { id: `${p.id}#init`, name: `Initialization`, deps: [], jobs: [], pipeline: p, init: true };
+        const j = detail.init_job;
+        b.jobs = [{ key: `${b.id}#0`, id: null, url: j.url, name: `Initialization`, status: j.status, startedAt: j.started_at, finishedAt: j.finished_at, reused: false, block: b }];
+        p.initBlock = b;
+        wf.blocks.set(b.id, b);
+        wf.jobs.set(b.jobs[0].key, b.jobs[0]);
+      }
       p.promotions = detail.promotions.map((promotion) => ({
         ...promotion,
         pipelines: promotion.events.map((e) => pipelineById.get(e.pipeline_id)).filter(Boolean),
@@ -332,14 +347,6 @@ export function formatAgo(total: number): string {
   if (seconds < 30 * 86400) return `${Math.floor(seconds / 86400)}d ago`;
   if (seconds < 365 * 86400) return `${Math.floor(seconds / (30 * 86400))}mo ago`;
   return `${Math.floor(seconds / (365 * 86400))}y ago`;
-}
-
-export function shortName(name: string): string {
-  const words = name.trim().split(/\s+/);
-  const first = words[0];
-  const last = Array.from(words[words.length - 1].normalize());
-  if (words.length < 2 || !/^\p{Lu}/u.test(first) || !/^\p{Lu}/u.test(last[0])) return name;
-  return `${first} ${last[0]}.`;
 }
 
 export const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`;
