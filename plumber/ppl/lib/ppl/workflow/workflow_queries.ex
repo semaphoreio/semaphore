@@ -523,9 +523,14 @@ defmodule Ppl.WorkflowQueries do
   # an outer ORDER BY/LIMIT into UNION ALL branches that have WHERE clauses,
   # and `= ANY($n)` makes it fetch and sort every matching row.
   defp keyset_query(
-         params = %{label: :skip, git_ref_types: [_, _ | _] = git_ref_types},
+         params = %{
+           project_id: project_id,
+           label: :skip,
+           git_ref_types: [_, _ | _] = git_ref_types
+         },
          keyset_params
-       ) do
+       )
+       when is_binary(project_id) do
     page_config = keyset_params |> paginator_opts() |> Config.new()
 
     [first | rest] =

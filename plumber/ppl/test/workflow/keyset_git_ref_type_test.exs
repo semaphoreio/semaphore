@@ -45,6 +45,37 @@ defmodule Ppl.WorkflowQueries.KeysetGitRefTypeTest do
     assert length(Regex.scan(~r/UNION ALL/, sql)) == 1, sql
   end
 
+  # Without a project_id no branch can read the project/ref-type index in order, and a
+  # ref type that is rare in the organization makes its branch walk the whole history.
+  test "multiple ref types without a project_id are a single query" do
+    for scope <- [
+          %{project_id: :skip, org_id: "org"},
+          %{project_id: :skip, projects: [UUID.uuid4(), UUID.uuid4()]}
+        ] do
+      %{sql: sql} = keyset_query(["branch", "tag"], scope)
+
+      refute sql =~ "UNION", sql
+      assert sql =~ "ANY", sql
+    end
+  end
+
+  test "multiple ref types without a project_id return every requested type" do
+    project_id = UUID.uuid4()
+
+    workflows =
+      in_rolled_back_tx(fn ->
+        seed(project_id, branch: 3, tag: 2)
+
+        {:ok, %{workflows: workflows}} =
+          list(:skip, ["branch", "tag"], nil, :NEXT, %{org_id: "org"})
+
+        workflows
+      end)
+
+    assert length(workflows) == 5
+    refute Enum.any?(workflows, &String.starts_with?(&1.branch_name, "pull-request-"))
+  end
+
   test "duplicate ref types do not repeat entries" do
     project_id = UUID.uuid4()
 
@@ -143,20 +174,24 @@ defmodule Ppl.WorkflowQueries.KeysetGitRefTypeTest do
     assert Enum.map(back_page, & &1.id) == Enum.map(first_page, & &1.id)
   end
 
-  defp list(project_id, git_ref_types, page_token \\ nil, direction \\ :NEXT) do
-    params = %{
-      org_id: :skip,
-      projects: :skip,
-      project_id: project_id,
-      requesters: :skip,
-      requester_id: :skip,
-      label: :skip,
-      git_ref_types: git_ref_types,
-      branch_name: :skip,
-      triggerers: :skip,
-      created_before: :skip,
-      created_after: :skip
-    }
+  defp list(project_id, git_ref_types, page_token \\ nil, direction \\ :NEXT, scope \\ %{}) do
+    params =
+      Map.merge(
+        %{
+          org_id: :skip,
+          projects: :skip,
+          project_id: project_id,
+          requesters: :skip,
+          requester_id: :skip,
+          label: :skip,
+          git_ref_types: git_ref_types,
+          branch_name: :skip,
+          triggerers: :skip,
+          created_before: :skip,
+          created_after: :skip
+        },
+        scope
+      )
 
     keyset_params = %{
       order: :BY_CREATION_TIME_DESC,
@@ -168,8 +203,10 @@ defmodule Ppl.WorkflowQueries.KeysetGitRefTypeTest do
     WQ.list_keyset(params, keyset_params)
   end
 
-  defp keyset_query(git_ref_types) do
-    queries = capture_queries(fn -> {:ok, _} = list(UUID.uuid4(), git_ref_types) end)
+  defp keyset_query(git_ref_types, scope \\ %{}) do
+    queries =
+      capture_queries(fn -> {:ok, _} = list(UUID.uuid4(), git_ref_types, nil, :NEXT, scope) end)
+
     [query] = Enum.filter(queries, &String.contains?(&1.sql, ~s("pipeline_requests")))
     query
   end
