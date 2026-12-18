@@ -6,7 +6,7 @@ import { act } from "preact/test-utils";
 import { defineTimeAgoElement } from "../time_ago";
 import { ApiPromotionEvent, Pipeline, Promotion } from "./model";
 import { PromoteButton, PromoteDialog, Promotions, promoting } from "./promote";
-import { focus, popover } from "./store";
+import { popover } from "./store";
 
 describe(`promote dialog`, () => {
   const realFetch = globalThis.fetch;
@@ -135,9 +135,11 @@ describe(`promotions menu filter`, () => {
   let root: HTMLElement;
   let closeOnEscape: (e: KeyboardEvent) => void;
   const promotion = (name: string) => ({ name, events: [], can_promote: true, parameters: [], pipelines: [] }) as unknown as Promotion;
-  const p = { id: `ci`, name: `Build`, promotions: [promotion(`Staging`), promotion(`Production EU`), promotion(`Production US`), promotion(`Canary`)] } as unknown as Pipeline;
+  const many = [`Staging`, `Production EU`, `Production US`, `Canary`, `Docs`, `Nightly image`, `Release notes`, `Mirror`, `Smoke tests`];
+  const pipelineOf = (names: string[]) => ({ id: `ci`, name: `Build`, promotions: names.map(promotion) }) as unknown as Pipeline;
   const names = () => [...root.querySelectorAll(`.wf-map-promotion-name`)].map((n) => n.textContent);
   const filter = () => root.querySelector<HTMLInputElement>(`.wf-map-promotion-filter`);
+  const show = (names: string[]) => act(() => render(<Promotions p={pipelineOf(names)}/>, root));
   const type = (text: string) =>
     act(() => {
       filter().value = text;
@@ -148,13 +150,12 @@ describe(`promotions menu filter`, () => {
       filter().dispatchEvent(new KeyboardEvent(`keydown`, { key, bubbles: true, cancelable: true }));
     });
 
-  beforeEach(async () => {
+  beforeEach(() => {
     root = document.createElement(`div`);
     document.body.appendChild(root);
     popover.value = { kind: `promote`, id: `ci`, x: 0, y: 0 } as typeof popover.value;
     closeOnEscape = (e) => e.key === `Escape` && (popover.value = null);
     document.addEventListener(`keydown`, closeOnEscape);
-    await act(() => render(<Promotions p={p}/>, root));
   });
 
   afterEach(() => {
@@ -165,12 +166,22 @@ describe(`promotions menu filter`, () => {
     promoting.value = null;
   });
 
-  test(`is focused when the menu opens and lists every promotion`, () => {
+  test(`is left out for eight promotions or fewer, and the first one is focused instead`, async () => {
+    await show(many.slice(0, 8));
+    expect(filter()).to.equal(null);
+    expect(root.querySelector(`.wf-map-menu-head`).textContent).to.equal(`Promote to`);
+    expect(document.activeElement).to.equal(root.querySelector(`.wf-map-promotion`));
+  });
+
+  test(`is focused when the menu opens with more than eight promotions, under a heading that counts them`, async () => {
+    await show(many);
     expect(document.activeElement).to.equal(filter());
-    expect(names()).to.deep.equal([`Staging`, `Production EU`, `Production US`, `Canary`]);
+    expect(root.querySelector(`.wf-map-menu-head`).textContent).to.equal(`Promote to9 promotions`);
+    expect(names()).to.deep.equal(many);
   });
 
   test(`narrows the list by name, ignoring case`, async () => {
+    await show(many);
     await type(`  prod `);
     expect(names()).to.deep.equal([`Production EU`, `Production US`]);
     await type(`US`);
@@ -178,22 +189,25 @@ describe(`promotions menu filter`, () => {
   });
 
   test(`says so when nothing matches`, async () => {
-    await type(`nightly`);
+    await show(many);
+    await type(`weekly`);
     expect(names()).to.deep.equal([]);
-    expect(root.querySelector(`.wf-map-promotion-none`).textContent).to.equal(`No promotion matches “nightly”`);
+    expect(root.querySelector(`.wf-map-promotion-none`).textContent).to.equal(`No promotion matches “weekly”`);
   });
 
   test(`clears on the first Escape and closes the menu on the second`, async () => {
+    await show(many);
     await type(`can`);
     await press(`Escape`);
     expect(filter().value).to.equal(``);
-    expect(names()).to.have.length(4);
+    expect(names()).to.have.length(9);
     expect(popover.value).to.not.equal(null);
     await press(`Escape`);
     expect(popover.value).to.equal(null);
   });
 
   test(`does not promote on Enter`, async () => {
+    await show(many);
     await type(`Canary`);
     await press(`Enter`);
     expect(promoting.value).to.equal(null);
@@ -201,10 +215,10 @@ describe(`promotions menu filter`, () => {
   });
 });
 
-describe(`promotions menu reasons`, () => {
+describe(`promotions menu rows`, () => {
   let root: HTMLElement;
   const promotion = (name: string, can_promote: boolean, deployment: Promotion[`deployment`] = null) => ({ name, events: [], can_promote, deployment, parameters: [], pipelines: [] }) as unknown as Promotion;
-  const row = (name: string) => [...root.querySelectorAll(`.wf-map-promotion`)].find((r) => r.querySelector(`.wf-map-promotion-name`).textContent === name);
+  const row = (name: string) => [...root.querySelectorAll<HTMLButtonElement>(`.wf-map-promotion`)].find((r) => r.querySelector(`.wf-map-promotion-name`).textContent === name);
   const show = (...promotions: Promotion[]) => act(() => render(<Promotions p={{ id: `ci`, name: `Build`, promotions } as unknown as Pipeline}/>, root));
 
   beforeEach(() => {
@@ -215,15 +229,36 @@ describe(`promotions menu reasons`, () => {
   afterEach(() => {
     render(null, root);
     root.remove();
+    popover.value = null;
+    promoting.value = null;
   });
 
-  test(`shows the deployment target's message when it blocks the promotion`, async () => {
+  test(`opens the promotion's confirmation and closes the menu when a row is clicked`, async () => {
+    const production = promotion(`Production`, true);
+    popover.value = { kind: `promote`, id: `ci`, x: 0, y: 0 } as typeof popover.value;
+    await show(promotion(`Staging`, true), production);
+    expect(row(`Production`).getAttribute(`role`)).to.equal(`menuitem`);
+    expect(row(`Production`).title).to.equal(`Promote Build to Production`);
+    await act(() => row(`Production`).click());
+    expect(promoting.value.promotion).to.equal(production);
+    expect(popover.value).to.equal(null);
+  });
+
+  test(`shows the deployment target's message when it blocks the promotion, with a closed lock`, async () => {
     await show(promotion(`Production`, false, { name: `prod`, allowed: false, message: `Deployments from branch "dev" to prod Deployment Target are forbidden` }));
     const note = row(`Production`).querySelector(`.wf-map-promotion-note`);
     expect(note.textContent).to.equal(`Deployments from branch "dev" to prod Deployment Target are forbidden`);
     expect(note.classList.contains(`blocked`)).to.equal(true);
-    expect(row(`Production`).querySelector(`button`).disabled).to.equal(true);
-    expect(row(`Production`).querySelector(`.wf-map-promotion-icon`).textContent).to.equal(`lock`);
+    expect(row(`Production`).disabled).to.equal(true);
+    const icon = row(`Production`).querySelector(`.wf-map-promotion-icon`);
+    expect([icon.textContent, icon.classList.contains(`blocked`)]).to.deep.equal([`lock`, true]);
+  });
+
+  test(`marks a deployment target the user may deploy to with an open lock`, async () => {
+    await show(promotion(`Production`, true, { name: `prod`, allowed: true, message: `You can deploy to prod Deployment Target` }), promotion(`Staging`, true));
+    const icon = (name: string) => row(name).querySelector(`.wf-map-promotion-icon`);
+    expect([icon(`Production`).textContent, icon(`Production`).classList.contains(`allowed`)]).to.deep.equal([`lock_open`, true]);
+    expect([icon(`Staging`).textContent, icon(`Staging`).matches(`.allowed, .blocked`)]).to.deep.equal([`rocket_launch`, false]);
   });
 
   test(`names the deployment target when it sends no message`, async () => {
@@ -235,7 +270,7 @@ describe(`promotions menu reasons`, () => {
     await show(promotion(`Staging`, false), promotion(`Production`, false, { name: `prod`, allowed: true, message: `You can deploy to prod Deployment Target` }));
     for (const name of [`Staging`, `Production`]) {
       expect(row(name).querySelector(`.wf-map-promotion-note`).textContent).to.equal(`You don't have permission to promote`);
-      expect(row(name).querySelector(`button`).disabled).to.equal(true);
+      expect(row(name).disabled).to.equal(true);
     }
   });
 
@@ -243,14 +278,15 @@ describe(`promotions menu reasons`, () => {
     await show(promotion(`Staging`, true), promotion(`Production`, true, { name: `prod`, allowed: true, message: `You can deploy to prod Deployment Target` }));
     for (const name of [`Staging`, `Production`]) {
       expect(row(name).querySelector(`.wf-map-promotion-note`)).to.equal(null);
-      expect(row(name).querySelector(`button`).disabled).to.equal(false);
+      expect(row(name).disabled).to.equal(false);
     }
   });
 });
 
-describe(`promotions menu times`, () => {
+describe(`promotions menu notes`, () => {
   let root: HTMLElement;
   const event = (triggered_at: number, over: Partial<ApiPromotionEvent> = {}): ApiPromotionEvent => ({ pipeline_id: `p${triggered_at}`, processed: true, result: `PASSED`, auto: false, triggered_at, author: `Ana Kowalska`, ...over });
+  const run = (id: string) => ({ id, name: `Production`, parameters: [{ name: `ENV`, value: `eu` }] }) as unknown as Pipeline;
   const promotion = (events: ApiPromotionEvent[], over: Partial<Promotion> = {}) => ({ name: `Production`, events, can_promote: true, deployment: null, parameters: [], pipelines: [], starting: false, ...over }) as unknown as Promotion;
   const show = (...promotions: Promotion[]) => act(() => render(<Promotions p={{ id: `ci`, name: `Build`, promotions } as unknown as Pipeline}/>, root));
   const notes = () => [...root.querySelectorAll(`.wf-map-promotion-note`)].map((n) => n.textContent);
@@ -271,141 +307,33 @@ describe(`promotions menu times`, () => {
     root.remove();
   });
 
-  test(`shows who promoted last and how long ago, on one line, with the full name on hover`, async () => {
-    await show(promotion([event(1700000000), event(1700003600, { author: `Bo Svensson` })]));
-    expect(notes()).to.deep.equal([`Bo S. · ${time().textContent}`]);
-    expect(time().textContent).to.match(/ago$/);
-    expect(time().datetime).to.equal(`2023-11-14T23:13:20.000Z`);
-    expect(root.querySelector(`.wf-map-promotion-note`).getAttribute(`title`)).to.equal(`Bo Svensson`);
+  test(`keep no history: no runs, no parameters, no one who promoted`, async () => {
+    await show(
+      promotion([event(1700000000), event(1700003600, { author: `Bo Svensson` })], { pipelines: [run(`p1700000000`), run(`p1700003600`)] }),
+      promotion([event(1700000000, { auto: true, author: null })], { name: `Staging` })
+    );
+    expect(notes()).to.deep.equal([]);
+    expect(root.querySelector(`a`)).to.equal(null);
+    expect(root.textContent).to.not.match(/ENV|Bo S|Auto-promoted/);
   });
 
-  test(`says auto-promoted for an automatic promotion`, async () => {
-    await show(promotion([event(1700000000, { auto: true, author: null })]));
-    expect(notes()).to.deep.equal([`Auto-promoted · ${time().textContent}`]);
-  });
-
-  test(`shows the time of a failed promotion too`, async () => {
+  test(`show the time of a failed promotion, which made no pipeline to show on the map`, async () => {
     await show(promotion([event(1700000000, { result: `FAILED`, pipeline_id: null })]));
     expect(notes()).to.deep.equal([`Failed to promote · ${time().textContent}`]);
     expect(time().datetime).to.equal(`2023-11-14T22:13:20.000Z`);
   });
 
-  test(`shows no time while a promotion is starting or before the first one`, async () => {
+  test(`show no time while a promotion is starting`, async () => {
     await show(promotion([event(1700000000), event(1700003600, { processed: false, result: `` })], { starting: true }));
     expect(notes()).to.deep.equal([`Starting promotion…`]);
-    await show(promotion([]));
-    expect(notes()).to.deep.equal([]);
     expect(time()).to.equal(null);
   });
 
-  test(`still shows the latest promotion to someone who may not promote, next to the reason`, async () => {
-    await show(promotion([event(1700000000)], { can_promote: false }));
-    expect(notes()).to.deep.equal([`Ana K. · ${time().textContent}`, `You don't have permission to promote`]);
-    expect(time().datetime).to.equal(`2023-11-14T22:13:20.000Z`);
-  });
-
-  test(`moves to the new time when another promotion comes in`, async () => {
-    await show(promotion([event(1700000000)]));
+  test(`move to the new time when another promotion fails`, async () => {
+    await show(promotion([event(1700000000, { result: `FAILED`, pipeline_id: null })]));
     const first = time();
-    await show(promotion([event(1700000000), event(1700007200)]));
+    await show(promotion([event(1700000000, { result: `FAILED`, pipeline_id: null }), event(1700007200, { result: `FAILED`, pipeline_id: null })]));
     expect(time()).to.not.equal(first);
     expect(time().datetime).to.equal(`2023-11-15T00:13:20.000Z`);
-  });
-});
-
-describe(`promotions menu runs`, () => {
-  let root: HTMLElement;
-  const run = (id: string, name: string, createdAt: number, over: Partial<Pipeline> = {}) =>
-    ({ id, name, createdAt, runningAt: createdAt, doneAt: createdAt + 90, status: `passed`, attempt: 1, parameters: [], ...over }) as Pipeline;
-  const promotion = (name: string, pipelines: Pipeline[], declared: string[] = []) =>
-    ({ name, events: pipelines.map((r) => ({ pipeline_id: r.id, processed: true, result: `PASSED`, auto: false, triggered_at: r.createdAt, author: `Ana Kowalska` })), can_promote: true, deployment: null, parameters: declared.map((d) => ({ name: d })), pipelines, starting: false }) as unknown as Promotion;
-  const show = (...promotions: Promotion[]) => act(() => render(<Promotions p={{ id: `ci`, name: `Build`, promotions } as unknown as Pipeline}/>, root));
-  const runs = () => [...root.querySelectorAll(`.wf-map-run`)].map((r) => [r.querySelector(`.wf-map-run-name`).textContent, r.querySelector(`.wf-map-run-params`) && [...r.querySelectorAll(`.wf-map-run-params span`)].map((v) => v.textContent)]);
-
-  beforeEach(() => {
-    root = document.createElement(`div`);
-    document.body.appendChild(root);
-    focus.value = null;
-  });
-
-  afterEach(() => {
-    render(null, root);
-    root.remove();
-  });
-
-  test(`lists every run under its promotion, newest first, with its parameters under the name`, async () => {
-    await show(
-      promotion(`05 - Delete image`, [
-        run(`a`, `Delete image`, 1700000000, { parameters: [{ name: `IMAGE_DATE`, value: `2026-11-01` }] }),
-        run(`b`, `Delete image`, 1700003600, { attempt: 2, parameters: [{ name: `IMAGE_DATE`, value: `2026-11-08` }] }),
-      ]),
-      promotion(`PHP Noble`, [run(`c`, `PHP 8.5.11`, 1700000000, { parameters: [{ name: `PHP_VERSION_noble`, value: `8.5.11` }] })])
-    );
-    expect(runs()).to.deep.equal([
-      [`Delete image#2`, [`IMAGE_DATE=2026-11-08`]],
-      [`Delete image`, [`IMAGE_DATE=2026-11-01`]],
-      [`PHP 8.5.11`, [`PHP_VERSION_noble=8.5.11`]],
-    ]);
-    expect(root.querySelector(`.wf-map-promotion-note`)).to.equal(null);
-  });
-
-  test(`shows a run's parameters sorted by name, without the empty ones`, async () => {
-    const parameters = [{ name: `EXTRA`, value: `1` }, { name: `NOTE`, value: `` }, { name: `REGION`, value: `eu` }, { name: `IMAGE`, value: `web:1.2` }];
-    await show(promotion(`Production`, [run(`a`, `Production`, 1700000000, { parameters })], [`IMAGE`, `NOTE`, `REGION`]));
-    expect(runs()).to.deep.equal([[`Production`, [`EXTRA=1`, `IMAGE=web:1.2`, `REGION=eu`]]]);
-  });
-
-  test(`gives a run without parameters no second line`, async () => {
-    await show(promotion(`Staging`, [run(`s1`, `Staging`, 1700000000), run(`s0`, `Staging`, 1600000000, { parameters: [{ name: `NOTE`, value: `` }] })], [`NOTE`]));
-    expect(runs()).to.deep.equal([[`Staging`, null], [`Staging`, null]]);
-  });
-
-  test(`keeps the parameters inside the run's link`, async () => {
-    await show(promotion(`Production`, [run(`a`, `Production`, 1700000000, { parameters: [{ name: `REGION`, value: `eu` }] })]));
-    expect(root.querySelector(`a.wf-map-run[href="?pipeline_id=a"] .wf-map-run-params`).textContent).to.equal(`REGION=eu`);
-  });
-
-  test(`shows a run on the map and closes the menu when it is clicked`, async () => {
-    popover.value = { kind: `promote`, id: `ci`, x: 0, y: 0 } as typeof popover.value;
-    await show(promotion(`Staging`, [run(`s1`, `Staging`, 1700000000)]));
-    const click = new MouseEvent(`click`, { bubbles: true, cancelable: true });
-    await act(() => {
-      root.querySelector(`.wf-map-run`).dispatchEvent(click);
-    });
-    expect(click.defaultPrevented).to.equal(true);
-    expect(popover.value).to.equal(null);
-    expect(focus.value).to.include({ kind: `pipeline`, id: `s1` });
-  });
-
-  test(`links every run to its pipeline on this workflow's page`, async () => {
-    await show(promotion(`Staging`, [run(`s1`, `Staging`, 1700000000), run(`s2`, `Staging`, 1700003600, { attempt: 2 })]));
-    expect([...root.querySelectorAll(`a.wf-map-run`)].map((a) => a.getAttribute(`href`))).to.deep.equal([`?pipeline_id=s2`, `?pipeline_id=s1`]);
-  });
-
-  for (const key of [`metaKey`, `ctrlKey`, `shiftKey`, `altKey`]) {
-    test(`leaves a ${key} click on a run to the browser and keeps the menu open`, async () => {
-      popover.value = { kind: `promote`, id: `ci`, x: 0, y: 0 } as typeof popover.value;
-      await show(promotion(`Staging`, [run(`s1`, `Staging`, 1700000000)]));
-      const click = new MouseEvent(`click`, { bubbles: true, cancelable: true, [key]: true });
-      await act(() => {
-        root.querySelector(`.wf-map-run`).dispatchEvent(click);
-      });
-      expect(click.defaultPrevented).to.equal(false);
-      expect(popover.value).to.not.equal(null);
-      expect(focus.value).to.equal(null);
-    });
-  }
-
-  test(`finds a promotion by a parameter of one of its runs`, async () => {
-    await show(
-      promotion(`05 - Delete image`, [run(`a`, `Delete image`, 1700000000, { parameters: [{ name: `IMAGE_DATE`, value: `2026-11-01` }] })]),
-      promotion(`Staging`, [])
-    );
-    const filter = root.querySelector<HTMLInputElement>(`.wf-map-promotion-filter`);
-    await act(() => {
-      filter.value = `11-01`;
-      filter.dispatchEvent(new Event(`input`, { bubbles: true }));
-    });
-    expect([...root.querySelectorAll(`.wf-map-promotion-name`)].map((n) => n.textContent)).to.deep.equal([`05 - Delete image`]);
   });
 });

@@ -41,6 +41,7 @@ const pipeline = (id: string, name: string, parent_id: string | null) => ({
 
 describe(`promotions popover`, () => {
   let root: HTMLElement;
+  const more = (id: string) => Array.from({ length: 7 }, (_, i) => `${id} target ${i + 1}`);
   const filter = () => root.querySelector<HTMLInputElement>(`.wf-map-promotion-filter`);
   const names = () => [...root.querySelectorAll(`.wf-map-promotion-name`)].map((n) => n.textContent);
   const openFor = (id: string) =>
@@ -52,8 +53,8 @@ describe(`promotions popover`, () => {
     resetState(`ci`);
     tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, `Build & test`, null), pipeline(`deploy`, `Deploy`, `ci`)] };
     details.value = {
-      ci: detail(`ci`, [`Deploy`, `Docs`]),
-      deploy: detail(`deploy`, [`Production`, `Canary`]),
+      ci: detail(`ci`, [`Deploy`, `Docs`, ...more(`ci`)]),
+      deploy: detail(`deploy`, [`Production`, `Canary`, ...more(`deploy`)]),
     };
     root = document.createElement(`div`);
     document.body.appendChild(root);
@@ -79,7 +80,7 @@ describe(`promotions popover`, () => {
     await openFor(`deploy`);
 
     expect(filter().value).to.equal(``);
-    expect(names()).to.deep.equal([`Production`, `Canary`]);
+    expect(names()).to.deep.equal([`Production`, `Canary`, ...more(`deploy`)]);
     expect(document.activeElement).to.equal(filter());
   });
 });

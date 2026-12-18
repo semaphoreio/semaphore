@@ -1,8 +1,8 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Pipeline, Promotion, formatAgo, shortName } from "./model";
-import { focusOn, now, popover, promote, togglePopover } from "./store";
-import { Duration, Name, StatusIcon, TimeAgo } from "./ui";
+import { Pipeline, Promotion } from "./model";
+import { popover, promote, togglePopover } from "./store";
+import { Name, TimeAgo } from "./ui";
 
 export const promoting = signal<{ pipeline: Pipeline, promotion: Promotion, } | null>(null);
 
@@ -24,56 +24,68 @@ export const PromoteButton = ({ p, compact }: { p: Pipeline, compact?: boolean, 
   );
 };
 
+const FILTER_FROM = 8;
+
 export const Promotions = ({ p }: { p: Pipeline, }) => {
   const [filter, setFilter] = useState(``);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => input.current?.focus(), []);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => (input.current ?? list.current?.querySelector<HTMLButtonElement>(`button:enabled`))?.focus(), []);
   const q = filter.trim().toLowerCase();
-  const runText = (run: Pipeline) => [run.name, ...run.parameters.map((v) => `${v.name}=${v.value}`)].join(` `).toLowerCase();
-  const shown = p.promotions?.filter((promotion) => promotion.name.toLowerCase().includes(q) || promotion.pipelines.some((run) => runText(run).includes(q))) ?? [];
+  const shown = p.promotions?.filter((promotion) => promotion.name.toLowerCase().includes(q)) ?? [];
+  const n = p.promotions?.length ?? 0;
   return (
     <div role="menu" aria-label={`Promotions of ${p.name}`}>
-      <input
-        ref={input}
-        type="text"
-        className="form-control form-control-small wf-map-promotion-filter"
-        placeholder="Filter promotions and runs"
-        aria-label="Filter promotions"
-        value={filter}
-        onInput={(e) => setFilter(e.currentTarget.value)}
-        onKeyDown={(e) => {
-          if (e.key === `Enter`) e.preventDefault();
-          if (e.key === `Escape` && filter) {
-            e.preventDefault();
-            e.stopPropagation();
-            setFilter(``);
-          }
-        }}
-      />
+      <div className="wf-map-menu-head">
+        <span>Promote to</span>
+        {n > FILTER_FROM && <span className="wf-map-menu-count">{n} promotions</span>}
+      </div>
+      {n > FILTER_FROM && (
+        <input
+          ref={input}
+          type="text"
+          className="form-control form-control-small wf-map-promotion-filter"
+          placeholder="Filter promotions"
+          aria-label="Filter promotions"
+          value={filter}
+          onInput={(e) => setFilter(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === `Enter`) e.preventDefault();
+            if (e.key === `Escape` && filter) {
+              e.preventDefault();
+              e.stopPropagation();
+              setFilter(``);
+            }
+          }}
+        />
+      )}
       {!shown.length && <p className="wf-map-promotion-none">No promotion matches “{filter.trim()}”</p>}
-      {shown.map((promotion) => {
-        const latest = promotion.events.reduce((a, e) => (!a || e.triggered_at > a.triggered_at ? e : a), null);
-        const runs = [...promotion.pipelines].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
-        const note = promotion.starting
-          ? `Starting promotion…`
-          : !latest
-            ? null
-            : latest.processed && latest.result === `FAILED`
-              ? `Failed to promote`
-              : runs.length ? null : latest.auto ? `Auto-promoted` : shortName(latest.author ?? `Someone`);
-        const why = !promotion.can_promote && (promotion.deployment && !promotion.deployment.allowed
-          ? promotion.deployment.message ?? `Blocked by the ${promotion.deployment.name} deployment target`
-          : `You don't have permission to promote`);
-        return (
-          <div key={promotion.name} className="wf-map-promotion-group">
-            <div className="wf-map-promotion" role="menuitem">
-              <span className="material-symbols-outlined wf-map-promotion-icon" aria-hidden="true">
+      <div className="wf-map-promotion-list" ref={list}>
+        {shown.map((promotion) => {
+          const latest = promotion.events.reduce((a, e) => (!a || e.triggered_at > a.triggered_at ? e : a), null);
+          const note = promotion.starting ? `Starting promotion…` : latest?.processed && latest.result === `FAILED` ? `Failed to promote` : null;
+          const why = !promotion.can_promote && (promotion.deployment && !promotion.deployment.allowed
+            ? promotion.deployment.message ?? `Blocked by the ${promotion.deployment.name} deployment target`
+            : `You don't have permission to promote`);
+          return (
+            <button
+              key={promotion.name}
+              className="wf-map-promotion"
+              role="menuitem"
+              disabled={!promotion.can_promote || promotion.starting}
+              title={why || `Promote ${p.name} to ${promotion.name}`}
+              onClick={() => {
+                popover.value = null;
+                promoting.value = { pipeline: p, promotion };
+              }}
+            >
+              <span className={`material-symbols-outlined wf-map-promotion-icon ${promotion.deployment ? (promotion.deployment.allowed ? `allowed` : `blocked`) : ``}`} aria-hidden="true">
                 {promotion.deployment ? (promotion.deployment.allowed ? `lock_open` : `lock`) : `rocket_launch`}
               </span>
               <span className="wf-map-promotion-text">
                 <Name className="wf-map-promotion-name">{promotion.name}</Name>
                 {note && (
-                  <span className={`wf-map-promotion-note ${latest?.result === `FAILED` ? `failed` : ``}`} title={latest?.author ?? undefined}>
+                  <span className={`wf-map-promotion-note ${latest?.result === `FAILED` ? `failed` : ``}`}>
                     {note}
                     {latest && !promotion.starting && (
                       <>
@@ -85,58 +97,10 @@ export const Promotions = ({ p }: { p: Pipeline, }) => {
                 )}
                 {why && <span className="wf-map-promotion-note blocked">{why}</span>}
               </span>
-              <button
-                className="btn btn-secondary btn-small"
-                disabled={!promotion.can_promote || promotion.starting}
-                title={why || `Promote ${p.name} to ${promotion.name}`}
-                onClick={() => {
-                  popover.value = null;
-                  promoting.value = { pipeline: p, promotion };
-                }}
-              >
-              Promote
-              </button>
-            </div>
-            {runs.length > 0 && (
-              <ul className="wf-map-runs" aria-label={`Runs of ${promotion.name}`}>
-                {runs.map((run) => {
-                  const params = run.parameters.filter((v) => v.value).sort((a, b) => (a.name < b.name ? -1 : 1));
-                  return (
-                    <li key={run.id}>
-                      <a
-                        className="wf-map-run"
-                        href={`?pipeline_id=${run.id}`}
-                        title={`Show ${run.name} on the map`}
-                        onClick={(e) => {
-                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                          e.preventDefault();
-                          popover.value = null;
-                          focusOn(`pipeline`, run.id);
-                        }}
-                      >
-                        <StatusIcon status={run.status} size={14}/>
-                        <span className="wf-map-run-text">
-                          <span className="wf-map-run-name">
-                            {run.name}
-                            {run.attempt > 1 && <span className="wf-map-attempt">#{run.attempt}</span>}
-                          </span>
-                          {params.length > 0 && (
-                            <span className="wf-map-run-params">
-                              {params.map((v) => <span key={v.name}>{v.name}={v.value}</span>)}
-                            </span>
-                          )}
-                        </span>
-                        <Duration start={run.runningAt} end={run.doneAt} running={run.status === `running`}/>
-                        <span className="wf-map-run-ago">{run.createdAt && formatAgo(now.value - run.createdAt)}</span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        );
-      })}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 };
