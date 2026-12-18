@@ -5,7 +5,8 @@ import { act } from "preact/test-utils";
 
 import { ApiPipelineDetail } from "./model";
 import { Popover } from "./popover";
-import { details, focus, popover, resetState, tree } from "./store";
+import { groupOf } from "./layout";
+import { details, focus, popover, resetState, tree, workflow } from "./store";
 
 const promotion = (name: string) => ({ name, trigger_url: `#`, can_promote: true, deployment: null, parameters: [], events: [] });
 
@@ -153,6 +154,30 @@ describe(`runs pop-up of a promotion frame`, () => {
       [`#1`, `CHANNEL=stableIMAGE=base-1`, `by Ana Novak`],
     ]);
     expect(filter()).to.equal(null);
+  });
+
+  test(`numbers the runs by their place in the promotion, oldest first, whatever their pipelines are named`, async () => {
+    const named = [`PHP 8.3.0`, `PHP 8.4.2`, `PHP 8.5.11`];
+    await show(six().slice(0, 3).map((r, i) => ({ ...r, name: named[i] })));
+    expect(rows().map((r) => r[0])).to.deep.equal([`#3`, `#2`, `#1`]);
+    expect(workflow.value.pipelines.filter((p) => p.parent).map((p) => [p.name, groupOf(p).number])).to.deep.equal([[`PHP 8.3.0`, 1], [`PHP 8.4.2`, 2], [`PHP 8.5.11`, 3]]);
+  });
+
+  test(`numbers each promotion's runs on their own when the runs of two promotions share a name`, async () => {
+    const runs = [1, 2, 3, 4].map((n) => run(n, `PASSED`, `Ana Novak`, {}));
+    tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, `Build & test`, null), ...runs] };
+    const events = (ids: string[]) => ids.map((id, i) => ({ pipeline_id: id, processed: true, result: `PASSED`, auto: false, triggered_at: i, author: `Ana Novak` }));
+    details.value = { ci: { ...detail(`ci`, []), promotions: [{ ...promotion(`Deploy EU`), events: events([`run1`, `run3`]) }, { ...promotion(`Deploy US`), events: events([`run2`, `run4`]) }] } };
+    expect(workflow.value.pipelines.filter((p) => p.parent).map((p) => [p.id, groupOf(p).promotion.name, groupOf(p).number])).to.deep.equal([
+      [`run1`, `Deploy EU`, 1],
+      [`run2`, `Deploy US`, 1],
+      [`run3`, `Deploy EU`, 2],
+      [`run4`, `Deploy US`, 2],
+    ]);
+    await act(() => {
+      popover.value = { kind: `runs`, id: `group:ci:Deploy EU`, x: 500, y: 300 };
+    });
+    expect(rows().map((r) => r[0])).to.deep.equal([`#2`, `#1`]);
   });
 
   test(`filters more than five runs by a parameter or by who started them, and leaves out empty values`, async () => {

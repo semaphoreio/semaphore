@@ -1,6 +1,7 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Pipeline, Promotion, formatAgo } from "./model";
+import { runNumber } from "./layout";
 import { focusOn, now, popover, promote, togglePopover } from "./store";
 import { Duration, Name, StatusIcon, TimeAgo } from "./ui";
 
@@ -79,7 +80,7 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
               <a
                 className="wf-map-run-row"
                 href={`?pipeline_id=${run.id}`}
-                title={`Show run #${run.attempt} on the map`}
+                title={`Show run #${runNumber(promotion, run)} on the map`}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   e.preventDefault();
@@ -88,7 +89,7 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
                 }}
               >
                 <StatusIcon status={run.status} size={14}/>
-                <span className="wf-map-run-number">#{run.attempt}</span>
+                <span className="wf-map-run-number">#{runNumber(promotion, run)}</span>
                 <span className="wf-map-run-text">
                   {params.length > 0 && (
                     <span className="wf-map-run-params">

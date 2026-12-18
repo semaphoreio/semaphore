@@ -25,10 +25,12 @@ export interface MapLayout {
 export const FRAME = { head: 38, pad: 10, gap: 8 };
 const INLINE = { "elk.edgeLabels.inline": `true` };
 
+export const runNumber = (promotion: Promotion, run: Pipeline) => [...promotion.pipelines].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)).indexOf(run) + 1;
+
 export function groupOf(p: Pipeline) {
   if (!p.parent || p.trigger === `PIPELINE_PARTIAL_RERUN`) return null;
   const promotion = p.parent.promotions?.find((x) => x.pipelines.includes(p));
-  return promotion && promotion.pipelines.length > 1 ? { id: `group:${p.parent.id}:${promotion.name}`, promotion, parent: p.parent } : null;
+  return promotion && promotion.pipelines.length > 1 ? { id: `group:${p.parent.id}:${promotion.name}`, promotion, parent: p.parent, number: runNumber(promotion, p) } : null;
 }
 
 export function groupLabel(promotion: Promotion) {
