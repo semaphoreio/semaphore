@@ -7,6 +7,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState.Test do
   alias Ppl.PplRequests.Model.PplRequestsQueries
   alias Ppl.PplSubInits.Model.PplSubInitsQueries
   alias Ppl.PplSubInits.STMHandler.FetchingState
+  alias Ppl.Ppls.Model.PplsQueries
   alias InternalApi.Projecthub.DescribeResponse
   alias InternalApi.PreFlightChecksHub, as: PfcApi
   alias Ppl.Actions
@@ -106,10 +107,10 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState.Test do
     {:ok, %{ppl_id: ppl_id}} =
       %{
         "repo_name" => "22_skip_block",
-        "file_name" => "one_path.yml",
+        "file_name" => "malformed.yml",
         "working_dir" => ".semaphore/change_in",
-        "label" => "one_path",
-        "branch_name" => "one_path"
+        "label" => "malformed",
+        "branch_name" => "malformed"
       }
       |> Test.Helpers.schedule_request_factory(:local)
       |> Actions.schedule()
@@ -142,6 +143,8 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState.Test do
                 result: "failed",
                 result_reason: "malformed"
               }}
+
+    assert {:ok, %{name: "Malformed change_in call"}} = PplsQueries.get_by_id(ppl_id)
 
     GrpcMock.verify!(OrganizationServiceMock)
 
@@ -198,6 +201,59 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState.Test do
     GrpcMock.verify!(ProjectServiceMock)
 
     Test.Helpers.stop_all_loopers(loopers)
+  end
+
+  @tag :integration
+  test "pipeline is named from the YAML before compilation starts" do
+    assert {:ok, ppl} = name_after_fetching("malformed.yml")
+    assert ppl.name == "Malformed change_in call"
+  end
+
+  @tag :integration
+  test "pipeline with a templated name is not named before compilation" do
+    assert {:ok, ppl} = name_after_fetching("templated_name.yml")
+    assert ppl.name == nil
+  end
+
+  defp name_after_fetching(file_name) do
+    ProjectServiceMock
+    |> GrpcMock.expect(:describe, fn _req, _ ->
+      %{
+        metadata: %{status: %{code: :OK}},
+        project: %{spec: %{artifact_store_id: "art_id_1"}}
+      }
+      |> Proto.deep_new!(DescribeResponse)
+    end)
+
+    loopers =
+      []
+      |> Enum.concat([Task.Supervisor.start_link(name: PplsTaskSupervisor)])
+      |> Enum.concat([Ppl.Ppls.STMHandler.InitializingState.start_link()])
+      |> Enum.concat([Ppl.PplSubInits.STMHandler.CreatedState.start_link()])
+
+    {:ok, %{ppl_id: ppl_id}} =
+      %{
+        "repo_name" => "22_skip_block",
+        "file_name" => file_name,
+        "working_dir" => ".semaphore/change_in",
+        "label" => "master",
+        "branch_name" => "master"
+      }
+      |> Test.Helpers.schedule_request_factory(:local)
+      |> Actions.schedule()
+
+    :timer.sleep(2_000)
+
+    assert {:ok, psi} = PplSubInitsQueries.get_by_id(ppl_id)
+    assert psi.state == "fetching"
+
+    assert {:ok, exit_func} = FetchingState.scheduling_handler(psi)
+    assert {:ok, %{state: "compilation"}} = exit_func.(:repo, :changes)
+
+    GrpcMock.verify!(ProjectServiceMock)
+    Test.Helpers.stop_all_loopers(loopers)
+
+    PplsQueries.get_by_id(ppl_id)
   end
 
   @tag :integration
