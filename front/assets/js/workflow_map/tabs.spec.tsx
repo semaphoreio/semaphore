@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, test } from "mocha";
 import { render } from "preact";
 import { act } from "preact/test-utils";
 
-import { PipelineTabs, aim, openBlocks, openPipelines, pipelineTabs, reveal } from "./map";
+import { PipelineTabs, aim, openBlocks, openMatches, openPipelines, pipelineTabs, reveal } from "./map";
 import { Block, Job, Pipeline, Status, Workflow } from "./model";
-import { now } from "./store";
+import { Hits, now } from "./store";
 
 const pipeline = ({ init = false, after = false }) => {
   const p = { id: `p`, name: `Build & Test`, blocks: [], initJob: null, runningAt: 1700000000, doneAt: 1700000060, status: `passed` } as unknown as Pipeline;
@@ -138,5 +138,19 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
     reveal(wf, { kind: `job`, id: run.jobs[0].key, seq: 4 });
     expect(pipelineTabs.value.get(`p`)).to.equal(`run`);
     expect([...openBlocks.value]).to.deep.equal([after.id, run.id]);
+  });
+
+  test(`"Open matches" opens the tab that holds all of a pipeline's matches, and leaves a pipeline with matches on both`, () => {
+    const only = (id: string) => ({ ...pipeline({ after: true }), id });
+    const [a, b, c] = [only(`a`), only(`b`), only(`c`)];
+    for (const p of [a, b, c]) for (const blk of p.blocks) Object.assign(blk, { pipeline: p, id: `${p.id}/${blk.name}` });
+    pipelineTabs.value = new Map([[`b`, `after`], [`c`, `after`]]);
+    const blocks = [a.blocks[1], b.blocks[0], c.blocks[0], c.blocks[1]];
+    const h: Hits = { active: true, jobs: new Set(blocks.flatMap((blk) => blk.jobs)), blocks: new Set(blocks), pipelines: new Set([a, b, c]), perPipeline: new Map(), ordered: blocks.flatMap((blk) => blk.jobs) };
+
+    openMatches(h);
+    expect([...pipelineTabs.value]).to.deep.equal([[`b`, `run`], [`c`, `after`], [`a`, `after`]]);
+    expect([...openPipelines.value]).to.deep.equal([`a`, `b`, `c`]);
+    expect([...openBlocks.value]).to.deep.equal(blocks.map((blk) => blk.id));
   });
 });

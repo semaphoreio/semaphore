@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
 import { Block, Pipeline, Promotion, Status, Workflow, blockStatus, pipelineJobs, plural, rollup, stopReason } from "./model";
-import { FocusTarget, focus, hits, layoutError, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
+import { FocusTarget, Hits, focus, hits, layoutError, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
 import { FRAME, MapLayout, Point, Tab, groupLabel, groupOf, layoutMap, promotionLabel, tabBlocks } from "./layout";
 import { PromoteButton, RunCounts } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
@@ -105,6 +105,17 @@ export function reveal(wf: Workflow, f: FocusTarget) {
   if (!openPipelines.value.has(p.id)) toggle(openPipelines, p.id, true);
   if (f.kind === `job` && !openBlocks.value.has(block.id)) toggle(openBlocks, block.id, true);
   return true;
+}
+
+export function openMatches(h: Hits) {
+  aim({ id: ``, how: `all` });
+  const sides = new Map<string, Set<Tab>>();
+  for (const b of h.blocks) sides.set(b.pipeline.id, (sides.get(b.pipeline.id) ?? new Set<Tab>()).add(b.after ? `after` : `run`));
+  const tabs = new Map(pipelineTabs.value);
+  for (const [id, s] of sides) if (s.size === 1) tabs.set(id, [...s][0]);
+  pipelineTabs.value = tabs;
+  openPipelines.value = new Set([...openPipelines.value, ...[...h.pipelines].map((p) => p.id)]);
+  if (h.ordered.length <= 40) openBlocks.value = new Set([...openBlocks.value, ...[...h.blocks].map((b) => b.id)]);
 }
 
 const PipelineActions = ({ p, compact }: { p: Pipeline, compact?: boolean, }) => {
@@ -616,12 +627,6 @@ const WorkflowMap = () => {
     if (layout) settle(layout);
   }, [f?.seq, wf]);
 
-  const openMatches = () => {
-    aim({ id: ``, how: `all` });
-    openPipelines.value = new Set([...P, ...[...h.pipelines].map((p) => p.id)]);
-    if (h.ordered.length <= 40) openBlocks.value = new Set([...B, ...[...h.blocks].map((b) => b.id)]);
-  };
-
   if (!graph) return <div className="wf-map-loading">Loading the workflow…</div>;
   const lead = layout.pipelines.get(selected.value);
   return (
@@ -679,7 +684,7 @@ const WorkflowMap = () => {
           <Chips/>
           <Stepper/>
           {h.active && (
-            <button className="btn btn-secondary btn-small" onClick={openMatches} disabled={!h.pipelines.size}>
+            <button className="btn btn-secondary btn-small" onClick={() => openMatches(h)} disabled={!h.pipelines.size}>
               Open matches
             </button>
           )}
