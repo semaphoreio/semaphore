@@ -205,6 +205,11 @@ spec:
   host: "^id\\..*"
   host_regex: true
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   prefix: /
   rewrite: ""
   service: guard-id-http-api.{{ .Release.Namespace }}:80
@@ -699,6 +704,11 @@ spec:
   rewrite: /mcp/oauth/.well-known/oauth-protected-resource
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 200
   timeout_ms: 5000
 ---
@@ -715,6 +725,11 @@ spec:
   rewrite: /mcp/oauth/register
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 210
   timeout_ms: 30000
 ---
@@ -731,6 +746,11 @@ spec:
   rewrite: /mcp/oauth/token
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 210
   timeout_ms: 30000
 ---
@@ -747,6 +767,11 @@ spec:
   rewrite: /mcp/oauth/jwks
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 210
   timeout_ms: 10000
 ---
@@ -782,6 +807,45 @@ spec:
   precedence: 210
   timeout_ms: 30000
 ---
+# MCP OAuth Authorize endpoint - id. subdomain - routed through edge auth.
+# On the id. host these paths otherwise fall through the bypass_auth:true id-host
+# catch-all (guard-id-http-api-root-redirect, prefix /), skipping edge auth.
+# Edge auth does NOT reject unauthenticated requests on the id. host (its id-host
+# handler always answers 200); guard's session check stays the only gate. What
+# this mapping adds: client-sent x-semaphore-* headers are refused at the edge,
+# and an expired but refreshable OIDC session is refreshed before guard reads it.
+apiVersion: getambassador.io/v3alpha1
+kind: Mapping
+metadata:
+  name: mcp-oauth-authorize-mapping-id
+  namespace: {{ .Release.Namespace }}
+spec:
+  host: "^id\\..*"
+  host_regex: true
+  prefix: /mcp/oauth/authorize
+  rewrite: /mcp/oauth/authorize
+  service: guard-id-http-api.{{ .Release.Namespace }}:80
+  bypass_auth: false
+  precedence: 210
+  timeout_ms: 30000
+---
+# MCP OAuth Grant Selection - id. subdomain - routed through edge auth.
+# Same effect and same limits as mcp-oauth-authorize-mapping-id above.
+apiVersion: getambassador.io/v3alpha1
+kind: Mapping
+metadata:
+  name: mcp-oauth-grant-selection-mapping-id
+  namespace: {{ .Release.Namespace }}
+spec:
+  host: "^id\\..*"
+  host_regex: true
+  prefix: /mcp/oauth/grant-selection
+  rewrite: /mcp/oauth/grant-selection
+  service: guard-id-http-api.{{ .Release.Namespace }}:80
+  bypass_auth: false
+  precedence: 210
+  timeout_ms: 30000
+---
 # OAuth 2.0 Authorization Server Metadata (RFC 8414) - mcp. subdomain
 # Routes to Guard which serves AS metadata for the MCP OAuth server
 apiVersion: getambassador.io/v3alpha1
@@ -796,6 +860,11 @@ spec:
   rewrite: /mcp/oauth/.well-known/oauth-authorization-server
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 200
   timeout_ms: 10000
 ---
@@ -813,6 +882,11 @@ spec:
   rewrite: /mcp/oauth/.well-known/openid-configuration
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 200
   timeout_ms: 10000
 ---
@@ -830,6 +904,11 @@ spec:
   rewrite: /mcp/oauth/.well-known/openid-configuration
   service: guard-id-http-api.{{ .Release.Namespace }}:80
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   precedence: 210
   timeout_ms: 10000
 {{- end }}
@@ -875,6 +954,11 @@ spec:
   service: storage-artifacts.{{ .Release.Namespace }}:9000
   timeout_ms: 30000
   bypass_auth: true
+  remove_request_headers:
+    - x-semaphore-org-id
+    - x-semaphore-org-username
+    - x-semaphore-user-id
+    - x-semaphore-user-anonymous
   envoy_override:
     retry_policy:
       retry_on: connect-failure

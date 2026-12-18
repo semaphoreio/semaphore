@@ -35,11 +35,16 @@ defmodule Audit.Api do
   end
 
   defp paginated_list(req) do
+    unless valid_page_token?(req.page_token) do
+      raise RPCError.exception(Status.invalid_argument(), "page_token is invalid")
+    end
+
     {:ok, page_size} = non_empty_value_or_default(req, :page_size, 500)
+    {from_timestamp, to_timestamp} = time_range(req)
 
     {events, next_token, previous_token} =
       Audit.Event.paginated(
-        %{org_id: req.org_id},
+        %{org_id: req.org_id, from_timestamp: from_timestamp, to_timestamp: to_timestamp},
         %{
           page_size: min(page_size, @max_page_size),
           page_token: req.page_token,
@@ -54,6 +59,52 @@ defmodule Audit.Api do
       next_page_token: next_token,
       previous_page_token: previous_token
     )
+  end
+
+  # page_token is client-supplied: reject anything that isn't a cursor issued
+  # by us up front, instead of letting Paginator crash on it.
+  defp valid_page_token?(token) when token in ["", nil], do: true
+
+  defp valid_page_token?(token) when is_binary(token) do
+    case Paginator.Cursor.decode(token) do
+      %{timestamp: %DateTime{}, operation_id: operation_id} = cursor
+      when is_binary(operation_id) ->
+        # Tokens issued before id became a cursor field have no id.
+        not is_map_key(cursor, :id) or is_integer(cursor.id)
+
+      _ ->
+        false
+    end
+  rescue
+    _ -> false
+  end
+
+  defp valid_page_token?(_token), do: false
+
+  defp time_range(req) do
+    from_timestamp = proto_timestamp_to_datetime(req.from_timestamp, "from_timestamp")
+    to_timestamp = proto_timestamp_to_datetime(req.to_timestamp, "to_timestamp")
+
+    if from_timestamp && to_timestamp && DateTime.compare(from_timestamp, to_timestamp) != :lt do
+      raise RPCError.exception(
+              Status.invalid_argument(),
+              "from_timestamp must be before to_timestamp"
+            )
+    end
+
+    {from_timestamp, to_timestamp}
+  end
+
+  defp proto_timestamp_to_datetime(nil, _name), do: nil
+
+  defp proto_timestamp_to_datetime(%{seconds: seconds}, name) do
+    case DateTime.from_unix(seconds) do
+      {:ok, datetime} ->
+        datetime
+
+      {:error, _} ->
+        raise RPCError.exception(Status.invalid_argument(), "#{name} is out of range")
+    end
   end
 
   defp valid_stream(stream = %{provider: :S3, s3_config: _s3_config})
