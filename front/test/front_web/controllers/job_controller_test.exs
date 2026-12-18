@@ -298,6 +298,70 @@ defmodule FrontWeb.JobControllerTest do
     end
   end
 
+  describe "show with special characters in the job name and failure message" do
+    setup %{task: task} do
+      GrpcMock.stub(InternalJobMock, :describe, fn req, _ ->
+        found = DB.find(:jobs, req.job_id)
+        task_job = found |> DB.extract(:api_model)
+
+        DescribeResponse.new(
+          status:
+            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+          job:
+            Job.new(
+              id: task_job.id,
+              project_id: task.project_id,
+              branch_id: task.branch_id,
+              hook_id: task.api_model.hook_id,
+              ppl_id: task.api_model.ppl_id,
+              timeline: Job.Timeline.new(),
+              state: Job.State.value(:FINISHED),
+              result: Job.Result.value(:FAILED),
+              failure_reason: "Secret <b>x</b> not found",
+              machine_type: "e1-standard-2",
+              self_hosted: false,
+              name: "<b>y</b>",
+              index: task_job.index,
+              is_debug_job: false
+            )
+        )
+      end)
+
+      %{project: DB.find(:projects, task.project_id)}
+    end
+
+    test "members get the failure message encoded", %{conn: conn, job: job} do
+      html = conn |> get(job_path(conn, :show, job.id)) |> html_response(200)
+
+      assert html =~
+               ~s|"Secret \\u003Cb\\u003Ex\\u003C/b\\u003E not found"|
+
+      refute html =~ "<b>x</b>"
+      refute html =~ "<b>y</b>"
+    end
+
+    test "guests get the failure message and the job name encoded", %{
+      conn: conn,
+      job: job,
+      project: project
+    } do
+      Support.Stubs.Project.switch_project_visibility(project, "public")
+      Support.Stubs.PermissionPatrol.remove_all_permissions()
+
+      conn = get(conn, job_path(conn, :show, job.id))
+      html = html_response(conn, 200)
+
+      assert conn.assigns.authorization == :guest
+
+      assert html =~
+               ~s|"Secret \\u003Cb\\u003Ex\\u003C/b\\u003E not found"|
+
+      assert html =~ "&lt;b&gt;y&lt;/b&gt; logs"
+      refute html =~ "<b>x</b>"
+      refute html =~ "<b>y</b>"
+    end
+  end
+
   describe "status_badge" do
     test "renders badge", %{conn: conn, job: job} do
       conn = get(conn, job_path(conn, :status_badge, job.id))
