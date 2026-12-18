@@ -73,6 +73,10 @@ func (c *AmqpConsumer) processMessage(delivery tackle.Delivery) error {
 		return nil
 	}
 
+	// Gzip removes the raw file once it is compressed, but a failed compression
+	// or upload leaves the raw file or the .gz behind. Remove both on every path.
+	defer removeTempFiles(fileName, fileName+".gz")
+
 	compressedFileName, err := compressLogs(ctx, fileName)
 	if err != nil {
 		return fmt.Errorf("error compressing logs for %s: %v", jobId, err)
@@ -85,9 +89,6 @@ func (c *AmqpConsumer) processMessage(delivery tackle.Delivery) error {
 	}
 
 	_ = watchman.External().IncrementWithTags("export", []string{"result", "success"})
-	if err := os.Remove(compressedFileName); err != nil {
-		log.Printf("Error removing %s: %v", compressedFileName, err)
-	}
 
 	_, err = c.redisStorage.DeleteLogs(ctx, jobId)
 	if err != nil {
@@ -96,6 +97,14 @@ func (c *AmqpConsumer) processMessage(delivery tackle.Delivery) error {
 
 	publishProcessingDelayMetric(jobFinished.GetTimestamp())
 	return nil
+}
+
+func removeTempFiles(fileNames ...string) {
+	for _, fileName := range fileNames {
+		if err := os.Remove(fileName); err != nil && !os.IsNotExist(err) {
+			log.Printf("Error removing %s: %v", fileName, err)
+		}
+	}
 }
 
 func publishProcessingDelayMetric(finishedAt *timestamppb.Timestamp) {
