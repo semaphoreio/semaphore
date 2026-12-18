@@ -91,6 +91,27 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
     }
   });
 
+  test(`keeps counting the Run and After tabs while their next jobs wait for a machine`, async () => {
+    const p = { ...pipeline({ after: true }), status: `running`, doneAt: null } as Pipeline;
+    const [run, after] = p.blocks;
+    run.jobs = [
+      { ...run.jobs[0], status: `passed`, startedAt: 1700000010, finishedAt: 1700000020 },
+      { ...run.jobs[0], key: `p/Build#1`, status: `queued`, startedAt: null, finishedAt: null },
+    ];
+    after.jobs = [
+      { ...after.jobs[0], status: `passed`, startedAt: 1700000070, finishedAt: 1700000080 },
+      { ...after.jobs[0], key: `p/after#1`, status: `queued`, startedAt: null, finishedAt: null },
+    ];
+    const real = now.value;
+    try {
+      now.value = 1700000200;
+      await show(p);
+      expect(tabs().map((t) => t.querySelector(`.wf-map-time`).textContent)).to.deep.equal([`03:20`, `02:10`]);
+    } finally {
+      now.value = real;
+    }
+  });
+
   test(`a search or a step to a job behind another tab opens that tab, the pipeline and the job's block`, () => {
     const p = pipeline({ init: true, after: true });
     p.initBlock = { id: `p#init`, name: `Initialization`, deps: [], jobs: [], pipeline: p, init: true } as Block;
