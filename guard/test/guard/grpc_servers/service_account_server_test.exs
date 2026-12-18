@@ -353,6 +353,44 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
       end
     end
 
+    test "describes a service account whose creator is gone with an empty creator_id", %{
+      grpc_channel: channel
+    } do
+      service_account_id = Ecto.UUID.generate()
+      org_id = Ecto.UUID.generate()
+
+      with_mocks([
+        {Guard.Utils, [:passthrough], [validate_uuid!: fn _ -> :ok end]},
+        {Guard.Store.ServiceAccount, [:passthrough],
+         [
+           find: fn _id, _org_id ->
+             {:ok,
+              %{
+                id: service_account_id,
+                name: "Orphaned Service Account",
+                description: "Test Description",
+                org_id: org_id,
+                creator_id: nil,
+                created_at: DateTime.utc_now(),
+                updated_at: DateTime.utc_now(),
+                deactivated: false
+              }}
+           end
+         ]}
+      ]) do
+        request =
+          ServiceAccount.DescribeRequest.new(
+            service_account_id: service_account_id,
+            org_id: org_id
+          )
+
+        {:ok, response} = channel |> Stub.describe(request)
+
+        assert response.service_account.id == service_account_id
+        assert response.service_account.creator_id == ""
+      end
+    end
+
     test "returns not_found for a service account from a different org", %{grpc_channel: channel} do
       service_account_id = Ecto.UUID.generate()
       _owner_org_id = Ecto.UUID.generate()

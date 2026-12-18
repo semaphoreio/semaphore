@@ -667,7 +667,9 @@ defmodule Guard.Store.ServiceAccount do
         do: Map.put(update_params, :description, params.description),
         else: update_params
 
-    changeset = ServiceAccount.changeset(service_account, update_params)
+    # update_changeset, not changeset: an account whose creator deleted their user
+    # has no creator_id any more and must still be editable.
+    changeset = ServiceAccount.update_changeset(service_account, update_params)
 
     case FrontRepo.update(changeset) do
       {:ok, service_account} -> {:ok, service_account}
