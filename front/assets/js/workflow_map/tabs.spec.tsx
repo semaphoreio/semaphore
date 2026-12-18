@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, test } from "mocha";
 import { render } from "preact";
 import { act } from "preact/test-utils";
 
-import { PipelineTabs, pipelineTabs } from "./map";
-import { Block, Pipeline, Status } from "./model";
+import { PipelineTabs, aim, openBlocks, openPipelines, pipelineTabs, reveal } from "./map";
+import { Block, Job, Pipeline, Status, Workflow } from "./model";
 import { now } from "./store";
 
 const pipeline = ({ init = false, after = false }) => {
@@ -34,6 +34,9 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
     render(null, root);
     root.remove();
     pipelineTabs.value = new Map();
+    openPipelines.value = new Set();
+    openBlocks.value = new Set();
+    aim(null);
   });
 
   test(`shows no tab strip when the pipeline has only blocks`, async () => {
@@ -86,5 +89,33 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
     } finally {
       now.value = real;
     }
+  });
+
+  test(`a search or a step to a job behind another tab opens that tab, the pipeline and the job's block`, () => {
+    const p = pipeline({ init: true, after: true });
+    p.initBlock = { id: `p#init`, name: `Initialization`, deps: [], jobs: [], pipeline: p, init: true } as Block;
+    p.initBlock.jobs = [{ key: `p#init#0`, block: p.initBlock } as Job];
+    const blocks = [...p.blocks, p.initBlock];
+    const wf = {
+      pipelineById: new Map([[`p`, p]]),
+      blocks: new Map(blocks.map((b) => [b.id, b])),
+      jobs: new Map(blocks.flatMap((b) => b.jobs).map((j) => [j.key, j])),
+    } as unknown as Workflow;
+    const [run, after] = p.blocks;
+
+    expect(reveal(wf, { kind: `job`, id: after.jobs[0].key, seq: 1 })).to.equal(true);
+    expect(pipelineTabs.value.get(`p`)).to.equal(`after`);
+    expect([...openPipelines.value]).to.deep.equal([`p`]);
+    expect([...openBlocks.value]).to.deep.equal([after.id]);
+
+    reveal(wf, { kind: `pipeline`, id: `p`, seq: 2 });
+    expect(pipelineTabs.value.get(`p`)).to.equal(`after`);
+
+    reveal(wf, { kind: `block`, id: p.initBlock.id, seq: 3 });
+    expect(pipelineTabs.value.get(`p`)).to.equal(`init`);
+
+    reveal(wf, { kind: `job`, id: run.jobs[0].key, seq: 4 });
+    expect(pipelineTabs.value.get(`p`)).to.equal(`run`);
+    expect([...openBlocks.value]).to.deep.equal([after.id, run.id]);
   });
 });

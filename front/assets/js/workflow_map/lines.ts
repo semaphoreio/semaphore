@@ -4,6 +4,7 @@ export const BLOCK = { w: 230, h: 74 };
 export const OPEN_BLOCK_W = 260;
 export const WIDE_BLOCK_W = 420;
 export const BLOCK_HEAD_H = 40;
+export const BARE_TOP = 6;
 export const JOB_ROW_H = 23;
 export const GROUP_ROW_H = 22;
 export const BLOCK_GAP = 24;
@@ -55,7 +56,7 @@ export function jobRows(b: Block): { w: number, rows: Row[], } {
   });
   const wide = items.some((r) => r.job && lineCount(r.text, OPEN_BLOCK_W - NAME_ROOM) > 1);
   const w = wide ? WIDE_BLOCK_W : OPEN_BLOCK_W;
-  let top = BLOCK_HEAD_H;
+  let top = b.init || b.after ? BARE_TOP : BLOCK_HEAD_H;
   const rows = items.map((r) => {
     const h = r.job ? JOB_ROW_H + (lineCount(r.text, w - NAME_ROOM) - 1) * LINE_H : GROUP_ROW_H;
     const row = { ...r, top, h };

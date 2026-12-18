@@ -2,7 +2,7 @@ import { expect } from "chai";
 import { describe, test } from "mocha";
 
 import { Block, Job } from "./model";
-import { BLOCK, BLOCK_HEAD_H, GROUP_ROW_H, JOB_ROW_H, OPEN_BLOCK_W, WIDE_BLOCK_W, blockSize, jobRow, jobRows } from "./lines";
+import { BARE_TOP, BLOCK, BLOCK_HEAD_H, GROUP_ROW_H, JOB_ROW_H, OPEN_BLOCK_W, WIDE_BLOCK_W, blockSize, jobRow, jobRows } from "./lines";
 
 const job = (key: string, name: string) => ({ key, id: null, name, status: `passed`, startedAt: null, finishedAt: null, reused: false }) as Job;
 const block = (name: string, jobs: Job[] = []) => ({ id: name, name, deps: [], jobs }) as Block;
@@ -18,6 +18,14 @@ describe(`block sizes on the map`, () => {
   test(`an open block is one row per job when every name fits on one line`, () => {
     expect(blockSize(block(`lint`, [job(`a`, `lint`)]), true)).to.deep.equal({ w: OPEN_BLOCK_W, h: BLOCK_HEAD_H + JOB_ROW_H + 8 });
     expect(blockSize(block(LONG, [job(`a`, `lint`), job(`b`, `unit`)]), true)).to.deep.equal({ w: OPEN_BLOCK_W, h: BLOCK_HEAD_H + 2 * JOB_ROW_H + 8 });
+  });
+
+  test(`an initialization or after-pipeline block has no header: its rows start at the top and it is that much shorter`, () => {
+    for (const kind of [{ init: true }, { after: true }]) {
+      const b = { ...block(`x`, [job(`a`, `lint`)]), ...kind } as Block;
+      expect(jobRow(b, 0).top).to.equal(BARE_TOP);
+      expect(blockSize(b, true)).to.deep.equal({ w: OPEN_BLOCK_W, h: BARE_TOP + JOB_ROW_H + 8 });
+    }
   });
 
   test(`an open block with a long job name grows wider and gives that name more lines`, () => {

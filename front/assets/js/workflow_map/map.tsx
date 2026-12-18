@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
 import { Block, Pipeline, Status, Workflow, blockStatus, pipelineJobs, plural, rollup, stopReason } from "./model";
-import { focus, hits, layoutError, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
+import { FocusTarget, focus, hits, layoutError, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
 import { FRAME, MapLayout, Point, Tab, groupLabel, groupOf, layoutMap, promotionLabel, tabBlocks } from "./layout";
 import { PromoteButton, RunCounts } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
 import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, PipelineTitle, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, plainClick } from "./ui";
-import { BLOCK_HEAD_H, blockSize, jobRow } from "./lines";
+import { blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
 
@@ -22,7 +22,6 @@ const hovered = signal<string | null>(null);
 export const pipelineTabs = signal<Map<string, Tab>>(new Map());
 const tabOf = (p: Pipeline): Tab => pipelineTabs.value.get(p.id) ?? `run`;
 const bare = (b: Block) => Boolean(b.init || b.after);
-const sizeOf = (b: Block, open: boolean) => (bare(b) ? { w: blockSize(b, true).w, h: blockSize(b, true).h - BLOCK_HEAD_H + 6 } : blockSize(b, open));
 
 const lineage = computed(() => {
   const start = hovered.value && workflow.value?.blocks.get(hovered.value);
@@ -94,6 +93,19 @@ const toggle = (s: typeof openPipelines, id: string, on?: boolean) => {
   (on ?? !next.has(id)) ? next.add(id) : next.delete(id);
   s.value = next;
 };
+
+export function reveal(wf: Workflow, f: FocusTarget) {
+  const block = f.kind === `job` ? wf.jobs.get(f.id)?.block : f.kind === `block` ? wf.blocks.get(f.id) : null;
+  const p = block ? block.pipeline : wf.pipelineById.get(f.id);
+  if (!p) return false;
+  const job = f.kind === `job` ? block.jobs.findIndex((j) => j.key === f.id) : undefined;
+  const tab: Tab = block?.after ? `after` : block?.init ? `init` : `run`;
+  if (block && tab !== tabOf(p)) pipelineTabs.value = new Map(pipelineTabs.value).set(p.id, tab);
+  aim({ id: block?.id ?? p.id, how: `focus`, job });
+  if (!openPipelines.value.has(p.id)) toggle(openPipelines, p.id, true);
+  if (f.kind === `job` && !openBlocks.value.has(block.id)) toggle(openBlocks, block.id, true);
+  return true;
+}
 
 const PipelineActions = ({ p, compact }: { p: Pipeline, compact?: boolean, }) => {
   const [busy, setBusy] = useState<`stop` | `rerun` | null>(null);
@@ -564,7 +576,7 @@ const WorkflowMap = () => {
     if (!wf) return;
     let alive = true;
     document.fonts.ready
-      .then(() => layoutMap(wf, (p) => P.has(p.id), (b) => sizeOf(b, B.has(b.id)), CARD, (p) => detailsBand(p, D), (p) => T.get(p.id) ?? `run`))
+      .then(() => layoutMap(wf, (p) => P.has(p.id), (b) => blockSize(b, bare(b) || B.has(b.id)), CARD, (p) => detailsBand(p, D), (p) => T.get(p.id) ?? `run`))
       .then((L) => alive && setLayout(L))
       .catch(() => {
         if (alive) layoutError.value = `Couldn't lay out this workflow. Reload the page to try again.`;
@@ -581,15 +593,8 @@ const WorkflowMap = () => {
   }, [graph, vw, vh]);
 
   useEffect(() => {
-    if (!f || !wf || f.seq === handledSeq.current) return;
-    const blockId = f.kind === `job` ? wf.jobs.get(f.id)?.block.id : f.kind === `block` ? f.id : null;
-    const p = blockId ? wf.blocks.get(blockId)?.pipeline : wf.pipelineById.get(f.id);
-    if (!p) return;
+    if (!f || !wf || f.seq === handledSeq.current || !reveal(wf, f)) return;
     handledSeq.current = f.seq;
-    const job = f.kind === `job` ? wf.jobs.get(f.id).block.jobs.findIndex((j) => j.key === f.id) : undefined;
-    aim({ id: blockId ?? p.id, how: `focus`, job });
-    if (!P.has(p.id)) toggle(openPipelines, p.id, true);
-    if (f.kind === `job` && !B.has(blockId)) toggle(openBlocks, blockId, true);
     if (layout) settle(layout);
   }, [f?.seq, wf]);
 
