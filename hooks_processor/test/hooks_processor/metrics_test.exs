@@ -77,6 +77,84 @@ defmodule MetricsTest do
     end
   end
 
+  describe "counting without a cap" do
+    test "reports every stuck hook, past the 100 rows the resurrector loads" do
+      Enum.each(1..120, fn _ -> assert {:ok, _} = create_hook(%{inserted_at: ago(10, :mins)}) end)
+
+      Metrics.measure()
+
+      assert_received {:"$gen_cast",
+                       {:send,
+                        [
+                          internal: {"hooks.processing.stuck.count", ["total"]},
+                          external: {"IncomingHooks.processing", [state: "stuck"]}
+                        ], 120, :gauge}}
+    end
+  end
+
+  describe "hooks waiting on GitHub mergeability" do
+    test "are reported as waiting, not as stuck, while within the retry budget" do
+      assert {:ok, _} = create_hook(%{inserted_at: ago(10, :mins)}, "waiting_mergeable")
+      assert {:ok, _} = create_hook(%{inserted_at: ago(30, :mins)}, "waiting_mergeable")
+      assert {:ok, _} = create_hook(%{inserted_at: ago(10, :mins)})
+
+      Metrics.measure()
+
+      assert_received {:"$gen_cast",
+                       {:send,
+                        [
+                          internal: {"hooks.processing.stuck.count", ["total"]},
+                          external: {"IncomingHooks.processing", [state: "stuck"]}
+                        ], 1, :gauge}}
+
+      assert_received {:"$gen_cast",
+                       {:send,
+                        [
+                          internal: {"hooks.processing.waiting_mergeable", ["total"]},
+                          external: {"IncomingHooks.processing", [state: "waiting_mergeable"]}
+                        ], 2, :gauge}}
+    end
+
+    test "are reported as stuck once past the retry budget" do
+      assert {:ok, _} = create_hook(%{inserted_at: ago(2, :hours)}, "waiting_mergeable")
+      assert {:ok, _} = create_hook(%{inserted_at: ago(5, :mins)}, "waiting_mergeable")
+
+      Metrics.measure()
+
+      assert_received {:"$gen_cast",
+                       {:send,
+                        [
+                          internal: {"hooks.processing.stuck.count", ["total"]},
+                          external: {"IncomingHooks.processing", [state: "stuck"]}
+                        ], 1, :gauge}}
+
+      assert_received {:"$gen_cast",
+                       {:send,
+                        [
+                          internal: {"hooks.processing.waiting_mergeable", ["total"]},
+                          external: {"IncomingHooks.processing", [state: "waiting_mergeable"]}
+                        ], 1, :gauge}}
+    end
+
+    test "are reported as zero when no hook waits" do
+      assert {:ok, _} = create_hook(%{inserted_at: ago(10, :mins)})
+
+      Metrics.measure()
+
+      assert_received {:"$gen_cast",
+                       {:send,
+                        [
+                          internal: {"hooks.processing.waiting_mergeable", ["total"]},
+                          external: {"IncomingHooks.processing", [state: "waiting_mergeable"]}
+                        ], 0, :gauge}}
+    end
+  end
+
+  defp create_hook(params, state) do
+    {:ok, hook} = create_hook(params)
+    HooksQueries.update_webhook(hook, %{}, state)
+  end
+
   defp create_hook(params) do
     defaults = %{
       project_id: UUID.uuid4(),

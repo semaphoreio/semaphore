@@ -138,6 +138,40 @@ defmodule HooksProcessor.Hooks.Model.HooksQueries.Test do
     assert take(r2, selected_fields) == take(h2, selected_fields)
   end
 
+  # count_hooks_stuck_in_processing
+
+  test "count_hooks_stuck_in_processing() counts processing and overdue waiting hooks of the provider", ctx do
+    assert {:ok, _} = insert(ctx, "bitbucket", "processing", :older_than_a_day)
+    assert {:ok, _} = insert(ctx, "bitbucket", "processing", :less_than_a_day_old)
+    assert {:ok, _} = insert(ctx, "bitbucket", "processing", :less_than_15s_old)
+    assert {:ok, _} = insert(ctx, "bitbucket", "launching", :less_than_a_day_old)
+    assert {:ok, _} = insert(ctx, "bitbucket", "waiting_mergeable", :less_than_a_day_old)
+    assert {:ok, _} = insert(ctx, "bitbucket", "waiting_mergeable", :older_than_a_day)
+    assert {:ok, _} = insert(ctx, "bitbucket", "waiting_mergeable", :less_than_15s_old)
+    assert {:ok, _} = insert(ctx, "github", "processing", :less_than_a_day_old)
+
+    # processing (16h) + waiting (16h, past the 45 min overdue mark)
+    assert {:ok, 2} = HooksQueries.count_hooks_stuck_in_processing("bitbucket", 15_000, 86_400, 2_700)
+    # a waiting hook within the overdue mark is not stuck
+    assert {:ok, 1} = HooksQueries.count_hooks_stuck_in_processing("bitbucket", 15_000, 86_400, 86_400 - 60)
+    assert {:ok, 1} = HooksQueries.count_hooks_stuck_in_processing("github", 15_000, 86_400, 2_700)
+    assert {:ok, 0} = HooksQueries.count_hooks_stuck_in_processing("gitlab", 15_000, 86_400, 2_700)
+  end
+
+  # count_hooks_waiting_mergeable
+
+  test "count_hooks_waiting_mergeable() counts waiting hooks of the provider within the overdue mark", ctx do
+    assert {:ok, _} = insert(ctx, "bitbucket", "waiting_mergeable", :less_than_15s_old)
+    assert {:ok, _} = insert(ctx, "bitbucket", "waiting_mergeable", :less_than_a_day_old)
+    assert {:ok, _} = insert(ctx, "bitbucket", "processing", :less_than_15s_old)
+    assert {:ok, _} = insert(ctx, "github", "waiting_mergeable", :less_than_15s_old)
+
+    assert {:ok, 1} = HooksQueries.count_hooks_waiting_mergeable("bitbucket", 2_700)
+    assert {:ok, 2} = HooksQueries.count_hooks_waiting_mergeable("bitbucket", 86_400)
+    assert {:ok, 1} = HooksQueries.count_hooks_waiting_mergeable("github", 2_700)
+    assert {:ok, 0} = HooksQueries.count_hooks_waiting_mergeable("gitlab", 86_400)
+  end
+
   defp take(struct, fields) do
     struct |> Map.from_struct() |> Map.take(fields)
   end
