@@ -34,7 +34,7 @@ defmodule FrontWeb.ProjectOnboardingView do
         x_workflow_builder_path(conn, :x_workflow_builder, conn.assigns.project.name),
       "createSelfHostedAgentUrl" => agents_index_path(conn, :index, ["self_hosted", "new"], [])
     }
-    |> Poison.encode!()
+    |> Poison.encode!(escape: :html_safe)
   end
 
   def json_config(conn) do
