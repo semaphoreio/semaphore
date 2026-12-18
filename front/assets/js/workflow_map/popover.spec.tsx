@@ -180,6 +180,26 @@ describe(`runs pop-up of a promotion frame`, () => {
     expect(rows().map((r) => r[0])).to.deep.equal([`#2`, `#1`]);
   });
 
+  test(`starts afresh when it switches straight to another frame's list: empty filter, focus in it`, async () => {
+    const runs = [...six(), ...six().map((r, i) => run(7 + i, r.result, r.author, {}))];
+    tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, `Build & test`, null), ...runs] };
+    const events = (ids: string[]) => ids.map((id, i) => ({ pipeline_id: id, processed: true, result: `PASSED`, auto: false, triggered_at: i, author: `Ana Novak` }));
+    const ids = runs.map((r) => r.id);
+    details.value = { ci: { ...detail(`ci`, []), promotions: [{ ...promotion(`Deploy EU`), events: events(ids.slice(0, 6)) }, { ...promotion(`Deploy US`), events: events(ids.slice(6)) }] } };
+    await act(() => {
+      popover.value = { kind: `runs`, id: `group:ci:Deploy EU`, x: 500, y: 300 };
+    });
+    await type(`beta`);
+    expect(rows().length).to.equal(4);
+    await act(() => {
+      popover.value = { kind: `runs`, id: `group:ci:Deploy US`, x: 500, y: 300 };
+    });
+    expect(root.querySelector(`.wf-map-runs-title`).textContent).to.equal(`Deploy US`);
+    expect(filter().value).to.equal(``);
+    expect(rows().length).to.equal(6);
+    expect(document.activeElement).to.equal(filter());
+  });
+
   test(`counts only the runs that passed as passed`, async () => {
     await show([run(1, `PASSED`, `Ana Novak`, {}), { ...run(2, ``, `Ana Novak`, {}), state: `RUNNING` }, run(3, `STOPPED`, `Ana Novak`, {}), run(4, `FAILED`, `Ana Novak`, {})]);
     expect([...root.querySelectorAll(`.wf-map-runs-head .wf-map-count`)].map((c) => c.getAttribute(`title`))).to.deep.equal([`1 passed`, `1 failed`]);

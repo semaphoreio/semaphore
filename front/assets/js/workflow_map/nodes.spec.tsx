@@ -74,6 +74,17 @@ describe(`map node parts`, () => {
     expect(counts(`.wf-map-pipeline-head`)).to.deep.equal([`1 failed`]);
   });
 
+  test(`an open run in a frame is titled with its number in the promotion, whatever its pipeline is named`, async () => {
+    tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), { ...pipeline(`run1`, `ci`), name: `Deploy api` }, { ...pipeline(`run2`, `ci`), name: `Deploy web` }] };
+    details.value = { ci: detail(`ci`, [`run1`, `run2`]), run1: detail(`run1`, []), run2: detail(`run2`, []) };
+    const title = async (id: string) => {
+      await show(<PipelineHead p={pipelineOf(id)} at={{ x: 0, y: 0 }}/>);
+      return root.querySelector(`.wf-map-title`).textContent;
+    };
+    expect(await title(`run1`)).to.equal(`Deploy api#1`);
+    expect(await title(`run2`)).to.equal(`Deploy web#2`);
+  });
+
   test(`a closed run in a frame shows its parameter values in place of its block count, and a lone run does not`, async () => {
     tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`, `PASSED`, { IMAGE: `base-2`, CHANNEL: `beta`, EMPTY: `` }), pipeline(`run2`, `ci`)] };
     details.value = { ci: detail(`ci`, [`run1`, `run2`]), run1: detail(`run1`, []), run2: detail(`run2`, []) };

@@ -224,7 +224,7 @@ const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node
         {!p.errorHtml && <Chevron open={false}/>}
         <StatusIcon status={p.status} size={18}/>
         <span className="wf-map-card-title">
-          <PipelineTitle p={p} number={groupOf(p)?.number}/>
+          <NumberedTitle p={p}/>
         </span>
         <PipelineActions p={p} compact/>
       </span>
@@ -325,6 +325,8 @@ const GroupNode = ({ data }: NodeProps<Node<{ id: string, }>>) => {
   );
 };
 
+const NumberedTitle = ({ p }: { p: Pipeline, }) => <PipelineTitle p={p} number={groupOf(p)?.number}/>;
+
 export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
   <div className="wf-map-pipeline-head">
     <div className="wf-map-pipeline-row">
@@ -342,7 +344,7 @@ export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
       </button>
       <StatusIcon status={p.status} size={18}/>
       <span className="wf-map-pipeline-title">
-        <PipelineTitle p={p} number={groupOf(p)?.number}/>
+        <NumberedTitle p={p}/>
       </span>
       <Counts jobs={pipelineJobs(p).filter((j) => !j.block.after)}/>
       <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
