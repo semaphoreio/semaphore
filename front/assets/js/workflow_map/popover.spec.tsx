@@ -185,6 +185,16 @@ describe(`runs pop-up of a promotion frame`, () => {
     expect([...root.querySelectorAll(`.wf-map-runs-head .wf-map-count`)].map((c) => c.getAttribute(`title`))).to.deep.equal([`1 passed`, `1 failed`]);
   });
 
+  test(`moves the focus into the list when it opens: to the filter when there is one, else to the newest run`, async () => {
+    await show(six().slice(0, 2));
+    expect(document.activeElement).to.equal(root.querySelector(`.wf-map-run-row`));
+    await act(() => {
+      popover.value = null;
+    });
+    await show(six());
+    expect(document.activeElement).to.equal(filter());
+  });
+
   test(`filters more than five runs by a parameter or by who started them, and leaves out empty values`, async () => {
     await show(six());
     expect(rows()[0]).to.deep.equal([`#6`, `CHANNEL=beta`, `by Ana Novak`]);

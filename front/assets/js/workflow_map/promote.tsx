@@ -46,6 +46,9 @@ const FILTER_RUNS_FROM = 5;
 
 export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
   const [filter, setFilter] = useState(``);
+  const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => (input.current ?? list.current?.querySelector<HTMLAnchorElement>(`a`))?.focus(), []);
   const q = filter.trim().toLowerCase();
   const who = (run: Pipeline) => {
     const event = promotion.events.find((e) => e.pipeline_id === run.id);
@@ -63,6 +66,7 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
       </div>
       {all.length > FILTER_RUNS_FROM && (
         <input
+          ref={input}
           type="text"
           className="form-control form-control-small wf-map-promotion-filter"
           placeholder="Filter by parameter or person"
@@ -72,7 +76,7 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
         />
       )}
       {!runs.length && <p className="wf-map-promotion-none">No run matches “{filter.trim()}”</p>}
-      <ul className="wf-map-run-rows" aria-label={`Runs of ${promotion.name}`}>
+      <ul className="wf-map-run-rows" aria-label={`Runs of ${promotion.name}`} ref={list}>
         {runs.map((run) => {
           const params = run.parameters.filter((v) => v.value).sort((a, b) => (a.name < b.name ? -1 : 1));
           return (

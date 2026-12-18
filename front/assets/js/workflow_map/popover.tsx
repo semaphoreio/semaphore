@@ -42,7 +42,7 @@ export const Popover = () => {
     const top = Math.max(16, Math.min(side === null ? open.y : b.top, window.innerHeight - 336));
     return (
       <div className="wf-map-menu" style={{ width, left: side ?? Math.min(open.x, window.innerWidth - width - 16), top, maxHeight: window.innerHeight - top - 16 }}>
-        <PromotionRuns promotion={group.promotion}/>
+        <PromotionRuns key={group.id} promotion={group.promotion}/>
       </div>
     );
   }
