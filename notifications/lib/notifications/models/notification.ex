@@ -14,7 +14,7 @@ defmodule Notifications.Models.Notification do
     field(:org_id, :binary_id)
     field(:creator_id, :binary_id)
     field(:name, :string)
-    field(:spec, :map)
+    field(:spec, :map, redact: true)
 
     timestamps()
   end
