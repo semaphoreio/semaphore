@@ -177,6 +177,15 @@ if config_env() == :prod do
     okta_grpc_endpoint: System.fetch_env!("INTERNAL_API_URL_OKTA")
 end
 
+if config_env() == :dev and System.get_env("MOCKATOO_ENABLED") == "true" do
+  config :ueberauth, Ueberauth.Strategy.Github.OAuth,
+    client_id: "mockatoo",
+    client_secret: "mockatoo-secret",
+    site: "https://app.mockatoo.globalunderdog.com/github/api/v3",
+    authorize_url: "https://app.mockatoo.globalunderdog.com/github/login/oauth/authorize",
+    token_url: "https://app.mockatoo.globalunderdog.com/github/login/oauth/access_token"
+end
+
 config :guard, :token_hashing_salt, System.get_env("TOKEN_HASHING_SALT")
 
 config :guard, ignore_refresh_requests: System.get_env("IGNORE_REFRESH_REQUESTS") == "true"
