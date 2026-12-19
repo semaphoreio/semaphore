@@ -58,7 +58,7 @@ jobs:
               "decision": "approve",
           }).encode()
           class NoRedirect(urllib.request.HTTPRedirectHandler):
-              def redirect_request(self, request, response):
+              def redirect_request(self, *args):
                   return None
 
           final_client = urllib.request.build_opener(
