@@ -15,7 +15,7 @@ jobs:
       - uses: erlef/setup-beam@v1
         with:
           elixir-version: "1.14"
-          otp-version: "24"
+          otp-version: "25"
       - name: Check formatting
         run: mix format --check-formatted guard/config/runtime.exs guard/test/guard/id/api_test.exs
       - name: Sign in with Mockatoo
