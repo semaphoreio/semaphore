@@ -1,0 +1,70 @@
+name: Mockatoo sign-in
+
+on:
+  pull_request:
+    paths:
+      - "guard/config/runtime.exs"
+      - "guard/test/guard/id/api_test.exs"
+      - ".github/workflows/mockatoo.yml"
+
+jobs:
+  sign-in:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.14"
+          otp-version: "24"
+      - name: Check formatting
+        run: mix format --check-formatted guard/config/runtime.exs guard/test/guard/id/api_test.exs
+      - name: Sign in with Mockatoo
+        env:
+          MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
+          MOCKATOO_TEST_PASSWORD: ${{ secrets.MOCKATOO_TEST_PASSWORD }}
+        run: |
+          if [ -z "$MOCKATOO_TEST_EMAIL" ] || [ -z "$MOCKATOO_TEST_PASSWORD" ]; then
+            echo "::notice::MOCKATOO_TEST_EMAIL and MOCKATOO_TEST_PASSWORD are not configured; skipping full sign-in."
+            exit 0
+          fi
+          python3 - <<'PY'
+          import http.cookiejar
+          import os
+          import re
+          import urllib.parse
+          import urllib.request
+
+          base = "https://app.mockatoo.globalunderdog.com"
+          query = (
+              "client_id=mockatoo&redirect_uri="
+              + urllib.parse.quote("http://localhost:4000/oauth/github/callback", safe="")
+              + "&response_type=code&scope=user%3Aemail&state=ci"
+          )
+          jar = http.cookiejar.CookieJar()
+          client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+
+          login_url = base + "/login?next=" + urllib.parse.quote(
+              "/github/login/oauth/authorize?" + query, safe=""
+          )
+          login = client.open(login_url).read().decode()
+          csrf = re.search(r'name="csrf"[^>]*value="([^"]+)', login).group(1)
+          credentials = urllib.parse.urlencode({
+              "csrf": csrf,
+              "next": "/github/login/oauth/authorize?" + query,
+              "email": os.environ["MOCKATOO_TEST_EMAIL"],
+              "password": os.environ["MOCKATOO_TEST_PASSWORD"],
+          }).encode()
+          consent = client.open(urllib.request.Request(base + "/login", data=credentials, method="POST"))
+          consent_html = consent.read().decode()
+          csrf = re.search(r'name="csrf"[^>]*value="([^"]+)', consent_html).group(1)
+          form = urllib.parse.urlencode({
+              "csrf": csrf,
+              "query": query,
+              "decision": "approve",
+          }).encode()
+          callback = client.open(urllib.request.Request(
+              base + "/github/login/oauth/authorize", data=form, method="POST"
+          ))
+          assert callback.geturl().startswith("http://localhost:4000/oauth/github/callback?code=")
+          print("Mockatoo GitHub OAuth sign-in completed.")
+          PY
