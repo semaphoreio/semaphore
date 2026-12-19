@@ -25,6 +25,7 @@ jobs:
           import http.cookiejar
           import os
           import re
+          import urllib.error
           import urllib.parse
           import urllib.request
 
@@ -56,9 +57,20 @@ jobs:
               "query": query,
               "decision": "approve",
           }).encode()
-          callback = client.open(urllib.request.Request(
-              base + "/github/login/oauth/authorize", data=form, method="POST"
-          ))
-          assert callback.geturl().startswith("http://localhost:4000/oauth/github/callback?code=")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, request, response):
+                  return None
+
+          final_client = urllib.request.build_opener(
+              urllib.request.HTTPCookieProcessor(jar), NoRedirect()
+          )
+          try:
+              callback = final_client.open(urllib.request.Request(
+                  base + "/github/login/oauth/authorize", data=form, method="POST"
+              ))
+              location = callback.geturl()
+          except urllib.error.HTTPError as response:
+              location = response.headers["Location"]
+          assert location.startswith("http://localhost:4000/oauth/github/callback?code=")
           print("Mockatoo GitHub OAuth sign-in completed.")
           PY
