@@ -7,7 +7,7 @@ import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipelin
 import { GROUP, MapLayout, Point, Tab, groupLabel, groupOf, layoutMap, promotionLabel, rowTop, runNumber, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
-import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, Params, PipelineTitle, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, exactTime, plainClick } from "./ui";
+import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, exactTime, plainClick } from "./ui";
 import { blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
@@ -342,6 +342,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
               >
                 <StatusIcon status={p.status} size={14}/>
                 <PipelineTitle p={p} number={number}/>
+                <RerunMark p={p}/>
                 <span className="wf-map-group-ago">{p.createdAt && formatAgo(now.value - p.createdAt)}</span>
                 {event?.auto ? (
                   <span className="wf-map-avatar auto" role="img" aria-label={who}>

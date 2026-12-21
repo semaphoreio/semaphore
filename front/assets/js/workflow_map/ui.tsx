@@ -222,6 +222,23 @@ export const Params = ({ p, className, query = `` }: { p: Pipeline, className: s
   );
 };
 
+export const RerunMark = ({ p }: { p: Pipeline, }) => {
+  let last = p;
+  for (;;) {
+    const next = last.children.filter((c) => c.trigger === `PIPELINE_PARTIAL_RERUN`).at(-1);
+    if (!next) break;
+    last = next;
+  }
+  if (last === p) return null;
+  const label = `Failed jobs rerun: ${STATUS_LABEL[last.status].toLowerCase()}`;
+  return (
+    <span className="wf-map-rerun-mark" role="img" aria-label={label} data-tippy-content={label}>
+      <span className="material-symbols-outlined" aria-hidden="true">replay</span>
+      <StatusIcon status={last.status} size={12}/>
+    </span>
+  );
+};
+
 export const TimeAgo = ({ at }: { at: number, }) => {
   const datetime = new Date(at * 1000).toISOString();
   return <time-ago key={datetime} datetime={datetime} always-relative/>;

@@ -731,6 +731,18 @@
   min-width: 0;
 }
 
+.wf-map-rerun-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 1px;
+  color: #677278;
+}
+
+.wf-map-rerun-mark .material-symbols-outlined {
+  font-size: 14px;
+}
+
 .wf-map-group-ago {
   flex: none;
   font-size: 12px;
@@ -1846,6 +1858,9 @@ a.wf-map-job:hover {
 }
 
 .wf-map-run-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   color: #677278;
 }

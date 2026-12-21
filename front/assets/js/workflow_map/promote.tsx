@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { Pipeline, Promotion, formatAgo } from "./model";
 import { runNumber } from "./layout";
 import { focusOn, now, popover, promote, togglePopover } from "./store";
-import { Duration, Name, Params, StatusIcon, TimeAgo } from "./ui";
+import { Duration, Name, Params, RerunMark, StatusIcon, TimeAgo } from "./ui";
 
 export const promoting = signal<{ pipeline: Pipeline, promotion: Promotion, } | null>(null);
 
@@ -89,7 +89,10 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
               <span className="wf-map-run-number">#{runNumber(promotion, run)}</span>
               <span className="wf-map-run-text">
                 <Params p={run} className="wf-map-run-params" query={q}/>
-                <span className="wf-map-run-who">{who(run)}</span>
+                <span className="wf-map-run-who">
+                  {who(run)}
+                  <RerunMark p={run}/>
+                </span>
               </span>
               <Duration start={run.runningAt} end={run.doneAt} running={run.status === `running`}/>
               <span className="wf-map-run-ago">{run.createdAt && formatAgo(now.value - run.createdAt)}</span>

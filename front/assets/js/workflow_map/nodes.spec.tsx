@@ -185,6 +185,22 @@ describe(`map node parts`, () => {
       expect(root.textContent).to.not.include(`REGION`);
     });
 
+    test(`marks a run whose failed jobs were rerun, with how the latest rerun went`, async () => {
+      const g = runs();
+      const rerun = (id: string, parent: string, result: string, at: number) => ({ ...pipeline(id, parent, result), trigger: `PIPELINE_PARTIAL_RERUN`, created_at: at });
+      tree.value = { ...tree.value, pipelines: [...tree.value.pipelines, rerun(`rr0`, `run2`, `STOPPED`, 2400), rerun(`rr1`, `run2`, `FAILED`, 2500), rerun(`rr2`, `rr1`, `PASSED`, 2600), pipeline(`next4`, `run3`)] };
+      await show(<GroupList id={g.id} promotion={groupOf(pipelineOf(`run1`)).promotion} at={{ x: 0, y: 0 }}/>);
+      const marks = rows().map((r) => r.querySelector<HTMLElement>(`.wf-map-rerun-mark`));
+      expect(marks.map((m) => m?.getAttribute(`aria-label`) ?? null)).to.deep.equal([null, `Failed jobs rerun: passed`, null]);
+      expect(marks[1].dataset.tippyContent).to.equal(`Failed jobs rerun: passed`);
+      expect(marks[1].querySelector(`.material-symbols-outlined`).textContent).to.equal(`replay`);
+      expect(rows().map((r) => r.querySelector(`.wf-map-title`).textContent)).to.deep.equal([`Deploy#3`, `Deploy web#2`, `Deploy api#1`]);
+
+      tree.value = { ...tree.value, pipelines: tree.value.pipelines.filter((p) => p.id !== `rr2`) };
+      await show(<GroupList id={g.id} promotion={groupOf(pipelineOf(`run1`)).promotion} at={{ x: 0, y: 0 }}/>);
+      expect(rows()[1].querySelector(`.wf-map-rerun-mark`).getAttribute(`aria-label`)).to.equal(`Failed jobs rerun: failed`);
+    });
+
     test(`is marked by a group icon, not the rocket, and offers a filter in place of a run count`, async () => {
       const g = runs();
       await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);

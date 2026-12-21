@@ -225,6 +225,16 @@ describe(`runs pop-up of a promotion group`, () => {
     expect(root.querySelector(`.wf-map-promotion-none`).textContent).to.equal(`No run matches “nightly”`);
   });
 
+  test(`marks a run whose failed jobs were rerun, with how the latest rerun went`, async () => {
+    await show(six().slice(0, 3));
+    tree.value = { ...tree.value, pipelines: [...tree.value.pipelines, { ...pipeline(`rr1`, `Deploy`, `run3`), trigger: `PIPELINE_PARTIAL_RERUN`, result: `PASSED`, created_at: 9 }] };
+    await act(() => {
+      popover.value = { kind: `runs`, id: `group:ci:Deploy`, x: 500, y: 300 };
+    });
+    expect([...root.querySelectorAll(`.wf-map-run-row`)].map((r) => r.querySelector(`.wf-map-rerun-mark`)?.getAttribute(`aria-label`) ?? null)).to.deep.equal([`Failed jobs rerun: passed`, null, null]);
+    expect(rows().map((r) => r[0])).to.deep.equal([`#3`, `#2`, `#1`]);
+  });
+
   test(`shows two parameters of a run and a count of the rest, putting the ones the filter matches first`, async () => {
     const params = { A_FLAG: `on`, B_MODE: `fast`, REGION: `eu`, URL: `https://registry.example.com/images/api` };
     await show([run(1, `PASSED`, `Ana Novak`, params), run(2, `PASSED`, `Ana Novak`, {})]);
