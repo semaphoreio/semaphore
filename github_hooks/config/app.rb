@@ -1,9 +1,10 @@
 require "semaphore_config"
+require "amqp_url"
 
 class App < Configurable # :nodoc:
   # Settings in config/app/* take precedence over those specified here.
   config.base_domain             = SemaphoreConfig.base_domain || raise("Base domain must be set")
-  config.amqp_url                = SemaphoreConfig.amqp_url
+  config.amqp_url                = AmqpUrl.for_ruby_client(SemaphoreConfig.amqp_url)
   config.watchman_host           = SemaphoreConfig.metrics_host || SemaphoreConfig.watchman_host || "0.0.0.0"
   config.watchman_port           = (SemaphoreConfig.metrics_port || SemaphoreConfig.watchman_port || 8125).to_i
   config.watchman_prefix         = SemaphoreConfig.metrics_prefix || ["front", SemaphoreConfig.metrics_namespace || "dev"].join(".")
