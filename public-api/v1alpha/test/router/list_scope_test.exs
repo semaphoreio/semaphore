@@ -139,6 +139,21 @@ defmodule Router.ListScopeTest do
     end
   end
 
+  describe "unknown query keys" do
+    test "are dropped on either list", ctx do
+      for path <- ["/pipelines", "/workflows"] do
+        keys = for i <- 1..20, do: "unknown_#{System.unique_integer([:positive])}_#{i}"
+        params = keys |> Map.new(&{&1, "x"}) |> Map.put("project_id", ctx.project.id)
+
+        assert {200, _} = get(path, params)
+
+        for key <- keys do
+          assert_raise ArgumentError, fn -> String.to_existing_atom(key) end
+        end
+      end
+    end
+  end
+
   defp workflow_with_pipeline(project, org_id, user_id) do
     hook = %{id: UUID.uuid4(), project_id: project.id, branch_id: UUID.uuid4()}
     wf = Support.Stubs.Workflow.create(hook, user_id, organization_id: org_id)

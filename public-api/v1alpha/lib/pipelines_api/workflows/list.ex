@@ -42,7 +42,7 @@ defmodule PipelinesAPI.Workflows.List do
       |> Map.replace("created_after", seconds: to_int(params["created_after"]))
       |> Map.replace("created_before", seconds: to_int(params["created_before"]))
 
-    Util.Proto.deep_new(ListRequest, p, string_keys_to_atoms: true)
+    Util.Proto.deep_new(ListRequest, PipelinesAPI.Util.Map.take_fields(p, ListRequest))
   end
 
   defp do_list_(request) do
