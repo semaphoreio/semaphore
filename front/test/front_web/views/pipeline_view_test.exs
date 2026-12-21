@@ -252,7 +252,23 @@ defmodule FrontWeb.PipelineViewTest do
                 result: :PASSED,
                 auto_triggered: false,
                 triggered_at: 10,
-                author: %{name: "Ana", avatar_url: "https://avatars.example.com/ana.png"}
+                author: %{
+                  name: "Ana",
+                  avatar_url: "https://avatars.example.com/ana.png",
+                  github_uid: "42"
+                }
+              },
+              %{
+                pipeline_id: "ppl-3",
+                processed: true,
+                result: :PASSED,
+                auto_triggered: false,
+                triggered_at: 15,
+                author: %{
+                  name: "Bo",
+                  avatar_url: "https://avatars.example.com/default.png",
+                  github_uid: nil
+                }
               },
               %{
                 pipeline_id: "",
@@ -298,6 +314,7 @@ defmodule FrontWeb.PipelineViewTest do
                  author_avatar: "https://avatars.example.com/ana.png",
                  auto: false
                },
+               %{pipeline_id: "ppl-3", author: "Bo", author_avatar: nil},
                %{pipeline_id: nil, processed: false, auto: true, author_avatar: nil}
              ] = promotion.events
     end
