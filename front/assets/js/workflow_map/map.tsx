@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
-import { Block, Pipeline, Promotion, Status, Workflow, blockStatus, formatAgo, paramsOf, pipelineJobs, plural, rollup, stopReason } from "./model";
+import { Block, Pipeline, Promotion, Status, Workflow, afterFails, blockStatus, formatAgo, paramsOf, pipelineJobs, plural, rollup, stopReason } from "./model";
 import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
 import { GROUP, MapLayout, Point, Tab, groupLabel, groupOf, layoutMap, promotionLabel, rowTop, runNumber, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
@@ -165,6 +165,7 @@ export const CardMeta = ({ p }: { p: Pipeline, }) => {
   const h = hits.value;
   const n = h.perPipeline.get(p) ?? 0;
   const jobs = pipelineJobs(p);
+  const afterFailed = afterFails(p);
   return (
     <span className="wf-map-card-row wf-map-card-meta">
       {p.errorHtml ? (
@@ -186,7 +187,19 @@ export const CardMeta = ({ p }: { p: Pipeline, }) => {
         </span>
       )}
       <span className="wf-map-card-end">
-        {h.active ? <span className={`wf-map-match ${n ? `` : `zero`}`}>{n} matching</span> : <Counts jobs={jobs}/>}
+        {h.active ? (
+          <span className={`wf-map-match ${n ? `` : `zero`}`}>{n} matching</span>
+        ) : (
+          <>
+            <Counts jobs={jobs.filter((j) => !j.block.after)}/>
+            {afterFailed > 0 && (
+              <span className="wf-map-after-mark" role="img" aria-label={`After pipeline: ${plural(afterFailed, `failed job`)}`} data-tippy-content="The after pipeline failed">
+                <span className="wf-map-after-mark-letter">A</span>
+                {afterFailed}
+              </span>
+            )}
+          </>
+        )}
         <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
         {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
         <Triggered p={p}/>
@@ -261,7 +274,7 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
   const started = after?.jobs.filter((j) => j.startedAt) ?? [];
   const start = started.length ? Math.min(...started.map((j) => j.startedAt)) : null;
   const end = after?.jobs.every((j) => j.finishedAt) ? Math.max(...after.jobs.map((j) => j.finishedAt)) : null;
-  const afterFailed = after?.jobs.filter((j) => j.status === `failed`).length ?? 0;
+  const afterFailed = afterFails(p);
   const tabs: { id: Tab, label: string, hint: string, status: Status, start: number | null, end: number | null, }[] = [
     p.initJob && { id: `init` as Tab, label: `Init`, hint: `Initialization`, status: p.initJob.status, start: p.initJob.started_at, end: p.initJob.finished_at },
     { id: `run` as Tab, label: `Run`, hint: `Blocks and jobs`, status: rollup(run.map(blockStatus)), start: p.runningAt, end: p.doneAt },
@@ -285,7 +298,7 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
         >
           <StatusIcon status={t.status} size={12}/>
           <span className="wf-map-tab-label">{t.label}</span>
-          {t.id === `after` && t.status === `failed` && afterFailed > 0 && (
+          {t.id === `after` && afterFailed > 0 && (
             <span className="wf-map-tab-fails" role="img" aria-label={plural(afterFailed, `failed job`)}>
               {afterFailed}
             </span>

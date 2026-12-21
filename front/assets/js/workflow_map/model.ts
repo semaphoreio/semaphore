@@ -322,6 +322,11 @@ export const blockStatus = (b: Block) => rollup(b.jobs.map((j) => j.status));
 
 export const pipelineJobs = (p: Pipeline): Job[] => (p.blocks ?? []).flatMap((b) => b.jobs);
 
+export const afterFails = (p: Pipeline) => {
+  const after = p.blocks?.find((b) => b.after);
+  return after && blockStatus(after) === `failed` ? after.jobs.filter((j) => j.status === `failed`).length : 0;
+};
+
 export function countJobs(jobs: Job[]): Record<Status, number> {
   const c = Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<Status, number>;
   for (const j of jobs) c[j.status]++;

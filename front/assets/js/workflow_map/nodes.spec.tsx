@@ -75,6 +75,23 @@ describe(`map node parts`, () => {
     expect(counts(`.wf-map-pipeline-head`)).to.deep.equal([`1 failed`]);
   });
 
+  test(`a collapsed card counts the failed jobs of its run, and marks a failed after pipeline apart with its own count`, async () => {
+    tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null)] };
+    const card = async (d: ApiPipelineDetail) => {
+      details.value = { ci: d };
+      await show(<CardMeta p={pipelineOf(`ci`)}/>);
+      const mark = root.querySelector(`.wf-map-after-mark`);
+      return [counts(`.wf-map-card-meta`), mark && [mark.textContent, mark.getAttribute(`aria-label`)]];
+    };
+    expect(await card(detail(`ci`, [], { after: `failed` }))).to.deep.equal([[], [`A1`, `After pipeline: 1 failed job`]]);
+    expect(await card(detail(`ci`, [], { unit: `failed`, after: `failed` }))).to.deep.equal([[`1 failed`], [`A1`, `After pipeline: 1 failed job`]]);
+    expect(await card(detail(`ci`, [], { unit: `failed`, after: `passed` }))).to.deep.equal([[`1 failed`], null]);
+    expect(await card({ ...detail(`ci`, []), after_jobs: [job(`a1`, `failed`), job(`a2`, `failed`), job(`a3`, `passed`)] })).to.deep.equal([[], [`A2`, `After pipeline: 2 failed jobs`]]);
+    expect(await card({ ...detail(`ci`, []), after_jobs: [job(`a1`, `failed`), job(`a2`, `running`)] })).to.deep.equal([[], null]);
+    query.value = `cleanup`;
+    expect(await card(detail(`ci`, [], { after: `failed` }))).to.deep.equal([[], null]);
+  });
+
   test(`an open run in a frame is titled with its number in the promotion, whatever its pipeline is named`, async () => {
     tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), { ...pipeline(`run1`, `ci`), name: `Deploy api` }, { ...pipeline(`run2`, `ci`), name: `Deploy web` }] };
     details.value = { ci: detail(`ci`, [`run1`, `run2`]), run1: detail(`run1`, []), run2: detail(`run2`, []) };
