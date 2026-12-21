@@ -131,6 +131,14 @@ describe(`map node parts`, () => {
     expect(root.querySelector(`.wf-map-pipeline-params`)).to.equal(null);
   });
 
+  test(`an open run of a promotion group shows first in its header the parameters that differ between the group's runs`, async () => {
+    const same = { A_FLAG: `on`, B_MODE: `fast` };
+    tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`, `PASSED`, { ...same, TAG: `v1` }), pipeline(`run2`, `ci`, `PASSED`, { ...same, TAG: `v2` })] };
+    details.value = { ci: detail(`ci`, [`run1`, `run2`]) };
+    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }}/>);
+    expect([...root.querySelectorAll(`.wf-map-param`)].map((e) => e.textContent)).to.deep.equal([`TAG=v1`, `A_FLAG=on`]);
+  });
+
   test(`an open pipeline with many parameters shows the first two in its header, a count of the rest, and all of them on hover`, async () => {
     const url = `https://registry.example.com/platform/backend/images/api-server`;
     const seven = { TAG: `v2`, URL: url, REGION: `eu`, REPLICAS: `3`, FLAGS: `a,b`, DRY_RUN: `false`, CHANNEL: `#releases` };

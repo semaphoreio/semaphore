@@ -208,11 +208,16 @@ export const PipelineTitle = ({ p, number }: { p: Pipeline, number?: number, }) 
 
 export const PARAMS_SHOWN = 2;
 
-export const Params = ({ p, className, query = `` }: { p: Pipeline, className: string, query?: string, }) => {
+export const differingParams = (runs: Pipeline[]) => {
+  const names = new Set(runs.flatMap((r) => paramsOf(r).map((v) => v.name)));
+  return new Set([...names].filter((name) => new Set(runs.map((r) => paramsOf(r).find((v) => v.name === name)?.value ?? ``)).size > 1));
+};
+
+export const Params = ({ p, className, query = ``, first = new Set() }: { p: Pipeline, className: string, query?: string, first?: Set<string>, }) => {
   const all = paramsOf(p);
   if (!all.length) return null;
-  const hit = (v: { name: string, value: string, }) => Number(`${v.name}=${v.value}`.toLowerCase().includes(query));
-  const shown = query ? [...all].sort((a, b) => hit(b) - hit(a)) : all;
+  const rank = (v: { name: string, value: string, }) => (query && `${v.name}=${v.value}`.toLowerCase().includes(query) ? 0 : first.has(v.name) ? 1 : 2);
+  const shown = [...all].sort((a, b) => rank(a) - rank(b));
   return (
     <span className={className} title={all.map((v) => `${v.name}=${v.value}`).join(`\n`)}>
       <span className="wf-map-params-list">

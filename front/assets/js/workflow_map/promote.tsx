@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { Pipeline, Promotion, formatAgo } from "./model";
 import { runNumber } from "./layout";
 import { focusOn, now, popover, promote, togglePopover } from "./store";
-import { Duration, Name, Params, RerunMark, StatusIcon, TimeAgo } from "./ui";
+import { Duration, Name, Params, RerunMark, StatusIcon, TimeAgo, differingParams } from "./ui";
 
 export const promoting = signal<{ pipeline: Pipeline, promotion: Promotion, } | null>(null);
 
@@ -54,6 +54,7 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
   const all = promotion.pipelines;
   const runs = all.filter((run) => [run.name, who(run), ...run.parameters.map((v) => `${v.name}=${v.value}`)].join(` `).toLowerCase().includes(q));
   const count = (status: string) => all.filter((run) => run.status === status).length;
+  const differs = differingParams(all);
   return (
     <div role="dialog" aria-label={`Runs of ${promotion.name}`}>
       <div className="wf-map-runs-head">
@@ -87,16 +88,14 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
             >
               <StatusIcon status={run.status} size={14}/>
               <span className="wf-map-run-number">#{runNumber(promotion, run)}</span>
-              <span className="wf-map-run-text">
-                <Params p={run} className="wf-map-run-params" query={q}/>
-                <span className="wf-map-run-who">
-                  {who(run)}
-                  <RerunMark p={run}/>
-                </span>
+              <span className="wf-map-run-who">
+                <span className="wf-map-run-by">{who(run)}</span>
+                <RerunMark p={run}/>
               </span>
               <Duration start={run.runningAt} end={run.doneAt} running={run.status === `running`}/>
               <span className="wf-map-run-ago">{run.createdAt && formatAgo(now.value - run.createdAt)}</span>
             </a>
+            <Params p={run} className="wf-map-run-params" query={q} first={differs}/>
           </li>
         ))}
       </ul>

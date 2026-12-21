@@ -7,7 +7,7 @@ import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipelin
 import { GROUP, GROUP_ROWS, MapLayout, Point, Tab, groupLabel, groupOf, groupRows, layoutMap, promotionLabel, rowTop, runNumber, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
-import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, exactTime, latestRerun, plainClick, rerunLabel } from "./ui";
+import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, differingParams, exactTime, latestRerun, plainClick, rerunLabel } from "./ui";
 import { blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
@@ -434,7 +434,7 @@ export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
     </div>
     <div className="wf-map-pipeline-row wf-map-pipeline-sub">
       <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
-      <Params p={p} className="wf-map-pipeline-params"/>
+      <Params p={p} className="wf-map-pipeline-params" first={differingParams(groupOf(p)?.promotion.pipelines ?? [])}/>
       <StopReason
         p={p}
         open={openDetails.value.has(p.id)}

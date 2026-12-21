@@ -122,7 +122,7 @@ describe(`runs pop-up of a promotion group`, () => {
       popover.value = { kind: `runs`, id: `group:ci:Deploy`, x: 500, y: 300 };
     });
   };
-  const rows = () => [...root.querySelectorAll(`.wf-map-run-row`)].map((r) => [r.querySelector(`.wf-map-run-number`).textContent, r.querySelector(`.wf-map-run-params`)?.textContent ?? null, r.querySelector(`.wf-map-run-who`).textContent]);
+  const rows = () => [...root.querySelectorAll(`.wf-map-run-rows > li`)].map((r) => [r.querySelector(`.wf-map-run-number`).textContent, r.querySelector(`.wf-map-run-params`)?.textContent ?? null, r.querySelector(`.wf-map-run-who`).textContent]);
   const filter = () => root.querySelector<HTMLInputElement>(`.wf-map-promotion-filter`);
   const type = (text: string) =>
     act(() => {
@@ -253,13 +253,29 @@ describe(`runs pop-up of a promotion group`, () => {
   test(`shows two parameters of a run and a count of the rest, putting the ones the filter matches first`, async () => {
     const params = { A_FLAG: `on`, B_MODE: `fast`, REGION: `eu`, URL: `https://registry.example.com/images/api` };
     await show([run(1, `PASSED`, `Ana Novak`, params), run(2, `PASSED`, `Ana Novak`, {})]);
-    const shown = () => [...root.querySelectorAll(`.wf-map-run-row .wf-map-param`)].map((e) => e.textContent);
+    const shown = () => [...root.querySelectorAll(`.wf-map-run-rows > li:last-child .wf-map-param`)].map((e) => e.textContent);
     expect(shown()).to.deep.equal([`A_FLAG=on`, `B_MODE=fast`]);
-    expect(root.querySelector(`.wf-map-run-row .wf-map-params-more`).textContent).to.equal(`+2 more`);
+    expect(root.querySelector(`.wf-map-run-rows .wf-map-params-more`).textContent).to.equal(`+2 more`);
     await type(`Registry`);
     expect(shown()).to.deep.equal([`URL=https://registry.example.com/images/api`, `A_FLAG=on`]);
     await type(`eu`);
     expect(shown()).to.deep.equal([`REGION=eu`, `A_FLAG=on`]);
+  });
+
+  test(`puts first the parameters whose value differs between the runs, after the ones the filter matches, on a line of their own under the link`, async () => {
+    const same = { A_FLAG: `on`, B_MODE: `fast`, NOTE: `x` };
+    await show([run(1, `PASSED`, `Ana Novak`, { ...same, REGION: `eu` }), run(2, `PASSED`, `Ana Novak`, { ...same, REGION: `us` }), run(3, `PASSED`, `Ana Novak`, same)]);
+    const shown = () => [...root.querySelectorAll(`.wf-map-run-rows > li`)].map((li) => [...li.querySelectorAll(`.wf-map-param`)].map((e) => e.textContent));
+    expect(shown()).to.deep.equal([[`A_FLAG=on`, `B_MODE=fast`], [`REGION=us`, `A_FLAG=on`], [`REGION=eu`, `A_FLAG=on`]]);
+    expect(root.querySelector(`.wf-map-run-row .wf-map-run-params`)).to.equal(null);
+    await type(`note`);
+    expect(shown()).to.deep.equal([[`NOTE=x`, `A_FLAG=on`], [`NOTE=x`, `REGION=us`], [`NOTE=x`, `REGION=eu`]]);
+    await type(`region`);
+    expect(shown()).to.deep.equal([[`REGION=us`, `A_FLAG=on`], [`REGION=eu`, `A_FLAG=on`]]);
+
+    await type(``);
+    await show([run(1, `PASSED`, `Ana Novak`, { ...same, Z_HOTFIX: `yes` }), run(2, `PASSED`, `Ana Novak`, same)]);
+    expect(shown()).to.deep.equal([[`A_FLAG=on`, `B_MODE=fast`], [`Z_HOTFIX=yes`, `A_FLAG=on`]]);
   });
 
   test(`shows a run on the map and closes when a row is clicked, and links each row to its run`, async () => {

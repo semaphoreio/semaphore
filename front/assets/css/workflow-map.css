@@ -1430,18 +1430,6 @@ a.wf-map-job:hover {
   color: #202B30;
 }
 
-.wf-map-run-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.wf-map-run-params {
-  font-size: 11px;
-  color: #677278;
-}
-
 .wf-map-run-ago {
   flex: none;
   min-width: 44px;
@@ -1833,7 +1821,7 @@ a.wf-map-job:hover {
   cursor: pointer;
 }
 
-.wf-map-run-row:hover {
+.wf-map-run-rows > li:hover {
   background: #F1F4F5;
 }
 
@@ -1844,21 +1832,29 @@ a.wf-map-job:hover {
 
 .wf-map-run-number {
   flex: none;
-  min-width: 22px;
+  min-width: 28px;
   font-weight: 600;
 }
 
-.wf-map-run-row .wf-map-run-params {
+.wf-map-run-rows > li > .wf-map-run-params {
+  margin-top: -4px;
+  padding: 0 12px 6px 70px;
   font-size: 12px;
-  color: #202B30;
 }
 
 .wf-map-run-who {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  color: #677278;
+  min-width: 0;
+}
+
+.wf-map-run-by {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wf-map-run-row .wf-map-time,
