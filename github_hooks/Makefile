@@ -25,7 +25,8 @@ POSTGRES_DB_PASSWORD?="the-cake-is-a-lie"
 POSTGRES_DB_HOST?="0.0.0.0"
 POSTGRES_DB_POOL_SIZE?=1
 ENCRYPTOR_URL="localhost:50052"
-AMQP_URL?="amqp://0.0.0.0:5672"
+# Shaped like the Helm chart's URL, so the tests read it through AmqpUrl.
+AMQP_URL?="amqp://0.0.0.0:5672?verify=verify_none"
 REDIS_SIDEKIQ_URL?="redis://0.0.0.0:6379"
 REDIS_JOB_LOGS_URL?="redis://0.0.0.0:6379"
 INTERNAL_API_URL_RBAC?="localhost:50051"

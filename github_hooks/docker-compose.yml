@@ -32,7 +32,8 @@ services:
       POSTGRES_DB_POOL_SIZE: 1
       BASE_DOMAIN: "semaphore.test"
       ENCRYPTOR_URL: "sidecar_encryptor:50052"
-      AMQP_URL: "amqp://rabbitmq:5672"
+      # Shaped like the Helm chart's URL, so the tests read it through AmqpUrl.
+      AMQP_URL: "amqp://rabbitmq:5672?verify=verify_none"
       REDIS_SIDEKIQ_URL: "redis://redis:6379"
       REDIS_JOB_LOGS_URL: "redis://redis:6379"
       INTERNAL_API_URL_RBAC: "localhost:50051"
