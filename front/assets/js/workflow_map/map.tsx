@@ -527,7 +527,7 @@ export const EdgeKey = () => {
     { text: `Promoted automatically`, sample: line(`auto`) },
     { text: `Rerun of failed jobs`, sample: line(`rerun`) },
     { text: `Run opened from a group`, sample: line(`opened`) },
-    { text: `Line colour: failed / running / waiting`, sample: <span className="wf-map-legend-swatches">{[`failed`, `running`, `queued`].map((t) => <i key={t} className={`wf-map-st-${t}`}/>)}</span> },
+    { text: `Line colour: failed / running / queued`, sample: <span className="wf-map-legend-swatches">{[`failed`, `running`, `queued`].map((t) => <i key={t} className={`wf-map-st-${t}`}/>)}</span> },
   ];
   return (
     <div className="wf-map-key">

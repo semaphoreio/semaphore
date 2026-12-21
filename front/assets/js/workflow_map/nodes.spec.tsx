@@ -280,7 +280,7 @@ describe(`map node parts`, () => {
         `Promoted automatically`,
         `Rerun of failed jobs`,
         `Run opened from a group`,
-        `Line colour: failed / running / waiting`,
+        `Line colour: failed / running / queued`,
       ]);
     });
   });
