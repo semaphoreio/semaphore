@@ -99,7 +99,7 @@ defmodule FrontWeb.ProjectOnboardingView do
         FrontWeb.ProjectOnboardingController.refresh_cooldown_seconds(),
       "domain" => Application.get_env(:front, :domain)
     }
-    |> Poison.encode!()
+    |> Poison.encode!(escape: :html_safe)
   end
 
   def format_provider(conn) do
