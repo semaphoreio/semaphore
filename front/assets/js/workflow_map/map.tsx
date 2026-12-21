@@ -261,6 +261,7 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
   const started = after?.jobs.filter((j) => j.startedAt) ?? [];
   const start = started.length ? Math.min(...started.map((j) => j.startedAt)) : null;
   const end = after?.jobs.every((j) => j.finishedAt) ? Math.max(...after.jobs.map((j) => j.finishedAt)) : null;
+  const afterFailed = after?.jobs.filter((j) => j.status === `failed`).length ?? 0;
   const tabs: { id: Tab, label: string, hint: string, status: Status, start: number | null, end: number | null, }[] = [
     p.initJob && { id: `init` as Tab, label: `Init`, hint: `Initialization`, status: p.initJob.status, start: p.initJob.started_at, end: p.initJob.finished_at },
     { id: `run` as Tab, label: `Run`, hint: `Blocks and jobs`, status: rollup(run.map(blockStatus)), start: p.runningAt, end: p.doneAt },
@@ -284,6 +285,11 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
         >
           <StatusIcon status={t.status} size={12}/>
           <span className="wf-map-tab-label">{t.label}</span>
+          {t.id === `after` && t.status === `failed` && afterFailed > 0 && (
+            <span className="wf-map-tab-fails" role="img" aria-label={plural(afterFailed, `failed job`)}>
+              {afterFailed}
+            </span>
+          )}
           <Duration start={t.start} end={t.end} running={t.id === `run` ? p.status === `running` : t.end === null}/>
         </button>
       ))}

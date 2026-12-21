@@ -60,6 +60,28 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
     expect([...after.classList]).to.include(`failed`).and.not.include(`active`);
   });
 
+  test(`puts a red count of the failed after jobs on the After tab once the after pipeline has failed, apart from its time`, async () => {
+    const p = pipeline({ init: true, after: true });
+    const after = p.blocks[1];
+    const fails = () => tabs().map((t) => t.querySelector(`.wf-map-tab-fails`)?.textContent ?? null);
+    after.jobs = [after.jobs[0], { ...after.jobs[0], key: `p/after#1`, status: `failed` }, { ...after.jobs[0], key: `p/after#2`, status: `passed` }];
+    await show(p);
+    expect(fails()).to.deep.equal([null, null, `2`]);
+    const badge = tabs()[2].querySelector(`.wf-map-tab-fails`);
+    expect(badge.getAttribute(`aria-label`)).to.equal(`2 failed jobs`);
+    expect(badge.nextElementSibling.className).to.include(`wf-map-time`);
+    expect(badge.previousElementSibling.className).to.equal(`wf-map-tab-label`);
+
+    after.jobs = [{ ...after.jobs[0], status: `passed` }];
+    p.blocks[0].jobs = [{ ...p.blocks[0].jobs[0], status: `failed` }];
+    await show({ ...p });
+    expect(fails()).to.deep.equal([null, null, null]);
+
+    after.jobs = [{ ...after.jobs[0], status: `running`, finishedAt: null }];
+    await show({ ...p });
+    expect(fails()).to.deep.equal([null, null, null]);
+  });
+
   test(`opens a tab on click without selecting the pipeline, and keeps it per pipeline`, async () => {
     let selected = 0;
     root.addEventListener(`click`, () => selected++);
