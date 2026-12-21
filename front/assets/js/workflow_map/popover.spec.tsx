@@ -262,12 +262,11 @@ describe(`runs pop-up of a promotion group`, () => {
     expect(shown()).to.deep.equal([`REGION=eu`, `A_FLAG=on`]);
   });
 
-  test(`puts first the parameters whose value differs between the runs, after the ones the filter matches, on a line of their own under the link`, async () => {
+  test(`puts first the parameters whose value differs between the runs, after the ones the filter matches, on a line of their own at the bottom of the row`, async () => {
     const same = { A_FLAG: `on`, B_MODE: `fast`, NOTE: `x` };
     await show([run(1, `PASSED`, `Ana Novak`, { ...same, REGION: `eu` }), run(2, `PASSED`, `Ana Novak`, { ...same, REGION: `us` }), run(3, `PASSED`, `Ana Novak`, same)]);
     const shown = () => [...root.querySelectorAll(`.wf-map-run-rows > li`)].map((li) => [...li.querySelectorAll(`.wf-map-param`)].map((e) => e.textContent));
     expect(shown()).to.deep.equal([[`A_FLAG=on`, `B_MODE=fast`], [`REGION=us`, `A_FLAG=on`], [`REGION=eu`, `A_FLAG=on`]]);
-    expect(root.querySelector(`.wf-map-run-row .wf-map-run-params`)).to.equal(null);
     await type(`note`);
     expect(shown()).to.deep.equal([[`NOTE=x`, `A_FLAG=on`], [`NOTE=x`, `REGION=us`], [`NOTE=x`, `REGION=eu`]]);
     await type(`region`);
@@ -294,6 +293,17 @@ describe(`runs pop-up of a promotion group`, () => {
     });
     expect(popover.value).to.equal(null);
     expect(focus.value).to.deep.include({ kind: `pipeline`, id: `run2` });
+  });
+
+  test(`shows a run on the map when its parameters line is clicked, as a click on the rest of the row does`, async () => {
+    await show([run(1, `PASSED`, `Ana Novak`, { IMAGE_TAG: `v1` }), run(2, `PASSED`, `Ana Novak`, { IMAGE_TAG: `v2` })]);
+    const value = root.querySelector<HTMLElement>(`.wf-map-run-rows > li:last-child .wf-map-param-value`);
+    expect(value.textContent).to.equal(`v1`);
+    await act(() => {
+      value.dispatchEvent(new MouseEvent(`click`, { bubbles: true, cancelable: true }));
+    });
+    expect(popover.value).to.equal(null);
+    expect(focus.value).to.deep.include({ kind: `pipeline`, id: `run1` });
   });
 
   for (const key of [`metaKey`, `ctrlKey`, `shiftKey`, `altKey`]) {

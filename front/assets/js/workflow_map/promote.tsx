@@ -94,8 +94,8 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
               </span>
               <Duration start={run.runningAt} end={run.doneAt} running={run.status === `running`}/>
               <span className="wf-map-run-ago">{run.createdAt && formatAgo(now.value - run.createdAt)}</span>
+              <Params p={run} className="wf-map-run-params" query={q} first={differs}/>
             </a>
-            <Params p={run} className="wf-map-run-params" query={q} first={differs}/>
           </li>
         ))}
       </ul>

@@ -1860,8 +1860,9 @@ a.wf-map-job:hover {
 
 .wf-map-run-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 8px;
+  gap: 1px 8px;
   padding: 5px 12px;
   font-size: 13px;
   line-height: 18px;
@@ -1885,9 +1886,9 @@ a.wf-map-job:hover {
   font-weight: 600;
 }
 
-.wf-map-run-rows > li > .wf-map-run-params {
-  margin-top: -4px;
-  padding: 0 12px 6px 70px;
+.wf-map-run-row > .wf-map-run-params {
+  flex-basis: 100%;
+  padding: 0 0 1px 58px;
   font-size: 12px;
 }
 
