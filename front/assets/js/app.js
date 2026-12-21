@@ -71,6 +71,8 @@ import { default as EditPerson } from "./people/edit_person";
 import { default as SyncPeople } from "./people/sync_people";
 import { default as ServiceAccounts } from "./service_accounts";
 import { default as Report } from "./report";
+import { JobResources } from "./job_resources/job_resources";
+import { JobMetricsSidebar } from "./job_resources/sidebar";
 import { initPylonChatDraggable } from "./pylon_chat_draggable";
 
 import { InitializingScreen } from "./project_onboarding/initializing";
@@ -183,6 +185,7 @@ export var App = {
     window.WorkflowEditor = WorkflowEditor.init();
   },
   workflow_view: function () {
+    JobMetricsSidebar.init();
     window.Diagram = Diagram;
     window.Switch = Switch;
     window.InteractivePipelineTree = InteractivePipelineTree;
@@ -503,6 +506,9 @@ export var App = {
       config: InjectedDataByBackend.GetStartedConfig,
     })
   },
+  job_resources: function () {
+    JobResources.init(document.getElementById("job-resources"), InjectedDataByBackend.JobResources);
+  },
   report: function() {
     Report({
       dom: islandRoot(document.getElementById("report-app")),
@@ -576,6 +582,8 @@ export var App = {
     Pollman.stop();
     Timer.stop();
     DiagramDrag.stop();
+    JobMetricsSidebar.stop();
+    JobResources.stop();
     unmountIslands();
 
     if (window.auditCsvExport) {
