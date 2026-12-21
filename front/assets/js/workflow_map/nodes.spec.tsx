@@ -6,7 +6,7 @@ import { act } from "preact/test-utils";
 import { CardMeta, GroupList, PipelineHead, openPipelines } from "./map";
 import { groupOf } from "./layout";
 import { ApiPipelineDetail, Status } from "./model";
-import { details, now, popover, resetState, selected, tree, workflow } from "./store";
+import { details, now, popover, query, resetState, selected, tree, workflow } from "./store";
 
 const pipeline = (id: string, parent_id: string | null, result = `PASSED`, parameters: Record<string, string> = {}) => ({
   id,
@@ -154,6 +154,18 @@ describe(`map node parts`, () => {
       expect(filter.textContent).to.equal(`searchFilter runs`);
       await act(() => filter.click());
       expect(popover.value).to.include({ kind: `runs`, id: g.id });
+    });
+
+    test(`dims the lines of the runs a search does not match`, async () => {
+      runs();
+      details.value = { ...details.value, run1: detail(`run1`, []), run2: detail(`run2`, []), run3: detail(`run3`, []) };
+      const g = groupOf(pipelineOf(`run1`));
+      query.value = `web`;
+      await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);
+      expect(rows().map((r) => r.classList.contains(`dim`))).to.deep.equal([true, false, true]);
+      query.value = ``;
+      await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);
+      expect(rows().map((r) => r.classList.contains(`dim`))).to.deep.equal([false, false, false]);
     });
 
     test(`opens a run on its own when its line is clicked, and closes it on a second click`, async () => {
