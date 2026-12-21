@@ -71,6 +71,20 @@ describe(`promotions popover`, () => {
     details.value = {};
   });
 
+  test(`gives the keyboard focus back to the button that opened it when Escape closes it`, async () => {
+    const trigger = document.createElement(`button`);
+    trigger.setAttribute(`data-popover-trigger`, ``);
+    trigger.setAttribute(`aria-expanded`, `true`);
+    root.before(trigger);
+    expect(document.activeElement).to.not.equal(trigger);
+    await act(() => {
+      document.dispatchEvent(new KeyboardEvent(`keydown`, { key: `Escape` }));
+    });
+    expect(popover.value).to.equal(null);
+    expect(document.activeElement).to.equal(trigger);
+    trigger.remove();
+  });
+
   test(`opens another pipeline's menu with an empty filter, its full list and the input focused`, async () => {
     await act(() => {
       filter().value = `docs`;

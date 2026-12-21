@@ -23,7 +23,9 @@ export const Popover = () => {
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => {
-      const outside = e instanceof KeyboardEvent ? e.key === `Escape` : !(e.target as Element).closest?.(`.wf-map-menu, [data-popover-trigger]`);
+      const escape = e instanceof KeyboardEvent && e.key === `Escape`;
+      const outside = e instanceof KeyboardEvent ? escape : !(e.target as Element).closest?.(`.wf-map-menu, [data-popover-trigger]`);
+      if (escape) document.querySelector<HTMLElement>(`[data-popover-trigger][aria-expanded="true"]`)?.focus();
       if (outside) popover.value = null;
     };
     document.addEventListener(`pointerdown`, close);
