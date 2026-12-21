@@ -10,9 +10,8 @@ defmodule PipelinesAPI.Workflows.WfAuthorize.AuthorizeParams do
   defp url(), do: System.get_env("PPL_GRPC_URL")
   defp opts(), do: [{:timeout, Application.get_env(:pipelines_api, :grpc_timeout)}]
 
-  # Routes that act on the workflow in wf_id (describe, terminate, reschedule, troubleshoot)
-  # pass `from_workflow: true` to use that workflow's project. On the list routes a
-  # project_id names the project to list.
+  # Authorization runs on the project of the workflow in wf_id. The list routes pass
+  # `from_workflow: false`: there a project_id names the project to list instead.
   def get_initial_ppl_id(conn, opts) do
     if resolve_from_workflow?(conn, opts) do
       describe_request = %{wf_id: conn.params["wf_id"]} |> DescribeRequest.new()
@@ -27,7 +26,7 @@ defmodule PipelinesAPI.Workflows.WfAuthorize.AuthorizeParams do
   end
 
   defp resolve_from_workflow?(conn, opts) do
-    Keyword.get(opts, :from_workflow, false) or not is_binary(conn.params["project_id"])
+    Keyword.get(opts, :from_workflow, true) or not is_binary(conn.params["project_id"])
   end
 
   defp process_response(:OK, workflow, conn) do

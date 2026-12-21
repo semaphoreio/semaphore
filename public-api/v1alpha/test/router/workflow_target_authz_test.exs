@@ -15,9 +15,9 @@ defmodule Router.WorkflowTargetAuthzTest do
     other_org = Support.Stubs.Organization.create(name: "RT2", org_username: "rt2")
     other_project = Support.Stubs.Project.create(other_org, user)
 
-    own_wf = workflow(own_project, org.id, user.id)
-    hidden_wf = workflow(hidden_project, org.id, user.id)
-    other_wf = workflow(other_project, other_org.id, user.id)
+    {own_wf, own_ppl} = workflow(own_project, org.id, user.id)
+    {hidden_wf, _} = workflow(hidden_project, org.id, user.id)
+    {other_wf, _} = workflow(other_project, other_org.id, user.id)
 
     GrpcMock.stub(RBACMock, :list_user_permissions, fn req, _ ->
       send(test_pid, {:rbac_project, req.project_id})
@@ -38,9 +38,27 @@ defmodule Router.WorkflowTargetAuthzTest do
       )
     end)
 
+    GrpcMock.stub(WorkflowMock, :reschedule, fn req, stream ->
+      send(test_pid, {:rescheduled, req.wf_id})
+      Support.Stubs.Workflow.Grpc.reschedule(req, stream)
+    end)
+
+    GrpcMock.stub(WorkflowMock, :schedule, fn req, stream ->
+      send(test_pid, {:scheduled, req.project_id})
+      Support.Stubs.Workflow.Grpc.schedule(req, stream)
+    end)
+
     on_exit(fn -> Support.Stubs.Workflow.Grpc.init() end)
 
-    %{own_project: own_project, own_wf: own_wf, hidden_wf: hidden_wf, other_wf: other_wf}
+    %{
+      own_project: own_project,
+      own_ppl_id: own_ppl.id,
+      hidden_project: hidden_project,
+      other_project: other_project,
+      own_wf: own_wf,
+      hidden_wf: hidden_wf,
+      other_wf: other_wf
+    }
   end
 
   describe "workflow routes authorize the workflow's own project" do
@@ -67,6 +85,22 @@ defmodule Router.WorkflowTargetAuthzTest do
 
       refute_received {:terminated, _}
     end
+
+    test "POST /workflows/:wf_id/reschedule of another org or a no-role project", ctx do
+      for wf <- [ctx.other_wf, ctx.hidden_wf] do
+        params = [project_id: ctx.own_project.id, request_token: UUID.uuid4()]
+        assert {404, "Not Found"} = post("/workflows/#{wf.id}/reschedule", params)
+      end
+
+      refute_received {:rescheduled, _}
+    end
+
+    test "GET /troubleshoot/workflow/:wf_id of another org or a no-role project", ctx do
+      for wf <- [ctx.other_wf, ctx.hidden_wf] do
+        assert {404, "Not Found"} =
+                 get("/troubleshoot/workflow/#{wf.id}", project_id: ctx.own_project.id)
+      end
+    end
   end
 
   describe "the caller's own workflow still works" do
@@ -80,13 +114,57 @@ defmodule Router.WorkflowTargetAuthzTest do
       assert {200, _} = post("/workflows/#{own_wf_id}/terminate", project_id: ctx.own_project.id)
       assert_received {:terminated, ^own_wf_id}
     end
+
+    test "POST /workflows/:wf_id/reschedule", ctx do
+      own_wf_id = ctx.own_wf.id
+      params = [project_id: ctx.own_project.id, request_token: UUID.uuid4()]
+
+      assert {200, _} = post("/workflows/#{own_wf_id}/reschedule", params)
+      assert_received {:rescheduled, ^own_wf_id}
+    end
+
+    test "GET /troubleshoot/workflow/:wf_id", ctx do
+      assert {200, _} =
+               get("/troubleshoot/workflow/#{ctx.own_wf.id}", project_id: ctx.own_project.id)
+    end
+  end
+
+  describe "POST /workflows schedules only on an authorized project_id" do
+    test "another org's project or a no-role project", ctx do
+      for project <- [ctx.other_project, ctx.hidden_project] do
+        body = %{project_id: project.id, pipeline_id: ctx.own_ppl_id, reference: "master"}
+        assert {404, "Not Found"} = post_json("/workflows", [], body)
+
+        query = [pipeline_id: ctx.own_ppl_id]
+        body = %{project_id: project.id, reference: "master"}
+        assert {404, "Not Found"} = post_json("/workflows", query, body)
+      end
+
+      refute_received {:scheduled, _}
+    end
+
+    test "project_id is required", ctx do
+      for body <- [%{pipeline_id: ctx.own_ppl_id}, %{project_id: "", pipeline_id: ctx.own_ppl_id}] do
+        assert {404, "Not Found"} =
+                 post_json("/workflows", [], Map.put(body, :reference, "master"))
+      end
+
+      refute_received {:scheduled, _}
+    end
+
+    test "the caller's own project", ctx do
+      own_project_id = ctx.own_project.id
+      body = %{project_id: own_project_id, reference: "master"}
+
+      assert {200, _} = post_json("/workflows", [], body)
+      assert_received {:scheduled, ^own_project_id}
+    end
   end
 
   defp workflow(project, org_id, user_id) do
     hook = %{id: UUID.uuid4(), project_id: project.id, branch_id: UUID.uuid4()}
     wf = Support.Stubs.Workflow.create(hook, user_id, organization_id: org_id)
-    _ = Support.Stubs.Pipeline.create_initial(wf)
-    wf
+    {wf, Support.Stubs.Pipeline.create_initial(wf)}
   end
 
   defp get(path, params) do
@@ -94,8 +172,10 @@ defmodule Router.WorkflowTargetAuthzTest do
     {response.status_code, response.body}
   end
 
-  defp post(path, params) do
-    {:ok, response} = HTTPoison.post(full(path, params), "{}", headers())
+  defp post(path, params), do: post_json(path, params, %{})
+
+  defp post_json(path, params, body) do
+    {:ok, response} = HTTPoison.post(full(path, params), Poison.encode!(body), headers())
     {response.status_code, response.body}
   end
 

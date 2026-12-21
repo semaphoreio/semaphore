@@ -80,6 +80,15 @@ defmodule Router.ListScopeTest do
       assert_received {:rbac_project, ^project_id}
       assert_received {:list_request, %{wf_id: ^wf_id}}
     end
+
+    test "a wf_id filters within the authorized project_id", ctx do
+      project_id = ctx.project.id
+      wf_id = ctx.other_org_wf.id
+
+      assert {200, _} = get("/pipelines", %{project_id: project_id, wf_id: wf_id})
+      assert_received {:rbac_project, ^project_id}
+      assert_received {:list_request, %{project_id: ^project_id, wf_id: ^wf_id}}
+    end
   end
 
   describe "GET /workflows" do

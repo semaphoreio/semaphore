@@ -26,6 +26,9 @@ defmodule PipelinesAPI.Pipelines.Authorize do
     end
   end
 
+  # A workflow is scheduled on project_id, so that project is the one authorized.
+  def scope_schedule_params(conn, _opts), do: scope_list_params(conn, project_id_required: true)
+
   def authorize_read_list(conn, opts) do
     authorize_read(conn, opts)
   end

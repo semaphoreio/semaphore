@@ -13,7 +13,7 @@ defmodule PipelinesAPI.Pipelines.List do
 
   plug(:scope_list_params)
   plug(:validate_params)
-  plug(:get_initial_ppl_id)
+  plug(:get_initial_ppl_id, from_workflow: false)
   plug(:wf_authorize_read_list)
   plug(:list)
 

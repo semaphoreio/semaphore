@@ -10,7 +10,7 @@ defmodule PipelinesAPI.Workflows.Terminate do
   import PipelinesAPI.Workflows.WfAuthorize, only: [wf_authorize_update: 2]
   import PipelinesAPI.Workflows.WfAuthorize.AuthorizeParams, only: [get_initial_ppl_id: 2]
 
-  plug(:get_initial_ppl_id, from_workflow: true)
+  plug(:get_initial_ppl_id)
   plug(:wf_authorize_update)
   plug(:terminate)
 

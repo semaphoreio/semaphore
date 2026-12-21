@@ -15,7 +15,7 @@ defmodule PipelinesAPI.Workflows.List do
 
   plug(:scope_list_params, project_id_required: true)
   plug(:validate_params)
-  plug(:get_initial_ppl_id)
+  plug(:get_initial_ppl_id, from_workflow: false)
   plug(:authorize_read_list)
   plug(:list)
 
