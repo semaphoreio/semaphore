@@ -53,7 +53,7 @@ export const Popover = () => {
   const params = p ? paramsOf(p) : [];
   if (!p || (open.kind === `promote` ? !p.promotions?.length : open.kind === `params` ? !params.length : !p.errorHtml)) return null;
   const width = Math.min(open.kind === `promote` ? 340 : 480, window.innerWidth - 32);
-  const top = open.kind === `promote` ? Math.min(open.y, window.innerHeight * 0.4) : open.y;
+  const top = open.kind === `promote` ? Math.min(open.y, window.innerHeight * 0.4) : Math.max(16, Math.min(open.y, window.innerHeight - 336));
   return (
     <div className="wf-map-menu" style={{ width, left: Math.min(open.x, window.innerWidth - width - 16), top, maxHeight: window.innerHeight - top - 16 }}>
       {open.kind === `promote` ? (

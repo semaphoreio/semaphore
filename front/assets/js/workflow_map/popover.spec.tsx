@@ -378,6 +378,36 @@ describe(`parameters pop-up of a pipeline`, () => {
     expect(document.activeElement).to.equal(dialog);
   });
 
+  test(`opens high enough to show at least 320 px of the list, as the pop-up of why a pipeline failed to start does, when its button is near the bottom of the window`, async () => {
+    const real = window.innerHeight;
+    Object.assign(window, { innerHeight: 900 });
+    try {
+      await act(() => {
+        popover.value = { kind: `params`, id: `deploy`, x: 0, y: 880 };
+      });
+      const menu = root.querySelector<HTMLElement>(`.wf-map-menu`);
+      expect([parseFloat(menu.style.top), parseFloat(menu.style.maxHeight)]).to.deep.equal([564, 320]);
+      await act(() => {
+        popover.value = { kind: `params`, id: `deploy`, x: 0, y: 200 };
+      });
+      expect([parseFloat(menu.style.top), parseFloat(menu.style.maxHeight)]).to.deep.equal([200, 684]);
+      Object.assign(window, { innerHeight: 300 });
+      await act(() => {
+        popover.value = { kind: `params`, id: `deploy`, x: 0, y: 280 };
+      });
+      expect([parseFloat(menu.style.top), parseFloat(menu.style.maxHeight)]).to.deep.equal([16, 268]);
+      Object.assign(window, { innerHeight: 900 });
+      await act(() => {
+        details.value = { ...details.value, ci: { ...details.value.ci, error_html: `<p>Unknown key</p>` } };
+        popover.value = { kind: `error`, id: `ci`, x: 0, y: 880 };
+      });
+      const error = root.querySelector<HTMLElement>(`.wf-map-menu`);
+      expect([error.textContent, parseFloat(error.style.top), parseFloat(error.style.maxHeight)]).to.deep.equal([`Unknown key`, 564, 320]);
+    } finally {
+      Object.assign(window, { innerHeight: real });
+    }
+  });
+
   test(`shows nothing for a pipeline without parameters`, async () => {
     await act(() => {
       popover.value = { kind: `params`, id: `ci`, x: 0, y: 0 };
