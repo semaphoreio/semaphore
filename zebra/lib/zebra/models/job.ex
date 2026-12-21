@@ -520,6 +520,55 @@ defmodule Zebra.Models.Job do
     end
   end
 
+  # Watermark mode: deletes by age, so no job row is updated before its delete.
+  # `expires_at IS NULL` keeps the scan on the marking partial index; jobs that
+  # are already marked go through claim_and_delete_expired_jobs/1.
+  def claim_and_delete_jobs_before(org_id, cutoff_date, limit, cursor \\ nil) do
+    Zebra.LegacyRepo.transaction(fn ->
+      case claim_jobs_before(org_id, cutoff_date, limit, cursor) do
+        [] ->
+          {0, 0, cursor}
+
+        rows ->
+          {deleted_stop_requests, deleted_jobs} =
+            rows
+            |> Enum.map(fn {id, org_id, project_id, _} -> {id, org_id, project_id} end)
+            |> delete_claimed_jobs()
+
+          next_cursor =
+            rows
+            |> Enum.map(fn {id, _, _, created_at} -> {created_at, id} end)
+            |> last_marked(cursor)
+
+          {deleted_stop_requests, deleted_jobs, next_cursor}
+      end
+    end)
+    |> case do
+      {:ok, {deleted_stop_requests, deleted_jobs, next_cursor}} ->
+        {:ok, deleted_stop_requests, deleted_jobs, next_cursor}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp claim_jobs_before(org_id, cutoff_date, limit, cursor) do
+    import Ecto.Query, only: [from: 2, lock: 2]
+
+    from(j in __MODULE__,
+      where:
+        is_nil(j.expires_at) and
+          j.organization_id == ^org_id and
+          j.created_at <= ^cutoff_date,
+      order_by: [asc: j.created_at, asc: j.id],
+      limit: ^limit,
+      select: {j.id, j.organization_id, j.project_id, j.created_at}
+    )
+    |> after_marking_cursor(cursor)
+    |> lock("FOR UPDATE SKIP LOCKED")
+    |> Zebra.LegacyRepo.all()
+  end
+
   defp claim_expired_jobs(limit) do
     import Ecto.Query, only: [from: 2, lock: 2]
 

@@ -3,7 +3,11 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
 
   alias Google.Protobuf.Timestamp
   alias InternalApi.Usage.OrganizationPolicyApply
+  import Mock
+
   alias Zebra.Models.Job
+  alias Zebra.Models.RetentionMarkingCursor
+  alias Zebra.Models.RetentionWatermark
   alias Zebra.Workers.JobDeletionPolicyMarker, as: Worker
 
   describe ".handle_message" do
@@ -324,5 +328,154 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
         assert updated_job.expires_at
       end
     end
+  end
+
+  describe ".handle_message retention modes" do
+    setup do
+      original_config = Application.get_env(:zebra, Worker)
+      original_mode = Application.get_env(:zebra, :retention_mode)
+
+      on_exit(fn ->
+        Application.put_env(:zebra, Worker, original_config)
+        Application.put_env(:zebra, :retention_mode, original_mode)
+      end)
+
+      org_id = Ecto.UUID.generate()
+
+      cutoff_date =
+        DateTime.utc_now()
+        |> DateTime.add(-3600, :second)
+        |> DateTime.truncate(:second)
+
+      create = fn seconds_before_cutoff ->
+        created_at = DateTime.add(cutoff_date, -seconds_before_cutoff, :second)
+
+        {:ok, job} =
+          Support.Factories.Job.create(:finished, %{
+            organization_id: org_id,
+            created_at: created_at,
+            updated_at: created_at
+          })
+
+        job
+      end
+
+      message = fn cutoff ->
+        %OrganizationPolicyApply{
+          org_id: org_id,
+          cutoff_date: Timestamp.new(seconds: DateTime.to_unix(cutoff))
+        }
+        |> OrganizationPolicyApply.encode()
+      end
+
+      {:ok,
+       original_config: original_config || [],
+       org_id: org_id,
+       cutoff_date: cutoff_date,
+       create: create,
+       message: message}
+    end
+
+    test "watermark mode records the cutoff and marks no job", ctx do
+      Application.put_env(:zebra, :retention_mode, "watermark")
+      job = ctx.create.(100)
+
+      Worker.handle_message(ctx.message.(ctx.cutoff_date))
+
+      assert Job.reload(job).expires_at == nil
+      assert RetentionMarkingCursor.get(ctx.org_id) == nil
+
+      assert [{ctx.cutoff_date, true}] ==
+               watermarks(ctx.org_id)
+               |> Enum.map(fn {cutoff_date, effective_at} ->
+                 {cutoff_date, DateTime.diff(effective_at, DateTime.utc_now()) > 6 * 86_400}
+               end)
+    end
+
+    test "watermark mode still unmarks jobs newer than the cutoff", ctx do
+      Application.put_env(:zebra, :retention_mode, "watermark")
+      job = ctx.create.(-100)
+      {:ok, _} = Job.update(job, %{expires_at: ctx.cutoff_date})
+
+      Worker.handle_message(ctx.message.(ctx.cutoff_date))
+
+      assert Job.reload(job).expires_at == nil
+    end
+
+    test "mark mode clears the watermarks of the organization", ctx do
+      :ok = RetentionWatermark.record(ctx.org_id, ctx.cutoff_date, 15)
+
+      Worker.handle_message(ctx.message.(ctx.cutoff_date))
+
+      assert watermarks(ctx.org_id) == []
+    end
+
+    test "mark mode saves the cursor and resumes after it", ctx do
+      behind_cursor = ctx.create.(300)
+
+      :ok =
+        RetentionMarkingCursor.put(
+          ctx.org_id,
+          {DateTime.add(ctx.cutoff_date, -200), Ecto.UUID.generate()}
+        )
+
+      after_cursor = ctx.create.(100)
+
+      Worker.handle_message(ctx.message.(ctx.cutoff_date))
+
+      assert Job.reload(behind_cursor).expires_at == nil
+      assert Job.reload(after_cursor).expires_at
+      assert RetentionMarkingCursor.get(ctx.org_id) == {after_cursor.created_at, after_cursor.id}
+    end
+
+    test "mark mode drops a cursor that is past the cutoff", ctx do
+      job = ctx.create.(100)
+
+      :ok =
+        RetentionMarkingCursor.put(
+          ctx.org_id,
+          {DateTime.add(ctx.cutoff_date, 200), Ecto.UUID.generate()}
+        )
+
+      Worker.handle_message(ctx.message.(ctx.cutoff_date))
+
+      assert Job.reload(job).expires_at
+      assert RetentionMarkingCursor.get(ctx.org_id) == {job.created_at, job.id}
+    end
+
+    test "mark mode stops at the time budget and the next event finishes", ctx do
+      config = Keyword.merge(ctx.original_config, batch_size: 1, time_budget_sec: 1)
+      Application.put_env(:zebra, Worker, config)
+
+      first = ctx.create.(300)
+      second = ctx.create.(200)
+
+      with_mock Job, [:passthrough],
+        mark_jobs_for_deletion: fn org_id, cutoff_date, days, limit, cursor ->
+          Process.sleep(1100)
+          :meck.passthrough([org_id, cutoff_date, days, limit, cursor])
+        end do
+        Worker.handle_message(ctx.message.(ctx.cutoff_date))
+      end
+
+      assert Job.reload(first).expires_at
+      assert Job.reload(second).expires_at == nil
+      assert RetentionMarkingCursor.get(ctx.org_id) == {first.created_at, first.id}
+
+      Application.put_env(:zebra, Worker, Keyword.put(config, :time_budget_sec, 0))
+      Worker.handle_message(ctx.message.(ctx.cutoff_date))
+
+      assert Job.reload(second).expires_at
+    end
+  end
+
+  defp watermarks(org_id) do
+    import Ecto.Query
+
+    from(w in RetentionWatermark,
+      where: w.organization_id == ^org_id,
+      select: {w.cutoff_date, w.effective_at}
+    )
+    |> Zebra.LegacyRepo.all()
   end
 end

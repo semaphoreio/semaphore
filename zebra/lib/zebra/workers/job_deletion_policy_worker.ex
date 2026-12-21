@@ -2,6 +2,7 @@ defmodule Zebra.Workers.JobDeletionPolicyWorker do
   require Logger
 
   alias Zebra.Models.Job
+  alias Zebra.Models.RetentionWatermark
 
   defstruct [
     # period of sleep between worker ticks when jobs are deleted
@@ -9,8 +10,14 @@ defmodule Zebra.Workers.JobDeletionPolicyWorker do
     # longer period of sleep when there is nothing to delete
     :longnaptime,
     # limit for deletions per batch
-    :limit
+    :limit,
+    # watermark mode: organization id => {last deleted {created_at, id}, set at}
+    cursors: %{}
   ]
+
+  # A cursor skips the dead index entries left by earlier batches. It expires so
+  # jobs that ended up behind it (a rolled back claim) are found again.
+  @cursor_ttl_ms 3_600_000
 
   def start_link do
     with {:ok, worker_config} <- fetch_config(),
@@ -26,7 +33,7 @@ defmodule Zebra.Workers.JobDeletionPolicyWorker do
   end
 
   def loop(worker) do
-    deleted_any? = tick(worker)
+    {deleted_any?, worker} = step(worker)
 
     sleep_for =
       if deleted_any? do
@@ -40,6 +47,64 @@ defmodule Zebra.Workers.JobDeletionPolicyWorker do
 
     loop(worker)
   end
+
+  def step(worker) do
+    deleted_expired? = tick(worker)
+
+    case Zebra.Retention.mode() do
+      :watermark ->
+        {deleted_by_watermark?, worker} = watermark_tick(worker)
+        {deleted_expired? or deleted_by_watermark?, worker}
+
+      :mark ->
+        {deleted_expired?, worker}
+    end
+  end
+
+  def watermark_tick(worker) do
+    Enum.reduce(RetentionWatermark.effective(), {false, worker}, fn {org_id, cutoff_date},
+                                                                    {deleted_any?, worker} ->
+      cursor = fresh_cursor(worker.cursors[org_id])
+
+      case Job.claim_and_delete_jobs_before(
+             org_id,
+             cutoff_date,
+             worker.limit,
+             cursor_value(cursor)
+           ) do
+        {:ok, _deleted_stop_requests, 0, _cursor} ->
+          {deleted_any?, put_cursor(worker, org_id, cursor)}
+
+        {:ok, _deleted_stop_requests, deleted_jobs, next_cursor} ->
+          Watchman.submit({"retention.deleted", []}, deleted_jobs, :count)
+          Logger.info("Deleted #{deleted_jobs} jobs older than #{cutoff_date} for org #{org_id}.")
+
+          {true, put_cursor(worker, org_id, {next_cursor, cursor_set_at(cursor)})}
+
+        {:error, reason} ->
+          Logger.error("Watermark cleanup failed for org #{org_id}: #{inspect(reason)}")
+          {deleted_any?, worker}
+      end
+    end)
+  end
+
+  defp fresh_cursor(cursor = {_, set_at}) do
+    if System.monotonic_time(:millisecond) - set_at < @cursor_ttl_ms, do: cursor, else: nil
+  end
+
+  defp fresh_cursor(nil), do: nil
+
+  defp cursor_value({value, _}), do: value
+  defp cursor_value(nil), do: nil
+
+  defp cursor_set_at({_, set_at}), do: set_at
+  defp cursor_set_at(nil), do: System.monotonic_time(:millisecond)
+
+  defp put_cursor(worker, org_id, nil),
+    do: %{worker | cursors: Map.delete(worker.cursors, org_id)}
+
+  defp put_cursor(worker, org_id, cursor),
+    do: %{worker | cursors: Map.put(worker.cursors, org_id, cursor)}
 
   def tick(worker) do
     Logger.info("Starting cleanup tick (limit: #{worker.limit})...")

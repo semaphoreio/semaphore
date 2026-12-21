@@ -2,6 +2,8 @@ defmodule Zebra.Workers.JobDeletionPolicyMarker do
   require Logger
 
   alias Zebra.Models.Job
+  alias Zebra.Models.RetentionMarkingCursor
+  alias Zebra.Models.RetentionWatermark
   alias Google.Protobuf.Timestamp
 
   @default_grace_period_days 14
@@ -23,7 +25,7 @@ defmodule Zebra.Workers.JobDeletionPolicyMarker do
          {:ok, days} <- validate_policy_days() do
       batch_size = get_batch_size()
 
-      marked = batch_mark_jobs_for_deletion(org_id, cutoff_date, days, batch_size)
+      marked = apply_policy(Zebra.Retention.mode(), org_id, cutoff_date, days, batch_size)
       unmarked = batch_unmark_jobs_for_deletion(org_id, cutoff_date, batch_size, 0)
 
       Logger.info(
@@ -36,28 +38,93 @@ defmodule Zebra.Workers.JobDeletionPolicyMarker do
     end
   end
 
-  defp batch_mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size) do
-    batch_mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, nil, 0)
+  defp apply_policy(:watermark, org_id, cutoff_date, grace_period_days, _batch_size) do
+    :ok = RetentionWatermark.record(org_id, cutoff_date, grace_period_days)
+    Logger.info("Recorded retention watermark #{cutoff_date} for org #{org_id}.")
+    0
   end
 
-  defp batch_mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, cursor, acc) do
+  defp apply_policy(:mark, org_id, cutoff_date, deletion_days, batch_size) do
+    :ok = RetentionWatermark.clear(org_id)
+
+    batch_mark_jobs_for_deletion(
+      org_id,
+      cutoff_date,
+      deletion_days,
+      batch_size,
+      saved_cursor(org_id, cutoff_date),
+      deadline(),
+      0
+    )
+  end
+
+  # A cutoff that moved back unmarks jobs behind the cursor, so the cursor is void.
+  defp saved_cursor(org_id, cutoff_date) do
+    case RetentionMarkingCursor.get(org_id) do
+      nil ->
+        nil
+
+      cursor = {created_at, _} ->
+        if DateTime.compare(created_at, cutoff_date) == :gt do
+          RetentionMarkingCursor.delete(org_id)
+          nil
+        else
+          cursor
+        end
+    end
+  end
+
+  defp batch_mark_jobs_for_deletion(
+         org_id,
+         cutoff_date,
+         deletion_days,
+         batch_size,
+         cursor,
+         deadline,
+         acc
+       ) do
     case Job.mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, cursor) do
       {0, _} ->
         acc
 
       {marked, next_cursor} ->
         Watchman.submit({"retention.marked", [org_id]}, marked, :count)
+        RetentionMarkingCursor.put(org_id, next_cursor)
 
-        batch_mark_jobs_for_deletion(
-          org_id,
-          cutoff_date,
-          deletion_days,
-          batch_size,
-          next_cursor,
+        if past?(deadline) do
+          Logger.info(
+            "Marking time budget reached for org #{org_id}, resuming on the next event."
+          )
+
           acc + marked
-        )
+        else
+          batch_mark_jobs_for_deletion(
+            org_id,
+            cutoff_date,
+            deletion_days,
+            batch_size,
+            next_cursor,
+            deadline,
+            acc + marked
+          )
+        end
     end
   end
+
+  defp deadline do
+    config = Application.get_env(:zebra, __MODULE__, [])
+
+    case Keyword.get(config, :time_budget_sec, 0) do
+      budget when is_integer(budget) and budget > 0 ->
+        System.monotonic_time(:millisecond) + budget * 1000
+
+      _ ->
+        nil
+    end
+  end
+
+  defp past?(nil), do: false
+  defp past?(deadline), do: System.monotonic_time(:millisecond) >= deadline
 
   defp batch_unmark_jobs_for_deletion(org_id, cutoff_date, batch_size, acc) do
     case Job.unmark_jobs_for_deletion(org_id, cutoff_date, batch_size) do

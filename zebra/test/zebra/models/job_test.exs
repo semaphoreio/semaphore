@@ -844,6 +844,83 @@ defmodule Zebra.Models.JobTest do
     end
   end
 
+  describe ".claim_and_delete_jobs_before" do
+    setup do
+      org_id = Ecto.UUID.generate()
+
+      cutoff_date =
+        DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second)
+
+      create = fn seconds_before_cutoff, attrs ->
+        created_at = DateTime.add(cutoff_date, -seconds_before_cutoff, :second)
+
+        {:ok, job} =
+          Support.Factories.Job.create(
+            :finished,
+            Map.merge(
+              %{organization_id: org_id, created_at: created_at, updated_at: created_at},
+              attrs
+            )
+          )
+
+        job
+      end
+
+      {:ok, org_id: org_id, cutoff_date: cutoff_date, create: create}
+    end
+
+    test "deletes only unmarked jobs of the organization older than the cutoff", ctx do
+      old = ctx.create.(100, %{})
+      newer = ctx.create.(-100, %{})
+      marked = ctx.create.(100, %{expires_at: DateTime.add(ctx.cutoff_date, 86_400, :second)})
+      other_org = ctx.create.(100, %{organization_id: Ecto.UUID.generate()})
+
+      assert {:ok, 0, 1, cursor} =
+               Job.claim_and_delete_jobs_before(ctx.org_id, ctx.cutoff_date, 10)
+
+      assert cursor == {old.created_at, old.id}
+      assert Zebra.LegacyRepo.get(Job, old.id) == nil
+      assert Zebra.LegacyRepo.get(Job, newer.id)
+      assert Zebra.LegacyRepo.get(Job, marked.id)
+      assert Zebra.LegacyRepo.get(Job, other_org.id)
+    end
+
+    test "deletes oldest first and continues after the cursor", ctx do
+      oldest = ctx.create.(300, %{})
+      middle = ctx.create.(200, %{})
+      newest = ctx.create.(100, %{})
+
+      assert {:ok, 0, 2, cursor} =
+               Job.claim_and_delete_jobs_before(ctx.org_id, ctx.cutoff_date, 2)
+
+      assert cursor == {middle.created_at, middle.id}
+      assert Zebra.LegacyRepo.get(Job, oldest.id) == nil
+      assert Zebra.LegacyRepo.get(Job, newest.id)
+
+      behind_cursor = ctx.create.(250, %{})
+
+      assert {:ok, 0, 1, _} =
+               Job.claim_and_delete_jobs_before(ctx.org_id, ctx.cutoff_date, 2, cursor)
+
+      assert Zebra.LegacyRepo.get(Job, newest.id) == nil
+      assert Zebra.LegacyRepo.get(Job, behind_cursor.id)
+    end
+
+    test "deletes the stop requests of the claimed jobs", ctx do
+      job = ctx.create.(100, %{})
+      {:ok, _} = Zebra.Models.JobStopRequest.create(job.build_id, job.id)
+
+      assert {:ok, 1, 1, _} = Job.claim_and_delete_jobs_before(ctx.org_id, ctx.cutoff_date, 10)
+    end
+
+    test "returns the given cursor when nothing is left", ctx do
+      cursor = {ctx.cutoff_date, Ecto.UUID.generate()}
+
+      assert {:ok, 0, 0, ^cursor} =
+               Job.claim_and_delete_jobs_before(ctx.org_id, ctx.cutoff_date, 10, cursor)
+    end
+  end
+
   describe ".create_copy" do
     setup do
       {:ok, original} =
