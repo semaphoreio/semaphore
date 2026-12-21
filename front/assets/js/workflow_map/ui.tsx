@@ -231,18 +231,19 @@ export const Params = ({ p, className, query = ``, first = new Set(), menu = fal
         ))}
       </span>
       {rest > 0 && !menu && <span className="wf-map-params-more">+{rest} more</span>}
-      {rest > 0 && menu && (
+      {menu && (
         <button
           className="wf-map-params-more"
           data-popover-trigger=""
           aria-haspopup="dialog"
+          aria-label={rest > 0 ? undefined : `Show all parameters`}
           aria-expanded={popover.value?.kind === `params` && popover.value.id === p.id}
           onClick={(e) => {
             e.stopPropagation();
             togglePopover(`params`, p.id, e.currentTarget);
           }}
         >
-          +{rest} more
+          {rest > 0 ? `+${rest} more` : `all`}
         </button>
       )}
     </span>

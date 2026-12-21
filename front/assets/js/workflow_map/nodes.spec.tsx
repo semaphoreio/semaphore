@@ -115,7 +115,7 @@ describe(`map node parts`, () => {
     expect(await title(`run2`)).to.equal(`Deploy web#2`);
   });
 
-  test(`a closed card shows its block and job count, never its parameters, and an open pipeline shows them in its header`, async () => {
+  test(`a closed card shows its block and job count, never its parameters, and an open pipeline shows them in its header with a button that opens them in full, even when there are only one or two`, async () => {
     tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`, `PASSED`, { IMAGE: `base-2`, CHANNEL: `beta`, EMPTY: `` })] };
     details.value = { ci: detail(`ci`, [`run1`]), run1: detail(`run1`, []) };
     await show(<CardMeta p={pipelineOf(`run1`)}/>);
@@ -123,9 +123,19 @@ describe(`map node parts`, () => {
     expect(root.textContent).to.not.include(`beta`);
 
     await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }}/>);
-    expect(root.querySelector(`.wf-map-pipeline-params`).textContent).to.equal(`CHANNEL=betaIMAGE=base-2`);
+    expect(root.querySelector(`.wf-map-pipeline-params`).textContent).to.equal(`CHANNEL=betaIMAGE=base-2all`);
     expect(root.querySelector(`.wf-map-pipeline-params .wf-map-params-list`).getAttribute(`title`)).to.equal(`CHANNEL=beta\nIMAGE=base-2`);
-    expect(root.querySelector(`.wf-map-params-more`)).to.equal(null);
+    const all = root.querySelector<HTMLButtonElement>(`.wf-map-pipeline-params button.wf-map-params-more`);
+    expect([all.textContent, all.getAttribute(`aria-label`), all.getAttribute(`aria-haspopup`)]).to.deep.equal([`all`, `Show all parameters`, `dialog`]);
+    await act(() => all.click());
+    expect([popover.value?.kind, popover.value?.id]).to.deep.equal([`params`, `run1`]);
+    await act(() => {
+      popover.value = null;
+    });
+
+    tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`, `PASSED`, { URL: `https://registry.example.com/platform/backend/images/api-server-with-a-long-name` })] };
+    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }}/>);
+    expect(root.querySelector(`.wf-map-pipeline-params button.wf-map-params-more`).textContent).to.equal(`all`);
 
     await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 0, y: 0 }}/>);
     expect(root.querySelector(`.wf-map-pipeline-params`)).to.equal(null);
