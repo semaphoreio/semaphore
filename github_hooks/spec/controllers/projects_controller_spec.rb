@@ -151,6 +151,7 @@ RSpec.describe ProjectsController, :type => :controller do
           it "answers once the broker stored the hook as received, without recording a workflow" do
             purge_intake_queues
             expect(Semaphore::RepoHost::Hooks::Recorder).not_to receive(:record_hook)
+            expect(Semaphore::Events::RemoteRepositoryChanged).to receive(:emit).once
 
             post_payload(payload)
 
@@ -159,15 +160,33 @@ RSpec.describe ProjectsController, :type => :controller do
             webhook = Semaphore::RepoHost::Hooks::Intake::Webhook.from_message(message)
             expect(webhook).to have_attributes(:body => "Hello, World!", :project_id => @project.id, :signature => signature)
             expect(Workflow.exists?(webhook.workflow_id)).to be(false)
+            expect(Watchman).to have_received(:increment).with("IncommingHooks.processed", { external: true })
           end
 
-          it "answers 503 when the broker did not store the hook" do
+          it "answers 503 when the broker did not store the hook, and counts and reports nothing" do
             allow(publisher).to receive(:publish).and_raise(publisher::Error, "publishing failed: Bunny::TCPConnectionFailed")
+            expect(Semaphore::Events::RemoteRepositoryChanged).not_to receive(:emit)
 
             post_payload(payload)
 
             expect(response).to have_http_status(:service_unavailable)
             expect(Watchman).to have_received(:increment).with("repo_host_post_commit_hooks.controller.publish_failed")
+            expect(Watchman).not_to have_received(:increment).with("IncommingHooks.processed", anything)
+          end
+
+          it "answers 503 when the broker refuses the hook" do
+            purge_intake_queues
+            refusing_queue = "intake-refuses-#{SecureRandom.hex(4)}"
+            with_intake_channel do |channel|
+              channel.queue(refusing_queue, :arguments => { "x-max-length" => 0, "x-overflow" => "reject-publish" })
+                     .bind(Semaphore::RepoHost::Hooks::Intake::EXCHANGE, :routing_key => Semaphore::RepoHost::Hooks::Intake::ROUTING_KEY)
+            end
+
+            post_payload(payload)
+
+            expect(response).to have_http_status(:service_unavailable)
+          ensure
+            with_intake_channel { |channel| channel.queue_delete(refusing_queue) }
           end
         end
 

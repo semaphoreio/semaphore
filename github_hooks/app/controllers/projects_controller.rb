@@ -121,7 +121,7 @@ class ProjectsController < ApplicationController
 
         if Semaphore::RepoHost::Hooks::Intake.enabled?
           webhook = accept_webhook(project, new_request, webhook_filter, signature, logger)
-          webhooks << webhook if webhook
+          webhooks << [webhook, project] if webhook
 
           next
         end
@@ -151,7 +151,7 @@ class ProjectsController < ApplicationController
         logger.info("Enqueud in Sidekiq", :sidekiq_job_id => sidekiq_job_id)
       end
 
-      head(publish_webhooks(webhooks, logger) ? :ok : :service_unavailable)
+      head(publish_webhooks(webhooks, webhook_filter, logger) ? :ok : :service_unavailable)
     end
   end
 
@@ -167,9 +167,6 @@ class ProjectsController < ApplicationController
       return
     end
 
-    notify_repository_changes(project, webhook_filter, logger)
-    Watchman.increment("IncommingHooks.processed", { external: true })
-
     Semaphore::RepoHost::Hooks::Intake::Webhook.new(
       :workflow_id => SecureRandom.uuid,
       :project_id => project.id,
@@ -183,12 +180,18 @@ class ProjectsController < ApplicationController
     )
   end
 
-  # GitHub gets 200 only once the broker has stored every hook of the request.
-  def publish_webhooks(webhooks, logger)
+  # GitHub gets 200 only once the broker has stored every hook of the request; a hook
+  # counts as accepted, and reports repository changes, only after that.
+  def publish_webhooks(webhooks, webhook_filter, logger)
     return true if webhooks.empty?
 
-    Semaphore::RepoHost::Hooks::Intake::Publisher.publish(webhooks)
-    webhooks.each { |webhook| logger.info("Published Request", :post_commit_request_id => webhook.workflow_id, :project_id => webhook.project_id) }
+    Semaphore::RepoHost::Hooks::Intake::Publisher.publish(webhooks.map(&:first))
+
+    webhooks.each do |webhook, project|
+      logger.info("Published Request", :post_commit_request_id => webhook.workflow_id, :project_id => webhook.project_id)
+      Watchman.increment("IncommingHooks.processed", { external: true })
+      notify_repository_changes(project, webhook_filter, logger)
+    end
 
     true
   rescue Semaphore::RepoHost::Hooks::Intake::Publisher::Error => e
