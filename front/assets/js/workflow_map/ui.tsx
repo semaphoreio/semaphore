@@ -2,7 +2,7 @@ import { ComponentChildren } from "preact";
 import type {} from "../custom_types/time_ago";
 import { useState } from "preact/hooks";
 import { Block, Job, Pipeline, STATUSES, STATUS_LABEL, Status, blockStatus, blockSummary, countJobs, formatAgo, formatDuration, paramsOf, stopReason } from "./model";
-import { focus, hits, now, query } from "./store";
+import { focus, hits, now, popover, query, togglePopover } from "./store";
 import { JOB_ROW_H, jobRows } from "./lines";
 
 export const StatusIcon = ({ status, size = 16 }: { status: Status, size?: number, }) => {
@@ -213,14 +213,16 @@ export const differingParams = (runs: Pipeline[]) => {
   return new Set([...names].filter((name) => new Set(runs.map((r) => paramsOf(r).find((v) => v.name === name)?.value ?? ``)).size > 1));
 };
 
-export const Params = ({ p, className, query = ``, first = new Set() }: { p: Pipeline, className: string, query?: string, first?: Set<string>, }) => {
+export const Params = ({ p, className, query = ``, first = new Set(), menu = false }: { p: Pipeline, className: string, query?: string, first?: Set<string>, menu?: boolean, }) => {
   const all = paramsOf(p);
   if (!all.length) return null;
   const rank = (v: { name: string, value: string, }) => (query && `${v.name}=${v.value}`.toLowerCase().includes(query) ? 0 : first.has(v.name) ? 1 : 2);
   const shown = [...all].sort((a, b) => rank(a) - rank(b));
+  const tip = all.map((v) => `${v.name}=${v.value}`).join(`\n`);
+  const rest = all.length - PARAMS_SHOWN;
   return (
-    <span className={className} title={all.map((v) => `${v.name}=${v.value}`).join(`\n`)}>
-      <span className="wf-map-params-list">
+    <span className={className} title={menu ? undefined : tip}>
+      <span className="wf-map-params-list" title={menu ? tip : undefined}>
         {shown.slice(0, PARAMS_SHOWN).map((v) => (
           <span key={v.name} className="wf-map-param">
             <span className="wf-map-param-name">{v.name}=</span>
@@ -228,7 +230,21 @@ export const Params = ({ p, className, query = ``, first = new Set() }: { p: Pip
           </span>
         ))}
       </span>
-      {all.length > PARAMS_SHOWN && <span className="wf-map-params-more">+{all.length - PARAMS_SHOWN} more</span>}
+      {rest > 0 && !menu && <span className="wf-map-params-more">+{rest} more</span>}
+      {rest > 0 && menu && (
+        <button
+          className="wf-map-params-more"
+          data-popover-trigger=""
+          aria-haspopup="dialog"
+          aria-expanded={popover.value?.kind === `params` && popover.value.id === p.id}
+          onClick={(e) => {
+            e.stopPropagation();
+            togglePopover(`params`, p.id, e.currentTarget);
+          }}
+        >
+          +{rest} more
+        </button>
+      )}
     </span>
   );
 };

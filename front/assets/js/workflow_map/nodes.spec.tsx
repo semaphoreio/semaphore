@@ -124,7 +124,7 @@ describe(`map node parts`, () => {
 
     await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }}/>);
     expect(root.querySelector(`.wf-map-pipeline-params`).textContent).to.equal(`CHANNEL=betaIMAGE=base-2`);
-    expect(root.querySelector(`.wf-map-pipeline-params`).getAttribute(`title`)).to.equal(`CHANNEL=beta\nIMAGE=base-2`);
+    expect(root.querySelector(`.wf-map-pipeline-params .wf-map-params-list`).getAttribute(`title`)).to.equal(`CHANNEL=beta\nIMAGE=base-2`);
     expect(root.querySelector(`.wf-map-params-more`)).to.equal(null);
 
     await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 0, y: 0 }}/>);
@@ -139,7 +139,7 @@ describe(`map node parts`, () => {
     expect([...root.querySelectorAll(`.wf-map-param`)].map((e) => e.textContent)).to.deep.equal([`TAG=v1`, `A_FLAG=on`]);
   });
 
-  test(`an open pipeline with many parameters shows the first two in its header, a count of the rest, and all of them on hover`, async () => {
+  test(`an open pipeline with many parameters shows the first two in its header, all of them on hover, and a button with a count of the rest that opens the full list`, async () => {
     const url = `https://registry.example.com/platform/backend/images/api-server`;
     const seven = { TAG: `v2`, URL: url, REGION: `eu`, REPLICAS: `3`, FLAGS: `a,b`, DRY_RUN: `false`, CHANNEL: `#releases` };
     tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`, `PASSED`, seven)] };
@@ -151,8 +151,17 @@ describe(`map node parts`, () => {
       [[`wf-map-param-name`, `CHANNEL=`], [`wf-map-param-value`, `#releases`]],
       [[`wf-map-param-name`, `DRY_RUN=`], [`wf-map-param-value`, `false`]],
     ]);
-    expect(params.querySelector(`.wf-map-params-more`).textContent).to.equal(`+5 more`);
-    expect(params.getAttribute(`title`).split(`\n`)).to.deep.equal([`CHANNEL=#releases`, `DRY_RUN=false`, `FLAGS=a,b`, `REGION=eu`, `REPLICAS=3`, `TAG=v2`, `URL=${url}`]);
+    expect(params.querySelector(`.wf-map-params-list`).getAttribute(`title`).split(`\n`)).to.deep.equal([`CHANNEL=#releases`, `DRY_RUN=false`, `FLAGS=a,b`, `REGION=eu`, `REPLICAS=3`, `TAG=v2`, `URL=${url}`]);
+    expect(params.hasAttribute(`title`)).to.equal(false);
+    const more = params.querySelector<HTMLButtonElement>(`button.wf-map-params-more`);
+    expect([more.textContent, more.getAttribute(`aria-haspopup`), more.getAttribute(`aria-expanded`)]).to.deep.equal([`+5 more`, `dialog`, `false`]);
+    let bubbled = false;
+    root.addEventListener(`click`, () => (bubbled = true));
+    await act(() => more.click());
+    expect([popover.value?.kind, popover.value?.id, bubbled]).to.deep.equal([`params`, `run1`, false]);
+    expect(more.getAttribute(`aria-expanded`)).to.equal(`true`);
+    await act(() => more.click());
+    expect(popover.value).to.equal(null);
   });
 
   describe(`a group of the runs of one promotion`, () => {

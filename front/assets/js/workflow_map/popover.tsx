@@ -1,6 +1,7 @@
 import DOMPurify from "dompurify";
+import { Fragment } from "preact";
 import { useEffect } from "preact/hooks";
-import { Pipeline } from "./model";
+import { Pipeline, paramsOf, plural } from "./model";
 import { groupOf } from "./layout";
 import { PromotionRuns, Promotions } from "./promote";
 import { popover, workflow } from "./store";
@@ -28,6 +29,7 @@ export const Popover = () => {
       if (escape) document.querySelector<HTMLElement>(`[data-popover-trigger][aria-expanded="true"]`)?.focus();
       if (outside) popover.value = null;
     };
+    if (open.kind === `params`) document.querySelector<HTMLElement>(`.wf-map-params-dialog`)?.focus();
     document.addEventListener(`pointerdown`, close);
     document.addEventListener(`keydown`, close);
     return () => {
@@ -48,12 +50,29 @@ export const Popover = () => {
       </div>
     );
   }
-  if (!p || (open.kind === `promote` ? !p.promotions?.length : !p.errorHtml)) return null;
+  const params = p ? paramsOf(p) : [];
+  if (!p || (open.kind === `promote` ? !p.promotions?.length : open.kind === `params` ? !params.length : !p.errorHtml)) return null;
   const width = Math.min(open.kind === `promote` ? 340 : 480, window.innerWidth - 32);
   const top = open.kind === `promote` ? Math.min(open.y, window.innerHeight * 0.4) : open.y;
   return (
     <div className="wf-map-menu" style={{ width, left: Math.min(open.x, window.innerWidth - width - 16), top, maxHeight: window.innerHeight - top - 16 }}>
-      {open.kind === `promote` ? <Promotions key={p.id} p={p}/> : <PipelineError p={p}/>}
+      {open.kind === `promote` ? (
+        <Promotions key={p.id} p={p}/>
+      ) : open.kind === `params` ? (
+        <div className="wf-map-params-dialog" role="dialog" aria-label={`Parameters of ${p.name}`} tabIndex={-1}>
+          <div className="wf-map-menu-head">{plural(params.length, `parameter`)}</div>
+          <dl className="wf-map-params-table">
+            {params.map((v) => (
+              <Fragment key={v.name}>
+                <dt>{v.name}</dt>
+                <dd>{v.value}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        </div>
+      ) : (
+        <PipelineError p={p}/>
+      )}
     </div>
   );
 };

@@ -14,7 +14,7 @@ export const tree = signal<ApiWorkflow | null>(null);
 export const details = signal<Record<string, ApiPipelineDetail>>({});
 export const loadError = signal<string | null>(null);
 export const layoutError = signal<string | null>(null);
-export const popover = signal<{ kind: `promote` | `error` | `runs`, id: string, x: number, y: number, beside?: { left: number, right: number, top: number, }, } | null>(null);
+export const popover = signal<{ kind: `promote` | `error` | `runs` | `params`, id: string, x: number, y: number, beside?: { left: number, right: number, top: number, }, } | null>(null);
 export const showSkipped = signal(false);
 export const workflow = computed(() => (tree.value ? buildWorkflow(tree.value, details.value, !showSkipped.value) : null));
 export const now = signal(Math.floor(Date.now() / 1000));
@@ -154,7 +154,7 @@ export function resetState(selectedPipelineId: string) {
   selected.value = selectedPipelineId;
 }
 
-export function togglePopover(kind: `promote` | `error` | `runs`, id: string, anchor: Element, beside?: Element) {
+export function togglePopover(kind: `promote` | `error` | `runs` | `params`, id: string, anchor: Element, beside?: Element) {
   const open = popover.value;
   const r = anchor.getBoundingClientRect();
   const b = beside?.getBoundingClientRect();

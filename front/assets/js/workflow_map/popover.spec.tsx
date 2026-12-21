@@ -337,3 +337,51 @@ describe(`runs pop-up of a promotion group`, () => {
     }
   });
 });
+
+describe(`parameters pop-up of a pipeline`, () => {
+  let root: HTMLElement;
+  const url = `https://registry.example.com/platform/backend/images/api-server-with-a-long-name`;
+
+  beforeEach(async () => {
+    resetState(`ci`);
+    const params = { REPLICAS: `3`, URL: url, DRY_RUN: `false`, EMPTY: `` };
+    tree.value = {
+      root_pipeline_id: `ci`,
+      pipelines: [pipeline(`ci`, `Build & test`, null), { ...pipeline(`deploy`, `Deploy`, `ci`), parameters: Object.entries(params).map(([name, value]) => ({ name, value })) }],
+    };
+    details.value = { ci: detail(`ci`, [`Deploy`]), deploy: detail(`deploy`, []) };
+    root = document.createElement(`div`);
+    document.body.appendChild(root);
+    await act(() => render(<Popover/>, root));
+  });
+
+  afterEach(() => {
+    render(null, root);
+    root.remove();
+    popover.value = null;
+    tree.value = null;
+    details.value = {};
+  });
+
+  test(`lists every set parameter in full, name beside value, under their count, and takes the focus`, async () => {
+    await act(() => {
+      popover.value = { kind: `params`, id: `deploy`, x: 0, y: 0 };
+    });
+    const dialog = root.querySelector(`.wf-map-params-dialog`);
+    expect([dialog.getAttribute(`role`), dialog.getAttribute(`aria-label`)]).to.deep.equal([`dialog`, `Parameters of Deploy`]);
+    expect(dialog.querySelector(`.wf-map-menu-head`).textContent).to.equal(`3 parameters`);
+    expect([...dialog.querySelectorAll(`.wf-map-params-table > *`)].map((e) => [e.tagName, e.textContent])).to.deep.equal([
+      [`DT`, `DRY_RUN`], [`DD`, `false`],
+      [`DT`, `REPLICAS`], [`DD`, `3`],
+      [`DT`, `URL`], [`DD`, url],
+    ]);
+    expect(document.activeElement).to.equal(dialog);
+  });
+
+  test(`shows nothing for a pipeline without parameters`, async () => {
+    await act(() => {
+      popover.value = { kind: `params`, id: `ci`, x: 0, y: 0 };
+    });
+    expect(root.querySelector(`.wf-map-menu`)).to.equal(null);
+  });
+});

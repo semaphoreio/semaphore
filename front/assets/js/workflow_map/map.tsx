@@ -434,7 +434,7 @@ export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
     </div>
     <div className="wf-map-pipeline-row wf-map-pipeline-sub">
       <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
-      <Params p={p} className="wf-map-pipeline-params" first={differingParams(groupOf(p)?.promotion.pipelines ?? [])}/>
+      <Params p={p} className="wf-map-pipeline-params" first={differingParams(groupOf(p)?.promotion.pipelines ?? [])} menu/>
       <StopReason
         p={p}
         open={openDetails.value.has(p.id)}

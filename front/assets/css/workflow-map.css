@@ -1015,6 +1015,55 @@ a.wf-map-triggered:hover {
   color: #677278;
 }
 
+button.wf-map-params-more {
+  padding: 0 4px;
+  border: 1px solid #D3DADE;
+  border-radius: 4px;
+  background: #fff;
+  font-size: inherit;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+button.wf-map-params-more:hover {
+  background: #F1F4F5;
+}
+
+button.wf-map-params-more:focus-visible {
+  outline: 2px solid var(--wf-map-select);
+  outline-offset: 1px;
+}
+
+.wf-map-params-dialog:focus {
+  outline: none;
+}
+
+.wf-map-params-table {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  margin: 0;
+  font-family: "Jetbrains Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+  font-size: 12px;
+}
+
+.wf-map-params-table > dt,
+.wf-map-params-table > dd {
+  margin: 0;
+  padding: 6px 12px;
+  border-top: 1px solid #E5E8EA;
+  overflow-wrap: anywhere;
+}
+
+.wf-map-params-table > dt {
+  max-width: 180px;
+  color: #677278;
+}
+
+.wf-map-params-table > dd {
+  font-weight: 600;
+  color: #202B30;
+}
+
 .wf-map-pipeline-sub > .wf-map-reason {
   margin: 0 auto 0 8px;
 }
