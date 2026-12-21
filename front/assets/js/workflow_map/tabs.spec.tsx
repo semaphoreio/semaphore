@@ -63,12 +63,14 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
   test(`puts a count of the failed after jobs on the After tab once the after pipeline has failed, apart from its time`, async () => {
     const p = pipeline({ init: true, after: true });
     const after = p.blocks[1];
-    const fails = () => tabs().map((t) => t.querySelector(`.wf-map-tab-fails`)?.textContent ?? null);
+    const fails = () => tabs().map((t) => t.querySelector(`.wf-map-tab-fails`)?.lastChild.textContent ?? null);
     after.jobs = [after.jobs[0], { ...after.jobs[0], key: `p/after#1`, status: `failed` }, { ...after.jobs[0], key: `p/after#2`, status: `passed` }];
     await show(p);
     expect(fails()).to.deep.equal([null, null, `2`]);
     const badge = tabs()[2].querySelector(`.wf-map-tab-fails`);
     expect(badge.getAttribute(`aria-label`)).to.equal(`2 failed jobs`);
+    expect(badge.firstElementChild.textContent).to.equal(`warning`);
+    expect(badge.firstElementChild.className).to.equal(`material-symbols-outlined`);
     expect(badge.nextElementSibling.className).to.include(`wf-map-time`);
     expect(badge.previousElementSibling.className).to.equal(`wf-map-tab-label`);
 

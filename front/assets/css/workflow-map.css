@@ -596,7 +596,8 @@
   color: var(--wf-map-after-ink);
 }
 
-.wf-map-after-mark .material-symbols-outlined {
+.wf-map-after-mark .material-symbols-outlined,
+.wf-map-tab-fails .material-symbols-outlined {
   font-size: 12px;
   font-variation-settings: "FILL" 1, "wght" 600;
 }
@@ -604,6 +605,7 @@
 .wf-map-tab-fails {
   display: inline-flex;
   align-items: center;
+  gap: 2px;
   justify-content: center;
   min-width: 16px;
   height: 16px;

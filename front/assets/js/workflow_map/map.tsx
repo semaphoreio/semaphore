@@ -302,6 +302,7 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
           <span className="wf-map-tab-label">{t.label}</span>
           {t.id === `after` && afterFailed > 0 && (
             <span className="wf-map-tab-fails" role="img" aria-label={plural(afterFailed, `failed job`)}>
+              <span className="material-symbols-outlined" aria-hidden="true">warning</span>
               {afterFailed}
             </span>
           )}
