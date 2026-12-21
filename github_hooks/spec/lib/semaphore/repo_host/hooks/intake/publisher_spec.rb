@@ -86,6 +86,20 @@ RSpec.describe Semaphore::RepoHost::Hooks::Intake::Publisher do
     proxy&.close
   end
 
+  it "reconnects on the next publish after the broker closes the connection" do
+    described_class.publish([build_intake_webhook(project)])
+    session, channel, loss = %i[@session @channel @connection_loss].map { |name| described_class.instance_variable_get(name) }
+
+    # A second channel.open for an open channel is a connection error, so the broker closes the connection.
+    session.send_frame(AMQ::Protocol::Channel::Open.encode(channel.id, ""))
+    deadline = Time.current + 3
+    sleep(0.01) until loss.occurred? || Time.current > deadline
+
+    expect(loss.occurred?).to be(true)
+    described_class.publish([build_intake_webhook(project)])
+    expect(intake_queue_depth).to eq(2)
+  end
+
   it "records a lost connection and returns nil from #raise, as Thread#raise does for Bunny's reader" do
     loss = described_class::ConnectionLoss.new
 

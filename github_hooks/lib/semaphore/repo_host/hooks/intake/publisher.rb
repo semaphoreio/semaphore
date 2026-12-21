@@ -68,7 +68,10 @@ module Semaphore::RepoHost::Hooks::Intake
         close
         @pid = Process.pid
         @connection_loss = ConnectionLoss.new
+        # Bunny's own recovery stays off after a network failure and after a close sent by the broker,
+        # so every lost connection reaches ConnectionLoss and the next publish reconnects.
         @session = Bunny.new(App.amqp_url, :automatically_recover => false,
+                                           :recover_from_connection_close => false,
                                            :session_error_handler => @connection_loss,
                                            :continuation_timeout => CONFIRM_TIMEOUT.in_milliseconds.to_i,
                                            :connection_timeout => CONFIRM_TIMEOUT.to_i)
