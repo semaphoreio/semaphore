@@ -24,6 +24,8 @@ export interface MapLayout {
 
 export const GROUP = { w: 340, row: 28, gap: 2, foot: 28 };
 export const rowTop = (i: number) => i * (GROUP.row + GROUP.gap);
+export const GROUP_ROWS = 10;
+export const groupRows = (promotion: Promotion, isOpen: (p: Pipeline) => boolean) => promotion.pipelines.filter((p, i) => i < GROUP_ROWS || isOpen(p) || p.children.length > 0);
 const INLINE = { "elk.edgeLabels.inline": `true` };
 
 export const runNumber = (promotion: Promotion, run: Pipeline) => [...promotion.pipelines].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)).indexOf(run) + 1;
@@ -158,7 +160,12 @@ export async function layoutMap(
   const room = perTab.map((all) => all && { width: Math.max(MIN_OPEN_W, ...all.map((g) => g.width)), height: Math.max(...all.map((g) => g.height)) });
   const groups = [...new Map(wf.pipelines.map(groupOf).filter(Boolean).map((g) => [g.id, g])).values()];
   const size = new Map(wf.pipelines.map((p, i) => [p.id, room[i] ? { w: room[i].width, h: room[i].height } : closed]));
-  const frames = new Map(groups.map((g) => [g.id, { w: GROUP.w, h: rowTop(g.promotion.pipelines.length) + GROUP.foot }]));
+  const frames = new Map(
+    groups.map((g) => {
+      const rows = groupRows(g.promotion, isOpen);
+      return [g.id, { w: GROUP.w, h: rowTop(rows.length) + GROUP.foot, rows }];
+    })
+  );
   const out = (p: Pipeline) => {
     const g = groupOf(p);
     return g && !isOpen(p) ? `${g.id}/${p.id}` : p.id;
@@ -190,7 +197,7 @@ export async function layoutMap(
           layoutOptions: { "elk.portConstraints": `FIXED_POS` },
           ports: [
             { id: `${g.id}/in`, x: 0, y: GROUP.row / 2, width: 0, height: 0 },
-            ...g.promotion.pipelines.map((r, i) => ({ id: `${g.id}/${r.id}`, x: f.w, y: rowTop(i) + GROUP.row / 2, width: 0, height: 0 })),
+            ...f.rows.map((r, i) => ({ id: `${g.id}/${r.id}`, x: f.w, y: rowTop(i) + GROUP.row / 2, width: 0, height: 0 })),
           ],
         },
         ...own,

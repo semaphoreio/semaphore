@@ -3,7 +3,7 @@ import { after, before, describe, test } from "mocha";
 import { Worker as ElkWorker } from "elkjs/lib/elk-worker.min.js";
 
 import { ApiPromotionEvent, Block, Pipeline, Promotion, Workflow } from "./model";
-import { GROUP, MIN_OPEN_W, MapLayout, groupLabel, initLayout, layoutMap, promotionLabel, rowTop } from "./layout";
+import { GROUP, GROUP_ROWS, MIN_OPEN_W, MapLayout, groupLabel, initLayout, layoutMap, promotionLabel, rowTop } from "./layout";
 
 const CLOSED = { w: 300, h: 72 };
 const SIZE = { w: 240, h: 80 };
@@ -28,7 +28,7 @@ const workflowOf = (blocks: [string, string[]][]) => {
 
 const promoted = (runs: number) => {
   const root = { id: `ci`, name: `Build`, parent: null, blocks: [], promotions: [] } as unknown as Pipeline;
-  const kids = Array.from({ length: runs }, (_, i) => ({ id: `run${i + 1}`, name: `Deploy`, parent: root, blocks: [], promotions: [], trigger: `PROMOTION`, attempt: i + 1 }) as unknown as Pipeline);
+  const kids = Array.from({ length: runs }, (_, i) => ({ id: `run${i + 1}`, name: `Deploy`, parent: root, children: [], blocks: [], promotions: [], trigger: `PROMOTION`, attempt: i + 1 }) as unknown as Pipeline);
   root.promotions = [{ name: `Deploy`, pipelines: kids, events: kids.map((k) => ({ pipeline_id: k.id, auto: false, author: `Ana` })) } as unknown as Promotion];
   return { pipelines: [root, ...kids] } as unknown as Workflow;
 };
@@ -164,6 +164,28 @@ describe(`layoutMap`, () => {
     expect(L.routes.get(`ci=>group:ci:Deploy`).at(-1)).to.deep.equal({ x: group.x, y: group.y + GROUP.row / 2 });
   });
 
+  test(`shows the newest runs of a group up to a limit, plus any run that is open or has a line going out of it`, async () => {
+    const wf = promoted(GROUP_ROWS + 3);
+    const id = `group:ci:Deploy`;
+    const closed = await layout(wf, false);
+    expect(closed.groups.get(id).h).to.equal(rowTop(GROUP_ROWS) + GROUP.foot);
+
+    const last = wf.pipelines.at(-1);
+    const open = await layoutMap(wf, (p) => p === last, () => SIZE, CLOSED);
+    const group = open.groups.get(id);
+    expect(group.h).to.equal(rowTop(GROUP_ROWS + 1) + GROUP.foot);
+    expect(open.routes.get(`${id}=>${last.id}`)[0]).to.deep.equal({ x: group.x + group.w, y: group.y + rowTop(GROUP_ROWS) + GROUP.row / 2 });
+
+    const parent = wf.pipelines.at(-2);
+    const rerun = { id: `rerun`, name: `Deploy`, parent, children: [], blocks: [], promotions: [], trigger: `PIPELINE_PARTIAL_RERUN`, attempt: 1 } as unknown as Pipeline;
+    wf.pipelines.push(rerun);
+    parent.children.push(rerun);
+    const withRerun = await layout(wf, false);
+    const g2 = withRerun.groups.get(id);
+    expect(g2.h).to.equal(rowTop(GROUP_ROWS + 1) + GROUP.foot);
+    expect(withRerun.routes.get(`${parent.id}=>rerun`)[0]).to.deep.equal({ x: g2.x + g2.w, y: g2.y + rowTop(GROUP_ROWS) + GROUP.row / 2 });
+  });
+
   test(`keeps a promotion that ran once as a plain card on its own line`, async () => {
     const L = await layout(promoted(1), false);
     expect(L.groups.size).to.equal(0);
@@ -184,8 +206,9 @@ describe(`layoutMap`, () => {
   test(`starts the line out of a closed run at its row on the group's right edge, and out of an open run at the run`, async () => {
     const wf = promoted(2);
     const run1 = wf.pipelines[1];
-    const rerun = { id: `rerun`, name: `Deploy`, parent: run1, blocks: [], promotions: [], trigger: `PIPELINE_PARTIAL_RERUN`, attempt: 1 } as unknown as Pipeline;
+    const rerun = { id: `rerun`, name: `Deploy`, parent: run1, children: [], blocks: [], promotions: [], trigger: `PIPELINE_PARTIAL_RERUN`, attempt: 1 } as unknown as Pipeline;
     wf.pipelines.push(rerun);
+    run1.children.push(rerun);
     const closed = await layout(wf, false);
     const group = closed.groups.get(`group:ci:Deploy`);
     expect(closed.routes.get(`run1=>rerun`)[0]).to.deep.equal({ x: group.x + group.w, y: group.y + GROUP.row / 2 });

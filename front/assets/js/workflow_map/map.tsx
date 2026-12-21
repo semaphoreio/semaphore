@@ -4,7 +4,7 @@ import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
 import { Block, Pipeline, Promotion, Status, Workflow, afterFails, blockStatus, formatAgo, pipelineJobs, plural, rollup, stopReason } from "./model";
 import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
-import { GROUP, MapLayout, Point, Tab, groupLabel, groupOf, layoutMap, promotionLabel, rowTop, runNumber, tabBlocks } from "./layout";
+import { GROUP, GROUP_ROWS, MapLayout, Point, Tab, groupLabel, groupOf, groupRows, layoutMap, promotionLabel, rowTop, runNumber, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
 import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, exactTime, latestRerun, plainClick, rerunLabel } from "./ui";
@@ -331,11 +331,12 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
 
 export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promotion, at: Point, }) => {
   const h = hits.value;
+  const total = promotion.pipelines.length;
   return (
     <div className="wf-map-group">
       <span className="material-symbols-outlined wf-map-group-icon" aria-hidden="true">stacks</span>
       <ul className="wf-map-group-rows" aria-label={`Runs of ${promotion.name}`}>
-        {promotion.pipelines.map((p) => {
+        {groupRows(promotion, (p) => openPipelines.value.has(p.id)).map((p) => {
           const event = promotion.events.find((e) => e.pipeline_id === p.id);
           const who = event?.auto ? `auto-promoted` : event?.author ?? `someone`;
           const number = runNumber(promotion, p);
@@ -386,7 +387,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
         onClick={(e) => togglePopover(`runs`, id, e.currentTarget, e.currentTarget.closest(`.wf-map-group`))}
       >
         <span className="material-symbols-outlined" aria-hidden="true">search</span>
-        Filter runs
+        {total > GROUP_ROWS ? `Show all ${total} runs` : `Filter runs`}
       </button>
     </div>
   );
@@ -399,7 +400,7 @@ const GroupNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Nod
     <>
       <Handle type="target" id="in" position={Position.Left} isConnectable={false} style={{ top: GROUP.row / 2 }}/>
       <GroupList id={data.id} promotion={g.promotion} at={{ x: positionAbsoluteX, y: positionAbsoluteY }}/>
-      {g.promotion.pipelines.map((p, i) => (
+      {groupRows(g.promotion, (p) => openPipelines.value.has(p.id)).map((p, i) => (
         <Handle key={p.id} type="source" id={p.id} position={Position.Right} isConnectable={false} style={{ top: rowTop(i) + GROUP.row / 2 }}/>
       ))}
     </>

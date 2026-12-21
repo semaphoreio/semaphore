@@ -4,7 +4,7 @@ import { JSX, render } from "preact";
 import { act } from "preact/test-utils";
 
 import { CardBar, CardMeta, EdgeKey, EdgeTag, GroupList, PipelineHead, build, edgeLook, laidOut, openPipelines, target } from "./map";
-import { MapLayout, groupOf } from "./layout";
+import { GROUP_ROWS, MapLayout, groupOf } from "./layout";
 import { ApiPipelineDetail, Status } from "./model";
 import { details, now, popover, query, resetState, selected, tree, workflow } from "./store";
 
@@ -225,6 +225,22 @@ describe(`map node parts`, () => {
       expect(filter.dataset.tippyContent).to.equal(`Filters the runs by name, parameter or person`);
       await act(() => filter.click());
       expect(popover.value).to.include({ kind: `runs`, id: g.id });
+    });
+
+    test(`shows the newest runs up to a limit and offers the whole list in place of the filter, keeping an opened older run`, async () => {
+      const n = GROUP_ROWS + 2;
+      const ids = Array.from({ length: n }, (_, i) => `run${i + 1}`);
+      tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), ...ids.map((id) => pipeline(id, `ci`))] };
+      details.value = { ci: detail(`ci`, ids) };
+      const g = groupOf(pipelineOf(`run1`));
+      await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);
+      expect(rows().map((r) => r.querySelector(`.wf-map-attempt`).textContent)).to.deep.equal(ids.slice(2).reverse().map((id) => `#${id.slice(3)}`));
+      expect(root.querySelector(`.wf-map-group-filter`).textContent).to.equal(`searchShow all ${n} runs`);
+
+      openPipelines.value = new Set([`run1`]);
+      await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);
+      expect(rows().map((r) => r.querySelector(`.wf-map-attempt`).textContent).slice(-2)).to.deep.equal([`#3`, `#1`]);
+      openPipelines.value = new Set();
     });
 
     test(`dims the lines of the runs a search does not match`, async () => {
