@@ -1,9 +1,9 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Pipeline, Promotion, formatAgo, paramsOf } from "./model";
+import { Pipeline, Promotion, formatAgo } from "./model";
 import { runNumber } from "./layout";
 import { focusOn, now, popover, promote, togglePopover } from "./store";
-import { Duration, Name, StatusIcon, TimeAgo } from "./ui";
+import { Duration, Name, Params, StatusIcon, TimeAgo } from "./ui";
 
 export const promoting = signal<{ pipeline: Pipeline, promotion: Promotion, } | null>(null);
 
@@ -72,37 +72,30 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
       />
       {!runs.length && <p className="wf-map-promotion-none">No run matches “{filter.trim()}”</p>}
       <ul className="wf-map-run-rows" aria-label={`Runs of ${promotion.name}`}>
-        {runs.map((run) => {
-          const params = paramsOf(run);
-          return (
-            <li key={run.id}>
-              <a
-                className="wf-map-run-row"
-                href={`?pipeline_id=${run.id}`}
-                title={`Show run #${runNumber(promotion, run)} on the map`}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                  e.preventDefault();
-                  popover.value = null;
-                  focusOn(`pipeline`, run.id);
-                }}
-              >
-                <StatusIcon status={run.status} size={14}/>
-                <span className="wf-map-run-number">#{runNumber(promotion, run)}</span>
-                <span className="wf-map-run-text">
-                  {params.length > 0 && (
-                    <span className="wf-map-run-params">
-                      {params.map((v) => <span key={v.name}>{v.name}={v.value}</span>)}
-                    </span>
-                  )}
-                  <span className="wf-map-run-who">{who(run)}</span>
-                </span>
-                <Duration start={run.runningAt} end={run.doneAt} running={run.status === `running`}/>
-                <span className="wf-map-run-ago">{run.createdAt && formatAgo(now.value - run.createdAt)}</span>
-              </a>
-            </li>
-          );
-        })}
+        {runs.map((run) => (
+          <li key={run.id}>
+            <a
+              className="wf-map-run-row"
+              href={`?pipeline_id=${run.id}`}
+              title={`Show run #${runNumber(promotion, run)} on the map`}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                popover.value = null;
+                focusOn(`pipeline`, run.id);
+              }}
+            >
+              <StatusIcon status={run.status} size={14}/>
+              <span className="wf-map-run-number">#{runNumber(promotion, run)}</span>
+              <span className="wf-map-run-text">
+                <Params p={run} className="wf-map-run-params" query={q}/>
+                <span className="wf-map-run-who">{who(run)}</span>
+              </span>
+              <Duration start={run.runningAt} end={run.doneAt} running={run.status === `running`}/>
+              <span className="wf-map-run-ago">{run.createdAt && formatAgo(now.value - run.createdAt)}</span>
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
   );

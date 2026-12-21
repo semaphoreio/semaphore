@@ -123,10 +123,23 @@ describe(`map node parts`, () => {
 
     await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }}/>);
     expect(root.querySelector(`.wf-map-pipeline-params`).textContent).to.equal(`CHANNEL=betaIMAGE=base-2`);
-    expect(root.querySelector(`.wf-map-pipeline-params`).getAttribute(`title`)).to.equal(`CHANNEL=beta IMAGE=base-2`);
+    expect(root.querySelector(`.wf-map-pipeline-params`).getAttribute(`title`)).to.equal(`CHANNEL=beta\nIMAGE=base-2`);
+    expect(root.querySelector(`.wf-map-params-more`)).to.equal(null);
 
     await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 0, y: 0 }}/>);
     expect(root.querySelector(`.wf-map-pipeline-params`)).to.equal(null);
+  });
+
+  test(`an open pipeline with many parameters shows the first two in its header, a count of the rest, and all of them on hover`, async () => {
+    const url = `https://registry.example.com/platform/backend/images/api-server`;
+    const seven = { TAG: `v2`, URL: url, REGION: `eu`, REPLICAS: `3`, FLAGS: `a,b`, DRY_RUN: `false`, CHANNEL: `#releases` };
+    tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`, `PASSED`, seven)] };
+    details.value = { ci: detail(`ci`, [`run1`]), run1: detail(`run1`, []) };
+    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }}/>);
+    const params = root.querySelector(`.wf-map-pipeline-params`);
+    expect([...params.querySelectorAll(`.wf-map-param`)].map((e) => e.textContent)).to.deep.equal([`CHANNEL=#releases`, `DRY_RUN=false`]);
+    expect(params.querySelector(`.wf-map-params-more`).textContent).to.equal(`+5 more`);
+    expect(params.getAttribute(`title`).split(`\n`)).to.deep.equal([`CHANNEL=#releases`, `DRY_RUN=false`, `FLAGS=a,b`, `REGION=eu`, `REPLICAS=3`, `TAG=v2`, `URL=${url}`]);
   });
 
   describe(`a group of the runs of one promotion`, () => {

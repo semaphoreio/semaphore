@@ -225,6 +225,18 @@ describe(`runs pop-up of a promotion group`, () => {
     expect(root.querySelector(`.wf-map-promotion-none`).textContent).to.equal(`No run matches “nightly”`);
   });
 
+  test(`shows two parameters of a run and a count of the rest, putting the ones the filter matches first`, async () => {
+    const params = { A_FLAG: `on`, B_MODE: `fast`, REGION: `eu`, URL: `https://registry.example.com/images/api` };
+    await show([run(1, `PASSED`, `Ana Novak`, params), run(2, `PASSED`, `Ana Novak`, {})]);
+    const shown = () => [...root.querySelectorAll(`.wf-map-run-row .wf-map-param`)].map((e) => e.textContent);
+    expect(shown()).to.deep.equal([`A_FLAG=on`, `B_MODE=fast`]);
+    expect(root.querySelector(`.wf-map-run-row .wf-map-params-more`).textContent).to.equal(`+2 more`);
+    await type(`Registry`);
+    expect(shown()).to.deep.equal([`URL=https://registry.example.com/images/api`, `A_FLAG=on`]);
+    await type(`eu`);
+    expect(shown()).to.deep.equal([`REGION=eu`, `A_FLAG=on`]);
+  });
+
   test(`shows a run on the map and closes when a row is clicked, and links each row to its run`, async () => {
     await show(six().slice(0, 2));
     const row = root.querySelector<HTMLAnchorElement>(`.wf-map-run-row`);

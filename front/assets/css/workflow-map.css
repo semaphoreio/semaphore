@@ -964,20 +964,47 @@ a.wf-map-triggered:hover {
   margin-right: 0;
 }
 
-.wf-map-pipeline-params {
-  flex: 0 1 auto;
+.wf-map-pipeline-meta:has(+ .wf-map-pipeline-params) {
+  flex-shrink: 0;
+  max-width: 40%;
+}
+
+.wf-map-pipeline-params,
+.wf-map-run-params {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   min-width: 0;
-  margin: 0 auto 0 10px;
-  overflow: hidden;
   font-family: "Jetbrains Mono", "SFMono-Regular", Consolas, Menlo, monospace;
-  font-size: 12px;
-  color: #495358;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.wf-map-pipeline-params > span + span {
-  margin-left: 8px;
+.wf-map-pipeline-params {
+  flex: 0 1 auto;
+  margin: 0 auto 0 10px;
+  font-size: 12px;
+  color: #495358;
+}
+
+.wf-map-params-list {
+  display: flex;
+  gap: 1ch;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.wf-map-param {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: max-content;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wf-map-params-more {
+  flex: none;
+  font-family: inherit;
+  color: #677278;
 }
 
 .wf-map-pipeline-sub > .wf-map-reason {
@@ -1403,11 +1430,6 @@ a.wf-map-job:hover {
 }
 
 .wf-map-run-params {
-  overflow-wrap: anywhere;
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 1ch;
-  font-family: "Jetbrains Mono", "SFMono-Regular", Consolas, Menlo, monospace;
   font-size: 11px;
   color: #677278;
 }

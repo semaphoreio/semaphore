@@ -1,7 +1,7 @@
 import { ComponentChildren } from "preact";
 import type {} from "../custom_types/time_ago";
 import { useState } from "preact/hooks";
-import { Block, Job, Pipeline, STATUSES, STATUS_LABEL, Status, blockStatus, blockSummary, countJobs, formatAgo, formatDuration, stopReason } from "./model";
+import { Block, Job, Pipeline, STATUSES, STATUS_LABEL, Status, blockStatus, blockSummary, countJobs, formatAgo, formatDuration, paramsOf, stopReason } from "./model";
 import { focus, hits, now, query } from "./store";
 import { JOB_ROW_H, jobRows } from "./lines";
 
@@ -205,6 +205,22 @@ export const PipelineTitle = ({ p, number }: { p: Pipeline, number?: number, }) 
     {(number || p.attempt > 1) && <span className="wf-map-attempt">#{number ?? p.attempt}</span>}
   </span>
 );
+
+export const PARAMS_SHOWN = 2;
+
+export const Params = ({ p, className, query = `` }: { p: Pipeline, className: string, query?: string, }) => {
+  const all = paramsOf(p).map((v) => `${v.name}=${v.value}`);
+  if (!all.length) return null;
+  const shown = query ? [...all].sort((a, b) => Number(b.toLowerCase().includes(query)) - Number(a.toLowerCase().includes(query))) : all;
+  return (
+    <span className={className} title={all.join(`\n`)}>
+      <span className="wf-map-params-list">
+        {shown.slice(0, PARAMS_SHOWN).map((text) => <span key={text} className="wf-map-param">{text}</span>)}
+      </span>
+      {all.length > PARAMS_SHOWN && <span className="wf-map-params-more">+{all.length - PARAMS_SHOWN} more</span>}
+    </span>
+  );
+};
 
 export const TimeAgo = ({ at }: { at: number, }) => {
   const datetime = new Date(at * 1000).toISOString();

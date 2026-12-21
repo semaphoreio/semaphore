@@ -2,12 +2,12 @@ import { JSX } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
-import { Block, Pipeline, Promotion, Status, Workflow, afterFails, blockStatus, formatAgo, paramsOf, pipelineJobs, plural, rollup, stopReason } from "./model";
+import { Block, Pipeline, Promotion, Status, Workflow, afterFails, blockStatus, formatAgo, pipelineJobs, plural, rollup, stopReason } from "./model";
 import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
 import { GROUP, MapLayout, Point, Tab, groupLabel, groupOf, layoutMap, promotionLabel, rowTop, runNumber, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
-import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, PipelineTitle, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, exactTime, plainClick } from "./ui";
+import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, Params, PipelineTitle, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, exactTime, plainClick } from "./ui";
 import { blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
@@ -416,11 +416,7 @@ export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
     </div>
     <div className="wf-map-pipeline-row wf-map-pipeline-sub">
       <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
-      {paramsOf(p).length > 0 && (
-        <span className="wf-map-pipeline-params" title={paramsOf(p).map((v) => `${v.name}=${v.value}`).join(` `)}>
-          {paramsOf(p).map((v) => <span key={v.name}>{v.name}={v.value}</span>)}
-        </span>
-      )}
+      <Params p={p} className="wf-map-pipeline-params"/>
       <StopReason
         p={p}
         open={openDetails.value.has(p.id)}
