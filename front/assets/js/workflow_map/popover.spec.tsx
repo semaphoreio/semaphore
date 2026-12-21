@@ -212,6 +212,7 @@ describe(`runs pop-up of a promotion group`, () => {
 
   test(`filters the runs by a parameter, by who started them or by the run's name, and leaves out empty values`, async () => {
     await show(six());
+    expect(filter().placeholder).to.equal(`Filter by name, parameter or person`);
     expect(rows()[0]).to.deep.equal([`#6`, `CHANNEL=beta`, `by Ana Novak`]);
     await type(`stable`);
     expect(rows().map((r) => r[0])).to.deep.equal([`#4`, `#1`]);

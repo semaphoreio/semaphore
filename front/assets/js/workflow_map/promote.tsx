@@ -65,7 +65,7 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
         ref={input}
         type="text"
         className="form-control form-control-small wf-map-promotion-filter"
-        placeholder="Filter by parameter or person"
+        placeholder="Filter by name, parameter or person"
         aria-label="Filter runs"
         value={filter}
         onInput={(e) => setFilter(e.currentTarget.value)}

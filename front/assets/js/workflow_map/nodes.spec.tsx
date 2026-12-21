@@ -152,6 +152,7 @@ describe(`map node parts`, () => {
       expect(root.textContent).to.not.match(/\d runs/);
       const filter = root.querySelector<HTMLButtonElement>(`.wf-map-group-filter`);
       expect(filter.textContent).to.equal(`searchFilter runs`);
+      expect(filter.dataset.tippyContent).to.equal(`Filters the runs by name, parameter or person`);
       await act(() => filter.click());
       expect(popover.value).to.include({ kind: `runs`, id: g.id });
     });

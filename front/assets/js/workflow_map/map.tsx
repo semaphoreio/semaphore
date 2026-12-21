@@ -348,7 +348,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
         data-popover-trigger=""
         aria-haspopup="dialog"
         aria-expanded={popover.value?.kind === `runs` && popover.value.id === id}
-        data-tippy-content="Filters the runs by parameter or person"
+        data-tippy-content="Filters the runs by name, parameter or person"
         onClick={(e) => togglePopover(`runs`, id, e.currentTarget, e.currentTarget.closest(`.wf-map-group`))}
       >
         <span className="material-symbols-outlined" aria-hidden="true">search</span>
