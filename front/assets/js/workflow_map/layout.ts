@@ -47,7 +47,8 @@ export const tabBlocks = (p: Pipeline, tab: Tab): Block[] =>
 const tabsOf = (p: Pipeline): Tab[] => [`run`, ...(p.initBlock ? [`init` as Tab] : []), ...(p.blocks?.some((b) => b.after) ? [`after` as Tab] : [])];
 
 export function promotionLabel(p: Pipeline) {
-  const promotion = p.trigger === `PIPELINE_PARTIAL_RERUN` ? null : p.parent?.promotions?.find((x) => x.pipelines.includes(p));
+  if (p.trigger === `PIPELINE_PARTIAL_RERUN`) return `partial rerun`;
+  const promotion = p.parent?.promotions?.find((x) => x.pipelines.includes(p));
   if (!promotion) return null;
   const event = promotion.events.find((e) => e.pipeline_id === p.id);
   const name = promotion.name.toLowerCase() === p.name.toLowerCase() ? null : promotion.name;

@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, test } from "mocha";
 import { JSX, render } from "preact";
 import { act } from "preact/test-utils";
 
-import { CardBar, CardMeta, GroupList, PipelineHead, openPipelines } from "./map";
-import { groupOf } from "./layout";
+import { CardBar, CardMeta, EdgeKey, EdgeTag, GroupList, PipelineHead, build, edgeLook, openPipelines } from "./map";
+import { MapLayout, groupOf } from "./layout";
 import { ApiPipelineDetail, Status } from "./model";
 import { details, now, popover, query, resetState, selected, tree, workflow } from "./store";
 
@@ -210,6 +210,78 @@ describe(`map node parts`, () => {
         rows()[1].dispatchEvent(new KeyboardEvent(`keydown`, { key: `Enter`, bubbles: true }));
       });
       expect([...openPipelines.value]).to.deep.equal([]);
+    });
+  });
+
+  describe(`the lines between pipelines`, () => {
+    const box = { x: 0, y: 0, w: 300, h: 72, open: false };
+    const layoutOf = (ids: string[], groups: string[] = []) =>
+      ({ pipelines: new Map(ids.map((id) => [id, box])), blocks: new Map(), routes: new Map(), labels: new Map(), groups: new Map(groups.map((g) => [g, box])) }) as MapLayout;
+    const promos = (ids: string[], groups: string[] = []) =>
+      build(workflow.value, layoutOf(ids, groups))
+        .edges.filter((e) => String(e.className).startsWith(`promo`))
+        .map((e) => [e.id, e.className, (e.data as { kind?: string, }).kind ?? null, (e.data as { label?: string, }).label ?? null]);
+
+    test(`say how each run started: promoted by a person, automatically, or a rerun of failed jobs`, () => {
+      tree.value = {
+        root_pipeline_id: `ci`,
+        pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`), { ...pipeline(`auto1`, `run1`), trigger: `AUTO_PROMOTION` }, { ...pipeline(`rerun1`, `run1`), trigger: `PIPELINE_PARTIAL_RERUN` }],
+      };
+      const run1 = detail(`run1`, [`auto1`]);
+      run1.promotions[0].events[0] = { ...run1.promotions[0].events[0], auto: true, author: null };
+      details.value = { ci: detail(`ci`, [`run1`]), run1, auto1: detail(`auto1`, []), rerun1: detail(`rerun1`, []) };
+      expect(promos([`ci`, `run1`, `auto1`, `rerun1`])).to.have.deep.members([
+        [`ci=>run1`, `promo manual`, `manual`, `by Ana Novak`],
+        [`run1=>auto1`, `promo auto`, `auto`, `auto-promoted`],
+        [`run1=>rerun1`, `promo rerun`, `rerun`, `partial rerun`],
+      ]);
+    });
+
+    test(`give the line into a group the group's kind, and none to the line from a group's row to the run opened from it`, () => {
+      tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`), pipeline(`run2`, `ci`)] };
+      details.value = { ci: detail(`ci`, [`run1`, `run2`]), run1: detail(`run1`, []), run2: detail(`run2`, []) };
+      expect(promos([`ci`, `run1`], [`group:ci:Deploy`])).to.have.deep.members([
+        [`ci=>group:ci:Deploy`, `promo manual`, `manual`, `by Ana Novak`],
+        [`group:ci:Deploy=>run1`, `promo opened`, null, null],
+      ]);
+    });
+
+    test(`colour a line by how its target is doing, end it in an arrow of that colour, and leave its dash alone`, () => {
+      tree.value = {
+        root_pipeline_id: `ci`,
+        pipelines: [pipeline(`ci`, null), { ...pipeline(`run1`, `ci`), state: `RUNNING` }, { ...pipeline(`run2`, `ci`), state: `QUEUING` }, pipeline(`run3`, `ci`, `FAILED`)],
+      };
+      expect(edgeLook(`manual`, `run1`)).to.deep.equal({ className: `wf-map-edge-running`, markerEnd: `url(#wf-map-arrow-running)` });
+      expect(edgeLook(`auto`, `run2`)).to.deep.equal({ className: `wf-map-edge-queued`, markerEnd: `url(#wf-map-arrow-queued)` });
+      expect(edgeLook(`rerun`, `run3`)).to.deep.equal({ className: `wf-map-edge-failed`, markerEnd: `url(#wf-map-arrow-failed)` });
+      expect(edgeLook(`manual`, `ci`)).to.deep.equal({ className: `wf-map-edge-done`, markerEnd: `url(#wf-map-arrow-done)` });
+      expect(edgeLook(undefined, `run1`)).to.deep.equal({ className: `wf-map-edge-running`, markerEnd: undefined });
+    });
+
+    test(`start a line's tag with an icon for how the run started`, async () => {
+      const tag = async (kind?: `manual` | `auto` | `rerun`) => {
+        await show(<EdgeTag kind={kind} label="x"/>);
+        return root.querySelector(`.wf-map-edge-kind`)?.textContent ?? null;
+      };
+      expect([await tag(`manual`), await tag(`auto`), await tag(`rerun`), await tag()]).to.deep.equal([`person`, `bolt`, `replay`, null]);
+      expect(root.querySelector(`.wf-map-name`).textContent).to.include(`x`);
+    });
+
+    test(`keep the legend behind a button, and define one arrow per status colour`, async () => {
+      await show(<EdgeKey/>);
+      expect([...root.querySelectorAll(`marker`)].map((m) => m.id)).to.deep.equal([`wf-map-arrow-done`, `wf-map-arrow-failed`, `wf-map-arrow-running`, `wf-map-arrow-queued`]);
+      const button = root.querySelector(`button`);
+      expect(button.getAttribute(`aria-expanded`)).to.equal(`false`);
+      expect(root.querySelector(`.wf-map-legend`)).to.equal(null);
+      await act(() => button.click());
+      expect(button.getAttribute(`aria-expanded`)).to.equal(`true`);
+      expect([...root.querySelectorAll(`.wf-map-legend-row`)].map((r) => r.textContent)).to.deep.equal([
+        `Promoted by a person`,
+        `Promoted automatically`,
+        `Rerun of failed jobs`,
+        `Run opened from a group`,
+        `Line colour: failed / running / waiting`,
+      ]);
     });
   });
 });

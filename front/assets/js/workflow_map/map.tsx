@@ -1,3 +1,4 @@
+import { JSX } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
@@ -493,23 +494,79 @@ function rounded(pts: Point[], r = 10) {
   return `${d} L${last.x},${last.y}`;
 }
 
-const flowing = (target: string) => {
+type EdgeKind = `manual` | `auto` | `rerun`;
+const KIND_ICON: Record<EdgeKind, string> = { manual: `person`, auto: `bolt`, rerun: `replay` };
+const TONES = [`done`, `failed`, `running`, `queued`] as const;
+
+export const edgeLook = (kind: EdgeKind | undefined, target: string) => {
   const wf = workflow.value;
   const b = wf?.blocks.get(target);
   const st = b ? blockStatus(b) : wf?.pipelineById.get(target)?.status;
-  return st === `running` || st === `queued` || st === `failed` ? `wf-map-edge-${st}` : ``;
+  const tone = st === `running` || st === `queued` || st === `failed` ? st : `done`;
+  return { className: `wf-map-edge-${tone}`, markerEnd: kind ? `url(#wf-map-arrow-${tone})` : undefined };
 };
 
-const RouteEdge = ({ id, data, source, target }: EdgeProps<Edge<{ points: Point[], label?: string, labelAt?: Point, }>>) => {
+export const EdgeTag = ({ kind, label }: { kind?: EdgeKind, label: string, }) => (
+  <>
+    {kind && <span className="material-symbols-outlined wf-map-edge-kind" aria-hidden="true">{KIND_ICON[kind]}</span>}
+    <Name>{label}</Name>
+  </>
+);
+
+export const EdgeKey = () => {
+  const [open, setOpen] = useState(false);
+  const line = (kind: string) => (
+    <svg width="44" height="12" aria-hidden="true">
+      <path d="M2,6 L34,6" className={`wf-map-legend-line ${kind}`}/>
+      {kind !== `opened` && <path d="M33,1 L42,6 L33,11 Z" className="wf-map-arrow-done"/>}
+    </svg>
+  );
+  const rows: { text: string, sample: JSX.Element, }[] = [
+    { text: `Promoted by a person`, sample: line(`manual`) },
+    { text: `Promoted automatically`, sample: line(`auto`) },
+    { text: `Rerun of failed jobs`, sample: line(`rerun`) },
+    { text: `Run opened from a group`, sample: line(`opened`) },
+    { text: `Line colour: failed / running / waiting`, sample: <span className="wf-map-legend-swatches">{[`failed`, `running`, `queued`].map((t) => <i key={t} className={`wf-map-st-${t}`}/>)}</span> },
+  ];
+  return (
+    <div className="wf-map-key">
+      <svg className="wf-map-arrow-defs" width="0" height="0" aria-hidden="true">
+        <defs>
+          {TONES.map((t) => (
+            <marker key={t} id={`wf-map-arrow-${t}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 Z" className={`wf-map-arrow-${t}`}/>
+            </marker>
+          ))}
+        </defs>
+      </svg>
+      <button className="btn btn-secondary btn-small" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Legend
+      </button>
+      {open && (
+        <div className="wf-map-legend" role="list" aria-label="What the lines mean">
+          {rows.map(({ text, sample }) => (
+            <div key={text} className="wf-map-legend-row" role="listitem">
+              {sample}
+              <span>{text}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const RouteEdge = ({ id, data, source, target }: EdgeProps<Edge<{ points: Point[], label?: string, labelAt?: Point, kind?: EdgeKind, }>>) => {
   const l = lineage.value;
   const state = !l || !source.startsWith(`${l.pipelineId}/`) ? `` : l.chain.has(source) && l.chain.has(target) ? `wf-map-edge-lit` : `wf-map-edge-faded`;
+  const look = edgeLook(data.kind, target);
   return (
     <>
-      <BaseEdge id={id} path={rounded(data.points)} className={`${state} ${flowing(target)}`}/>
+      <BaseEdge id={id} path={rounded(data.points)} className={`${state} ${look.className}`} markerEnd={look.markerEnd}/>
       {data.label && data.labelAt && (
         <EdgeLabelRenderer>
           <div className="wf-map-edge-label" style={{ transform: `translate(-50%, -50%) translate(${data.labelAt.x}px, ${data.labelAt.y}px)` }}>
-            <Name>{data.label}</Name>
+            <EdgeTag kind={data.kind} label={data.label}/>
           </div>
         </EdgeLabelRenderer>
       )}
@@ -520,7 +577,7 @@ const RouteEdge = ({ id, data, source, target }: EdgeProps<Edge<{ points: Point[
 const nodeTypes = { card: CardNode, pipeline: PipelineNode, block: BlockNode, promotion: GroupNode };
 const edgeTypes = { route: RouteEdge };
 
-function build(wf: Workflow, L: MapLayout) {
+export function build(wf: Workflow, L: MapLayout) {
   const nodes: Node[] = [];
   const edges: Edge[] = [];
   const from = (q: Pipeline) => {
@@ -549,7 +606,7 @@ function build(wf: Workflow, L: MapLayout) {
       const id = `${g.id}=>${p.id}`;
       edges.push({ id, type: `route`, source: g.id, sourceHandle: p.id, target: p.id, targetHandle: `in`, className: `promo opened`, focusable: false, data: { points: L.routes.get(id) ?? [] } });
     } else if (p.parent && from(p.parent)) {
-      const kind = p.trigger === `AUTO_PROMOTION` ? `auto` : p.trigger === `PIPELINE_PARTIAL_RERUN` ? `rerun` : `manual`;
+      const kind: EdgeKind = p.trigger === `AUTO_PROMOTION` ? `auto` : p.trigger === `PIPELINE_PARTIAL_RERUN` ? `rerun` : `manual`;
       const id = `${p.parent.id}=>${p.id}`;
       edges.push({
         id,
@@ -559,7 +616,7 @@ function build(wf: Workflow, L: MapLayout) {
         targetHandle: `in`,
         className: `promo ${kind}`,
         focusable: false,
-        data: { points: L.routes.get(id) ?? [], label: promotionLabel(p), labelAt: L.labels.get(id) },
+        data: { points: L.routes.get(id) ?? [], label: promotionLabel(p), labelAt: L.labels.get(id), kind },
       });
     }
   }
@@ -568,15 +625,16 @@ function build(wf: Workflow, L: MapLayout) {
     nodes.unshift({ id, type: `promotion`, position: { x: box.x, y: box.y }, width: box.w, height: box.h, style: CLICKABLE, data: { id }, draggable: false, selectable: false });
     if (!from(g.parent)) continue;
     const eid = `${g.parent.id}=>${id}`;
+    const kind: EdgeKind = g.promotion.events.every((e) => e.auto) ? `auto` : `manual`;
     edges.push({
       id: eid,
       type: `route`,
       ...from(g.parent),
       target: id,
       targetHandle: `in`,
-      className: `promo ${g.promotion.events.every((e) => e.auto) ? `auto` : `manual`}`,
+      className: `promo ${kind}`,
       focusable: false,
-      data: { points: L.routes.get(eid) ?? [], label: groupLabel(g.promotion), labelAt: L.labels.get(eid) },
+      data: { points: L.routes.get(eid) ?? [], label: groupLabel(g.promotion), labelAt: L.labels.get(eid), kind },
     });
   }
   return { nodes, edges };
@@ -739,6 +797,9 @@ const WorkflowMap = () => {
           return `wf-map-mm-${n.type} wf-map-st-${wf?.pipelineById.get(id)?.status ?? `pending`}`;
         }}
       />
+      <Panel position="top-left">
+        <EdgeKey/>
+      </Panel>
       <Panel position="top-right">
         <div className="wf-map-tools">
           <button className="btn btn-secondary btn-small" onClick={() => fitAll(layout)}>

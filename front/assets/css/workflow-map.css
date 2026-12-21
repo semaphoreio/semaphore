@@ -292,11 +292,13 @@
 }
 
 .wf-map .react-flow__edge.promo.auto .react-flow__edge-path {
-  stroke-dasharray: 5 4;
+  stroke-dasharray: 7 5;
 }
 
 .wf-map .react-flow__edge.promo.rerun .react-flow__edge-path {
-  stroke-dasharray: 2 5;
+  stroke-dasharray: 0.1 6;
+  stroke-linecap: round;
+  stroke-width: 3;
 }
 
 .wf-map .react-flow__edge.promo.opened .react-flow__edge-path {
@@ -1582,23 +1584,102 @@ a.wf-map-job:hover {
   border-top: 0;
 }
 
-.wf-map .react-flow .react-flow__edge .react-flow__edge-path.wf-map-edge-running,
-.wf-map .react-flow .react-flow__edge .react-flow__edge-path.wf-map-edge-queued {
+.wf-map .react-flow .react-flow__edge.dep .react-flow__edge-path.wf-map-edge-running,
+.wf-map .react-flow .react-flow__edge.dep .react-flow__edge-path.wf-map-edge-queued {
   stroke-width: 2;
   stroke-dasharray: 6 6;
 }
 
-.wf-map .react-flow .react-flow__edge .react-flow__edge-path.wf-map-edge-running {
+.wf-map .react-flow .react-flow__edge.dep .react-flow__edge-path.wf-map-edge-failed {
+  stroke-width: 2;
+}
+
+.wf-map .react-flow .react-flow__edge:not(.opened) .react-flow__edge-path.wf-map-edge-running {
   stroke: var(--wf-map-running);
 }
 
-.wf-map .react-flow .react-flow__edge .react-flow__edge-path.wf-map-edge-queued {
+.wf-map .react-flow .react-flow__edge:not(.opened) .react-flow__edge-path.wf-map-edge-queued {
   stroke: var(--wf-map-queued);
 }
 
-.wf-map .react-flow .react-flow__edge .react-flow__edge-path.wf-map-edge-failed {
+.wf-map .react-flow .react-flow__edge:not(.opened) .react-flow__edge-path.wf-map-edge-failed {
   stroke: var(--wf-map-failed);
-  stroke-width: 2;
+}
+
+.wf-map-arrow-done { fill: #96A0A6; }
+.wf-map-arrow-failed { fill: var(--wf-map-failed); }
+.wf-map-arrow-running { fill: var(--wf-map-running); }
+.wf-map-arrow-queued { fill: var(--wf-map-queued); }
+
+.wf-map-arrow-defs {
+  position: absolute;
+}
+
+.wf-map-edge-label:has(.wf-map-edge-kind) {
+  display: flex;
+  align-items: center;
+}
+
+.wf-map-edge-kind {
+  margin-right: 3px;
+  font-size: 13px;
+}
+
+.wf-map-key {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.wf-map-legend {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: var(--wf-map-shadow);
+  font-size: 12px;
+  color: #495358;
+}
+
+.wf-map-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wf-map-legend-line {
+  fill: none;
+  stroke: #96A0A6;
+  stroke-width: 2.5;
+}
+
+.wf-map-legend-line.auto {
+  stroke-dasharray: 7 5;
+}
+
+.wf-map-legend-line.rerun {
+  stroke-dasharray: 0.1 6;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.wf-map-legend-line.opened {
+  stroke: #B5BCC0;
+  stroke-width: 1.5;
+}
+
+.wf-map-legend-swatches {
+  display: inline-flex;
+  gap: 3px;
+  width: 44px;
+}
+
+.wf-map-legend-swatches i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wf-map-st);
 }
 
 .wf-map-bar-running {
