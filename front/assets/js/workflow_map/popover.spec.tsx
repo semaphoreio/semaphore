@@ -278,6 +278,13 @@ describe(`runs pop-up of a promotion group`, () => {
     expect(shown()).to.deep.equal([[`A_FLAG=on`, `B_MODE=fast`], [`Z_HOTFIX=yes`, `A_FLAG=on`]]);
   });
 
+  test(`shows a run's own name next to who started it when it differs from the promotion's`, async () => {
+    await show([{ ...run(1, `PASSED`, `Ana Novak`, {}), name: `Deploy api to eu-west` }, { ...run(2, `PASSED`, null, {}), name: `deploy` }]);
+    expect(rows().map((r) => r[2])).to.deep.equal([`auto-promoted`, `Deploy api to eu-west · by Ana Novak`]);
+    await type(`api`);
+    expect(rows().map((r) => r[2])).to.deep.equal([`Deploy api to eu-west · by Ana Novak`]);
+  });
+
   test(`shows a run on the map and closes when a row is clicked, and links each row to its run`, async () => {
     await show(six().slice(0, 2));
     const row = root.querySelector<HTMLAnchorElement>(`.wf-map-run-row`);

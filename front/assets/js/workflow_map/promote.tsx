@@ -89,7 +89,7 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
               <StatusIcon status={run.status} size={14}/>
               <span className="wf-map-run-number">#{runNumber(promotion, run)}</span>
               <span className="wf-map-run-who">
-                <span className="wf-map-run-by">{who(run)}</span>
+                <span className="wf-map-run-by">{[run.name.toLowerCase() === promotion.name.toLowerCase() ? null : run.name, who(run)].filter(Boolean).join(` · `)}</span>
                 <RerunMark p={run}/>
               </span>
               <Duration start={run.runningAt} end={run.doneAt} running={run.status === `running`}/>
