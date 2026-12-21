@@ -29,9 +29,9 @@ repoProxyApi:
       memory: 150Mi
 
 hooksIntake:
-  # Keeps the consumer running with hooks.rabbitmqIntake off. To turn the intake off, set
-  # this to true and rabbitmqIntake to false, wait until the intake queues and the
-  # hook_deliveries table are empty, then set this back to false.
+  # Keeps the consumer running with hooks.rabbitmqIntake off. To turn the intake off, or before rolling back to an
+  # image without it: set this to true and rabbitmqIntake to false, wait until github_hooks.received_webhook, its
+  # .delay.120 queue and the hook_deliveries table are empty (.dead is never drained), then set this back to false.
   enabled: false
   replicas: 1
   threads: 5
