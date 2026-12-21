@@ -11,6 +11,21 @@ defmodule PipelinesAPI.Pipelines.Authorize do
   alias Plug.Conn
   alias PipelinesAPI.Util.Auth
 
+  # A list covers one project: the given project_id, or the project of the workflow in wf_id.
+  def scope_list_params(conn, opts) do
+    params = Map.drop(conn.params, ["pipeline_id", "project_ids", "organization_id"])
+
+    case params["project_id"] do
+      project_id when is_binary(project_id) and project_id != "" ->
+        %{conn | params: params}
+
+      _ ->
+        if Keyword.get(opts, :project_id_required, false),
+          do: authorization_failed(conn, :user),
+          else: %{conn | params: Map.delete(params, "project_id")}
+    end
+  end
+
   def authorize_read_list(conn, opts) do
     authorize_read(conn, opts)
   end

@@ -7,12 +7,13 @@ defmodule PipelinesAPI.Workflows.List do
 
   use Plug.Builder
 
-  import PipelinesAPI.Pipelines.Authorize, only: [authorize_read_list: 2]
+  import PipelinesAPI.Pipelines.Authorize, only: [scope_list_params: 2, authorize_read_list: 2]
   import PipelinesAPI.Workflows.WfAuthorize.AuthorizeParams, only: [get_initial_ppl_id: 2]
   import PipelinesAPI.Workflows.WfAuthorize.ValidateRequiredParams, only: [validate_params: 2]
 
   @timeout 16_000
 
+  plug(:scope_list_params, project_id_required: true)
   plug(:validate_params)
   plug(:get_initial_ppl_id)
   plug(:authorize_read_list)

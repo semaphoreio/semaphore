@@ -9,7 +9,7 @@ defmodule PipelinesAPI.Workflows.Describe do
   import PipelinesAPI.Workflows.WfAuthorize, only: [wf_authorize_read: 2]
   import PipelinesAPI.Workflows.WfAuthorize.AuthorizeParams, only: [get_initial_ppl_id: 2]
 
-  plug(:get_initial_ppl_id)
+  plug(:get_initial_ppl_id, from_workflow: true)
   plug(:wf_authorize_read)
   plug(:describe)
 
