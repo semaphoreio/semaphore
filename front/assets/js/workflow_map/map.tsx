@@ -285,11 +285,26 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
   ].filter(Boolean);
   if (tabs.length < 2) return null;
   return (
-    <div className="wf-map-tabs" role="tablist" aria-label={`Phases of ${p.name}`}>
+    <div
+      className="wf-map-tabs"
+      role="tablist"
+      aria-label={`Phases of ${p.name}`}
+      onKeyDown={(e) => {
+        const step = e.key === `ArrowRight` ? 1 : e.key === `ArrowLeft` ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>(`[role="tab"]`)];
+        const next = all[(all.indexOf(document.activeElement as HTMLButtonElement) + step + all.length) % all.length];
+        next.focus();
+        next.click();
+      }}
+    >
       {tabs.map((t) => (
         <button
           key={t.id}
           role="tab"
+          tabIndex={t.id === current ? 0 : -1}
           aria-selected={t.id === current}
           className={`wf-map-tab ${t.id === current ? `active` : ``} ${t.status === `failed` ? `failed` : ``}`}
           data-tippy-content={t.hint}

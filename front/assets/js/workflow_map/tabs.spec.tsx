@@ -102,6 +102,27 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
     expect(selected).to.equal(0);
   });
 
+  test(`moves between the tabs with the arrow keys, wrapping around, with only the open tab in the Tab order`, async () => {
+    const p = pipeline({ init: true, after: true });
+    await show(p);
+    expect(tabs().map((t) => t.tabIndex)).to.deep.equal([-1, 0, -1]);
+    const press = (key: string) =>
+      act(() => {
+        (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent(`keydown`, { key, bubbles: true }));
+      });
+    tabs()[1].focus();
+    await press(`ArrowRight`);
+    await show(p);
+    expect([document.activeElement, pipelineTabs.value.get(`p`)]).to.deep.equal([tabs()[2], `after`]);
+    expect(tabs().map((t) => t.tabIndex)).to.deep.equal([-1, -1, 0]);
+    await press(`ArrowRight`);
+    expect([document.activeElement, pipelineTabs.value.get(`p`)]).to.deep.equal([tabs()[0], `init`]);
+    await press(`ArrowLeft`);
+    expect([document.activeElement, pipelineTabs.value.get(`p`)]).to.deep.equal([tabs()[2], `after`]);
+    await press(`Enter`);
+    expect(pipelineTabs.value.get(`p`)).to.equal(`after`);
+  });
+
   test(`shows no time on the After tab before the after pipeline starts, and counts up while it runs`, async () => {
     const p = pipeline({ after: true });
     const after = p.blocks[1];
