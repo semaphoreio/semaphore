@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, test } from "mocha";
 import { JSX, render } from "preact";
 import { act } from "preact/test-utils";
 
-import { CardMeta, GroupList, PipelineHead, openPipelines } from "./map";
+import { CardBar, CardMeta, GroupList, PipelineHead, openPipelines } from "./map";
 import { groupOf } from "./layout";
 import { ApiPipelineDetail, Status } from "./model";
 import { details, now, popover, query, resetState, selected, tree, workflow } from "./store";
@@ -81,15 +81,26 @@ describe(`map node parts`, () => {
       details.value = { ci: d };
       await show(<CardMeta p={pipelineOf(`ci`)}/>);
       const mark = root.querySelector(`.wf-map-after-mark`);
-      return [counts(`.wf-map-card-meta`), mark && [mark.textContent, mark.getAttribute(`aria-label`)]];
+      return [counts(`.wf-map-card-meta`), mark && [mark.querySelector(`.material-symbols-outlined`)?.textContent, mark.textContent, mark.getAttribute(`aria-label`)]];
     };
-    expect(await card(detail(`ci`, [], { after: `failed` }))).to.deep.equal([[], [`A1`, `After pipeline: 1 failed job`]]);
-    expect(await card(detail(`ci`, [], { unit: `failed`, after: `failed` }))).to.deep.equal([[`1 failed`], [`A1`, `After pipeline: 1 failed job`]]);
+    expect(await card(detail(`ci`, [], { after: `failed` }))).to.deep.equal([[], [`warning`, `warning1`, `After pipeline: 1 failed job`]]);
+    expect(await card(detail(`ci`, [], { unit: `failed`, after: `failed` }))).to.deep.equal([[`1 failed`], [`warning`, `warning1`, `After pipeline: 1 failed job`]]);
     expect(await card(detail(`ci`, [], { unit: `failed`, after: `passed` }))).to.deep.equal([[`1 failed`], null]);
-    expect(await card({ ...detail(`ci`, []), after_jobs: [job(`a1`, `failed`), job(`a2`, `failed`), job(`a3`, `passed`)] })).to.deep.equal([[], [`A2`, `After pipeline: 2 failed jobs`]]);
+    expect(await card({ ...detail(`ci`, []), after_jobs: [job(`a1`, `failed`), job(`a2`, `failed`), job(`a3`, `passed`)] })).to.deep.equal([[], [`warning`, `warning2`, `After pipeline: 2 failed jobs`]]);
     expect(await card({ ...detail(`ci`, []), after_jobs: [job(`a1`, `failed`), job(`a2`, `running`)] })).to.deep.equal([[], null]);
     query.value = `cleanup`;
     expect(await card(detail(`ci`, [], { after: `failed` }))).to.deep.equal([[], null]);
+  });
+
+  test(`a collapsed card's status bar shows the jobs of its run, not of its after pipeline`, async () => {
+    tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null)] };
+    const bar = async (d: ApiPipelineDetail) => {
+      details.value = { ci: d };
+      await show(<CardBar p={pipelineOf(`ci`)}/>);
+      return root.querySelector(`.wf-map-bar`).getAttribute(`aria-label`);
+    };
+    expect(await bar(detail(`ci`, [], { after: `failed` }))).to.equal(`1 passed`);
+    expect(await bar(detail(`ci`, [], { unit: `failed`, after: `passed` }))).to.equal(`1 failed`);
   });
 
   test(`an open run in a frame is titled with its number in the promotion, whatever its pipeline is named`, async () => {

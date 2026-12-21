@@ -11,6 +11,9 @@
   --wf-map-select: #202B30;
   --wf-map-mark: #ffe27a;
   --wf-map-mark-soft: #fff6d1;
+  --wf-map-after: #facc15;
+  --wf-map-after-edge: #ca8a04;
+  --wf-map-after-ink: #422006;
   --wf-map-shadow: 0 1px 3px 0 rgba(0, 0, 0, .16), 0 0 0 1px rgba(0, 0, 0, .08);
   --wf-map-pop: rgba(0, 0, 0, .25) 0 8px 30px 3px, rgba(0, 0, 0, .08) 0 0 0 1px;
 }
@@ -578,28 +581,22 @@
 .wf-map-after-mark {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   height: 16px;
-  padding: 0 5px 0 0;
+  padding: 0 5px 0 3px;
+  border: 1px solid var(--wf-map-after-edge);
   border-radius: 8px;
-  background: #fdecea;
+  background: var(--wf-map-after);
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: var(--wf-map-failed);
+  color: var(--wf-map-after-ink);
 }
 
-.wf-map-after-mark-letter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--wf-map-failed);
-  font-size: 10px;
-  color: #fff;
+.wf-map-after-mark .material-symbols-outlined {
+  font-size: 12px;
+  font-variation-settings: "FILL" 1, "wght" 600;
 }
 
 .wf-map-tab-fails {
@@ -610,12 +607,13 @@
   height: 16px;
   margin-right: 3px;
   padding: 0 4px;
+  border: 1px solid var(--wf-map-after-edge);
   border-radius: 8px;
-  background: var(--wf-map-failed);
+  background: var(--wf-map-after);
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
-  color: #fff;
+  color: var(--wf-map-after-ink);
 }
 
 .wf-map-tab .wf-map-time {

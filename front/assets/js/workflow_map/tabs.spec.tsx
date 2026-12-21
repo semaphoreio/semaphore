@@ -60,7 +60,7 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
     expect([...after.classList]).to.include(`failed`).and.not.include(`active`);
   });
 
-  test(`puts a red count of the failed after jobs on the After tab once the after pipeline has failed, apart from its time`, async () => {
+  test(`puts a count of the failed after jobs on the After tab once the after pipeline has failed, apart from its time`, async () => {
     const p = pipeline({ init: true, after: true });
     const after = p.blocks[1];
     const fails = () => tabs().map((t) => t.querySelector(`.wf-map-tab-fails`)?.textContent ?? null);

@@ -194,7 +194,7 @@ export const CardMeta = ({ p }: { p: Pipeline, }) => {
             <Counts jobs={jobs.filter((j) => !j.block.after)}/>
             {afterFailed > 0 && (
               <span className="wf-map-after-mark" role="img" aria-label={`After pipeline: ${plural(afterFailed, `failed job`)}`} data-tippy-content="The after pipeline failed">
-                <span className="wf-map-after-mark-letter">A</span>
+                <span className="material-symbols-outlined" aria-hidden="true">warning</span>
                 {afterFailed}
               </span>
             )}
@@ -208,12 +208,13 @@ export const CardMeta = ({ p }: { p: Pipeline, }) => {
   );
 };
 
+export const CardBar = ({ p }: { p: Pipeline, }) => (p.blocks ? <StatusBar jobs={pipelineJobs(p).filter((j) => !j.block.after)}/> : <span className="wf-map-bar loading"/>);
+
 const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
   const p = workflow.value?.pipelineById.get(data.id);
   const h = hits.value;
   if (!p) return null;
   const n = h.perPipeline.get(p) ?? 0;
-  const jobs = pipelineJobs(p);
   const open = (card: Element) => {
     selected.value = p.id;
     if (p.errorHtml) return togglePopover(`error`, p.id, card);
@@ -239,7 +240,7 @@ const CardNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node
         </span>
         <PipelineActions p={p} compact/>
       </span>
-      {p.blocks ? <StatusBar jobs={jobs}/> : <span className="wf-map-bar loading"/>}
+      <CardBar p={p}/>
       <CardMeta p={p}/>
       <Handle type="source" id="out" position={Position.Right} isConnectable={false}/>
     </div>
