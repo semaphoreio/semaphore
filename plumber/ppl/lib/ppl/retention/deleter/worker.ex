@@ -25,7 +25,13 @@ defmodule Ppl.Retention.Deleter.Worker do
 
   alias Ppl.Retention.Deleter.Queries
   alias Ppl.Retention.Deleter.State
+  alias Ppl.Retention.Mode
   alias Ppl.Retention.StateAgent
+  alias Ppl.Retention.Watermarks
+
+  # A cursor skips the dead index entries left by earlier batches. It expires so
+  # rows that ended up behind it (a rolled back claim) are found again.
+  @cursor_ttl_ms 3_600_000
 
   def start_link(_opts \\ []) do
     GenServer.start_link(__MODULE__, [], name: __MODULE__)
@@ -76,27 +82,58 @@ defmodule Ppl.Retention.Deleter.Worker do
     state = StateAgent.get_state(__MODULE__)
     Logger.info("[Retention] Deleter started interval=#{state.interval_ms}ms batch=#{state.batch_size}")
     schedule(state.interval_ms)
-    {:ok, nil}
+    {:ok, %{}}
   end
 
   @impl true
-  def handle_info(:tick, _genserver_state) do
+  def handle_info(:tick, cursors) do
     state = StateAgent.get_state(__MODULE__)
-    run_if_not_paused(state)
+    cursors = run_if_not_paused(state, cursors)
     schedule(state.interval_ms)
-    {:noreply, nil}
+    {:noreply, cursors}
   end
 
-  defp run_if_not_paused(state) do
+  defp run_if_not_paused(state, cursors) do
     case State.check_pause(state) do
       {:paused, _} ->
-        :ok
+        cursors
 
       {:running, new_state} ->
         StateAgent.put_state(__MODULE__, new_state)
         delete_batch(new_state.batch_size)
+        delete_before_watermarks(Mode.mode(), new_state.batch_size, cursors)
     end
   end
+
+  @doc false
+  def delete_before_watermarks(:mark, _batch_size, cursors), do: cursors
+
+  def delete_before_watermarks(:watermark, batch_size, cursors) do
+    Enum.reduce(Watermarks.effective(), cursors, fn {org_id, cutoff}, cursors ->
+      {cursor, set_at} = fresh_cursor(cursors[org_id])
+
+      case Queries.delete_before_cutoff(org_id, cutoff, batch_size, cursor) do
+        {:ok, 0, _} ->
+          cursors
+
+        {:ok, count, next_cursor} ->
+          Watchman.submit({"retention.deleted", []}, count, :count)
+          Logger.info("[Retention] org=#{org_id} cutoff=#{cutoff} deleted=#{count}")
+          Map.put(cursors, org_id, {next_cursor, set_at})
+
+        {:error, reason} ->
+          Logger.error("[Retention] org=#{org_id} watermark delete error: #{inspect(reason)}")
+          cursors
+      end
+    end)
+  end
+
+  defp fresh_cursor({cursor, set_at}) do
+    now = System.monotonic_time(:millisecond)
+    if now - set_at < @cursor_ttl_ms, do: {cursor, set_at}, else: {nil, now}
+  end
+
+  defp fresh_cursor(nil), do: {nil, System.monotonic_time(:millisecond)}
 
   defp delete_batch(batch_size) do
     case Queries.delete_expired_batch(batch_size) do

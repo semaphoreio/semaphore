@@ -9,10 +9,12 @@ defmodule Ppl.Retention.Policy.Queries do
 
   alias Ppl.EctoRepo
   alias Ppl.PplRequests.Model.PplRequests
+  alias Ppl.Retention.Mode
+  alias Ppl.Retention.Watermarks
 
   @default_grace_period_days 15
   @min_grace_period_days 7
-  @default_batch_size 10_000
+  @default_batch_size 1_000
 
   @doc """
   Applies retention policy for `org_id` with given `cutoff` date.
@@ -20,38 +22,71 @@ defmodule Ppl.Retention.Policy.Queries do
   - Pipelines inserted before `cutoff` are marked with `expires_at = now + grace_period_days`
   - Pipelines inserted on or after `cutoff` have their `expires_at` cleared (unmarked)
 
+  In watermark mode no pipeline is marked: the cutoff is recorded and becomes
+  deletable after the grace period.
+
   Returns `{marked_count, unmarked_count}`.
   """
   @spec mark_expiring(String.t(), NaiveDateTime.t()) :: {non_neg_integer(), non_neg_integer()}
   def mark_expiring(org_id, cutoff) do
-    expires_at = compute_expires_at(org_id)
     batch_size = batch_size()
 
-    marked_count = batch_update_mark(org_id, cutoff, expires_at, batch_size, 0)
+    marked_count = apply_policy(Mode.mode(), org_id, cutoff, batch_size)
     unmarked_count = batch_update_unmark(org_id, cutoff, batch_size, 0)
 
     {marked_count, unmarked_count}
   end
 
-  defp batch_update_mark(org_id, cutoff, expires_at, batch_size, acc) do
+  defp apply_policy(:watermark, org_id, cutoff, _batch_size) do
+    :ok = Watermarks.record(org_id, cutoff, grace_period_days(org_id))
+    0
+  end
+
+  defp apply_policy(:mark, org_id, cutoff, batch_size) do
+    :ok = Watermarks.clear(org_id)
+    batch_update_mark(org_id, cutoff, compute_expires_at(org_id), batch_size, nil, 0)
+  end
+
+  # Keyset cursor: without it every batch rereads the dead entries that earlier
+  # batches left in the `expires_at IS NULL` partial index.
+  defp batch_update_mark(org_id, cutoff, expires_at, batch_size, cursor, acc) do
     ids_subquery =
       from(pr in PplRequests,
         where: fragment("?->>?", pr.request_args, "organization_id") == ^org_id,
         where: pr.inserted_at < ^cutoff,
         where: is_nil(pr.expires_at),
+        order_by: [asc: pr.inserted_at, asc: pr.id],
         select: pr.id,
         limit: ^batch_size
       )
+      |> after_cursor(cursor)
 
-    update_query = from(pr in PplRequests, where: pr.id in subquery(ids_subquery))
-    {count, _} = EctoRepo.update_all(update_query, set: [expires_at: expires_at])
+    update_query =
+      from(pr in PplRequests,
+        where: pr.id in subquery(ids_subquery),
+        select: {pr.inserted_at, pr.id}
+      )
+
+    {count, rows} = EctoRepo.update_all(update_query, set: [expires_at: expires_at])
 
     Watchman.submit({"retention.ppl_marked.success", [org_id]}, count, :count)
 
     case count do
       0 -> acc
-      n -> batch_update_mark(org_id, cutoff, expires_at, batch_size, acc + n)
+      n -> batch_update_mark(org_id, cutoff, expires_at, batch_size, last_row(rows), acc + n)
     end
+  end
+
+  @doc false
+  def after_cursor(query, nil), do: query
+
+  def after_cursor(query, {inserted_at, id}) do
+    where(query, [pr], pr.inserted_at >= ^inserted_at and (pr.inserted_at > ^inserted_at or pr.id > ^id))
+  end
+
+  @doc false
+  def last_row(rows) do
+    Enum.max_by(rows, fn {inserted_at, id} -> {NaiveDateTime.to_iso8601(inserted_at), id} end)
   end
 
   defp batch_update_unmark(org_id, cutoff, batch_size, acc) do

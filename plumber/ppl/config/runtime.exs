@@ -65,7 +65,9 @@ config :ppl, Ppl.Retention.Policy.Worker,
 # Retention policy query settings
 config :ppl, Ppl.Retention.Policy.Queries,
   grace_period_days: String.to_integer(System.get_env("RETENTION_GRACE_PERIOD_DAYS") || "15"),
-  batch_size: String.to_integer(System.get_env("RETENTION_APPLIER_BATCH_SIZE") || "10000")
+  batch_size: String.to_integer(System.get_env("RETENTION_APPLIER_BATCH_SIZE") || "1000")
+
+config :ppl, :retention_mode, System.get_env("RETENTION_MODE") || "mark"
 
 # Retention record deleter worker (deletes expired pipeline records)
 config :ppl, Ppl.Retention.Deleter.Worker,

@@ -5,6 +5,7 @@ defmodule Ppl.Retention.Policy.QueriesTest do
   alias Ppl.EctoRepo
   alias Ppl.PplRequests.Model.PplRequests
   alias Ppl.Retention.Policy.Queries
+  alias Ppl.Retention.Watermarks
 
   setup do
     Test.Helpers.truncate_db()
@@ -130,6 +131,78 @@ defmodule Ppl.Retention.Policy.QueriesTest do
       assert unmarked == 1
       assert get_expires_at(pipeline_org1.id) == nil
       assert get_expires_at(pipeline_org2.id) == old_expires
+    end
+  end
+
+  describe "mark_expiring/2 across batches" do
+    setup do
+      Application.put_env(:ppl, Ppl.Retention.Policy.Queries, batch_size: 2)
+      on_exit(fn -> Application.delete_env(:ppl, Ppl.Retention.Policy.Queries) end)
+    end
+
+    test "marks every pipeline when insert times differ and repeat" do
+      org_id = UUID.uuid4()
+      cutoff = ~N[2025-06-01 12:00:00.000000]
+
+      pipelines =
+        [
+          ~N[2025-05-03 10:00:00.000000],
+          ~N[2025-05-01 10:00:00.000000],
+          ~N[2025-05-02 10:00:00.000000],
+          ~N[2025-05-02 10:00:00.000000],
+          ~N[2025-05-02 10:00:00.000000]
+        ]
+        |> Enum.map(&insert_pipeline(org_id, &1))
+
+      assert {5, 0} = Queries.mark_expiring(org_id, cutoff)
+      assert Enum.all?(pipelines, &get_expires_at(&1.id))
+    end
+  end
+
+  describe "mark_expiring/2 in watermark mode" do
+    setup do
+      Application.put_env(:ppl, :retention_mode, "watermark")
+      EctoRepo.delete_all(Watermarks)
+
+      on_exit(fn ->
+        Application.delete_env(:ppl, :retention_mode)
+        EctoRepo.delete_all(Watermarks)
+      end)
+    end
+
+    test "records the cutoff and marks no pipeline" do
+      org_id = UUID.uuid4()
+      cutoff = ~N[2025-06-01 12:00:00.000000]
+      pipeline = insert_pipeline(org_id, ~N[2025-05-01 10:00:00.000000])
+
+      assert {0, 0} = Queries.mark_expiring(org_id, cutoff)
+
+      assert get_expires_at(pipeline.id) == nil
+      assert [watermark] = EctoRepo.all(Watermarks)
+      assert watermark.organization_id == org_id
+      assert watermark.cutoff == cutoff
+      assert_expires_at_approximately_15_days_from_now(watermark.effective_at)
+    end
+
+    test "still unmarks pipelines newer than the cutoff" do
+      org_id = UUID.uuid4()
+      cutoff = ~N[2025-06-01 12:00:00.000000]
+      pipeline = insert_pipeline(org_id, ~N[2025-06-02 10:00:00.000000])
+      set_expires_at(pipeline.id, ~N[2025-07-01 12:00:00.000000])
+
+      assert {0, 1} = Queries.mark_expiring(org_id, cutoff)
+      assert get_expires_at(pipeline.id) == nil
+    end
+  end
+
+  describe "mark_expiring/2 in mark mode" do
+    test "clears the watermarks of the organization" do
+      org_id = UUID.uuid4()
+      :ok = Watermarks.record(org_id, ~N[2025-06-01 12:00:00.000000], 15)
+
+      Queries.mark_expiring(org_id, ~N[2025-06-01 12:00:00.000000])
+
+      assert EctoRepo.all(Watermarks) == []
     end
   end
 

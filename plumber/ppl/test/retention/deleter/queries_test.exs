@@ -123,6 +123,79 @@ defmodule Ppl.Retention.Deleter.QueriesTest do
     end
   end
 
+  describe "delete_before_cutoff/4" do
+    test "deletes only unmarked records of the organization inserted before the cutoff" do
+      org_id = UUID.uuid4()
+      cutoff = ~N[2025-06-01 12:00:00.000000]
+
+      old = insert_pipeline_at(org_id, ~N[2025-05-01 10:00:00.000000])
+      recent = insert_pipeline_at(org_id, ~N[2025-06-02 10:00:00.000000])
+      marked = insert_pipeline_at(org_id, ~N[2025-05-01 10:00:00.000000], future_expires_at())
+      other_org = insert_pipeline_at(UUID.uuid4(), ~N[2025-05-01 10:00:00.000000])
+
+      assert {:ok, 1, cursor} = delete_before_cutoff_with_mock(org_id, cutoff, 100, nil)
+
+      assert cursor == {old.inserted_at, old.id}
+      assert get_pipeline(old.id) == nil
+      assert get_pipeline(recent.id) != nil
+      assert get_pipeline(marked.id) != nil
+      assert get_pipeline(other_org.id) != nil
+    end
+
+    test "deletes oldest first and continues after the cursor" do
+      org_id = UUID.uuid4()
+      cutoff = ~N[2025-06-01 12:00:00.000000]
+
+      oldest = insert_pipeline_at(org_id, ~N[2025-05-01 10:00:00.000000])
+      middle = insert_pipeline_at(org_id, ~N[2025-05-02 10:00:00.000000])
+      newest = insert_pipeline_at(org_id, ~N[2025-05-03 10:00:00.000000])
+
+      assert {:ok, 2, cursor} = delete_before_cutoff_with_mock(org_id, cutoff, 2, nil)
+
+      assert cursor == {middle.inserted_at, middle.id}
+      assert get_pipeline(oldest.id) == nil
+      assert get_pipeline(newest.id) != nil
+
+      behind_cursor = insert_pipeline_at(org_id, ~N[2025-05-01 12:00:00.000000])
+
+      assert {:ok, 1, _} = delete_before_cutoff_with_mock(org_id, cutoff, 2, cursor)
+
+      assert get_pipeline(newest.id) == nil
+      assert get_pipeline(behind_cursor.id) != nil
+    end
+
+    test "returns the given cursor when nothing is left" do
+      cursor = {~N[2025-05-01 10:00:00.000000], UUID.uuid4()}
+
+      assert {:ok, 0, ^cursor} =
+               delete_before_cutoff_with_mock(UUID.uuid4(), ~N[2025-06-01 12:00:00.000000], 10, cursor)
+    end
+
+    test "publishes pipeline and workflow deleted events" do
+      org_id = UUID.uuid4()
+      pipeline = insert_pipeline_at(org_id, ~N[2025-05-01 10:00:00.000000])
+      test_pid = self()
+
+      with_mock Ppl.Retention.Events,
+        publish_pipeline_deleted: fn ppl_id, _, _, _, _ ->
+          send(test_pid, {:pipeline_deleted, ppl_id})
+          :ok
+        end,
+        publish_workflow_deleted: fn wf_id, _, _, _ ->
+          send(test_pid, {:workflow_deleted, wf_id})
+          :ok
+        end do
+        assert {:ok, 1, _} =
+                 Queries.delete_before_cutoff(org_id, ~N[2025-06-01 12:00:00.000000], 10)
+      end
+
+      assert_received {:pipeline_deleted, ppl_id}
+      assert ppl_id == pipeline.id
+      assert_received {:workflow_deleted, wf_id}
+      assert wf_id == pipeline.wf_id
+    end
+  end
+
   describe "event publishing" do
     test "publishes pipeline and workflow events when workflow is empty" do
       org_id = UUID.uuid4()
@@ -251,6 +324,27 @@ defmodule Ppl.Retention.Deleter.QueriesTest do
       expires_at: expires_at
     }
     |> EctoRepo.insert!()
+  end
+
+  defp insert_pipeline_at(org_id, inserted_at, expires_at \\ nil) do
+    pipeline = insert_pipeline(org_id, expires_at)
+
+    {:ok, binary_id} = Ecto.UUID.dump(pipeline.id)
+
+    EctoRepo.query!(
+      "UPDATE pipeline_requests SET inserted_at = $1 WHERE id = $2",
+      [inserted_at, binary_id]
+    )
+
+    %{pipeline | inserted_at: inserted_at}
+  end
+
+  defp delete_before_cutoff_with_mock(org_id, cutoff, limit, cursor) do
+    with_mock Ppl.Retention.Events,
+      publish_pipeline_deleted: fn _, _, _, _, _ -> :ok end,
+      publish_workflow_deleted: fn _, _, _, _ -> :ok end do
+      Queries.delete_before_cutoff(org_id, cutoff, limit, cursor)
+    end
   end
 
   defp get_pipeline(id), do: EctoRepo.get(PplRequests, id)
