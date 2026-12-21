@@ -324,7 +324,7 @@ export const pipelineJobs = (p: Pipeline): Job[] => (p.blocks ?? []).flatMap((b)
 
 export const afterFails = (p: Pipeline) => {
   const after = p.blocks?.find((b) => b.after);
-  return after && blockStatus(after) === `failed` ? after.jobs.filter((j) => j.status === `failed`).length : 0;
+  return after && blockStatus(after) === `failed` && !after.jobs.some((j) => j.status === `pending`) ? after.jobs.filter((j) => j.status === `failed`).length : 0;
 };
 
 export function countJobs(jobs: Job[]): Record<Status, number> {

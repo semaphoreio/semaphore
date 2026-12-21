@@ -86,6 +86,10 @@ describe(`the Init, Run and After tabs of an open pipeline`, () => {
     after.jobs = [{ ...after.jobs[0], key: `p/after#1`, status: `failed` }, { ...after.jobs[0], key: `p/after#2`, status: `running`, finishedAt: null }];
     await show({ ...p });
     expect(fails()).to.deep.equal([null, null, null]);
+
+    after.jobs = [{ ...after.jobs[0], key: `p/after#1`, status: `failed` }, { ...after.jobs[0], key: `p/after#2`, status: `pending`, startedAt: null, finishedAt: null }];
+    await show({ ...p });
+    expect(fails()).to.deep.equal([null, null, null]);
   });
 
   test(`opens a tab on click without selecting the pipeline, and keeps it per pipeline`, async () => {

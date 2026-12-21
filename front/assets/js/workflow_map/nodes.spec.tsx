@@ -88,6 +88,7 @@ describe(`map node parts`, () => {
     expect(await card(detail(`ci`, [], { unit: `failed`, after: `passed` }))).to.deep.equal([[`1 failed`], null]);
     expect(await card({ ...detail(`ci`, []), after_jobs: [job(`a1`, `failed`), job(`a2`, `failed`), job(`a3`, `passed`)] })).to.deep.equal([[], [`warning`, `warning2`, `After pipeline: 2 failed jobs`]]);
     expect(await card({ ...detail(`ci`, []), after_jobs: [job(`a1`, `failed`), job(`a2`, `running`)] })).to.deep.equal([[], null]);
+    expect(await card({ ...detail(`ci`, []), after_jobs: [job(`a1`, `failed`), job(`a2`, `pending`)] })).to.deep.equal([[], null]);
     query.value = `cleanup`;
     expect(await card(detail(`ci`, [], { after: `failed` }))).to.deep.equal([[], null]);
   });
