@@ -222,14 +222,14 @@ export const Params = ({ p, className, query = `` }: { p: Pipeline, className: s
   );
 };
 
+export const latestRerun = (p: Pipeline): Pipeline | null => {
+  const reruns = (q: Pipeline): Pipeline[] => q.children.filter((c) => c.trigger === `PIPELINE_PARTIAL_RERUN`).flatMap((c) => [c, ...reruns(c)]);
+  return reruns(p).reduce<Pipeline | null>((a, c) => (!a || (c.createdAt ?? 0) >= (a.createdAt ?? 0) ? c : a), null);
+};
+
 export const RerunMark = ({ p }: { p: Pipeline, }) => {
-  let last = p;
-  for (;;) {
-    const next = last.children.filter((c) => c.trigger === `PIPELINE_PARTIAL_RERUN`).at(-1);
-    if (!next) break;
-    last = next;
-  }
-  if (last === p) return null;
+  const last = latestRerun(p);
+  if (!last) return null;
   const label = `Failed jobs rerun: ${STATUS_LABEL[last.status].toLowerCase()}`;
   return (
     <span className="wf-map-rerun-mark" role="img" aria-label={label} data-tippy-content={label}>
