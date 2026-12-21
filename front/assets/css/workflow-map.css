@@ -1,6 +1,7 @@
 .wf-map {
   --wf-map-passed: #00a569;
   --wf-map-failed: #e53935;
+  --wf-map-failed-text: #b71c1c;
   --wf-map-running: #1570ff;
   --wf-map-queued: #fd7e14;
   --wf-map-stopped: #667979;
@@ -472,7 +473,7 @@
   flex: none;
   margin-left: .35em;
   font-weight: 400;
-  color: #96A0A6;
+  color: #677278;
 }
 
 .wf-map-bar {
@@ -577,7 +578,7 @@
 }
 
 .wf-map-tab.failed .wf-map-tab-label {
-  color: var(--wf-map-failed);
+  color: var(--wf-map-failed-text);
 }
 
 .wf-map-after-mark {
@@ -715,7 +716,7 @@
 }
 
 .wf-map-group-row.failed .wf-map-title-name {
-  color: var(--wf-map-failed);
+  color: var(--wf-map-failed-text);
 }
 
 .wf-map-group-row.selected {
