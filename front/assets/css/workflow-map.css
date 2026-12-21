@@ -823,6 +823,12 @@
   background: #FFF4F3;
 }
 
+.wf-map-card.failed:focus-visible,
+.wf-map-summary.failed:focus-visible {
+  outline: 2px solid var(--wf-map-select);
+  outline-offset: 2px;
+}
+
 .wf-map-card.selected {
   box-shadow: 0 0 0 2.5px var(--wf-map-select), var(--wf-map-shadow);
 }
