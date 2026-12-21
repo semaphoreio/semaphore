@@ -86,7 +86,7 @@ describe(`promotions popover`, () => {
   });
 });
 
-describe(`runs pop-up of a promotion frame`, () => {
+describe(`runs pop-up of a promotion group`, () => {
   let root: HTMLElement;
   const run = (n: number, result: string, author: string | null, params: Record<string, string>) => ({
     ...pipeline(`run${n}`, `Deploy`, `ci`),
@@ -143,7 +143,7 @@ describe(`runs pop-up of a promotion frame`, () => {
     details.value = {};
   });
 
-  test(`lists the runs newest first by number, parameters and who started them, under the promotion's name and counts`, async () => {
+  test(`lists the runs newest first by number, parameters and who started them, under the promotion's name and counts, with a filter however few they are`, async () => {
     await show(six().slice(0, 3));
     expect(root.querySelector(`.wf-map-runs-title`).textContent).to.equal(`Deploy`);
     expect(root.querySelector(`.wf-map-runs-total`).textContent).to.equal(`3 runs`);
@@ -153,7 +153,7 @@ describe(`runs pop-up of a promotion frame`, () => {
       [`#2`, `CHANNEL=betaIMAGE=base-2`, `by Ana Novak`],
       [`#1`, `CHANNEL=stableIMAGE=base-1`, `by Ana Novak`],
     ]);
-    expect(filter()).to.equal(null);
+    expect(filter()).to.not.equal(null);
   });
 
   test(`numbers the runs by their place in the promotion, oldest first, whatever their pipelines are named`, async () => {
@@ -205,17 +205,12 @@ describe(`runs pop-up of a promotion frame`, () => {
     expect([...root.querySelectorAll(`.wf-map-runs-head .wf-map-count`)].map((c) => c.getAttribute(`title`))).to.deep.equal([`1 passed`, `1 failed`]);
   });
 
-  test(`moves the focus into the list when it opens: to the filter when there is one, else to the newest run`, async () => {
+  test(`moves the focus to the filter when it opens`, async () => {
     await show(six().slice(0, 2));
-    expect(document.activeElement).to.equal(root.querySelector(`.wf-map-run-row`));
-    await act(() => {
-      popover.value = null;
-    });
-    await show(six());
     expect(document.activeElement).to.equal(filter());
   });
 
-  test(`filters more than five runs by a parameter or by who started them, and leaves out empty values`, async () => {
+  test(`filters the runs by a parameter, by who started them or by the run's name, and leaves out empty values`, async () => {
     await show(six());
     expect(rows()[0]).to.deep.equal([`#6`, `CHANNEL=beta`, `by Ana Novak`]);
     await type(`stable`);
@@ -223,6 +218,8 @@ describe(`runs pop-up of a promotion frame`, () => {
     expect(rows()[0][2]).to.equal(`auto-promoted`);
     await type(`LUKA`);
     expect(rows().map((r) => r[0])).to.deep.equal([`#3`]);
+    await type(`DEPLOY`);
+    expect(rows()).to.have.length(6);
     await type(`nightly`);
     expect(root.querySelector(`.wf-map-promotion-none`).textContent).to.equal(`No run matches “nightly”`);
   });

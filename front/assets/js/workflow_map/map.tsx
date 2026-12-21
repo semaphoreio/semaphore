@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
-import { Block, Pipeline, Promotion, Status, Workflow, blockStatus, pipelineJobs, plural, rollup, stopReason } from "./model";
-import { FocusTarget, Hits, focus, hits, layoutError, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
-import { FRAME, MapLayout, Point, Tab, groupLabel, groupOf, layoutMap, promotionLabel, tabBlocks } from "./layout";
-import { PromoteButton, RunCounts } from "./promote";
+import { Block, Pipeline, Promotion, Status, Workflow, blockStatus, formatAgo, paramsOf, pipelineJobs, plural, rollup, stopReason } from "./model";
+import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
+import { GROUP, MapLayout, Point, Tab, groupLabel, groupOf, layoutMap, promotionLabel, rowTop, runNumber, tabBlocks } from "./layout";
+import { PromoteButton } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
-import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, PipelineTitle, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, plainClick } from "./ui";
+import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, PipelineTitle, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, exactTime, plainClick } from "./ui";
 import { blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
@@ -165,7 +165,6 @@ export const CardMeta = ({ p }: { p: Pipeline, }) => {
   const h = hits.value;
   const n = h.perPipeline.get(p) ?? 0;
   const jobs = pipelineJobs(p);
-  const params = p.parameters.filter((v) => v.value).sort((a, b) => (a.name < b.name ? -1 : 1));
   return (
     <span className="wf-map-card-row wf-map-card-meta">
       {p.errorHtml ? (
@@ -181,10 +180,6 @@ export const CardMeta = ({ p }: { p: Pipeline, }) => {
         </span>
       ) : stopReason(p) ? (
         <StopReason p={p}/>
-      ) : groupOf(p) && params.length ? (
-        <span className="wf-map-card-params" title={params.map((v) => `${v.name}=${v.value}`).join(` `)}>
-          {params.map((v) => v.value).join(` · `)}
-        </span>
       ) : (
         <span>
           {plural(p.blocks.length, `block`)} · {plural(jobs.length, `job`)}
@@ -296,35 +291,78 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
   );
 };
 
-export const FrameHead = ({ id, promotion }: { id: string, promotion: Promotion, }) => {
-  const failed = promotion.pipelines.filter((r) => r.status === `failed`).length;
+export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promotion, at: Point, }) => {
+  const h = hits.value;
   return (
-    <div className="wf-map-frame-head" style={{ height: FRAME.head }}>
-      <span className="material-symbols-outlined wf-map-frame-icon" aria-hidden="true">rocket_launch</span>
-      <Name className="wf-map-frame-name">{promotion.name}</Name>
-      <RunCounts passed={0} failed={failed}/>
+    <div className="wf-map-group">
+      <span className="material-symbols-outlined wf-map-group-icon" aria-hidden="true">stacks</span>
+      <ul className="wf-map-group-rows" aria-label={`Runs of ${promotion.name}`}>
+        {promotion.pipelines.map((p) => {
+          const event = promotion.events.find((e) => e.pipeline_id === p.id);
+          const who = event?.auto ? `auto-promoted` : event?.author ?? `someone`;
+          const number = runNumber(promotion, p);
+          const open = openPipelines.value.has(p.id);
+          const flip = () => {
+            selected.value = p.id;
+            aim(open ? { id, how: `keep`, at } : { id: p.id, how: `focus` });
+            toggle(openPipelines, p.id, !open);
+          };
+          return (
+            <li key={p.id} style={{ height: GROUP.row }}>
+              <div
+                role="button"
+                tabIndex={0}
+                aria-expanded={open}
+                className={`wf-map-group-row ${p.status === `failed` ? `failed` : ``} ${open ? `open` : ``} ${selected.value === p.id ? `selected` : ``} ${h.active && !h.perPipeline.get(p) ? `dim` : ``}`}
+                data-tippy-content={[`Run #${number}`, event?.auto ? who : `by ${who}`, p.createdAt && exactTime(p.createdAt)].filter(Boolean).join(` · `)}
+                onClick={(e) => plainClick(e, flip)}
+                onKeyDown={(e) => (e.key === `Enter` || e.key === ` `) && (e.preventDefault(), flip())}
+              >
+                <StatusIcon status={p.status} size={14}/>
+                <PipelineTitle p={p} number={number}/>
+                <span className="wf-map-group-ago">{p.createdAt && formatAgo(now.value - p.createdAt)}</span>
+                {event?.auto ? (
+                  <span className="wf-map-avatar auto" role="img" aria-label={who}>
+                    <span className="material-symbols-outlined" aria-hidden="true">bolt</span>
+                  </span>
+                ) : event?.author_avatar ? (
+                  <img className="wf-map-avatar" src={event.author_avatar} alt={who}/>
+                ) : (
+                  <span className="wf-map-avatar" role="img" aria-label={who}>
+                    {who.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join(``)}
+                  </span>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
       <button
-        className="btn btn-secondary btn-tiny wf-map-frame-runs"
+        className="wf-map-group-filter"
         data-popover-trigger=""
         aria-haspopup="dialog"
         aria-expanded={popover.value?.kind === `runs` && popover.value.id === id}
-        data-tippy-content="Lists the runs with their parameters"
-        onClick={(e) => togglePopover(`runs`, id, e.currentTarget, e.currentTarget.closest(`.wf-map-frame`))}
+        data-tippy-content="Filters the runs by parameter or person"
+        onClick={(e) => togglePopover(`runs`, id, e.currentTarget, e.currentTarget.closest(`.wf-map-group`))}
       >
-        {promotion.pipelines.length} runs ▾
+        <span className="material-symbols-outlined" aria-hidden="true">search</span>
+        Filter runs
       </button>
     </div>
   );
 };
 
-const GroupNode = ({ data }: NodeProps<Node<{ id: string, }>>) => {
+const GroupNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
   const g = workflow.value?.pipelines.map(groupOf).find((x) => x?.id === data.id);
   if (!g) return null;
   return (
-    <div className="wf-map-frame">
-      <Handle type="target" id="in" position={Position.Left} isConnectable={false} style={{ top: FRAME.head / 2 }}/>
-      <FrameHead id={data.id} promotion={g.promotion}/>
-    </div>
+    <>
+      <Handle type="target" id="in" position={Position.Left} isConnectable={false} style={{ top: GROUP.row / 2 }}/>
+      <GroupList id={data.id} promotion={g.promotion} at={{ x: positionAbsoluteX, y: positionAbsoluteY }}/>
+      {g.promotion.pipelines.map((p, i) => (
+        <Handle key={p.id} type="source" id={p.id} position={Position.Right} isConnectable={false} style={{ top: rowTop(i) + GROUP.row / 2 }}/>
+      ))}
+    </>
   );
 };
 
@@ -356,6 +394,11 @@ export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
     </div>
     <div className="wf-map-pipeline-row wf-map-pipeline-sub">
       <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
+      {paramsOf(p).length > 0 && (
+        <span className="wf-map-pipeline-params" title={paramsOf(p).map((v) => `${v.name}=${v.value}`).join(` `)}>
+          {paramsOf(p).map((v) => <span key={v.name}>{v.name}={v.value}</span>)}
+        </span>
+      )}
       <StopReason
         p={p}
         open={openDetails.value.has(p.id)}
@@ -460,6 +503,11 @@ const edgeTypes = { route: RouteEdge };
 function build(wf: Workflow, L: MapLayout) {
   const nodes: Node[] = [];
   const edges: Edge[] = [];
+  const from = (q: Pipeline) => {
+    if (L.pipelines.has(q.id)) return { source: q.id, sourceHandle: `out` };
+    const g = groupOf(q);
+    return g && L.groups.has(g.id) ? { source: g.id, sourceHandle: q.id } : null;
+  };
   for (const p of wf.pipelines) {
     const box = L.pipelines.get(p.id);
     if (!box) continue;
@@ -476,14 +524,17 @@ function build(wf: Workflow, L: MapLayout) {
         }
       }
     }
-    if (p.parent && L.pipelines.has(p.parent.id) && !groupOf(p)) {
+    const g = groupOf(p);
+    if (g && L.groups.has(g.id)) {
+      const id = `${g.id}=>${p.id}`;
+      edges.push({ id, type: `route`, source: g.id, sourceHandle: p.id, target: p.id, targetHandle: `in`, className: `promo opened`, focusable: false, data: { points: L.routes.get(id) ?? [] } });
+    } else if (p.parent && from(p.parent)) {
       const kind = p.trigger === `AUTO_PROMOTION` ? `auto` : p.trigger === `PIPELINE_PARTIAL_RERUN` ? `rerun` : `manual`;
       const id = `${p.parent.id}=>${p.id}`;
       edges.push({
         id,
         type: `route`,
-        source: p.parent.id,
-        sourceHandle: `out`,
+        ...from(p.parent),
         target: p.id,
         targetHandle: `in`,
         className: `promo ${kind}`,
@@ -495,12 +546,12 @@ function build(wf: Workflow, L: MapLayout) {
   for (const [id, box] of L.groups) {
     const g = wf.pipelines.map(groupOf).find((x) => x?.id === id);
     nodes.unshift({ id, type: `promotion`, position: { x: box.x, y: box.y }, width: box.w, height: box.h, style: CLICKABLE, data: { id }, draggable: false, selectable: false });
+    if (!from(g.parent)) continue;
     const eid = `${g.parent.id}=>${id}`;
     edges.push({
       id: eid,
       type: `route`,
-      source: g.parent.id,
-      sourceHandle: `out`,
+      ...from(g.parent),
       target: id,
       targetHandle: `in`,
       className: `promo ${g.promotion.events.every((e) => e.auto) ? `auto` : `manual`}`,
@@ -535,7 +586,7 @@ export function structureKey(wf: Workflow, open: Set<string>, openB: Set<string>
 }
 
 function boxOf(wf: Workflow, L: MapLayout, id: string) {
-  const pb = L.pipelines.get(id);
+  const pb = L.pipelines.get(id) ?? L.groups.get(id);
   if (pb) return pb;
   const block = wf.blocks.get(id);
   const p = block && L.pipelines.get(block.pipeline.id);
@@ -566,7 +617,7 @@ const WorkflowMap = () => {
   }, [wf, P]);
 
   const wholeBox = (L: MapLayout) => {
-    const boxes = [...L.pipelines.values()];
+    const boxes = [...L.pipelines.values(), ...L.groups.values()];
     const x = Math.min(...boxes.map((b) => b.x));
     const y = Math.min(...boxes.map((b) => b.y));
     return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
@@ -578,7 +629,7 @@ const WorkflowMap = () => {
   const go = (L: MapLayout, t: Target) => {
     if (!vw || !vh) return false;
     const p = wf.pipelineById.get(t.id);
-    if (t.how === `all` || (!p && !wf.blocks.has(t.id))) {
+    if (t.how === `all` || (!p && !wf.blocks.has(t.id) && !L.groups.has(t.id))) {
       fitAll(L);
       return true;
     }

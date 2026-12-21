@@ -22,7 +22,8 @@ export interface MapLayout {
   groups: Map<string, Box>;
 }
 
-export const FRAME = { head: 38, pad: 10, gap: 8 };
+export const GROUP = { w: 340, row: 28, gap: 2, foot: 28 };
+export const rowTop = (i: number) => i * (GROUP.row + GROUP.gap);
 const INLINE = { "elk.edgeLabels.inline": `true` };
 
 export const runNumber = (promotion: Promotion, run: Pipeline) => [...promotion.pipelines].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)).indexOf(run) + 1;
@@ -155,21 +156,11 @@ export async function layoutMap(
   const inners = perTab.map((all, i) => all && all[Math.max(0, tabsOf(wf.pipelines[i]).indexOf(tab(wf.pipelines[i])))]);
   const room = perTab.map((all) => all && { width: Math.max(MIN_OPEN_W, ...all.map((g) => g.width)), height: Math.max(...all.map((g) => g.height)) });
   const groups = [...new Map(wf.pipelines.map(groupOf).filter(Boolean).map((g) => [g.id, g])).values()];
-  const size = new Map(wf.pipelines.map((p, i) => [p.id, room[i] ? { w: room[i].width, h: room[i].height, out: 34 } : { w: closed.w, h: closed.h, out: closed.h / 2 }]));
-  const frames = new Map(
-    groups.map((g) => {
-      let y = FRAME.head;
-      const runs = g.promotion.pipelines.map((p) => {
-        const at = { id: p.id, x: FRAME.pad, y, ...size.get(p.id) };
-        y += at.h + FRAME.gap;
-        return at;
-      });
-      return [g.id, { runs, w: Math.max(...runs.map((r) => r.w)) + 2 * FRAME.pad, h: y - FRAME.gap + FRAME.pad }];
-    })
-  );
+  const size = new Map(wf.pipelines.map((p, i) => [p.id, room[i] ? { w: room[i].width, h: room[i].height } : closed]));
+  const frames = new Map(groups.map((g) => [g.id, { w: GROUP.w, h: rowTop(g.promotion.pipelines.length) + GROUP.foot }]));
   const out = (p: Pipeline) => {
     const g = groupOf(p);
-    return g ? `${g.id}/${p.id}` : p.id;
+    return g && !isOpen(p) ? `${g.id}/${p.id}` : p.id;
   };
   const placed = new Set<string>();
   const linked = new Set<string>();
@@ -186,8 +177,8 @@ export async function layoutMap(
     },
     children: wf.pipelines.flatMap((p): ElkNode[] => {
       const g = groupOf(p);
-      if (!g) return [{ id: p.id, width: size.get(p.id).w, height: size.get(p.id).h }];
-      if (placed.has(g.id)) return [];
+      const own = !g || isOpen(p) ? [{ id: p.id, width: size.get(p.id).w, height: size.get(p.id).h }] : [];
+      if (!g || placed.has(g.id)) return own;
       placed.add(g.id);
       const f = frames.get(g.id);
       return [
@@ -196,15 +187,20 @@ export async function layoutMap(
           width: f.w,
           height: f.h,
           layoutOptions: { "elk.portConstraints": `FIXED_POS` },
-          ports: [{ id: `${g.id}/in`, x: 0, y: FRAME.head / 2, width: 0, height: 0 }, ...f.runs.map((r) => ({ id: `${g.id}/${r.id}`, x: f.w, y: r.y + r.out, width: 0, height: 0 }))],
+          ports: [
+            { id: `${g.id}/in`, x: 0, y: GROUP.row / 2, width: 0, height: 0 },
+            ...g.promotion.pipelines.map((r, i) => ({ id: `${g.id}/${r.id}`, x: f.w, y: rowTop(i) + GROUP.row / 2, width: 0, height: 0 })),
+          ],
         },
+        ...own,
       ];
     }),
     edges: wf.pipelines
       .filter((p) => p.parent)
       .flatMap((p): ElkExtendedEdge[] => {
         const g = groupOf(p);
-        if (g && linked.has(g.id)) return [];
+        const opened: ElkExtendedEdge[] = g && isOpen(p) ? [{ id: `${g.id}=>${p.id}`, sources: [`${g.id}/${p.id}`], targets: [p.id] }] : [];
+        if (g && linked.has(g.id)) return opened;
         if (g) linked.add(g.id);
         const label = g ? groupLabel(g.promotion) : promotionLabel(p);
         return [
@@ -214,22 +210,18 @@ export async function layoutMap(
             targets: [g ? `${g.id}/in` : p.id],
             labels: label ? [{ text: label, ...LABEL, layoutOptions: INLINE }] : [],
           },
+          ...opened,
         ];
       }),
   });
 
   const layout: MapLayout = { pipelines: new Map(), blocks: new Map(), routes: new Map(), labels: new Map(), groups: new Map() };
   for (const c of outer.children ?? []) {
-    const f = frames.get(c.id);
-    if (f) {
-      layout.groups.set(c.id, { x: c.x, y: c.y, w: c.width, h: c.height });
-      f.runs.forEach((r) => layout.pipelines.set(r.id, { x: c.x + r.x, y: c.y + r.y, w: r.w, h: r.h, open: false }));
-    } else layout.pipelines.set(c.id, { x: c.x, y: c.y, w: c.width, h: c.height, open: false });
+    if (frames.has(c.id)) layout.groups.set(c.id, { x: c.x, y: c.y, w: c.width, h: c.height });
+    else layout.pipelines.set(c.id, { x: c.x, y: c.y, w: c.width, h: c.height, open: false });
   }
   for (const e of outer.edges ?? []) {
-    const pts = sectionPoints(e, 0, 0);
-    if (e.sources[0].includes(`/`) && pts.length) pts[0] = { x: pts[0].x - FRAME.pad, y: pts[0].y };
-    layout.routes.set(e.id, pts);
+    layout.routes.set(e.id, sectionPoints(e, 0, 0));
     const l = e.labels?.[0];
     if (l) layout.labels.set(e.id, { x: l.x + l.width / 2, y: l.y + l.height / 2 });
   }

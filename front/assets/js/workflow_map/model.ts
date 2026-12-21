@@ -67,6 +67,7 @@ export interface ApiPromotionEvent {
   auto: boolean;
   triggered_at: number;
   author: string | null;
+  author_avatar?: string | null;
 }
 
 export interface ApiPromotionParameter {
@@ -338,6 +339,8 @@ export function formatDuration(total: number): string {
   if (hours) return `${two(hours)}:${two(minutes)}:${two(rest)}`;
   return `${two(minutes)}:${two(rest)}`;
 }
+
+export const paramsOf = (p: Pipeline) => p.parameters.filter((v) => v.value).sort((a, b) => (a.name < b.name ? -1 : 1));
 
 export function formatAgo(total: number): string {
   const seconds = Math.max(0, Math.floor(total));

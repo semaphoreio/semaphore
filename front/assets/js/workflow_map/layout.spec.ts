@@ -3,7 +3,7 @@ import { after, before, describe, test } from "mocha";
 import { Worker as ElkWorker } from "elkjs/lib/elk-worker.min.js";
 
 import { ApiPromotionEvent, Block, Pipeline, Promotion, Workflow } from "./model";
-import { FRAME, MIN_OPEN_W, MapLayout, groupLabel, initLayout, layoutMap, promotionLabel } from "./layout";
+import { GROUP, MIN_OPEN_W, MapLayout, groupLabel, initLayout, layoutMap, promotionLabel, rowTop } from "./layout";
 
 const CLOSED = { w: 300, h: 72 };
 const SIZE = { w: 240, h: 80 };
@@ -155,14 +155,13 @@ describe(`layoutMap`, () => {
     expect(L.blocks.get(`c`).y).to.be.greaterThan(L.blocks.get(`f3`).y);
   });
 
-  test(`stacks the runs of a promotion that ran more than once inside one frame, with one line from the pipeline into the frame`, async () => {
+  test(`lists the runs of a promotion that ran more than once as one-line rows of a group, with one line from the pipeline into the group`, async () => {
     const L = await layout(promoted(3), false);
-    const frame = L.groups.get(`group:ci:Deploy`);
-    const runs = [`run1`, `run2`, `run3`].map((id) => L.pipelines.get(id));
-    expect(runs.map((r) => [r.x - frame.x, r.y - frame.y])).to.deep.equal([[FRAME.pad, FRAME.head], [FRAME.pad, FRAME.head + 72 + FRAME.gap], [FRAME.pad, FRAME.head + 2 * (72 + FRAME.gap)]]);
-    expect([frame.w, frame.h]).to.deep.equal([300 + 2 * FRAME.pad, FRAME.head + 3 * 72 + 2 * FRAME.gap + FRAME.pad]);
+    const group = L.groups.get(`group:ci:Deploy`);
+    expect([group.w, group.h]).to.deep.equal([GROUP.w, rowTop(3) + GROUP.foot]);
+    expect([`run1`, `run2`, `run3`].filter((id) => L.pipelines.has(id))).to.deep.equal([]);
     expect([...L.routes.keys()]).to.deep.equal([`ci=>group:ci:Deploy`]);
-    expect(L.routes.get(`ci=>group:ci:Deploy`).at(-1).y).to.equal(frame.y + FRAME.head / 2);
+    expect(L.routes.get(`ci=>group:ci:Deploy`).at(-1)).to.deep.equal({ x: group.x, y: group.y + GROUP.row / 2 });
   });
 
   test(`keeps a promotion that ran once as a plain card on its own line`, async () => {
@@ -171,15 +170,30 @@ describe(`layoutMap`, () => {
     expect([...L.routes.keys()]).to.deep.equal([`ci=>run1`]);
   });
 
-  test(`starts the line out of a run in a frame at the run's card, not at the frame's border`, async () => {
+  test(`places an open run of a group on its own to the right of the group, linked from its row`, async () => {
+    const L = await layoutMap(promoted(3), (p) => p.id === `run2`, () => SIZE, CLOSED);
+    const group = L.groups.get(`group:ci:Deploy`);
+    const run = L.pipelines.get(`run2`);
+    expect([group.w, group.h]).to.deep.equal([GROUP.w, rowTop(3) + GROUP.foot]);
+    expect(run.x).to.be.greaterThan(group.x + group.w);
+    expect([`run1`, `run3`].filter((id) => L.pipelines.has(id))).to.deep.equal([]);
+    expect(L.routes.get(`group:ci:Deploy=>run2`)[0]).to.deep.equal({ x: group.x + group.w, y: group.y + rowTop(1) + GROUP.row / 2 });
+    expect(L.routes.get(`group:ci:Deploy=>run2`).at(-1).x).to.equal(run.x);
+  });
+
+  test(`starts the line out of a closed run at its row on the group's right edge, and out of an open run at the run`, async () => {
     const wf = promoted(2);
     const run1 = wf.pipelines[1];
     const rerun = { id: `rerun`, name: `Deploy`, parent: run1, blocks: [], promotions: [], trigger: `PIPELINE_PARTIAL_RERUN`, attempt: 1 } as unknown as Pipeline;
     wf.pipelines.push(rerun);
-    const L = await layout(wf, false);
-    const box = L.pipelines.get(`run1`);
-    expect(L.routes.get(`run1=>rerun`)[0]).to.deep.equal({ x: box.x + box.w, y: box.y + 72 / 2 });
-    expect(L.pipelines.get(`rerun`).x).to.be.greaterThan(L.groups.get(`group:ci:Deploy`).x + L.groups.get(`group:ci:Deploy`).w);
+    const closed = await layout(wf, false);
+    const group = closed.groups.get(`group:ci:Deploy`);
+    expect(closed.routes.get(`run1=>rerun`)[0]).to.deep.equal({ x: group.x + group.w, y: group.y + GROUP.row / 2 });
+    expect(closed.pipelines.get(`rerun`).x).to.be.greaterThan(group.x + group.w);
+
+    const open = await layoutMap(wf, (p) => p.id === `run1`, () => SIZE, CLOSED);
+    const box = open.pipelines.get(`run1`);
+    expect(open.routes.get(`run1=>rerun`)[0]).to.deep.equal({ x: box.x + box.w, y: box.y + CLOSED.h / 2 });
   });
 });
 

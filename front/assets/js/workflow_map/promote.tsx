@@ -1,6 +1,6 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Pipeline, Promotion, formatAgo } from "./model";
+import { Pipeline, Promotion, formatAgo, paramsOf } from "./model";
 import { runNumber } from "./layout";
 import { focusOn, now, popover, promote, togglePopover } from "./store";
 import { Duration, Name, StatusIcon, TimeAgo } from "./ui";
@@ -42,20 +42,17 @@ export const RunCounts = ({ passed, failed }: { passed: number, failed: number, 
   </span>
 );
 
-const FILTER_RUNS_FROM = 5;
-
 export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
   const [filter, setFilter] = useState(``);
   const input = useRef<HTMLInputElement>(null);
-  const list = useRef<HTMLUListElement>(null);
-  useEffect(() => (input.current ?? list.current?.querySelector<HTMLAnchorElement>(`a`))?.focus(), []);
+  useEffect(() => input.current.focus(), []);
   const q = filter.trim().toLowerCase();
   const who = (run: Pipeline) => {
     const event = promotion.events.find((e) => e.pipeline_id === run.id);
     return event?.auto ? `auto-promoted` : `by ${event?.author ?? `someone`}`;
   };
   const all = [...promotion.pipelines].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
-  const runs = all.filter((run) => [who(run), ...run.parameters.map((v) => `${v.name}=${v.value}`)].join(` `).toLowerCase().includes(q));
+  const runs = all.filter((run) => [run.name, who(run), ...run.parameters.map((v) => `${v.name}=${v.value}`)].join(` `).toLowerCase().includes(q));
   const count = (status: string) => all.filter((run) => run.status === status).length;
   return (
     <div role="dialog" aria-label={`Runs of ${promotion.name}`}>
@@ -64,21 +61,19 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
         <span className="wf-map-runs-total">{all.length} runs</span>
         <RunCounts passed={count(`passed`)} failed={count(`failed`)}/>
       </div>
-      {all.length > FILTER_RUNS_FROM && (
-        <input
-          ref={input}
-          type="text"
-          className="form-control form-control-small wf-map-promotion-filter"
-          placeholder="Filter by parameter or person"
-          aria-label="Filter runs"
-          value={filter}
-          onInput={(e) => setFilter(e.currentTarget.value)}
-        />
-      )}
+      <input
+        ref={input}
+        type="text"
+        className="form-control form-control-small wf-map-promotion-filter"
+        placeholder="Filter by parameter or person"
+        aria-label="Filter runs"
+        value={filter}
+        onInput={(e) => setFilter(e.currentTarget.value)}
+      />
       {!runs.length && <p className="wf-map-promotion-none">No run matches “{filter.trim()}”</p>}
-      <ul className="wf-map-run-rows" aria-label={`Runs of ${promotion.name}`} ref={list}>
+      <ul className="wf-map-run-rows" aria-label={`Runs of ${promotion.name}`}>
         {runs.map((run) => {
-          const params = run.parameters.filter((v) => v.value).sort((a, b) => (a.name < b.name ? -1 : 1));
+          const params = paramsOf(run);
           return (
             <li key={run.id}>
               <a
