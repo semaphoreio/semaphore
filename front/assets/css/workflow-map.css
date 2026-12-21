@@ -697,6 +697,8 @@
   height: 100%;
   padding: 0 8px;
   border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #E1E6E8;
   font-size: 13px;
   color: #202B30;
   cursor: pointer;
@@ -704,8 +706,7 @@
 }
 
 .wf-map-group-row:hover {
-  background: rgba(255, 255, 255, .9);
-  box-shadow: 0 0 0 1px #D3DADE;
+  box-shadow: inset 0 0 0 1px #B5BCC0;
 }
 
 .wf-map-group-row.open {
