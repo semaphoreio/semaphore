@@ -41,6 +41,58 @@ RSpec.describe Semaphore::RepoHost::Hooks::Intake::Publisher do
     expect { described_class.publish([build_intake_webhook(project)]) }.to raise_error(described_class::Error, /route/)
   end
 
+  it "fails when the broker refuses to store a hook" do
+    refusing_queue = "intake-refuses-#{SecureRandom.hex(4)}"
+    with_intake_channel do |channel|
+      channel.queue(refusing_queue, :arguments => { "x-max-length" => 0, "x-overflow" => "reject-publish" })
+             .bind(Semaphore::RepoHost::Hooks::Intake::EXCHANGE, :routing_key => Semaphore::RepoHost::Hooks::Intake::ROUTING_KEY)
+    end
+
+    expect { described_class.publish([build_intake_webhook(project)]) }.to raise_error(described_class::Error, /confirm/)
+  ensure
+    with_intake_channel { |channel| channel.queue_delete(refusing_queue) }
+  end
+
+  it "fails when the broker does not confirm in time" do
+    allow_any_instance_of(Bunny::Channel).to receive(:wait_for_confirms).and_raise(Timeout::Error)
+
+    expect { described_class.publish([build_intake_webhook(project)]) }.to raise_error(described_class::Error, /Timeout::Error/)
+  end
+
+  it "keeps a lost broker connection out of the thread that opened it, and reconnects on the next publish" do
+    broker = URI(App.amqp_url)
+    proxy = BrokerProxy.new(broker.host, broker.port || 5672)
+    allow(App).to receive(:amqp_url).and_return(proxy.url(broker.to_s))
+    first, second = Array.new(2) { build_intake_webhook(project) }
+    published = Queue.new
+    raised = Queue.new
+
+    opener = Thread.new do
+      described_class.publish([first])
+      published << true
+      sleep(3)
+    rescue Exception => e # rubocop:disable Lint/RescueException
+      raised << e
+    end
+    expect(published.pop(:timeout => 10)).to be(true)
+
+    proxy.cut_connections
+    opener.join
+
+    expect(raised).to be_empty
+    described_class.publish([second])
+    expect(intake_queue_depth).to eq(2)
+  ensure
+    proxy&.close
+  end
+
+  it "records a lost connection and returns nil from #raise, as Thread#raise does for Bunny's reader" do
+    loss = described_class::ConnectionLoss.new
+
+    expect(loss.raise(Bunny::NetworkFailure.new("lost", nil))).to be_nil
+    expect(loss.occurred?).to be(true)
+  end
+
   it "fails without publishing while the broker is blocking publishers" do
     allow_any_instance_of(Bunny::Session).to receive(:blocked?).and_return(true)
 

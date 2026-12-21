@@ -7,6 +7,26 @@ module Semaphore::RepoHost::Hooks::Intake
 
     CONFIRM_TIMEOUT = 3.seconds
 
+    # Bunny reports a lost connection by calling #raise on the session's error handler, by
+    # default the thread that opened the session: a request thread busy with other work by
+    # then. This handler only records the loss, and the next publish reconnects.
+    class ConnectionLoss
+      def initialize
+        @mutex = Mutex.new
+        @occurred = false
+      end
+
+      # Returns nil like Thread#raise, which Bunny's reader relies on.
+      def raise(*)
+        @mutex.synchronize { @occurred = true }
+        nil
+      end
+
+      def occurred?
+        @mutex.synchronize { @occurred }
+      end
+    end
+
     @mutex = Mutex.new
 
     class << self
@@ -43,11 +63,13 @@ module Semaphore::RepoHost::Hooks::Intake
 
       def open_exchange
         forget_connection if @pid != Process.pid
-        return @exchange if @channel&.open?
+        return @exchange if @channel&.open? && !@connection_loss.occurred?
 
         close
         @pid = Process.pid
+        @connection_loss = ConnectionLoss.new
         @session = Bunny.new(App.amqp_url, :automatically_recover => false,
+                                           :session_error_handler => @connection_loss,
                                            :continuation_timeout => CONFIRM_TIMEOUT.in_milliseconds.to_i,
                                            :connection_timeout => CONFIRM_TIMEOUT.to_i)
         @session.start
@@ -66,6 +88,9 @@ module Semaphore::RepoHost::Hooks::Intake
       end
 
       def close
+        # After a lost connection the broker cannot answer, so the transport goes first and
+        # Bunny's close only cleans up locally instead of waiting for replies.
+        @session&.transport&.close if @connection_loss&.occurred?
         @session&.close
       rescue StandardError
         nil
@@ -78,6 +103,7 @@ module Semaphore::RepoHost::Hooks::Intake
         @session = nil
         @channel = nil
         @exchange = nil
+        @connection_loss = nil
       end
     end
   end
