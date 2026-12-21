@@ -635,7 +635,8 @@ defmodule FrontWeb.PipelineView do
               result: event.result,
               auto: event.auto_triggered,
               triggered_at: event.triggered_at,
-              author: event.author && event.author.name
+              author: event.author && event.author.name,
+              author_avatar: event.author && event.author.avatar_url
             }
           end)
       }
