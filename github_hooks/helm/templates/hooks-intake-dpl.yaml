@@ -1,4 +1,4 @@
-{{- if .Values.hooks.rabbitmqIntake }}
+{{- if or .Values.hooks.rabbitmqIntake .Values.hooksIntake.enabled }}
 {{- $chartName := regexReplaceAll "_" .Chart.Name "-" }}
 
 apiVersion: apps/v1
