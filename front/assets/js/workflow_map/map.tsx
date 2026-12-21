@@ -317,10 +317,7 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
           <StatusIcon status={t.status} size={12}/>
           <span className="wf-map-tab-label">{t.label}</span>
           {t.id === `after` && afterFailed > 0 && (
-            <span className="wf-map-tab-fails" role="img" aria-label={plural(afterFailed, `failed job`)}>
-              <span className="material-symbols-outlined" aria-hidden="true">warning</span>
-              {afterFailed}
-            </span>
+            <span className="wf-map-tab-fails">· {afterFailed} failed</span>
           )}
           <Duration start={t.start} end={t.end} running={t.id === `run` ? p.status === `running` : t.end === null}/>
         </button>
