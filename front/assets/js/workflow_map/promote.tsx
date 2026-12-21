@@ -51,7 +51,7 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
     const event = promotion.events.find((e) => e.pipeline_id === run.id);
     return event?.auto ? `auto-promoted` : `by ${event?.author ?? `someone`}`;
   };
-  const all = [...promotion.pipelines].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+  const all = promotion.pipelines;
   const runs = all.filter((run) => [run.name, who(run), ...run.parameters.map((v) => `${v.name}=${v.value}`)].join(` `).toLowerCase().includes(q));
   const count = (status: string) => all.filter((run) => run.status === status).length;
   return (

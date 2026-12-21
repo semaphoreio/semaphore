@@ -298,7 +298,10 @@ export function buildWorkflow(tree: ApiWorkflow, details: Record<string, ApiPipe
       }
       p.promotions = detail.promotions.map((promotion) => ({
         ...promotion,
-        pipelines: promotion.events.map((e) => pipelineById.get(e.pipeline_id)).filter(Boolean),
+        pipelines: promotion.events
+          .map((e) => pipelineById.get(e.pipeline_id))
+          .filter(Boolean)
+          .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)),
         starting: promotion.events.some((e) => !e.processed),
       }));
     }

@@ -187,6 +187,21 @@ describe(`buildWorkflow promotions`, () => {
     expect(production.pipelines).to.deep.eq([]);
     expect(production.starting).to.eq(true);
   });
+
+  test(`lists a promotion's runs newest first, whatever order the events come in`, () => {
+    const event = (id: string, at: number) => ({ pipeline_id: id, processed: true, result: `PASSED`, auto: false, triggered_at: at, author: `Ana` });
+    const runs = [`d-2`, `d-3`, `d-1`];
+    const wf = buildWorkflow(
+      { root_pipeline_id: `ci`, pipelines: [apiPipeline(`ci`), ...runs.map((id) => apiPipeline(id, { parent_id: `ci`, trigger: `MANUAL_PROMOTION`, created_at: Number(id.slice(2)) * 100 }))] },
+      {
+        ci: {
+          id: `ci`, state: `DONE`, result: `PASSED`, error_html: null, init_job: null, done: true, blocks: [], after_jobs: [],
+          promotions: [{ name: `Deploy`, trigger_url: `#`, can_promote: true, deployment: null, parameters: [], events: [event(`d-1`, 100), event(`d-3`, 300), event(`d-2`, 200)] }],
+        },
+      }
+    );
+    expect(wf.root.promotions[0].pipelines.map((p) => p.id)).to.deep.eq([`d-3`, `d-2`, `d-1`]);
+  });
 });
 
 describe(`rollup`, () => {
