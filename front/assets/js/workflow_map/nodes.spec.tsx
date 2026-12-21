@@ -195,7 +195,9 @@ describe(`map node parts`, () => {
       expect(marks.map((m) => m?.getAttribute(`aria-label`) ?? null)).to.deep.equal([null, `Failed jobs rerun: passed`, null]);
       expect(marks[1].querySelector(`.material-symbols-outlined`).textContent).to.equal(`replay`);
       expect(marks[1].querySelector(`.wf-map-icon`).getAttribute(`aria-label`)).to.equal(`Passed`);
-      expect(marks[1].dataset.tippyContent).to.equal(`Failed jobs rerun: passed`);
+      expect(marks[1].hasAttribute(`data-tippy-content`)).to.equal(false);
+      expect(rows()[1].dataset.tippyContent).to.match(/^Run #2 · by Luka Horvat · .+ · Failed jobs rerun: passed$/);
+      expect(rows()[0].dataset.tippyContent).to.not.include(`rerun`);
       expect(rows().map((r) => r.querySelector(`.wf-map-title`).textContent)).to.deep.equal([`Deploy#3`, `Deploy web#2`, `Deploy api#1`]);
 
       tree.value = { ...tree.value, pipelines: tree.value.pipelines.filter((p) => p.id !== `rr2`) };

@@ -232,6 +232,7 @@ describe(`runs pop-up of a promotion group`, () => {
       popover.value = { kind: `runs`, id: `group:ci:Deploy`, x: 500, y: 300 };
     });
     expect([...root.querySelectorAll(`.wf-map-run-row`)].map((r) => r.querySelector(`.wf-map-rerun-mark`)?.getAttribute(`aria-label`) ?? null)).to.deep.equal([`Failed jobs rerun: passed`, null, null]);
+    expect(root.querySelector<HTMLElement>(`.wf-map-rerun-mark`).dataset.tippyContent).to.equal(`Failed jobs rerun: passed`);
     expect(rows().map((r) => r[0])).to.deep.equal([`#3`, `#2`, `#1`]);
   });
 

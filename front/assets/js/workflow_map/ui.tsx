@@ -227,12 +227,14 @@ export const latestRerun = (p: Pipeline): Pipeline | null => {
   return reruns(p).reduce<Pipeline | null>((a, c) => (!a || (c.createdAt ?? 0) >= (a.createdAt ?? 0) ? c : a), null);
 };
 
-export const RerunMark = ({ p }: { p: Pipeline, }) => {
+export const rerunLabel = (rerun: Pipeline) => `Failed jobs rerun: ${STATUS_LABEL[rerun.status].toLowerCase()}`;
+
+export const RerunMark = ({ p, tip = true }: { p: Pipeline, tip?: boolean, }) => {
   const last = latestRerun(p);
   if (!last) return null;
-  const label = `Failed jobs rerun: ${STATUS_LABEL[last.status].toLowerCase()}`;
+  const label = rerunLabel(last);
   return (
-    <span className="wf-map-rerun-mark" role="img" aria-label={label} data-tippy-content={label}>
+    <span className="wf-map-rerun-mark" role="img" aria-label={label} data-tippy-content={tip ? label : undefined}>
       <span className="material-symbols-outlined" aria-hidden="true">replay</span>
       <StatusIcon status={last.status} size={12}/>
     </span>
