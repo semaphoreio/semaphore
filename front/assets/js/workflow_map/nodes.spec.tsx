@@ -139,6 +139,10 @@ describe(`map node parts`, () => {
     await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }}/>);
     const params = root.querySelector(`.wf-map-pipeline-params`);
     expect([...params.querySelectorAll(`.wf-map-param`)].map((e) => e.textContent)).to.deep.equal([`CHANNEL=#releases`, `DRY_RUN=false`]);
+    expect([...params.querySelectorAll(`.wf-map-param`)].map((e) => [...e.children].map((c) => [c.className, c.textContent]))).to.deep.equal([
+      [[`wf-map-param-name`, `CHANNEL=`], [`wf-map-param-value`, `#releases`]],
+      [[`wf-map-param-name`, `DRY_RUN=`], [`wf-map-param-value`, `false`]],
+    ]);
     expect(params.querySelector(`.wf-map-params-more`).textContent).to.equal(`+5 more`);
     expect(params.getAttribute(`title`).split(`\n`)).to.deep.equal([`CHANNEL=#releases`, `DRY_RUN=false`, `FLAGS=a,b`, `REGION=eu`, `REPLICAS=3`, `TAG=v2`, `URL=${url}`]);
   });

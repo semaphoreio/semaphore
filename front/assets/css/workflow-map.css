@@ -1000,6 +1000,15 @@ a.wf-map-triggered:hover {
   text-overflow: ellipsis;
 }
 
+.wf-map-param-name {
+  color: #677278;
+}
+
+.wf-map-param-value {
+  font-weight: 600;
+  color: #202B30;
+}
+
 .wf-map-params-more {
   flex: none;
   font-family: inherit;

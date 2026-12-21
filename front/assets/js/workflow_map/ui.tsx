@@ -209,13 +209,19 @@ export const PipelineTitle = ({ p, number }: { p: Pipeline, number?: number, }) 
 export const PARAMS_SHOWN = 2;
 
 export const Params = ({ p, className, query = `` }: { p: Pipeline, className: string, query?: string, }) => {
-  const all = paramsOf(p).map((v) => `${v.name}=${v.value}`);
+  const all = paramsOf(p);
   if (!all.length) return null;
-  const shown = query ? [...all].sort((a, b) => Number(b.toLowerCase().includes(query)) - Number(a.toLowerCase().includes(query))) : all;
+  const hit = (v: { name: string, value: string, }) => Number(`${v.name}=${v.value}`.toLowerCase().includes(query));
+  const shown = query ? [...all].sort((a, b) => hit(b) - hit(a)) : all;
   return (
-    <span className={className} title={all.join(`\n`)}>
+    <span className={className} title={all.map((v) => `${v.name}=${v.value}`).join(`\n`)}>
       <span className="wf-map-params-list">
-        {shown.slice(0, PARAMS_SHOWN).map((text) => <span key={text} className="wf-map-param">{text}</span>)}
+        {shown.slice(0, PARAMS_SHOWN).map((v) => (
+          <span key={v.name} className="wf-map-param">
+            <span className="wf-map-param-name">{v.name}=</span>
+            <span className="wf-map-param-value">{v.value}</span>
+          </span>
+        ))}
       </span>
       {all.length > PARAMS_SHOWN && <span className="wf-map-params-more">+{all.length - PARAMS_SHOWN} more</span>}
     </span>
