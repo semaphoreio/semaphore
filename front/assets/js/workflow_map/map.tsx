@@ -42,7 +42,8 @@ const lineage = computed(() => {
 });
 
 export interface Target { id: string, how: `fit` | `focus` | `all` | `keep` | `open`, job?: number, at?: Point, }
-let target: Target | null = null;
+export let target: Target | null = null;
+export const laidOut: { current: MapLayout | null, } = { current: null };
 
 const READABLE = 0.75;
 const GLIDE_MS = 250;
@@ -401,7 +402,9 @@ export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
         aria-expanded={true}
         onClick={(e) => {
           e.stopPropagation();
-          aim({ id: p.id, how: `keep`, at });
+          const g = groupOf(p);
+          const box = g && laidOut.current?.groups.get(g.id);
+          aim(box ? { id: g.id, how: `keep`, at: box } : { id: p.id, how: `keep`, at });
           toggle(openPipelines, p.id, false);
         }}
       >
@@ -739,7 +742,11 @@ const WorkflowMap = () => {
     let alive = true;
     document.fonts.ready
       .then(() => layoutMap(wf, (p) => P.has(p.id), (b) => blockSize(b, bare(b) || B.has(b.id)), CARD, (p) => detailsBand(p, D), (p) => T.get(p.id) ?? `run`))
-      .then((L) => alive && setLayout(L))
+      .then((L) => {
+        if (!alive) return;
+        laidOut.current = L;
+        setLayout(L);
+      })
       .catch(() => {
         if (alive) layoutError.value = `Couldn't lay out this workflow. Reload the page to try again.`;
       });

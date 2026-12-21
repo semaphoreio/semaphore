@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, test } from "mocha";
 import { JSX, render } from "preact";
 import { act } from "preact/test-utils";
 
-import { CardBar, CardMeta, EdgeKey, EdgeTag, GroupList, PipelineHead, build, edgeLook, openPipelines } from "./map";
+import { CardBar, CardMeta, EdgeKey, EdgeTag, GroupList, PipelineHead, build, edgeLook, laidOut, openPipelines, target } from "./map";
 import { MapLayout, groupOf } from "./layout";
 import { ApiPipelineDetail, Status } from "./model";
 import { details, now, popover, query, resetState, selected, tree, workflow } from "./store";
@@ -252,6 +252,22 @@ describe(`map node parts`, () => {
         rows()[1].dispatchEvent(new KeyboardEvent(`keydown`, { key: `Enter`, bubbles: true }));
       });
       expect([...openPipelines.value]).to.deep.equal([]);
+    });
+
+    test(`closing an opened run from its own header keeps the group in place, since the run's own box goes away`, async () => {
+      const g = runs();
+      const box = { x: 40, y: 120, w: 340, h: 118 };
+      laidOut.current = { pipelines: new Map(), blocks: new Map(), routes: new Map(), labels: new Map(), groups: new Map([[g.id, box]]) };
+      openPipelines.value = new Set([`run2`, `ci`]);
+      await show(<PipelineHead p={pipelineOf(`run2`)} at={{ x: 500, y: 300 }}/>);
+      await act(() => root.querySelector<HTMLButtonElement>(`.wf-map-collapse`).click());
+      expect(target).to.deep.equal({ id: g.id, how: `keep`, at: box });
+      expect([...openPipelines.value]).to.deep.equal([`ci`]);
+
+      await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 10, y: 20 }}/>);
+      await act(() => root.querySelector<HTMLButtonElement>(`.wf-map-collapse`).click());
+      expect(target).to.deep.equal({ id: `ci`, how: `keep`, at: { x: 10, y: 20 } });
+      laidOut.current = null;
     });
   });
 
