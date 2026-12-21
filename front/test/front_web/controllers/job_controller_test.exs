@@ -299,7 +299,13 @@ defmodule FrontWeb.JobControllerTest do
   end
 
   describe "show with special characters in the job name and failure message" do
-    setup %{task: task} do
+    setup %{task: task, job: job} do
+      Support.Stubs.Artifacthub.create(job.id,
+        scope: "jobs",
+        path: "agent/job_logs.txt",
+        url: "https://artifacts.example.com/<b>z</b>"
+      )
+
       GrpcMock.stub(InternalJobMock, :describe, fn req, _ ->
         found = DB.find(:jobs, req.job_id)
         task_job = found |> DB.extract(:api_model)
@@ -336,8 +342,10 @@ defmodule FrontWeb.JobControllerTest do
       assert html =~
                ~s|"Secret \\u003Cb\\u003Ex\\u003C/b\\u003E not found"|
 
+      assert html =~ ~s|"https://artifacts.example.com/\\u003Cb\\u003Ez\\u003C/b\\u003E"|
       refute html =~ "<b>x</b>"
       refute html =~ "<b>y</b>"
+      refute html =~ "<b>z</b>"
     end
 
     test "guests get the failure message and the job name encoded", %{
@@ -357,8 +365,10 @@ defmodule FrontWeb.JobControllerTest do
                ~s|"Secret \\u003Cb\\u003Ex\\u003C/b\\u003E not found"|
 
       assert html =~ "&lt;b&gt;y&lt;/b&gt; logs"
+      assert html =~ ~s|"https://artifacts.example.com/\\u003Cb\\u003Ez\\u003C/b\\u003E"|
       refute html =~ "<b>x</b>"
       refute html =~ "<b>y</b>"
+      refute html =~ "<b>z</b>"
     end
   end
 
