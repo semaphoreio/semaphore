@@ -3,7 +3,7 @@ defmodule FrontWeb.InsightsView do
 
   def json_config(conn, project, default_branch_name) do
     config(conn, project, default_branch_name)
-    |> Poison.encode!()
+    |> Poison.encode!(escape: :html_safe)
   end
 
   # /projects/<%= @project.id %>/branches
