@@ -232,7 +232,7 @@ describe(`map node parts`, () => {
       expect(rows()[1].dataset.tippyContent).to.match(/^Run #2 · by Luka Horvat · /);
     });
 
-    test(`shows a run's parameters under its name, one per line and at most three, the ones with the most different values first, and all of them in the row's one tooltip`, async () => {
+    test(`shows a run's parameters under its name, one per line and at most three, the ones with the most different values first, and counts the rest on a button beside the row`, async () => {
       const plain = runs();
       await show(<GroupList id={plain.id} promotion={plain.promotion} at={{ x: 0, y: 0 }}/>);
       expect(rows().map(lines)).to.deep.equal([[], [`REGION us-east`], [`REGION eu-west`]]);
@@ -251,12 +251,13 @@ describe(`map node parts`, () => {
       const g = groupOf(pipelineOf(`run1`));
       await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);
       expect(rows().map(lines)).to.deep.equal([
-        [`REGION ap-south`, `DRY_RUN false`, `APP api +1 more`],
-        [`REGION us-east`, `DRY_RUN true`, `APP api +1 more`],
-        [`REGION eu-west`, `DRY_RUN false`, `APP api +1 more`],
+        [`REGION ap-south`, `DRY_RUN false`, `APP api`],
+        [`REGION us-east`, `DRY_RUN true`, `APP api`],
+        [`REGION eu-west`, `DRY_RUN false`, `APP api`],
       ]);
       expect([...root.querySelectorAll(`li`)].map((li) => li.style.height)).to.deep.equal([81, 81, 81].map((h) => `${h}px`));
-      expect(rows()[1].dataset.tippyContent).to.match(/ · APP=api · CLUSTER=main · DRY_RUN=true · REGION=us-east$/);
+      expect(rows().map((r) => r.nextElementSibling.textContent)).to.deep.equal([`+1 more`, `+1 more`, `+1 more`]);
+      expect(rows()[1].dataset.tippyContent).to.not.include(`=`);
       expect(root.querySelector(`[title]`)).to.equal(null);
     });
 
@@ -283,6 +284,22 @@ describe(`map node parts`, () => {
       expect(await width({ [`N`.repeat(40)]: `1` }, {})).to.deep.equal([`calc(27ch + .5px)`]);
     });
 
+    test(`offers all parameters of a run with three or fewer only when a name or a value does not fit on its line`, async () => {
+      const button = async (params: Record<string, string>) => {
+        tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run0`, `ci`, `PASSED`, params), pipeline(`run1`, `ci`)] };
+        details.value = { ci: detail(`ci`, [`run0`, `run1`]) };
+        const g = groupOf(pipelineOf(`run0`));
+        await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);
+        return [...root.querySelectorAll(`.wf-map-group-rows .wf-map-params-more`)].map((b) => [b.textContent, b.getAttribute(`aria-label`)]);
+      };
+      const all = [[`all`, `Show all parameters`]];
+      expect(await button({ TAG: `v`.repeat(44) })).to.deep.equal([]);
+      expect(await button({ TAG: `v`.repeat(45) })).to.deep.equal(all);
+      expect(await button({ [`N`.repeat(27)]: `v`.repeat(20) })).to.deep.equal([]);
+      expect(await button({ [`N`.repeat(28)]: `v` })).to.deep.equal(all);
+      expect(await button({ A: `1`, B: `2`, C: `3`, D: `4` })).to.deep.equal([[`+1 more`, `+1 more parameters`]]);
+    });
+
     test(`marks a run whose failed jobs were rerun, with how the latest rerun went`, async () => {
       const g = runs();
       const rerun = (id: string, parent: string, result: string, at: number) => ({ ...pipeline(id, parent, result), trigger: `PIPELINE_PARTIAL_RERUN`, created_at: at });
@@ -293,7 +310,7 @@ describe(`map node parts`, () => {
       expect(marks[1].querySelector(`.material-symbols-outlined`).textContent).to.equal(`replay`);
       expect(marks[1].querySelector(`.wf-map-icon`).getAttribute(`aria-label`)).to.equal(`Passed`);
       expect(marks[1].hasAttribute(`data-tippy-content`)).to.equal(false);
-      expect(rows()[1].dataset.tippyContent).to.match(/^Run #2 · by Luka Horvat · .+ · Failed jobs rerun: passed · REGION=us-east$/);
+      expect(rows()[1].dataset.tippyContent).to.match(/^Run #2 · by Luka Horvat · .+ · Failed jobs rerun: passed$/);
       expect(rows()[0].dataset.tippyContent).to.not.include(`rerun`);
       expect(rows().map((r) => r.querySelector(`.wf-map-title`).textContent)).to.deep.equal([`Deploy#3`, `Deploy web#2`, `Deploy api#1`]);
 

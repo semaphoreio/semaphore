@@ -1,8 +1,8 @@
 import { ComponentChildren } from "preact";
 import type {} from "../custom_types/time_ago";
-import { useState } from "preact/hooks";
+import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { Block, Job, Pipeline, STATUSES, STATUS_LABEL, Status, blockStatus, blockSummary, countJobs, formatAgo, formatDuration, paramsOf, stopReason } from "./model";
-import { focus, hits, now, popover, query, togglePopover } from "./store";
+import { focus, hits, now, popover, query, toggleParams } from "./store";
 import { PARAM_LINES } from "./layout";
 import { JOB_ROW_H, jobRows } from "./lines";
 
@@ -222,25 +222,61 @@ const inOrder = (p: Pipeline, order: string[], query = ``) => {
   return paramsOf(p).sort((a, b) => rank(a) - rank(b));
 };
 
-const NAME_ROOM = 27;
+const LINE_ROOM = 49;
+const VALUE_ROOM = 20;
 
 export const nameWidth = (runs: Pipeline[], order: string[], query = ``) =>
-  Math.min(NAME_ROOM, Math.max(0, ...runs.flatMap((r) => inOrder(r, order, query).slice(0, PARAM_LINES).map((v) => v.name.length))));
+  Math.min(LINE_ROOM - 2 - VALUE_ROOM, Math.max(0, ...runs.flatMap((r) => inOrder(r, order, query).slice(0, PARAM_LINES).map((v) => v.name.length))));
 
-export const ParamLines = ({ p, order, names, query = ``, tip = false }: { p: Pipeline, order: string[], names: number, query?: string, tip?: boolean, }) => {
-  const all = inOrder(p, order, query);
-  if (!all.length) return null;
-  const rest = all.length - PARAM_LINES;
+export const restLabel = (p: Pipeline, names: number) => {
+  const all = paramsOf(p);
+  if (all.length > PARAM_LINES) return `+${all.length - PARAM_LINES} more`;
+  return all.some((v) => v.name.length > names || v.value.length > LINE_ROOM - 2 - names) ? `all` : null;
+};
+
+export const ParamLines = ({ p, order, names, query = `` }: { p: Pipeline, order: string[], names: number, query?: string, }) => {
+  const shown = inOrder(p, order, query).slice(0, PARAM_LINES);
+  if (!shown.length) return null;
+  const rest = restLabel(p, names);
   return (
-    <span className="wf-map-param-lines" title={tip ? all.map((v) => `${v.name}=${v.value}`).join(`\n`) : undefined}>
-      {all.slice(0, PARAM_LINES).map((v, i) => (
-        <span key={v.name} className="wf-map-param-line">
+    <span className="wf-map-param-lines">
+      {shown.map((v, i) => (
+        <span key={v.name} className="wf-map-param-line" style={rest && i === shown.length - 1 ? { paddingRight: `${rest.length + 2}ch` } : undefined}>
           <span className="wf-map-param-name" style={{ flex: `none`, width: `calc(${names}ch + .5px)` }}>{v.name}</span>
           <span className="wf-map-param-value">{v.value}</span>
-          {rest > 0 && i === PARAM_LINES - 1 && <span className="wf-map-params-more">+{rest} more</span>}
         </span>
       ))}
     </span>
+  );
+};
+
+const HOVER_MS = 250;
+
+export const ParamsButton = ({ p, label }: { p: Pipeline, label: string | null, }) => {
+  const by = useId();
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  if (!label) return null;
+  return (
+    <button
+      className="wf-map-params-more"
+      data-popover-trigger=""
+      aria-haspopup="dialog"
+      aria-label={label === `all` ? `Show all parameters` : `${label} parameters`}
+      aria-expanded={popover.value?.by === by}
+      onMouseEnter={(e) => {
+        const button = e.currentTarget;
+        timer.current = window.setTimeout(() => toggleParams(p.id, by, button, true), HOVER_MS);
+      }}
+      onMouseLeave={() => window.clearTimeout(timer.current)}
+      onClick={(e) => {
+        e.stopPropagation();
+        window.clearTimeout(timer.current);
+        toggleParams(p.id, by, e.currentTarget);
+      }}
+    >
+      {label}
+    </button>
   );
 };
 
@@ -249,7 +285,6 @@ export const Params = ({ p, order, room }: { p: Pipeline, order: string[], room:
   if (!all.length) return null;
   const width = all.slice(0, 2).map((v) => `${v.name}=${v.value}`).join(` `).length + (all.length > 2 ? ` +${all.length - 2} more`.length : 0);
   const most = width <= room ? 2 : 1;
-  const rest = all.length - most;
   return (
     <span className="wf-map-pipeline-params">
       <span className="wf-map-params-list" title={paramsOf(p).map((v) => `${v.name}=${v.value}`).join(`\n`)}>
@@ -261,19 +296,7 @@ export const Params = ({ p, order, room }: { p: Pipeline, order: string[], room:
           </span>
         ))}
       </span>
-      <button
-        className="wf-map-params-more"
-        data-popover-trigger=""
-        aria-haspopup="dialog"
-        aria-label={rest > 0 ? undefined : `Show all parameters`}
-        aria-expanded={popover.value?.kind === `params` && popover.value.id === p.id}
-        onClick={(e) => {
-          e.stopPropagation();
-          togglePopover(`params`, p.id, e.currentTarget);
-        }}
-      >
-        {rest > 0 ? `+${rest} more` : `all`}
-      </button>
+      <ParamsButton p={p} label={all.length > most ? `+${all.length - most} more` : `all`}/>
     </span>
   );
 };

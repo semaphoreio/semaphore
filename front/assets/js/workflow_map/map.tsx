@@ -7,7 +7,7 @@ import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipelin
 import { GROUP, GROUP_ROWS, MapLayout, Point, Tab, groupLabel, groupOf, groupRows, layoutMap, promotionLabel, rowHeight, rowTop, runNumber, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
-import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, ParamLines, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, nameWidth, paramOrder, exactTime, latestRerun, plainClick, rerunLabel } from "./ui";
+import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, ParamLines, Params, ParamsButton, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, nameWidth, paramOrder, exactTime, latestRerun, plainClick, rerunLabel, restLabel } from "./ui";
 import { blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
@@ -359,7 +359,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
                 tabIndex={0}
                 aria-expanded={open}
                 className={`wf-map-group-row ${p.status === `failed` ? `failed` : ``} ${open ? `open` : ``} ${selected.value === p.id ? `selected` : ``} ${h.active && !h.perPipeline.get(p) ? `dim` : ``}`}
-                data-tippy-content={[`Run #${number}`, event?.auto ? who : `by ${who}`, p.createdAt && exactTime(p.createdAt), rerun && rerunLabel(rerun), ...paramsOf(p).map((v) => `${v.name}=${v.value}`)].filter(Boolean).join(` · `)}
+                data-tippy-content={[`Run #${number}`, event?.auto ? who : `by ${who}`, p.createdAt && exactTime(p.createdAt), rerun && rerunLabel(rerun)].filter(Boolean).join(` · `)}
                 onClick={(e) => plainClick(e, flip)}
                 onKeyDown={(e) => (e.key === `Enter` || e.key === ` `) && (e.preventDefault(), flip())}
               >
@@ -380,6 +380,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
                 )}
                 <ParamLines p={p} order={order} names={names}/>
               </div>
+              <ParamsButton p={p} label={restLabel(p, names)}/>
             </li>
           );
         })}
@@ -388,7 +389,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
         className="wf-map-group-filter"
         data-popover-trigger=""
         aria-haspopup="dialog"
-        aria-expanded={popover.value?.kind === `runs` && popover.value.id === id}
+        aria-expanded={(popover.value?.under ?? popover.value)?.id === id}
         data-tippy-content="Filters the runs by name, parameter or person"
         onClick={(e) => togglePopover(`runs`, id, e.currentTarget, e.currentTarget.closest(`.wf-map-group`))}
       >

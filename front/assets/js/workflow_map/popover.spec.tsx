@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, test } from "mocha";
 import { render } from "preact";
 import { act } from "preact/test-utils";
 
+import { GroupList, openPipelines } from "./map";
 import { ApiPipelineDetail } from "./model";
 import { Popover } from "./popover";
 import { groupOf } from "./layout";
@@ -266,14 +267,15 @@ describe(`runs pop-up of a promotion group`, () => {
     expect(rows().map((r) => r[0])).to.deep.equal([`#3`, `#2`, `#1`]);
   });
 
-  test(`shows a run's parameters as the group's rows do, one per line and at most three, the ones the filter matches first, and all of them on hover`, async () => {
+  test(`shows a run's parameters as the group's rows do, one per line and at most three, the ones the filter matches first, and counts the rest on a button beside the row`, async () => {
     const params = { A_FLAG: `on`, B_MODE: `fast`, REGION: `eu`, URL: `https://registry.example.com/images/api` };
     await show([run(1, `PASSED`, `Ana Novak`, params), run(2, `PASSED`, `Ana Novak`, {})]);
     const last = () => root.querySelector(`.wf-map-run-rows > li:last-child`);
-    expect(lines(last())).to.deep.equal([`A_FLAG on`, `REGION eu`, `B_MODE fast +1 more`]);
-    expect(last().querySelector(`.wf-map-param-lines`).getAttribute(`title`).split(`\n`).sort()).to.deep.equal(Object.entries(params).map(([k, v]) => `${k}=${v}`));
+    expect(lines(last())).to.deep.equal([`A_FLAG on`, `REGION eu`, `B_MODE fast`]);
+    expect(last().querySelector(`a + .wf-map-params-more`).textContent).to.equal(`+1 more`);
+    expect(last().querySelector(`.wf-map-param-lines`).hasAttribute(`title`)).to.equal(false);
     await type(`Registry`);
-    expect(lines(last())).to.deep.equal([`URL https://registry.example.com/images/api`, `A_FLAG on`, `REGION eu +1 more`]);
+    expect(lines(last())).to.deep.equal([`URL https://registry.example.com/images/api`, `A_FLAG on`, `REGION eu`]);
   });
 
   test(`widens the names' column for a parameter that only the filter brings up`, async () => {
@@ -367,6 +369,142 @@ describe(`runs pop-up of a promotion group`, () => {
     } finally {
       Object.assign(window, real);
     }
+  });
+});
+
+describe(`all parameters of a run, from the rows of a group and of the runs list`, () => {
+  let root: HTMLElement;
+  const params = { A: `1`, B: `2`, C: `3`, D: `4` };
+  const run = (id: string) => ({ ...pipeline(id, `Deploy`, `ci`), trigger: `PROMOTION`, parameters: Object.entries(params).map(([name, value]) => ({ name, value })) });
+  const wait = (ms: number) => act(() => new Promise<void>((done) => void setTimeout(done, ms)));
+  const point = (el: Element, type: string) =>
+    act(() => {
+      el.dispatchEvent(new MouseEvent(type, { bubbles: type.startsWith(`pointer`) }));
+    });
+  const key = (k: string) =>
+    act(() => {
+      (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent(`keydown`, { key: k, bubbles: true }));
+    });
+  const more = (at: `group` | `run`, i = 0) => root.querySelectorAll<HTMLButtonElement>(`.wf-map-${at}-rows .wf-map-params-more`)[i];
+  const panel = () => root.querySelector<HTMLElement>(`.wf-map-params-dialog`);
+  const list = () => root.querySelector<HTMLInputElement>(`.wf-map-promotion-filter`);
+  const openList = () => act(() => root.querySelector<HTMLButtonElement>(`.wf-map-group-filter`).click());
+
+  beforeEach(async () => {
+    resetState(`ci`);
+    tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, `Build & test`, null), run(`run1`), run(`run2`)] };
+    details.value = { ci: { ...detail(`ci`, []), promotions: [{ ...promotion(`Deploy`), events: [`run1`, `run2`].map((id, i) => ({ pipeline_id: id, processed: true, result: `PASSED`, auto: false, triggered_at: i, author: `Ana Novak` })) }] } };
+    openPipelines.value = new Set();
+    root = document.createElement(`div`);
+    document.body.appendChild(root);
+    const g = groupOf(workflow.value.pipelineById.get(`run1`));
+    await act(() => render(<><GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/><Popover/></>, root));
+  });
+
+  afterEach(() => {
+    render(null, root);
+    root.remove();
+    popover.value = null;
+    tree.value = null;
+    details.value = {};
+  });
+
+  test(`a click opens them with the focus, without opening the run, and a second click or Escape closes them`, async () => {
+    expect(more(`group`).closest(`[role="button"], a`)).to.equal(null);
+    more(`group`).focus();
+    await act(() => more(`group`).click());
+    expect(panel().querySelectorAll(`dt`).length).to.equal(4);
+    expect([document.activeElement, more(`group`).getAttribute(`aria-expanded`), more(`group`, 1).getAttribute(`aria-expanded`)]).to.deep.equal([panel(), `true`, `false`]);
+    expect(openPipelines.value.size).to.equal(0);
+    await key(`Escape`);
+    expect([panel(), document.activeElement]).to.deep.equal([null, more(`group`)]);
+    await act(() => more(`group`).click());
+    await act(() => more(`group`).click());
+    expect(panel()).to.equal(null);
+  });
+
+  test(`the mouse resting on the button opens them without taking the focus, passing over it does not, and a click before that opens them at once`, async () => {
+    await point(more(`group`), `mouseenter`);
+    await wait(100);
+    await point(more(`group`), `mouseleave`);
+    await wait(300);
+    expect(panel()).to.equal(null);
+    await point(more(`group`), `mouseenter`);
+    await act(() => more(`group`).click());
+    await wait(300);
+    expect(document.activeElement).to.equal(panel());
+    await act(() => more(`group`).click());
+    expect(panel()).to.equal(null);
+    await point(more(`group`), `mouseenter`);
+    await wait(300);
+    expect(panel()).to.not.equal(null);
+    expect(document.activeElement).to.equal(document.body);
+    await act(() => more(`group`).click());
+    expect(document.activeElement).to.equal(panel());
+    await point(root, `pointerover`);
+    await wait(300);
+    expect(panel()).to.not.equal(null);
+  });
+
+  test(`opened by the mouse they stay while it is on them, also after a short way across the map, and close when it leaves or on Escape`, async () => {
+    const rest = async () => {
+      await point(more(`group`), `mouseenter`);
+      await wait(300);
+    };
+    await rest();
+    await point(root, `pointerover`);
+    await wait(80);
+    await point(panel().querySelector(`dd`), `pointerover`);
+    await wait(300);
+    expect(panel()).to.not.equal(null);
+    await point(root, `pointerover`);
+    await wait(120);
+    await point(root.querySelector(`.wf-map-group`), `pointerover`);
+    await wait(120);
+    expect(panel()).to.equal(null);
+    await rest();
+    await key(`Escape`);
+    expect(panel()).to.equal(null);
+  });
+
+  test(`in the runs list they open over the list, which stays with its filter until it is closed itself`, async () => {
+    await openList();
+    await act(() => {
+      list().value = `ana`;
+      list().dispatchEvent(new Event(`input`, { bubbles: true }));
+    });
+    await point(more(`run`), `mouseenter`);
+    await wait(300);
+    expect([panel() !== null, document.activeElement, list().value]).to.deep.equal([true, list(), `ana`]);
+    expect(root.querySelector(`.wf-map-group-filter`).getAttribute(`aria-expanded`)).to.equal(`true`);
+    await key(`Escape`);
+    expect([panel(), list().value]).to.deep.equal([null, `ana`]);
+
+    more(`run`, 1).focus();
+    await act(() => more(`run`, 1).click());
+    expect(document.activeElement).to.equal(panel());
+    await key(`Escape`);
+    expect([panel(), document.activeElement, list().value]).to.deep.equal([null, more(`run`, 1), `ana`]);
+
+    await act(() => more(`run`).click());
+    await point(list(), `pointerdown`);
+    expect([panel(), list().value]).to.deep.equal([null, `ana`]);
+    await act(() => more(`run`).click());
+    await point(document.body, `pointerdown`);
+    expect([panel(), list()]).to.deep.equal([null, null]);
+  });
+
+  test(`the mouse resting on a button does not replace a pop-up that was opened by a click`, async () => {
+    await openList();
+    await point(more(`group`), `mouseenter`);
+    await wait(300);
+    expect([panel(), popover.value.kind]).to.deep.equal([null, `runs`]);
+    await act(() => more(`run`).click());
+    const first = panel();
+    await point(more(`run`, 1), `mouseenter`);
+    await wait(300);
+    expect(panel()).to.equal(first);
+    expect(more(`run`).getAttribute(`aria-expanded`)).to.equal(`true`);
   });
 });
 

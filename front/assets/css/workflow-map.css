@@ -1006,8 +1006,33 @@ a.wf-map-triggered:hover {
   gap: 2ch;
 }
 
-.wf-map-param-line > .wf-map-params-more {
-  margin-left: auto;
+.wf-map-group-rows > li > .wf-map-params-more,
+.wf-map-run-rows > li > .wf-map-params-more {
+  position: absolute;
+  right: 4px;
+  bottom: 5px;
+  border: 0;
+  background: none;
+  font-family: "Jetbrains Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.wf-map-run-rows > li > .wf-map-params-more {
+  right: 8px;
+  bottom: 6px;
+}
+
+.wf-map-group-rows > li > .wf-map-params-more:hover,
+.wf-map-run-rows > li > .wf-map-params-more:hover,
+.wf-map-group-rows > li > .wf-map-params-more[aria-expanded="true"],
+.wf-map-run-rows > li > .wf-map-params-more[aria-expanded="true"] {
+  background: #E5E9EB;
+  color: #202B30;
+}
+
+.wf-map-group-row.dim + .wf-map-params-more {
+  opacity: .35;
 }
 
 .wf-map-params-list {
@@ -1913,6 +1938,10 @@ a.wf-map-job:hover {
   color: #202B30;
   text-decoration: none;
   cursor: pointer;
+}
+
+.wf-map-run-rows > li {
+  position: relative;
 }
 
 .wf-map-run-rows > li:hover {
