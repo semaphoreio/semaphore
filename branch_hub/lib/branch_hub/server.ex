@@ -1,6 +1,4 @@
 defmodule BranchHub.Server do
-  require Logger
-
   alias InternalApi.Branch.{
     Branch,
     DescribeResponse,

@@ -1,7 +1,7 @@
 import Config
 
 # Do not print empty line between log events.
-config :logger, :default_formatter, format: "$time $metadata[$level] $levelpad$message\n"
+config :logger, :default_formatter, format: "$time $metadata[$level] $message\n"
 
 # A failed call is logged with its exception, and Sentry.Grpc has already reported it.
 config :sentry, filter: BranchHub.SentryFilter
