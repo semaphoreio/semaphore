@@ -22,8 +22,9 @@ export interface MapLayout {
   groups: Map<string, Box>;
 }
 
-export const GROUP = { w: 424, row: 28, params: 18, gap: 6, foot: 28 };
-export const rowHeight = (p: Pipeline) => GROUP.row + (paramsOf(p).length ? GROUP.params : 0);
+export const GROUP = { w: 424, row: 28, param: 17, pad: 2, gap: 6, foot: 28 };
+export const PARAM_LINES = 3;
+export const rowHeight = (p: Pipeline) => GROUP.row + (paramsOf(p).length ? Math.min(PARAM_LINES, paramsOf(p).length) * GROUP.param + GROUP.pad : 0);
 export const rowTop = (rows: Pipeline[], i: number) => rows.slice(0, i).reduce((y, p) => y + rowHeight(p) + GROUP.gap, 0);
 export const GROUP_ROWS = 10;
 export const groupRows = (promotion: Promotion, isOpen: (p: Pipeline) => boolean) => promotion.pipelines.filter((p, i) => i < GROUP_ROWS || isOpen(p) || p.children.length > 0);

@@ -188,15 +188,18 @@ describe(`layoutMap`, () => {
     expect(withRerun.routes.get(`${parent.id}=>rerun`)[0]).to.deep.equal({ x: g2.x + g2.w, y: g2.y + top(GROUP_ROWS) + GROUP.row / 2 });
   });
 
-  test(`gives the runs that have parameters a taller row, and starts each run's line at its own row`, async () => {
-    const wf = promoted(3);
-    wf.pipelines[1].parameters = [{ name: `REGION`, value: `eu-west` }];
-    wf.pipelines[2].parameters = [{ name: `REGION`, value: `` }];
-    const L = await layoutMap(wf, (p) => p.id === `run2` || p.id === `run3`, () => SIZE, CLOSED);
+  test(`makes a run's row one line taller per parameter, up to three, and starts each run's line at its own row`, async () => {
+    const wf = promoted(5);
+    const give = (i: number, n: number) => (wf.pipelines[i].parameters = Array.from({ length: n }, (_, k) => ({ name: `P${k}`, value: `x` })));
+    give(2, 1);
+    give(3, 3);
+    give(4, 7);
+    wf.pipelines[5].parameters = [{ name: `REGION`, value: `` }];
+    const L = await layoutMap(wf, (p) => p.id !== `ci`, () => SIZE, CLOSED);
     const group = L.groups.get(`group:ci:Deploy`);
-    expect(group.h).to.equal(top(3) + GROUP.params + GROUP.foot);
-    expect(L.routes.get(`group:ci:Deploy=>run2`)[0].y).to.equal(group.y + top(1) + GROUP.params + GROUP.row / 2);
-    expect(L.routes.get(`group:ci:Deploy=>run3`)[0].y).to.equal(group.y + top(2) + GROUP.params + GROUP.row / 2);
+    const down = (i: number) => L.routes.get(`group:ci:Deploy=>${wf.pipelines[i].id}`)[0].y - group.y;
+    expect([1, 2, 3, 4, 5].map(down)).to.deep.equal([14, 48, 101, 188, 275]);
+    expect(group.h).to.equal(323);
   });
 
   test(`keeps a promotion that ran once as a plain card on its own line`, async () => {

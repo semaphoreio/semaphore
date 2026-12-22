@@ -976,28 +976,38 @@ a.wf-map-triggered:hover {
 }
 
 .wf-map-pipeline-params,
-.wf-map-group-params,
-.wf-map-run-params {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+.wf-map-param-lines {
   min-width: 0;
   font-family: "Jetbrains Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+  font-size: 12px;
   white-space: nowrap;
 }
 
 .wf-map-pipeline-params {
+  display: flex;
   flex: 0 1 auto;
+  align-items: baseline;
+  gap: 8px;
   margin: 0 auto 0 10px;
-  font-size: 12px;
   color: #495358;
 }
 
-.wf-map-group-params {
+.wf-map-param-lines {
   flex-basis: 100%;
+  line-height: 17px;
+}
+
+.wf-map-group-row > .wf-map-param-lines {
   padding-left: 22px;
-  font-size: 12px;
-  line-height: 18px;
+}
+
+.wf-map-param-line {
+  display: flex;
+  gap: 2ch;
+}
+
+.wf-map-param-line > .wf-map-params-more {
+  margin-left: auto;
 }
 
 .wf-map-params-list {
@@ -1920,10 +1930,8 @@ a.wf-map-job:hover {
   font-weight: 600;
 }
 
-.wf-map-run-row > .wf-map-run-params {
-  flex-basis: 100%;
+.wf-map-run-row > .wf-map-param-lines {
   padding: 0 0 1px 58px;
-  font-size: 12px;
 }
 
 .wf-map-run-who {

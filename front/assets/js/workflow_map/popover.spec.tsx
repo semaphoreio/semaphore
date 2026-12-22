@@ -122,7 +122,8 @@ describe(`runs pop-up of a promotion group`, () => {
       popover.value = { kind: `runs`, id: `group:ci:Deploy`, x: 500, y: 300 };
     });
   };
-  const rows = () => [...root.querySelectorAll(`.wf-map-run-rows > li`)].map((r) => [r.querySelector(`.wf-map-run-number`).textContent, r.querySelector(`.wf-map-run-params`)?.textContent ?? null, r.querySelector(`.wf-map-run-who`).textContent]);
+  const lines = (e: Element) => [...e.querySelectorAll(`.wf-map-param-line`)].map((l) => [...l.children].map((c) => c.textContent).join(` `));
+  const rows = () => [...root.querySelectorAll(`.wf-map-run-rows > li`)].map((r) => [r.querySelector(`.wf-map-run-number`).textContent, lines(r).join(`, `) || null, r.querySelector(`.wf-map-run-who`).textContent]);
   const filter = () => root.querySelector<HTMLInputElement>(`.wf-map-promotion-filter`);
   const type = (text: string) =>
     act(() => {
@@ -178,9 +179,9 @@ describe(`runs pop-up of a promotion group`, () => {
     expect(root.querySelector(`.wf-map-runs-total`).textContent).to.equal(`3 runs`);
     expect([...root.querySelectorAll(`.wf-map-runs-head .wf-map-count`)].map((c) => c.getAttribute(`title`))).to.deep.equal([`2 passed`, `1 failed`]);
     expect(rows()).to.deep.equal([
-      [`#3`, `IMAGE=base-3CHANNEL=beta`, `by Luka Horvat`],
-      [`#2`, `IMAGE=base-2CHANNEL=beta`, `by Ana Novak`],
-      [`#1`, `IMAGE=base-1CHANNEL=stable`, `by Ana Novak`],
+      [`#3`, `IMAGE base-3, CHANNEL beta`, `by Luka Horvat`],
+      [`#2`, `IMAGE base-2, CHANNEL beta`, `by Ana Novak`],
+      [`#1`, `IMAGE base-1, CHANNEL stable`, `by Ana Novak`],
     ]);
     expect(filter()).to.not.equal(null);
   });
@@ -242,7 +243,7 @@ describe(`runs pop-up of a promotion group`, () => {
   test(`filters the runs by a parameter, by who started them or by the run's name, and leaves out empty values`, async () => {
     await show(six());
     expect(filter().placeholder).to.equal(`Filter by name, parameter or person`);
-    expect(rows()[0]).to.deep.equal([`#6`, `CHANNEL=beta`, `by Ana Novak`]);
+    expect(rows()[0]).to.deep.equal([`#6`, `CHANNEL beta`, `by Ana Novak`]);
     await type(`stable`);
     expect(rows().map((r) => r[0])).to.deep.equal([`#4`, `#1`]);
     expect(rows()[0][2]).to.equal(`auto-promoted`);
@@ -265,37 +266,37 @@ describe(`runs pop-up of a promotion group`, () => {
     expect(rows().map((r) => r[0])).to.deep.equal([`#3`, `#2`, `#1`]);
   });
 
-  test(`shows two parameters of a run and a count of the rest, putting the ones the filter matches first`, async () => {
+  test(`shows a run's parameters as the group's rows do, one per line and at most three, the ones the filter matches first, and all of them on hover`, async () => {
     const params = { A_FLAG: `on`, B_MODE: `fast`, REGION: `eu`, URL: `https://registry.example.com/images/api` };
     await show([run(1, `PASSED`, `Ana Novak`, params), run(2, `PASSED`, `Ana Novak`, {})]);
-    const shown = () => [...root.querySelectorAll(`.wf-map-run-rows > li:last-child .wf-map-param`)].map((e) => e.textContent);
-    expect(shown()).to.deep.equal([`A_FLAG=on`, `REGION=eu`]);
-    expect(root.querySelector(`.wf-map-run-rows .wf-map-params-more`).textContent).to.equal(`+2 more`);
+    const last = () => root.querySelector(`.wf-map-run-rows > li:last-child`);
+    expect(lines(last())).to.deep.equal([`A_FLAG on`, `REGION eu`, `B_MODE fast +1 more`]);
+    expect(last().querySelector(`.wf-map-param-lines`).getAttribute(`title`).split(`\n`).sort()).to.deep.equal(Object.entries(params).map(([k, v]) => `${k}=${v}`));
     await type(`Registry`);
-    expect(shown()).to.deep.equal([`URL=https://registry.example.com/images/api`, `A_FLAG=on`]);
-    await type(`eu`);
-    expect(shown()).to.deep.equal([`REGION=eu`, `A_FLAG=on`]);
+    expect(lines(last())).to.deep.equal([`URL https://registry.example.com/images/api`, `A_FLAG on`, `REGION eu +1 more`]);
   });
 
-  test(`shows one parameter of every run when two do not fit on the row of one of them`, async () => {
-    const image = `registry.example.com/images/node`;
-    await show([run(1, `PASSED`, `Ana Novak`, { IMAGE: `${image}:1`, TAG: `1` }), run(2, `PASSED`, `Ana Novak`, { IMAGE: `${image}:2-with-corepack`, TAG: `2` })]);
-    expect([...root.querySelectorAll(`.wf-map-run-params`)].map((e) => e.textContent)).to.deep.equal([`TAG=2+1 more`, `TAG=1+1 more`]);
+  test(`widens the names' column for a parameter that only the filter brings up`, async () => {
+    await show([run(1, `PASSED`, `Ana Novak`, { A: `1`, B: `1`, C: `1`, LONG_NAME: `x` }), run(2, `PASSED`, `Ana Novak`, { A: `2`, B: `2`, C: `2` })]);
+    const width = () => root.querySelector<HTMLElement>(`.wf-map-run-rows .wf-map-param-name`).style.width;
+    expect(width()).to.equal(`calc(1ch + .5px)`);
+    await type(`long`);
+    expect(width()).to.equal(`calc(9ch + .5px)`);
   });
 
-  test(`puts first the parameters whose value differs between the runs, after the ones the filter matches, on a line of their own at the bottom of the row`, async () => {
+  test(`puts first the parameters whose value differs between the runs, after the ones the filter matches`, async () => {
     const same = { A_FLAG: `on`, B_MODE: `fast`, NOTE: `x` };
     await show([run(1, `PASSED`, `Ana Novak`, { ...same, REGION: `eu` }), run(2, `PASSED`, `Ana Novak`, { ...same, REGION: `us` }), run(3, `PASSED`, `Ana Novak`, same)]);
-    const shown = () => [...root.querySelectorAll(`.wf-map-run-rows > li`)].map((li) => [...li.querySelectorAll(`.wf-map-param`)].map((e) => e.textContent));
-    expect(shown()).to.deep.equal([[`A_FLAG=on`, `B_MODE=fast`], [`REGION=us`, `A_FLAG=on`], [`REGION=eu`, `A_FLAG=on`]]);
+    const first = () => [...root.querySelectorAll(`.wf-map-run-rows > li`)].map((li) => lines(li).slice(0, 2));
+    expect(first()).to.deep.equal([[`A_FLAG on`, `B_MODE fast`], [`REGION us`, `A_FLAG on`], [`REGION eu`, `A_FLAG on`]]);
     await type(`note`);
-    expect(shown()).to.deep.equal([[`NOTE=x`, `A_FLAG=on`], [`NOTE=x`, `REGION=us`], [`NOTE=x`, `REGION=eu`]]);
+    expect(first()).to.deep.equal([[`NOTE x`, `A_FLAG on`], [`NOTE x`, `REGION us`], [`NOTE x`, `REGION eu`]]);
     await type(`region`);
-    expect(shown()).to.deep.equal([[`REGION=us`, `A_FLAG=on`], [`REGION=eu`, `A_FLAG=on`]]);
+    expect(first()).to.deep.equal([[`REGION us`, `A_FLAG on`], [`REGION eu`, `A_FLAG on`]]);
 
     await type(``);
     await show([run(1, `PASSED`, `Ana Novak`, { ...same, Z_HOTFIX: `yes` }), run(2, `PASSED`, `Ana Novak`, same)]);
-    expect(shown()).to.deep.equal([[`A_FLAG=on`, `B_MODE=fast`], [`Z_HOTFIX=yes`, `A_FLAG=on`]]);
+    expect(first()).to.deep.equal([[`A_FLAG on`, `B_MODE fast`], [`Z_HOTFIX yes`, `A_FLAG on`]]);
   });
 
   test(`shows a run's own name next to who started it when it differs from the promotion's`, async () => {

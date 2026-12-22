@@ -4,7 +4,6 @@ import { JSX, render } from "preact";
 import { act } from "preact/test-utils";
 
 import { CardBar, CardMeta, EdgeKey, EdgeTag, GroupList, PipelineHead, build, edgeLook, laidOut, openPipelines, target } from "./map";
-import { ROW_ROOM } from "./ui";
 import { GROUP, GROUP_ROWS, MIN_OPEN_W, MapLayout, groupOf } from "./layout";
 import { ApiPipelineDetail, Status } from "./model";
 import { details, now, popover, query, resetState, selected, tree, workflow } from "./store";
@@ -212,6 +211,7 @@ describe(`map node parts`, () => {
       return groupOf(pipelineOf(`run1`));
     };
     const rows = () => [...root.querySelectorAll<HTMLElement>(`.wf-map-group-row`)];
+    const lines = (e: Element) => [...e.querySelectorAll(`.wf-map-param-line`)].map((l) => [...l.children].map((c) => c.textContent).join(` `));
 
     test(`lists each run with its name, number, when and who`, async () => {
       const g = runs();
@@ -232,11 +232,11 @@ describe(`map node parts`, () => {
       expect(rows()[1].dataset.tippyContent).to.match(/^Run #2 · by Luka Horvat · /);
     });
 
-    test(`shows a run's parameters on a second line of its row, the ones with the most different values first, and all of them in the row's one tooltip`, async () => {
+    test(`shows a run's parameters under its name, one per line and at most three, the ones with the most different values first, and all of them in the row's one tooltip`, async () => {
       const plain = runs();
       await show(<GroupList id={plain.id} promotion={plain.promotion} at={{ x: 0, y: 0 }}/>);
-      expect(rows().map((r) => r.querySelector(`.wf-map-group-params`)?.textContent ?? null)).to.deep.equal([null, `REGION=us-east`, `REGION=eu-west`]);
-      expect([...root.querySelectorAll(`li`)].map((li) => li.style.height)).to.deep.equal([GROUP.row, GROUP.row + GROUP.params, GROUP.row + GROUP.params].map((h) => `${h}px`));
+      expect(rows().map(lines)).to.deep.equal([[], [`REGION us-east`], [`REGION eu-west`]]);
+      expect([...root.querySelectorAll(`li`)].map((li) => li.style.height)).to.deep.equal([28, 47, 47].map((h) => `${h}px`));
 
       const params = (DRY_RUN: string, REGION: string) => ({ APP: `api`, CLUSTER: `main`, DRY_RUN, REGION });
       tree.value = {
@@ -250,13 +250,12 @@ describe(`map node parts`, () => {
       };
       const g = groupOf(pipelineOf(`run1`));
       await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);
-      const lines = rows().map((r) => r.querySelector(`.wf-map-group-params`));
-      expect(lines.map((l) => [...l.querySelectorAll(`.wf-map-param`)].map((v) => v.textContent))).to.deep.equal([
-        [`REGION=ap-south`, `DRY_RUN=false`],
-        [`REGION=us-east`, `DRY_RUN=true`],
-        [`REGION=eu-west`, `DRY_RUN=false`],
+      expect(rows().map(lines)).to.deep.equal([
+        [`REGION ap-south`, `DRY_RUN false`, `APP api +1 more`],
+        [`REGION us-east`, `DRY_RUN true`, `APP api +1 more`],
+        [`REGION eu-west`, `DRY_RUN false`, `APP api +1 more`],
       ]);
-      expect(lines[1].querySelector(`.wf-map-params-more`).textContent).to.equal(`+2 more`);
+      expect([...root.querySelectorAll(`li`)].map((li) => li.style.height)).to.deep.equal([81, 81, 81].map((h) => `${h}px`));
       expect(rows()[1].dataset.tippyContent).to.match(/ · APP=api · CLUSTER=main · DRY_RUN=true · REGION=us-east$/);
       expect(root.querySelector(`[title]`)).to.equal(null);
     });
@@ -270,19 +269,18 @@ describe(`map node parts`, () => {
       expect(rows().map((r) => r.querySelector(`.wf-map-attempt`).textContent)).to.deep.equal([`#3`, `#2`, `#1`]);
     });
 
-    test(`shows one parameter on every row as soon as two do not fit on one of them, and two when they fit on all`, async () => {
-      const shown = async (longest: string) => {
-        const run = (id: string, image: string) => pipeline(id, `ci`, `PASSED`, { IMAGE: image, VERSION: id, OS: `linux` });
-        tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), run(`run1`, `api`), run(`run2`, longest)] };
-        details.value = { ci: detail(`ci`, [`run2`, `run1`]) };
-        const g = groupOf(pipelineOf(`run1`));
+    test(`makes the names' column as wide as the longest name shown on any row of the group, up to the point where a value would have less than 20 characters`, async () => {
+      const width = async (...all: Record<string, string>[]) => {
+        tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), ...all.map((params, i) => pipeline(`run${i}`, `ci`, `PASSED`, params))] };
+        details.value = { ci: detail(`ci`, all.map((_, i) => `run${i}`)) };
+        const g = groupOf(pipelineOf(`run0`));
         await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);
-        return rows().map((r) => r.querySelector(`.wf-map-group-params`).textContent);
+        return [...new Set([...root.querySelectorAll<HTMLElement>(`.wf-map-param-name`)].map((n) => n.style.width))];
       };
-      const room = ROW_ROOM - `VERSION=run2 IMAGE= +1 more`.length;
-      const fits = `x`.repeat(room);
-      expect(await shown(fits)).to.deep.equal([`VERSION=run2IMAGE=${fits}+1 more`, `VERSION=run1IMAGE=api+1 more`]);
-      expect(await shown(`${fits}x`)).to.deep.equal([`VERSION=run2+2 more`, `VERSION=run1+2 more`]);
+      expect(await width({ OS: `linux` }, { OS: `linux`, VERSION: `1` })).to.deep.equal([`calc(7ch + .5px)`]);
+      expect(await width({ A: `1`, B: `1`, C: `1`, HIDDEN_BEHIND_THE_COUNT: `1` }, { A: `2`, B: `2`, C: `2` })).to.deep.equal([`calc(1ch + .5px)`]);
+      expect(await width({ [`N`.repeat(27)]: `1` }, {})).to.deep.equal([`calc(27ch + .5px)`]);
+      expect(await width({ [`N`.repeat(40)]: `1` }, {})).to.deep.equal([`calc(27ch + .5px)`]);
     });
 
     test(`marks a run whose failed jobs were rerun, with how the latest rerun went`, async () => {

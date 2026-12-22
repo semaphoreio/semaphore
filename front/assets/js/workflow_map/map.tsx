@@ -7,7 +7,7 @@ import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipelin
 import { GROUP, GROUP_ROWS, MapLayout, Point, Tab, groupLabel, groupOf, groupRows, layoutMap, promotionLabel, rowHeight, rowTop, runNumber, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
-import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, paramOrder, exactTime, latestRerun, paramsThatFit, plainClick, rerunLabel, ROW_ROOM } from "./ui";
+import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, ParamLines, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, nameWidth, paramOrder, exactTime, latestRerun, plainClick, rerunLabel } from "./ui";
 import { blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
@@ -336,7 +336,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
   const h = hits.value;
   const total = promotion.pipelines.length;
   const order = paramOrder(promotion.pipelines);
-  const most = paramsThatFit(promotion.pipelines, order, ROW_ROOM);
+  const names = nameWidth(promotion.pipelines, order);
   return (
     <div className="wf-map-group">
       <span className="material-symbols-outlined wf-map-group-icon" aria-hidden="true">stacks</span>
@@ -378,7 +378,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
                     {who.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join(``)}
                   </span>
                 )}
-                <Params p={p} className="wf-map-group-params" order={order} most={most} tip={false}/>
+                <ParamLines p={p} order={order} names={names}/>
               </div>
             </li>
           );
@@ -446,7 +446,7 @@ export const PipelineHead = ({ p, at, w }: { p: Pipeline, at: Point, w: number, 
       </div>
       <div className="wf-map-pipeline-row wf-map-pipeline-sub">
         <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
-        <Params p={p} className="wf-map-pipeline-params" order={order} most={paramsThatFit([p], order, Math.floor((w - 320) / 7.2))} menu/>
+        <Params p={p} order={order} room={Math.floor((w - 320) / 7.2)}/>
         <StopReason
           p={p}
           open={openDetails.value.has(p.id)}
