@@ -17,6 +17,11 @@ defmodule BranchHub.Server.Test do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
   end
 
+  # A request reaches the service decoded from bytes, with the default for every unset field.
+  defp request(params, module) do
+    module |> struct!(params) |> module.encode() |> module.decode()
+  end
+
   describe ".describe" do
     test "return error state when required params is missing" do
       assert {:ok, branch} = insert_branch()
@@ -59,14 +64,14 @@ defmodule BranchHub.Server.Test do
 
   defp assert_describe_branch_status(branch_id, branch_name, project_id, expected_status) do
     %{branch_id: branch_id, branch_name: branch_name, project_id: project_id}
-    |> DescribeRequest.new()
+    |> request(DescribeRequest)
     |> describe_branch(expected_status)
   end
 
   defp assert_describe_branch_values(branch, type) do
     response =
       %{branch_id: branch.id}
-      |> DescribeRequest.new()
+      |> request(DescribeRequest)
       |> describe_branch(:ok)
 
     assert response.id == branch.id
@@ -163,14 +168,14 @@ defmodule BranchHub.Server.Test do
 
   defp assert_list_status(params, expected_status) do
     params
-    |> ListRequest.new()
+    |> request(ListRequest)
     |> list_branches(expected_status)
   end
 
   defp assert_list_values(params, expected_results) do
     results =
       params
-      |> ListRequest.new()
+      |> request(ListRequest)
       |> list_branches(:ok)
 
     assert Enum.map(results, & &1.id) |> Enum.sort() ==
@@ -227,7 +232,7 @@ defmodule BranchHub.Server.Test do
 
       response =
         params
-        |> FindOrCreateRequest.new()
+        |> request(FindOrCreateRequest)
         |> find_or_create_branch(:ok)
 
       assert response.archived_at == nil
@@ -273,7 +278,7 @@ defmodule BranchHub.Server.Test do
       # Verify describe shows the archived_at timestamp
       response =
         %{branch_id: branch.id}
-        |> DescribeRequest.new()
+        |> request(DescribeRequest)
         |> describe_branch(:ok)
 
       assert response.archived_at != nil
@@ -302,7 +307,7 @@ defmodule BranchHub.Server.Test do
 
       results_with_archived =
         list_params_with_archived
-        |> ListRequest.new()
+        |> request(ListRequest)
         |> list_branches(:ok)
 
       assert length(results_with_archived) == 2
@@ -311,7 +316,7 @@ defmodule BranchHub.Server.Test do
 
   defp assert_create_status(params, expected_status) do
     params
-    |> FindOrCreateRequest.new()
+    |> request(FindOrCreateRequest)
     |> find_or_create_branch(expected_status)
   end
 
@@ -329,7 +334,7 @@ defmodule BranchHub.Server.Test do
 
   defp assert_archive_status(params, expected_status) do
     params
-    |> ArchiveRequest.new()
+    |> request(ArchiveRequest)
     |> archive_branch(expected_status)
   end
 
