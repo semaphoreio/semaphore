@@ -78,7 +78,8 @@ export function firstView(wf: Workflow, L: MapLayout, all: Box, v: View, vw: num
   const root = L.pipelines.get(wf.root.id);
   const whole = nextView(`fit`, all, 1.12, v, vw, vh);
   const zoom = Math.max(0.1, Math.min(READABLE, vw / (root.w * 1.12)));
-  if (whole.zoom >= zoom) return whole;
+  const lowest = Math.max(TOOLS, vh - TOOLS - root.h * whole.zoom);
+  if (whole.zoom >= zoom && whole.y + root.y * whole.zoom <= lowest) return whole;
   const right = root.x + (vw - EDGE) / zoom;
   const fired = wf.pipelines.filter((p) => p.parent === wf.root).map((p) => L.groups.get(groupOf(p)?.id) ?? L.pipelines.get(p.id));
   const above = Math.min(root.y, ...fired.filter((b) => b.x + CARD.w <= right).map((b) => b.y));

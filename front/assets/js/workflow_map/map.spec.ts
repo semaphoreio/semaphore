@@ -209,6 +209,17 @@ describe(`firstView`, () => {
     expect(at(all, { root: { x: 0, y: 100, w: 200, h: 100 } })).to.deep.equal(nextView(`fit`, all, 1.12, v, 1000, 600));
   });
 
+  test(`starts at the initial pipeline when showing the whole workflow would leave it below the window`, () => {
+    const boxes = { root: { x: 0, y: 900, w: 300, h: 200 }, deploy1: { x: 700, y: 0, w: 300, h: 900 }, deploy2: { x: 700, y: 950, w: 300, h: 900 } };
+    const next = at({ x: 0, y: 0, w: 1000, h: 1850 }, boxes, { deploy: { x: 350, y: 950, w: 300, h: 200 } });
+    expect(next).to.deep.equal({ x: 40, y: 64 - 900 * 0.75, zoom: 0.75 });
+  });
+
+  test(`centers an initial pipeline that is taller than the window and has nothing above it`, () => {
+    const root = { x: 0, y: 0, w: 640, h: 1580 };
+    expect(at(root, { root })).to.deep.equal(nextView(`fit`, root, 1.12, v, 1000, 600));
+  });
+
   test(`starts at the initial pipeline's top-left corner at its readable zoom when the whole workflow is too small to read`, () => {
     const next = at({ x: 0, y: 0, w: 6000, h: 9000 }, { root: { x: 0, y: 4000, w: 1000, h: 3000 }, deploy: { x: 900, y: 0, w: 300, h: 72 } });
     expect(next).to.deep.equal({ x: 40, y: 64 - 4000 * 0.75, zoom: 0.75 });
