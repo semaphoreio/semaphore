@@ -277,6 +277,12 @@ describe(`runs pop-up of a promotion group`, () => {
     expect(shown()).to.deep.equal([`REGION=eu`, `A_FLAG=on`]);
   });
 
+  test(`shows one parameter of every run when two do not fit on the row of one of them`, async () => {
+    const image = `registry.example.com/images/node`;
+    await show([run(1, `PASSED`, `Ana Novak`, { IMAGE: `${image}:1`, TAG: `1` }), run(2, `PASSED`, `Ana Novak`, { IMAGE: `${image}:2-with-corepack`, TAG: `2` })]);
+    expect([...root.querySelectorAll(`.wf-map-run-params`)].map((e) => e.textContent)).to.deep.equal([`TAG=2+1 more`, `TAG=1+1 more`]);
+  });
+
   test(`puts first the parameters whose value differs between the runs, after the ones the filter matches, on a line of their own at the bottom of the row`, async () => {
     const same = { A_FLAG: `on`, B_MODE: `fast`, NOTE: `x` };
     await show([run(1, `PASSED`, `Ana Novak`, { ...same, REGION: `eu` }), run(2, `PASSED`, `Ana Novak`, { ...same, REGION: `us` }), run(3, `PASSED`, `Ana Novak`, same)]);

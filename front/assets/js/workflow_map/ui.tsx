@@ -206,7 +206,7 @@ export const PipelineTitle = ({ p, number }: { p: Pipeline, number?: number, }) 
   </span>
 );
 
-export const PARAMS_SHOWN = 2;
+export const ROW_ROOM = 49;
 
 export const paramOrder = (runs: Pipeline[]) => {
   const values = (name: string) => runs.map((r) => paramsOf(r).find((v) => v.name === name)?.value ?? ``);
@@ -218,11 +218,20 @@ export const paramOrder = (runs: Pipeline[]) => {
     .map((x) => x.name);
 };
 
-export const Params = ({ p, className, query = ``, order = [], menu = false, tip = true, most = PARAMS_SHOWN }: { p: Pipeline, className: string, query?: string, order?: string[], menu?: boolean, tip?: boolean, most?: number, }) => {
+const inOrder = (p: Pipeline, order: string[], query = ``) => {
+  const rank = (v: { name: string, value: string, }) => (query && `${v.name}=${v.value}`.toLowerCase().includes(query) ? -1 : order.indexOf(v.name));
+  return paramsOf(p).sort((a, b) => rank(a) - rank(b));
+};
+
+export const paramsThatFit = (runs: Pipeline[], order: string[], room: number) => {
+  const width = (all: { name: string, value: string, }[]) => all.slice(0, 2).map((v) => `${v.name}=${v.value}`).join(` `).length + (all.length > 2 ? ` +${all.length - 2} more`.length : 0);
+  return runs.every((r) => width(inOrder(r, order)) <= room) ? 2 : 1;
+};
+
+export const Params = ({ p, className, query = ``, order = [], menu = false, tip = true, most = 2 }: { p: Pipeline, className: string, query?: string, order?: string[], menu?: boolean, tip?: boolean, most?: number, }) => {
   const all = paramsOf(p);
   if (!all.length) return null;
-  const rank = (v: { name: string, value: string, }) => (query && `${v.name}=${v.value}`.toLowerCase().includes(query) ? -1 : order.indexOf(v.name));
-  const shown = [...all].sort((a, b) => rank(a) - rank(b));
+  const shown = inOrder(p, order, query);
   const title = tip ? all.map((v) => `${v.name}=${v.value}`).join(`\n`) : undefined;
   const rest = all.length - most;
   return (
@@ -230,7 +239,7 @@ export const Params = ({ p, className, query = ``, order = [], menu = false, tip
       <span className="wf-map-params-list" title={menu ? title : undefined}>
         {shown.slice(0, most).map((v) => (
           <span key={v.name} className="wf-map-param">
-            <span className="wf-map-param-name" style={{ minWidth: `${Math.min(v.name.length, 8)}ch` }}>{v.name}</span>
+            <span className="wf-map-param-name" style={{ minWidth: `${Math.min(v.name.length, 8)}ch`, maxWidth: `calc(round(down, 100% - ${v.value.length + 1}ch - 1px, 1ch) + 1px)` }}>{v.name}</span>
             <span className="wf-map-param-eq">=</span>
             <span className="wf-map-param-value">{v.value}</span>
           </span>

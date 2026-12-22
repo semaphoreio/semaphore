@@ -4,10 +4,10 @@ import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
 import { Block, Pipeline, Promotion, Status, Workflow, afterFails, blockStatus, formatAgo, paramsOf, pipelineJobs, plural, rollup, stopReason } from "./model";
 import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
-import { GROUP, GROUP_ROWS, MIN_OPEN_W, MapLayout, Point, Tab, groupLabel, groupOf, groupRows, layoutMap, promotionLabel, rowHeight, rowTop, runNumber, tabBlocks } from "./layout";
+import { GROUP, GROUP_ROWS, MapLayout, Point, Tab, groupLabel, groupOf, groupRows, layoutMap, promotionLabel, rowHeight, rowTop, runNumber, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
-import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, PARAMS_SHOWN, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, paramOrder, exactTime, latestRerun, plainClick, rerunLabel } from "./ui";
+import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, paramOrder, exactTime, latestRerun, paramsThatFit, plainClick, rerunLabel, ROW_ROOM } from "./ui";
 import { blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
@@ -336,6 +336,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
   const h = hits.value;
   const total = promotion.pipelines.length;
   const order = paramOrder(promotion.pipelines);
+  const most = paramsThatFit(promotion.pipelines, order, ROW_ROOM);
   return (
     <div className="wf-map-group">
       <span className="material-symbols-outlined wf-map-group-icon" aria-hidden="true">stacks</span>
@@ -377,7 +378,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
                     {who.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join(``)}
                   </span>
                 )}
-                <Params p={p} className="wf-map-group-params" order={order} tip={false}/>
+                <Params p={p} className="wf-map-group-params" order={order} most={most} tip={false}/>
               </div>
             </li>
           );
@@ -415,47 +416,50 @@ const GroupNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Nod
 
 const NumberedTitle = ({ p }: { p: Pipeline, }) => <PipelineTitle p={p} number={groupOf(p)?.number}/>;
 
-export const PipelineHead = ({ p, at, w }: { p: Pipeline, at: Point, w: number, }) => (
-  <div className="wf-map-pipeline-head">
-    <div className="wf-map-pipeline-row">
-      <button
-        className="wf-map-collapse"
-        aria-label={`Collapse ${p.name}`}
-        aria-expanded={true}
-        onClick={(e) => {
-          e.stopPropagation();
-          const g = groupOf(p);
-          const box = g && laidOut.current?.groups.get(g.id);
-          aim(box ? { id: g.id, how: `keep`, at: box } : { id: p.id, how: `keep`, at });
-          toggle(openPipelines, p.id, false);
-        }}
-      >
-        <Chevron open/>
-      </button>
-      <StatusIcon status={p.status} size={18}/>
-      <span className="wf-map-pipeline-title">
-        <NumberedTitle p={p}/>
-      </span>
-      <Counts jobs={pipelineJobs(p).filter((j) => !j.block.after)}/>
-      <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
-      {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
-      <Triggered p={p}/>
+export const PipelineHead = ({ p, at, w }: { p: Pipeline, at: Point, w: number, }) => {
+  const order = paramOrder(groupOf(p)?.promotion.pipelines ?? []);
+  return (
+    <div className="wf-map-pipeline-head">
+      <div className="wf-map-pipeline-row">
+        <button
+          className="wf-map-collapse"
+          aria-label={`Collapse ${p.name}`}
+          aria-expanded={true}
+          onClick={(e) => {
+            e.stopPropagation();
+            const g = groupOf(p);
+            const box = g && laidOut.current?.groups.get(g.id);
+            aim(box ? { id: g.id, how: `keep`, at: box } : { id: p.id, how: `keep`, at });
+            toggle(openPipelines, p.id, false);
+          }}
+        >
+          <Chevron open/>
+        </button>
+        <StatusIcon status={p.status} size={18}/>
+        <span className="wf-map-pipeline-title">
+          <NumberedTitle p={p}/>
+        </span>
+        <Counts jobs={pipelineJobs(p).filter((j) => !j.block.after)}/>
+        <Duration start={p.runningAt} end={p.doneAt} running={p.status === `running`}/>
+        {p.triggerer && <span className="wf-map-sep" aria-hidden="true"/>}
+        <Triggered p={p}/>
+      </div>
+      <div className="wf-map-pipeline-row wf-map-pipeline-sub">
+        <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
+        <Params p={p} className="wf-map-pipeline-params" order={order} most={paramsThatFit([p], order, Math.floor((w - 320) / 7.2))} menu/>
+        <StopReason
+          p={p}
+          open={openDetails.value.has(p.id)}
+          onToggle={() => {
+            aim({ id: p.id, how: `keep`, at });
+            toggle(openDetails, p.id);
+          }}
+        />
+        <PipelineActions p={p}/>
+      </div>
     </div>
-    <div className="wf-map-pipeline-row wf-map-pipeline-sub">
-      <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
-      <Params p={p} className="wf-map-pipeline-params" order={paramOrder(groupOf(p)?.promotion.pipelines ?? [])} most={w > MIN_OPEN_W ? PARAMS_SHOWN : 1} menu/>
-      <StopReason
-        p={p}
-        open={openDetails.value.has(p.id)}
-        onToggle={() => {
-          aim({ id: p.id, how: `keep`, at });
-          toggle(openDetails, p.id);
-        }}
-      />
-      <PipelineActions p={p}/>
-    </div>
-  </div>
-);
+  );
+};
 
 const PipelineNode = ({ data, width, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
   const p = workflow.value?.pipelineById.get(data.id);

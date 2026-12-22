@@ -22,7 +22,7 @@ export interface MapLayout {
   groups: Map<string, Box>;
 }
 
-export const GROUP = { w: 420, row: 28, params: 18, gap: 6, foot: 28 };
+export const GROUP = { w: 424, row: 28, params: 18, gap: 6, foot: 28 };
 export const rowHeight = (p: Pipeline) => GROUP.row + (paramsOf(p).length ? GROUP.params : 0);
 export const rowTop = (rows: Pipeline[], i: number) => rows.slice(0, i).reduce((y, p) => y + rowHeight(p) + GROUP.gap, 0);
 export const GROUP_ROWS = 10;
