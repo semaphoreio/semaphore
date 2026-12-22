@@ -5,6 +5,7 @@ defmodule Badges.Api do
   use Sentry.Plug
 
   plug(Badges.RequestLogger)
+  plug(:check_path)
   plug(:match)
   plug(:dispatch)
 
@@ -47,11 +48,12 @@ defmodule Badges.Api do
 
   # sobelow_skip ["XSS.SendResp"]
   defp render_badge(conn, project, branch) do
-    conn = Plug.Conn.fetch_query_params(conn)
+    check_percent_codes!(conn.query_string)
+    conn = Plug.Conn.fetch_query_params(conn, validate_utf8: false)
 
     org_id = conn |> Plug.Conn.get_req_header("x-semaphore-org-id") |> hd()
-    project_id = conn.params["key"]
-    style = conn.params["style"] || "semaphore"
+    project_id = param(conn, "key")
+    style = param(conn, "style") || "semaphore"
 
     Sentry.Context.set_extra_context(%{
       org_id: org_id,
@@ -91,6 +93,31 @@ defmodule Badges.Api do
         {:error, error} -> {:ignore, {:error, error}}
       end
     end)
+  end
+
+  defp check_path(conn, _opts) do
+    Enum.each(conn.path_info, &check_percent_codes!/1)
+
+    conn
+  end
+
+  # A URL with a malformed percent code names nothing, so it is refused, whether or
+  # not URI.decode/1 accepts it.
+  defp check_percent_codes!(text) do
+    if text =~ ~r/%(?![0-9A-Fa-f]{2})/ do
+      raise ArgumentError, "malformed URI #{inspect(text)}"
+    end
+  end
+
+  # "?style" has no value and means the default, "?style=" has an empty one.
+  defp param(conn, name) do
+    last =
+      conn.query_string
+      |> String.split("&")
+      |> Enum.filter(&(hd(String.split(&1, "=")) == name))
+      |> List.last()
+
+    if last == name, do: nil, else: conn.params[name]
   end
 
   defp render404(conn, message) do
