@@ -1,6 +1,4 @@
 defmodule Badges.Cache do
-  require Logger
-
   alias Badges.CacheKey
 
   def fetch!(key_parts, timeout, callback) when is_list(key_parts) do

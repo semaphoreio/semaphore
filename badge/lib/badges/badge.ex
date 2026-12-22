@@ -1,6 +1,4 @@
 defmodule Badges.Badge do
-  require Logger
-
   alias Badges.{Cache, Variant}
   alias Badges.Models.{Project, Pipeline}
 
