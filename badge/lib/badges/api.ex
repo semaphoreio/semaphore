@@ -2,14 +2,11 @@ defmodule Badges.Api do
   use Plug.Router
 
   use Plug.ErrorHandler
-  use Sentry.Plug
 
   plug(Badges.RequestLogger)
   plug(:check_path)
   plug(:match)
   plug(:dispatch)
-
-  require Logger
 
   get "/is_alive" do
     send_resp(conn, 200, "OK")
@@ -44,6 +41,22 @@ defmodule Badges.Api do
 
   match _ do
     render404(conn, "Badge not found")
+  end
+
+  # Sentry.Plug defines this function as private, and plug calls it from outside.
+  @impl Plug.ErrorHandler
+  def handle_errors(conn, %{kind: kind, reason: reason, stack: stack}) do
+    request =
+      conn
+      |> Plug.Conn.fetch_query_params(validate_utf8: false)
+      |> Sentry.Plug.build_request_interface_data([])
+
+    Sentry.capture_exception(Exception.normalize(kind, reason, stack),
+      stacktrace: stack,
+      request: request,
+      event_source: :plug,
+      error_type: kind
+    )
   end
 
   # sobelow_skip ["XSS.SendResp"]

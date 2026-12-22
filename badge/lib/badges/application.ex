@@ -21,15 +21,19 @@ defmodule Badges.Application do
       Logger.info("Starting: #{inspect(c)}")
     end)
 
-    {:ok, _} = Logger.add_backend(Sentry.LoggerBackend)
-    Logger.configure_backend(Sentry.LoggerBackend, include_logger_metadata: true)
+    {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
+    LoggerBackends.configure(Sentry.LoggerBackend, include_logger_metadata: true)
 
     opts = [strategy: :one_for_one, name: Badges.Supervisor, max_restarts: 1000]
     Supervisor.start_link(children, opts)
   end
 
   def web_server(port) do
-    {Plug.Cowboy, scheme: :http, plug: Badges.Api, options: [port: port]}
+    # The limit for the length of a URL applies while a request is read piece by piece, so
+    # it depends on the size of a piece. The defaults of newer versions are larger.
+    options = [port: port, transport_options: [socket_opts: [buffer: 1460]]]
+
+    {Plug.Cowboy, scheme: :http, plug: Badges.Api, options: options}
   end
 
   def enabled?(env_var) do
