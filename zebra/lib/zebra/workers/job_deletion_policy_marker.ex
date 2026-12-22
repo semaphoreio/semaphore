@@ -9,12 +9,14 @@ defmodule Zebra.Workers.JobDeletionPolicyMarker do
   @default_grace_period_days 14
   @min_grace_period_days 7
   @default_batch_size 500
+  @service "zebra"
+  @routing_key "usage.apply_organization_policy"
 
   use Tackle.Consumer,
     url: Application.get_env(:zebra, :amqp_url),
-    service: "zebra",
+    service: @service,
     exchange: "usage_internal_api",
-    routing_key: "usage.apply_organization_policy",
+    routing_key: @routing_key,
     retry_limit: 10,
     retry_delay: 10
 
@@ -25,12 +27,21 @@ defmodule Zebra.Workers.JobDeletionPolicyMarker do
          {:ok, days} <- validate_policy_days() do
       batch_size = get_batch_size()
 
-      marked = apply_policy(Zebra.Retention.mode(), org_id, cutoff_date, days, batch_size)
-      unmarked = batch_unmark_jobs_for_deletion(org_id, cutoff_date, batch_size, 0)
+      case apply_policy(Zebra.Retention.mode(), org_id, cutoff_date, days, batch_size) do
+        {:budget_reached, marked} ->
+          republish(message)
 
-      Logger.info(
-        "Marked #{marked} jobs for deletion, unmarked #{unmarked} jobs for org #{org_id}."
-      )
+          Logger.info(
+            "Marked #{marked} jobs for deletion for org #{org_id}, time budget reached, event republished."
+          )
+
+        {:done, marked} ->
+          unmarked = batch_unmark_jobs_for_deletion(org_id, cutoff_date, batch_size, 0)
+
+          Logger.info(
+            "Marked #{marked} jobs for deletion, unmarked #{unmarked} jobs for org #{org_id}."
+          )
+      end
     else
       {:error, reason} ->
         Logger.error("Failed to process policy message: #{reason}")
@@ -41,74 +52,79 @@ defmodule Zebra.Workers.JobDeletionPolicyMarker do
   defp apply_policy(:watermark, org_id, cutoff_date, grace_period_days, _batch_size) do
     :ok = RetentionWatermark.record(org_id, cutoff_date, grace_period_days)
     Logger.info("Recorded retention watermark #{cutoff_date} for org #{org_id}.")
-    0
+    {:done, 0}
   end
 
   defp apply_policy(:mark, org_id, cutoff_date, deletion_days, batch_size) do
     :ok = RetentionWatermark.clear(org_id)
+    drop_cursor_past_cutoff(org_id, cutoff_date)
 
-    batch_mark_jobs_for_deletion(
-      org_id,
-      cutoff_date,
-      deletion_days,
-      batch_size,
-      saved_cursor(org_id, cutoff_date),
-      deadline(),
-      0
-    )
+    batch_mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, deadline(), 0)
   end
 
   # A cutoff that moved back unmarks jobs behind the cursor, so the cursor is void.
-  defp saved_cursor(org_id, cutoff_date) do
+  defp drop_cursor_past_cutoff(org_id, cutoff_date) do
     case RetentionMarkingCursor.get(org_id) do
-      nil ->
-        nil
-
-      cursor = {created_at, _} ->
+      {created_at, _} ->
         if DateTime.compare(created_at, cutoff_date) == :gt do
           RetentionMarkingCursor.delete(org_id)
-          nil
-        else
-          cursor
         end
+
+      nil ->
+        nil
     end
   end
 
-  defp batch_mark_jobs_for_deletion(
-         org_id,
-         cutoff_date,
-         deletion_days,
-         batch_size,
-         cursor,
-         deadline,
-         acc
-       ) do
-    case Job.mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, cursor) do
-      {0, _} ->
-        acc
+  defp batch_mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, deadline, acc) do
+    case mark_batch(org_id, cutoff_date, deletion_days, batch_size) do
+      0 ->
+        {:done, acc}
 
-      {marked, next_cursor} ->
+      marked ->
         Watchman.submit({"retention.marked", [org_id]}, marked, :count)
-        RetentionMarkingCursor.put(org_id, next_cursor)
 
         if past?(deadline) do
-          Logger.info(
-            "Marking time budget reached for org #{org_id}, resuming on the next event."
-          )
-
-          acc + marked
+          {:budget_reached, acc + marked}
         else
           batch_mark_jobs_for_deletion(
             org_id,
             cutoff_date,
             deletion_days,
             batch_size,
-            next_cursor,
             deadline,
             acc + marked
           )
         end
     end
+  end
+
+  # Redelivered and republished events can overlap: the lock makes them take turns,
+  # and each batch starts from the stored cursor, so no job is marked twice.
+  defp mark_batch(org_id, cutoff_date, deletion_days, batch_size) do
+    {:ok, marked} =
+      Zebra.LegacyRepo.transaction(fn ->
+        :ok = RetentionMarkingCursor.lock(org_id)
+        cursor = RetentionMarkingCursor.get(org_id)
+
+        {marked, next_cursor} =
+          Job.mark_jobs_for_deletion(org_id, cutoff_date, deletion_days, batch_size, cursor)
+
+        if marked > 0, do: RetentionMarkingCursor.put(org_id, next_cursor)
+
+        marked
+      end)
+
+    marked
+  end
+
+  # The handler must return before RabbitMQ's delivery acknowledgement timeout (30 min by default).
+  defp republish(message) do
+    :ok =
+      Tackle.publish(message,
+        url: Application.get_env(:zebra, :amqp_url),
+        exchange: "#{@service}.#{@routing_key}",
+        routing_key: @routing_key
+      )
   end
 
   defp deadline do

@@ -12,6 +12,14 @@ defmodule Zebra.Models.RetentionMarkingCursor do
     field(:job_id, Ecto.UUID)
   end
 
+  def lock(org_id) do
+    LegacyRepo.query!("SELECT pg_advisory_xact_lock(hashtext($1))", [
+      "job_retention_marking:" <> org_id
+    ])
+
+    :ok
+  end
+
   def get(org_id) do
     from(c in __MODULE__,
       where: c.organization_id == ^org_id,

@@ -443,29 +443,77 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
       assert RetentionMarkingCursor.get(ctx.org_id) == {job.created_at, job.id}
     end
 
-    test "mark mode stops at the time budget and the next event finishes", ctx do
+    test "mark mode stops at the time budget and republishes the event", ctx do
       config = Keyword.merge(ctx.original_config, batch_size: 1, time_budget_sec: 1)
       Application.put_env(:zebra, Worker, config)
 
       first = ctx.create.(300)
       second = ctx.create.(200)
+      message = ctx.message.(ctx.cutoff_date)
+      test_pid = self()
 
-      with_mock Job, [:passthrough],
-        mark_jobs_for_deletion: fn org_id, cutoff_date, days, limit, cursor ->
-          Process.sleep(1100)
-          :meck.passthrough([org_id, cutoff_date, days, limit, cursor])
-        end do
-        Worker.handle_message(ctx.message.(ctx.cutoff_date))
+      with_mocks [
+        {Job, [:passthrough],
+         mark_jobs_for_deletion: fn org_id, cutoff_date, days, limit, cursor ->
+           Process.sleep(1100)
+           :meck.passthrough([org_id, cutoff_date, days, limit, cursor])
+         end},
+        {Tackle, [],
+         publish: fn payload, opts ->
+           send(test_pid, {:published, payload, opts})
+           :ok
+         end}
+      ] do
+        Worker.handle_message(message)
       end
 
       assert Job.reload(first).expires_at
       assert Job.reload(second).expires_at == nil
       assert RetentionMarkingCursor.get(ctx.org_id) == {first.created_at, first.id}
 
+      assert_received {:published, ^message, opts}
+      assert opts[:exchange] == "zebra.usage.apply_organization_policy"
+      assert opts[:routing_key] == "usage.apply_organization_policy"
+
       Application.put_env(:zebra, Worker, Keyword.put(config, :time_budget_sec, 0))
-      Worker.handle_message(ctx.message.(ctx.cutoff_date))
+      Worker.handle_message(message)
 
       assert Job.reload(second).expires_at
+    end
+
+    test "mark mode does not republish when it finishes inside the budget", ctx do
+      job = ctx.create.(300)
+      test_pid = self()
+
+      with_mock Tackle, publish: fn _, _ -> send(test_pid, :published) end do
+        Worker.handle_message(ctx.message.(ctx.cutoff_date))
+      end
+
+      assert Job.reload(job).expires_at
+      refute_received :published
+    end
+
+    test "mark mode takes each batch from the stored cursor", ctx do
+      config = Keyword.merge(ctx.original_config, batch_size: 1, time_budget_sec: 0)
+      Application.put_env(:zebra, Worker, config)
+
+      first = ctx.create.(300)
+      taken_by_other_delivery = ctx.create.(200)
+      third = ctx.create.(100)
+
+      other_cursor = {taken_by_other_delivery.created_at, taken_by_other_delivery.id}
+
+      with_mock RetentionMarkingCursor, [:passthrough],
+        put: fn org_id, cursor ->
+          cursor = if cursor == {first.created_at, first.id}, do: other_cursor, else: cursor
+          :meck.passthrough([org_id, cursor])
+        end do
+        Worker.handle_message(ctx.message.(ctx.cutoff_date))
+      end
+
+      assert Job.reload(first).expires_at
+      assert Job.reload(taken_by_other_delivery).expires_at == nil
+      assert Job.reload(third).expires_at
     end
   end
 

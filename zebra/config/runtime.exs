@@ -45,7 +45,7 @@ config :zebra, Zebra.Workers.JobDeletionPolicyMarker,
   grace_period_days: String.to_integer(System.get_env("JOB_DELETION_POLICY_MARKER_GRACE_PERIOD_DAYS") || "15"),
   batch_size: String.to_integer(System.get_env("JOB_DELETION_POLICY_MARKER_BATCH_SIZE") || "1000"),
   # 0 means no limit; when the budget ends the next policy event resumes from the saved cursor
-  time_budget_sec: String.to_integer(System.get_env("JOB_DELETION_POLICY_MARKER_TIME_BUDGET_SEC") || "0")
+  time_budget_sec: String.to_integer(System.get_env("JOB_DELETION_POLICY_MARKER_TIME_BUDGET_SEC") || "1200")
 
 config :zebra, :retention_mode, System.get_env("RETENTION_MODE") || "mark"
 
