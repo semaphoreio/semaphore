@@ -21,6 +21,14 @@ defmodule Ppl.Retention.WatermarksTest do
     assert cutoffs(org_id) == [~N[2025-06-01 12:00:00.000000]]
   end
 
+  test "a cutoff with second precision is recorded" do
+    org_id = UUID.uuid4()
+
+    :ok = Watermarks.record(org_id, ~N[2025-06-01 12:00:00], 15)
+
+    assert cutoffs(org_id) == [~N[2025-06-01 12:00:00.000000]]
+  end
+
   test "the newest cutoff past its grace period is the effective one" do
     org_id = UUID.uuid4()
 

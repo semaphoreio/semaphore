@@ -20,6 +20,8 @@ defmodule Ppl.Retention.Watermarks do
   # cutoff that moves back (longer retention) drops the later ones, like unmarking does.
   def record(org_id, cutoff, grace_period_days) do
     effective_at = NaiveDateTime.add(NaiveDateTime.utc_now(), grace_period_days * 86_400, :second)
+    {microsecond, _precision} = cutoff.microsecond
+    cutoff = %{cutoff | microsecond: {microsecond, 6}}
 
     EctoRepo.transaction(fn ->
       from(w in __MODULE__, where: w.organization_id == ^org_id and w.cutoff > ^cutoff)
