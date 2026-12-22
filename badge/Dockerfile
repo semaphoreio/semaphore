@@ -23,7 +23,7 @@ WORKDIR /app
 
 COPY mix.* ./
 COPY config config
-RUN mix do deps.get, deps.compile
+RUN mix do deps.get + deps.compile
 
 COPY lib lib
 COPY assets assets

@@ -5,7 +5,7 @@ defmodule Badges.MixProject do
     [
       app: :badges,
       version: "0.0.1",
-      elixir: "~> 1.12",
+      elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps()
