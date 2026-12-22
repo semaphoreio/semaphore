@@ -638,7 +638,7 @@ export function build(wf: Workflow, L: MapLayout) {
   }
   for (const [id, box] of L.groups) {
     const g = wf.pipelines.map(groupOf).find((x) => x?.id === id);
-    nodes.unshift({ id, type: `promotion`, position: { x: box.x, y: box.y }, width: box.w, height: box.h, style: CLICKABLE, data: { id }, draggable: false, selectable: false });
+    nodes.push({ id, type: `promotion`, position: { x: box.x, y: box.y }, width: box.w, height: box.h, style: CLICKABLE, data: { id }, draggable: false, selectable: false });
     if (!from(g.parent)) continue;
     const eid = `${g.parent.id}=>${id}`;
     const kind: EdgeKind = g.promotion.events.every((e) => e.auto) ? `auto` : `manual`;

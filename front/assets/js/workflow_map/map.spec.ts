@@ -2,7 +2,8 @@ import { expect } from "chai";
 import { describe, test } from "mocha";
 
 import { Block, Job, Pipeline, Workflow } from "./model";
-import { closeAllPipelines, firstView, newestFailed, nextView, openBlocks, openPipelines, seedBlocks, structureKey } from "./map";
+import { MapLayout } from "./layout";
+import { build, closeAllPipelines, firstView, newestFailed, nextView, openBlocks, openPipelines, seedBlocks, structureKey } from "./map";
 
 const job = (status: string) => ({ key: status, id: null, name: status, status, startedAt: null, finishedAt: null, reused: false }) as Job;
 
@@ -95,6 +96,26 @@ describe(`seedBlocks`, () => {
     const seeded = new Set<string>();
     expect(seedBlocks([pipe(`p`, false, blocksOf(`p`)), pipe(`q`, false, null), pipe(`r`, false, [])], new Set([`q`, `r`]), seeded, new Set())).to.equal(null);
     expect(seeded.size).to.equal(0);
+  });
+});
+
+describe(`build`, () => {
+  test(`puts the initial pipeline first and the promotion groups last, the order the Tab key follows`, () => {
+    const root = { id: `ci`, name: `Build`, parent: null } as unknown as Pipeline;
+    const runs = [1, 2, 3, 4].map((n) => ({ id: `run${n}`, name: `Deploy`, parent: root, trigger: `PROMOTION`, createdAt: n }) as unknown as Pipeline);
+    root.promotions = [
+      { name: `Staging`, events: [], pipelines: runs.slice(0, 2) },
+      { name: `Production`, events: [], pipelines: runs.slice(2) },
+    ] as unknown as Pipeline[`promotions`];
+    const box = { x: 0, y: 0, w: 300, h: 72 };
+    const L = {
+      pipelines: new Map([[`ci`, { ...box, open: false }], [`run1`, { ...box, open: false }]]),
+      groups: new Map([[`group:ci:Staging`, box], [`group:ci:Production`, box]]),
+      blocks: new Map(),
+      routes: new Map(),
+      labels: new Map(),
+    } as unknown as MapLayout;
+    expect(build({ pipelines: [root, ...runs] } as unknown as Workflow, L).nodes.map((n) => n.id)).to.deep.equal([`ci`, `run1`, `group:ci:Staging`, `group:ci:Production`]);
   });
 });
 
