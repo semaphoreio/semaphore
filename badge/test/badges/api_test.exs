@@ -6,14 +6,14 @@ defmodule Badges.ApiTest do
     Cachex.reset(:badges_cache)
 
     GrpcMock.stub(ProjectMock, :describe, fn _, _ ->
-      InternalApi.Projecthub.DescribeResponse.new(
+      %InternalApi.Projecthub.DescribeResponse{
         metadata: Support.Factories.response_meta(:OK),
         project: Support.Factories.project([], public: true)
-      )
+      }
     end)
 
     GrpcMock.stub(PipelineMock, :list_keyset, fn _, _ ->
-      InternalApi.Plumber.ListKeysetResponse.new(pipelines: [Support.Factories.pipeline()])
+      %InternalApi.Plumber.ListKeysetResponse{pipelines: [Support.Factories.pipeline()]}
     end)
 
     :ok
@@ -57,7 +57,7 @@ defmodule Badges.ApiTest do
   describe "/badges/testproject.svg" do
     test "when branch is omitted => look for master" do
       GrpcMock.stub(PipelineMock, :list_keyset, fn _, _ ->
-        InternalApi.Plumber.ListKeysetResponse.new(pipelines: [Support.Factories.pipeline()])
+        %InternalApi.Plumber.ListKeysetResponse{pipelines: [Support.Factories.pipeline()]}
       end)
 
       conn = conn(:get, "/badges/testproject.svg")
@@ -90,9 +90,9 @@ defmodule Badges.ApiTest do
         assert req.name == "testproject"
         assert req.metadata.org_id == @org_id
 
-        InternalApi.Projecthub.DescribeResponse.new(
+        %InternalApi.Projecthub.DescribeResponse{
           metadata: Support.Factories.response_meta(:NOT_FOUND)
-        )
+        }
       end)
 
       conn = conn(:get, "/badges/testproject/branches/rw/test.svg")
@@ -107,7 +107,7 @@ defmodule Badges.ApiTest do
 
     test "when branch doesn't exists => returns unknown badge" do
       GrpcMock.stub(PipelineMock, :list_keyset, fn _, _ ->
-        InternalApi.Plumber.ListKeysetResponse.new(pipelines: [])
+        %InternalApi.Plumber.ListKeysetResponse{pipelines: []}
       end)
 
       conn = conn(:get, "/badges/testproject/branches/rw/test.svg")
@@ -129,10 +129,10 @@ defmodule Badges.ApiTest do
 
     test "private project without key => returns 404" do
       GrpcMock.stub(ProjectMock, :describe, fn _, _ ->
-        InternalApi.Projecthub.DescribeResponse.new(
+        %InternalApi.Projecthub.DescribeResponse{
           metadata: Support.Factories.response_meta(:OK),
           project: Support.Factories.project([], public: false)
-        )
+        }
       end)
 
       conn = conn(:get, "/badges/testproject/branches/rw/test.svg")
@@ -147,10 +147,10 @@ defmodule Badges.ApiTest do
 
     test "private project wih key => returns green badge" do
       GrpcMock.stub(ProjectMock, :describe, fn _, _ ->
-        InternalApi.Projecthub.DescribeResponse.new(
+        %InternalApi.Projecthub.DescribeResponse{
           metadata: Support.Factories.response_meta(:OK),
           project: Support.Factories.project([id: @project_id], public: false)
-        )
+        }
       end)
 
       conn = conn(:get, "/badges/testproject/branches/rw/test.svg?key=#{@project_id}")

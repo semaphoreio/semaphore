@@ -6,9 +6,9 @@ defmodule Badges.Models.ProjectTest do
   describe ".find" do
     test "when the project can't be found => it returns nil" do
       GrpcMock.stub(ProjectMock, :describe, fn _, _ ->
-        InternalApi.Projecthub.DescribeResponse.new(
+        %InternalApi.Projecthub.DescribeResponse{
           metadata: Support.Factories.response_meta(:NOT_FOUND)
-        )
+        }
       end)
 
       assert Project.find(
@@ -23,10 +23,10 @@ defmodule Badges.Models.ProjectTest do
       project = Support.Factories.project()
 
       GrpcMock.stub(ProjectMock, :describe, fn _, _ ->
-        InternalApi.Projecthub.DescribeResponse.new(
+        %InternalApi.Projecthub.DescribeResponse{
           metadata: Support.Factories.response_meta(:OK),
           project: project
-        )
+        }
       end)
 
       assert Project.find(

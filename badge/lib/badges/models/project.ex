@@ -5,11 +5,10 @@ defmodule Badges.Models.Project do
 
   def find(name, org_id, metadata) do
     Watchman.benchmark("fetch_project.duration", fn ->
-      req =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata: InternalApi.Projecthub.RequestMeta.new(org_id: org_id),
-          name: name
-        )
+      req = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{org_id: org_id},
+        name: name
+      }
 
       Logger.info("Metadata: #{inspect(metadata)}")
 

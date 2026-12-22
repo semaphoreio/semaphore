@@ -6,7 +6,7 @@ defmodule Badges.Models.PipelineTest do
   describe ".find" do
     test "when the pipeline can't be found => it returns nil" do
       GrpcMock.stub(PipelineMock, :list_keyset, fn _, _ ->
-        InternalApi.Plumber.ListKeysetResponse.new(pipelines: [])
+        %InternalApi.Plumber.ListKeysetResponse{pipelines: []}
       end)
 
       assert Pipeline.find(
@@ -18,7 +18,7 @@ defmodule Badges.Models.PipelineTest do
 
     test "when the pipeline can be found => it returns the project" do
       GrpcMock.stub(PipelineMock, :list_keyset, fn _, _ ->
-        InternalApi.Plumber.ListKeysetResponse.new(pipelines: [Support.Factories.pipeline()])
+        %InternalApi.Plumber.ListKeysetResponse{pipelines: [Support.Factories.pipeline()]}
       end)
 
       assert Pipeline.find(

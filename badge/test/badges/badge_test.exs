@@ -10,14 +10,14 @@ defmodule Badges.BadgeTest do
     Cachex.reset(:badges_cache)
 
     GrpcMock.stub(ProjectMock, :describe, fn _, _ ->
-      InternalApi.Projecthub.DescribeResponse.new(
+      %InternalApi.Projecthub.DescribeResponse{
         metadata: Support.Factories.response_meta(:OK),
         project: Support.Factories.project([], public: true)
-      )
+      }
     end)
 
     GrpcMock.stub(PipelineMock, :list_keyset, fn _, _ ->
-      InternalApi.Plumber.ListKeysetResponse.new(pipelines: [Support.Factories.pipeline()])
+      %InternalApi.Plumber.ListKeysetResponse{pipelines: [Support.Factories.pipeline()]}
     end)
 
     :ok
@@ -26,9 +26,9 @@ defmodule Badges.BadgeTest do
   describe ".variant" do
     test "when project doesn't exists => returns error" do
       GrpcMock.stub(ProjectMock, :describe, fn _, _ ->
-        InternalApi.Projecthub.DescribeResponse.new(
+        %InternalApi.Projecthub.DescribeResponse{
           metadata: Support.Factories.response_meta(:NOT_FOUND)
-        )
+        }
       end)
 
       {:error, :project_not_found} = Badge.variant(@org_id, "testproject", "master", nil)
@@ -36,7 +36,7 @@ defmodule Badges.BadgeTest do
 
     test "when branch doesn't exists => returns unknown badge" do
       GrpcMock.stub(PipelineMock, :list_keyset, fn _, _ ->
-        InternalApi.Plumber.ListKeysetResponse.new(pipelines: [])
+        %InternalApi.Plumber.ListKeysetResponse{pipelines: []}
       end)
 
       {:ok, badge} = Badge.variant(@org_id, "testproject", "master", nil)
@@ -52,10 +52,10 @@ defmodule Badges.BadgeTest do
 
     test "when project is private and there is no key => returns error" do
       GrpcMock.stub(ProjectMock, :describe, fn _, _ ->
-        InternalApi.Projecthub.DescribeResponse.new(
+        %InternalApi.Projecthub.DescribeResponse{
           metadata: Support.Factories.response_meta(:OK),
           project: Support.Factories.project([], public: false)
-        )
+        }
       end)
 
       {:error, :project_not_found} = Badge.variant(@org_id, "testproject", "master", nil)
@@ -63,10 +63,10 @@ defmodule Badges.BadgeTest do
 
     test "when project is private and key is invalid => returns error" do
       GrpcMock.stub(ProjectMock, :describe, fn _, _ ->
-        InternalApi.Projecthub.DescribeResponse.new(
+        %InternalApi.Projecthub.DescribeResponse{
           metadata: Support.Factories.response_meta(:OK),
           project: Support.Factories.project([], public: false)
-        )
+        }
       end)
 
       {:error, :project_not_found} = Badge.variant(@org_id, "testproject", "master", "foo")
@@ -74,10 +74,10 @@ defmodule Badges.BadgeTest do
 
     test "when project is private and key is valid => returns badge" do
       GrpcMock.stub(ProjectMock, :describe, fn _, _ ->
-        InternalApi.Projecthub.DescribeResponse.new(
+        %InternalApi.Projecthub.DescribeResponse{
           metadata: Support.Factories.response_meta(:OK),
           project: Support.Factories.project([id: @project_id], public: false)
-        )
+        }
       end)
 
       {:ok, badge} = Badge.variant(@org_id, "testproject", "master", @project_id)
