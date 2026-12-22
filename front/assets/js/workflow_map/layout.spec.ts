@@ -3,7 +3,7 @@ import { after, before, describe, test } from "mocha";
 import { Worker as ElkWorker } from "elkjs/lib/elk-worker.min.js";
 
 import { ApiPromotionEvent, Block, Pipeline, Promotion, Workflow } from "./model";
-import { GROUP, GROUP_ROWS, MIN_OPEN_W, MapLayout, groupLabel, initLayout, layoutMap, promotionLabel, rowTop } from "./layout";
+import { GROUP, GROUP_ROWS, MIN_OPEN_W, MapLayout, groupLabel, initLayout, layoutMap, promotionLabel } from "./layout";
 
 const CLOSED = { w: 300, h: 72 };
 const SIZE = { w: 240, h: 80 };
@@ -28,7 +28,7 @@ const workflowOf = (blocks: [string, string[]][]) => {
 
 const promoted = (runs: number) => {
   const root = { id: `ci`, name: `Build`, parent: null, blocks: [], promotions: [] } as unknown as Pipeline;
-  const kids = Array.from({ length: runs }, (_, i) => ({ id: `run${i + 1}`, name: `Deploy`, parent: root, children: [], blocks: [], promotions: [], trigger: `PROMOTION`, attempt: i + 1 }) as unknown as Pipeline);
+  const kids = Array.from({ length: runs }, (_, i) => ({ id: `run${i + 1}`, name: `Deploy`, parent: root, children: [], blocks: [], promotions: [], trigger: `PROMOTION`, parameters: [], attempt: i + 1 }) as unknown as Pipeline);
   root.promotions = [{ name: `Deploy`, pipelines: kids, events: kids.map((k) => ({ pipeline_id: k.id, auto: false, author: `Ana` })) } as unknown as Promotion];
   return { pipelines: [root, ...kids] } as unknown as Workflow;
 };
@@ -155,10 +155,12 @@ describe(`layoutMap`, () => {
     expect(L.blocks.get(`c`).y).to.be.greaterThan(L.blocks.get(`f3`).y);
   });
 
+  const top = (rows: number) => rows * (GROUP.row + GROUP.gap);
+
   test(`lists the runs of a promotion that ran more than once as one-line rows of a group, with one line from the pipeline into the group`, async () => {
     const L = await layout(promoted(3), false);
     const group = L.groups.get(`group:ci:Deploy`);
-    expect([group.w, group.h]).to.deep.equal([GROUP.w, rowTop(3) + GROUP.foot]);
+    expect([group.w, group.h]).to.deep.equal([GROUP.w, top(3) + GROUP.foot]);
     expect([`run1`, `run2`, `run3`].filter((id) => L.pipelines.has(id))).to.deep.equal([]);
     expect([...L.routes.keys()]).to.deep.equal([`ci=>group:ci:Deploy`]);
     expect(L.routes.get(`ci=>group:ci:Deploy`).at(-1)).to.deep.equal({ x: group.x, y: group.y + GROUP.row / 2 });
@@ -168,13 +170,13 @@ describe(`layoutMap`, () => {
     const wf = promoted(GROUP_ROWS + 3);
     const id = `group:ci:Deploy`;
     const closed = await layout(wf, false);
-    expect(closed.groups.get(id).h).to.equal(rowTop(GROUP_ROWS) + GROUP.foot);
+    expect(closed.groups.get(id).h).to.equal(top(GROUP_ROWS) + GROUP.foot);
 
     const last = wf.pipelines.at(-1);
     const open = await layoutMap(wf, (p) => p === last, () => SIZE, CLOSED);
     const group = open.groups.get(id);
-    expect(group.h).to.equal(rowTop(GROUP_ROWS + 1) + GROUP.foot);
-    expect(open.routes.get(`${id}=>${last.id}`)[0]).to.deep.equal({ x: group.x + group.w, y: group.y + rowTop(GROUP_ROWS) + GROUP.row / 2 });
+    expect(group.h).to.equal(top(GROUP_ROWS + 1) + GROUP.foot);
+    expect(open.routes.get(`${id}=>${last.id}`)[0]).to.deep.equal({ x: group.x + group.w, y: group.y + top(GROUP_ROWS) + GROUP.row / 2 });
 
     const parent = wf.pipelines.at(-2);
     const rerun = { id: `rerun`, name: `Deploy`, parent, children: [], blocks: [], promotions: [], trigger: `PIPELINE_PARTIAL_RERUN`, attempt: 1 } as unknown as Pipeline;
@@ -182,8 +184,19 @@ describe(`layoutMap`, () => {
     parent.children.push(rerun);
     const withRerun = await layout(wf, false);
     const g2 = withRerun.groups.get(id);
-    expect(g2.h).to.equal(rowTop(GROUP_ROWS + 1) + GROUP.foot);
-    expect(withRerun.routes.get(`${parent.id}=>rerun`)[0]).to.deep.equal({ x: g2.x + g2.w, y: g2.y + rowTop(GROUP_ROWS) + GROUP.row / 2 });
+    expect(g2.h).to.equal(top(GROUP_ROWS + 1) + GROUP.foot);
+    expect(withRerun.routes.get(`${parent.id}=>rerun`)[0]).to.deep.equal({ x: g2.x + g2.w, y: g2.y + top(GROUP_ROWS) + GROUP.row / 2 });
+  });
+
+  test(`gives the runs that have parameters a taller row, and starts each run's line at its own row`, async () => {
+    const wf = promoted(3);
+    wf.pipelines[1].parameters = [{ name: `REGION`, value: `eu-west` }];
+    wf.pipelines[2].parameters = [{ name: `REGION`, value: `` }];
+    const L = await layoutMap(wf, (p) => p.id === `run2` || p.id === `run3`, () => SIZE, CLOSED);
+    const group = L.groups.get(`group:ci:Deploy`);
+    expect(group.h).to.equal(top(3) + GROUP.params + GROUP.foot);
+    expect(L.routes.get(`group:ci:Deploy=>run2`)[0].y).to.equal(group.y + top(1) + GROUP.params + GROUP.row / 2);
+    expect(L.routes.get(`group:ci:Deploy=>run3`)[0].y).to.equal(group.y + top(2) + GROUP.params + GROUP.row / 2);
   });
 
   test(`keeps a promotion that ran once as a plain card on its own line`, async () => {
@@ -196,10 +209,10 @@ describe(`layoutMap`, () => {
     const L = await layoutMap(promoted(3), (p) => p.id === `run2`, () => SIZE, CLOSED);
     const group = L.groups.get(`group:ci:Deploy`);
     const run = L.pipelines.get(`run2`);
-    expect([group.w, group.h]).to.deep.equal([GROUP.w, rowTop(3) + GROUP.foot]);
+    expect([group.w, group.h]).to.deep.equal([GROUP.w, top(3) + GROUP.foot]);
     expect(run.x).to.be.greaterThan(group.x + group.w);
     expect([`run1`, `run3`].filter((id) => L.pipelines.has(id))).to.deep.equal([]);
-    expect(L.routes.get(`group:ci:Deploy=>run2`)[0]).to.deep.equal({ x: group.x + group.w, y: group.y + rowTop(1) + GROUP.row / 2 });
+    expect(L.routes.get(`group:ci:Deploy=>run2`)[0]).to.deep.equal({ x: group.x + group.w, y: group.y + top(1) + GROUP.row / 2 });
     expect(L.routes.get(`group:ci:Deploy=>run2`).at(-1).x).to.equal(run.x);
   });
 

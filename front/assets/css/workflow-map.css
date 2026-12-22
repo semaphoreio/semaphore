@@ -656,7 +656,7 @@
 .wf-map-group-rows {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -678,8 +678,10 @@
 
 .wf-map-group-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  align-content: center;
+  gap: 0 8px;
   height: 100%;
   padding: 0 8px;
   border-radius: 6px;
@@ -974,6 +976,7 @@ a.wf-map-triggered:hover {
 }
 
 .wf-map-pipeline-params,
+.wf-map-group-params,
 .wf-map-run-params {
   display: flex;
   align-items: baseline;
@@ -988,6 +991,13 @@ a.wf-map-triggered:hover {
   margin: 0 auto 0 10px;
   font-size: 12px;
   color: #495358;
+}
+
+.wf-map-group-params {
+  flex-basis: 100%;
+  padding-left: 22px;
+  font-size: 12px;
+  line-height: 18px;
 }
 
 .wf-map-params-list {

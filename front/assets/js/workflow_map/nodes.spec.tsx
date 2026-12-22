@@ -4,7 +4,7 @@ import { JSX, render } from "preact";
 import { act } from "preact/test-utils";
 
 import { CardBar, CardMeta, EdgeKey, EdgeTag, GroupList, PipelineHead, build, edgeLook, laidOut, openPipelines, target } from "./map";
-import { GROUP_ROWS, MapLayout, groupOf } from "./layout";
+import { GROUP, GROUP_ROWS, MapLayout, groupOf } from "./layout";
 import { ApiPipelineDetail, Status } from "./model";
 import { details, now, popover, query, resetState, selected, tree, workflow } from "./store";
 
@@ -196,7 +196,7 @@ describe(`map node parts`, () => {
     };
     const rows = () => [...root.querySelectorAll<HTMLElement>(`.wf-map-group-row`)];
 
-    test(`lists one line per run with its name, number, when and who, and no parameters`, async () => {
+    test(`lists each run with its name, number, when and who`, async () => {
       const g = runs();
       await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);
       expect(rows().map((r) => [r.querySelector(`.wf-map-title`).textContent, r.querySelector(`.wf-map-group-ago`).textContent])).to.deep.equal([
@@ -213,8 +213,35 @@ describe(`map node parts`, () => {
       expect(who[2].getAttribute(`src`)).to.equal(`https://avatars.example.com/ana.png`);
       expect(rows()[1].className).to.include(`failed`);
       expect(rows()[1].dataset.tippyContent).to.match(/^Run #2 · by Luka Horvat · /);
-      expect(root.textContent).to.not.include(`eu-west`);
-      expect(root.textContent).to.not.include(`REGION`);
+    });
+
+    test(`shows a run's parameters on a second line of its row, the ones with the most different values first, and all of them in the row's one tooltip`, async () => {
+      const plain = runs();
+      await show(<GroupList id={plain.id} promotion={plain.promotion} at={{ x: 0, y: 0 }}/>);
+      expect(rows().map((r) => r.querySelector(`.wf-map-group-params`)?.textContent ?? null)).to.deep.equal([null, `REGION=us-east`, `REGION=eu-west`]);
+      expect([...root.querySelectorAll(`li`)].map((li) => li.style.height)).to.deep.equal([GROUP.row, GROUP.row + GROUP.params, GROUP.row + GROUP.params].map((h) => `${h}px`));
+
+      const params = (DRY_RUN: string, REGION: string) => ({ APP: `api`, CLUSTER: `main`, DRY_RUN, REGION });
+      tree.value = {
+        ...tree.value,
+        pipelines: [
+          pipeline(`ci`, null),
+          { ...pipeline(`run1`, `ci`, `PASSED`, params(`false`, `eu-west`)), created_at: 1000 },
+          { ...pipeline(`run2`, `ci`, `PASSED`, params(`true`, `us-east`)), created_at: 2000 },
+          { ...pipeline(`run3`, `ci`, `PASSED`, params(`false`, `ap-south`)), created_at: 3000 },
+        ],
+      };
+      const g = groupOf(pipelineOf(`run1`));
+      await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);
+      const lines = rows().map((r) => r.querySelector(`.wf-map-group-params`));
+      expect(lines.map((l) => [...l.querySelectorAll(`.wf-map-param`)].map((v) => v.textContent))).to.deep.equal([
+        [`REGION=ap-south`, `DRY_RUN=false`],
+        [`REGION=us-east`, `DRY_RUN=true`],
+        [`REGION=eu-west`, `DRY_RUN=false`],
+      ]);
+      expect(lines[1].querySelector(`.wf-map-params-more`).textContent).to.equal(`+2 more`);
+      expect(rows()[1].dataset.tippyContent).to.match(/ · APP=api · CLUSTER=main · DRY_RUN=true · REGION=us-east$/);
+      expect(root.querySelector(`[title]`)).to.equal(null);
     });
 
     test(`marks a run whose failed jobs were rerun, with how the latest rerun went`, async () => {
@@ -227,7 +254,7 @@ describe(`map node parts`, () => {
       expect(marks[1].querySelector(`.material-symbols-outlined`).textContent).to.equal(`replay`);
       expect(marks[1].querySelector(`.wf-map-icon`).getAttribute(`aria-label`)).to.equal(`Passed`);
       expect(marks[1].hasAttribute(`data-tippy-content`)).to.equal(false);
-      expect(rows()[1].dataset.tippyContent).to.match(/^Run #2 · by Luka Horvat · .+ · Failed jobs rerun: passed$/);
+      expect(rows()[1].dataset.tippyContent).to.match(/^Run #2 · by Luka Horvat · .+ · Failed jobs rerun: passed · REGION=us-east$/);
       expect(rows()[0].dataset.tippyContent).to.not.include(`rerun`);
       expect(rows().map((r) => r.querySelector(`.wf-map-title`).textContent)).to.deep.equal([`Deploy#3`, `Deploy web#2`, `Deploy api#1`]);
 

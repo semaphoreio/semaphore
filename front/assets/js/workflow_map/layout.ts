@@ -1,5 +1,5 @@
 import ElkConstructor, { ELK, ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
-import { Block, Pipeline, Promotion, Workflow } from "./model";
+import { Block, Pipeline, Promotion, Workflow, paramsOf } from "./model";
 import { BLOCK, BLOCK_GAP } from "./lines";
 
 export interface Box {
@@ -22,8 +22,9 @@ export interface MapLayout {
   groups: Map<string, Box>;
 }
 
-export const GROUP = { w: 340, row: 28, gap: 2, foot: 28 };
-export const rowTop = (i: number) => i * (GROUP.row + GROUP.gap);
+export const GROUP = { w: 420, row: 28, params: 18, gap: 6, foot: 28 };
+export const rowHeight = (p: Pipeline) => GROUP.row + (paramsOf(p).length ? GROUP.params : 0);
+export const rowTop = (rows: Pipeline[], i: number) => rows.slice(0, i).reduce((y, p) => y + rowHeight(p) + GROUP.gap, 0);
 export const GROUP_ROWS = 10;
 export const groupRows = (promotion: Promotion, isOpen: (p: Pipeline) => boolean) => promotion.pipelines.filter((p, i) => i < GROUP_ROWS || isOpen(p) || p.children.length > 0);
 const INLINE = { "elk.edgeLabels.inline": `true` };
@@ -164,7 +165,7 @@ export async function layoutMap(
   const frames = new Map(
     groups.map((g) => {
       const rows = groupRows(g.promotion, isOpen);
-      return [g.id, { w: GROUP.w, h: rowTop(rows.length) + GROUP.foot, rows }];
+      return [g.id, { w: GROUP.w, h: rowTop(rows, rows.length) + GROUP.foot, rows }];
     })
   );
   const out = (p: Pipeline) => {
@@ -198,7 +199,7 @@ export async function layoutMap(
           layoutOptions: { "elk.portConstraints": `FIXED_POS` },
           ports: [
             { id: `${g.id}/in`, x: 0, y: GROUP.row / 2, width: 0, height: 0 },
-            ...f.rows.map((r, i) => ({ id: `${g.id}/${r.id}`, x: f.w, y: rowTop(i) + GROUP.row / 2, width: 0, height: 0 })),
+            ...f.rows.map((r, i) => ({ id: `${g.id}/${r.id}`, x: f.w, y: rowTop(f.rows, i) + GROUP.row / 2, width: 0, height: 0 })),
           ],
         },
         ...own,

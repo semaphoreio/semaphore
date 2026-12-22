@@ -208,21 +208,21 @@ export const PipelineTitle = ({ p, number }: { p: Pipeline, number?: number, }) 
 
 export const PARAMS_SHOWN = 2;
 
-export const differingParams = (runs: Pipeline[]) => {
+export const paramSpread = (runs: Pipeline[]) => {
   const names = new Set(runs.flatMap((r) => paramsOf(r).map((v) => v.name)));
-  return new Set([...names].filter((name) => new Set(runs.map((r) => paramsOf(r).find((v) => v.name === name)?.value ?? ``)).size > 1));
+  return new Map([...names].map((name) => [name, new Set(runs.map((r) => paramsOf(r).find((v) => v.name === name)?.value ?? ``)).size]));
 };
 
-export const Params = ({ p, className, query = ``, first = new Set(), menu = false }: { p: Pipeline, className: string, query?: string, first?: Set<string>, menu?: boolean, }) => {
+export const Params = ({ p, className, query = ``, spread = new Map(), menu = false, tip = true }: { p: Pipeline, className: string, query?: string, spread?: Map<string, number>, menu?: boolean, tip?: boolean, }) => {
   const all = paramsOf(p);
   if (!all.length) return null;
-  const rank = (v: { name: string, value: string, }) => (query && `${v.name}=${v.value}`.toLowerCase().includes(query) ? 0 : first.has(v.name) ? 1 : 2);
-  const shown = [...all].sort((a, b) => rank(a) - rank(b));
-  const tip = all.map((v) => `${v.name}=${v.value}`).join(`\n`);
+  const rank = (v: { name: string, value: string, }) => (query && `${v.name}=${v.value}`.toLowerCase().includes(query) ? Infinity : spread.get(v.name) ?? 0);
+  const shown = [...all].sort((a, b) => (rank(a) === rank(b) ? 0 : rank(b) - rank(a)));
+  const title = tip ? all.map((v) => `${v.name}=${v.value}`).join(`\n`) : undefined;
   const rest = all.length - PARAMS_SHOWN;
   return (
-    <span className={className} title={menu ? undefined : tip}>
-      <span className="wf-map-params-list" title={menu ? tip : undefined}>
+    <span className={className} title={menu ? undefined : title}>
+      <span className="wf-map-params-list" title={menu ? title : undefined}>
         {shown.slice(0, PARAMS_SHOWN).map((v) => (
           <span key={v.name} className="wf-map-param">
             <span className="wf-map-param-name">{v.name}=</span>

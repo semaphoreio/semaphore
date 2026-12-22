@@ -178,9 +178,9 @@ describe(`runs pop-up of a promotion group`, () => {
     expect(root.querySelector(`.wf-map-runs-total`).textContent).to.equal(`3 runs`);
     expect([...root.querySelectorAll(`.wf-map-runs-head .wf-map-count`)].map((c) => c.getAttribute(`title`))).to.deep.equal([`2 passed`, `1 failed`]);
     expect(rows()).to.deep.equal([
-      [`#3`, `CHANNEL=betaIMAGE=base-3`, `by Luka Horvat`],
-      [`#2`, `CHANNEL=betaIMAGE=base-2`, `by Ana Novak`],
-      [`#1`, `CHANNEL=stableIMAGE=base-1`, `by Ana Novak`],
+      [`#3`, `IMAGE=base-3CHANNEL=beta`, `by Luka Horvat`],
+      [`#2`, `IMAGE=base-2CHANNEL=beta`, `by Ana Novak`],
+      [`#1`, `IMAGE=base-1CHANNEL=stable`, `by Ana Novak`],
     ]);
     expect(filter()).to.not.equal(null);
   });

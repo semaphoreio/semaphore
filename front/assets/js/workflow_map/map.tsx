@@ -2,12 +2,12 @@ import { JSX } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
-import { Block, Pipeline, Promotion, Status, Workflow, afterFails, blockStatus, formatAgo, pipelineJobs, plural, rollup, stopReason } from "./model";
+import { Block, Pipeline, Promotion, Status, Workflow, afterFails, blockStatus, formatAgo, paramsOf, pipelineJobs, plural, rollup, stopReason } from "./model";
 import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
-import { GROUP, GROUP_ROWS, MapLayout, Point, Tab, groupLabel, groupOf, groupRows, layoutMap, promotionLabel, rowTop, runNumber, tabBlocks } from "./layout";
+import { GROUP, GROUP_ROWS, MapLayout, Point, Tab, groupLabel, groupOf, groupRows, layoutMap, promotionLabel, rowHeight, rowTop, runNumber, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
-import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, differingParams, exactTime, latestRerun, plainClick, rerunLabel } from "./ui";
+import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, paramSpread, exactTime, latestRerun, plainClick, rerunLabel } from "./ui";
 import { blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
@@ -335,6 +335,7 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
 export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promotion, at: Point, }) => {
   const h = hits.value;
   const total = promotion.pipelines.length;
+  const spread = paramSpread(promotion.pipelines);
   return (
     <div className="wf-map-group">
       <span className="material-symbols-outlined wf-map-group-icon" aria-hidden="true">stacks</span>
@@ -351,13 +352,13 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
             toggle(openPipelines, p.id, !open);
           };
           return (
-            <li key={p.id} style={{ height: GROUP.row }}>
+            <li key={p.id} style={{ height: rowHeight(p) }}>
               <div
                 role="button"
                 tabIndex={0}
                 aria-expanded={open}
                 className={`wf-map-group-row ${p.status === `failed` ? `failed` : ``} ${open ? `open` : ``} ${selected.value === p.id ? `selected` : ``} ${h.active && !h.perPipeline.get(p) ? `dim` : ``}`}
-                data-tippy-content={[`Run #${number}`, event?.auto ? who : `by ${who}`, p.createdAt && exactTime(p.createdAt), rerun && rerunLabel(rerun)].filter(Boolean).join(` · `)}
+                data-tippy-content={[`Run #${number}`, event?.auto ? who : `by ${who}`, p.createdAt && exactTime(p.createdAt), rerun && rerunLabel(rerun), ...paramsOf(p).map((v) => `${v.name}=${v.value}`)].filter(Boolean).join(` · `)}
                 onClick={(e) => plainClick(e, flip)}
                 onKeyDown={(e) => (e.key === `Enter` || e.key === ` `) && (e.preventDefault(), flip())}
               >
@@ -376,6 +377,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
                     {who.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join(``)}
                   </span>
                 )}
+                <Params p={p} className="wf-map-group-params" spread={spread} tip={false}/>
               </div>
             </li>
           );
@@ -399,12 +401,13 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
 const GroupNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
   const g = workflow.value?.pipelines.map(groupOf).find((x) => x?.id === data.id);
   if (!g) return null;
+  const rows = groupRows(g.promotion, (p) => openPipelines.value.has(p.id));
   return (
     <>
       <Handle type="target" id="in" position={Position.Left} isConnectable={false} style={{ top: GROUP.row / 2 }}/>
       <GroupList id={data.id} promotion={g.promotion} at={{ x: positionAbsoluteX, y: positionAbsoluteY }}/>
-      {groupRows(g.promotion, (p) => openPipelines.value.has(p.id)).map((p, i) => (
-        <Handle key={p.id} type="source" id={p.id} position={Position.Right} isConnectable={false} style={{ top: rowTop(i) + GROUP.row / 2 }}/>
+      {rows.map((p, i) => (
+        <Handle key={p.id} type="source" id={p.id} position={Position.Right} isConnectable={false} style={{ top: rowTop(rows, i) + GROUP.row / 2 }}/>
       ))}
     </>
   );
@@ -440,7 +443,7 @@ export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
     </div>
     <div className="wf-map-pipeline-row wf-map-pipeline-sub">
       <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
-      <Params p={p} className="wf-map-pipeline-params" first={differingParams(groupOf(p)?.promotion.pipelines ?? [])} menu/>
+      <Params p={p} className="wf-map-pipeline-params" spread={paramSpread(groupOf(p)?.promotion.pipelines ?? [])} menu/>
       <StopReason
         p={p}
         open={openDetails.value.has(p.id)}
