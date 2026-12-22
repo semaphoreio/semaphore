@@ -22,6 +22,7 @@ interface Popped {
   beside?: { left: number, right: number, top: number, };
   by?: string;
   hover?: boolean;
+  above?: number;
   under?: Popped;
 }
 export const popover = signal<Popped | null>(null);
@@ -176,7 +177,7 @@ export function toggleParams(id: string, by: string, anchor: Element, hover = fa
   const list = anchor.closest(`.wf-map-menu`) ? open?.under ?? open : null;
   if (hover && open && !open.hover && open !== list) return;
   const r = anchor.getBoundingClientRect();
-  popover.value = open?.by === by && !open.hover ? list : { kind: `params`, id, by, hover, x: r.left, y: r.bottom + 4, under: list };
+  popover.value = open?.by === by && !open.hover ? list : { kind: `params`, id, by, hover, x: r.left, y: r.bottom + 4, above: r.top - 4, under: list };
 }
 
 export function toggleStatus(s: Status) {

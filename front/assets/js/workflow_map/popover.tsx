@@ -78,8 +78,10 @@ export const Popover = () => {
   const has = p && (open.kind === `promote` ? p.promotions?.length : isParams ? params.length : p.errorHtml);
   const style = () => {
     const width = Math.min(open.kind === `promote` ? 340 : 480, window.innerWidth - 32);
+    const left = Math.min(open.x, window.innerWidth - width - 16);
+    if (open.y > window.innerHeight - 336 && open.above > window.innerHeight - open.y) return { width, left, bottom: window.innerHeight - open.above, maxHeight: open.above - 16 };
     const top = open.kind === `promote` ? Math.min(open.y, window.innerHeight * 0.4) : Math.max(16, Math.min(open.y, window.innerHeight - 336));
-    return { width, left: Math.min(open.x, window.innerWidth - width - 16), top, maxHeight: window.innerHeight - top - 16 };
+    return { width, left, top, maxHeight: window.innerHeight - top - 16 };
   };
   return (
     <>

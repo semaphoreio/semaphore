@@ -529,6 +529,29 @@ describe(`all parameters of a run, from the rows of a group and of the runs list
     expect([panel(), list()]).to.deep.equal([null, null]);
   });
 
+  test(`they open under their button, and right above it when the window has too little room below and more above`, async () => {
+    const real = { innerWidth: window.innerWidth, innerHeight: window.innerHeight };
+    Object.assign(window, { innerWidth: 1440, innerHeight: 900 });
+    try {
+      const opened = async (at: `group` | `run`, top: number) => {
+        more(at).getBoundingClientRect = () => ({ left: 600, right: 640, top, bottom: top + 16 }) as DOMRect;
+        await act(() => more(at).click());
+        const { left, top: from, bottom, maxHeight } = panel().closest<HTMLElement>(`.wf-map-menu`).style;
+        await key(`Escape`);
+        return [left, from, bottom, maxHeight];
+      };
+      expect(await opened(`group`, 544)).to.deep.equal([`600px`, `564px`, ``, `320px`]);
+      expect(await opened(`group`, 545)).to.deep.equal([`600px`, ``, `359px`, `525px`]);
+      expect(await opened(`group`, 860)).to.deep.equal([`600px`, ``, `44px`, `840px`]);
+      await openList();
+      expect(await opened(`run`, 860)).to.deep.equal([`600px`, ``, `44px`, `840px`]);
+      window.innerHeight = 400;
+      expect(await opened(`run`, 100)).to.deep.equal([`600px`, `64px`, ``, `320px`]);
+    } finally {
+      Object.assign(window, real);
+    }
+  });
+
   test(`the mouse resting on a button does not replace a pop-up that was opened by a click`, async () => {
     await openList();
     await point(more(`group`), `mousemove`);
