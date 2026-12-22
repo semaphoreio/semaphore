@@ -321,6 +321,8 @@ describe(`map node parts`, () => {
       const all = [[`all`, `Show all parameters`]];
       expect(await button({ TAG: `v`.repeat(44) })).to.deep.equal([]);
       expect(await button({ TAG: `v`.repeat(45) })).to.deep.equal(all);
+      expect(await button({ TAG: `版`.repeat(22) })).to.deep.equal([]);
+      expect(await button({ TAG: `版`.repeat(23) })).to.deep.equal(all);
       expect(await button({ [`N`.repeat(27)]: `v`.repeat(20) })).to.deep.equal([]);
       expect(await button({ [`N`.repeat(28)]: `v` })).to.deep.equal(all);
       expect(await button({ A: `1`, B: `2`, C: `3`, D: `4` })).to.deep.equal([[`+1 more`, `+1 more parameters`]]);

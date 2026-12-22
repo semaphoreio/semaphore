@@ -68,7 +68,7 @@ export const Popover = () => {
   const runs = isParams ? open.under : open;
   const group = runs?.kind === `runs` && workflow.value?.pipelines.map(groupOf).find((g) => g?.id === runs.id);
   const runsStyle = () => {
-    const width = Math.min(440, window.innerWidth - 32);
+    const width = Math.min(456, window.innerWidth - 32);
     const b = runs.beside;
     const side = !b ? null : b.right + 8 + width <= window.innerWidth - 16 ? b.right + 8 : b.left - 8 - width >= 16 ? b.left - 8 - width : null;
     const top = Math.max(16, Math.min(side === null ? runs.y : b.top, window.innerHeight - 336));

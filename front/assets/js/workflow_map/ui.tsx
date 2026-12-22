@@ -231,7 +231,7 @@ export const nameWidth = (runs: Pipeline[], order: string[], query = ``) =>
 export const restLabel = (p: Pipeline, names: number) => {
   const all = paramsOf(p);
   if (all.length > PARAM_LINES) return `+${all.length - PARAM_LINES} more`;
-  return all.some((v) => v.name.length > names || v.value.length > LINE_ROOM - 2 - names) ? `all` : null;
+  return all.some((v) => v.name.length > names || v.value.replace(/[\u1100-\uffff]/g, `xx`).length > LINE_ROOM - 2 - names) ? `all` : null;
 };
 
 export const ParamLines = ({ p, order, names, query = `` }: { p: Pipeline, order: string[], names: number, query?: string, }) => {

@@ -357,7 +357,7 @@ describe(`runs pop-up of a promotion group`, () => {
       await act(() => {
         popover.value = { ...popover.value, beside: { left: W - 200, right: W - 20, top: 120 } };
       });
-      expect(place()).to.deep.equal([W - 200 - 8 - 440, 120]);
+      expect(place()).to.deep.equal([W - 200 - 8 - 456, 120]);
       await act(() => {
         popover.value = { ...popover.value, beside: { left: 100, right: W - 100, top: -400 } };
       });
