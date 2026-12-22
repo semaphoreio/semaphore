@@ -7,7 +7,7 @@ defmodule Projecthub.Organization do
 
   def primary_integration_type(org_id) do
     {:ok, channel} = get_channel()
-    req = RepositoryIntegratorsRequest.new(org_id: org_id)
+    req = %RepositoryIntegratorsRequest{org_id: org_id}
 
     case Client.repository_integrators(channel, RequestValidator.validate!(req), timeout: 30_000) do
       {:ok, res} ->

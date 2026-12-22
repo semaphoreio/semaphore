@@ -17,11 +17,11 @@ defmodule Projecthub.Auth do
 
   def has_permissions?(org_id, user_id, project_id, permissions) do
     req =
-      ListUserPermissionsRequest.new(
+      %ListUserPermissionsRequest{
         org_id: org_id,
         user_id: user_id,
         project_id: project_id
-      )
+      }
 
     case Cachex.fetch(:auth_cache, request_id(req, permissions), fn _id ->
            _has_permissions?(req, permissions)
@@ -62,10 +62,10 @@ defmodule Projecthub.Auth do
 
   def list_accessible_projects(org_id, user_id) do
     request =
-      ListAccessibleProjectsRequest.new(
+      %ListAccessibleProjectsRequest{
         user_id: user_id,
         org_id: org_id
-      )
+      }
 
     endpoint = Application.fetch_env!(:projecthub, :rbac_grpc_endpoint)
 

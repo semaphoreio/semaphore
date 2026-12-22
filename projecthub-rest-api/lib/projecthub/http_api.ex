@@ -104,50 +104,44 @@ defmodule Projecthub.HttpApi do
       {schedulers, tasks} = construct_schedulers_and_tasks(conn.body_params)
 
       req =
-        InternalApi.Projecthub.CreateRequest.new(
+        %InternalApi.Projecthub.CreateRequest{
           skip_onboarding: skip_onboarding_map(conn.body_params["skip_onboarding"]),
           metadata: Utils.construct_req_meta(conn),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata:
-                InternalApi.Projecthub.Project.Metadata.new(
-                  name: conn.body_params["metadata"]["name"]
-                ),
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    Repository.new(
-                      url: repository["url"],
-                      forked_pull_requests:
-                        Repository.ForkedPullRequests.new(
-                          allowed_secrets: forked_pull_requests["allowed_secrets"] || [],
-                          allowed_contributors:
-                            forked_pull_requests["allowed_contributors"] || [],
-                          allow_sem_approve_include_secrets:
-                            forked_pull_requests["allow_sem_approve_include_secrets"] || false,
-                          allow_sem_approve_enable_cache:
-                            forked_pull_requests["allow_sem_approve_enable_cache"] || false
-                        ),
-                      run_on: run_on_map(repository["run_on"]),
-                      pipeline_file: repository["pipeline_file"] || "",
-                      status: status_map(repository["status"]),
-                      whitelist: whitelist_map(repository["whitelist"]),
-                      integration_type:
-                        integration_type_map(
-                          repository["integration_type"],
-                          repository["url"],
-                          conn.assigns.org_id
-                        )
-                    ),
-                  schedulers: schedulers,
-                  tasks: tasks,
-                  visibility: visibility_map(spec["visibility"]),
-                  custom_permissions: custom_permissions_map(spec["custom_permissions"]),
-                  debug_permissions: permissions_map(spec["debug_permissions"]),
-                  attach_permissions: permissions_map(spec["attach_permissions"])
-                )
-            )
-        )
+          project: %InternalApi.Projecthub.Project{
+            metadata: %InternalApi.Projecthub.Project.Metadata{
+              name: conn.body_params["metadata"]["name"]
+            },
+            spec: %InternalApi.Projecthub.Project.Spec{
+              repository: %Repository{
+                url: repository["url"],
+                forked_pull_requests: %Repository.ForkedPullRequests{
+                  allowed_secrets: forked_pull_requests["allowed_secrets"] || [],
+                  allowed_contributors: forked_pull_requests["allowed_contributors"] || [],
+                  allow_sem_approve_include_secrets:
+                    forked_pull_requests["allow_sem_approve_include_secrets"] || false,
+                  allow_sem_approve_enable_cache:
+                    forked_pull_requests["allow_sem_approve_enable_cache"] || false
+                },
+                run_on: run_on_map(repository["run_on"]),
+                pipeline_file: repository["pipeline_file"] || "",
+                status: status_map(repository["status"]),
+                whitelist: whitelist_map(repository["whitelist"]),
+                integration_type:
+                  integration_type_map(
+                    repository["integration_type"],
+                    repository["url"],
+                    conn.assigns.org_id
+                  )
+              },
+              schedulers: schedulers,
+              tasks: tasks,
+              visibility: visibility_map(spec["visibility"]),
+              custom_permissions: custom_permissions_map(spec["custom_permissions"]),
+              debug_permissions: permissions_map(spec["debug_permissions"]),
+              attach_permissions: permissions_map(spec["attach_permissions"])
+            }
+          }
+        }
 
       Logger.info("Constructed request info #{inspect(req)}")
 
@@ -200,46 +194,39 @@ defmodule Projecthub.HttpApi do
       {schedulers, tasks} = construct_schedulers_and_tasks(conn.body_params, stored_flags)
 
       req =
-        InternalApi.Projecthub.UpdateRequest.new(
+        %InternalApi.Projecthub.UpdateRequest{
           metadata: Utils.construct_req_meta(conn),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata:
-                InternalApi.Projecthub.Project.Metadata.new(
-                  id: conn.params["id"],
-                  name: metadata["name"],
-                  description: metadata["description"] || ""
-                ),
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    Repository.new(
-                      url: repository["url"],
-                      forked_pull_requests:
-                        Repository.ForkedPullRequests.new(
-                          allowed_secrets: forked_pull_requests["allowed_secrets"] || [],
-                          allowed_contributors:
-                            forked_pull_requests["allowed_contributors"] || [],
-                          allow_sem_approve_include_secrets:
-                            forked_pull_requests["allow_sem_approve_include_secrets"] || false,
-                          allow_sem_approve_enable_cache:
-                            forked_pull_requests["allow_sem_approve_enable_cache"] || false
-                        ),
-                      run_on: run_on_map(repository["run_on"]),
-                      pipeline_file:
-                        conn.body_params["spec"]["repository"]["pipeline_file"] || "",
-                      status: status_map(repository["status"]),
-                      whitelist: whitelist_map(repository["whitelist"])
-                    ),
-                  schedulers: schedulers,
-                  tasks: tasks,
-                  visibility: visibility_map(conn.body_params["spec"]["visibility"]),
-                  custom_permissions: custom_permissions_map(spec["custom_permissions"]),
-                  debug_permissions: permissions_map(spec["debug_permissions"]),
-                  attach_permissions: permissions_map(spec["attach_permissions"])
-                )
-            )
-        )
+          project: %InternalApi.Projecthub.Project{
+            metadata: %InternalApi.Projecthub.Project.Metadata{
+              id: conn.params["id"],
+              name: metadata["name"],
+              description: metadata["description"] || ""
+            },
+            spec: %InternalApi.Projecthub.Project.Spec{
+              repository: %Repository{
+                url: repository["url"],
+                forked_pull_requests: %Repository.ForkedPullRequests{
+                  allowed_secrets: forked_pull_requests["allowed_secrets"] || [],
+                  allowed_contributors: forked_pull_requests["allowed_contributors"] || [],
+                  allow_sem_approve_include_secrets:
+                    forked_pull_requests["allow_sem_approve_include_secrets"] || false,
+                  allow_sem_approve_enable_cache:
+                    forked_pull_requests["allow_sem_approve_enable_cache"] || false
+                },
+                run_on: run_on_map(repository["run_on"]),
+                pipeline_file: conn.body_params["spec"]["repository"]["pipeline_file"] || "",
+                status: status_map(repository["status"]),
+                whitelist: whitelist_map(repository["whitelist"])
+              },
+              schedulers: schedulers,
+              tasks: tasks,
+              visibility: visibility_map(conn.body_params["spec"]["visibility"]),
+              custom_permissions: custom_permissions_map(spec["custom_permissions"]),
+              debug_permissions: permissions_map(spec["debug_permissions"]),
+              attach_permissions: permissions_map(spec["attach_permissions"])
+            }
+          }
+        }
 
       Logger.info("Constructed request info #{inspect(req)}")
 
@@ -295,10 +282,10 @@ defmodule Projecthub.HttpApi do
     with {:ok, project_id} <- get_project_id(conn),
          true <- Auth.has_permissions?(org_id, user_id, project_id, "project.delete") do
       req =
-        InternalApi.Projecthub.DestroyRequest.new(
+        %InternalApi.Projecthub.DestroyRequest{
           metadata: Utils.construct_req_meta(conn),
           name: conn.params["name"]
-        )
+        }
 
       Logger.info("Constructed request info #{inspect(req)}")
 
@@ -338,10 +325,10 @@ defmodule Projecthub.HttpApi do
 
   defp get_project_id(conn) do
     req =
-      InternalApi.Projecthub.DescribeRequest.new(
+      %InternalApi.Projecthub.DescribeRequest{
         metadata: Utils.construct_req_meta(conn),
         name: conn.params["name"]
-      )
+      }
 
     {:ok, channel} =
       GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
@@ -430,18 +417,18 @@ defmodule Projecthub.HttpApi do
   defp whitelist_map(nil), do: nil
 
   defp whitelist_map(whitelist) do
-    InternalApi.Projecthub.Project.Spec.Repository.Whitelist.new(
+    %InternalApi.Projecthub.Project.Spec.Repository.Whitelist{
       branches: whitelist["branches"] || [],
       tags: whitelist["tags"] || []
-    )
+    }
   end
 
   defp status_map(nil), do: nil
 
   defp status_map(status) do
-    InternalApi.Projecthub.Project.Spec.Repository.Status.new(
+    %InternalApi.Projecthub.Project.Spec.Repository.Status{
       pipeline_files: pipeline_files_map(status["pipeline_files"])
-    )
+    }
   end
 
   defp pipeline_files_map(nil), do: []
@@ -457,7 +444,7 @@ defmodule Projecthub.HttpApi do
       if Enum.member?(valid_levels, level) do
         level = PipelineFile.Level.value(level)
 
-        PipelineFile.new(path: file["path"], level: level)
+        %PipelineFile{path: file["path"], level: level}
       else
         nil
       end
@@ -685,7 +672,7 @@ defmodule Projecthub.HttpApi do
     if raw_schedulers do
       raw_schedulers
       |> Enum.map(fn scheduler ->
-        Scheduler.new(
+        %Scheduler{
           id: scheduler["id"] || "",
           name: scheduler["name"],
           branch:
@@ -694,7 +681,7 @@ defmodule Projecthub.HttpApi do
           at: scheduler["at"],
           pipeline_file: scheduler["pipeline_file"],
           status: scheduler_status(scheduler["status"])
-        )
+        }
       end)
     else
       []
@@ -707,7 +694,7 @@ defmodule Projecthub.HttpApi do
     if raw_tasks do
       raw_tasks
       |> Enum.map(fn task ->
-        SpecTask.new(
+        %SpecTask{
           id: task["id"] || "",
           name: task["name"],
           description: task["description"] || "",
@@ -723,7 +710,7 @@ defmodule Projecthub.HttpApi do
             notification_flag(task, "skip_scheduled_run_notifications", stored_flags),
           skip_manual_run_notifications:
             notification_flag(task, "skip_manual_run_notifications", stored_flags)
-        )
+        }
       end)
     else
       []
@@ -785,11 +772,11 @@ defmodule Projecthub.HttpApi do
 
   defp fetch_project_by_id(conn) do
     req =
-      InternalApi.Projecthub.DescribeRequest.new(
+      %InternalApi.Projecthub.DescribeRequest{
         metadata: Utils.construct_req_meta(conn),
         id: conn.params["id"],
         detailed: true
-      )
+      }
 
     {:ok, channel} =
       GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
@@ -829,7 +816,7 @@ defmodule Projecthub.HttpApi do
     if raw_task_parameters do
       raw_task_parameters
       |> Enum.map(fn task_parameter ->
-        SpecTaskParameter.new(
+        %SpecTaskParameter{
           name: task_parameter["name"],
           required: task_parameter["required"],
           description: task_parameter["description"] || "",
@@ -837,7 +824,7 @@ defmodule Projecthub.HttpApi do
           options: task_parameter["options"] || [],
           regex_pattern: task_parameter["regex_pattern"] || "",
           validate_input_format: task_parameter["validate_input_format"] || false
-        )
+        }
       end)
     else
       []
@@ -864,11 +851,11 @@ defmodule Projecthub.HttpApi do
 
   defp fetch_project(conn) do
     req =
-      InternalApi.Projecthub.DescribeRequest.new(
+      %InternalApi.Projecthub.DescribeRequest{
         metadata: Utils.construct_req_meta(conn),
         name: conn.params["name"],
         detailed: true
-      )
+      }
 
     {:ok, channel} =
       GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
@@ -900,14 +887,13 @@ defmodule Projecthub.HttpApi do
 
   defp do_list_projects(conn, org_id, page) do
     req =
-      InternalApi.Projecthub.ListRequest.new(
+      %InternalApi.Projecthub.ListRequest{
         metadata: Utils.construct_req_meta(conn),
-        pagination:
-          InternalApi.Projecthub.PaginationRequest.new(
-            page: page,
-            page_size: page_size()
-          )
-      )
+        pagination: %InternalApi.Projecthub.PaginationRequest{
+          page: page,
+          page_size: page_size()
+        }
+      }
 
     {:ok, channel} =
       GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
