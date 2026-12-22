@@ -78,7 +78,8 @@ export function firstView(all: Box, root: Box, v: View, vw: number, vh: number):
   const whole = nextView(`fit`, all, 1.12, v, vw, vh);
   const zoom = Math.max(0.1, Math.min(READABLE, vw / (root.w * 1.12)));
   if (whole.zoom >= zoom) return whole;
-  return { x: EDGE - root.x * zoom, y: TOOLS - root.y * zoom, zoom };
+  const top = Math.max(all.y, Math.min(root.y, root.y + root.h - (vh - 2 * TOOLS) / zoom));
+  return { x: EDGE - root.x * zoom, y: TOOLS - top * zoom, zoom };
 }
 
 export const aim = (next: Target | null) => {

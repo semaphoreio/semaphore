@@ -177,4 +177,11 @@ describe(`firstView`, () => {
     expect(next.x).to.equal(40);
     expect(next.y).to.equal(64 - 4000 * 0.75);
   });
+
+  test(`starts higher when the initial pipeline leaves room for what is above it, and keeps the whole initial pipeline on screen`, () => {
+    const at = (y: number) => firstView({ x: 0, y: 0, w: 6000, h: 2000 }, { x: 0, y, w: 1000, h: 200 }, v, 1000, 600);
+    expect(at(400)).to.deep.equal({ x: 40, y: 64, zoom: 0.75 });
+    const low = at(1000);
+    expect(low.y + 1200 * low.zoom).to.be.closeTo(600 - 64, 0.001);
+  });
 });
