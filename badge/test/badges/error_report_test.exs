@@ -41,7 +41,7 @@ defmodule Badges.ErrorReportTest do
                "env" => %{"SERVER_NAME" => "badge.test", "REMOTE_ADDR" => "127.0.0.1"}
              } = report["request"]
 
-      assert "Badges.Api.call/2" in functions(report)
+      assert "Badges.Api.render_badge/3" in functions(report)
     end)
   end
 
