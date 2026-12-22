@@ -6,8 +6,7 @@ config :scouter, Scouter.Repo,
   password: System.get_env("POSTGRES_DB_PASSWORD"),
   hostname: System.get_env("POSTGRES_DB_HOST", "0.0.0.0"),
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE", "1")),
-  ssl: System.get_env("POSTGRES_DB_SSL", "false") == "true",
-  ssl_opts: [verify: :verify_none]
+  ssl: System.get_env("POSTGRES_DB_SSL", "false") == "true" && [verify: :verify_none]
 
 config :watchman, prefix: "scouter.#{System.get_env("METRICS_NAMESPACE", "dev")}"
 
