@@ -1,9 +1,8 @@
 defmodule Zebra.Workers.JobDeletionPolicyWorkerTest do
-  use ExUnit.Case
-
-  import Mock
+  use Zebra.DataCase
 
   alias Zebra.Models.Job
+  alias Zebra.Models.RetentionDeletionCursor
   alias Zebra.Models.RetentionWatermark
   alias Zebra.Workers.JobDeletionPolicyWorker, as: Worker
 
@@ -86,6 +85,13 @@ defmodule Zebra.Workers.JobDeletionPolicyWorkerTest do
       {:ok, org_id: org_id, cutoff_date: cutoff_date, worker: worker}
     end
 
+    defp expire_cursor(org_id) do
+      set_at = DateTime.utc_now() |> DateTime.add(-7200, :second) |> DateTime.truncate(:second)
+
+      from(c in RetentionDeletionCursor, where: c.organization_id == ^org_id)
+      |> Zebra.LegacyRepo.update_all(set: [set_at: set_at])
+    end
+
     test "mark mode never deletes by watermark", ctx do
       Application.put_env(:zebra, :retention_mode, "mark")
 
@@ -98,7 +104,7 @@ defmodule Zebra.Workers.JobDeletionPolicyWorkerTest do
       end
     end
 
-    test "watermark mode deletes jobs older than each effective cutoff and keeps the cursor",
+    test "watermark mode deletes jobs older than each effective cutoff and stores the cursor",
          ctx do
       Application.put_env(:zebra, :retention_mode, "watermark")
       cursor = {ctx.cutoff_date, Ecto.UUID.generate()}
@@ -114,11 +120,129 @@ defmodule Zebra.Workers.JobDeletionPolicyWorkerTest do
         {RetentionWatermark, [], [effective: fn -> [{ctx.org_id, ctx.cutoff_date}] end]},
         {Watchman, [], [submit: fn _metric, _value, _type -> :ok end]}
       ] do
-        assert {true, worker} = Worker.step(ctx.worker)
+        assert {true, _worker} = Worker.step(ctx.worker)
         assert_called(Job.claim_and_delete_jobs_before(ctx.org_id, ctx.cutoff_date, 10, nil))
         assert_called(Watchman.submit({"retention.deleted", []}, 3, :count))
+        assert {^cursor, _set_at} = RetentionDeletionCursor.get(ctx.org_id)
+      end
+    end
 
-        assert {true, _worker} = Worker.step(worker)
+    test "watermark mode: a restarted worker continues from the stored cursor", ctx do
+      Application.put_env(:zebra, :retention_mode, "watermark")
+      cursor = {ctx.cutoff_date, Ecto.UUID.generate()}
+      RetentionDeletionCursor.advance(ctx.org_id, cursor)
+
+      with_mocks [
+        {Job, [],
+         [
+           claim_and_delete_expired_jobs: fn _limit -> {:ok, 0, 0} end,
+           claim_and_delete_jobs_before: fn _org_id, _cutoff, _limit, cursor ->
+             {:ok, 0, 0, cursor}
+           end
+         ]},
+        {RetentionWatermark, [], [effective: fn -> [{ctx.org_id, ctx.cutoff_date}] end]}
+      ] do
+        assert {false, _worker} = Worker.step(%Worker{limit: 10, naptime: 1000})
+        assert_called(Job.claim_and_delete_jobs_before(ctx.org_id, ctx.cutoff_date, 10, cursor))
+      end
+    end
+
+    test "watermark mode: a query timeout does not raise and keeps the cursor", ctx do
+      Application.put_env(:zebra, :retention_mode, "watermark")
+      cursor = {ctx.cutoff_date, Ecto.UUID.generate()}
+      RetentionDeletionCursor.advance(ctx.org_id, cursor)
+
+      with_mocks [
+        {Job, [],
+         [
+           claim_and_delete_expired_jobs: fn _limit -> {:ok, 0, 0} end,
+           claim_and_delete_jobs_before: fn _org_id, _cutoff, _limit, _cursor ->
+             raise DBConnection.ConnectionError, "tcp recv: closed (the connection was closed)"
+           end
+         ]},
+        {RetentionWatermark, [], [effective: fn -> [{ctx.org_id, ctx.cutoff_date}] end]}
+      ] do
+        assert {false, _worker} = Worker.step(ctx.worker)
+        assert {^cursor, _set_at} = RetentionDeletionCursor.get(ctx.org_id)
+      end
+    end
+
+    test "a query timeout on expired jobs does not raise", ctx do
+      with_mock Job,
+        claim_and_delete_expired_jobs: fn _limit ->
+          raise DBConnection.ConnectionError, "tcp recv: closed"
+        end do
+        assert Worker.tick(ctx.worker) == false
+      end
+    end
+
+    test "watermark mode: an expired cursor is swept from the start and renewed", ctx do
+      Application.put_env(:zebra, :retention_mode, "watermark")
+      cursor = {ctx.cutoff_date, Ecto.UUID.generate()}
+      RetentionDeletionCursor.advance(ctx.org_id, cursor)
+      expire_cursor(ctx.org_id)
+
+      with_mocks [
+        {Job, [],
+         [
+           claim_and_delete_expired_jobs: fn _limit -> {:ok, 0, 0} end,
+           claim_and_delete_jobs_before: fn _org_id, _cutoff, _limit, cursor ->
+             {:ok, 0, 0, cursor}
+           end
+         ]},
+        {RetentionWatermark, [], [effective: fn -> [{ctx.org_id, ctx.cutoff_date}] end]}
+      ] do
+        assert {false, _worker} = Worker.step(ctx.worker)
+        assert_called(Job.claim_and_delete_jobs_before(ctx.org_id, ctx.cutoff_date, 10, nil))
+        assert {^cursor, set_at} = RetentionDeletionCursor.get(ctx.org_id)
+        assert DateTime.diff(DateTime.utc_now(), set_at) < 60
+      end
+    end
+
+    test "watermark mode: the sweep goes on while it deletes full batches behind the cursor",
+         ctx do
+      Application.put_env(:zebra, :retention_mode, "watermark")
+      cursor = {ctx.cutoff_date, Ecto.UUID.generate()}
+      behind = {DateTime.add(ctx.cutoff_date, -86_400, :second), Ecto.UUID.generate()}
+      RetentionDeletionCursor.advance(ctx.org_id, cursor)
+      expire_cursor(ctx.org_id)
+
+      with_mocks [
+        {Job, [],
+         [
+           claim_and_delete_expired_jobs: fn _limit -> {:ok, 0, 0} end,
+           claim_and_delete_jobs_before: fn _org_id, _cutoff, _limit, _cursor ->
+             {:ok, 0, 10, behind}
+           end
+         ]},
+        {RetentionWatermark, [], [effective: fn -> [{ctx.org_id, ctx.cutoff_date}] end]},
+        {Watchman, [], [submit: fn _metric, _value, _type -> :ok end]}
+      ] do
+        assert {true, _worker} = Worker.step(ctx.worker)
+        assert {^cursor, set_at} = RetentionDeletionCursor.get(ctx.org_id)
+        assert DateTime.diff(DateTime.utc_now(), set_at) > 3600
+      end
+    end
+
+    test "watermark mode: a failed sweep falls back to the stored cursor", ctx do
+      Application.put_env(:zebra, :retention_mode, "watermark")
+      cursor = {ctx.cutoff_date, Ecto.UUID.generate()}
+      RetentionDeletionCursor.advance(ctx.org_id, cursor)
+      expire_cursor(ctx.org_id)
+
+      with_mocks [
+        {Job, [],
+         [
+           claim_and_delete_expired_jobs: fn _limit -> {:ok, 0, 0} end,
+           claim_and_delete_jobs_before: fn
+             _org_id, _cutoff, _limit, nil -> raise DBConnection.ConnectionError, "timeout"
+             _org_id, _cutoff, _limit, cursor -> {:ok, 0, 0, cursor}
+           end
+         ]},
+        {RetentionWatermark, [], [effective: fn -> [{ctx.org_id, ctx.cutoff_date}] end]}
+      ] do
+        assert {false, _worker} = Worker.step(ctx.worker)
+        assert {false, _worker} = Worker.step(ctx.worker)
         assert_called(Job.claim_and_delete_jobs_before(ctx.org_id, ctx.cutoff_date, 10, cursor))
       end
     end

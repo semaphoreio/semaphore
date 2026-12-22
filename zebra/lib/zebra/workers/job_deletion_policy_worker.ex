@@ -2,6 +2,7 @@ defmodule Zebra.Workers.JobDeletionPolicyWorker do
   require Logger
 
   alias Zebra.Models.Job
+  alias Zebra.Models.RetentionDeletionCursor
   alias Zebra.Models.RetentionWatermark
 
   defstruct [
@@ -10,14 +11,12 @@ defmodule Zebra.Workers.JobDeletionPolicyWorker do
     # longer period of sleep when there is nothing to delete
     :longnaptime,
     # limit for deletions per batch
-    :limit,
-    # watermark mode: organization id => {last deleted {created_at, id}, set at}
-    cursors: %{}
+    :limit
   ]
 
-  # A cursor skips the dead index entries left by earlier batches. It expires so
-  # jobs that ended up behind it (a rolled back claim) are found again.
-  @cursor_ttl_ms 3_600_000
+  # The stored cursor skips the dead index entries left by earlier batches. It
+  # expires so jobs that ended up behind it (a rolled back claim) are swept up.
+  @cursor_ttl_sec 3600
 
   def start_link do
     with {:ok, worker_config} <- fetch_config(),
@@ -62,54 +61,75 @@ defmodule Zebra.Workers.JobDeletionPolicyWorker do
   end
 
   def watermark_tick(worker) do
-    Enum.reduce(RetentionWatermark.effective(), {false, worker}, fn {org_id, cutoff_date},
-                                                                    {deleted_any?, worker} ->
-      cursor = fresh_cursor(worker.cursors[org_id])
+    deleted_any? =
+      RetentionWatermark.effective()
+      |> Enum.map(fn {org_id, cutoff_date} -> delete_before(worker, org_id, cutoff_date) end)
+      |> Enum.any?()
 
-      case Job.claim_and_delete_jobs_before(
-             org_id,
-             cutoff_date,
-             worker.limit,
-             cursor_value(cursor)
-           ) do
-        {:ok, _deleted_stop_requests, 0, _cursor} ->
-          {deleted_any?, put_cursor(worker, org_id, cursor)}
-
-        {:ok, _deleted_stop_requests, deleted_jobs, next_cursor} ->
-          Watchman.submit({"retention.deleted", []}, deleted_jobs, :count)
-          Logger.info("Deleted #{deleted_jobs} jobs older than #{cutoff_date} for org #{org_id}.")
-
-          {true, put_cursor(worker, org_id, {next_cursor, cursor_set_at(cursor)})}
-
-        {:error, reason} ->
-          Logger.error("Watermark cleanup failed for org #{org_id}: #{inspect(reason)}")
-          {deleted_any?, worker}
-      end
-    end)
+    {deleted_any?, worker}
   end
 
-  defp fresh_cursor(cursor = {_, set_at}) do
-    if System.monotonic_time(:millisecond) - set_at < @cursor_ttl_ms, do: cursor, else: nil
+  defp delete_before(worker, org_id, cutoff_date) do
+    stored = RetentionDeletionCursor.get(org_id)
+    sweep? = expired?(stored)
+    cursor = if sweep?, do: nil, else: cursor_value(stored)
+
+    case rescue_db_error(fn ->
+           Job.claim_and_delete_jobs_before(org_id, cutoff_date, worker.limit, cursor)
+         end) do
+      {:ok, _deleted_stop_requests, 0, _cursor} ->
+        if sweep?, do: RetentionDeletionCursor.touch(org_id)
+        false
+
+      {:ok, _deleted_stop_requests, deleted_jobs, next_cursor} ->
+        Watchman.submit({"retention.deleted", []}, deleted_jobs, :count)
+        Logger.info("Deleted #{deleted_jobs} jobs older than #{cutoff_date} for org #{org_id}.")
+
+        RetentionDeletionCursor.advance(org_id, next_cursor)
+
+        if sweep? and sweep_done?(deleted_jobs, worker.limit, next_cursor, stored),
+          do: RetentionDeletionCursor.touch(org_id)
+
+        true
+
+      {:error, reason} ->
+        Logger.error("Watermark cleanup failed for org #{org_id}: #{inspect(reason)}")
+        if sweep?, do: RetentionDeletionCursor.touch(org_id)
+        false
+    end
   end
 
-  defp fresh_cursor(nil), do: nil
+  defp expired?(nil), do: false
 
-  defp cursor_value({value, _}), do: value
+  defp expired?({_cursor, set_at}),
+    do: DateTime.diff(DateTime.utc_now(), set_at) >= @cursor_ttl_sec
+
   defp cursor_value(nil), do: nil
+  defp cursor_value({cursor, _set_at}), do: cursor
 
-  defp cursor_set_at({_, set_at}), do: set_at
-  defp cursor_set_at(nil), do: System.monotonic_time(:millisecond)
+  defp sweep_done?(deleted_jobs, limit, next_cursor, {stored_cursor, _set_at}),
+    do: deleted_jobs < limit or not before?(next_cursor, stored_cursor)
 
-  defp put_cursor(worker, org_id, nil),
-    do: %{worker | cursors: Map.delete(worker.cursors, org_id)}
+  defp before?({created_at, id}, {other_created_at, other_id}) do
+    case DateTime.compare(created_at, other_created_at) do
+      :lt -> true
+      :gt -> false
+      :eq -> id < other_id
+    end
+  end
 
-  defp put_cursor(worker, org_id, cursor),
-    do: %{worker | cursors: Map.put(worker.cursors, org_id, cursor)}
+  # A query timeout raises. Unrescued it kills the loop and the batch is retried
+  # from a cold start.
+  defp rescue_db_error(fun) do
+    fun.()
+  rescue
+    e in [DBConnection.ConnectionError, Postgrex.Error] -> {:error, e}
+  end
 
   def tick(worker) do
     Logger.info("Starting cleanup tick (limit: #{worker.limit})...")
 
-    case Job.claim_and_delete_expired_jobs(worker.limit) do
+    case rescue_db_error(fn -> Job.claim_and_delete_expired_jobs(worker.limit) end) do
       {:ok, 0, 0} ->
         Logger.info("No expired jobs found for deletion.")
         false
