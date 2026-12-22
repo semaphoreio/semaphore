@@ -5,6 +5,9 @@ defmodule Projecthub.RecordedAnswersTest do
   The recording comes from the release image and holds, for each case, the HTTP request,
   the bytes that the other services answered, the bytes that were sent to them, and the
   HTTP answer. A new library or toolchain version must not change any of them.
+
+  When an answer or a request changes on purpose, this test and its recording have done
+  their work: remove both.
   """
 
   use ExUnit.Case
