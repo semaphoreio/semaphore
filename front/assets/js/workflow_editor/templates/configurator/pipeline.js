@@ -1,5 +1,6 @@
 import { Section } from "./section"
 import { AgentConfig } from "./agent"
+import { escapeHtml } from "../../../escape_html"
 
 export class PipelineConfigTempate {
 
@@ -52,7 +53,7 @@ export class PipelineConfigTempate {
                autocomplete="off"
                class="w-25 form-control form-control-small mr2"
                placeholder="Limit…"
-               value="${pipeline.executionTimeLimit.getValue()}">
+               value="${escapeHtml(pipeline.executionTimeLimit.getValue())}">
 
         <div class="w-75">
           <select data-action=changePipelineExecutionTimeLimit class="form-control form-control-small w-100">

@@ -1,3 +1,4 @@
+import { escapeHtml } from "../../escape_html"
 var ACTIVE = "link dib dark-gray b"
 var INACTIVE = "dib"
 
@@ -38,7 +39,7 @@ export class TabsTemplate {
           data-action=changeTab
           data-target="code"
           data-pipeline-uid="${p.uid}"
-          class="${this.linkClass(active)}">${mark}${name}</a>`
+          class="${this.linkClass(active)}">${mark}${escapeHtml(name)}</a>`
     }).join(", ")
   }
 
