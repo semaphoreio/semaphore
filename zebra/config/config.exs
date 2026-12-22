@@ -41,7 +41,6 @@ config :zebra, projecthub_api_endpoint: "localhost:50051"
 config :zebra, rbac_endpoint: "localhost:50051"
 config :zebra, repo_proxy_api_endpoint: "localhost:50051"
 config :zebra, repository_api_endpoint: "localhost:50051"
-config :zebra, secrethub_api_endpoint: "localhost:50051" # sobelow_skip ["Config.Secrets"]
 config :zebra, self_hosted_agents_grpc_endpoint: "localhost:50051"
 
 import_config "#{config_env()}.exs"
