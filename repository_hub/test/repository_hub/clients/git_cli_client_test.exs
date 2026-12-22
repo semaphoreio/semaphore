@@ -3,7 +3,8 @@ defmodule RepositoryHub.GitCliClientTest do
   Exercises the real `git` binary against a throwaway local repository served over
   the `file://` transport, which goes through the same upload-pack path as SSH.
   """
-  use ExUnit.Case, async: true
+  # Not async: the cleanup tests look at every directory the client leaves behind.
+  use ExUnit.Case, async: false
 
   alias RepositoryHub.GitCliClient
 
@@ -100,6 +101,60 @@ defmodule RepositoryHub.GitCliClientTest do
                GitCliClient.get_commit(%{url: url, revision: String.duplicate("a", 40)}, @opts)
 
       assert message =~ "Unable to fetch revision"
+    end
+  end
+
+  describe "with a server that accepts the connection and never answers" do
+    setup do
+      {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, ip: {127, 0, 0, 1}])
+      {:ok, port} = :inet.port(socket)
+
+      %{socket: socket, silent_url: "ssh://git@127.0.0.1:#{port}/acme/app.git", leftovers: directories()}
+    end
+
+    test "removes the deploy key when the caller is killed", %{socket: socket, silent_url: url, leftovers: leftovers} do
+      caller = spawn(fn -> GitCliClient.get_commit(%{url: url, revision: "refs/heads/main"}, @opts) end)
+
+      # Once ssh is connected, the key is on disk and the command is running.
+      assert {:ok, _connection} = :gen_tcp.accept(socket, 3_000)
+      assert [_ | _] = created = directories() -- leftovers
+      assert Enum.any?(created, &File.exists?(Path.join(&1, "deploy_key")))
+
+      Process.exit(caller, :kill)
+
+      assert eventually(fn -> directories() -- leftovers == [] end)
+    end
+
+    test "gives up at the deadline", %{silent_url: url, leftovers: leftovers} do
+      opts = [deadline: System.monotonic_time(:millisecond) + 500] ++ @opts
+
+      {elapsed, result} = :timer.tc(fn -> GitCliClient.get_commit(%{url: url, revision: "refs/heads/main"}, opts) end)
+
+      assert {:error, %{message: message}} = result
+      assert message =~ "timed out"
+      assert elapsed < 1_500_000
+
+      # The same deadline leaves no time for another command.
+      assert {:error, %{message: message}} = GitCliClient.get_reference(%{url: url, reference: "main"}, opts)
+      assert message =~ "timed out"
+
+      assert directories() -- leftovers == []
+    end
+  end
+
+  defp directories, do: Path.wildcard(Path.join(System.tmp_dir!(), "repository_hub_git_*"))
+
+  defp eventually(condition, attempts \\ 50) do
+    cond do
+      condition.() ->
+        true
+
+      attempts == 0 ->
+        false
+
+      true ->
+        Process.sleep(20)
+        eventually(condition, attempts - 1)
     end
   end
 

@@ -26,9 +26,12 @@ defimpl RepositoryHub.Server.DescribeRevisionAction, for: RepositoryHub.GitAdapt
 
   @impl true
   def execute(_adapter, request) do
+    # One time budget for the whole request, however many git commands it takes.
+    deadline = GitCliClient.deadline()
+
     with {:ok, repository} <- Model.RepositoryQuery.get_by_id(request.repository_id),
          {:ok, private_key} <- fetch_private_key(repository),
-         {:ok, commit} <- describe(repository.url, request.revision, private_key) do
+         {:ok, commit} <- describe(repository, request.revision, private_key: private_key, deadline: deadline) do
       %DescribeRevisionResponse{
         commit: %Commit{
           sha: commit.sha,
@@ -58,8 +61,8 @@ defimpl RepositoryHub.Server.DescribeRevisionAction, for: RepositoryHub.GitAdapt
   end
 
   # A commit sha pins the revision; the reference is then only informative.
-  defp describe(url, %{commit_sha: commit_sha}, private_key) when commit_sha not in [nil, ""] do
-    fetch_commit(url, commit_sha, private_key)
+  defp describe(repository, %{commit_sha: commit_sha}, opts) when commit_sha not in [nil, ""] do
+    fetch_commit(repository, commit_sha, opts)
   end
 
   # A fully qualified reference (what plumber and the scheduler send) is fetched
@@ -67,36 +70,40 @@ defimpl RepositoryHub.Server.DescribeRevisionAction, for: RepositoryHub.GitAdapt
   # connection. Every connection costs about a second on some servers, and plumber
   # gives the whole call 5 s. Any failure falls back to resolving the reference
   # first, which also tells an unknown reference apart from a refused fetch.
-  defp describe(url, %{reference: "refs/" <> _ = reference}, private_key) do
-    case fetch_commit(url, reference, private_key) do
+  defp describe(repository, %{reference: "refs/" <> _ = reference}, opts) do
+    case fetch_commit(repository, reference, opts) do
       {:ok, _} = ok -> ok
-      {:error, _} -> describe_by_listing(url, reference, private_key)
+      {:error, _} -> describe_by_listing(repository, reference, opts)
     end
   end
 
-  defp describe(url, %{reference: reference}, private_key) do
-    describe_by_listing(url, reference, private_key)
+  defp describe(repository, %{reference: reference}, opts) do
+    describe_by_listing(repository, reference, opts)
   end
 
   # Without a sha, the reference is resolved first so that an unknown branch or tag
   # is reported as such. The commit metadata is best effort: a server refusing the
   # fetch still lets the workflow start on the right sha.
-  defp describe_by_listing(url, reference, private_key) do
-    with {:ok, resolved} <- GitCliClient.get_reference(%{url: url, reference: reference}, private_key: private_key) do
-      case fetch_commit(url, resolved.sha, private_key) do
+  defp describe_by_listing(repository, reference, opts) do
+    with {:ok, resolved} <- GitCliClient.get_reference(%{url: repository.url, reference: reference}, opts) do
+      case fetch_commit(repository, resolved.sha, opts) do
         {:ok, _} = ok ->
           ok
 
         {:error, reason} ->
-          log_warn(["Could not read commit #{resolved.sha} of #{url}, answering with the sha only", inspect(reason)])
+          log_warn([
+            "Could not read commit #{resolved.sha} of #{repository.url}, answering with the sha only",
+            "repository_id: #{repository.id}",
+            inspect(reason)
+          ])
 
           wrap(%{sha: resolved.sha, message: "", author_name: "", author_email: ""})
       end
     end
   end
 
-  defp fetch_commit(url, revision, private_key) do
-    GitCliClient.get_commit(%{url: url, revision: revision}, private_key: private_key)
+  defp fetch_commit(repository, revision, opts) do
+    GitCliClient.get_commit(%{url: repository.url, revision: revision}, opts)
   end
 
   defp fetch_private_key(repository) do

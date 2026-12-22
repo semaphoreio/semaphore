@@ -11,6 +11,7 @@ defmodule RepositoryHub.Server.Git.DescribeRevisionActionTest do
   import Mock
 
   @url "ssh://git@git.example.com/acme/app.git"
+  @deadline 1_234
   @sha "0123456789abcdef0123456789abcdef01234567"
 
   setup do
@@ -25,6 +26,7 @@ defmodule RepositoryHub.Server.Git.DescribeRevisionActionTest do
   describe "Git DescribeRevisionAction" do
     test "describes a fully qualified reference with a single fetch", %{adapter: adapter, repository: repository} do
       with_mock GitCliClient,
+        deadline: fn -> @deadline end,
         get_reference: fn _, _ -> flunk("a fully qualified reference is fetched directly") end,
         get_commit: fn %{url: @url, revision: "refs/heads/main"}, opts ->
           assert opts[:private_key] =~ "BEGIN OPENSSH PRIVATE KEY"
@@ -44,6 +46,7 @@ defmodule RepositoryHub.Server.Git.DescribeRevisionActionTest do
 
     test "resolves a bare name before describing its commit", %{adapter: adapter, repository: repository} do
       with_mock GitCliClient,
+        deadline: fn -> @deadline end,
         get_reference: fn %{url: @url, reference: "main"}, _opts ->
           {:ok, %{type: "branch", reference: "refs/heads/main", sha: @sha}}
         end,
@@ -63,14 +66,18 @@ defmodule RepositoryHub.Server.Git.DescribeRevisionActionTest do
       repository: repository
     } do
       with_mock GitCliClient,
-        get_reference: fn %{url: @url, reference: "refs/heads/main"}, _opts ->
+        deadline: fn -> @deadline end,
+        get_reference: fn %{url: @url, reference: "refs/heads/main"}, opts ->
+          assert opts[:deadline] == @deadline
           {:ok, %{type: "branch", reference: "refs/heads/main", sha: @sha}}
         end,
         get_commit: fn
-          %{revision: "refs/heads/main"}, _opts ->
+          %{revision: "refs/heads/main"}, opts ->
+            assert opts[:deadline] == @deadline
             {:error, %{status: GRPC.Status.not_found(), message: "refused"}}
 
-          %{revision: @sha}, _opts ->
+          %{revision: @sha}, opts ->
+            assert opts[:deadline] == @deadline
             {:ok, %{sha: @sha, message: "By sha", author_name: "Ada", author_email: "ada@example.com"}}
         end do
         request = request(repository, reference: "refs/heads/main", commit_sha: "")
@@ -83,6 +90,7 @@ defmodule RepositoryHub.Server.Git.DescribeRevisionActionTest do
 
     test "describes a pinned commit without resolving the reference", %{adapter: adapter, repository: repository} do
       with_mock GitCliClient,
+        deadline: fn -> @deadline end,
         get_reference: fn _, _ -> flunk("the reference must not be resolved when a sha is given") end,
         get_commit: fn %{url: @url, revision: @sha}, _opts ->
           {:ok, %{sha: @sha, message: "Pinned", author_name: "Ada", author_email: "ada@example.com"}}
@@ -97,6 +105,7 @@ defmodule RepositoryHub.Server.Git.DescribeRevisionActionTest do
 
     test "answers with the sha alone when the commit cannot be fetched", %{adapter: adapter, repository: repository} do
       with_mock GitCliClient,
+        deadline: fn -> @deadline end,
         get_reference: fn _, _ -> {:ok, %{type: "tag", reference: "refs/tags/v1", sha: @sha}} end,
         get_commit: fn _, _ -> {:error, %{status: GRPC.Status.not_found(), message: "server refused"}} end do
         request = request(repository, reference: "refs/tags/v1", commit_sha: "")
@@ -112,6 +121,7 @@ defmodule RepositoryHub.Server.Git.DescribeRevisionActionTest do
       not_found = GRPC.Status.not_found()
 
       with_mock GitCliClient,
+        deadline: fn -> @deadline end,
         get_reference: fn _, _ -> {:error, %{status: not_found, message: "Reference 'refs/heads/nope' not found."}} end,
         get_commit: fn %{revision: "refs/heads/nope"}, _ ->
           {:error, %{status: not_found, message: "couldn't find remote ref"}}
@@ -126,6 +136,7 @@ defmodule RepositoryHub.Server.Git.DescribeRevisionActionTest do
       not_found = GRPC.Status.not_found()
 
       with_mock GitCliClient,
+        deadline: fn -> @deadline end,
         get_reference: fn _, _ -> flunk("the reference must not be resolved when a sha is given") end,
         get_commit: fn _, _ -> {:error, %{status: not_found, message: "Unable to fetch revision"}} end do
         request = request(repository, reference: "refs/heads/main", commit_sha: @sha)
@@ -139,6 +150,7 @@ defmodule RepositoryHub.Server.Git.DescribeRevisionActionTest do
       failed_precondition = GRPC.Status.failed_precondition()
 
       with_mock GitCliClient,
+        deadline: fn -> @deadline end,
         get_reference: fn _, _ -> flunk("no git command may run without a deploy key") end,
         get_commit: fn _, _ -> flunk("no git command may run without a deploy key") end do
         request = request(repository, reference: "refs/heads/main", commit_sha: "")

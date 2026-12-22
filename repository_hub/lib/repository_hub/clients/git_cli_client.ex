@@ -14,15 +14,19 @@ defmodule RepositoryHub.GitCliClient do
       message and author
 
   The deploy key is written to a private temporary directory for the duration of the
-  command and removed right after. The host key is trusted on first use and remembered
+  command and removed right after, even when the calling process is killed (see
+  `RepositoryHub.TemporaryDirectory`). The host key is trusted on first use and remembered
   in a `known_hosts` file under the system temporary directory, so the plane behaves
   like a fresh `ssh` client would with `StrictHostKeyChecking=accept-new`.
+
+  Callers give a request about 5 s. All the commands of a request share the time budget
+  set by the `:deadline` option (see `deadline/0`), so that it is answered before that.
   """
 
-  alias RepositoryHub.Toolkit
+  alias RepositoryHub.{TemporaryDirectory, Toolkit}
   import Toolkit
 
-  @type options() :: [private_key: String.t(), timeout: pos_integer()]
+  @type options() :: [private_key: String.t(), deadline: integer()]
 
   @type get_reference_request :: %{url: String.t(), reference: String.t()}
   @type get_reference_response :: %{type: String.t(), sha: String.t(), reference: String.t()}
@@ -35,8 +39,19 @@ defmodule RepositoryHub.GitCliClient do
           author_email: String.t()
         }
 
-  @default_timeout_seconds 30
+  @time_budget_ms 4_000
+  @connect_timeout_seconds 3
+  @directory_prefix "repository_hub_git"
   @log_format "%H%x1f%an%x1f%ae%x1f%B"
+
+  @doc """
+  The deadline, in monotonic milliseconds, of a request starting now.
+
+  Pass it as the `:deadline` option of every call made for the same request. A call
+  without a deadline gets the whole budget for itself.
+  """
+  @spec deadline() :: integer()
+  def deadline, do: now() + @time_budget_ms
 
   @doc """
   Resolves a git reference to a commit sha with `git ls-remote`.
@@ -47,9 +62,9 @@ defmodule RepositoryHub.GitCliClient do
   """
   @spec get_reference(get_reference_request(), options()) :: Toolkit.tupled_result(get_reference_response())
   def get_reference(%{url: url, reference: reference}, opts) do
-    with_deploy_key(opts, fn env ->
+    with_deploy_key(opts, fn env, deadline ->
       # The peeled entry of an annotated tag is only listed when asked for explicitly.
-      case git(["ls-remote", url, reference, reference <> "^{}"], env, opts) do
+      case git(["ls-remote", url, reference, reference <> "^{}"], env, deadline) do
         {:ok, output} ->
           output
           |> parse_ls_remote()
@@ -75,11 +90,11 @@ defmodule RepositoryHub.GitCliClient do
   """
   @spec get_commit(get_commit_request(), options()) :: Toolkit.tupled_result(get_commit_response())
   def get_commit(%{url: url, revision: revision}, opts) do
-    with_deploy_key(opts, fn env ->
-      with_temporary_directory(fn repo_dir ->
-        with {:ok, _} <- git(["init", "--quiet", "--bare", repo_dir], env, opts),
-             {:ok, _} <- fetch(repo_dir, url, revision, env, opts),
-             {:ok, output} <- git(["-C", repo_dir, "log", "-1", "--format=#{@log_format}", "FETCH_HEAD"], env, opts) do
+    with_deploy_key(opts, fn env, deadline ->
+      TemporaryDirectory.with_directory(@directory_prefix, fn repo_dir ->
+        with {:ok, _} <- git(["init", "--quiet", "--bare", repo_dir], env, deadline),
+             {:ok, _} <- fetch(repo_dir, url, revision, env, deadline),
+             {:ok, output} <- git(["-C", repo_dir, "log", "-1", "--format=#{@log_format}", "FETCH_HEAD"], env, deadline) do
           parse_log(output)
         else
           {:error, message} ->
@@ -90,15 +105,17 @@ defmodule RepositoryHub.GitCliClient do
   end
 
   # A blob-less and tree-less fetch is enough to read the commit itself. Servers that
-  # do not support partial clone answer with an error instead of ignoring the filter,
-  # so retry the plain way before giving up.
-  defp fetch(repo_dir, url, revision, env, opts) do
-    base = ["-C", repo_dir, "fetch", "--quiet", "--no-tags", "--depth", "1"]
-
-    case git(base ++ ["--filter=tree:0", url, revision], env, opts) do
-      {:ok, _} = ok -> ok
-      {:error, _} -> git(base ++ [url, revision], env, opts)
-    end
+  # do not support partial clone ignore the filter.
+  #
+  # The repository is thrown away, so it needs no maintenance. Git would run it in a
+  # detached process, which stays as a zombie when nothing reaps it in the container.
+  defp fetch(repo_dir, url, revision, env, deadline) do
+    git(
+      ["-C", repo_dir, "-c", "maintenance.auto=false", "fetch", "--quiet", "--no-tags"] ++
+        ["--depth", "1", "--filter=tree:0", url, revision],
+      env,
+      deadline
+    )
   end
 
   defp parse_ls_remote(output) do
@@ -156,64 +173,65 @@ defmodule RepositoryHub.GitCliClient do
     end
   end
 
-  defp git(args, env, opts) do
-    timeout = Keyword.get(opts, :timeout, @default_timeout_seconds)
-    {command, args} = with_timeout(timeout, "git", args)
-
-    case System.cmd(command, args, env: env, stderr_to_stdout: true) do
-      {output, 0} ->
-        wrap(output)
-
-      {_output, 124} ->
-        error("timed out after #{timeout}s")
-
-      {output, _status} ->
-        error(first_line(output))
+  defp git(args, env, deadline) do
+    case deadline - now() do
+      remaining when remaining > 0 -> run_git(args, env, remaining)
+      _ -> timed_out()
     end
-  rescue
-    e in ErlangError ->
-      error("git command failed: #{inspect(e.original)}")
   end
 
-  # Busybox and coreutils both ship `timeout`; without it the command simply runs unbounded.
-  defp with_timeout(timeout, command, args) do
+  defp run_git(args, env, remaining) do
+    {command, args} = with_timeout(remaining, "git", args)
+    task = Task.async(fn -> run_command(command, args, env) end)
+
+    case Task.yield(task, remaining) || Task.shutdown(task, :brutal_kill) do
+      {:ok, {output, 0}} -> wrap(output)
+      {:ok, {:error, reason}} -> error("git command failed: #{inspect(reason)}")
+      {:ok, {output, _status}} -> error(error_line(output))
+      _ -> timed_out()
+    end
+  end
+
+  defp run_command(command, args, env) do
+    System.cmd(command, args, env: env, stderr_to_stdout: true)
+  rescue
+    e in ErlangError -> {:error, e.original}
+  end
+
+  # The task above enforces the deadline, but killing it leaves the git process running.
+  # `timeout`, shipped by both Busybox and coreutils, stops it. It only takes whole
+  # seconds in Busybox, hence the rounding up.
+  defp with_timeout(remaining, command, args) do
     case System.find_executable("timeout") do
       nil -> {command, args}
-      path -> {path, [to_string(timeout), command | args]}
+      path -> {path, [to_string(ceil(remaining / 1000)), command | args]}
     end
   end
 
-  defp first_line(output) do
+  defp timed_out, do: error("timed out, the request has #{@time_budget_ms} ms to complete")
+
+  defp now, do: System.monotonic_time(:millisecond)
+
+  # Warnings (new host key, unsupported filter) come before the actual error.
+  defp error_line(output) do
     output
     |> String.split("\n", trim: true)
     |> Enum.map(&String.trim/1)
-    |> Enum.reject(&(&1 == ""))
+    |> Enum.reject(&(&1 == "" or String.starts_with?(String.downcase(&1), "warning:")))
     |> List.first("unknown error")
   end
 
   defp with_deploy_key(opts, fun) do
     private_key = Keyword.fetch!(opts, :private_key)
+    deadline = Keyword.get_lazy(opts, :deadline, &deadline/0)
 
-    with_temporary_directory(fn dir ->
+    TemporaryDirectory.with_directory(@directory_prefix, fn dir ->
       key_path = Path.join(dir, "deploy_key")
       File.write!(key_path, with_trailing_newline(private_key))
       File.chmod!(key_path, 0o600)
 
-      fun.(git_env(key_path))
+      fun.(git_env(key_path), deadline)
     end)
-  end
-
-  defp with_temporary_directory(fun) do
-    dir = Path.join(System.tmp_dir!(), "repository_hub_git_#{random_integer()}_#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(dir)
-    File.chmod!(dir, 0o700)
-
-    try do
-      fun.(dir)
-    after
-      File.rm_rf(dir)
-    end
   end
 
   defp git_env(key_path) do
@@ -224,7 +242,7 @@ defmodule RepositoryHub.GitCliClient do
           "-i #{key_path}",
           "-o IdentitiesOnly=yes",
           "-o BatchMode=yes",
-          "-o ConnectTimeout=10",
+          "-o ConnectTimeout=#{@connect_timeout_seconds}",
           "-o StrictHostKeyChecking=accept-new",
           "-o UserKnownHostsFile=#{known_hosts_path()}"
         ],
