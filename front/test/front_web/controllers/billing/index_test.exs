@@ -29,5 +29,20 @@ defmodule FrontWeb.BillingController.IndexTest do
       assert html =~ ~s|"email":"\\u003Cb\\u003Ex\\u003C/b\\u003E@example.com"|
       refute html =~ "<b>x</b>@example.com"
     end
+
+    test "renders the page config only together with the app", %{
+      conn: conn,
+      org_id: org_id,
+      user_id: user_id
+    } do
+      Support.Stubs.PermissionPatrol.remove_all_permissions()
+      Support.Stubs.PermissionPatrol.add_permissions(org_id, user_id, "organization.view")
+
+      html = conn |> get("/billing") |> html_response(200)
+
+      refute html =~ ~s|id="billing-app"|
+      refute html =~ "billingDashboard"
+      refute html =~ "BillingConfig"
+    end
   end
 end
