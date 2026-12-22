@@ -222,13 +222,18 @@ describe(`layoutMap`, () => {
 
 describe(`promotion line tags`, () => {
   const event = (over: Partial<ApiPromotionEvent>) => ({ pipeline_id: `run`, processed: true, result: `PASSED`, auto: false, triggered_at: 1, author: `Ana Novak`, ...over }) as ApiPromotionEvent;
-  const promotion = (events: ApiPromotionEvent[]) => ({ name: `Deploy`, events }) as unknown as Promotion;
+  const promotion = (events: ApiPromotionEvent[], runs = [`Deploy`, `deploy`]) => ({ name: `Deploy`, events, pipelines: runs.map((name) => ({ name })) }) as unknown as Promotion;
 
   test(`tag a frame once for all its runs: automatic, one person, or how many people`, () => {
     expect(groupLabel(promotion([event({ auto: true, author: null }), event({ auto: true, author: null })]))).to.equal(`auto-promoted`);
     expect(groupLabel(promotion([event({}), event({}), event({ auto: true, author: null })]))).to.equal(`by Ana Novak`);
     expect(groupLabel(promotion([event({}), event({ author: `Luka Horvat` })]))).to.equal(`by 2 people`);
     expect(groupLabel(promotion([event({ author: null })]))).to.equal(`by someone`);
+  });
+
+  test(`tag a frame with the promotion's name first when a run's pipeline is named differently`, () => {
+    expect(groupLabel(promotion([event({}), event({})], [`deploy.yml`, `deploy.yml`]))).to.equal(`Deploy · by Ana Novak`);
+    expect(groupLabel(promotion([event({ auto: true, author: null })], [`Deploy`, `Deploy api`]))).to.equal(`Deploy · auto-promoted`);
   });
 
   test(`tag a single run as auto-promoted or with who promoted it, after a promotion name that differs from the pipeline's`, () => {

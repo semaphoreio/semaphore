@@ -38,7 +38,8 @@ export function groupOf(p: Pipeline) {
 
 export function groupLabel(promotion: Promotion) {
   const people = [...new Set(promotion.events.filter((e) => !e.auto).map((e) => e.author ?? `someone`))];
-  return people.length === 0 ? `auto-promoted` : people.length === 1 ? `by ${people[0]}` : `by ${people.length} people`;
+  const by = people.length === 0 ? `auto-promoted` : people.length === 1 ? `by ${people[0]}` : `by ${people.length} people`;
+  return promotion.pipelines.some((p) => p.name.toLowerCase() !== promotion.name.toLowerCase()) ? `${promotion.name} · ${by}` : by;
 }
 
 export type Tab = `init` | `run` | `after`;
