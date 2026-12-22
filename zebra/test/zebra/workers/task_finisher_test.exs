@@ -27,6 +27,42 @@ defmodule Zebra.Workers.TaskFinisherTest do
     end
   end
 
+  describe "a task without jobs (its jobs were deleted by retention)" do
+    test ".tick leaves it unfinished and does not raise" do
+      {:ok, task} = Support.Factories.Task.create()
+
+      W.tick()
+
+      {:ok, task} = Zebra.Models.Task.find(task.id)
+      assert task.result == nil
+    end
+
+    test ".tick still finishes the other tasks" do
+      {:ok, _without_jobs} = Support.Factories.Task.create()
+      task = create_task_with_finished_jobs()
+
+      W.tick()
+
+      {:ok, task} = Zebra.Models.Task.find(task.id)
+      assert task.result == "passed"
+    end
+
+    test ".lock_and_process leaves it unfinished and does not raise" do
+      {:ok, task} = Support.Factories.Task.create()
+
+      assert {:ok, _} = W.lock_and_process(task.id)
+
+      {:ok, task} = Zebra.Models.Task.find(task.id)
+      assert task.result == nil
+    end
+
+    test "it is not listed as finishable" do
+      {:ok, task} = Support.Factories.Task.create()
+
+      refute task.id in W.finishable_task_ids()
+    end
+  end
+
   describe ".process" do
     test "it calculates the task result and saves into the db" do
       {:ok, task} = Support.Factories.Task.create()

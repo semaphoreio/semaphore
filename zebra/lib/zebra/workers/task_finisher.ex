@@ -60,15 +60,23 @@ defmodule Zebra.Workers.TaskFinisher do
 
       log(task.id, "Processing task, results #{inspect(results)}, states #{inspect(states)}")
 
-      if Enum.all?(states, fn s -> s == Job.state_finished() end) do
-        case calculate_task_result(results, task) do
-          {:ok, result} ->
-            finish(task, jobs, result)
-            publish(task)
+      cond do
+        # Retention can delete every job of a task that never finished.
+        jobs == [] ->
+          log(task.id, "has no jobs, left unfinished")
 
-          {:error, message} ->
-            log(task.id, message)
-        end
+        Enum.all?(states, fn s -> s == Job.state_finished() end) ->
+          case calculate_task_result(results, task) do
+            {:ok, result} ->
+              finish(task, jobs, result)
+              publish(task)
+
+            {:error, message} ->
+              log(task.id, message)
+          end
+
+        true ->
+          :ok
       end
     end)
   end
@@ -135,6 +143,7 @@ defmodule Zebra.Workers.TaskFinisher do
           b.result IS NULL
       ) as running
     where
+      running.total_jobs > 0 and
       running.total_jobs = running.passed_jobs + running.failed_jobs + running.stopped_jobs
   """
 
