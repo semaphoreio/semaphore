@@ -1,6 +1,8 @@
 defmodule Badges.Models.Project do
   defstruct [:id, :pipeline_file, :public]
 
+  import Badges.GrpcChannel, only: [with_channel: 2]
+
   require Logger
 
   def find(name, org_id, metadata) do
@@ -13,7 +15,9 @@ defmodule Badges.Models.Project do
       Logger.info("Metadata: #{inspect(metadata)}")
 
       {:ok, res} =
-        InternalApi.Projecthub.ProjectService.Stub.describe(channel(), req, options(metadata))
+        with_channel(:projecthub_grpc_endpoint, fn channel ->
+          InternalApi.Projecthub.ProjectService.Stub.describe(channel, req, options(metadata))
+        end)
 
       case res.metadata.status.code do
         :OK -> construct(res.project)
@@ -28,11 +32,6 @@ defmodule Badges.Models.Project do
       :pipeline_file => project.spec.repository.pipeline_file,
       :public => project.spec.public
     }
-  end
-
-  defp channel do
-    {:ok, ch} = GRPC.Stub.connect(Application.fetch_env!(:badges, :projecthub_grpc_endpoint))
-    ch
   end
 
   defp options(tracing_headers) do

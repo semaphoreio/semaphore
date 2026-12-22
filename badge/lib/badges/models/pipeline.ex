@@ -1,7 +1,7 @@
 defmodule Badges.Models.Pipeline do
   defstruct [:id, :state, :result, :reason]
 
-  require Logger
+  import Badges.GrpcChannel, only: [with_channel: 2]
 
   def find(project_id, branch, pipeline_file) do
     Watchman.benchmark("fetch_pipeline.duration", fn ->
@@ -13,7 +13,12 @@ defmodule Badges.Models.Pipeline do
         git_ref_types: [InternalApi.Plumber.GitRefType.value(:BRANCH)]
       }
 
-      case InternalApi.Plumber.PipelineService.Stub.list_keyset(channel(), req, options()) do
+      response =
+        with_channel(:plumber_grpc_endpoint, fn channel ->
+          InternalApi.Plumber.PipelineService.Stub.list_keyset(channel, req, options())
+        end)
+
+      case response do
         {:ok, res} -> construct(res.pipelines)
         _ -> nil
       end
@@ -29,11 +34,6 @@ defmodule Badges.Models.Pipeline do
       result: pipeline.result,
       reason: pipeline.result_reason
     }
-  end
-
-  defp channel do
-    {:ok, ch} = GRPC.Stub.connect(Application.fetch_env!(:badges, :plumber_grpc_endpoint))
-    ch
   end
 
   defp options do
