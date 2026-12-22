@@ -182,9 +182,40 @@ defmodule HooksReceiver.WebhookContractTest do
         assert ReceivedWebhook.decode(payload).webhook_raw_payload == raw
       end
     end
+
+    test "is published for a body with many commits", context do
+      raw = body_with_commits(25_000)
+      assert byte_size(raw) in 1_800_000..2_000_000
+
+      assert {200, _} = post("/gitlab?id=repo", raw, gitlab())
+
+      {payload, _meta} = receive_message(context)
+      assert ReceivedWebhook.decode(payload).webhook_raw_payload == raw
+    end
   end
 
   describe "nothing is published" do
+    test "for a body over the decoding limit, and the next one is accepted", context do
+      raw = body_with_commits(100_000)
+      assert byte_size(raw) in 7_000_000..8_000_000
+
+      assert_refused_as_too_large("/gitlab?id=repo", raw, gitlab(), context)
+    end
+
+    test "for a body over the length limit, and the next one is accepted", context do
+      raw = body_with_commits(113_000)
+      assert byte_size(raw) in 8_100_000..8_900_000
+
+      assert_refused_as_too_large("/gitlab?id=repo", raw, gitlab(), context)
+    end
+
+    test "for a form over the length limit, and the next one is accepted", context do
+      raw = "payload=" <> String.duplicate("0123456789abcdef", 100_000)
+      headers = [{"Content-Type", "application/x-www-form-urlencoded"} | gitlab()]
+
+      assert_refused_as_too_large("/gitlab?id=repo", raw, headers, context)
+    end
+
     test "for an event that isn't supported", context do
       headers = [{"X-Gitlab-Event", "Pipeline Hook"} | org()]
       assert {404, "oops"} = post("/gitlab?id=repo", @push, headers)
@@ -261,6 +292,26 @@ defmodule HooksReceiver.WebhookContractTest do
 
     assert log =~ "econnrefused"
     refute log =~ "s3cr3t"
+  end
+
+  defp assert_refused_as_too_large(path, raw, headers, context) do
+    log =
+      capture_log(fn ->
+        assert {500, _} = post(path, raw, headers)
+        refute_message(context)
+      end)
+
+    assert log =~ "RequestTooLargeError"
+    refute log =~ "0123456789abcdef"
+
+    assert {200, _} = post("/gitlab?id=repo", @push, gitlab())
+    {payload, _meta} = receive_message(context)
+    assert ReceivedWebhook.decode(payload).webhook_raw_payload == @push
+  end
+
+  defp body_with_commits(count) do
+    commit = ~s({"id":"0123456789abcdef","message":"change","added":["a.ex"],"removed":[]})
+    ~s({"commits":[) <> Enum.map_join(1..count, ",", fn _ -> commit end) <> "]}"
   end
 
   defp org, do: [{"X-Semaphore-Org-Id", "org"}]

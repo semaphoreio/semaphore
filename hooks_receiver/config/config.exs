@@ -13,6 +13,9 @@ config :logger, :console, max_buffer: 100
 # Do not log debug info
 config :logger, level: :info
 
+# Log requests that are refused because they are too large (413) next to the failed ones
+config :plug_cowboy, :log_exceptions_with_status_code, [413..413, 500..599]
+
 if Mix.env() == :prod do
   config :hooks_receiver, domain: System.get_env("BASE_DOMAIN")
 else

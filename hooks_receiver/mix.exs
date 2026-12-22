@@ -21,7 +21,7 @@ defmodule HooksReceiver.MixProject do
   defp deps do
     [
       {:util, github: "renderedtext/elixir-util"},
-      {:plug_cowboy, "~> 2.0"},
+      {:plug_cowboy, "~> 2.8"},
       {:amqp_client, "~> 3.11.18"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:grpc, "~> 0.9.0"},

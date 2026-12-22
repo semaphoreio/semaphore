@@ -9,8 +9,10 @@ defmodule HooksReceiver.Router do
 
   plug(:match)
 
+  # The limits are set here so that they don't depend on the defaults of the library.
+  # `max_parse_heap_size` is in words. A body that needs more to decode is refused.
   plug(Plug.Parsers,
-    parsers: [:urlencoded, :json],
+    parsers: [:urlencoded, {:json, length: 8_000_000, max_parse_heap_size: 4_000_000}],
     pass: ["*/*"],
     body_reader: {HooksReceiver.Plugs.CacheBodyReader, :read_body, []},
     json_decoder: JSON
