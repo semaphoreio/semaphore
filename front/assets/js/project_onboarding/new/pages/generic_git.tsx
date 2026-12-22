@@ -83,7 +83,7 @@ const RepositorySetup = () => {
           return;
         }
 
-        navigate(`./${response.data.project_name}`);
+        void navigate(`./${response.data.project_name}`);
       })
       .finally(() => {
         setTimeout(() => {
@@ -199,7 +199,7 @@ const LoadRepository = () => {
           timeoutId = window.setTimeout(fetchRepository, 5000);
         }
       }).catch(() => {
-        navigate(`/`);
+        void navigate(`/`);
       });
     };
 
@@ -504,7 +504,7 @@ const ConnectRepository = () => {
           <button
             className="btn btn-primary"
             onClick={() => {
-              navigate(`./hook`);
+              void navigate(`./hook`);
             }}
           >
             Continue
