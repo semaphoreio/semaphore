@@ -74,11 +74,15 @@ export function nextView(how: `fit` | `focus` | `keep` | `open`, box: Box, pad: 
   return { x: place(box.x, box.w, vw, EDGE, how === `focus` ? 2 * EDGE : 0), y: place(box.y, box.h, vh, TOOLS, 2 * TOOLS), zoom };
 }
 
-export function firstView(all: Box, root: Box, v: View, vw: number, vh: number): View {
+export function firstView(wf: Workflow, L: MapLayout, all: Box, v: View, vw: number, vh: number): View {
+  const root = L.pipelines.get(wf.root.id);
   const whole = nextView(`fit`, all, 1.12, v, vw, vh);
   const zoom = Math.max(0.1, Math.min(READABLE, vw / (root.w * 1.12)));
   if (whole.zoom >= zoom) return whole;
-  const top = Math.max(all.y, Math.min(root.y, root.y + root.h - (vh - 2 * TOOLS) / zoom));
+  const right = root.x + (vw - EDGE) / zoom;
+  const fired = wf.pipelines.filter((p) => p.parent === wf.root).map((p) => L.groups.get(groupOf(p)?.id) ?? L.pipelines.get(p.id));
+  const above = Math.min(root.y, ...fired.filter((b) => b.x + CARD.w <= right).map((b) => b.y));
+  const top = Math.max(above, Math.min(root.y, root.y + root.h - (vh - 2 * TOOLS) / zoom));
   return { x: EDGE - root.x * zoom, y: TOOLS - top * zoom, zoom };
 }
 
@@ -738,9 +742,8 @@ const WorkflowMap = () => {
     }
     const laidOpen = p && L.pipelines.get(p.id)?.open;
     if (p && (P.has(p.id) ? p.blocks === null || (p.blocks.length && !laidOpen) : laidOpen)) return false;
-    const rootBox = t.how === `fit` && p === wf.root && L.pipelines.get(p.id);
-    if (rootBox) {
-      void rf.setViewport(firstView(wholeBox(L), rootBox, rf.getViewport(), vw, vh));
+    if (t.how === `fit` && p && p === wf.root && L.pipelines.has(p.id)) {
+      void rf.setViewport(firstView(wf, L, wholeBox(L), rf.getViewport(), vw, vh));
       return true;
     }
     const b = boxOf(wf, L, t.id);

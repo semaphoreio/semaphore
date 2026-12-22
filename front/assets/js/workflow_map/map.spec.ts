@@ -2,7 +2,7 @@ import { expect } from "chai";
 import { describe, test } from "mocha";
 
 import { Block, Job, Pipeline, Workflow } from "./model";
-import { MapLayout } from "./layout";
+import { Box, MapLayout } from "./layout";
 import { build, closeAllPipelines, firstView, newestFailed, nextView, openBlocks, openPipelines, seedBlocks, structureKey } from "./map";
 
 const job = (status: string) => ({ key: status, id: null, name: status, status, startedAt: null, finishedAt: null, reused: false }) as Job;
@@ -195,25 +195,41 @@ describe(`nextView`, () => {
 describe(`firstView`, () => {
   const v = { x: 0, y: 0, zoom: 1 };
 
+  const at = (all: Box, boxes: Record<string, Box>, groups: Record<string, Box> = {}, vw = 1000) => {
+    const root = { id: `root`, parent: null, promotions: [] } as unknown as Pipeline;
+    const child = (id: string) => ({ id, parent: root, promotions: [] }) as unknown as Pipeline;
+    const pipelines = [root, ...Object.keys(boxes).filter((id) => id !== `root`).map(child)];
+    root.promotions = Object.keys(groups).map((name) => ({ name, pipelines: pipelines.filter((p) => p.id.startsWith(name)), events: [] })) as unknown as Pipeline[`promotions`];
+    const L = { pipelines: new Map(Object.entries(boxes)), groups: new Map(Object.entries(groups).map(([name, box]) => [`group:root:${name}`, box])) } as unknown as MapLayout;
+    return firstView({ root, pipelines } as unknown as Workflow, L, all, v, vw, 600);
+  };
+
   test(`shows the whole workflow when it is at least as readable as the initial pipeline`, () => {
     const all = { x: 0, y: 0, w: 900, h: 500 };
-    const root = { x: 0, y: 100, w: 200, h: 100 };
-    expect(firstView(all, root, v, 1000, 600)).to.deep.equal(nextView(`fit`, all, 1.12, v, 1000, 600));
+    expect(at(all, { root: { x: 0, y: 100, w: 200, h: 100 } })).to.deep.equal(nextView(`fit`, all, 1.12, v, 1000, 600));
   });
 
   test(`starts at the initial pipeline's top-left corner at its readable zoom when the whole workflow is too small to read`, () => {
-    const all = { x: 0, y: 0, w: 6000, h: 9000 };
-    const root = { x: 0, y: 4000, w: 1000, h: 3000 };
-    const next = firstView(all, root, v, 1000, 600);
-    expect(next.zoom).to.equal(0.75);
-    expect(next.x).to.equal(40);
-    expect(next.y).to.equal(64 - 4000 * 0.75);
+    const next = at({ x: 0, y: 0, w: 6000, h: 9000 }, { root: { x: 0, y: 4000, w: 1000, h: 3000 }, deploy: { x: 900, y: 0, w: 300, h: 72 } });
+    expect(next).to.deep.equal({ x: 40, y: 64 - 4000 * 0.75, zoom: 0.75 });
   });
 
-  test(`starts higher when the initial pipeline leaves room for what is above it, and keeps the whole initial pipeline on screen`, () => {
-    const at = (y: number) => firstView({ x: 0, y: 0, w: 6000, h: 2000 }, { x: 0, y, w: 1000, h: 200 }, v, 1000, 600);
-    expect(at(400)).to.deep.equal({ x: 40, y: 64, zoom: 0.75 });
-    const low = at(1000);
+  test(`starts higher when the initial pipeline leaves room for a promotion above it, and keeps the whole initial pipeline on screen`, () => {
+    const above = (y: number) => at({ x: 0, y: 0, w: 6000, h: 2000 }, { root: { x: 0, y, w: 1000, h: 200 }, deploy: { x: 900, y: 0, w: 340, h: 300 } });
+    expect(above(400)).to.deep.equal({ x: 40, y: 64, zoom: 0.75 });
+    const low = above(1000);
     expect(low.y + 1200 * low.zoom).to.be.closeTo(600 - 64, 0.001);
+  });
+
+  test(`does not start higher for a promotion the window is too narrow to show`, () => {
+    const boxes = { root: { x: 0, y: 400, w: 1000, h: 200 }, deploy: { x: 1100, y: 0, w: 700, h: 300 } };
+    expect(at({ x: 0, y: 0, w: 6000, h: 2000 }, boxes).y).to.equal(64 - 400 * 0.75);
+  });
+
+  test(`starts higher for a promotion's group, not for the runs opened from it`, () => {
+    const boxes = { root: { x: 0, y: 1000, w: 300, h: 200 }, deploy1: { x: 800, y: 0, w: 300, h: 200 }, deploy2: { x: 800, y: 250, w: 300, h: 200 } };
+    const all = { x: 0, y: 0, w: 6000, h: 2000 };
+    expect(at(all, boxes, { deploy: { x: 400, y: 1100, w: 300, h: 300 } }).y).to.equal(64 - 1000 * 0.75);
+    expect(at(all, boxes, { deploy: { x: 400, y: 900, w: 300, h: 300 } }).y).to.equal(64 - 900 * 0.75);
   });
 });
