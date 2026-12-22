@@ -1,5 +1,5 @@
 <script nonce="<%= @conn.assigns[:script_src_nonce] %>">
-  window.InjectedDataByBackend.ArtifactRetentionPolicies = <%= raw Poison.encode!(@artifact_retention_policies) %>
+  window.InjectedDataByBackend.ArtifactRetentionPolicies = <%= raw Poison.encode!(@artifact_retention_policies, escape: :html_safe) %>
 </script>
 
 <h2 class="f3 f2-m mb0">Artifacts</h2>
