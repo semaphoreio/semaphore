@@ -10,8 +10,7 @@ defmodule Badges.Application do
 
     children =
       filter_enabled([
-        {{Plug.Cowboy, scheme: :http, plug: Badges.Api, options: [port: http_port]},
-         enabled?("START_WEB_SERVICE")}
+        {web_server(http_port), enabled?("START_WEB_SERVICE")}
       ])
 
     children =
@@ -29,6 +28,10 @@ defmodule Badges.Application do
 
     opts = [strategy: :one_for_one, name: Badges.Supervisor, max_restarts: 1000]
     Supervisor.start_link(children, opts)
+  end
+
+  def web_server(port) do
+    {Plug.Cowboy, scheme: :http, plug: Badges.Api, options: [port: port]}
   end
 
   def enabled?(env_var) do

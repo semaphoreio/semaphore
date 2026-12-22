@@ -10,7 +10,7 @@ defmodule Support.Http do
 
   def port, do: :ranch.get_port(Badges.Api.HTTP)
 
-  def server, do: {Plug.Cowboy, scheme: :http, plug: Badges.Api, options: [port: 0]}
+  def server, do: Badges.Application.web_server(0)
 
   def get(path, opts \\ []), do: request("GET", path, opts)
 
