@@ -6,9 +6,12 @@ defmodule BranchHub.Application do
   @impl true
   @grpc_port 50_051
   def start(_type, _args) do
+    {:ok, _pid} = LoggerBackends.add(Sentry.LoggerBackend)
+
     children = [
       {BranchHub.Repo, []},
-      {GRPC.Server.Supervisor, {[BranchHub.Server, GrpcHealthCheck.Server], @grpc_port}}
+      {GRPC.Server.Supervisor,
+       servers: [BranchHub.Server, GrpcHealthCheck.Server], port: @grpc_port, start_server: true}
     ]
 
     Enum.each(children, fn c ->

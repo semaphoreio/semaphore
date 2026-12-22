@@ -1,14 +1,10 @@
 import Config
 
-config :grpc, start_server: true
-
-# Number of log lines per second
-config :logger, :console, max_buffer: 100
-
 # Do not print empty line between log events.
-config :logger, :console, format: "$time $metadata[$level] $levelpad$message\n"
+config :logger, :default_formatter, format: "$time $metadata[$level] $levelpad$message\n"
 
-config :logger, backends: [:console, Sentry.LoggerBackend]
+# A failed call is logged with its exception, and Sentry.Grpc has already reported it.
+config :sentry, filter: BranchHub.SentryFilter
 
 config :branch_hub, ecto_repos: [BranchHub.Repo]
 

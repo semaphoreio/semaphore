@@ -4,7 +4,7 @@ include ../Makefile
 
 APP_NAME = branch_hub
 SHELL := /bin/bash
-PROTOC_TAG=1.12.1-3.17.3-0.7.1
+PROTOC_TAG=1.18.4-otp-27-3.20.3-0.17.1
 TMP_REPO_DIR=/tmp/internal_api
 INTERNAL_API_BRANCH ?= master
 

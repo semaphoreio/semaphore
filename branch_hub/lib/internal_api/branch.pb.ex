@@ -1,161 +1,108 @@
 defmodule InternalApi.Branch.Branch.Type do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
-  @type t :: integer | :BRANCH | :TAG | :PR
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Branch.Branch.Type",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:BRANCH, 0)
-
   field(:TAG, 1)
-
   field(:PR, 2)
 end
 
 defmodule InternalApi.Branch.DescribeRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          branch_id: String.t(),
-          branch_name: String.t(),
-          project_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.Branch.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:branch_id, :branch_name, :project_id]
-
-  field(:branch_id, 1, type: :string)
-  field(:branch_name, 2, type: :string)
-  field(:project_id, 3, type: :string)
+  field(:branch_id, 1, type: :string, json_name: "branchId")
+  field(:branch_name, 2, type: :string, json_name: "branchName")
+  field(:project_id, 3, type: :string, json_name: "projectId")
 end
 
 defmodule InternalApi.Branch.DescribeResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.ResponseStatus.t() | nil,
-          branch: InternalApi.Branch.Branch.t() | nil,
-          branch_id: String.t(),
-          branch_name: String.t(),
-          project_id: String.t(),
-          repo_host_url: String.t(),
-          tag_name: String.t(),
-          pr_number: String.t(),
-          pr_name: String.t(),
-          type: InternalApi.Branch.Branch.Type.t(),
-          archived_at: Google.Protobuf.Timestamp.t() | nil,
-          display_name: String.t()
-        }
-
-  defstruct [
-    :status,
-    :branch,
-    :branch_id,
-    :branch_name,
-    :project_id,
-    :repo_host_url,
-    :tag_name,
-    :pr_number,
-    :pr_name,
-    :type,
-    :archived_at,
-    :display_name
-  ]
+  use Protobuf,
+    full_name: "InternalApi.Branch.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:branch, 12, type: InternalApi.Branch.Branch)
-  field(:branch_id, 2, type: :string)
-  field(:branch_name, 3, type: :string)
-  field(:project_id, 4, type: :string)
-  field(:repo_host_url, 5, type: :string)
-  field(:tag_name, 6, type: :string)
-  field(:pr_number, 7, type: :string)
-  field(:pr_name, 8, type: :string)
+  field(:branch_id, 2, type: :string, json_name: "branchId")
+  field(:branch_name, 3, type: :string, json_name: "branchName")
+  field(:project_id, 4, type: :string, json_name: "projectId")
+  field(:repo_host_url, 5, type: :string, json_name: "repoHostUrl")
+  field(:tag_name, 6, type: :string, json_name: "tagName")
+  field(:pr_number, 7, type: :string, json_name: "prNumber")
+  field(:pr_name, 8, type: :string, json_name: "prName")
   field(:type, 9, type: InternalApi.Branch.Branch.Type, enum: true)
-  field(:archived_at, 10, type: Google.Protobuf.Timestamp)
-  field(:display_name, 11, type: :string)
+  field(:archived_at, 10, type: Google.Protobuf.Timestamp, json_name: "archivedAt")
+  field(:display_name, 11, type: :string, json_name: "displayName")
 end
 
 defmodule InternalApi.Branch.ListRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          project_id: String.t(),
-          page: integer,
-          page_size: integer,
-          with_archived: boolean,
-          types: [[InternalApi.Branch.Branch.Type.t()]],
-          name_contains: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.Branch.ListRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:project_id, :page, :page_size, :with_archived, :types, :name_contains]
-
-  field(:project_id, 1, type: :string)
+  field(:project_id, 1, type: :string, json_name: "projectId")
   field(:page, 2, type: :int32)
-  field(:page_size, 3, type: :int32)
-  field(:with_archived, 4, type: :bool)
+  field(:page_size, 3, type: :int32, json_name: "pageSize")
+  field(:with_archived, 4, type: :bool, json_name: "withArchived")
   field(:types, 5, repeated: true, type: InternalApi.Branch.Branch.Type, enum: true)
-  field(:name_contains, 6, type: :string)
+  field(:name_contains, 6, type: :string, json_name: "nameContains")
 end
 
 defmodule InternalApi.Branch.ListResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.ResponseStatus.t() | nil,
-          branches: [InternalApi.Branch.Branch.t()],
-          page_number: integer,
-          page_size: integer,
-          total_entries: integer,
-          total_pages: integer
-        }
-
-  defstruct [:status, :branches, :page_number, :page_size, :total_entries, :total_pages]
+  use Protobuf,
+    full_name: "InternalApi.Branch.ListResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:branches, 2, repeated: true, type: InternalApi.Branch.Branch)
-  field(:page_number, 3, type: :int32)
-  field(:page_size, 4, type: :int32)
-  field(:total_entries, 5, type: :int32)
-  field(:total_pages, 6, type: :int32)
+  field(:page_number, 3, type: :int32, json_name: "pageNumber")
+  field(:page_size, 4, type: :int32, json_name: "pageSize")
+  field(:total_entries, 5, type: :int32, json_name: "totalEntries")
+  field(:total_pages, 6, type: :int32, json_name: "totalPages")
 end
 
 defmodule InternalApi.Branch.FindOrCreateRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          project_id: String.t(),
-          repository_id: String.t(),
-          name: String.t(),
-          display_name: String.t(),
-          ref_type: InternalApi.Branch.Branch.Type.t(),
-          pr_name: String.t(),
-          pr_number: integer
-        }
+  use Protobuf,
+    full_name: "InternalApi.Branch.FindOrCreateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:project_id, :repository_id, :name, :display_name, :ref_type, :pr_name, :pr_number]
-
-  field(:project_id, 1, type: :string)
-  field(:repository_id, 2, type: :string)
+  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:repository_id, 2, type: :string, json_name: "repositoryId")
   field(:name, 3, type: :string)
-  field(:display_name, 4, type: :string)
-  field(:ref_type, 5, type: InternalApi.Branch.Branch.Type, enum: true)
-  field(:pr_name, 6, type: :string)
-  field(:pr_number, 7, type: :int32)
+  field(:display_name, 4, type: :string, json_name: "displayName")
+  field(:ref_type, 5, type: InternalApi.Branch.Branch.Type, json_name: "refType", enum: true)
+  field(:pr_name, 6, type: :string, json_name: "prName")
+  field(:pr_number, 7, type: :int32, json_name: "prNumber")
 end
 
 defmodule InternalApi.Branch.FindOrCreateResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.ResponseStatus.t() | nil,
-          branch: InternalApi.Branch.Branch.t() | nil
-        }
-
-  defstruct [:status, :branch]
+  use Protobuf,
+    full_name: "InternalApi.Branch.FindOrCreateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:branch, 2, type: InternalApi.Branch.Branch)
@@ -163,119 +110,87 @@ end
 
 defmodule InternalApi.Branch.ArchiveRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          branch_id: String.t(),
-          requested_at: Google.Protobuf.Timestamp.t() | nil
-        }
+  use Protobuf,
+    full_name: "InternalApi.Branch.ArchiveRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:branch_id, :requested_at]
-
-  field(:branch_id, 1, type: :string)
-  field(:requested_at, 2, type: Google.Protobuf.Timestamp)
+  field(:branch_id, 1, type: :string, json_name: "branchId")
+  field(:requested_at, 2, type: Google.Protobuf.Timestamp, json_name: "requestedAt")
 end
 
 defmodule InternalApi.Branch.ArchiveResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.ResponseStatus.t() | nil
-        }
-
-  defstruct [:status]
+  use Protobuf,
+    full_name: "InternalApi.Branch.ArchiveResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
 end
 
 defmodule InternalApi.Branch.FilterRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          project_id: String.t(),
-          name_contains: String.t(),
-          page: integer,
-          page_size: integer
-        }
+  use Protobuf,
+    full_name: "InternalApi.Branch.FilterRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:project_id, :name_contains, :page, :page_size]
-
-  field(:project_id, 1, type: :string)
-  field(:name_contains, 2, type: :string)
+  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:name_contains, 2, type: :string, json_name: "nameContains")
   field(:page, 3, type: :int32)
-  field(:page_size, 4, type: :int32)
+  field(:page_size, 4, type: :int32, json_name: "pageSize")
 end
 
 defmodule InternalApi.Branch.FilterResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          branches: [InternalApi.Branch.Branch.t()],
-          pull_requests: [InternalApi.Branch.Branch.t()],
-          page_number: integer,
-          page_size: integer,
-          total_entries: integer,
-          total_pages: integer
-        }
-
-  defstruct [:branches, :pull_requests, :page_number, :page_size, :total_entries, :total_pages]
+  use Protobuf,
+    full_name: "InternalApi.Branch.FilterResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:branches, 1, repeated: true, type: InternalApi.Branch.Branch)
-  field(:pull_requests, 2, repeated: true, type: InternalApi.Branch.Branch)
-  field(:page_number, 3, type: :int32)
-  field(:page_size, 4, type: :int32)
-  field(:total_entries, 5, type: :int32)
-  field(:total_pages, 6, type: :int32)
+
+  field(:pull_requests, 2,
+    repeated: true,
+    type: InternalApi.Branch.Branch,
+    json_name: "pullRequests"
+  )
+
+  field(:page_number, 3, type: :int32, json_name: "pageNumber")
+  field(:page_size, 4, type: :int32, json_name: "pageSize")
+  field(:total_entries, 5, type: :int32, json_name: "totalEntries")
+  field(:total_pages, 6, type: :int32, json_name: "totalPages")
 end
 
 defmodule InternalApi.Branch.Branch do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t(),
-          name: String.t(),
-          project_id: String.t(),
-          repo_host_url: String.t(),
-          tag_name: String.t(),
-          pr_number: String.t(),
-          pr_name: String.t(),
-          type: InternalApi.Branch.Branch.Type.t(),
-          archived_at: Google.Protobuf.Timestamp.t() | nil,
-          display_name: String.t()
-        }
-
-  defstruct [
-    :id,
-    :name,
-    :project_id,
-    :repo_host_url,
-    :tag_name,
-    :pr_number,
-    :pr_name,
-    :type,
-    :archived_at,
-    :display_name
-  ]
+  use Protobuf,
+    full_name: "InternalApi.Branch.Branch",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 2, type: :string)
   field(:name, 3, type: :string)
-  field(:project_id, 4, type: :string)
-  field(:repo_host_url, 5, type: :string)
-  field(:tag_name, 6, type: :string)
-  field(:pr_number, 7, type: :string)
-  field(:pr_name, 8, type: :string)
+  field(:project_id, 4, type: :string, json_name: "projectId")
+  field(:repo_host_url, 5, type: :string, json_name: "repoHostUrl")
+  field(:tag_name, 6, type: :string, json_name: "tagName")
+  field(:pr_number, 7, type: :string, json_name: "prNumber")
+  field(:pr_name, 8, type: :string, json_name: "prName")
   field(:type, 9, type: InternalApi.Branch.Branch.Type, enum: true)
-  field(:archived_at, 10, type: Google.Protobuf.Timestamp)
-  field(:display_name, 11, type: :string)
+  field(:archived_at, 10, type: Google.Protobuf.Timestamp, json_name: "archivedAt")
+  field(:display_name, 11, type: :string, json_name: "displayName")
 end
 
 defmodule InternalApi.Branch.BranchService.Service do
   @moduledoc false
-  use GRPC.Service, name: "InternalApi.Branch.BranchService"
+
+  use GRPC.Service, name: "InternalApi.Branch.BranchService", protoc_gen_elixir_version: "0.17.1"
 
   rpc(:Describe, InternalApi.Branch.DescribeRequest, InternalApi.Branch.DescribeResponse)
 
@@ -294,5 +209,6 @@ end
 
 defmodule InternalApi.Branch.BranchService.Stub do
   @moduledoc false
+
   use GRPC.Stub, service: InternalApi.Branch.BranchService.Service
 end

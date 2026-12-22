@@ -178,7 +178,6 @@ defmodule BranchHub.Server do
     types |> Enum.map(fn type -> parse_types(type) end)
   end
 
-  defp parse_types(type) when is_number(type), do: parse_types(Branch.Type.key(type))
   defp parse_types(:PR), do: "pull-request"
   defp parse_types(:TAG), do: "tag"
   defp parse_types(:BRANCH), do: "branch"
@@ -241,7 +240,8 @@ defmodule BranchHub.Server do
     do: %ResponseStatus{code: ResponseCode.value(:BAD_PARAM), message: to_str(message)}
 
   defp to_str(term) when is_binary(term), do: term
-  defp to_str(term), do: inspect(term)
+  # Callers get this text, so the order of the keys must not depend on the runtime.
+  defp to_str(term), do: inspect(term, custom_options: [sort_maps: true])
 
   defp convert_to_string(value) when is_number(value), do: to_string(value)
   defp convert_to_string(value), do: value
