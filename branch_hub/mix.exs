@@ -34,12 +34,13 @@ defmodule BranchHub.MixProject do
       {:junit_formatter, "~> 3.3", only: [:test]},
       {:log_tee, github: "renderedtext/log-tee"},
       {:util, github: "renderedtext/elixir-util"},
+      {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1", override: true},
       {:uuid, "~> 1.1"},
       {:sentry_grpc, github: "renderedtext/sentry_grpc"},
       {:sentry, "~> 8.0"},
       {:jason, "~> 1.1"},
-      {:hackney, "~> 1.8"},
-      {:credo, "~> 1.7", only: [:dev, :test]}
+      {:hackney, "~> 1.25"},
+      {:credo, "~> 1.7.19", only: [:dev, :test]}
     ]
   end
 
