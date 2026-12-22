@@ -568,73 +568,69 @@ defmodule Projecthub.HttpApi do
   defp maybe_put_true(map, _key, value) when value in [nil, false], do: map
   defp maybe_put_true(map, key, value), do: Map.put(map, key, value)
 
-  @unspecified_status InternalApi.Projecthub.Project.Spec.Scheduler.Status.value(
-                        :STATUS_UNSPECIFIED
-                      )
-  @status_active InternalApi.Projecthub.Project.Spec.Scheduler.Status.value(:STATUS_ACTIVE)
-  @status_inactive InternalApi.Projecthub.Project.Spec.Scheduler.Status.value(:STATUS_INACTIVE)
+  # The status of a scheduler and the status of a task have the same values.
+  @unspecified_status InternalApi.Projecthub.Project.Spec.Task.Status.value(:STATUS_UNSPECIFIED)
+  @status_active InternalApi.Projecthub.Project.Spec.Task.Status.value(:STATUS_ACTIVE)
+  @status_inactive InternalApi.Projecthub.Project.Spec.Task.Status.value(:STATUS_INACTIVE)
+
+  # Schedulers and tasks are written field by field: the message struct also holds
+  # internal fields of the library. Text keys keep the order of the keys in the answer.
   defp encode_schedulers(schedulers) do
-    alias InternalApi.Projecthub.Project.Spec.Scheduler
-
-    schedulers
-    |> Enum.map(fn scheduler ->
-      scheduler
-      |> encode_scheduler_status_field()
-      |> encode_reference_field()
+    Enum.map(schedulers, fn scheduler ->
+      %{
+        "id" => scheduler.id,
+        "name" => scheduler.name,
+        "branch" => scheduler.branch,
+        "at" => scheduler.at,
+        "pipeline_file" => scheduler.pipeline_file
+      }
+      |> add_status(scheduler.status)
+      |> add_reference(scheduler.branch)
     end)
   end
 
-  defp encode_scheduler_status_field(scheduler) do
-    case scheduler.status do
-      @unspecified_status ->
-        Map.delete(scheduler, :status)
-
-      status ->
-        Map.put(scheduler, :status, encode_scheduler_status(status))
-    end
-  end
-
-  defp encode_reference_field(%{branch: "refs/tags/" <> tag_name} = scheduler) do
-    Map.put(scheduler, :reference, %{"type" => "tag", "name" => tag_name})
-  end
-
-  defp encode_reference_field(%{branch: "refs/heads/" <> branch_name} = scheduler) do
-    Map.put(scheduler, :reference, %{"type" => "branch", "name" => branch_name})
-  end
-
-  defp encode_reference_field(scheduler), do: scheduler
-
-  defp encode_scheduler_status(@status_inactive), do: "INACTIVE"
-  defp encode_scheduler_status(@status_active), do: "ACTIVE"
-
-  @task_unspecified_status InternalApi.Projecthub.Project.Spec.Task.Status.value(
-                             :STATUS_UNSPECIFIED
-                           )
-  @task_status_active InternalApi.Projecthub.Project.Spec.Task.Status.value(:STATUS_ACTIVE)
-  @task_status_inactive InternalApi.Projecthub.Project.Spec.Task.Status.value(:STATUS_INACTIVE)
   defp encode_tasks(tasks) do
-    tasks
-    |> Stream.map(fn task ->
-      task
-      |> encode_task_status_field()
-      |> encode_reference_field()
+    Enum.map(tasks, fn task ->
+      %{
+        "id" => task.id,
+        "name" => task.name,
+        "description" => task.description,
+        "scheduled" => task.recurring,
+        "branch" => task.branch,
+        "at" => task.at,
+        "pipeline_file" => task.pipeline_file,
+        "parameters" => Enum.map(task.parameters, &encode_task_parameter/1),
+        "skip_scheduled_run_notifications" => task.skip_scheduled_run_notifications,
+        "skip_manual_run_notifications" => task.skip_manual_run_notifications
+      }
+      |> add_status(task.status)
+      |> add_reference(task.branch)
     end)
-    |> Stream.map(&Map.put(&1, :scheduled, &1.recurring))
-    |> Enum.map(&Map.delete(&1, :recurring))
   end
 
-  defp encode_task_status_field(task) do
-    case task.status do
-      @task_unspecified_status ->
-        Map.delete(task, :status)
-
-      status ->
-        Map.put(task, :status, encode_task_status(status))
-    end
+  defp encode_task_parameter(parameter) do
+    %{
+      "name" => parameter.name,
+      "required" => parameter.required,
+      "description" => parameter.description,
+      "default_value" => parameter.default_value,
+      "options" => parameter.options,
+      "regex_pattern" => parameter.regex_pattern,
+      "validate_input_format" => parameter.validate_input_format
+    }
   end
 
-  defp encode_task_status(@task_status_inactive), do: "INACTIVE"
-  defp encode_task_status(@task_status_active), do: "ACTIVE"
+  defp add_status(map, @unspecified_status), do: map
+  defp add_status(map, @status_active), do: Map.put(map, "status", "ACTIVE")
+  defp add_status(map, @status_inactive), do: Map.put(map, "status", "INACTIVE")
+
+  defp add_reference(map, "refs/tags/" <> tag_name),
+    do: Map.put(map, "reference", %{"type" => "tag", "name" => tag_name})
+
+  defp add_reference(map, "refs/heads/" <> branch_name),
+    do: Map.put(map, "reference", %{"type" => "branch", "name" => branch_name})
+
+  defp add_reference(map, _branch), do: map
 
   defp map_run_types(types) do
     alias InternalApi.Projecthub.Project.Spec.Repository.RunType, as: Type

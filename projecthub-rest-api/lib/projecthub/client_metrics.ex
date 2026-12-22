@@ -58,15 +58,16 @@ defmodule Projecthub.ClientMetrics do
       Watchman.increment({@usage_metric, [src]})
       track_org_usage(conn, src)
 
+      # Text keys keep the order of the keys in the line.
       event = %{
-        severity: "INFO",
-        message: "client_request",
-        client_source: source(conn),
-        client_command: command(conn),
-        client_version: version(conn),
-        client_org_id: org_id(conn),
-        status: conn.status,
-        duration_ms: duration
+        "severity" => "INFO",
+        "message" => "client_request",
+        "client_source" => source(conn),
+        "client_command" => command(conn),
+        "client_version" => version(conn),
+        "client_org_id" => org_id(conn),
+        "status" => conn.status,
+        "duration_ms" => duration
       }
 
       IO.puts(Jason.encode!(event))
