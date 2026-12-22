@@ -15,4 +15,7 @@ config :projecthub,
 
 config :projecthub, :enviroment, config_env()
 
+# An error in a request is reported from the request and from its log line.
+config :logger, Sentry.LoggerBackend, ignore_plug: false
+
 import_config "#{config_env()}.exs"

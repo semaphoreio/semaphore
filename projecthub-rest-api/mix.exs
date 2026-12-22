@@ -35,17 +35,19 @@ defmodule Projecthub.Mixfile do
       {:cowboy, "~> 2.15.0", override: true},
       {:cowlib, "~> 2.16.1", override: true},
       {:ranch, "~> 1.8", override: true},
-      {:watchman, github: "renderedtext/ex-watchman"},
+      {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1"},
       {:timex, "~> 3.1"},
-      {:cachex, "~> 3.0"},
+      {:cachex, "~> 3.6"},
       {:poison, "~> 3.1"},
-      {:httpoison, "~> 0.11", only: [:dev, :test]},
+      {:httpoison, "~> 1.8", only: [:dev, :test]},
       {:fun_registry, github: "renderedtext/fun-registry", only: [:dev, :test]},
-      {:sentry, "~> 7.0"},
+      {:sentry, "~> 7.2"},
       # sentry deps
+      # hackney 1.24 and 1.25 have an open advisory that 1.23 does not have
+      {:hackney, "~> 1.23.0"},
       {:jason, "~> 1.1"},
-      {:junit_formatter, "~> 3.1", only: [:test]},
-      {:credo, "~> 1.6", only: [:dev, :test], runtime: false},
+      {:junit_formatter, "~> 3.4", only: [:test]},
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:uuid, github: "okeuday/uuid", only: [:dev, :test]}
     ]
   end
