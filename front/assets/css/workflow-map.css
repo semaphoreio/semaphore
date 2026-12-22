@@ -971,7 +971,7 @@ a.wf-map-triggered:hover {
 }
 
 .wf-map-pipeline-meta:has(+ .wf-map-pipeline-params) {
-  flex-shrink: 1000;
+  flex-shrink: 100000;
   max-width: 40%;
 }
 
