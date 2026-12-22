@@ -73,6 +73,7 @@ const STYLE = `
 // ---------------------------------------------------------------- shared tooltip
 
 let tipEl = null;
+let onResize = null;
 function tip(html, ev) {
   if (!tipEl || !document.body.contains(tipEl)) { tipEl = el("div", "jrm-tip dn"); document.body.appendChild(tipEl); }
   if (!html) return tipEl.classList.add("dn");
@@ -254,7 +255,9 @@ function Charts(root, { series, commands, duration, memTotal, onRange }) {
     u.over.addEventListener("mouseleave", () => tip(null));
     charts.push(u);
   });
-  window.addEventListener("resize", () => charts.forEach((u) => u.setSize({ width: width(), height: 150 })));
+  if (onResize) window.removeEventListener("resize", onResize);
+  onResize = () => charts.forEach((u) => u.setSize({ width: width(), height: 150 }));
+  window.addEventListener("resize", onResize);
 
   return {
     setRange(min, max) {
@@ -482,9 +485,14 @@ function render(root, data) {
 
 let poller = null;
 
+function stopPoller() {
+  if (poller) poller.stop();
+  poller = null;
+}
+
 // A running job: render what is there, then append new entries until the job finished.
 function follow(root, data) {
-  if (poller) poller.stop();
+  stopPoller();
   let view = data.mode === "live" ? LiveView(root, { ...(data.job || {}), entries: data.entries }) : null;
   poller = Poller({
     jobId: data.job_id,
@@ -502,11 +510,12 @@ function follow(root, data) {
         .then((next) => render(root, next));
     },
   }).start();
-  window.addEventListener("pagehide", () => poller && poller.stop(), { once: true });
+  window.addEventListener("pagehide", stopPoller);
 }
 
 export const JobResources = {
   init(root, data) {
+    JobResources.stop();
     if (!root || !data) return;
     root.classList.add("jrm-res");
     if (!document.getElementById("jrm-res-style")) {
@@ -517,6 +526,13 @@ export const JobResources = {
     }
     if (data.running && (data.mode === "live" || data.mode === "none")) return follow(root, data);
     render(root, data);
+  },
+  // Releases the page before Turbo swaps it out: the poller and the window listeners.
+  stop() {
+    stopPoller();
+    window.removeEventListener("pagehide", stopPoller);
+    if (onResize) window.removeEventListener("resize", onResize);
+    onResize = null;
   },
 };
 

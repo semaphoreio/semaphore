@@ -876,10 +876,10 @@ defmodule FrontWeb.PipelineView do
 
   @doc """
   Marks a job box for the job resources side bar (the icon is added on the client).
-  Empty unless the feature is enabled for the organization.
+  Empty unless the feature is enabled and the viewer has project.view.
   """
   def job_resources_data(job, conn) do
-    if Front.JobMetrics.enabled?(conn.assigns[:organization_id]) do
+    if Front.JobMetrics.visible?(conn) do
       [job_resources_id: job_link_id(job)]
     else
       []
