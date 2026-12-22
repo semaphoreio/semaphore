@@ -130,12 +130,15 @@ defmodule HooksReceiver.Router.Test do
 
   defp get_base_route, do: HTTPoison.get(url(), headers())
 
+  # `dead_letter_queue` has its default value. It is read at run time, because the compiler
+  # warns about a literal one.
   defmodule TestConsumer.Bitbucket do
     use Tackle.Consumer,
       url: System.get_env("RABBITMQ_URL"),
       exchange: "received_webhooks_exchange",
       routing_key: "bitbucket",
-      service: "test-service"
+      service: "test-service",
+      dead_letter_queue: Application.get_env(:hooks_receiver, :test_dead_letter_queue, true)
 
     def handle_message(message) do
       struct = message |> ReceivedWebhook.decode()
@@ -161,7 +164,8 @@ defmodule HooksReceiver.Router.Test do
       url: System.get_env("RABBITMQ_URL"),
       exchange: "received_webhooks_exchange",
       routing_key: "gitlab",
-      service: "test-service"
+      service: "test-service",
+      dead_letter_queue: Application.get_env(:hooks_receiver, :test_dead_letter_queue, true)
 
     def handle_message(message) do
       struct = message |> ReceivedWebhook.decode()
