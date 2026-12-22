@@ -1,8 +1,9 @@
 import { ComponentChildren } from "preact";
 import type {} from "../custom_types/time_ago";
 import { useState } from "preact/hooks";
-import { Block, Job, Pipeline, STATUSES, STATUS_LABEL, Status, blockStatus, blockSummary, countJobs, formatAgo, formatDuration, stopReason } from "./model";
-import { focus, hits, now, query } from "./store";
+import { Block, Job, Pipeline, STATUSES, STATUS_LABEL, Status, blockStatus, blockSummary, countJobs, formatAgo, formatDuration, paramsOf, stopReason } from "./model";
+import { focus, hits, now, popover, query, togglePopover } from "./store";
+import { JOB_ROW_H, jobRows } from "./lines";
 
 export const StatusIcon = ({ status, size = 16 }: { status: Status, size?: number, }) => {
   const fill = { style: { fill: `var(--wf-map-${status})` } };
@@ -114,26 +115,27 @@ export const Duration = ({ start, end, running }: { start: number | null, end: n
   return <span className="wf-map-time">{seconds === null ? `--:--` : formatDuration(seconds)}</span>;
 };
 
-export const JobRow = ({ job }: { job: Job, }) => {
+export const JobRow = ({ job, text = job.name, height }: { job: Job, text?: string, height?: number, }) => {
   const h = hits.value;
   const f = focus.value;
   const flash = f?.kind === `job` && f.id === job.key;
-  const cls = [`wf-map-job`, h.active && !h.jobs.has(job) ? `dim` : ``, h.active && h.jobs.has(job) ? `hit` : ``, flash ? `flash` : ``].join(` `);
+  const cls = [`wf-map-job`, job.status === `failed` ? `failed` : ``, h.active && !h.jobs.has(job) ? `dim` : ``, h.active && h.jobs.has(job) ? `hit` : ``, flash ? `flash` : ``].join(` `);
   const body = (
     <>
       <StatusIcon status={job.status} size={14}/>
       <Name className="wf-map-job-name">
-        <Highlight text={job.name}/>
+        <Highlight text={text}/>
       </Name>
       {job.reused ? <span className="wf-map-time">reused</span> : <Duration start={job.startedAt} end={job.finishedAt} running={job.status === `running`}/>}
     </>
   );
-  return job.id ? (
-    <a className={cls} href={`/jobs/${job.id}`} draggable={false} key={flash ? `${job.key}:${f.seq}` : job.key} onClick={(e) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.preventDefault(), plainClick(e, () => window.location.assign(`/jobs/${job.id}`)))}>
+  const href = job.url ?? (job.id && `/jobs/${job.id}`);
+  return href ? (
+    <a className={cls} style={{ height }} title={text === job.name ? undefined : job.name} href={href} draggable={false} key={flash ? `${job.key}:${f.seq}` : job.key} onClick={(e) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.preventDefault(), plainClick(e, () => window.location.assign(href)))}>
       {body}
     </a>
   ) : (
-    <div className={cls} key={job.key}>
+    <div className={cls} style={{ height }} title={text === job.name ? undefined : job.name} key={job.key}>
       {body}
     </div>
   );
@@ -151,31 +153,16 @@ export const StatusBar = ({ jobs }: { jobs: Job[], }) => {
   );
 };
 
-export const AFTER_INFO = `Runs after the pipeline completes`;
-
-const AfterInfo = () => (
-  <span
-    className="material-symbols-outlined wf-map-after-info"
-    role="img"
-    aria-label={AFTER_INFO}
-    data-tippy-content={AFTER_INFO}
-    onClick={(e) => e.stopPropagation()}
-  >
-    info
-  </span>
-);
-
 export const BlockSummary = ({ block, onClick }: { block: Block, onClick: () => void, }) => {
   const f = focus.value;
   return (
-    <button className={`wf-map-summary ${f && (f.id === block.id || f.id.startsWith(`${block.id}#`)) ? `focused` : ``}`} aria-expanded={false} onClick={(e) => plainClick(e, onClick)}>
+    <button className={`wf-map-summary ${blockStatus(block) === `failed` ? `failed` : ``} ${f && (f.id === block.id || f.id.startsWith(`${block.id}#`)) ? `focused` : ``}`} aria-expanded={false} onClick={(e) => plainClick(e, onClick)}>
       <span className="wf-map-summary-name">
         <Chevron open={false}/>
         <StatusIcon status={blockStatus(block)}/>
         <Name className="wf-map-block-name">
           <Highlight text={block.name}/>
         </Name>
-        {block.after && <AfterInfo/>}
       </span>
       <StatusBar jobs={block.jobs}/>
       <span className="wf-map-summary-meta">{blockSummary(block)}</span>
@@ -189,30 +176,98 @@ export const BlockCard = ({ block, onHeaderClick }: { block: Block, onHeaderClic
   const focused = f && (f.id === block.id || f.id.startsWith(`${block.id}#`));
   const st = blockStatus(block);
   return (
-    <div className={`wf-map-block ${h.active && !h.blocks.has(block) ? `dim` : ``} ${focused ? `focused` : ``}`}>
+    <div className={`wf-map-block ${st === `failed` ? `failed` : ``} ${h.active && !h.blocks.has(block) ? `dim` : ``} ${focused ? `focused` : ``}`}>
       <button className="wf-map-block-head" aria-expanded={true} onClick={(e) => plainClick(e, () => onHeaderClick?.())}>
         <Chevron open/>
         <StatusIcon status={st}/>
         <Name className="wf-map-block-name">
           <Highlight text={block.name}/>
         </Name>
-        {block.after && <AfterInfo/>}
       </button>
-      {block.jobs.map((j) => (
-        <JobRow key={j.key} job={j}/>
-      ))}
+      {jobRows(block).rows.map((r) =>
+        r.job ? (
+          <JobRow key={r.job.key} job={r.job} text={r.text} height={r.h > JOB_ROW_H ? r.h : undefined}/>
+        ) : (
+          <div key={`group:${r.text}`} className="wf-map-job-group" style={{ height: r.h }} title={r.text}>
+            {r.text}
+          </div>
+        )
+      )}
     </div>
   );
 };
 
-export const PipelineTitle = ({ p }: { p: Pipeline, }) => (
+export const PipelineTitle = ({ p, number }: { p: Pipeline, number?: number, }) => (
   <span className="wf-map-title">
     <Name className="wf-map-title-name">
       <Highlight text={p.name}/>
     </Name>
-    {p.attempt > 1 && <span className="wf-map-attempt">#{p.attempt}</span>}
+    {(number || p.attempt > 1) && <span className="wf-map-attempt">#{number ?? p.attempt}</span>}
   </span>
 );
+
+export const PARAMS_SHOWN = 2;
+
+export const differingParams = (runs: Pipeline[]) => {
+  const names = new Set(runs.flatMap((r) => paramsOf(r).map((v) => v.name)));
+  return new Set([...names].filter((name) => new Set(runs.map((r) => paramsOf(r).find((v) => v.name === name)?.value ?? ``)).size > 1));
+};
+
+export const Params = ({ p, className, query = ``, first = new Set(), menu = false }: { p: Pipeline, className: string, query?: string, first?: Set<string>, menu?: boolean, }) => {
+  const all = paramsOf(p);
+  if (!all.length) return null;
+  const rank = (v: { name: string, value: string, }) => (query && `${v.name}=${v.value}`.toLowerCase().includes(query) ? 0 : first.has(v.name) ? 1 : 2);
+  const shown = [...all].sort((a, b) => rank(a) - rank(b));
+  const tip = all.map((v) => `${v.name}=${v.value}`).join(`\n`);
+  const rest = all.length - PARAMS_SHOWN;
+  return (
+    <span className={className} title={menu ? undefined : tip}>
+      <span className="wf-map-params-list" title={menu ? tip : undefined}>
+        {shown.slice(0, PARAMS_SHOWN).map((v) => (
+          <span key={v.name} className="wf-map-param">
+            <span className="wf-map-param-name">{v.name}=</span>
+            <span className="wf-map-param-value">{v.value}</span>
+          </span>
+        ))}
+      </span>
+      {rest > 0 && !menu && <span className="wf-map-params-more">+{rest} more</span>}
+      {menu && (
+        <button
+          className="wf-map-params-more"
+          data-popover-trigger=""
+          aria-haspopup="dialog"
+          aria-label={rest > 0 ? undefined : `Show all parameters`}
+          aria-expanded={popover.value?.kind === `params` && popover.value.id === p.id}
+          onClick={(e) => {
+            e.stopPropagation();
+            togglePopover(`params`, p.id, e.currentTarget);
+          }}
+        >
+          {rest > 0 ? `+${rest} more` : `all`}
+        </button>
+      )}
+    </span>
+  );
+};
+
+export const latestRerun = (p: Pipeline): Pipeline | null => {
+  const reruns = (q: Pipeline): Pipeline[] => q.children.filter((c) => c.trigger === `PIPELINE_PARTIAL_RERUN`).flatMap((c) => [c, ...reruns(c)]);
+  return reruns(p).reduce<Pipeline | null>((a, c) => (!a || (c.createdAt ?? 0) >= (a.createdAt ?? 0) ? c : a), null);
+};
+
+export const rerunLabel = (rerun: Pipeline) => `Failed jobs rerun: ${STATUS_LABEL[rerun.status].toLowerCase()}`;
+
+export const RerunMark = ({ p, tip = true }: { p: Pipeline, tip?: boolean, }) => {
+  const last = latestRerun(p);
+  if (!last) return null;
+  const label = rerunLabel(last);
+  return (
+    <span className="wf-map-rerun-mark" role="img" aria-label={label} data-tippy-content={tip ? label : undefined}>
+      <span className="material-symbols-outlined" aria-hidden="true">replay</span>
+      <StatusIcon status={last.status} size={12}/>
+    </span>
+  );
+};
 
 export const TimeAgo = ({ at }: { at: number, }) => {
   const datetime = new Date(at * 1000).toISOString();

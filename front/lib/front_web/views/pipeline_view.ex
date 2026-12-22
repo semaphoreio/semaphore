@@ -635,7 +635,11 @@ defmodule FrontWeb.PipelineView do
               result: event.result,
               auto: event.auto_triggered,
               triggered_at: event.triggered_at,
-              author: event.author && event.author.name
+              author: event.author && event.author.name,
+              author_avatar:
+                if(event.author && event.author.github_uid not in [nil, ""],
+                  do: event.author.avatar_url
+                )
             }
           end)
       }

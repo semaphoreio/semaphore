@@ -1,5 +1,5 @@
 import ElkConstructor, { ELK, ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
-import { Block, Pipeline, Workflow } from "./model";
+import { Block, Pipeline, Promotion, Workflow } from "./model";
 import { BLOCK, BLOCK_GAP } from "./lines";
 
 export interface Box {
@@ -19,14 +19,43 @@ export interface MapLayout {
   blocks: Map<string, Box>;
   routes: Map<string, Point[]>;
   labels: Map<string, Point>;
+  groups: Map<string, Box>;
 }
 
+export const GROUP = { w: 340, row: 28, gap: 2, foot: 28 };
+export const rowTop = (i: number) => i * (GROUP.row + GROUP.gap);
+export const GROUP_ROWS = 10;
+export const groupRows = (promotion: Promotion, isOpen: (p: Pipeline) => boolean) => promotion.pipelines.filter((p, i) => i < GROUP_ROWS || isOpen(p) || p.children.length > 0);
+const INLINE = { "elk.edgeLabels.inline": `true` };
+
+export const runNumber = (promotion: Promotion, run: Pipeline) => [...promotion.pipelines].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)).indexOf(run) + 1;
+
+export function groupOf(p: Pipeline) {
+  if (!p.parent || p.trigger === `PIPELINE_PARTIAL_RERUN`) return null;
+  const promotion = p.parent.promotions?.find((x) => x.pipelines.includes(p));
+  return promotion && promotion.pipelines.length > 1 ? { id: `group:${p.parent.id}:${promotion.name}`, promotion, parent: p.parent, number: runNumber(promotion, p) } : null;
+}
+
+export function groupLabel(promotion: Promotion) {
+  const people = [...new Set(promotion.events.filter((e) => !e.auto).map((e) => e.author ?? `someone`))];
+  const by = people.length === 0 ? `auto-promoted` : people.length === 1 ? `by ${people[0]}` : `by ${people.length} people`;
+  return promotion.pipelines.some((p) => p.name.toLowerCase() !== promotion.name.toLowerCase()) ? `${promotion.name} · ${by}` : by;
+}
+
+export type Tab = `init` | `run` | `after`;
+
+export const tabBlocks = (p: Pipeline, tab: Tab): Block[] =>
+  tab === `init` && p.initBlock ? [p.initBlock] : tab === `after` && p.blocks?.some((b) => b.after) ? p.blocks.filter((b) => b.after) : (p.blocks ?? []).filter((b) => !b.after);
+
+const tabsOf = (p: Pipeline): Tab[] => [`run`, ...(p.initBlock ? [`init` as Tab] : []), ...(p.blocks?.some((b) => b.after) ? [`after` as Tab] : [])];
+
 export function promotionLabel(p: Pipeline) {
-  const promotion = p.trigger === `PIPELINE_PARTIAL_RERUN` ? null : p.parent?.promotions?.find((x) => x.pipelines.includes(p));
+  if (p.trigger === `PIPELINE_PARTIAL_RERUN`) return `partial rerun`;
+  const promotion = p.parent?.promotions?.find((x) => x.pipelines.includes(p));
   if (!promotion) return null;
   const event = promotion.events.find((e) => e.pipeline_id === p.id);
   const name = promotion.name.toLowerCase() === p.name.toLowerCase() ? null : promotion.name;
-  const by = event && !event.auto && event.author ? `by ${event.author}` : null;
+  const by = event?.auto ? `auto-promoted` : event?.author ? `by ${event.author}` : null;
   return [name, by].filter(Boolean).join(` · `) || null;
 }
 
@@ -35,7 +64,7 @@ export const MIN_OPEN_W = 460;
 const LABEL = { width: 160, height: 20 };
 const LAYER_GAP = 64;
 const ASPECT = 2.4;
-const INIT_TAB = 10;
+const TABS = 30;
 
 let elk: ELK | null = null;
 const innerCache = new Map<string, Promise<ElkNode>>();
@@ -70,7 +99,7 @@ function component(p: Pipeline, blocks: Block[], size: (b: Block) => { w: number
         "elk.padding": `[top=0,left=0,bottom=0,right=0]`,
       },
       children: blocks.map((b, i) => ({ id: b.id, width: sizes[i].w, height: sizes[i].h })),
-      edges: blocks.flatMap((b) => b.deps.map((d) => ({ id: `${d.id}->${b.id}`, sources: [d.id], targets: [b.id] }))),
+      edges: blocks.flatMap((b) => b.deps.filter((d) => blocks.includes(d)).map((d) => ({ id: `${d.id}->${b.id}`, sources: [d.id], targets: [b.id] }))),
     });
     layout.catch(() => innerCache.delete(key));
     innerCache.set(key, layout);
@@ -81,8 +110,8 @@ function component(p: Pipeline, blocks: Block[], size: (b: Block) => { w: number
 const sectionPoints = (e: ElkExtendedEdge, dx: number, dy: number): Point[] =>
   (e.sections ?? []).flatMap((s) => [s.startPoint, ...(s.bendPoints ?? []), s.endPoint]).map((pt) => ({ x: pt.x + dx, y: pt.y + dy }));
 
-async function inner(p: Pipeline, size: (b: Block) => { w: number, h: number, }, top: number) {
-  const blocks = (p.blocks ?? []).filter((b) => !b.after);
+async function inner(p: Pipeline, size: (b: Block) => { w: number, h: number, }, top: number, tab: Tab) {
+  const blocks = tabBlocks(p, tab);
   const group = new Map(blocks.map((b) => [b, b]));
   const find = (b: Block): Block => (group.get(b) === b ? b : find(group.get(b)));
   blocks.forEach((b) => b.deps.forEach((d) => group.has(d) && group.set(find(b), find(d))));
@@ -122,11 +151,28 @@ export async function layoutMap(
   isOpen: (p: Pipeline) => boolean,
   blockSize: (b: Block) => { w: number, h: number, },
   closed: { w: number, h: number, },
-  band: (p: Pipeline) => number,
-  head: (p: Pipeline) => number = () => 0
+  head: (p: Pipeline) => number = () => 0,
+  tab: (p: Pipeline) => Tab = () => `run`
 ): Promise<MapLayout> {
-  const top = (p: Pipeline) => PIPE_PAD.top + head(p) + (p.initJob ? INIT_TAB : 0);
-  const inners = await Promise.all(wf.pipelines.map((p) => (isOpen(p) && p.blocks?.some((b) => !b.after) ? inner(p, blockSize, top(p) + band(p)) : null)));
+  const perTab = await Promise.all(
+    wf.pipelines.map((p) => (isOpen(p) && p.blocks?.some((b) => !b.after) ? Promise.all(tabsOf(p).map((t) => inner(p, blockSize, PIPE_PAD.top + head(p) + (tabsOf(p).length > 1 ? TABS : 0), t))) : null))
+  );
+  const inners = perTab.map((all, i) => all && all[Math.max(0, tabsOf(wf.pipelines[i]).indexOf(tab(wf.pipelines[i])))]);
+  const room = perTab.map((all) => all && { width: Math.max(MIN_OPEN_W, ...all.map((g) => g.width)), height: Math.max(...all.map((g) => g.height)) });
+  const groups = [...new Map(wf.pipelines.map(groupOf).filter(Boolean).map((g) => [g.id, g])).values()];
+  const size = new Map(wf.pipelines.map((p, i) => [p.id, room[i] ? { w: room[i].width, h: room[i].height } : closed]));
+  const frames = new Map(
+    groups.map((g) => {
+      const rows = groupRows(g.promotion, isOpen);
+      return [g.id, { w: GROUP.w, h: rowTop(rows.length) + GROUP.foot, rows }];
+    })
+  );
+  const out = (p: Pipeline) => {
+    const g = groupOf(p);
+    return g && !isOpen(p) ? `${g.id}/${p.id}` : p.id;
+  };
+  const placed = new Set<string>();
+  const linked = new Set<string>();
   const outer = await elk.layout({
     id: `workflow`,
     layoutOptions: {
@@ -138,27 +184,51 @@ export async function layoutMap(
       "elk.layered.considerModelOrder.strategy": `NODES_AND_EDGES`,
       "elk.layered.nodePlacement.strategy": `BRANDES_KOEPF`,
     },
-    children: wf.pipelines.map((p, i) => {
-      const g = inners[i];
-      return { id: p.id, width: g ? Math.max(MIN_OPEN_W, g.width) : closed.w, height: g ? g.height : closed.h };
+    children: wf.pipelines.flatMap((p): ElkNode[] => {
+      const g = groupOf(p);
+      const own = !g || isOpen(p) ? [{ id: p.id, width: size.get(p.id).w, height: size.get(p.id).h }] : [];
+      if (!g || placed.has(g.id)) return own;
+      placed.add(g.id);
+      const f = frames.get(g.id);
+      return [
+        {
+          id: g.id,
+          width: f.w,
+          height: f.h,
+          layoutOptions: { "elk.portConstraints": `FIXED_POS` },
+          ports: [
+            { id: `${g.id}/in`, x: 0, y: GROUP.row / 2, width: 0, height: 0 },
+            ...f.rows.map((r, i) => ({ id: `${g.id}/${r.id}`, x: f.w, y: rowTop(i) + GROUP.row / 2, width: 0, height: 0 })),
+          ],
+        },
+        ...own,
+      ];
     }),
-    edges: [
-      ...wf.pipelines
-        .filter((p) => p.parent)
-        .map((p): ElkExtendedEdge => {
-          const label = promotionLabel(p);
-          return {
-            id: `${p.parent.id}=>${p.id}`,
-            sources: [p.parent.id],
-            targets: [p.id],
-            labels: label ? [{ text: label, ...LABEL }] : [],
-          };
-        }),
-    ],
+    edges: wf.pipelines
+      .filter((p) => p.parent)
+      .flatMap((p): ElkExtendedEdge[] => {
+        const g = groupOf(p);
+        const opened: ElkExtendedEdge[] = g && isOpen(p) ? [{ id: `${g.id}=>${p.id}`, sources: [`${g.id}/${p.id}`], targets: [p.id] }] : [];
+        if (g && linked.has(g.id)) return opened;
+        if (g) linked.add(g.id);
+        const label = g ? groupLabel(g.promotion) : promotionLabel(p);
+        return [
+          {
+            id: `${p.parent.id}=>${g ? g.id : p.id}`,
+            sources: [out(p.parent)],
+            targets: [g ? `${g.id}/in` : p.id],
+            labels: label ? [{ text: label, ...LABEL, layoutOptions: INLINE }] : [],
+          },
+          ...opened,
+        ];
+      }),
   });
 
-  const layout: MapLayout = { pipelines: new Map(), blocks: new Map(), routes: new Map(), labels: new Map() };
-  for (const c of outer.children ?? []) layout.pipelines.set(c.id, { x: c.x, y: c.y, w: c.width, h: c.height, open: false });
+  const layout: MapLayout = { pipelines: new Map(), blocks: new Map(), routes: new Map(), labels: new Map(), groups: new Map() };
+  for (const c of outer.children ?? []) {
+    if (frames.has(c.id)) layout.groups.set(c.id, { x: c.x, y: c.y, w: c.width, h: c.height });
+    else layout.pipelines.set(c.id, { x: c.x, y: c.y, w: c.width, h: c.height, open: false });
+  }
   for (const e of outer.edges ?? []) {
     layout.routes.set(e.id, sectionPoints(e, 0, 0));
     const l = e.labels?.[0];
@@ -169,8 +239,6 @@ export async function layoutMap(
     const p = wf.pipelines[i];
     const box = layout.pipelines.get(p.id);
     box.open = true;
-    const after = p.blocks.find((b) => b.after);
-    if (after) layout.blocks.set(after.id, { x: PIPE_PAD.side, y: top(p), ...blockSize(after) });
     g.blocks.forEach((b, id) => layout.blocks.set(id, b));
     g.routes.forEach((pts, id) => layout.routes.set(id, pts.map((pt) => ({ x: pt.x + box.x, y: pt.y + box.y }))));
   });
