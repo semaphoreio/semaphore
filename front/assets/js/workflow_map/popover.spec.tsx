@@ -436,6 +436,11 @@ describe(`all parameters of a run, from the rows of a group and of the runs list
     await act(() => more(`group`).click());
     expect(panel()).to.equal(null);
     await point(more(`group`), `mouseenter`);
+    await act(() => more(`group`).click());
+    await act(() => more(`group`).click());
+    await wait(300);
+    expect(panel()).to.equal(null);
+    await point(more(`group`), `mouseenter`);
     await wait(300);
     expect(panel()).to.not.equal(null);
     expect(document.activeElement).to.equal(document.body);
@@ -453,7 +458,9 @@ describe(`all parameters of a run, from the rows of a group and of the runs list
     };
     await rest();
     await point(root, `pointerover`);
-    await wait(80);
+    await wait(40);
+    await point(root.querySelector(`.wf-map-group`), `pointerover`);
+    await wait(40);
     await point(panel().querySelector(`dd`), `pointerover`);
     await wait(300);
     expect(panel()).to.not.equal(null);
