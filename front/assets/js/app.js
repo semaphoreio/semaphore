@@ -582,6 +582,8 @@ export var App = {
     Pollman.stop();
     Timer.stop();
     DiagramDrag.stop();
+    JobMetricsSidebar.stop();
+    JobResources.stop();
     unmountIslands();
 
     if (window.auditCsvExport) {
