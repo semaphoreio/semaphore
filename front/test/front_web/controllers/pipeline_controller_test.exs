@@ -342,4 +342,71 @@ defmodule FrontWeb.PipelineControllerTest do
       assert json_response(conn, 200)["pipeline_id"] != nil
     end
   end
+
+  describe "switch => deployment target message" do
+    setup do
+      org = Support.Stubs.DB.first(:organizations)
+      user = Support.Stubs.DB.first(:users)
+
+      Support.Stubs.Feature.enable_feature(org.id, :deployment_targets)
+      Support.Stubs.Billing.set_org_defaults(org.id)
+      Support.Stubs.PermissionPatrol.allow_everything(org.id, user.id)
+
+      :ok
+    end
+
+    test "encodes the message around the target link", %{
+      conn: conn,
+      workflow_id: workflow_id,
+      pipeline_id: pipeline_id
+    } do
+      add_target_with_message(
+        :BANNED_OBJECT,
+        ~s|Deployments from branch "<b>x</b>" to %{deployment_target} are forbidden|
+      )
+
+      html = get_switch(conn, workflow_id, pipeline_id)
+
+      assert html =~
+               ~s|Deployments from branch &quot;&lt;b&gt;x&lt;/b&gt;&quot; to <a href="/projects/|
+
+      assert html =~ ">ProductionDT</a> Deployment Target are forbidden"
+      refute html =~ "<b>x</b>"
+    end
+
+    test "keeps the target link in the message", %{
+      conn: conn,
+      workflow_id: workflow_id,
+      pipeline_id: pipeline_id
+    } do
+      add_target_with_message(:SYNCING_TARGET, "%{deployment_target} is syncing, please wait")
+
+      html = get_switch(conn, workflow_id, pipeline_id)
+
+      assert html =~
+               ~r|<a href="/projects/[^"]+/deployments">ProductionDT</a> Deployment Target is syncing, please wait|
+    end
+  end
+
+  defp add_target_with_message(reason, message) do
+    switch = DB.first(:switches)
+    Support.Stubs.Switch.remove_all_targets(switch)
+
+    Support.Stubs.Switch.add_target(switch,
+      name: "Deploy to Production",
+      dt_description: %{
+        target_id: Support.Stubs.UUID.gen(),
+        target_name: "ProductionDT",
+        access: %{allowed: false, reason: reason, message: message}
+      }
+    )
+  end
+
+  defp get_switch(conn, workflow_id, pipeline_id) do
+    switch = DB.first(:switches)
+
+    conn
+    |> get("/workflows/#{workflow_id}/pipelines/#{pipeline_id}/switches/#{switch.id}")
+    |> html_response(200)
+  end
 end

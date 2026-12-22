@@ -4,7 +4,7 @@
       <div class="b mb1">Project</div>
       <div class="mb1">
         <% {:safe, provider_icon} = icon(@project, class: "v-mid mr1", width: "16") %>
-        <%= link raw(provider_icon <> human_accessible_repo_name(@project)),
+        <%= link raw(provider_icon <> escape_unsafe_string(human_accessible_repo_name(@project))),
             to: human_accessible_repository_url(@project),
             class: "link dark-gray underline-hover flex items-center"
        %>

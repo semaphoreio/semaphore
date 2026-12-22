@@ -26,6 +26,25 @@ defmodule FrontWeb.ProjectOnboardingControllerTest do
     ]
   end
 
+  describe "GET onboarding_index" do
+    test "encodes the stage from the path in the page config", %{
+      conn: conn,
+      organization: organization,
+      user: user,
+      project: project
+    } do
+      Support.Stubs.PermissionPatrol.allow_everything(organization.id, user.id)
+
+      html =
+        conn
+        |> get("/x/projects/#{project.name}/onboarding/%3Cb%3Ex%3C%2Fb%3E")
+        |> html_response(200)
+
+      assert html =~ ~s|"stage":["\\u003Cb\\u003Ex\\u003C/b\\u003E"]|
+      refute html =~ "<b>x</b>"
+    end
+  end
+
   describe "GET invite_collaborators" do
     test "returns 200", %{conn: conn, project: project} do
       conn =

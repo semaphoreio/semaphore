@@ -38,8 +38,10 @@ defmodule FrontWeb.BillingController do
   @top_projects_count 5
 
   def index(conn, _params) do
+    js = if conn.assigns.permissions["organization.plans_and_billing.view"], do: :billingDashboard
+
     conn
-    |> assign(:js, :billingDashboard)
+    |> assign(:js, js)
     |> assign(:title, "Plans & Billing・Semaphore")
     |> render("index.html", permissions: conn.assigns.permissions)
   end
@@ -296,9 +298,23 @@ defmodule FrontWeb.BillingController do
           "Failed to update addon: #{inspect(error)} [org_id=#{org_id}] [addon=#{addon_name}] [enabled=#{enabled}]"
         )
 
+        message =
+          case error do
+            %GRPC.RPCError{status: 9, message: message}
+            when is_binary(message) and message != "" ->
+              try do
+                URI.decode(message)
+              rescue
+                ArgumentError -> message
+              end
+
+            _ ->
+              "Failed to update addon."
+          end
+
         conn
         |> put_status(422)
-        |> json(%{ok: false, error: "Failed to update addon."})
+        |> json(%{ok: false, error: message})
     end
   end
 

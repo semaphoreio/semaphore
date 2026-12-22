@@ -197,7 +197,9 @@ defmodule AuthTest do
                 [
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
-                  {"x-semaphore-org-id", @org_id}
+                  {"x-semaphore-org-id", @org_id},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -222,7 +224,9 @@ defmodule AuthTest do
                 [
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "open-restricted-org"},
-                  {"x-semaphore-org-id", @open_restricted_org_id}
+                  {"x-semaphore-org-id", @open_restricted_org_id},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -260,7 +264,9 @@ defmodule AuthTest do
                 [
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "closed-restricted-org"},
-                  {"x-semaphore-org-id", @closed_restricted_org_id}
+                  {"x-semaphore-org-id", @closed_restricted_org_id},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
   end
@@ -275,7 +281,9 @@ defmodule AuthTest do
                 [
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
-                  {"x-semaphore-org-id", @org_id}
+                  {"x-semaphore-org-id", @org_id},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
   end
@@ -290,7 +298,9 @@ defmodule AuthTest do
                 [
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
-                  {"x-semaphore-org-id", @org_id}
+                  {"x-semaphore-org-id", @org_id},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
   end
@@ -305,7 +315,9 @@ defmodule AuthTest do
                 [
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
-                  {"x-semaphore-org-id", @org_id}
+                  {"x-semaphore-org-id", @org_id},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
   end
@@ -454,7 +466,8 @@ defmodule AuthTest do
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
                   {"x-semaphore-org-id", @org_id},
-                  {"x-semaphore-user-anonymous", "true"}
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -468,7 +481,8 @@ defmodule AuthTest do
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
                   {"x-semaphore-org-id", @org_id},
-                  {"x-semaphore-user-anonymous", "true"}
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -492,7 +506,8 @@ defmodule AuthTest do
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
                   {"x-semaphore-org-id", @org_id},
-                  {"x-semaphore-user-anonymous", "true"}
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -507,7 +522,8 @@ defmodule AuthTest do
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
                   {"x-semaphore-org-id", @org_id},
-                  {"x-semaphore-user-anonymous", "true"}
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -604,7 +620,8 @@ defmodule AuthTest do
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
                   {"x-semaphore-org-id", @org_id},
-                  {"x-semaphore-user-anonymous", "true"}
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -658,7 +675,8 @@ defmodule AuthTest do
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "open-restricted-org"},
                   {"x-semaphore-org-id", @open_restricted_org_id},
-                  {"x-semaphore-user-anonymous", "true"}
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -697,7 +715,8 @@ defmodule AuthTest do
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "closed-restricted-org"},
                   {"x-semaphore-org-id", @closed_restricted_org_id},
-                  {"x-semaphore-user-anonymous", "true"}
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -740,7 +759,8 @@ defmodule AuthTest do
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
                   {"x-semaphore-org-id", @org_id},
-                  {"x-semaphore-user-anonymous", "true"}
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -857,7 +877,8 @@ defmodule AuthTest do
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
                   {"x-semaphore-org-id", @org_id},
-                  {"x-semaphore-user-anonymous", "true"}
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
   end
@@ -888,7 +909,9 @@ defmodule AuthTest do
                 [
                   {"cache-control", "max-age=0, private, must-revalidate"},
                   {"x-semaphore-org-username", "rt"},
-                  {"x-semaphore-org-id", @org_id}
+                  {"x-semaphore-org-id", @org_id},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -959,7 +982,9 @@ defmodule AuthTest do
       assert sent_resp(conn) ==
                {200,
                 [
-                  {"cache-control", "max-age=0, private, must-revalidate"}
+                  {"cache-control", "max-age=0, private, must-revalidate"},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -982,7 +1007,8 @@ defmodule AuthTest do
                {200,
                 [
                   {"cache-control", "max-age=0, private, must-revalidate"},
-                  {"x-semaphore-user-id", @user_id}
+                  {"x-semaphore-user-id", @user_id},
+                  {"x-semaphore-user-anonymous", "false"}
                 ], ""}
     end
 
@@ -994,7 +1020,9 @@ defmodule AuthTest do
       assert sent_resp(conn) ==
                {200,
                 [
-                  {"cache-control", "max-age=0, private, must-revalidate"}
+                  {"cache-control", "max-age=0, private, must-revalidate"},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -1006,7 +1034,9 @@ defmodule AuthTest do
       assert sent_resp(conn) ==
                {200,
                 [
-                  {"cache-control", "max-age=0, private, must-revalidate"}
+                  {"cache-control", "max-age=0, private, must-revalidate"},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -1029,7 +1059,9 @@ defmodule AuthTest do
                {200,
                 [
                   {"set-cookie", @delete_cookie},
-                  {"cache-control", "max-age=0, private, must-revalidate"}
+                  {"cache-control", "max-age=0, private, must-revalidate"},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
 
@@ -1040,7 +1072,9 @@ defmodule AuthTest do
       assert sent_resp(conn) ==
                {200,
                 [
-                  {"cache-control", "max-age=0, private, must-revalidate"}
+                  {"cache-control", "max-age=0, private, must-revalidate"},
+                  {"x-semaphore-user-anonymous", "true"},
+                  {"x-semaphore-user-id", ""}
                 ], ""}
     end
   end
@@ -1094,7 +1128,8 @@ defmodule AuthTest do
                {200,
                 [
                   {"cache-control", "max-age=0, private, must-revalidate"},
-                  {"x-semaphore-user-id", @user_id}
+                  {"x-semaphore-user-id", @user_id},
+                  {"x-semaphore-user-anonymous", "false"}
                 ], ""}
     end
 
@@ -1148,6 +1183,102 @@ defmodule AuthTest do
 
       assert status == 302
       assert %{"location" => "https://id.semaphoretest.test"} = headers
+    end
+  end
+
+  describe "identity headers on hosts without an organization" do
+    test "an anonymous id. request for an API path is refused with 404 and no identity headers" do
+      conn =
+        conn(:get, "https://id.semaphoretest.test/exauth/api/v1alpha/projects/some-project")
+        |> insert_headers("user-agent": "test-agent", "x-forwarded-for": @random_ip)
+        |> Auth.call([])
+
+      assert conn.status == 404
+      assert get_resp_header(conn, "x-semaphore-user-id") == []
+      assert get_resp_header(conn, "x-semaphore-user-anonymous") == []
+      assert get_resp_header(conn, "x-semaphore-org-id") == []
+    end
+
+    test "id. API paths of the org-only routes are refused with 404" do
+      for path <- [
+            "/exauth/api",
+            "/exauth/api/v1/artifacts/1",
+            "/exauth/api/v1/self_hosted_agents/register",
+            "/exauth/api/v1/logs/1",
+            "/exauth/api/v2/projects"
+          ] do
+        conn =
+          conn(:get, "https://id.semaphoretest.test#{path}")
+          |> insert_headers("user-agent": "test-agent", "x-forwarded-for": @random_ip)
+          |> Auth.call([])
+
+        assert conn.status == 404, path
+      end
+    end
+
+    test "a token-authenticated id. request for an API path is refused with 404" do
+      conn =
+        conn(:get, "https://id.semaphoretest.test/exauth/api/v1alpha/projects")
+        |> insert_headers(
+          authorization: "Token #{@valid_token}",
+          "user-agent": "test-agent",
+          "x-forwarded-for": @random_ip
+        )
+        |> Auth.call([])
+
+      assert conn.status == 404
+      assert get_resp_header(conn, "x-semaphore-user-id") == []
+    end
+
+    test "an anonymous id. OAuth callback gets an empty user id" do
+      conn =
+        conn(:get, "https://id.semaphoretest.test/exauth/oauth/github/callback")
+        |> insert_headers("user-agent": "test-agent", "x-forwarded-for": @random_ip)
+        |> Auth.call([])
+
+      assert conn.status == 200
+      assert get_resp_header(conn, "x-semaphore-user-id") == [""]
+    end
+
+    test "a signed-in id. request for an API path is refused with 404" do
+      cookie = "#{Application.get_env(:auth, :cookie_name)}=#{@valid_cookie}"
+
+      conn =
+        conn(:get, "https://id.semaphoretest.test/exauth/api/v1alpha/projects")
+        |> insert_headers(
+          cookie: cookie,
+          "user-agent": "test-agent",
+          "x-forwarded-for": @random_ip
+        )
+        |> Auth.call([])
+
+      assert conn.status == 404
+      assert get_resp_header(conn, "x-semaphore-user-id") == []
+    end
+
+    test "a signed-in id. request for a non-API path carries the session user" do
+      cookie = "#{Application.get_env(:auth, :cookie_name)}=#{@valid_cookie}"
+
+      conn =
+        conn(:get, "https://id.semaphoretest.test/exauth/oauth/github")
+        |> insert_headers(
+          cookie: cookie,
+          "user-agent": "test-agent",
+          "x-forwarded-for": @random_ip
+        )
+        |> Auth.call([])
+
+      assert conn.status == 200
+      assert get_resp_header(conn, "x-semaphore-user-id") == [@user_id]
+      assert get_resp_header(conn, "x-semaphore-user-anonymous") == ["false"]
+    end
+
+    test "a hooks. request for /github gets an empty user id" do
+      conn = conn(:post, "https://hooks.semaphoretest.test/exauth/github") |> Auth.call([])
+
+      assert conn.status == 200
+      assert get_resp_header(conn, "x-semaphore-user-id") == [""]
+      assert get_resp_header(conn, "x-semaphore-user-anonymous") == ["true"]
     end
   end
 
