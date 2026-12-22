@@ -264,11 +264,15 @@ export const ParamsButton = ({ p, label }: { p: Pipeline, label: string | null, 
       aria-haspopup="dialog"
       aria-label={label === `all` ? `Show all parameters` : `${label} parameters`}
       aria-expanded={popover.value?.by === by}
-      onMouseEnter={(e) => {
+      onMouseMove={(e) => {
+        if (timer.current) return;
         const button = e.currentTarget;
         timer.current = window.setTimeout(() => toggleParams(p.id, by, button, true), HOVER_MS);
       }}
-      onMouseLeave={() => window.clearTimeout(timer.current)}
+      onMouseLeave={() => {
+        window.clearTimeout(timer.current);
+        timer.current = 0;
+      }}
       onClick={(e) => {
         e.stopPropagation();
         window.clearTimeout(timer.current);

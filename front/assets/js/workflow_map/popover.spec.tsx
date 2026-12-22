@@ -424,23 +424,26 @@ describe(`all parameters of a run, from the rows of a group and of the runs list
   });
 
   test(`the mouse resting on the button opens them without taking the focus, passing over it does not, and a click before that opens them at once`, async () => {
-    await point(more(`group`), `mouseenter`);
+    await point(more(`group`), `mousemove`);
     await wait(100);
     await point(more(`group`), `mouseleave`);
     await wait(300);
     expect(panel()).to.equal(null);
-    await point(more(`group`), `mouseenter`);
+    await point(more(`group`), `mouseleave`);
+    await point(more(`group`), `mousemove`);
     await act(() => more(`group`).click());
     await wait(300);
     expect(document.activeElement).to.equal(panel());
     await act(() => more(`group`).click());
     expect(panel()).to.equal(null);
-    await point(more(`group`), `mouseenter`);
+    await point(more(`group`), `mouseleave`);
+    await point(more(`group`), `mousemove`);
     await act(() => more(`group`).click());
     await act(() => more(`group`).click());
     await wait(300);
     expect(panel()).to.equal(null);
-    await point(more(`group`), `mouseenter`);
+    await point(more(`group`), `mouseleave`);
+    await point(more(`group`), `mousemove`);
     await wait(300);
     expect(panel()).to.not.equal(null);
     expect(document.activeElement).to.equal(document.body);
@@ -451,9 +454,34 @@ describe(`all parameters of a run, from the rows of a group and of the runs list
     expect(panel()).to.not.equal(null);
   });
 
+  test(`the button appearing under a mouse that rests does not open them, and after a click or Escape they stay closed until the mouse leaves the button`, async () => {
+    const button = more(`group`);
+    await point(button, `mouseenter`);
+    await wait(300);
+    expect(panel()).to.equal(null);
+    await point(button, `mousemove`);
+    await wait(150);
+    await point(button, `mousemove`);
+    await wait(150);
+    expect(panel()).to.not.equal(null);
+    await key(`Escape`);
+    await point(button, `mousemove`);
+    await wait(300);
+    expect(panel()).to.equal(null);
+    await act(() => button.click());
+    await act(() => button.click());
+    await point(button, `mousemove`);
+    await wait(300);
+    expect(panel()).to.equal(null);
+    await point(button, `mouseleave`);
+    await point(button, `mousemove`);
+    await wait(300);
+    expect(panel()).to.not.equal(null);
+  });
+
   test(`opened by the mouse they stay while it is on them, also after a short way across the map, and close when it leaves or on Escape`, async () => {
     const rest = async () => {
-      await point(more(`group`), `mouseenter`);
+      await point(more(`group`), `mousemove`);
       await wait(300);
     };
     await rest();
@@ -480,7 +508,7 @@ describe(`all parameters of a run, from the rows of a group and of the runs list
       list().value = `ana`;
       list().dispatchEvent(new Event(`input`, { bubbles: true }));
     });
-    await point(more(`run`), `mouseenter`);
+    await point(more(`run`), `mousemove`);
     await wait(300);
     expect([panel() !== null, document.activeElement, list().value]).to.deep.equal([true, list(), `ana`]);
     expect(root.querySelector(`.wf-map-group-filter`).getAttribute(`aria-expanded`)).to.equal(`true`);
@@ -503,12 +531,12 @@ describe(`all parameters of a run, from the rows of a group and of the runs list
 
   test(`the mouse resting on a button does not replace a pop-up that was opened by a click`, async () => {
     await openList();
-    await point(more(`group`), `mouseenter`);
+    await point(more(`group`), `mousemove`);
     await wait(300);
     expect([panel(), popover.value.kind]).to.deep.equal([null, `runs`]);
     await act(() => more(`run`).click());
     const first = panel();
-    await point(more(`run`, 1), `mouseenter`);
+    await point(more(`run`, 1), `mousemove`);
     await wait(300);
     expect(panel()).to.equal(first);
     expect(more(`run`).getAttribute(`aria-expanded`)).to.equal(`true`);
