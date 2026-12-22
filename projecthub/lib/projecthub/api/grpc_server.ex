@@ -356,8 +356,10 @@ defmodule Projecthub.Api.GrpcServer do
              "Add a project owned by #{owner} first."}
         end
 
-      {:error, _} ->
-        :ok
+      # Without a parsable URL there is no owner to check against,
+      # so the request cannot pass the owner gate.
+      {:error, errors} ->
+        {:error, errors}
     end
   end
 
