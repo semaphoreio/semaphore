@@ -144,10 +144,12 @@ defmodule Badges.HttpTest do
 
     test "with a malformed percent code gets an empty 500" do
       capture_log(fn ->
-        for branch <- ["a%", "a%zzb", "a%2"] do
+        for branch <- ["a%", "a%zzb", "a%2", "%%41", "a/b%/c"] do
           assert Http.get("/badges/testproject/branches/#{branch}.svg") == empty(500)
         end
       end)
+
+      refute_received {:describe, _, _}
     end
 
     test "longer than a request line may be gets an empty 414" do
@@ -166,11 +168,20 @@ defmodule Badges.HttpTest do
             {"/badges/a%20b.svg", "a b"},
             {"/badges/a%2Fb.svg", "a/b"},
             {"//badges//c.svg", "c"},
-            {"/badges/d.svg/", "d"}
+            {"/badges/d.svg/", "d"},
+            {"/badges/100%25zz.svg", "100%zz"}
           ] do
         assert Http.get(path) == badge("passed")
         assert_received {:describe, %{name: ^name}, _}
       end
+    end
+
+    test "or in any other path with a malformed percent code gets an empty 500" do
+      capture_log(fn ->
+        for path <- ["/badges/a%zz.svg", "/a%zz", "/is_alive/%"] do
+          assert Http.get(path) == empty(500)
+        end
+      end)
     end
   end
 
@@ -220,6 +231,7 @@ defmodule Badges.HttpTest do
               "key=#{@key}+",
               "key=#{@key}%00",
               "key=#{@key}&key=other",
+              "key=#{@key}&key",
               "key[]=#{@key}",
               "key[]=other&key[]=#{@key}",
               "KEY=#{@key}"
@@ -261,8 +273,35 @@ defmodule Badges.HttpTest do
                badge("passed", "shields")
 
       assert Http.get("/badges/testproject.svg?style=%73hields") == badge("passed", "shields")
-      assert Http.get("/badges/testproject.svg?style") == badge("passed", "semaphore")
-      assert Http.get("/badges/testproject.svg?other=1") == badge("passed", "semaphore")
+      assert Http.get("/badges/testproject.svg?style&style=shields") == badge("passed", "shields")
+
+      for query <- ["style", "style=foo&style", "style&styles=1", "a&style&b", "other=1", "&"] do
+        assert Http.get("/badges/testproject.svg?#{query}") == badge("passed", "semaphore")
+      end
+    end
+  end
+
+  describe "query" do
+    test "with a malformed percent code gets an empty 500 for a badge" do
+      capture_log(fn ->
+        for query <- ["style=%zz", "key=%", "other=%2", "%zz", "a=%25&b=%2z"] do
+          assert Http.get("/badges/testproject.svg?#{query}") == empty(500)
+          assert Http.get("/badges/testproject/branches/a.svg?#{query}") == empty(500)
+        end
+      end)
+    end
+
+    test "with a malformed percent code does not matter where it is not read" do
+      assert %{status: 200} = Http.get("/is_alive?a=%zz")
+      assert Http.get("/badges/testproject?a=%zz") == text(404, @not_found)
+      assert Http.get("/?a=%zz") == text(404, @not_found)
+    end
+
+    test "may be long and have many parameters" do
+      many = Enum.map_join(1..1_000, "&", &"a#{&1}")
+
+      assert Http.get("/badges/testproject.svg?#{many}&style=shields") ==
+               badge("passed", "shields")
     end
   end
 
@@ -297,6 +336,15 @@ defmodule Badges.HttpTest do
       Backend.respond_project(%DescribeResponse{})
       assert Http.get("/badges/project.svg") == text(404, @not_found)
     end
+  end
+
+  test "request writes these log lines and no others" do
+    log = capture_log(fn -> Http.get("/badges/testproject.svg") end)
+    assert Regex.scan(~r/\[\w+\]/, log) == [["[info]"], ["[info]"]]
+    assert log =~ "Metadata: nil"
+
+    log = capture_log(fn -> Http.get("/badges/testproject.svg") end)
+    assert Regex.scan(~r/\[\w+\]/, log) == [["[info]"]]
   end
 
   test "every request is logged with method, path, status and duration" do

@@ -135,6 +135,8 @@ defmodule Badges.GrpcTest do
   end
 
   test "service that can't be reached gets a 404 after 5 seconds" do
+    processes = length(Process.list())
+
     capture_log(fn ->
       unreachable(:plumber_grpc_endpoint)
       pipeline = Task.async(fn -> timed_get("/badges/one.svg") end)
@@ -152,6 +154,8 @@ defmodule Badges.GrpcTest do
     end)
 
     refute_received {:list_keyset, _, _}
+    # Attempts to connect end with the request. A few processes are the server's own.
+    assert_in_delta length(Process.list()), processes, 5
   end
 
   test "connections are closed after the call" do
