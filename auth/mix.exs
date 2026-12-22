@@ -35,6 +35,7 @@ defmodule Auth.Mixfile do
       {:cachex, "~> 3.0"},
       {:httpoison, "~> 0.11", only: [:dev, :test]},
       {:sentry, "~> 8.0"},
+      {:logger_backends, "~> 1.0"},
       {:hackney, "~> 1.20"},
       {:plug_cowboy, "~> 2.7"},
       {:jason, "~> 1.4"},

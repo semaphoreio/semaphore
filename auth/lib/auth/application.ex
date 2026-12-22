@@ -23,7 +23,7 @@ defmodule Auth.Application do
         }
       ] ++ feature_provider(provider)
 
-    {:ok, _} = Logger.add_backend(Sentry.LoggerBackend)
+    {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
 
     opts = [strategy: :one_for_one, name: Auth.Supervisor]
     Supervisor.start_link(children, opts)

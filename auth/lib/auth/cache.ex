@@ -1,8 +1,6 @@
 defmodule Auth.Cache do
   @moduledoc false
 
-  require Logger
-
   def fetch!(key, timeout, callback) do
     case Cachex.fetch(:grpc_api_cache, key, callback) do
       # from cache
