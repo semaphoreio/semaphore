@@ -244,6 +244,15 @@ describe(`map node parts`, () => {
       expect(root.querySelector(`[title]`)).to.equal(null);
     });
 
+    test(`numbers the runs in the order they are listed, also when several started in the same second`, async () => {
+      const ids = [`run1`, `run2`, `run3`];
+      tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), ...ids.map((id) => ({ ...pipeline(id, `ci`), created_at: 1000 }))] };
+      details.value = { ci: detail(`ci`, [...ids].reverse()) };
+      const g = groupOf(pipelineOf(`run1`));
+      await show(<GroupList id={g.id} promotion={g.promotion} at={{ x: 0, y: 0 }}/>);
+      expect(rows().map((r) => r.querySelector(`.wf-map-attempt`).textContent)).to.deep.equal([`#3`, `#2`, `#1`]);
+    });
+
     test(`marks a run whose failed jobs were rerun, with how the latest rerun went`, async () => {
       const g = runs();
       const rerun = (id: string, parent: string, result: string, at: number) => ({ ...pipeline(id, parent, result), trigger: `PIPELINE_PARTIAL_RERUN`, created_at: at });

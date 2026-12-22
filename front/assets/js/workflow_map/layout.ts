@@ -29,7 +29,7 @@ export const GROUP_ROWS = 10;
 export const groupRows = (promotion: Promotion, isOpen: (p: Pipeline) => boolean) => promotion.pipelines.filter((p, i) => i < GROUP_ROWS || isOpen(p) || p.children.length > 0);
 const INLINE = { "elk.edgeLabels.inline": `true` };
 
-export const runNumber = (promotion: Promotion, run: Pipeline) => [...promotion.pipelines].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)).indexOf(run) + 1;
+export const runNumber = (promotion: Promotion, run: Pipeline) => promotion.pipelines.length - promotion.pipelines.indexOf(run);
 
 export function groupOf(p: Pipeline) {
   if (!p.parent || p.trigger === `PIPELINE_PARTIAL_RERUN`) return null;
