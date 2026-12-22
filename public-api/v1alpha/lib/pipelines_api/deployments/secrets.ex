@@ -13,9 +13,11 @@ defmodule PipelinesAPI.Deployments.Secrets do
   alias PipelinesAPI.SecretClient
   alias Util.ToTuple
 
+  def include_secrets?(conn), do: is_true(Map.get(conn.params, "include_secrets", false))
+
   def describe_targets_secrets(response = %{id: _target_id}, conn) do
     Metrics.benchmark("PipelinesAPI.deployments.secrets", ["describe_target_secrets"], fn ->
-      if is_true(Map.get(conn.params, "include_secrets", false)) do
+      if include_secrets?(conn) do
         describe_targets_secrets_(response, conn)
       else
         {:ok, response}
@@ -29,7 +31,7 @@ defmodule PipelinesAPI.Deployments.Secrets do
   def describe_targets_secrets(response, _conn), do: response
 
   defp describe_targets_secrets_(response = %{id: target_id}, conn, hash_secrets? \\ true) do
-    with conn <- Authorize.authorize_manage_project(conn, []),
+    with %Plug.Conn{halted: false} <- Authorize.authorize_manage_project(conn, []),
          {:ok, %{env_vars: env_vars, files: files}} <-
            SecretClient.describe(%{"target_id" => target_id}, conn) do
       response
@@ -37,6 +39,7 @@ defmodule PipelinesAPI.Deployments.Secrets do
       |> Map.put(:files, if(hash_secrets?, do: hash_files(files), else: files))
       |> ToTuple.ok()
     else
+      %Plug.Conn{} -> {:error, {:forbidden, "Permission denied"}}
       err -> err
     end
   end
