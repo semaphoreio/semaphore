@@ -42,6 +42,13 @@ export const RunCounts = ({ passed, failed }: { passed: number, failed: number, 
   </span>
 );
 
+const clearOnEscape = (e: KeyboardEvent, filter: string, setFilter: (text: string) => void) => {
+  if (e.key !== `Escape` || !filter) return;
+  e.preventDefault();
+  e.stopPropagation();
+  setFilter(``);
+};
+
 export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
   const [filter, setFilter] = useState(``);
   const input = useRef<HTMLInputElement>(null);
@@ -70,6 +77,7 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
         aria-label="Filter runs"
         value={filter}
         onInput={(e) => setFilter(e.currentTarget.value)}
+        onKeyDown={(e) => clearOnEscape(e, filter, setFilter)}
       />
       {!runs.length && <p className="wf-map-promotion-none">No run matches “{filter.trim()}”</p>}
       <ul className="wf-map-run-rows" aria-label={`Runs of ${promotion.name}`}>
@@ -130,11 +138,7 @@ export const Promotions = ({ p }: { p: Pipeline, }) => {
           onInput={(e) => setFilter(e.currentTarget.value)}
           onKeyDown={(e) => {
             if (e.key === `Enter`) e.preventDefault();
-            if (e.key === `Escape` && filter) {
-              e.preventDefault();
-              e.stopPropagation();
-              setFilter(``);
-            }
+            clearOnEscape(e, filter, setFilter);
           }}
         />
       )}

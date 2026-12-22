@@ -157,6 +157,21 @@ describe(`runs pop-up of a promotion group`, () => {
     details.value = {};
   });
 
+  test(`clears the filter on the first Escape and closes on the second`, async () => {
+    const escape = () =>
+      act(() => {
+        filter().dispatchEvent(new KeyboardEvent(`keydown`, { key: `Escape`, bubbles: true, cancelable: true }));
+      });
+    await show(six());
+    await type(`luka`);
+    expect(rows()).to.have.length(1);
+    await escape();
+    expect(filter().value).to.equal(``);
+    expect(rows()).to.have.length(6);
+    await escape();
+    expect(popover.value).to.equal(null);
+  });
+
   test(`lists the runs newest first by number, parameters and who started them, under the promotion's name and counts, with a filter however few they are`, async () => {
     await show(six().slice(0, 3));
     expect(root.querySelector(`.wf-map-runs-title`).textContent).to.equal(`Deploy`);
