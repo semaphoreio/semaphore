@@ -25,9 +25,9 @@ defmodule BranchHub.MixProject do
 
   defp deps do
     [
-      {:ecto_sql, "~> 3.12"},
+      {:ecto_sql, "~> 3.14"},
       {:scrivener_ecto, "~> 2.0"},
-      {:postgrex, "~> 0.20"},
+      {:postgrex, "~> 0.23.1"},
       {:protobuf, "~> 0.17.1"},
       {:grpc, "~> 1.1"},
       {:grpc_server, "~> 1.1"},
