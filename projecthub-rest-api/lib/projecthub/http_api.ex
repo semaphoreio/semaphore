@@ -7,7 +7,19 @@ defmodule Projecthub.HttpApi do
 
   unless Mix.env() == :dev || Mix.env() == :test do
     use Plug.ErrorHandler
-    use Sentry.Plug
+
+    # Only reports the error. The client gets the empty 500 of the web server.
+    @impl Plug.ErrorHandler
+    def handle_errors(conn, %{kind: kind, reason: reason, stack: stack}) do
+      kind
+      |> Exception.normalize(reason, stack)
+      |> Sentry.capture_exception(
+        stacktrace: stack,
+        request: Sentry.Plug.build_request_interface_data(conn, []),
+        event_source: :plug,
+        error_type: kind
+      )
+    end
   end
 
   plug(:assign_req_id)
