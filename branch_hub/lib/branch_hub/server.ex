@@ -31,7 +31,7 @@ defmodule BranchHub.Server do
            true <-
              valid_uuid?(project_id, "Branch for Project with id: '#{project_id}' not found."),
            {:ok, branch} <- fetch_branch(branch_id, project_id, branch_name) do
-        DescribeResponse.new(
+        %DescribeResponse{
           status: ok_status(),
           branch: serialize(branch),
           branch_name: branch.name,
@@ -43,9 +43,9 @@ defmodule BranchHub.Server do
           type: map_ref_type(branch.ref_type),
           archived_at: map_timestamp(branch.archived_at),
           display_name: branch.display_name || ""
-        )
+        }
       else
-        e = {:error, _message} -> %{status: error_status(e)} |> DescribeResponse.new()
+        e = {:error, _message} -> %DescribeResponse{status: error_status(e)}
       end
     end)
   end
@@ -67,16 +67,16 @@ defmodule BranchHub.Server do
              name_contains: name_contains
            },
            {:ok, result_page} <- BranchesQueries.list(query_params, page, page_size) do
-        ListResponse.new(
+        %ListResponse{
           status: ok_status(),
           branches: serialize(result_page.entries),
           page_number: result_page.page_number,
           page_size: result_page.page_size,
           total_entries: result_page.total_entries,
           total_pages: result_page.total_pages
-        )
+        }
       else
-        e = {:error, _message} -> %{status: error_status(e)} |> ListResponse.new()
+        e = {:error, _message} -> %ListResponse{status: error_status(e)}
       end
     end)
   end
@@ -106,12 +106,12 @@ defmodule BranchHub.Server do
              pr_number: pr_number
            },
            {:ok, branch} <- BranchesQueries.get_or_insert(insert_params) do
-        FindOrCreateResponse.new(
+        %FindOrCreateResponse{
           status: ok_status(),
           branch: serialize(branch)
-        )
+        }
       else
-        e = {:error, _message} -> %{status: error_status(e)} |> FindOrCreateResponse.new()
+        e = {:error, _message} -> %FindOrCreateResponse{status: error_status(e)}
       end
     end)
   end
@@ -122,21 +122,21 @@ defmodule BranchHub.Server do
            branch_id when branch_id != :skip <- branch_id,
            true <- valid_uuid?(branch_id, "Branch with id: '#{branch_id}' not found."),
            {:ok, _branch} <- BranchesQueries.archive(branch_id) do
-        InternalApi.Branch.ArchiveResponse.new(status: ok_status())
+        %InternalApi.Branch.ArchiveResponse{status: ok_status()}
       else
         :skip ->
-          InternalApi.Branch.ArchiveResponse.new(
+          %InternalApi.Branch.ArchiveResponse{
             status: error_status({:error, "Branch ID is required."})
-          )
+          }
 
         e = {:error, _message} ->
-          InternalApi.Branch.ArchiveResponse.new(status: error_status(e))
+          %InternalApi.Branch.ArchiveResponse{status: error_status(e)}
       end
     end)
   end
 
   def filter(_, _) do
-    InternalApi.Branch.FilterResponse.new()
+    %InternalApi.Branch.FilterResponse{}
   end
 
   # Utility
@@ -146,7 +146,7 @@ defmodule BranchHub.Server do
   end
 
   defp serialize(branch) do
-    Branch.new(
+    %Branch{
       id: branch.id,
       name: branch.name,
       project_id: branch.project_id,
@@ -156,7 +156,7 @@ defmodule BranchHub.Server do
       type: map_ref_type(branch.ref_type),
       archived_at: map_timestamp(branch.archived_at),
       display_name: branch.display_name || ""
-    )
+    }
   end
 
   defp map_tag_name(branch_name) do
@@ -186,7 +186,7 @@ defmodule BranchHub.Server do
   defp map_timestamp(nil), do: nil
 
   defp map_timestamp(seconds) when is_integer(seconds),
-    do: Google.Protobuf.Timestamp.new(seconds: seconds)
+    do: %Google.Protobuf.Timestamp{seconds: seconds}
 
   defp map_timestamp(datetime), do: DateTime.to_unix(datetime, :second) |> map_timestamp()
 
@@ -235,10 +235,10 @@ defmodule BranchHub.Server do
   end
 
   defp ok_status,
-    do: ResponseStatus.new(code: ResponseCode.value(:OK), message: "")
+    do: %ResponseStatus{code: ResponseCode.value(:OK), message: ""}
 
   defp error_status({:error, message}),
-    do: ResponseStatus.new(code: ResponseCode.value(:BAD_PARAM), message: to_str(message))
+    do: %ResponseStatus{code: ResponseCode.value(:BAD_PARAM), message: to_str(message)}
 
   defp to_str(term) when is_binary(term), do: term
   defp to_str(term), do: inspect(term)

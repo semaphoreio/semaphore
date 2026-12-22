@@ -1,4 +1,4 @@
-use Mix.Config
+import Config
 
 config :junit_formatter,
   automatic_create_dir?: true,
