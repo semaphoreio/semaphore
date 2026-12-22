@@ -283,8 +283,8 @@ export const ParamsButton = ({ p, label }: { p: Pipeline, label: string | null, 
 export const Params = ({ p, order, room }: { p: Pipeline, order: string[], room: number, }) => {
   const all = inOrder(p, order);
   if (!all.length) return null;
-  const width = all.slice(0, 2).map((v) => `${v.name}=${v.value}`).join(` `).length + (all.length > 2 ? ` +${all.length - 2} more`.length : 0);
-  const most = width <= room ? 2 : 1;
+  const label = (most: number) => (all.length > most ? `+${all.length - most} more` : `all`);
+  const most = `${all.slice(0, 2).map((v) => `${v.name}=${v.value}`).join(` `)}${label(2)}`.length <= room ? 2 : 1;
   return (
     <span className="wf-map-pipeline-params">
       <span className="wf-map-params-list" title={paramsOf(p).map((v) => `${v.name}=${v.value}`).join(`\n`)}>
@@ -296,7 +296,7 @@ export const Params = ({ p, order, room }: { p: Pipeline, order: string[], room:
           </span>
         ))}
       </span>
-      <ParamsButton p={p} label={all.length > most ? `+${all.length - most} more` : `all`}/>
+      <ParamsButton p={p} label={label(most)}/>
     </span>
   );
 };

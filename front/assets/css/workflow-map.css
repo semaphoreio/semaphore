@@ -971,7 +971,7 @@ a.wf-map-triggered:hover {
 }
 
 .wf-map-pipeline-meta:has(+ .wf-map-pipeline-params) {
-  flex-shrink: 0;
+  flex-shrink: 1000;
   max-width: 40%;
 }
 
@@ -1070,6 +1070,8 @@ a.wf-map-triggered:hover {
 }
 
 .wf-map-param-value {
+  margin-right: -1px;
+  padding-right: 1px;
   font-weight: 600;
   color: #202B30;
 }

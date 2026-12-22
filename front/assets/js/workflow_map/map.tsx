@@ -419,6 +419,10 @@ const NumberedTitle = ({ p }: { p: Pipeline, }) => <PipelineTitle p={p} number={
 
 export const PipelineHead = ({ p, at, w }: { p: Pipeline, at: Point, w: number, }) => {
   const order = paramOrder(groupOf(p)?.promotion.pipelines ?? []);
+  const line = w - 63;
+  const file = Math.min(line * 0.4, p.yamlFile.length * 6.5 + 20);
+  const reason = stopReason(p) ? stopReason(p).label.length * 6 + 40 : 0;
+  const buttons = (p.stopUrl ? 48 : 0) + (p.rebuildUrl ? 89 : 0) + (p.promotions?.length ? 79 : 0);
   return (
     <div className="wf-map-pipeline-head">
       <div className="wf-map-pipeline-row">
@@ -447,7 +451,7 @@ export const PipelineHead = ({ p, at, w }: { p: Pipeline, at: Point, w: number, 
       </div>
       <div className="wf-map-pipeline-row wf-map-pipeline-sub">
         <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
-        <Params p={p} order={order} room={Math.floor((w - 320) / 7.2)}/>
+        <Params p={p} order={order} room={Math.floor((line - file - reason - buttons - 44) / 7.2)}/>
         <StopReason
           p={p}
           open={openDetails.value.has(p.id)}

@@ -165,6 +165,32 @@ describe(`map node parts`, () => {
     expect(root.querySelector(`button.wf-map-params-more`).textContent).to.equal(`+1 more`);
   });
 
+  test(`an open run shows a second parameter in its header only when the file name, the stop reason and the buttons beside it leave room for both`, async () => {
+    const params = { ENVIRONMENT: `staging-eu`, VERSION: `1.4.2` };
+    const narrowest = async (change: object, runs: string[] = []) => {
+      const run = { ...pipeline(`run1`, `ci`, `PASSED`, params), yaml_file: `deploy.yml`, ...change };
+      tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), run] };
+      details.value = { ci: detail(`ci`, [`run1`]), run1: { ...detail(`run1`, runs), result: run.result } };
+      let [one, two] = [300, 1500];
+      while (two - one > 5) {
+        const w = (one + two) / 2;
+        await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }} w={w}/>);
+        root.querySelectorAll(`.wf-map-param`).length === 2 ? (two = w) : (one = w);
+      }
+      return two;
+    };
+    const bare = await narrowest({});
+    const wider = async (change: object, runs?: string[]) => (await narrowest(change, runs)) - bare;
+    expect(bare).to.be.within(460, 520);
+    expect(await wider({ yaml_file: `deploy-to-production-europe.yml` })).to.be.within(120, 150);
+    expect(await wider({ yaml_file: `x`.repeat(300) })).to.be.within(120, 250);
+    expect(await wider({ stop_url: `#` })).to.be.within(43, 56);
+    expect(await wider({ rebuild_url: `#` })).to.be.within(84, 97);
+    expect(await wider({}, [`run2`])).to.be.within(74, 87);
+    expect(await wider({ result: `STOPPED`, result_reason: `USER` })).to.be.within(122, 140);
+    expect(await wider({ parameters: [...Object.entries(params), [`ZONE`, `b`]].map(([name, value]) => ({ name, value })) })).to.be.within(20, 40);
+  });
+
   test(`an open pipeline with many parameters shows the first two in its header, all of them on hover, and a button with a count of the rest that opens the full list`, async () => {
     const url = `https://registry.example.com/platform/backend/images/api-server`;
     const seven = { TAG: `v2`, URL: url, REGION: `eu`, REPLICAS: `3`, FLAGS: `a,b`, DRY_RUN: `false`, CHANNEL: `#releases` };
