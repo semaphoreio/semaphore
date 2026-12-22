@@ -6,7 +6,7 @@ APP_NAME=projecthub-rest-api
 
 TMP_REPO_DIR?=/tmp/internal_api
 INTERNAL_API_BRANCH ?=master
-PROTOC_TAG=1.6.6-3.3.0-0.5.4
+PROTOC_TAG=1.18.4-otp-27-3.20.3-0.17.1
 
 pb.gen:
 	rm -rf $(TMP_REPO_DIR)
