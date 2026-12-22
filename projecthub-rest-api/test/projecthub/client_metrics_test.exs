@@ -169,4 +169,24 @@ defmodule Projecthub.ClientMetricsTest do
     assert ClientMetrics.metric_name(503) == "Projecthub.router.client_request.server_error"
     assert ClientMetrics.metric_name(nil) == "Projecthub.router.client_request.unknown"
   end
+
+  test "writes one line of JSON with the keys in alphabetical order" do
+    conn =
+      ClientMetrics.track_request(
+        conn_with([
+          {"x-client-source", "semai-cli"},
+          {"x-client-command", "project-list"},
+          {"x-client-version", "1.2.3"},
+          {"x-semaphore-org-id", "11111111-1111-4111-8111-111111111111"}
+        ])
+      )
+
+    output = capture_io(fn -> Plug.Conn.send_resp(conn, 201, "") end)
+
+    assert String.replace(output, ~r/"duration_ms":\d+/, ~s("duration_ms":0)) ==
+             ~s({"client_command":"project-list",) <>
+               ~s("client_org_id":"11111111-1111-4111-8111-111111111111",) <>
+               ~s("client_source":"semai-cli","client_version":"1.2.3","duration_ms":0,) <>
+               ~s("message":"client_request","severity":"INFO","status":201}\n)
+  end
 end
