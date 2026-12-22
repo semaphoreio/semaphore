@@ -1,5 +1,5 @@
 defmodule Projecthub.HttpApi do
-  alias Projecthub.{Auth, Utils}
+  alias Projecthub.{Auth, RequestValidator, Utils}
 
   require Logger
 
@@ -155,11 +155,15 @@ defmodule Projecthub.HttpApi do
         GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
       {:ok, res} =
-        InternalApi.Projecthub.ProjectService.Stub.create(channel, req, timeout: 30_000)
+        InternalApi.Projecthub.ProjectService.Stub.create(
+          channel,
+          RequestValidator.validate!(req),
+          timeout: 30_000
+        )
 
       Logger.info("Sending response #{inspect(res)}")
 
-      case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+      case known!(res.metadata.status.code) do
         :OK ->
           send_resp(conn, 200, encode(res.project))
 
@@ -243,11 +247,15 @@ defmodule Projecthub.HttpApi do
         GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
       {:ok, res} =
-        InternalApi.Projecthub.ProjectService.Stub.update(channel, req, timeout: 30_000)
+        InternalApi.Projecthub.ProjectService.Stub.update(
+          channel,
+          RequestValidator.validate!(req),
+          timeout: 30_000
+        )
 
       Logger.info("Sending response #{inspect(res)}")
 
-      case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+      case known!(res.metadata.status.code) do
         :OK ->
           send_resp(conn, 200, encode(res.project))
 
@@ -298,11 +306,15 @@ defmodule Projecthub.HttpApi do
         GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
       {:ok, res} =
-        InternalApi.Projecthub.ProjectService.Stub.destroy(channel, req, timeout: 30_000)
+        InternalApi.Projecthub.ProjectService.Stub.destroy(
+          channel,
+          RequestValidator.validate!(req),
+          timeout: 30_000
+        )
 
       Logger.info("Sending response #{inspect(res)}")
 
-      case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+      case known!(res.metadata.status.code) do
         :OK -> send_resp(conn, 200, "")
         _ -> send_resp(conn, 400, Poison.encode!(%{message: "Bad Request"}))
       end
@@ -335,9 +347,13 @@ defmodule Projecthub.HttpApi do
       GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
     {:ok, res} =
-      InternalApi.Projecthub.ProjectService.Stub.describe(channel, req, timeout: 30_000)
+      InternalApi.Projecthub.ProjectService.Stub.describe(
+        channel,
+        RequestValidator.validate!(req),
+        timeout: 30_000
+      )
 
-    case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+    case known!(res.metadata.status.code) do
       :OK -> {:ok, res.project.metadata.id}
       _ -> {:error, nil}
     end
@@ -490,8 +506,6 @@ defmodule Projecthub.HttpApi do
   end
 
   defp encode_project(p) do
-    alias InternalApi.Projecthub.Project.Spec.Visibility
-
     metadata = %{
       "description" => p.metadata.description,
       "id" => p.metadata.id,
@@ -515,7 +529,7 @@ defmodule Projecthub.HttpApi do
       },
       "schedulers" => encode_schedulers(p.spec.schedulers),
       "tasks" => encode_tasks(p.spec.tasks),
-      "visibility" => Visibility.key(p.spec.visibility) |> from_atom()
+      "visibility" => from_atom(p.spec.visibility)
     }
 
     debugs = %{
@@ -527,11 +541,11 @@ defmodule Projecthub.HttpApi do
     %{"metadata" => metadata, "spec" => Map.merge(spec, debugs)}
   end
 
-  defp encode_inegration_type(0), do: "github_token"
-  defp encode_inegration_type(1), do: "github_app"
-  defp encode_inegration_type(2), do: "bitbucket"
-  defp encode_inegration_type(3), do: "gitlab"
-  defp encode_inegration_type(4), do: "git"
+  defp encode_inegration_type(:GITHUB_OAUTH_TOKEN), do: "github_token"
+  defp encode_inegration_type(:GITHUB_APP), do: "github_app"
+  defp encode_inegration_type(:BITBUCKET), do: "bitbucket"
+  defp encode_inegration_type(:GITLAB), do: "gitlab"
+  defp encode_inegration_type(:GIT), do: "git"
   defp encode_inegration_type(_), do: ""
 
   defp encode_whitelist(nil), do: %{"branches" => [], "tags" => []}
@@ -567,11 +581,6 @@ defmodule Projecthub.HttpApi do
 
   defp maybe_put_true(map, _key, value) when value in [nil, false], do: map
   defp maybe_put_true(map, key, value), do: Map.put(map, key, value)
-
-  # The status of a scheduler and the status of a task have the same values.
-  @unspecified_status InternalApi.Projecthub.Project.Spec.Task.Status.value(:STATUS_UNSPECIFIED)
-  @status_active InternalApi.Projecthub.Project.Spec.Task.Status.value(:STATUS_ACTIVE)
-  @status_inactive InternalApi.Projecthub.Project.Spec.Task.Status.value(:STATUS_INACTIVE)
 
   # Schedulers and tasks are written field by field: the message struct also holds
   # internal fields of the library. Text keys keep the order of the keys in the answer.
@@ -620,9 +629,9 @@ defmodule Projecthub.HttpApi do
     }
   end
 
-  defp add_status(map, @unspecified_status), do: map
-  defp add_status(map, @status_active), do: Map.put(map, "status", "ACTIVE")
-  defp add_status(map, @status_inactive), do: Map.put(map, "status", "INACTIVE")
+  defp add_status(map, :STATUS_UNSPECIFIED), do: map
+  defp add_status(map, :STATUS_ACTIVE), do: Map.put(map, "status", "ACTIVE")
+  defp add_status(map, :STATUS_INACTIVE), do: Map.put(map, "status", "INACTIVE")
 
   defp add_reference(map, "refs/tags/" <> tag_name),
     do: Map.put(map, "reference", %{"type" => "tag", "name" => tag_name})
@@ -632,34 +641,28 @@ defmodule Projecthub.HttpApi do
 
   defp add_reference(map, _branch), do: map
 
-  defp map_run_types(types) do
-    alias InternalApi.Projecthub.Project.Spec.Repository.RunType, as: Type
+  defp map_run_types(types), do: Enum.map(types, &from_atom/1)
 
-    Enum.map(types, fn type -> Type.key(type) |> from_atom() end)
-  end
-
-  defp map_permission_types(types) do
-    alias InternalApi.Projecthub.Project.Spec.PermissionType, as: Type
-
-    Enum.map(types, fn type -> Type.key(type) |> from_atom() end)
-  end
+  defp map_permission_types(types), do: Enum.map(types, &from_atom/1)
 
   defp encode_status(nil), do: %{"pipeline_files" => []}
 
   defp encode_status(status) do
-    alias InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile.Level
-
     %{
       "pipeline_files" =>
         status.pipeline_files
         |> Enum.map(fn file ->
           %{
             "path" => file.path,
-            "level" => Level.key(file.level) |> from_atom()
+            "level" => from_atom(file.level)
           }
         end)
     }
   end
+
+  # A decoded enum is an atom, or a number when the stubs don't know the value.
+  # An unknown value is an error, not one of the other cases.
+  defp known!(value) when is_atom(value), do: value
 
   defp from_atom(atom) do
     atom
@@ -793,9 +796,13 @@ defmodule Projecthub.HttpApi do
 
     try do
       {:ok, res} =
-        InternalApi.Projecthub.ProjectService.Stub.describe(channel, req, timeout: 30_000)
+        InternalApi.Projecthub.ProjectService.Stub.describe(
+          channel,
+          RequestValidator.validate!(req),
+          timeout: 30_000
+        )
 
-      case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+      case known!(res.metadata.status.code) do
         :OK -> {:ok, res.project}
         code -> {:error, code}
       end
@@ -867,9 +874,13 @@ defmodule Projecthub.HttpApi do
       GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
     {:ok, res} =
-      InternalApi.Projecthub.ProjectService.Stub.describe(channel, req, timeout: 30_000)
+      InternalApi.Projecthub.ProjectService.Stub.describe(
+        channel,
+        RequestValidator.validate!(req),
+        timeout: 30_000
+      )
 
-    case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+    case known!(res.metadata.status.code) do
       :OK -> {:ok, res.project}
       :NOT_FOUND -> {:error, :not_found}
       _ -> {:error, "Bad Request"}
@@ -901,9 +912,12 @@ defmodule Projecthub.HttpApi do
     {:ok, channel} =
       GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
-    {:ok, res} = InternalApi.Projecthub.ProjectService.Stub.list(channel, req, timeout: 30_000)
+    {:ok, res} =
+      InternalApi.Projecthub.ProjectService.Stub.list(channel, RequestValidator.validate!(req),
+        timeout: 30_000
+      )
 
-    case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+    case known!(res.metadata.status.code) do
       :OK ->
         projects =
           res.projects

@@ -1,6 +1,7 @@
 defmodule Projecthub.Organization do
   alias InternalApi.Organization.OrganizationService.Stub, as: Client
   alias InternalApi.Organization.RepositoryIntegratorsRequest
+  alias Projecthub.RequestValidator
 
   require Logger
 
@@ -8,7 +9,7 @@ defmodule Projecthub.Organization do
     {:ok, channel} = get_channel()
     req = RepositoryIntegratorsRequest.new(org_id: org_id)
 
-    case Client.repository_integrators(channel, req, timeout: 30_000) do
+    case Client.repository_integrators(channel, RequestValidator.validate!(req), timeout: 30_000) do
       {:ok, res} ->
         res.primary
 

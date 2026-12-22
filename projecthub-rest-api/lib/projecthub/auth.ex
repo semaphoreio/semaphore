@@ -1,6 +1,8 @@
 defmodule Projecthub.Auth do
   require Logger
 
+  alias Projecthub.RequestValidator
+
   alias InternalApi.RBAC.ListAccessibleProjectsRequest
   alias InternalApi.RBAC.ListUserPermissionsRequest
   alias InternalApi.RBAC.RBAC.Stub
@@ -41,7 +43,8 @@ defmodule Projecthub.Auth do
     endpoint = Application.fetch_env!(:projecthub, :rbac_grpc_endpoint)
 
     with {:ok, channel} <- GRPC.Stub.connect(endpoint),
-         {:ok, res} <- Stub.list_user_permissions(channel, req, timeout: 30_000) do
+         {:ok, res} <-
+           Stub.list_user_permissions(channel, RequestValidator.validate!(req), timeout: 30_000) do
       {:commit, Enum.all?(permissions, fn p -> Enum.member?(res.permissions, p) end)}
     else
       e ->
@@ -67,7 +70,10 @@ defmodule Projecthub.Auth do
     endpoint = Application.fetch_env!(:projecthub, :rbac_grpc_endpoint)
 
     with {:ok, channel} <- GRPC.Stub.connect(endpoint),
-         {:ok, response} <- Stub.list_accessible_projects(channel, request, timeout: 30_000) do
+         {:ok, response} <-
+           Stub.list_accessible_projects(channel, RequestValidator.validate!(request),
+             timeout: 30_000
+           ) do
       {:ok, response.project_ids}
     else
       e ->
