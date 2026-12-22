@@ -10,7 +10,9 @@ config :branch_hub, BranchHub.Repo,
   hostname: System.get_env("POSTGRES_DB_HOST") || "127.0.0.1",
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
   parameters: [application_name: "branch_hub"],
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false
+  # The connection is encrypted, but the certificate of the server isn't checked:
+  # it can be self-signed.
+  ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 
 config :watchman,
   host: "0.0.0.0",
