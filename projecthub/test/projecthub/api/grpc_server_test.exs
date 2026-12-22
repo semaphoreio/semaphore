@@ -2721,6 +2721,36 @@ defmodule Projecthub.Api.GrpcServerTest do
       assert response.metadata.status.message =~ "owned by acme"
     end
 
+    test "is rejected when the repository host is not GitHub or Bitbucket" do
+      org_id = Ecto.UUID.generate()
+      stub_service_account_user()
+
+      request = integration_create_request(org_id, "https://gitlab.com/acme/another-repo.git", :GITHUB_APP)
+
+      response = GrpcServer.create(request, nil)
+
+      assert response.metadata.status.code ==
+               InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION)
+
+      assert response.metadata.status.message =~ "Repository host must be GitHub.com or Bitbucket.org"
+      assert Repo.aggregate(Project, :count, :id) == 0
+    end
+
+    test "is rejected when the repository URL cannot be parsed" do
+      org_id = Ecto.UUID.generate()
+      stub_service_account_user()
+
+      request = integration_create_request(org_id, "not-a-url-at-all", :GITHUB_APP)
+
+      response = GrpcServer.create(request, nil)
+
+      assert response.metadata.status.code ==
+               InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION)
+
+      assert response.metadata.status.message =~ "Unrecognized Git remote format 'not-a-url-at-all'"
+      assert Repo.aggregate(Project, :count, :id) == 0
+    end
+
     test "allows a regular user to create the first project for a new owner" do
       org_id = Ecto.UUID.generate()
 
@@ -2849,6 +2879,24 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       assert response.metadata.status.message =~ "owned by acme"
       assert Repo.aggregate(Project, :count, :id) == 0
+    end
+
+    test "is rejected without forking when the source repository URL cannot be parsed" do
+      org_id = Ecto.UUID.generate()
+      stub_service_account_user()
+
+      request = fork_request(org_id, "not-a-url-at-all", :GITHUB_APP)
+
+      with_mock Projecthub.RepositoryHubClient, [:passthrough], fork: fn _ -> {:ok, forked_repo_response()} end do
+        response = GrpcServer.fork_and_create(request, nil)
+
+        assert response.metadata.status.code ==
+                 InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION)
+
+        assert response.metadata.status.message =~ "Unrecognized Git remote format 'not-a-url-at-all'"
+        assert_not_called(Projecthub.RepositoryHubClient.fork(:_))
+        assert Repo.aggregate(Project, :count, :id) == 0
+      end
     end
 
     test "allows a regular user to fork for a new owner" do
