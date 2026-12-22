@@ -31,12 +31,15 @@ defmodule Badges.MixProject do
       {:plug_cowboy, "~> 2.0"},
       {:grpc, "~> 0.3.1"},
       {:grpc_mock, github: "renderedtext/grpc-mock", only: [:dev, :test]},
-      {:watchman, github: "renderedtext/ex-watchman"},
-      {:cachex, "~> 3.2"},
-      {:sentry, "~> 7.0"},
-      {:jason, "~> 1.1"},
-      {:mix_audit, "~> 0.1", only: [:dev, :test], runtime: false},
-      {:sobelow, "~> 0.8", only: :dev},
+      {:watchman,
+       github: "renderedtext/ex-watchman", ref: "9a13fb1992967857570e09130c55efb3e4ef577f"},
+      {:cachex, "~> 3.6"},
+      {:sentry, "~> 7.2.5"},
+      # 1.24 and 1.25 have an open advisory that 1.23 does not have.
+      {:hackney, "~> 1.23.0"},
+      {:jason, "~> 1.4"},
+      {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
+      {:sobelow, "~> 0.13", only: :dev},
       {:junit_formatter, "~> 3.1", only: [:test]},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
     ]
