@@ -78,7 +78,7 @@ defmodule HooksReceiver.Router do
     now = DateTime.utc_now()
 
     %ReceivedWebhook{
-      received_at: %{
+      received_at: %Google.Protobuf.Timestamp{
         seconds: DateTime.to_unix(now, :second),
         nanos: elem(now.microsecond, 0) * 1_000
       },

@@ -3,6 +3,7 @@ defmodule HooksReceiver.RepositoryClient do
   Calls Repository API
   """
 
+  alias HooksReceiver.GRPCConnection
   alias Util.{Metrics, ToTuple}
 
   alias InternalApi.Repository.{RepositoryService, DescribeRequest}
@@ -29,11 +30,11 @@ defmodule HooksReceiver.RepositoryClient do
   def describe_repository(repository_id) do
     Metrics.benchmark("HooksReceiver.RepositoryClient.describe", fn ->
       request = %DescribeRequest{repository_id: repository_id}
-      {:ok, channel} = GRPC.Stub.connect(url())
 
-      channel
-      |> RepositoryService.Stub.describe(request, @opts)
-      |> case do
+      {:ok, result} =
+        GRPCConnection.with_channel(url(), &RepositoryService.Stub.describe(&1, request, @opts))
+
+      case result do
         {:ok, response} ->
           response
           |> Map.get(:repository)

@@ -26,8 +26,11 @@ defmodule HooksReceiver.MixProject do
       {:amqp, "~> 4.1", override: true},
       {:amqp_client, "~> 4.2.1"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
-      {:grpc, "~> 0.9.0"},
-      {:protobuf, "~> 0.13.0"},
+      # grpc_mock still asks for grpc 0.x
+      {:grpc, "~> 1.1", override: true},
+      {:grpc_server, "~> 1.1", only: [:dev, :test]},
+      {:gun, "~> 2.7.0"},
+      {:protobuf, "~> 0.17.1"},
       {:grpc_mock, github: "renderedtext/grpc-mock", branch: "grpc08", only: [:dev, :test]},
       {:cachex, "~> 3.6"},
       {:httpoison, "~> 3.0", only: :test},

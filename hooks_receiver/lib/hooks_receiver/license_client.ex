@@ -3,6 +3,7 @@ defmodule HooksReceiver.LicenseClient do
   Client for communicating with the license-checker gRPC service.
   """
 
+  alias HooksReceiver.GRPCConnection
   alias InternalApi.License.{VerifyLicenseRequest, VerifyLicenseResponse, LicenseService.Stub}
 
   require Logger
@@ -45,12 +46,12 @@ defmodule HooksReceiver.LicenseClient do
   end
 
   defp do_verify_license(request) do
-    case connect() do
-      {:ok, channel} ->
-        do_verify_license(channel, request)
+    case GRPCConnection.with_channel(url(), &do_verify_license(&1, request)) do
+      {:ok, result} ->
+        result
 
       {:error, reason} ->
-        Logger.error("LicenseClient.verify_license: reason: #{reason}")
+        Logger.error("LicenseClient.verify_license: reason: #{inspect(reason)}")
         {:error, :unavailable}
     end
   end
@@ -78,14 +79,6 @@ defmodule HooksReceiver.LicenseClient do
     kind, reason ->
       Logger.error("LicenseClient.verify_license: kind: #{kind}, reason: #{reason}")
       {:error, :unavailable}
-  end
-
-  @doc """
-  Establishes a connection to the license-checker gRPC service.
-  """
-  @spec connect() :: {:ok, GRPC.Channel.t()} | {:error, any()}
-  def connect do
-    GRPC.Stub.connect(url())
   end
 
   defp url, do: Application.get_env(:hooks_receiver, :license_checker_grpc)

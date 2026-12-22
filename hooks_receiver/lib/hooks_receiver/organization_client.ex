@@ -5,6 +5,7 @@ defmodule HooksReceiver.OrganizationClient do
 
   require Logger
 
+  alias HooksReceiver.GRPCConnection
   alias Util.{Metrics, ToTuple}
   alias InternalApi.Organization.{OrganizationService, DescribeRequest}
 
@@ -30,10 +31,14 @@ defmodule HooksReceiver.OrganizationClient do
   def describe_organization(org_id) do
     Metrics.benchmark("HooksReceiver.OrganizationClient.describe", fn ->
       request = %DescribeRequest{org_id: org_id}
-      {:ok, channel} = GRPC.Stub.connect(url())
 
-      channel
-      |> OrganizationService.Stub.describe(request, @opts)
+      {:ok, result} =
+        GRPCConnection.with_channel(
+          url(),
+          &OrganizationService.Stub.describe(&1, request, @opts)
+        )
+
+      result
       |> response_to_map()
       |> process_status()
     end)

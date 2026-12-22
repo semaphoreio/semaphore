@@ -54,6 +54,18 @@ defmodule HooksReceiver.ClientConnectionsTest do
     end)
   end
 
+  # A webhook that is refused stops its other calls, at any point of their work.
+  test "after callers that are killed in the middle of a call" do
+    assert_nothing_left(fn ->
+      for delay <- 1..(@calls * 6) do
+        {caller, monitor} = spawn_monitor(fn -> RepositoryClient.describe_repository("repo") end)
+        wait_microseconds(delay * 10)
+        Process.exit(caller, :kill)
+        assert_receive {:DOWN, ^monitor, :process, ^caller, _reason}
+      end
+    end)
+  end
+
   test "after calls to a service that is down" do
     Application.put_env(:hooks_receiver, :repository_api_grpc, "localhost:1")
 
@@ -79,6 +91,14 @@ defmodule HooksReceiver.ClientConnectionsTest do
     assert Enum.all?(Task.await_many(stuck, 10_000), &match?({:error, _}, &1))
 
     :gen_tcp.close(listener)
+  end
+
+  defp wait_microseconds(time) do
+    stop = System.monotonic_time(:microsecond) + time
+
+    fn -> System.monotonic_time(:microsecond) end
+    |> Stream.repeatedly()
+    |> Enum.find(&(&1 >= stop))
   end
 
   defp in_parallel(fun) do
