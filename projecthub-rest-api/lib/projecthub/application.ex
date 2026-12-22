@@ -7,6 +7,9 @@ defmodule Projecthub.Application do
   def start(_type, _args) do
     http_port = Application.get_env(:projecthub, :http_port)
 
+    # The gRPC library writes two debug lines for each call that succeeds.
+    :ok = Logger.put_application_level(:grpc, :info)
+
     Logger.info("Starting HTTP server on port #{http_port}")
 
     children = [
