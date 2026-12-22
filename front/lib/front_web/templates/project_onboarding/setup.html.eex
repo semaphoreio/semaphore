@@ -35,9 +35,9 @@
     []
   )%>;
 
-  window.InjectedDataByBackend.DeploymentTargetsList = <%= raw Poison.encode!(@deployment_targets) %>;
+  window.InjectedDataByBackend.DeploymentTargetsList = <%= raw Poison.encode!(@deployment_targets, escape: :html_safe) %>;
 
-  window.InjectedDataByBackend.AgentTypes = <%= raw Poison.encode!(@agent_types) %>;
+  window.InjectedDataByBackend.AgentTypes = <%= raw Poison.encode!(@agent_types, escape: :html_safe) %>;
 
   window.InjectedDataByBackend.WorkflowData = {
     createdInEditor: true,
