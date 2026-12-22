@@ -21,7 +21,10 @@ defmodule HooksReceiver.WebhookContractTest do
     services = [RepositoryMock, LicenseMock, OrganizationMock]
     GRPC.Server.start(services, @grpc_port)
 
-    on_exit(fn -> GRPC.Server.stop(services) end)
+    on_exit(fn ->
+      GRPC.Server.stop(services)
+      delete_queues_of_other_tests()
+    end)
   end
 
   setup do
@@ -358,6 +361,19 @@ defmodule HooksReceiver.WebhookContractTest do
       {:empty, _} ->
         flunk("no message was published")
     end
+  end
+
+  # The durable queues of the router tests receive every message published here. Left behind,
+  # these messages would delay the ones that the router tests wait for.
+  defp delete_queues_of_other_tests do
+    {:ok, connection} = AMQP.Connection.open(System.get_env("RABBITMQ_URL"))
+    {:ok, channel} = AMQP.Channel.open(connection)
+
+    for queue <- ["test-service.bitbucket", "test-service.gitlab"] do
+      {:ok, _} = AMQP.Queue.delete(channel, queue)
+    end
+
+    AMQP.Connection.close(connection)
   end
 
   defp refute_message(context) do
