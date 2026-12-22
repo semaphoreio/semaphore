@@ -1,4 +1,5 @@
 import { Agent } from "../../models/agent"
+import { escapeHtml } from "../../../escape_html"
 
 function containerEnvVars(containerIndex, envVars) {
   let inputs = envVars.map((e, envIndex) => `
@@ -64,7 +65,7 @@ function renderContainer(container, index, options) {
                class="form-control form-control-small w-100"
                placeholder="e.g. db"
                ${nameEditable ? "" : "disabled"}
-               value="${container.name}">
+               value="${escapeHtml(container.name)}">
       </div>
     </div>`
 
@@ -81,7 +82,7 @@ function renderContainer(container, index, options) {
                type="text"
                class="form-control form-control-small w-100"
                placeholder="e.g. postgres:9.6"
-               value="${container.image}">
+               value="${escapeHtml(container.image)}">
       </div>
     </div>`
 
@@ -186,8 +187,8 @@ function machineOsImage(agent) {
   options = options.concat(agent.availableOSImages(agent.type))
 
   let htmlOptions = options.map((image) => {
-    return `<option value="${image}" ${image == agent.osImage ? "selected" : ""}>
-      ${image}
+    return `<option value="${escapeHtml(image)}" ${image == agent.osImage ? "selected" : ""}>
+      ${escapeHtml(image)}
     </option>`
   })
 
@@ -208,7 +209,7 @@ function machineOsImage(agent) {
 function invalidImageWarning(image, machineType) {
   return `
     <div class="flex flex-column items-center justify-center bg-washed-red mb2">
-      <p class="mb0 pv2 ph3">The image <b>${image}</b> is not available for the <b>${machineType}</b> machine type.
+      <p class="mb0 pv2 ph3">The image <b>${escapeHtml(image)}</b> is not available for the <b>${escapeHtml(machineType)}</b> machine type.
       Please, use a valid image or select a different environment type.</p>
     </div>
   `
@@ -319,7 +320,7 @@ function machineTypes(agent) {
 function invalidMachineTypeWarning(agent) {
   return `
     <div class="flex flex-column items-center justify-center bg-washed-red mb2">
-      <p class="mb0 pv2 ph3">The <b>${agent.type}</b> agent type is not available.
+      <p class="mb0 pv2 ph3">The <b>${escapeHtml(agent.type)}</b> agent type is not available.
       Please, use a valid agent type or use a different environment type.</p>
     </div>
   `
@@ -392,7 +393,7 @@ function environmentTypeSelector(agent) {
 function unknownEnvironmentTypeWarning(machineType) {
   return `
     <div class="flex flex-column items-center justify-center bg-washed-red mb2">
-      <p class="mb0 pv2 ph3">The machine type <b>${machineType}</b> is not available.
+      <p class="mb0 pv2 ph3">The machine type <b>${escapeHtml(machineType)}</b> is not available.
       Please, select a valid environment type.</p>
     </div>
   `
