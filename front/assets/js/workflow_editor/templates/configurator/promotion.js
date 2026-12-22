@@ -1,4 +1,5 @@
 import { Promotion } from "../../models/promotion"
+import { escapeHtml } from "../../../escape_html"
 
 export class PromotionConfigTemplate {
   static name(promotion) {
@@ -21,10 +22,10 @@ export class PromotionConfigTemplate {
 
     const options = Promotion.validDeploymentTargets().map((target) => {
       if (currentTarget === target) {
-        return `<option value="${target}" selected>Target: ${target}</option>`
+        return `<option value="${escapeHtml(target)}" selected>Target: ${escapeHtml(target)}</option>`
       }
 
-      return `<option value="${target}">Target: ${target}</option>`
+      return `<option value="${escapeHtml(target)}">Target: ${escapeHtml(target)}</option>`
     })
 
     const emptyTargetOption = currentTarget === "" ?
@@ -33,10 +34,10 @@ export class PromotionConfigTemplate {
 
     const invalidTargetOption =
       (currentTarget !== "" && !Promotion.validDeploymentTargets().includes(currentTarget)) ?
-        `<option value="${currentTarget}" selected disabled>Target: ${currentTarget}</option>` : ""
+        `<option value="${escapeHtml(currentTarget)}" selected disabled>Target: ${escapeHtml(currentTarget)}</option>` : ""
 
     const errors = promotion.errors.list("deployment_target").map((e) => {
-      return `<p class="f6 mb0 red">${e}</p>`
+      return `<p class="f6 mb0 red">${escapeHtml(e)}</p>`
     }).join("\n")
 
     const maybeFormControlErrorClass = invalidTargetOption ? "form-control-error" : ""
