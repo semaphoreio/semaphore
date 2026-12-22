@@ -208,24 +208,30 @@ export const PipelineTitle = ({ p, number }: { p: Pipeline, number?: number, }) 
 
 export const PARAMS_SHOWN = 2;
 
-export const paramSpread = (runs: Pipeline[]) => {
-  const names = new Set(runs.flatMap((r) => paramsOf(r).map((v) => v.name)));
-  return new Map([...names].map((name) => [name, new Set(runs.map((r) => paramsOf(r).find((v) => v.name === name)?.value ?? ``)).size]));
+export const paramOrder = (runs: Pipeline[]) => {
+  const values = (name: string) => runs.map((r) => paramsOf(r).find((v) => v.name === name)?.value ?? ``);
+  const rate = (name: string) => ({ name, different: new Set(values(name)).size, longest: Math.max(...values(name).map((v) => v.length)) });
+  return [...new Set(runs.flatMap((r) => paramsOf(r).map((v) => v.name)))]
+    .sort()
+    .map(rate)
+    .sort((a, b) => b.different - a.different || (a.different > 1 ? a.longest - b.longest : 0))
+    .map((x) => x.name);
 };
 
-export const Params = ({ p, className, query = ``, spread = new Map(), menu = false, tip = true }: { p: Pipeline, className: string, query?: string, spread?: Map<string, number>, menu?: boolean, tip?: boolean, }) => {
+export const Params = ({ p, className, query = ``, order = [], menu = false, tip = true, most = PARAMS_SHOWN }: { p: Pipeline, className: string, query?: string, order?: string[], menu?: boolean, tip?: boolean, most?: number, }) => {
   const all = paramsOf(p);
   if (!all.length) return null;
-  const rank = (v: { name: string, value: string, }) => (query && `${v.name}=${v.value}`.toLowerCase().includes(query) ? Infinity : spread.get(v.name) ?? 0);
-  const shown = [...all].sort((a, b) => (rank(a) === rank(b) ? 0 : rank(b) - rank(a)));
+  const rank = (v: { name: string, value: string, }) => (query && `${v.name}=${v.value}`.toLowerCase().includes(query) ? -1 : order.indexOf(v.name));
+  const shown = [...all].sort((a, b) => rank(a) - rank(b));
   const title = tip ? all.map((v) => `${v.name}=${v.value}`).join(`\n`) : undefined;
-  const rest = all.length - PARAMS_SHOWN;
+  const rest = all.length - most;
   return (
     <span className={className} title={menu ? undefined : title}>
       <span className="wf-map-params-list" title={menu ? title : undefined}>
-        {shown.slice(0, PARAMS_SHOWN).map((v) => (
+        {shown.slice(0, most).map((v) => (
           <span key={v.name} className="wf-map-param">
-            <span className="wf-map-param-name">{v.name}=</span>
+            <span className="wf-map-param-name" style={{ minWidth: `${Math.min(v.name.length, 8)}ch` }}>{v.name}</span>
+            <span className="wf-map-param-eq">=</span>
             <span className="wf-map-param-value">{v.value}</span>
           </span>
         ))}

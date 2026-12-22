@@ -4,10 +4,10 @@ import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
 import { Block, Pipeline, Promotion, Status, Workflow, afterFails, blockStatus, formatAgo, paramsOf, pipelineJobs, plural, rollup, stopReason } from "./model";
 import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
-import { GROUP, GROUP_ROWS, MapLayout, Point, Tab, groupLabel, groupOf, groupRows, layoutMap, promotionLabel, rowHeight, rowTop, runNumber, tabBlocks } from "./layout";
+import { GROUP, GROUP_ROWS, MIN_OPEN_W, MapLayout, Point, Tab, groupLabel, groupOf, groupRows, layoutMap, promotionLabel, rowHeight, rowTop, runNumber, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
 import { Chips, Search, Stepper } from "./toolbar";
-import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, paramSpread, exactTime, latestRerun, plainClick, rerunLabel } from "./ui";
+import { BlockCard, BlockSummary, Chevron, Counts, Duration, Name, PARAMS_SHOWN, Params, PipelineTitle, RerunMark, StatusBar, StatusIcon, StopDetails, StopReason, Triggered, paramOrder, exactTime, latestRerun, plainClick, rerunLabel } from "./ui";
 import { blockSize, jobRow } from "./lines";
 
 const CARD = { w: 300, h: 72 };
@@ -335,7 +335,7 @@ export const PipelineTabs = ({ p, at }: { p: Pipeline, at: Point, }) => {
 export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promotion, at: Point, }) => {
   const h = hits.value;
   const total = promotion.pipelines.length;
-  const spread = paramSpread(promotion.pipelines);
+  const order = paramOrder(promotion.pipelines);
   return (
     <div className="wf-map-group">
       <span className="material-symbols-outlined wf-map-group-icon" aria-hidden="true">stacks</span>
@@ -377,7 +377,7 @@ export const GroupList = ({ id, promotion, at }: { id: string, promotion: Promot
                     {who.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join(``)}
                   </span>
                 )}
-                <Params p={p} className="wf-map-group-params" spread={spread} tip={false}/>
+                <Params p={p} className="wf-map-group-params" order={order} tip={false}/>
               </div>
             </li>
           );
@@ -415,7 +415,7 @@ const GroupNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Nod
 
 const NumberedTitle = ({ p }: { p: Pipeline, }) => <PipelineTitle p={p} number={groupOf(p)?.number}/>;
 
-export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
+export const PipelineHead = ({ p, at, w }: { p: Pipeline, at: Point, w: number, }) => (
   <div className="wf-map-pipeline-head">
     <div className="wf-map-pipeline-row">
       <button
@@ -443,7 +443,7 @@ export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
     </div>
     <div className="wf-map-pipeline-row wf-map-pipeline-sub">
       <Name className="wf-map-pipeline-meta">{p.yamlFile}</Name>
-      <Params p={p} className="wf-map-pipeline-params" spread={paramSpread(groupOf(p)?.promotion.pipelines ?? [])} menu/>
+      <Params p={p} className="wf-map-pipeline-params" order={paramOrder(groupOf(p)?.promotion.pipelines ?? [])} most={w > MIN_OPEN_W ? PARAMS_SHOWN : 1} menu/>
       <StopReason
         p={p}
         open={openDetails.value.has(p.id)}
@@ -457,7 +457,7 @@ export const PipelineHead = ({ p, at }: { p: Pipeline, at: Point, }) => (
   </div>
 );
 
-const PipelineNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
+const PipelineNode = ({ data, width, positionAbsoluteX, positionAbsoluteY }: NodeProps<Node<{ id: string, }>>) => {
   const p = workflow.value?.pipelineById.get(data.id);
   const h = hits.value;
   if (!p) return null;
@@ -465,7 +465,7 @@ const PipelineNode = ({ data, positionAbsoluteX, positionAbsoluteY }: NodeProps<
   return (
     <div className={`wf-map-pipeline ${selected.value === p.id ? `selected` : ``} ${h.active && !h.pipelines.has(p) ? `dim` : ``}`} onClick={(e) => plainClick(e, () => (selected.value = p.id))}>
       <Handle type="target" id="in" position={Position.Left} isConnectable={false} style={{ top: 34 }}/>
-      <PipelineHead p={p} at={at}/>
+      <PipelineHead p={p} at={at} w={width}/>
       {detailsBand(p, openDetails.value) > 0 && <StopDetails p={p}/>}
       <PipelineTabs p={p} at={at}/>
       <Handle type="source" id="out" position={Position.Right} isConnectable={false} style={{ top: 34 }}/>

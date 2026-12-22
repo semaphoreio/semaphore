@@ -4,7 +4,7 @@ import { JSX, render } from "preact";
 import { act } from "preact/test-utils";
 
 import { CardBar, CardMeta, EdgeKey, EdgeTag, GroupList, PipelineHead, build, edgeLook, laidOut, openPipelines, target } from "./map";
-import { GROUP, GROUP_ROWS, MapLayout, groupOf } from "./layout";
+import { GROUP, GROUP_ROWS, MIN_OPEN_W, MapLayout, groupOf } from "./layout";
 import { ApiPipelineDetail, Status } from "./model";
 import { details, now, popover, query, resetState, selected, tree, workflow } from "./store";
 
@@ -66,12 +66,12 @@ describe(`map node parts`, () => {
   test(`an open pipeline's header counts the failed jobs of its run, not of its after pipeline`, async () => {
     tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null)] };
     details.value = { ci: detail(`ci`, [], { after: `failed` }) };
-    await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 0, y: 0 }}/>);
+    await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 0, y: 0 }} w={MIN_OPEN_W + 1}/>);
     expect(root.querySelector(`.wf-map-pipeline-head`)).to.not.equal(null);
     expect(counts(`.wf-map-pipeline-head`)).to.deep.equal([]);
 
     details.value = { ci: detail(`ci`, [], { unit: `failed`, after: `failed` }) };
-    await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 0, y: 0 }}/>);
+    await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 0, y: 0 }} w={MIN_OPEN_W + 1}/>);
     expect(counts(`.wf-map-pipeline-head`)).to.deep.equal([`1 failed`]);
   });
 
@@ -108,7 +108,7 @@ describe(`map node parts`, () => {
     tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), { ...pipeline(`run1`, `ci`), name: `Deploy api` }, { ...pipeline(`run2`, `ci`), name: `Deploy web` }] };
     details.value = { ci: detail(`ci`, [`run1`, `run2`]), run1: detail(`run1`, []), run2: detail(`run2`, []) };
     const title = async (id: string) => {
-      await show(<PipelineHead p={pipelineOf(id)} at={{ x: 0, y: 0 }}/>);
+      await show(<PipelineHead p={pipelineOf(id)} at={{ x: 0, y: 0 }} w={MIN_OPEN_W + 1}/>);
       return root.querySelector(`.wf-map-title`).textContent;
     };
     expect(await title(`run1`)).to.equal(`Deploy api#1`);
@@ -122,7 +122,7 @@ describe(`map node parts`, () => {
     expect(root.querySelector(`.wf-map-card-meta`).textContent).to.include(`1 block · 1 job`);
     expect(root.textContent).to.not.include(`beta`);
 
-    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }}/>);
+    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }} w={MIN_OPEN_W + 1}/>);
     expect(root.querySelector(`.wf-map-pipeline-params`).textContent).to.equal(`CHANNEL=betaIMAGE=base-2all`);
     expect(root.querySelector(`.wf-map-pipeline-params .wf-map-params-list`).getAttribute(`title`)).to.equal(`CHANNEL=beta\nIMAGE=base-2`);
     const all = root.querySelector<HTMLButtonElement>(`.wf-map-pipeline-params button.wf-map-params-more`);
@@ -134,10 +134,10 @@ describe(`map node parts`, () => {
     });
 
     tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`, `PASSED`, { URL: `https://registry.example.com/platform/backend/images/api-server-with-a-long-name` })] };
-    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }}/>);
+    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }} w={MIN_OPEN_W + 1}/>);
     expect(root.querySelector(`.wf-map-pipeline-params button.wf-map-params-more`).textContent).to.equal(`all`);
 
-    await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 0, y: 0 }}/>);
+    await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 0, y: 0 }} w={MIN_OPEN_W + 1}/>);
     expect(root.querySelector(`.wf-map-pipeline-params`)).to.equal(null);
   });
 
@@ -145,8 +145,24 @@ describe(`map node parts`, () => {
     const same = { A_FLAG: `on`, B_MODE: `fast` };
     tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`, `PASSED`, { ...same, TAG: `v1` }), pipeline(`run2`, `ci`, `PASSED`, { ...same, TAG: `v2` })] };
     details.value = { ci: detail(`ci`, [`run1`, `run2`]) };
-    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }}/>);
+    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }} w={MIN_OPEN_W + 1}/>);
     expect([...root.querySelectorAll(`.wf-map-param`)].map((e) => e.textContent)).to.deep.equal([`TAG=v1`, `A_FLAG=on`]);
+  });
+
+  test(`puts the parameter with the shorter values first when two differ equally often between the runs`, async () => {
+    const run = (id: string, v: string) => pipeline(id, `ci`, `PASSED`, { IMAGE: `registry.example.com/images/node:${v}`, VERSION: v, OS: `linux` });
+    tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), run(`run1`, `22.21.0`), run(`run2`, `24.11.0`)] };
+    details.value = { ci: detail(`ci`, [`run1`, `run2`]) };
+    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }} w={MIN_OPEN_W + 1}/>);
+    expect([...root.querySelectorAll(`.wf-map-param`)].map((e) => e.textContent)).to.deep.equal([`VERSION=22.21.0`, `IMAGE=registry.example.com/images/node:22.21.0`]);
+  });
+
+  test(`a narrow open run shows one parameter in its header, so that its value has room, and counts the rest`, async () => {
+    tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`, `PASSED`, { LANGUAGE: `ruby`, VERSION: `3.4.7` }), pipeline(`run2`, `ci`, `PASSED`, { LANGUAGE: `ruby`, VERSION: `3.4.8` })] };
+    details.value = { ci: detail(`ci`, [`run1`, `run2`]) };
+    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }} w={MIN_OPEN_W}/>);
+    expect([...root.querySelectorAll(`.wf-map-param`)].map((e) => e.textContent)).to.deep.equal([`VERSION=3.4.7`]);
+    expect(root.querySelector(`button.wf-map-params-more`).textContent).to.equal(`+1 more`);
   });
 
   test(`an open pipeline with many parameters shows the first two in its header, all of them on hover, and a button with a count of the rest that opens the full list`, async () => {
@@ -154,12 +170,12 @@ describe(`map node parts`, () => {
     const seven = { TAG: `v2`, URL: url, REGION: `eu`, REPLICAS: `3`, FLAGS: `a,b`, DRY_RUN: `false`, CHANNEL: `#releases` };
     tree.value = { root_pipeline_id: `ci`, pipelines: [pipeline(`ci`, null), pipeline(`run1`, `ci`, `PASSED`, seven)] };
     details.value = { ci: detail(`ci`, [`run1`]), run1: detail(`run1`, []) };
-    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }}/>);
+    await show(<PipelineHead p={pipelineOf(`run1`)} at={{ x: 0, y: 0 }} w={MIN_OPEN_W + 1}/>);
     const params = root.querySelector(`.wf-map-pipeline-params`);
     expect([...params.querySelectorAll(`.wf-map-param`)].map((e) => e.textContent)).to.deep.equal([`CHANNEL=#releases`, `DRY_RUN=false`]);
     expect([...params.querySelectorAll(`.wf-map-param`)].map((e) => [...e.children].map((c) => [c.className, c.textContent]))).to.deep.equal([
-      [[`wf-map-param-name`, `CHANNEL=`], [`wf-map-param-value`, `#releases`]],
-      [[`wf-map-param-name`, `DRY_RUN=`], [`wf-map-param-value`, `false`]],
+      [[`wf-map-param-name`, `CHANNEL`], [`wf-map-param-eq`, `=`], [`wf-map-param-value`, `#releases`]],
+      [[`wf-map-param-name`, `DRY_RUN`], [`wf-map-param-eq`, `=`], [`wf-map-param-value`, `false`]],
     ]);
     expect(params.querySelector(`.wf-map-params-list`).getAttribute(`title`).split(`\n`)).to.deep.equal([`CHANNEL=#releases`, `DRY_RUN=false`, `FLAGS=a,b`, `REGION=eu`, `REPLICAS=3`, `TAG=v2`, `URL=${url}`]);
     expect(params.hasAttribute(`title`)).to.equal(false);
@@ -342,12 +358,12 @@ describe(`map node parts`, () => {
       const box = { x: 40, y: 120, w: 340, h: 118 };
       laidOut.current = { pipelines: new Map(), blocks: new Map(), routes: new Map(), labels: new Map(), groups: new Map([[g.id, box]]) };
       openPipelines.value = new Set([`run2`, `ci`]);
-      await show(<PipelineHead p={pipelineOf(`run2`)} at={{ x: 500, y: 300 }}/>);
+      await show(<PipelineHead p={pipelineOf(`run2`)} at={{ x: 500, y: 300 }} w={MIN_OPEN_W + 1}/>);
       await act(() => root.querySelector<HTMLButtonElement>(`.wf-map-collapse`).click());
       expect(target).to.deep.equal({ id: g.id, how: `keep`, at: box });
       expect([...openPipelines.value]).to.deep.equal([`ci`]);
 
-      await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 10, y: 20 }}/>);
+      await show(<PipelineHead p={pipelineOf(`ci`)} at={{ x: 10, y: 20 }} w={MIN_OPEN_W + 1}/>);
       await act(() => root.querySelector<HTMLButtonElement>(`.wf-map-collapse`).click());
       expect(target).to.deep.equal({ id: `ci`, how: `keep`, at: { x: 10, y: 20 } });
       laidOut.current = null;

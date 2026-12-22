@@ -1008,15 +1008,30 @@ a.wf-map-triggered:hover {
 }
 
 .wf-map-param {
+  display: flex;
   flex: 1 1 0;
   min-width: 0;
   max-width: max-content;
+}
+
+.wf-map-param-name,
+.wf-map-param-value {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.wf-map-param-name {
+.wf-map-param-name,
+.wf-map-param-eq {
   color: #677278;
+}
+
+.wf-map-param-name {
+  flex-shrink: 1000;
+}
+
+.wf-map-param-eq {
+  flex: none;
 }
 
 .wf-map-param-value {

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { Pipeline, Promotion, formatAgo } from "./model";
 import { runNumber } from "./layout";
 import { focusOn, now, popover, promote, togglePopover } from "./store";
-import { Duration, Name, Params, RerunMark, StatusIcon, TimeAgo, paramSpread } from "./ui";
+import { Duration, Name, Params, RerunMark, StatusIcon, TimeAgo, paramOrder } from "./ui";
 
 export const promoting = signal<{ pipeline: Pipeline, promotion: Promotion, } | null>(null);
 
@@ -61,7 +61,7 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
   const all = promotion.pipelines;
   const runs = all.filter((run) => [run.name, who(run), ...run.parameters.map((v) => `${v.name}=${v.value}`)].join(` `).toLowerCase().includes(q));
   const count = (status: string) => all.filter((run) => run.status === status).length;
-  const spread = paramSpread(all);
+  const order = paramOrder(all);
   return (
     <div role="dialog" aria-label={`Runs of ${promotion.name}`}>
       <div className="wf-map-runs-head">
@@ -102,7 +102,7 @@ export const PromotionRuns = ({ promotion }: { promotion: Promotion, }) => {
               </span>
               <Duration start={run.runningAt} end={run.doneAt} running={run.status === `running`}/>
               <span className="wf-map-run-ago">{run.createdAt && formatAgo(now.value - run.createdAt)}</span>
-              <Params p={run} className="wf-map-run-params" query={q} spread={spread}/>
+              <Params p={run} className="wf-map-run-params" query={q} order={order}/>
             </a>
           </li>
         ))}

@@ -269,7 +269,7 @@ describe(`runs pop-up of a promotion group`, () => {
     const params = { A_FLAG: `on`, B_MODE: `fast`, REGION: `eu`, URL: `https://registry.example.com/images/api` };
     await show([run(1, `PASSED`, `Ana Novak`, params), run(2, `PASSED`, `Ana Novak`, {})]);
     const shown = () => [...root.querySelectorAll(`.wf-map-run-rows > li:last-child .wf-map-param`)].map((e) => e.textContent);
-    expect(shown()).to.deep.equal([`A_FLAG=on`, `B_MODE=fast`]);
+    expect(shown()).to.deep.equal([`A_FLAG=on`, `REGION=eu`]);
     expect(root.querySelector(`.wf-map-run-rows .wf-map-params-more`).textContent).to.equal(`+2 more`);
     await type(`Registry`);
     expect(shown()).to.deep.equal([`URL=https://registry.example.com/images/api`, `A_FLAG=on`]);
