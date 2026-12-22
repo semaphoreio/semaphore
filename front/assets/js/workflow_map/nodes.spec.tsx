@@ -4,7 +4,7 @@ import { JSX, render } from "preact";
 import { act } from "preact/test-utils";
 
 import { CardBar, CardMeta, EdgeKey, EdgeTag, GroupList, PipelineHead, build, edgeLook, laidOut, openPipelines, target } from "./map";
-import { GROUP, GROUP_ROWS, MIN_OPEN_W, MapLayout, groupOf } from "./layout";
+import { GROUP_ROWS, MIN_OPEN_W, MapLayout, groupOf } from "./layout";
 import { ApiPipelineDetail, Status } from "./model";
 import { details, now, popover, query, resetState, selected, tree, workflow } from "./store";
 

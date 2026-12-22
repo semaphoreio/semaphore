@@ -2,7 +2,7 @@ import { JSX } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { computed, signal } from "@preact/signals";
 import { BaseEdge, Background, Controls, Edge, EdgeLabelRenderer, EdgeProps, Handle, MiniMap, Node, NodeProps, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore } from "@xyflow/react";
-import { Block, Pipeline, Promotion, Status, Workflow, afterFails, blockStatus, formatAgo, paramsOf, pipelineJobs, plural, rollup, stopReason } from "./model";
+import { Block, Pipeline, Promotion, Status, Workflow, afterFails, blockStatus, formatAgo, pipelineJobs, plural, rollup, stopReason } from "./model";
 import { FocusTarget, Hits, focus, hits, layoutError, now, popover, rerunPipeline, selected, stopPipeline, togglePopover, workflow } from "./store";
 import { GROUP, GROUP_ROWS, MapLayout, Point, Tab, groupLabel, groupOf, groupRows, layoutMap, promotionLabel, rowHeight, rowTop, runNumber, tabBlocks } from "./layout";
 import { PromoteButton } from "./promote";
