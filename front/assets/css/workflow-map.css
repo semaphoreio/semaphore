@@ -571,6 +571,11 @@
   color: #202B30;
 }
 
+.wf-map-tab:focus-visible {
+  outline: 2px solid var(--wf-map-select);
+  outline-offset: 2px;
+}
+
 .wf-map-tab.active .wf-map-tab-label {
   font-weight: 600;
 }
