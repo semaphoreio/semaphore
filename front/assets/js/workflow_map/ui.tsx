@@ -239,7 +239,7 @@ export const Params = ({ p, className, query = ``, order = [], menu = false, tip
       <span className="wf-map-params-list" title={menu ? title : undefined}>
         {shown.slice(0, most).map((v) => (
           <span key={v.name} className="wf-map-param">
-            <span className="wf-map-param-name" style={{ minWidth: `${Math.min(v.name.length, 8)}ch`, maxWidth: `calc(round(down, 100% - ${v.value.length + 1}ch - 1px, 1ch) + 1px)` }}>{v.name}</span>
+            <span className="wf-map-param-name" style={{ minWidth: `${Math.min(v.name.length, 8)}ch`, maxWidth: `calc(round(down, 100% - ${v.value.length + 1}ch + .05px, 1ch) + .5px)` }}>{v.name}</span>
             <span className="wf-map-param-eq">=</span>
             <span className="wf-map-param-value">{v.value}</span>
           </span>
