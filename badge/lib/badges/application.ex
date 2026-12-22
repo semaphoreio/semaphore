@@ -4,8 +4,6 @@ defmodule Badges.Application do
   require Logger
 
   def start(_type, _args) do
-    import Supervisor.Spec
-
     http_port = Application.get_env(:badges, :http_port)
 
     children =
@@ -16,7 +14,7 @@ defmodule Badges.Application do
     children =
       children ++
         [
-          worker(Cachex, [:badges_cache, []])
+          {Cachex, name: :badges_cache}
         ]
 
     Enum.each(children, fn c ->
