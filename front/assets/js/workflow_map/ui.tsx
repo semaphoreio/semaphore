@@ -259,7 +259,7 @@ export const ParamsButton = ({ p, label }: { p: Pipeline, label: string | null, 
   if (!label) return null;
   return (
     <button
-      className="wf-map-params-more"
+      className="wf-map-params-more nopan"
       data-popover-trigger=""
       aria-haspopup="dialog"
       aria-label={label === `all` ? `Show all parameters` : `${label} parameters`}

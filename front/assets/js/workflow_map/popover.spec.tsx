@@ -411,6 +411,7 @@ describe(`all parameters of a run, from the rows of a group and of the runs list
 
   test(`a click opens them with the focus, without opening the run, and a second click or Escape closes them`, async () => {
     expect(more(`group`).closest(`[role="button"], a`)).to.equal(null);
+    expect(more(`group`).classList.contains(`nopan`)).to.equal(true);
     more(`group`).focus();
     await act(() => more(`group`).click());
     expect(panel().querySelectorAll(`dt`).length).to.equal(4);
