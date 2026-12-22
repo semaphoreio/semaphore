@@ -1324,6 +1324,10 @@ a.wf-map-job:hover {
   color: #202B30;
 }
 
+.wf-map-job.failed .wf-map-time {
+  color: #495358;
+}
+
 .wf-map-job.hit {
   background: var(--wf-map-mark-soft);
   color: #202B30;
