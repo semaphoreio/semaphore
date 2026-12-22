@@ -22,7 +22,9 @@ defmodule HooksReceiver.MixProject do
     [
       {:util, github: "renderedtext/elixir-util"},
       {:plug_cowboy, "~> 2.8"},
-      {:amqp_client, "~> 3.11.18"},
+      # ex-tackle still asks for amqp 3.x
+      {:amqp, "~> 4.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:grpc, "~> 0.9.0"},
       {:protobuf, "~> 0.13.0"},
