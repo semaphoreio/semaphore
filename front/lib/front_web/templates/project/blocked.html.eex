@@ -6,7 +6,7 @@
 <script nonce="<%= @conn.assigns[:script_src_nonce] %>">
   window.InjectedDataByBackend.QueryList = {}
   window.InjectedDataByBackend.QueryList.HookUrl = "<%= raw project_path(@conn, :filtered_blocked, @project.name) %>";
-  window.InjectedDataByBackend.QueryList.Data = <%= raw Poison.encode!(@hooks) %>;
+  window.InjectedDataByBackend.QueryList.Data = <%= raw Poison.encode!(@hooks, escape: :html_safe) %>;
 </script>
 <div class="bb b--lighter-gray nt3-m pb2 mb3">
   <div class="mb2">
