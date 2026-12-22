@@ -787,7 +787,10 @@ defmodule FrontWeb.PipelineView do
       )
 
     replacement = safe_to_string(link_to_deployment) <> " Deployment Target"
-    String.replace(deployment.message, "%{deployment_target}", replacement)
+
+    deployment.message
+    |> escape_unsafe_string()
+    |> String.replace("%{deployment_target}", replacement)
   end
 
   def pipeline_poll_state(pipeline) do
