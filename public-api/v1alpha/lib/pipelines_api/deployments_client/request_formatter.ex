@@ -935,11 +935,17 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
 
   defp md5_checksum(secret), do: secret
 
+  # Every key this module reads is already an atom, so other keys are dropped.
   def convert_keys_to_atoms(map) when is_map(map) do
-    Enum.into(map, %{}, fn {key, value} ->
-      if is_binary(key),
-        do: {String.to_atom(key), convert_keys_to_atoms(value)},
-        else: {key, convert_keys_to_atoms(value)}
+    Enum.reduce(map, %{}, fn
+      {key, value}, acc when is_binary(key) ->
+        case existing_atom(key) do
+          nil -> acc
+          atom -> Map.put(acc, atom, convert_keys_to_atoms(value))
+        end
+
+      {key, value}, acc ->
+        Map.put(acc, key, convert_keys_to_atoms(value))
     end)
   end
 
@@ -950,6 +956,12 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
   end
 
   def convert_keys_to_atoms(value), do: value
+
+  defp existing_atom(key) do
+    String.to_existing_atom(key)
+  rescue
+    ArgumentError -> nil
+  end
 
   ### Data Verification
 
