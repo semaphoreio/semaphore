@@ -9,6 +9,7 @@ export class Job {
     this.block = block;
     this.name = this.structure.name || `Nameless ${index + 1}`
     this.commands = this.structure.commands || []
+    this.commandsFile = this.structure.commands_file || null
     this.parallelism = this.structure.parallelism || null
     this.matrix = this.structure.matrix || null
 
@@ -100,7 +101,14 @@ export class Job {
     let res = _.cloneDeep(this.structure)
 
     res["name"] = this.name
-    res["commands"] = this.commands
+    // A job defines either inline commands or a commands_file, never both.
+    // Keep commands_file untouched until the user types inline commands.
+    if(this.commandsFile && this.commands.length === 0) {
+      delete res.commands
+    } else {
+      res["commands"] = this.commands
+      delete res.commands_file
+    }
 
     if(this.parallelism) {
       res["parallelism"] = this.parallelism
