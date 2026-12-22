@@ -71,6 +71,10 @@ RUN chown nobody /app
 
 ENV MIX_ENV="prod"
 
+# Newer Erlang versions reserve memory for 1048576 processes at start. This is the limit
+# of the older ones.
+ENV ERL_AFLAGS="+P 262144"
+
 # Only copy the final release from the build stage
 COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/projecthub ./
 
