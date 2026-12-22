@@ -13,7 +13,9 @@ defmodule Projecthub.Application do
       Plug.Cowboy.child_spec(
         scheme: :http,
         plug: Projecthub.HttpApi,
-        options: [port: http_port]
+        # The web server checks the length of a header and of the request line only when
+        # one read does not bring all of it, so the size of a read decides what is refused.
+        options: [port: http_port, transport_options: [socket_opts: [buffer: 1460]]]
       ),
       %{id: Cachex, start: {Cachex, :start_link, [:auth_cache, []]}}
     ]
