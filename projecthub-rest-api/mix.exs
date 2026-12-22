@@ -28,13 +28,12 @@ defmodule Projecthub.Mixfile do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:plug, "~> 1.15.4", override: true},
+      {:plug, "~> 1.21"},
       {:plug_cowboy, "~> 2.8.1"},
       {:grpc, "~> 0.9.0"},
       {:protobuf, "~> 0.11.0"},
-      {:cowboy, "~> 2.15.0", override: true},
-      {:cowlib, "~> 2.16.1", override: true},
-      {:ranch, "~> 1.8", override: true},
+      {:cowboy, "~> 2.21.0"},
+      {:cowlib, "~> 2.22.0"},
       {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1"},
       {:timex, "~> 3.1"},
       {:cachex, "~> 3.6"},
@@ -42,6 +41,7 @@ defmodule Projecthub.Mixfile do
       {:httpoison, "~> 1.8", only: [:dev, :test]},
       {:fun_registry, github: "renderedtext/fun-registry", only: [:dev, :test]},
       {:sentry, "~> 7.2"},
+      {:logger_backends, "~> 1.0"},
       # sentry deps
       # hackney 1.24 and 1.25 have an open advisory that 1.23 does not have
       {:hackney, "~> 1.23.0"},

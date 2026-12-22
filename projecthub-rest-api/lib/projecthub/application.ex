@@ -22,7 +22,7 @@ defmodule Projecthub.Application do
 
     unless Application.get_env(:projecthub, :enviroment) == :dev ||
              Application.get_env(:projecthub, :enviroment) == :test do
-      {:ok, _} = Logger.add_backend(Sentry.LoggerBackend)
+      {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
     end
 
     Enum.each(children, fn c ->
