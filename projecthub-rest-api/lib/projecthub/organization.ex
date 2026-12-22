@@ -1,7 +1,7 @@
 defmodule Projecthub.Organization do
   alias InternalApi.Organization.OrganizationService.Stub, as: Client
   alias InternalApi.Organization.RepositoryIntegratorsRequest
-  alias Projecthub.RequestValidator
+  alias Projecthub.{GrpcConnection, RequestValidator}
 
   require Logger
 
@@ -19,6 +19,6 @@ defmodule Projecthub.Organization do
   end
 
   defp get_channel do
-    GRPC.Stub.connect(Application.fetch_env!(:projecthub, :organization_grpc_endpoint))
+    GrpcConnection.connect(Application.fetch_env!(:projecthub, :organization_grpc_endpoint))
   end
 end

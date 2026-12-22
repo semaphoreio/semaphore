@@ -1,5 +1,5 @@
 defmodule Projecthub.HttpApi do
-  alias Projecthub.{Auth, RequestValidator, Utils}
+  alias Projecthub.{Auth, GrpcConnection, RequestValidator, Utils}
 
   require Logger
 
@@ -146,7 +146,7 @@ defmodule Projecthub.HttpApi do
       Logger.info("Constructed request info #{inspect(req)}")
 
       {:ok, channel} =
-        GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
+        GrpcConnection.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
       {:ok, res} =
         InternalApi.Projecthub.ProjectService.Stub.create(
@@ -231,7 +231,7 @@ defmodule Projecthub.HttpApi do
       Logger.info("Constructed request info #{inspect(req)}")
 
       {:ok, channel} =
-        GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
+        GrpcConnection.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
       {:ok, res} =
         InternalApi.Projecthub.ProjectService.Stub.update(
@@ -290,7 +290,7 @@ defmodule Projecthub.HttpApi do
       Logger.info("Constructed request info #{inspect(req)}")
 
       {:ok, channel} =
-        GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
+        GrpcConnection.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
       {:ok, res} =
         InternalApi.Projecthub.ProjectService.Stub.destroy(
@@ -331,7 +331,7 @@ defmodule Projecthub.HttpApi do
       }
 
     {:ok, channel} =
-      GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
+      GrpcConnection.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
     {:ok, res} =
       InternalApi.Projecthub.ProjectService.Stub.describe(
@@ -779,7 +779,7 @@ defmodule Projecthub.HttpApi do
       }
 
     {:ok, channel} =
-      GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
+      GrpcConnection.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
     try do
       {:ok, res} =
@@ -858,7 +858,7 @@ defmodule Projecthub.HttpApi do
       }
 
     {:ok, channel} =
-      GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
+      GrpcConnection.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
     {:ok, res} =
       InternalApi.Projecthub.ProjectService.Stub.describe(
@@ -896,7 +896,7 @@ defmodule Projecthub.HttpApi do
       }
 
     {:ok, channel} =
-      GRPC.Stub.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
+      GrpcConnection.connect(Application.fetch_env!(:projecthub, :projecthub_grpc_endpoint))
 
     {:ok, res} =
       InternalApi.Projecthub.ProjectService.Stub.list(channel, RequestValidator.validate!(req),

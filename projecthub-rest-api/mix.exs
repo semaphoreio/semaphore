@@ -30,8 +30,11 @@ defmodule Projecthub.Mixfile do
     [
       {:plug, "~> 1.21"},
       {:plug_cowboy, "~> 2.8.1"},
-      {:grpc, "~> 0.9.0"},
-      {:protobuf, "~> 0.11.0"},
+      {:grpc, "~> 1.1"},
+      {:grpc_server, "~> 1.1", only: [:dev, :test]},
+      {:gun, "~> 2.7.0"},
+      {:protobuf, "~> 0.17.1"},
+      # cowlib 2.23 needs gun 2.8, and grpc 1.1 allows only gun 2.7
       {:cowboy, "~> 2.21.0"},
       {:cowlib, "~> 2.22.0"},
       {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1"},
