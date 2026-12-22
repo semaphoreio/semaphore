@@ -3,8 +3,6 @@ defmodule Projecthub.Organization do
   alias InternalApi.Organization.RepositoryIntegratorsRequest
   alias Projecthub.{GrpcConnection, RequestValidator}
 
-  require Logger
-
   def primary_integration_type(org_id) do
     {:ok, channel} = get_channel()
     req = %RepositoryIntegratorsRequest{org_id: org_id}
