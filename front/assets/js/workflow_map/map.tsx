@@ -656,6 +656,15 @@ export function build(wf: Workflow, L: MapLayout) {
   return { nodes, edges };
 }
 
+const OPEN_FAILED = 5;
+
+export const newestFailed = (pipelines: Pipeline[]) =>
+  pipelines
+    .filter((p) => p.status === `failed`)
+    .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
+    .slice(0, OPEN_FAILED)
+    .map((p) => p.id);
+
 export function seedBlocks(pipelines: Pipeline[], open: Set<string>, seeded: Set<string>, blocks: Set<string>): Set<string> | null {
   let next: Set<string> | null = null;
   for (const p of pipelines) {

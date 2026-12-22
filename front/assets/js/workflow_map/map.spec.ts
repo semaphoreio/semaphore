@@ -2,7 +2,7 @@ import { expect } from "chai";
 import { describe, test } from "mocha";
 
 import { Block, Job, Pipeline, Workflow } from "./model";
-import { closeAllPipelines, firstView, nextView, openBlocks, openPipelines, seedBlocks, structureKey } from "./map";
+import { closeAllPipelines, firstView, newestFailed, nextView, openBlocks, openPipelines, seedBlocks, structureKey } from "./map";
 
 const job = (status: string) => ({ key: status, id: null, name: status, status, startedAt: null, finishedAt: null, reused: false }) as Job;
 
@@ -95,6 +95,17 @@ describe(`seedBlocks`, () => {
     const seeded = new Set<string>();
     expect(seedBlocks([pipe(`p`, false, blocksOf(`p`)), pipe(`q`, false, null), pipe(`r`, false, [])], new Set([`q`, `r`]), seeded, new Set())).to.equal(null);
     expect(seeded.size).to.equal(0);
+  });
+});
+
+describe(`newestFailed`, () => {
+  const pipe = (n: number, status: string) => ({ id: `run${n}`, status, createdAt: n }) as unknown as Pipeline;
+
+  test(`picks the five newest failed pipelines to open on load, and no other`, () => {
+    const runs = Array.from({ length: 16 }, (_, i) => pipe(i + 1, i % 2 ? `failed` : `passed`));
+    expect(newestFailed(runs)).to.deep.equal([`run16`, `run14`, `run12`, `run10`, `run8`]);
+    expect(newestFailed([pipe(1, `failed`), pipe(2, `running`)])).to.deep.equal([`run1`]);
+    expect(newestFailed([pipe(1, `passed`), pipe(2, `stopped`)])).to.deep.equal([]);
   });
 });
 

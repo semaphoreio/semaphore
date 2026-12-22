@@ -3,7 +3,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { effect } from "@preact/signals";
 import { Config, ensureSelection, layoutError, loadError, now, onNudge, refresh, resetState, selected, tree, workflow, writePipelineId } from "./store";
 import { initLayout } from "./layout";
-import { MapCanvas, aim, openBlocks, openPipelines } from "./map";
+import { MapCanvas, aim, newestFailed, openBlocks, openPipelines } from "./map";
 import { Popover } from "./popover";
 import { PromoteDialog, promoting } from "./promote";
 import { Toolbar } from "./toolbar";
@@ -11,7 +11,6 @@ import { bindTooltips } from "./tooltips";
 
 const MAX_POLL_RUNNING = 15000;
 const MAX_POLL_DONE = 30000;
-const OPEN_FAILED = 5;
 
 const App = ({ config }: { config: Config, }) => {
   const root = useRef<HTMLDivElement>(null);
@@ -62,9 +61,9 @@ const App = ({ config }: { config: Config, }) => {
           openPipelines.value = new Set([root]);
           aim({ id: root, how: `fit` });
         }
-        const failed = seededFailed ? [] : (workflow.peek()?.pipelines ?? []).filter((p) => p.status === `failed`).slice(0, OPEN_FAILED);
+        const failed = seededFailed ? [] : newestFailed(workflow.peek()?.pipelines ?? []);
         seededFailed ||= workflow.peek() !== null;
-        if (failed.length) openPipelines.value = new Set([...openPipelines.peek(), ...failed.map((p) => p.id)]);
+        if (failed.length) openPipelines.value = new Set([...openPipelines.peek(), ...failed]);
       } finally {
         running = false;
         const max = tree.value?.pipelines.every((p) => p.state === `DONE`) ? MAX_POLL_DONE : MAX_POLL_RUNNING;
