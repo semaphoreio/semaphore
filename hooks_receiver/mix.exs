@@ -30,7 +30,7 @@ defmodule HooksReceiver.MixProject do
       {:protobuf, "~> 0.13.0"},
       {:grpc_mock, github: "renderedtext/grpc-mock", branch: "grpc08", only: [:dev, :test]},
       {:cachex, "~> 3.6"},
-      {:httpoison, "~> 2.0", only: :test},
+      {:httpoison, "~> 3.0", only: :test},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:mock, "~> 0.3.0", only: :test},
       {:junit_formatter, "~> 3.1", only: [:test]}
