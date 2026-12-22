@@ -1,7 +1,7 @@
 # Overview
 - BranchHub is an Elixir service that manages branches and exposes gRPC endpoints for describe/list/find-or-create/archive. See: `branch_hub/README.md`, `branch_hub/lib/branch_hub/server.ex`
 - Persistence uses Ecto with Postgres and a `branches` table. See: `branch_hub/lib/branch_hub/model/branches.ex`, `branch_hub/priv/repo/migrations/20210906124818_add_branches_table.exs`
-- Supported runtime versions: Elixir `~> 1.12` (Mix), Docker base uses Elixir 1.13.4 + OTP 24.2.2 on Alpine 3.22.2. See: `branch_hub/mix.exs`, `branch_hub/Dockerfile`
+- Supported runtime versions: Elixir `~> 1.20` (Mix), Docker base uses Elixir 1.20.5 + OTP 28.5.0.11 on Alpine 3.23.8. See: `branch_hub/mix.exs`, `branch_hub/Dockerfile`
 
 # Golden Rules (Must Follow)
 - Run formatter and Credo before PRs: `make format.ex` and `make lint.ex` (CI QA runs both). See: `Makefile`, `.semaphore/semaphore.yml`
