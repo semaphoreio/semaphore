@@ -134,7 +134,7 @@ defmodule Badges.GrpcTest do
     end
   end
 
-  test "service that can't be reached gets a 404 after 5 seconds" do
+  test "service that can't be reached gets a 404 at once" do
     processes = length(Process.list())
 
     capture_log(fn ->
@@ -149,7 +149,7 @@ defmodule Badges.GrpcTest do
         {duration, response} = Task.await(task, 20_000)
 
         assert %{status: 404, body: "Badge not found"} = response
-        assert_in_delta duration, 5_000, 1_500
+        assert duration < 1_000
       end
     end)
 
@@ -158,7 +158,7 @@ defmodule Badges.GrpcTest do
     assert_in_delta length(Process.list()), processes, 5
   end
 
-  test "service that drops the connection does not make the client wait for long" do
+  test "service that drops the connection does not make the client wait" do
     drop_connections(:plumber_grpc_endpoint)
 
     capture_log(fn ->
@@ -167,7 +167,7 @@ defmodule Badges.GrpcTest do
 
         # It depends on the moment whether the connection or the call fails.
         assert response in [badge("unknown"), not_found()]
-        assert duration < 6_500
+        assert duration < 1_000
       end
     end)
   end

@@ -5,7 +5,10 @@ defmodule Badges.GrpcChannel do
   """
 
   def with_channel(endpoint, fun) do
-    {:ok, channel} = GRPC.Stub.connect(Application.fetch_env!(:badges, endpoint))
+    # A lost connection is not opened again. The call would not notice it, and wait for
+    # an answer until its timeout.
+    options = [adapter_opts: [retry: 0]]
+    {:ok, channel} = GRPC.Stub.connect(Application.fetch_env!(:badges, endpoint), options)
 
     try do
       fun.(channel)
