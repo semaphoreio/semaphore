@@ -9,7 +9,7 @@ RELATIVE_INTERNAL_PB_OUTPUT_DIR=lib/internal_api
 PUBLIC_API_BRANCH?=master
 TMP_PUBLIC_REPO_DIR?=/tmp/public_api
 RELATIVE_PUBLIC_PB_OUTPUT_DIR=lib/public_api
-RT_PROTOC_IMG_VSN=1.14.5-3.20.1-0.12.0
+RT_PROTOC_IMG_VSN=1.18.4-otp-27-3.20.3-0.17.1
 
 #
 # Environment variables required for app to run.
@@ -68,17 +68,9 @@ else
 	rm -rf $(RELATIVE_INTERNAL_PB_OUTPUT_DIR) && mkdir -p $(RELATIVE_INTERNAL_PB_OUTPUT_DIR)
 	rm -rf $(RELATIVE_PUBLIC_PB_OUTPUT_DIR) && mkdir -p $(RELATIVE_PUBLIC_PB_OUTPUT_DIR)
 endif
-	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_INTERNAL_REPO_DIR):/home/protoc/source renderedtext/protoc:$(RT_PROTOC_IMG_VSN) protoc -I /home/protoc/source -I /home/protoc/source/include --elixir_out=plugins=grpc:$(RELATIVE_INTERNAL_PB_OUTPUT_DIR) --plugin=/root/.mix/escripts/protoc-gen-elixir \
-		/home/protoc/source/include/google/protobuf/timestamp.proto
-	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_INTERNAL_REPO_DIR):/home/protoc/source renderedtext/protoc:$(RT_PROTOC_IMG_VSN) protoc -I /home/protoc/source -I /home/protoc/source/include --elixir_out=plugins=grpc:$(RELATIVE_INTERNAL_PB_OUTPUT_DIR) --plugin=/root/.mix/escripts/protoc-gen-elixir \
-		/home/protoc/source/organization.proto
-	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_INTERNAL_REPO_DIR):/home/protoc/source renderedtext/protoc:$(RT_PROTOC_IMG_VSN) protoc -I /home/protoc/source -I /home/protoc/source/include --elixir_out=plugins=grpc:$(RELATIVE_INTERNAL_PB_OUTPUT_DIR) --plugin=/root/.mix/escripts/protoc-gen-elixir \
-		/home/protoc/source/dashboardhub.proto
-	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_INTERNAL_REPO_DIR):/home/protoc/source renderedtext/protoc:$(RT_PROTOC_IMG_VSN) protoc -I /home/protoc/source -I /home/protoc/source/include --elixir_out=plugins=grpc:$(RELATIVE_INTERNAL_PB_OUTPUT_DIR) --plugin=/root/.mix/escripts/protoc-gen-elixir \
-		/home/protoc/source/repository_integrator.proto
-	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_INTERNAL_REPO_DIR):/home/protoc/source renderedtext/protoc:$(RT_PROTOC_IMG_VSN) protoc -I /home/protoc/source -I /home/protoc/source/include --elixir_out=plugins=grpc:$(RELATIVE_INTERNAL_PB_OUTPUT_DIR) --plugin=/root/.mix/escripts/protoc-gen-elixir \
-		/home/protoc/source/health.proto
+	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_INTERNAL_REPO_DIR):/home/protoc/source renderedtext/protoc:$(RT_PROTOC_IMG_VSN) \
+		sh /home/protoc/code/scripts/protos.sh $(RELATIVE_INTERNAL_PB_OUTPUT_DIR) organization dashboardhub repository_integrator health
 	rm -rf $(TMP_INTERNAL_REPO_DIR)
-	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_PUBLIC_REPO_DIR):/home/protoc/source renderedtext/protoc:$(RT_PROTOC_IMG_VSN) protoc -I /home/protoc/source --elixir_out=plugins=grpc:$(RELATIVE_PUBLIC_PB_OUTPUT_DIR) --plugin=/root/.mix/escripts/protoc-gen-elixir \
-		/home/protoc/source/semaphore/dashboards.v1alpha.proto
+	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_PUBLIC_REPO_DIR):/home/protoc/source renderedtext/protoc:$(RT_PROTOC_IMG_VSN) \
+		sh /home/protoc/code/scripts/protos.sh $(RELATIVE_PUBLIC_PB_OUTPUT_DIR) semaphore/dashboards.v1alpha
 	rm -rf $(TMP_PUBLIC_REPO_DIR)
