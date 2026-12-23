@@ -36,11 +36,12 @@ defmodule Rbac.MixProject do
       {:util, github: "renderedtext/elixir-util"},
       {:mox, "~> 1.2.0", only: [:dev, :test]},
       {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
-      {:tackle, github: "renderedtext/ex-tackle"},
-      {:rabbit_common, "~> 3.13.4", override: true},
+      {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
+      # ex-tackle still asks for amqp 3.x
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
       {:cowboy, "~> 2.15", override: true},
-      {:cowlib, "~> 2.16", override: true},
-      {:ranch, "~> 1.8.0", override: true}
+      {:cowlib, "~> 2.16", override: true}
     ]
   end
 
