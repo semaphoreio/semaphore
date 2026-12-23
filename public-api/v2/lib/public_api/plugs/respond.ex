@@ -9,6 +9,7 @@ defmodule PublicAPI.Plugs.Respond do
 
   """
   import PublicAPI.Util.PlugContextHelper
+  alias OpenApiSpex.Plug.PutApiSpec
   require Logger
 
   @impl true
@@ -30,13 +31,13 @@ defmodule PublicAPI.Plugs.Respond do
   end
 
   defp render_response(conn, {:ok, page = %PublicAPI.Util.Page{}}, opts) do
-    entries = select_and_cast(opts[:schema], page.entries)
+    entries = select_and_cast(opts[:schema], page.entries, spec(conn))
     response = %{page | entries: entries}
     conn |> respond(response)
   end
 
   defp render_response(conn, {:ok, response}, opts) when is_list(response) do
-    select_and_cast(opts[:schema], response)
+    select_and_cast(opts[:schema], response, spec(conn))
     conn |> respond(response)
   end
 
@@ -45,7 +46,7 @@ defmodule PublicAPI.Plugs.Respond do
   end
 
   defp render_response(conn, {:ok, response}, opts) do
-    select_and_cast(opts[:schema], response)
+    select_and_cast(opts[:schema], response, spec(conn))
     |> case do
       {:ok, response_payload} ->
         conn |> respond(response_payload)
@@ -69,13 +70,19 @@ defmodule PublicAPI.Plugs.Respond do
     PublicAPI.Util.Response.respond({:ok, payload}, conn)
   end
 
-  defp select_and_cast(schema = %{type: :array}, response) do
+  # Building the description takes milliseconds, so use the one that the router keeps.
+  defp spec(conn) do
+    {spec, _operations} = PutApiSpec.get_spec_and_operation_lookup(conn)
+    spec
+  end
+
+  defp select_and_cast(schema = %{type: :array}, response, spec) do
     item_schema = schema.items
 
     entries =
       response
       |> Enum.reduce([], fn item, acc ->
-        select_and_cast(item_schema, item)
+        select_and_cast(item_schema, item, spec)
         |> case do
           {:ok, item} ->
             [item | acc]
@@ -89,26 +96,22 @@ defmodule PublicAPI.Plugs.Respond do
     entries
   end
 
-  defp select_and_cast(schema, response) do
-    properties = schema |> properties()
+  defp select_and_cast(schema, response, spec) do
+    properties = schema |> properties(spec)
 
     response_selected = response |> Map.take(properties)
-
-    spec = PublicAPI.ApiSpec.spec()
 
     response_selected
     |> OpenApiSpex.cast_value(schema, spec)
   end
 
-  defp properties(schema = %OpenApiSpex.Reference{}) do
-    spec = PublicAPI.ApiSpec.spec()
-
+  defp properties(schema = %OpenApiSpex.Reference{}, spec) do
     OpenApiSpex.resolve_schema(schema, spec.components.schemas)
     |> OpenApiSpex.Schema.properties()
     |> Keyword.keys()
   end
 
-  defp properties(schema) do
+  defp properties(schema, _spec) do
     OpenApiSpex.Schema.properties(schema) |> Keyword.keys()
   end
 
