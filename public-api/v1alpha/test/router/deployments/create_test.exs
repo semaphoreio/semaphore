@@ -312,6 +312,33 @@ defmodule Router.Deployments.CreateTest do
       assert status_code == 400
       assert message == "project_id must be present"
     end
+
+    test "unknown request keys are dropped", ctx do
+      Support.Stubs.Feature.enable_feature(@default_org_id, :advanced_deployment_targets)
+
+      [k1, k2, k3, k4, k5, k6] =
+        keys = for i <- 1..6, do: "unknown_#{System.unique_integer([:positive])}_#{i}"
+
+      target_params =
+        ctx.target_params
+        |> Map.merge(ctx.extra_args)
+        |> Map.update!("subject_rules", fn [rule | rules] -> [Map.put(rule, k1, "x") | rules] end)
+        |> Map.update!("object_rules", fn [rule | rules] -> [Map.put(rule, k2, "x") | rules] end)
+
+      env_vars = [%{"name" => "VAR", "value" => "VALUE", k3 => "x"}]
+      files = [%{"path" => "FILE", "content" => Base.encode64("CONTENT"), k4 => "x"}]
+      params = create_params(ctx, target_params, UUID.uuid4(), env_vars, files)
+
+      assert {200, _, _} = create_deployment(ctx, params)
+
+      query = "project_id=#{ctx.extra_args["project_id"]}&target_name[#{k5}]=x&#{k6}=x"
+      headers = headers(ctx.extra_args["requester_id"], ctx.extra_args["organization_id"])
+      {:ok, _} = HTTPoison.get(url() <> "/deployment_targets?" <> query, headers)
+
+      for key <- keys do
+        assert_raise ArgumentError, fn -> String.to_existing_atom(key) end
+      end
+    end
   end
 
   defp create_params(ctx, target_params, unique_token, env_vars, files) do

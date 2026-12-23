@@ -3,6 +3,7 @@ import _ from "lodash";
 
 import { Section } from "../../templates/configurator/section"
 import { SelectionRegister } from "../../selection_register"
+import { escapeHtml } from "../../../escape_html"
 
 export class EpilogueConfig {
   constructor(parent) {
@@ -91,7 +92,7 @@ export class EpilogueConfig {
                   class="form-control form-control-small w-100 f6 code"
                   placeholder="Commands…"
                   style="height:0px;overflow-y:hidden;"
-                  wrap="off">${always.join("\n")}</textarea>
+                  wrap="off">${escapeHtml(always.join("\n"))}</textarea>
       </div>
 
       <div class="mv2">
@@ -103,7 +104,7 @@ export class EpilogueConfig {
                   placeholder="Commands…"
                   autocomplete="off"
                   style="height:0px;overflow-y:hidden;"
-                  wrap="off">${onPass.join("\n")}</textarea>
+                  wrap="off">${escapeHtml(onPass.join("\n"))}</textarea>
       </div>
 
       <div class="mv2">
@@ -115,7 +116,7 @@ export class EpilogueConfig {
                   placeholder="Commands…"
                   autocomplete="off"
                   style="height:0px;overflow-y:hidden;"
-                  wrap="off">${onFail.join("\n")}</textarea>
+                  wrap="off">${escapeHtml(onFail.join("\n"))}</textarea>
       </div>
     `)
   }

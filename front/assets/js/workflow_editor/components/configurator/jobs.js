@@ -4,6 +4,7 @@ import _ from "lodash"
 import { Utils } from "./utils"
 import { Section } from "../../templates/configurator/section"
 import { SelectionRegister } from "../../selection_register"
+import { escapeHtml } from "../../../escape_html"
 import { CSV } from "../../csv"
 
 const PARALLELISM_TYPE_SINGLE_JOB = "single-job"
@@ -227,7 +228,7 @@ export class JobsConfig {
                       autocomplete="off"
                       class="form-control form-control-small w-100 f6 code"
                       placeholder="Commands…" style="height:48px;overflow-y:hidden;"
-                      wrap="off">${ job.commands.join("\n") }</textarea>
+                      wrap="off">${ escapeHtml(job.commands.join("\n")) }</textarea>
           </div>
 
           <div class="pt1" data-job-index=${index}>
@@ -256,9 +257,9 @@ export class JobsConfig {
         <label class="db f7 mb1">Drag slider to select</label>
 
         <div class="flex items-center">
-          <input autocomplete="off" data-action=changeJobParallelism data-job-index=${index} type="range" id="parallelismInput" value="${job.parallelism || 0}" min="2" max="50">
+          <input autocomplete="off" data-action=changeJobParallelism data-job-index=${index} type="range" id="parallelismInput" value="${escapeHtml(job.parallelism || 0)}" min="2" max="50">
 
-          <output class="dib tc f5 w2 ml2 bg-white pv1 ba b--light-gray br2">${job.parallelismCount()}</output>
+          <output class="dib tc f5 w2 ml2 bg-white pv1 ba b--light-gray br2">${escapeHtml(job.parallelismCount())}</output>
         </div>
 
         <div class="mt2 f7">The SEMAPHORE_JOB_INDEX environment variable is added to every instance.</div>

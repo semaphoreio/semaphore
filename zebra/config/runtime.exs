@@ -27,7 +27,11 @@ config :zebra, Zebra.LegacyRepo,
 
 config :zebra, Zebra.Workers.JobRequestFactory,
   broker_url: System.get_env("JOB_CALLBACK_BROKER_URL") || "s2-callback.semaphoretest.xyz",
-  timeout: 1_000
+  timeout: 1_000,
+  # Parsed, validated and defaulted by JobRequestFactory.Settings at boot.
+  parallelism: System.get_env("JOB_REQUEST_FACTORY_PARALLELISM"),
+  records_per_tick: System.get_env("JOB_REQUEST_FACTORY_RECORDS_PER_TICK"),
+  process_timeout: System.get_env("JOB_REQUEST_FACTORY_PROCESS_TIMEOUT_MS")
 
 config :zebra, Zebra.Workers.WaitingJobTerminator,
   max_scheduled_time_in_seconds: System.get_env("MAX_SCHEDULED_TIME_IN_SECONDS") || "86400"
@@ -36,6 +40,22 @@ config :zebra, Zebra.Workers.JobDeletionPolicyWorker,
   naptime: String.to_integer(System.get_env("JOB_DELETION_POLICY_WORKER_NAPTIME_MS") || "60000"),
   longnaptime: String.to_integer(System.get_env("JOB_DELETION_POLICY_WORKER_LONGNAPTIME_MS") || "600000"),
   batch_size: String.to_integer(System.get_env("JOB_DELETION_POLICY_WORKER_BATCH_SIZE") || "100")
+
+# Defaults: 250 rows per tick, a tick per second while there is work, so at
+# most ~21M rows a day; every 10 minutes once caught up with the cutoff.
+config :zebra, Zebra.Workers.FinishedJobCleaner,
+  cutoff_days: String.to_integer(System.get_env("FINISHED_JOB_CLEANER_CUTOFF_DAYS") || "3"),
+  batch_size: String.to_integer(System.get_env("FINISHED_JOB_CLEANER_BATCH_SIZE") || "250"),
+  naptime: String.to_integer(System.get_env("FINISHED_JOB_CLEANER_NAPTIME_MS") || "1000"),
+  longnaptime: String.to_integer(System.get_env("FINISHED_JOB_CLEANER_LONGNAPTIME_MS") || "600000")
+
+# Same throttling defaults as the cleaner. Every trimmed row rewrites its
+# request, so set a lower batch size for the first pass on large tables.
+config :zebra, Zebra.Workers.FinishedJobRequestTrimmer,
+  cutoff_days: String.to_integer(System.get_env("FINISHED_JOB_REQUEST_TRIMMER_CUTOFF_DAYS") || "3"),
+  batch_size: String.to_integer(System.get_env("FINISHED_JOB_REQUEST_TRIMMER_BATCH_SIZE") || "250"),
+  naptime: String.to_integer(System.get_env("FINISHED_JOB_REQUEST_TRIMMER_NAPTIME_MS") || "1000"),
+  longnaptime: String.to_integer(System.get_env("FINISHED_JOB_REQUEST_TRIMMER_LONGNAPTIME_MS") || "600000")
 
 config :zebra, Zebra.Workers.JobDeletionPolicyMarker,
   grace_period_days: String.to_integer(System.get_env("JOB_DELETION_POLICY_MARKER_GRACE_PERIOD_DAYS") || "15"),
