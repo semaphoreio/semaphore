@@ -107,6 +107,8 @@ func Gunzip(data []byte) ([]byte, error) {
 		return nil, err
 	}
 
+	defer reader.Close()
+
 	result, err := io.ReadAll(reader)
 	if err != nil {
 		return nil, err
@@ -120,6 +122,10 @@ func GunzipWithReader(zippedReader io.Reader, processFn func([]byte) error) erro
 	if err != nil {
 		return err
 	}
+
+	// Close stops pgzip's readahead goroutine, which otherwise blocks
+	// forever when processFn fails before the stream is fully read.
+	defer rawReader.Close()
 
 	bufferedReader := bufio.NewReader(rawReader)
 
