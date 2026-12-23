@@ -58,7 +58,7 @@ defmodule Audit.MixProject do
       # used for feature flags
       {:uuid, "~> 1.1"},
       # used for feature flags
-      {:yaml_elixir, "~> 2.4"},
+      {:yaml_elixir, "~> 2.13"},
       {:paginator, "~> 1.1.0"},
       # used for audit streaming
       {:ex_aws, "~> 2.8.3"},
@@ -69,7 +69,7 @@ defmodule Audit.MixProject do
       {:cachex, "~> 3.2"},
       {:feature_provider, path: "../../feature_provider"},
       {:inet_cidr, "~> 1.0.0"},
-      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:junit_formatter, "~> 3.1", only: [:test]}
     ]
   end
