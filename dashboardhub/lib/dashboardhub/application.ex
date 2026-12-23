@@ -4,6 +4,9 @@ defmodule Dashboardhub.Application do
 
   alias Dashboardhub.Grpc.ExceptionLog
 
+  # The HTTP API accepts bodies up to 8 MB. The gRPC server refuses more than 4 MB by default.
+  @max_body_size 8 * 1024 * 1024
+
   def start(_type, _args) do
     Logger.info("Running application in #{get_env()} environment")
 
@@ -26,6 +29,7 @@ defmodule Dashboardhub.Application do
           endpoint: Dashboardhub.Grpc.Endpoint,
           port: grpc_port,
           start_server: true,
+          max_body_size: @max_body_size,
           exception_log_filter: {ExceptionLog, :log_again?}}, enabled?("GRPC_API", true)},
         {{Task.Supervisor, name: Dashboardhub.SentryEventSupervisor}, true},
         {{Dashboardhub.Repo, []}, true}

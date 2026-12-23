@@ -261,6 +261,22 @@ defmodule Dashboardhub.Wire.Test do
     assert %{status: "0"} = call(path, meta(org(), ""))
   end
 
+  test "a request of 5 MB, and its answer" do
+    alias Semaphore.Dashboards.V1alpha.{Dashboard, DashboardsApi}
+
+    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    title = String.duplicate("a", 5_000_000)
+    metadata = %Dashboard.Metadata{name: "large", title: title}
+    headers = %{"x-semaphore-org-id" => org(), "x-semaphore-user-id" => user()}
+
+    assert {:ok, %{metadata: %{name: "large", title: ^title}}} =
+             DashboardsApi.Stub.create_dashboard(
+               channel,
+               %Dashboard{metadata: metadata, spec: %Dashboard.Spec{}},
+               metadata: headers
+             )
+  end
+
   test "the health check answers that it is serving" do
     path = "/grpc.health.v1.Health/Check"
     assert %{status: "0", body: <<8, 1>>} = call(path, "")
