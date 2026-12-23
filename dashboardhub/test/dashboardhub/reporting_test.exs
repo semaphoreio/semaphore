@@ -102,6 +102,32 @@ defmodule Dashboardhub.Reporting.Test do
       assert log =~ "cannot be dumped to type :binary_id"
     end
 
+    test "a call that is refused writes no error" do
+      for api <- @apis,
+          {method, args} <- [
+            {:get, ["nope"]},
+            {:delete, ["nope"]},
+            {:list, [101, ""]},
+            {:create, [dashboard("A", "", [])]}
+          ] do
+        assert errors(api, method, args) == []
+      end
+    end
+
+    test "an exception writes one error, also when only the answer can't be written" do
+      content = %{"metadata" => %{"name" => "a", "title" => 1}, "spec" => %{"widgets" => []}}
+      {:ok, _} = Store.save(org(), "a", content)
+
+      for api <- @apis do
+        assert [_] = errors(api, :create, [""])
+        assert [_] = errors(api, :get, [@bad_id])
+        assert [_] = errors(api, :list, [1, "abc"])
+
+        assert [error] = errors(api, :get, ["a"])
+        assert error =~ "EncodeError"
+      end
+    end
+
     test "a dashboard with many widgets is one line too" do
       widgets = for n <- 1..120, do: {"w#{n}", "list_pipelines", []}
       assert [line] = lines(:public, :create, [dashboard("a", "", widgets)])
@@ -226,6 +252,17 @@ defmodule Dashboardhub.Reporting.Test do
   defp lines(api, method, args) do
     log = capture_log([format: "$message\n", level: :info], fn -> request(api, method, args) end)
     String.split(log, "\n", trim: true)
+  end
+
+  # The server may write to the log after it has answered.
+  defp errors(api, method, args) do
+    log =
+      capture_log([format: "<$level> $message", level: :warning], fn ->
+        request(api, method, args)
+        Process.sleep(100)
+      end)
+
+    ~r/<error>/ |> Regex.split(log) |> tl()
   end
 
   defp packets(socket) do
