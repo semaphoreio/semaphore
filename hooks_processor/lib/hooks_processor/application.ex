@@ -15,8 +15,6 @@ defmodule HooksProcessor.Application do
   alias HooksProcessor.Metrics
 
   def start(_type, _args) do
-    import Supervisor.Spec, warn: false
-
     env = get_env()
 
     Logger.info("Running application in #{env} environment")

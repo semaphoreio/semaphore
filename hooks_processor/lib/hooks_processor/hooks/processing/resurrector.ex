@@ -34,20 +34,15 @@ defmodule HooksProcessor.Hooks.Processing.Resurrector do
     "#{@threshold / 1000} seconds"
     |> LT.info("Resurrector - resurecting workers for all #{provider} hooks in proceesing longer than")
 
-    with {:ok, hooks} <- HooksQueries.hooks_stuck_in_processing(provider, @threshold, @deadline),
-         {:ok, workers} <- resurrect_workers(hooks) do
-      "#{@resurect_cooltime / 1000} seconds"
-      |> LT.info("Resurrector - resurected #{length(workers)} workers, cooling time befor next iteration")
+    {:ok, hooks} = HooksQueries.hooks_stuck_in_processing(provider, @threshold, @deadline)
+    {:ok, workers} = resurrect_workers(hooks)
 
-      Process.send_after(self(), :resurrect, @resurect_cooltime)
+    "#{@resurect_cooltime / 1000} seconds"
+    |> LT.info("Resurrector - resurected #{length(workers)} workers, cooling time befor next iteration")
 
-      {:noreply, state}
-    else
-      error ->
-        error |> LT.warn("Resurector - error while resurecting workers")
+    Process.send_after(self(), :resurrect, @resurect_cooltime)
 
-        {:stop, :restart, state}
-    end
+    {:noreply, state}
   end
 
   defp resurrect_workers(hooks) do

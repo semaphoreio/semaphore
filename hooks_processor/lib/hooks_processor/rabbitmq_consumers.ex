@@ -16,7 +16,8 @@ defmodule HooksProcessor.RabbitMQConsumer do
     url: Application.get_env(:hooks_processor, :amqp_url),
     exchange: "received_webhooks_exchange",
     routing_key: provider(),
-    service: "hooks_processor"
+    service: "hooks_processor",
+    dead_letter_queue: Application.get_env(:hooks_processor, :tackle_dead_letter_queue, true)
 
   def provider, do: Application.get_env(:hooks_processor, :webhook_provider)
 

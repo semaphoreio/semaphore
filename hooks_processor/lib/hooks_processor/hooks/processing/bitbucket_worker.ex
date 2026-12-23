@@ -65,9 +65,6 @@ defmodule HooksProcessor.Hooks.Processing.BitbucketWorker do
 
       {:build, {false, hook_state}, parsed_data} ->
         HooksQueries.update_webhook(webhook, parsed_data, hook_state)
-
-      error ->
-        error
     end
   end
 
@@ -86,9 +83,6 @@ defmodule HooksProcessor.Hooks.Processing.BitbucketWorker do
 
       {:build, {false, hook_state}, parsed_data} ->
         HooksQueries.update_webhook(webhook, parsed_data, hook_state)
-
-      error ->
-        error
     end
   rescue
     e -> e
