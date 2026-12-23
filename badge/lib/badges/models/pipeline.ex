@@ -13,16 +13,22 @@ defmodule Badges.Models.Pipeline do
         git_ref_types: [InternalApi.Plumber.GitRefType.value(:BRANCH)]
       }
 
-      response =
-        with_channel(:plumber_grpc_endpoint, fn channel ->
-          InternalApi.Plumber.PipelineService.Stub.list_keyset(channel, req, options())
-        end)
-
-      case response do
+      case list(req) do
         {:ok, res} -> construct(res.pipelines)
         _ -> nil
       end
     end)
+  end
+
+  # Text in a request has to be UTF-8, so other names can't belong to a pipeline.
+  defp list(req) do
+    if String.valid?(req.label) do
+      with_channel(:plumber_grpc_endpoint, fn channel ->
+        InternalApi.Plumber.PipelineService.Stub.list_keyset(channel, req, options())
+      end)
+    else
+      {:error, :invalid_label}
+    end
   end
 
   defp construct(pipelines) when not is_list(pipelines) or pipelines == [], do: nil

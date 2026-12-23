@@ -24,6 +24,8 @@ defmodule Badges.Application do
     {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
     LoggerBackends.configure(Sentry.LoggerBackend, include_logger_metadata: true)
 
+    log_refused_requests()
+
     opts = [strategy: :one_for_one, name: Badges.Supervisor, max_restarts: 1000]
     Supervisor.start_link(children, opts)
   end
@@ -34,6 +36,13 @@ defmodule Badges.Application do
     options = [port: port, transport_options: [socket_opts: [buffer: 1460]]]
 
     {Plug.Cowboy, scheme: :http, plug: Badges.Api, options: options}
+  end
+
+  # Plug.Cowboy does this itself only when it is started without a supervisor.
+  defp log_refused_requests do
+    event = [:cowboy, :request, :early_error]
+
+    :telemetry.attach(:plug_cowboy, event, &Plug.Cowboy.handle_event/4, nil)
   end
 
   def enabled?(env_var) do
