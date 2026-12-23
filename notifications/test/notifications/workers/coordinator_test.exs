@@ -10,6 +10,7 @@ defmodule Notifications.Workers.CoordinatorTest do
   @pipeline_id Ecto.UUID.generate()
   @project_id Ecto.UUID.generate()
   @org_id Ecto.UUID.generate()
+  @hook_id Ecto.UUID.generate()
   @creator_id Ecto.UUID.generate()
   @slack_endpoint "https://hooks.slack.com/services/TEST"
   @webhook_endpoint "https://example.com/semaphore-webhook"
@@ -137,6 +138,43 @@ defmodule Notifications.Workers.CoordinatorTest do
       end
     end
 
+    test "when the project lookup fails for another reason - raises so the event is retried" do
+      add_notification_with_rule_and_patterns()
+      authorize_everything()
+      mock_project_status(:FAILED_PRECONDITION)
+
+      with_mock Slack, publish: fn _, _, _, _ -> :ok end do
+        assert_raise CaseClauseError, fn ->
+          PipelineFinished.handle_message(pipeline_finished_message())
+        end
+
+        assert_not_called(Slack.publish(:_, :_, :_, :_))
+      end
+    end
+
+    test "when the pipeline has no hook id - notifies without looking up the hook" do
+      add_notification_with_rule_and_patterns()
+      authorize_everything()
+      mock_pipeline(hook_id: "")
+
+      test_pid = self()
+
+      GrpcMock.stub(RepoProxyMock, :describe, fn _, _ ->
+        send(test_pid, :hook_lookup)
+
+        InternalApi.RepoProxy.DescribeResponse.new(
+          status: InternalApi.ResponseStatus.new(code: :BAD_PARAM)
+        )
+      end)
+
+      with_mock Slack, publish: fn _, _, _, data -> send(test_pid, {:hook, data.hook}) end do
+        assert PipelineFinished.handle_message(pipeline_finished_message())
+      end
+
+      assert_received {:hook, nil}
+      refute_received :hook_lookup
+    end
+
     test "when the hook is not found - builds Slack and webhook messages from the pipeline" do
       add_notification_with_slack_and_webhook()
       authorize_everything()
@@ -201,6 +239,7 @@ defmodule Notifications.Workers.CoordinatorTest do
         Keyword.merge(
           [
             project_id: @project_id,
+            hook_id: @hook_id,
             branch_name: "master",
             yaml_file_name: "semaphore.yml",
             result: :PASSED
@@ -217,7 +256,9 @@ defmodule Notifications.Workers.CoordinatorTest do
     end)
   end
 
-  defp mock_project_not_found do
+  defp mock_project_not_found, do: mock_project_status(:NOT_FOUND)
+
+  defp mock_project_status(code) do
     alias InternalApi.Projecthub
 
     GrpcMock.stub(ProjectServiceMock, :describe, fn _, _ ->
@@ -225,9 +266,7 @@ defmodule Notifications.Workers.CoordinatorTest do
         metadata:
           Projecthub.ResponseMeta.new(
             status:
-              Projecthub.ResponseMeta.Status.new(
-                code: Projecthub.ResponseMeta.Code.value(:NOT_FOUND)
-              )
+              Projecthub.ResponseMeta.Status.new(code: Projecthub.ResponseMeta.Code.value(code))
           )
       )
     end)
@@ -316,6 +355,7 @@ defmodule Notifications.Workers.CoordinatorTest do
           pipeline:
             Plumber.Pipeline.new(
               project_id: @project_id,
+              hook_id: @hook_id,
               branch_name: "master",
               yaml_file_name: "semaphore.yml",
               result: :PASSED
