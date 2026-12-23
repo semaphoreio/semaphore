@@ -69,6 +69,10 @@ USER "${USER}"
 
 COPY --from=builder --chown="${USER}":"${USER}" /app/_build/${BUILD_ENV}/rel/auth ./
 
+# Erlang reserves memory at start for every process it allows. The default limit is
+# 1,048,576 processes, and this one, the default of older versions, takes about 10 MB less.
+ENV ERL_AFLAGS="+P 262144"
+
 ENTRYPOINT ["bin/auth"]
 
 CMD ["start"]
