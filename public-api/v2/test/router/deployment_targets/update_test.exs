@@ -121,8 +121,6 @@ defmodule Router.Deployments.UpdateTest do
       }
 
       assert {status_code, _headers, message} = update_deployment(fake_id, ctx, params)
-      require Logger
-
       assert status_code == 404
       assert message["message"] == "Not found"
     end

@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.18.4
-ARG OTP_VERSION=27.3.4.11
-ARG UBUNTU_VERSION=noble-20260410
+ARG ELIXIR_VERSION=1.20.5
+ARG OTP_VERSION=28.5.0.11
+ARG UBUNTU_VERSION=noble-20261214
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-ubuntu-${UBUNTU_VERSION}"
 ARG RUNNER_IMAGE="ubuntu:${UBUNTU_VERSION}"
@@ -84,6 +84,10 @@ ARG APP_NAME
 ENV APP_NAME=${APP_NAME}
 # set runner ENV
 ENV MIX_ENV="prod"
+
+# Erlang reserves memory at start for every process it allows. The default limit is
+# 1,048,576 processes, and this one, the default of older versions, takes about 10 MB less.
+ENV ERL_AFLAGS="+P 262144"
 
 # Only copy the final release from the build stage
 COPY --from=builder --chown=nobody:root /app/api/_build/${MIX_ENV}/rel/${APP_NAME} ./

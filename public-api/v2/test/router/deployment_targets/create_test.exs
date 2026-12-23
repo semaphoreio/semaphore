@@ -1,8 +1,6 @@
 defmodule Router.Deployments.CreateTest do
   use PublicAPI.Case
 
-  require Logger
-
   @default_org_id "92be62c2-9cf4-4dad-b168-d6efa6aa5e21"
   @org_without_feature UUID.uuid4()
   @default_project_id "92be1234-1234-4234-8234-123456789012"

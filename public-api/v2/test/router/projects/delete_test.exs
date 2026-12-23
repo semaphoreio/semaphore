@@ -42,7 +42,6 @@ defmodule Router.Projects.DeleteTest do
         alias InternalApi.Projecthub.ResponseMeta
         status = %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}
         meta = %ResponseMeta{status: status}
-        require Logger
         %InternalApi.Projecthub.DescribeResponse{metadata: meta, project: project.api_model}
       end)
 

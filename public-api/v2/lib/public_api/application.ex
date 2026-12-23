@@ -12,6 +12,9 @@ defmodule PublicAPI.Application do
   # only compiled for dev and test
   @compile {:no_warn_undefined, [Support.Stubs, Support.MockData]}
 
+  # Erlang 28 reads 9216 bytes at once instead of 1460, and longer headers would get through.
+  @http_options [port: 4004, transport_options: [socket_opts: [buffer: 1460]]]
+
   def start(_type, _args) do
     provider = Application.fetch_env!(:public_api, :feature_provider)
     FeatureProvider.init(provider)
@@ -27,7 +30,7 @@ defmodule PublicAPI.Application do
 
   def children(:test) do
     [
-      {Plug.Cowboy, scheme: :http, plug: PublicAPI.Router, options: [port: 4004]}
+      {Plug.Cowboy, scheme: :http, plug: PublicAPI.Router, options: @http_options}
     ] ++
       cache() ++ async_tasks()
   end

@@ -52,7 +52,7 @@ defmodule PublicAPI.Mixfile do
       {:amqp, "~> 4.1.1", override: true},
       {:amqp_client, "~> 4.2.1"},
       {:cors_plug, "~> 3.0"},
-      {:httpoison, "~> 2.2", only: [:dev, :test]},
+      {:httpoison, "~> 3.0", only: [:dev, :test]},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:log_tee, github: "renderedtext/log-tee"},
       {:uuid, "~> 1.1"},
