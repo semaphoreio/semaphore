@@ -4,6 +4,7 @@ defmodule HooksProcessor.Hooks.Processing.Utils do
   """
   alias HooksProcessor.Clients.{AdminClient, BranchClient, WorkflowClient, UserClient}
   alias HooksProcessor.Hooks.Model.HooksQueries
+  alias HooksProcessor.Hooks.Processing.RefPattern
   alias LogTee, as: LT
 
   def schedule_workflow(webhook, parsed_data) do
@@ -67,8 +68,7 @@ defmodule HooksProcessor.Hooks.Processing.Utils do
 
   defp pattern_match?(pattern, ref_name) do
     if String.starts_with?(pattern, "/") and String.ends_with?(pattern, "/") do
-      pattern = String.slice(pattern, 1..-2//1)
-      Regex.match?(~r/#{pattern}/, ref_name)
+      pattern |> String.slice(1..-2//1) |> RefPattern.matches?(ref_name)
     else
       pattern == ref_name
     end
