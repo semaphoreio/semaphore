@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.18.4
-ARG OTP_VERSION=27.3.4.11
-ARG ALPINE_VERSION=3.22.4
+ARG ELIXIR_VERSION=1.20.5
+ARG OTP_VERSION=28.5.0.11
+ARG ALPINE_VERSION=3.23.8
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-alpine-${ALPINE_VERSION}"
 ARG RUNNER_IMAGE="alpine:${ALPINE_VERSION}"
@@ -33,7 +33,7 @@ COPY ee/audit/config config
 COPY ee/audit/lib lib
 COPY ee/audit/priv/repo/migrations priv/repo/migrations
 COPY feature_provider ../../feature_provider
-RUN mix do deps.get, deps.compile
+RUN mix do deps.get + deps.compile
 
 #
 # Dev stage
@@ -68,7 +68,7 @@ ENV APP_NAME=${APP_NAME}
 ENV MIX_ENV="prod"
 
 # install runtime dependencies
-RUN apk update && apk add --no-cache libstdc++ openssl ncurses-libs openssh-keygen
+RUN apk update && apk add --no-cache libstdc++ openssl ncurses-libs openssh-keygen ca-certificates
 
 WORKDIR /app
 
@@ -78,5 +78,8 @@ USER default
 
 COPY --from=builder --chown=default /app/audit/_build/prod/rel/audit/ .
 COPY --from=builder --chown=default /app/audit/priv/repo/migrations priv/repo/migrations
+
+# Newer Erlang versions reserve room for four times as many processes, about 12 MB more.
+ENV ERL_AFLAGS="+P 262144"
 
 CMD ["/app/bin/audit", "start"]
