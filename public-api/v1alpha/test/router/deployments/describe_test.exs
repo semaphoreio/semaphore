@@ -145,6 +145,25 @@ defmodule Router.Deployments.DescribeTest do
       assert body == "Target not found"
     end
 
+    test "secrets need the manage permission, viewing the target does not", ctx do
+      GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
+        InternalApi.RBAC.ListUserPermissionsResponse.new(
+          permissions: Support.Stubs.all_permissions_except("project.deployment_targets.manage")
+        )
+      end)
+
+      [target | _] =
+        Support.Stubs.DB.filter(:deployment_targets, project_id: ctx.extra_args["project_id"])
+
+      assert {401, _, "Permission denied"} =
+               get_describe(ctx, %{"target_id" => target.id, "include_secrets" => true})
+
+      assert {200, _, described} = get_describe(ctx, %{"target_id" => target.id})
+      assert described["name"] == target.name
+      refute Map.has_key?(described, "env_vars")
+      refute Map.has_key?(described, "files")
+    end
+
     test "when params are valid but user is not authorized then returns error", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
         InternalApi.RBAC.ListUserPermissionsResponse.new(

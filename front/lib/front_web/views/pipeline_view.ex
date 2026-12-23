@@ -783,7 +783,10 @@ defmodule FrontWeb.PipelineView do
       )
 
     replacement = safe_to_string(link_to_deployment) <> " Deployment Target"
-    String.replace(deployment.message, "%{deployment_target}", replacement)
+
+    deployment.message
+    |> escape_unsafe_string()
+    |> String.replace("%{deployment_target}", replacement)
   end
 
   def pipeline_poll_state(pipeline) do
@@ -866,6 +869,18 @@ defmodule FrontWeb.PipelineView do
   def job_data(job, conn) do
     if conn.assigns.organization_id in [] || Application.get_env(:front, :environment) == :dev do
       [action: "triggerJobModal", id: job.id]
+    else
+      []
+    end
+  end
+
+  @doc """
+  Marks a job box for the job resources side bar (the icon is added on the client).
+  Empty unless the feature is enabled and the viewer has project.view.
+  """
+  def job_resources_data(job, conn) do
+    if Front.JobMetrics.visible?(conn) do
+      [job_resources_id: job_link_id(job)]
     else
       []
     end

@@ -1,5 +1,6 @@
 import $ from "jquery"
 import _ from "lodash"
+import { escapeHtml } from "../../escape_html"
 
 export class Item {
   static render(item, state) {
@@ -110,26 +111,27 @@ export class Item {
 
     if(allMachineTypes.length === 1) {
       // there is only one machine type, returning just the name
-      return `on ${allMachineTypes[0]}`
+      return `on ${escapeHtml(allMachineTypes[0])}`
     }
 
     return "on " + _.map(allMachineTypes, (machineType) => {
       let waitingCount = waiting.machine_types[machineType] || 0
       let runningCount = running.machine_types[machineType] || 0
+      let name = escapeHtml(machineType)
 
       if(waitingCount > 0 && runningCount > 0) {
-        return `${machineType} (${runningCount} running, ${waitingCount} waiting)`
+        return `${name} (${runningCount} running, ${waitingCount} waiting)`
       }
 
       if(waitingCount > 0) {
-        return `${machineType} (${waitingCount} waiting)`
+        return `${name} (${waitingCount} waiting)`
       }
 
       if(runningCount > 0) {
-        return `${machineType} (${runningCount} running)`
+        return `${name} (${runningCount} running)`
       }
 
-      return machineType
+      return name
     }).join(", ")
   }
 }
@@ -177,7 +179,7 @@ function renderPipeline(item, state) {
         </div>
         <div class="w-25-l">
           <div class="flex flex-row-reverse-l items-center">
-            <img src="${item.user_icon_path}" class="db br-100 ba b--black-50" width="32" height="32">
+            <img src="${escapeHtml(item.user_icon_path)}" class="db br-100 ba b--black-50" width="32" height="32">
             <div class="f5 gray ml2 ml3-m ml0-l mr3-l tr-l">${timeAgo(item.created_at)} <br> by ${escapeHtml(item.user_name)}</div>
           </div>
         </div>
@@ -205,7 +207,7 @@ function renderDebugJob(item, state) {
               <div class="f5 mt1">
                 <a href="${item.ref_path}" class="link dark-gray word-wrap underline-hover">${escapeHtml(item.ref_name)}</a>
                 <span class="gray">from</span>
-                <a href="${item.project_path}" class="link dark-gray word-wrap underline-hover">${item.project_name}</a>
+                <a href="${item.project_path}" class="link dark-gray word-wrap underline-hover">${escapeHtml(item.project_name)}</a>
               </div>
 
               ${state === "lobby" ? queuing() : Item.jobSummary(item)}
@@ -214,8 +216,8 @@ function renderDebugJob(item, state) {
         </div>
         <div class="w-25-l">
           <div class="flex flex-row-reverse-l items-center">
-            <img src="${item.user_icon_path}" class="db br-100 ba b--black-50" width="32" height="32">
-            <div class="f5 gray ml2 ml3-m ml0-l mr3-l tr-l">${timeAgo(item.created_at)} <br> by ${item.user_name}</div>
+            <img src="${escapeHtml(item.user_icon_path)}" class="db br-100 ba b--black-50" width="32" height="32">
+            <div class="f5 gray ml2 ml3-m ml0-l mr3-l tr-l">${timeAgo(item.created_at)} <br> by ${escapeHtml(item.user_name)}</div>
           </div>
         </div>
       </div>
@@ -246,7 +248,7 @@ function renderDebugProject(item, state) {
         </div>
         <div class="w-25-l">
           <div class="flex flex-row-reverse-l items-center">
-            <img src="${item.user_icon_path}" class="db br-100 ba b--black-50" width="32" height="32">
+            <img src="${escapeHtml(item.user_icon_path)}" class="db br-100 ba b--black-50" width="32" height="32">
             <div class="f5 gray ml2 ml3-m ml0-l mr3-l tr-l">${timeAgo(item.created_at)} <br> by ${escapeHtml(item.user_name)}</div>
           </div>
         </div>

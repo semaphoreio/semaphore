@@ -6,6 +6,8 @@ config :zebra, Zebra.LegacyRepo,
 
 config :logger, :console, level: :debug
 
+config :zebra, secrethub_api_endpoint: "localhost:50051"
+
 config :junit_formatter,
   automatic_create_dir?: true,
   report_dir: "./out",

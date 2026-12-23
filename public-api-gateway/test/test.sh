@@ -106,3 +106,33 @@ fi
 if [[ "$server_output" != *"Incoming StopJob Request"* ]] || [[ "$server_output" != *"Token yyy"* ]] || [[ "$server_output" != *"x-some-other-jobs-header-aaaa"* ]] || [[ "$gateway_output" != *"Audit event published via AMQP"* ]]; then
     exit 1
 fi
+
+
+server_response=$(curl -X POST -s -H "Content-Type: application/x-www-form-urlencoded" -H "X-HTTP-Method-Override: GET" "http://localhost:8080/api/v1beta/secrets")
+
+echo "=== Response"
+echo "$server_response"
+
+echo "=== Tests"
+
+if [[ "$server_response" == *"metadata"* ]]; then
+    echo "Test passed: ignores the method override header"
+else
+    echo "Test failed: does not ignore the method override header"
+    exit 1
+fi
+
+
+server_response=$(curl -s -D - -o /dev/null "http://localhost:8080/api/v1alpha/jobs/$(printf 'a%.0s' {1..3000})")
+
+echo "=== Response"
+echo "$server_response"
+
+echo "=== Tests"
+
+if [[ "$server_response" == *"Content-Length"* ]]; then
+    echo "Test passed: declares the length of a large response"
+else
+    echo "Test failed: does not declare the length of a large response"
+    exit 1
+fi
