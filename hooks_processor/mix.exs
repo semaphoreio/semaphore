@@ -26,7 +26,7 @@ defmodule HooksProcessor.MixProject do
     [
       {:plug_cowboy, "~> 2.0"},
       {:httpoison, "~> 2.0"},
-      {:credo, "~> 1.5", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:log_tee, github: "renderedtext/log-tee"},
       {:amqp_client, "~> 3.11.18"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},

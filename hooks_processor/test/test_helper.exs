@@ -22,7 +22,7 @@ GrpcMock.defmock(RepositoryServiceMock, for: InternalApi.Repository.RepositorySe
 GrpcMock.defmock(RBACServiceMock, for: InternalApi.RBAC.RBAC.Service)
 
 defmodule Test.Helpers do
-  use ExUnit.Case
+  import ExUnit.Assertions
 
   def truncate_db do
     assert {:ok, _} = Ecto.Adapters.SQL.query(HooksProcessor.EctoRepo, "truncate table workflows;")
