@@ -1,4 +1,8 @@
 defmodule HooksProcessor.Hooks.Grpc.SentryInterceptor do
+  @moduledoc """
+  Reports refused calls. Unexpected exceptions are reported by `Sentry.Grpc`, which wraps each call of the server.
+  """
+
   @behaviour GRPC.ServerInterceptor
   require Logger
 
@@ -19,18 +23,9 @@ defmodule HooksProcessor.Hooks.Grpc.SentryInterceptor do
       end
 
       reraise(e, __STACKTRACE__)
-
-    e ->
-      metadata = fetch_metadata()
-
-      Task.Supervisor.start_child(HooksProcessor.SentryEventSupervisor, fn ->
-        Sentry.capture_exception(e, stacktrace: __STACKTRACE__, extra: metadata)
-      end)
-
-      reraise(e, __STACKTRACE__)
   end
 
-  defp fetch_metadata(defaults \\ []) do
+  defp fetch_metadata(defaults) do
     metadata = Logger.metadata()
     request_id = Keyword.get(metadata, :request_id, "")
 

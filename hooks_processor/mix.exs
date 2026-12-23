@@ -26,6 +26,8 @@ defmodule HooksProcessor.MixProject do
     [
       {:plug_cowboy, "~> 2.0"},
       {:httpoison, "~> 2.0"},
+      # sentry asks for hackney 1.x, and the releases after 1.23.0 have a critical advisory
+      {:hackney, "~> 1.23.0"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:log_tee, github: "renderedtext/log-tee"},
       {:amqp_client, "~> 3.11.18"},
@@ -41,8 +43,7 @@ defmodule HooksProcessor.MixProject do
       {:logger_json, "~> 7.0"},
       {:jason, "~> 1.4"},
       {:junit_formatter, "~> 3.1", only: [:test]},
-      # head because support for JSON is not yet released
-      {:sentry, github: "getsentry/sentry-elixir", ref: "f375551f32f35674f9baab470d0e571466b07055"},
+      {:sentry, "~> 10.9.0"},
       {:sentry_grpc, github: "radwo/sentry_grpc", branch: "grpc08"}
     ]
   end
