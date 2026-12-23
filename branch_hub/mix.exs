@@ -31,10 +31,6 @@ defmodule BranchHub.MixProject do
       {:protobuf, "~> 0.17.1"},
       {:grpc, "~> 1.1"},
       {:grpc_server, "~> 1.1"},
-      {:gun, "~> 2.7"},
-      # grpc 1.1 needs gun 2.7, which crashes on a result of cowlib 2.23 when data
-      # arrives after a cancelled stream. Hold cowlib until grpc allows gun 2.8.
-      {:cowlib, "~> 2.22.0"},
       {:junit_formatter, "~> 3.3", only: [:test]},
       {:log_tee, github: "renderedtext/log-tee"},
       {:util, github: "renderedtext/elixir-util"},

@@ -45,15 +45,29 @@ defmodule BranchHub.Wire do
 
   @doc "Sends one request. Returns the gRPC status, its message, and the bytes of the answer."
   def call_path(path, request) do
-    {:ok, conn} = :gun.open({127, 0, 0, 1}, 50_051, %{protocols: [:http2]})
-    {:ok, :http2} = :gun.await_up(conn, @timeout)
+    options = [:binary, active: false, nodelay: true]
+    {:ok, socket} = :gen_tcp.connect({127, 0, 0, 1}, 50_051, options)
 
-    headers = [{"content-type", "application/grpc"}, {"te", "trailers"}]
-    body = <<0, byte_size(request)::32, request::binary>>
-    stream = :gun.post(conn, path, headers, body)
+    {headers, _state} =
+      :cow_hpack.encode([
+        {":method", "POST"},
+        {":scheme", "http"},
+        {":authority", "localhost"},
+        {":path", path},
+        {"content-type", "application/grpc"},
+        {"te", "trailers"}
+      ])
 
-    answer = receive_answer(conn, stream, %{body: "", headers: []})
-    :gun.close(conn)
+    :ok =
+      :gen_tcp.send(socket, [
+        "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n",
+        :cow_http2.settings(%{}),
+        :cow_http2.headers(1, :nofin, headers),
+        :cow_http2.data(1, :fin, <<0, byte_size(request)::32, request::binary>>)
+      ])
+
+    answer = receive_answer(socket, "", %{body: "", headers: [], hpack: :cow_hpack.init()})
+    :gen_tcp.close(socket)
 
     %{
       status: header(answer.headers, "grpc-status"),
@@ -62,24 +76,31 @@ defmodule BranchHub.Wire do
     }
   end
 
-  defp receive_answer(conn, stream, acc) do
-    case :gun.await(conn, stream, @timeout) do
-      {:response, :fin, _http_status, headers} ->
-        %{acc | headers: headers}
+  # Frames: 0 is data, 1 is headers, 4 is settings. The lowest flag bit ends the stream.
+  defp receive_answer(socket, buffer, acc) do
+    case buffer do
+      <<size::24, type, flags, _stream::32, payload::binary-size(size), rest::binary>> ->
+        acc = take_frame(type, payload, acc)
+        if type == 4 and flags == 0, do: :ok = :gen_tcp.send(socket, :cow_http2.settings_ack())
 
-      {:response, :nofin, _http_status, headers} ->
-        receive_answer(conn, stream, %{acc | headers: headers})
+        if type in [0, 1] and rem(flags, 2) == 1,
+          do: acc,
+          else: receive_answer(socket, rest, acc)
 
-      {:data, :nofin, data} ->
-        receive_answer(conn, stream, %{acc | body: acc.body <> data})
-
-      {:data, :fin, data} ->
-        %{acc | body: acc.body <> data}
-
-      {:trailers, trailers} ->
-        %{acc | headers: acc.headers ++ trailers}
+      _incomplete ->
+        {:ok, data} = :gen_tcp.recv(socket, 0, @timeout)
+        receive_answer(socket, buffer <> data, acc)
     end
   end
+
+  defp take_frame(0, data, acc), do: %{acc | body: acc.body <> data}
+
+  defp take_frame(1, block, acc) do
+    {headers, hpack} = :cow_hpack.decode(block, acc.hpack)
+    %{acc | headers: acc.headers ++ headers, hpack: hpack}
+  end
+
+  defp take_frame(_type, _payload, acc), do: acc
 
   defp header(headers, name) do
     case List.keyfind(headers, name, 0) do
