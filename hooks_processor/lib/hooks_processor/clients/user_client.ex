@@ -3,6 +3,8 @@ defmodule HooksProcessor.Clients.UserClient do
   Module is used for communication with User service over gRPC.
   """
 
+  alias HooksProcessor.Clients.GrpcConnection
+
   alias InternalApi.User.{
     UserService,
     DescribeRequest,
@@ -46,10 +48,8 @@ defmodule HooksProcessor.Clients.UserClient do
   end
 
   def describe_grpc(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    channel
-    |> UserService.Stub.describe(request, timeout: @grpc_timeout)
+    url()
+    |> GrpcConnection.with_channel(&UserService.Stub.describe(&1, request, timeout: @grpc_timeout))
     |> process_describe_response()
   end
 
@@ -89,10 +89,10 @@ defmodule HooksProcessor.Clients.UserClient do
   end
 
   def describe_by_repository_provider_grpc(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    channel
-    |> UserService.Stub.describe_by_repository_provider(request, timeout: @grpc_timeout)
+    url()
+    |> GrpcConnection.with_channel(
+      &UserService.Stub.describe_by_repository_provider(&1, request, timeout: @grpc_timeout)
+    )
     |> process_describe_by_repository_provider_response()
   end
 
@@ -123,10 +123,8 @@ defmodule HooksProcessor.Clients.UserClient do
   end
 
   def describe_by_email_grpc(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    channel
-    |> UserService.Stub.describe_by_email(request, timeout: @grpc_timeout)
+    url()
+    |> GrpcConnection.with_channel(&UserService.Stub.describe_by_email(&1, request, timeout: @grpc_timeout))
     |> process_describe_by_email_response()
   end
 

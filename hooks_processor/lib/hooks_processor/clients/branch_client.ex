@@ -3,6 +3,7 @@ defmodule HooksProcessor.Clients.BranchClient do
   Module is used for communication with Branch service over gRPC.
   """
 
+  alias HooksProcessor.Clients.GrpcConnection
   alias InternalApi.Branch.{BranchService, FindOrCreateRequest, DescribeRequest, ArchiveRequest}
   alias Util.{Metrics, ToTuple}
   alias LogTee, as: LT
@@ -50,10 +51,8 @@ defmodule HooksProcessor.Clients.BranchClient do
   end
 
   def find_or_create_grpc(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    channel
-    |> BranchService.Stub.find_or_create(request, timeout: @grpc_timeout)
+    url()
+    |> GrpcConnection.with_channel(&BranchService.Stub.find_or_create(&1, request, timeout: @grpc_timeout))
     |> process_find_or_create_status()
   end
 
@@ -96,10 +95,9 @@ defmodule HooksProcessor.Clients.BranchClient do
   def describe_grpc(project_id, branch_name) do
     Metrics.benchmark("HooksProcessor.BranchClient.describe", fn ->
       request = %DescribeRequest{project_id: project_id, branch_name: branch_name}
-      {:ok, channel} = GRPC.Stub.connect(url())
 
-      channel
-      |> BranchService.Stub.describe(request, timeout: @grpc_timeout)
+      url()
+      |> GrpcConnection.with_channel(&BranchService.Stub.describe(&1, request, timeout: @grpc_timeout))
       |> process_describe_status()
     end)
   end
@@ -154,10 +152,8 @@ defmodule HooksProcessor.Clients.BranchClient do
 
   def archive_grpc(request) do
     Metrics.benchmark("HooksProcessor.BranchClient.archive", fn ->
-      {:ok, channel} = GRPC.Stub.connect(url())
-
-      channel
-      |> BranchService.Stub.archive(request, timeout: @grpc_timeout)
+      url()
+      |> GrpcConnection.with_channel(&BranchService.Stub.archive(&1, request, timeout: @grpc_timeout))
       |> process_archive_status()
     end)
   end

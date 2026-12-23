@@ -1,4 +1,5 @@
 defmodule HooksProcessor.Clients.RBACClient do
+  alias HooksProcessor.Clients.GrpcConnection
   alias InternalApi.RBAC.{RBAC, ListUserPermissionsRequest}
   alias Util.{Metrics, ToTuple}
 
@@ -41,10 +42,8 @@ defmodule HooksProcessor.Clients.RBACClient do
   end
 
   def list_user_permissions_grpc(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    channel
-    |> RBAC.Stub.list_user_permissions(request, timeout: @grpc_timeout)
+    url()
+    |> GrpcConnection.with_channel(&RBAC.Stub.list_user_permissions(&1, request, timeout: @grpc_timeout))
     |> process_list_user_permissions_response()
   end
 

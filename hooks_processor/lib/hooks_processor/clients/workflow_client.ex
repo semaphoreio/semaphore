@@ -3,6 +3,7 @@ defmodule HooksProcessor.Clients.WorkflowClient do
   Module is used for communication with Plumber Workflows service over gRPC.
   """
 
+  alias HooksProcessor.Clients.GrpcConnection
   alias Util.{Metrics, ToTuple}
   alias InternalApi.PlumberWF.{WorkflowService, ScheduleRequest}
   alias LogTee, as: LT
@@ -70,10 +71,8 @@ defmodule HooksProcessor.Clients.WorkflowClient do
   end
 
   def schedule_grpc_(schedule_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    channel
-    |> WorkflowService.Stub.schedule(schedule_request, timeout: @grpc_timeout)
+    url()
+    |> GrpcConnection.with_channel(&WorkflowService.Stub.schedule(&1, schedule_request, timeout: @grpc_timeout))
     |> ok?("schedule")
   end
 

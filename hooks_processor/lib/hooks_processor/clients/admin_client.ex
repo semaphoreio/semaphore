@@ -1,6 +1,7 @@
 defmodule HooksProcessor.Clients.AdminClient do
   require Logger
 
+  alias HooksProcessor.Clients.GrpcConnection
   alias InternalApi.Plumber.{Admin, TerminateAllRequest}
 
   @spec terminate_all_pipelines(project_id :: String.t(), branch_name :: String.t(), reason :: atom()) :: any()
@@ -15,8 +16,8 @@ defmodule HooksProcessor.Clients.AdminClient do
       "Calling Admin API to terminate all pipelines for project_id: #{project_id} and branch_name: #{branch_name}"
     )
 
-    channel()
-    |> Admin.Stub.terminate_all(request)
+    url()
+    |> GrpcConnection.with_channel(&Admin.Stub.terminate_all(&1, request))
     |> process_terminate_all_status()
   end
 
@@ -39,9 +40,4 @@ defmodule HooksProcessor.Clients.AdminClient do
   end
 
   defp url, do: Application.get_env(:hooks_processor, :plumber_grpc_url)
-
-  defp channel do
-    {:ok, channel} = GRPC.Stub.connect(url())
-    channel
-  end
 end

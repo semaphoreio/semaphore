@@ -3,6 +3,7 @@ defmodule HooksProcessor.Clients.ProjectHubClient do
   Module is used for communication with ProjectHub service over gRPC.
   """
 
+  alias HooksProcessor.Clients.GrpcConnection
   alias InternalApi.Projecthub.{ProjectService, DescribeRequest}
   alias Util.{Metrics, ToTuple}
   alias LogTee, as: LT
@@ -32,10 +33,8 @@ defmodule HooksProcessor.Clients.ProjectHubClient do
         metadata: %{api_version: "", kind: "", req_id: "", org_id: "", user_id: ""}
       }
 
-      {:ok, channel} = GRPC.Stub.connect(url())
-
-      channel
-      |> ProjectService.Stub.describe(request, timeout: @grpc_timeout)
+      url()
+      |> GrpcConnection.with_channel(&ProjectService.Stub.describe(&1, request, timeout: @grpc_timeout))
       |> process_status()
     end)
   end

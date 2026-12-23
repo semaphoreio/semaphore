@@ -3,6 +3,7 @@ defmodule HooksProcessor.Clients.RepositoryClient do
   Module is used for communication with Repository service over gRPC.
   """
 
+  alias HooksProcessor.Clients.GrpcConnection
   alias InternalApi.Repository.{RepositoryService, DescribeRevisionRequest, VerifyWebhookSignatureRequest}
 
   alias Util.{Metrics, ToTuple}
@@ -42,10 +43,8 @@ defmodule HooksProcessor.Clients.RepositoryClient do
   end
 
   def describe_revision_grpc(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    channel
-    |> RepositoryService.Stub.describe_revision(request, timeout: @grpc_timeout)
+    url()
+    |> GrpcConnection.with_channel(&RepositoryService.Stub.describe_revision(&1, request, timeout: @grpc_timeout))
     |> process_describe_revision_status()
   end
 
@@ -87,10 +86,10 @@ defmodule HooksProcessor.Clients.RepositoryClient do
   end
 
   def verify_webhook_signature_grpc(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    channel
-    |> RepositoryService.Stub.verify_webhook_signature(request, timeout: @grpc_timeout)
+    url()
+    |> GrpcConnection.with_channel(
+      &RepositoryService.Stub.verify_webhook_signature(&1, request, timeout: @grpc_timeout)
+    )
     |> process_verify_webhook_signature_status()
   end
 
