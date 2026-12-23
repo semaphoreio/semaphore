@@ -52,7 +52,7 @@ defmodule Scouter.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test]},
       {:ecto, "~> 3.14"},
       {:ecto_sql, "~> 3.14"},
-      {:postgrex, "~> 0.22"},
+      {:postgrex, "~> 0.23.1"},
       {:watchman, github: "renderedtext/ex-watchman"},
       {:excoveralls, "~> 0.18", only: :test},
       {:grpc, "~> 1.0"},
