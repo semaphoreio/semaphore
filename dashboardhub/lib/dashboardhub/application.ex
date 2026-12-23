@@ -13,6 +13,9 @@ defmodule Dashboardhub.Application do
       {&:logger_filters.domain/2, {:stop, :equal, [:progress]}}
     )
 
+    # Declares the exchange before each event, and logs that at the info level
+    Logger.put_module_level(Tackle.Exchange, :warning)
+
     grpc_port = Application.get_env(:dashboardhub, :grpc_port)
 
     children =
