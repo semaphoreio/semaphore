@@ -41,7 +41,7 @@ defmodule PreFlightChecks.MixProject do
     [
       {:ecto_sql, "~> 3.7"},
       {:ecto, "~> 3.7"},
-      {:jason, "~> 1.3"},
+      {:jason, "~> 1.4"},
       {:postgrex, "~> 0.15"},
       {:uuid, "~> 1.1"},
       {:vmstats, "~> 2.4"},
@@ -50,9 +50,9 @@ defmodule PreFlightChecks.MixProject do
       {:tackle, github: "renderedtext/ex-tackle"},
       {:util, github: "renderedtext/elixir-util"},
       {:log_tee, github: "renderedtext/log-tee"},
-      {:watchman, github: "renderedtext/ex-watchman"},
-      {:credo, "~> 1.5", only: [:dev, :test], runtime: false},
-      {:grpc_mock, github: "renderedtext/grpc-mock", only: [:dev, :test]},
+      # util asks for it without a version
+      {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1", override: true},
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:junit_formatter, "~> 3.1", only: [:test]}
     ]
   end

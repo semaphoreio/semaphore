@@ -4,11 +4,16 @@ defmodule VMStats.WatchmanSink do
   """
 
   def collect(:gauge, key, value),
-    do: Watchman.submit(key, value, :gauge)
+    do: submit(key, value, :gauge)
 
   def collect(:counter, key, value),
-    do: Watchman.submit(key, value, :count)
+    do: submit(key, value, :count)
 
   def collect(:timing, key, value),
-    do: Watchman.submit(key, value, :timing)
+    do: submit(key, value, :timing)
+
+  # vmstats builds a key as nested lists. Watchman takes a list for something else and would
+  # drop the metric, so it gets the name as text.
+  defp submit(key, value, type),
+    do: key |> IO.iodata_to_binary() |> Watchman.submit(value, type)
 end
