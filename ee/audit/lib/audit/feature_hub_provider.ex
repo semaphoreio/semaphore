@@ -25,9 +25,10 @@ defmodule Audit.FeatureHubProvider do
       req = %Request{org_id: org_id}
 
       {:ok, ep} = Application.fetch_env(:audit, :feature_api_endpoint)
-      {:ok, ch} = GRPC.Stub.connect(ep)
 
-      Stub.list_organization_features(ch, req, timeout: 3_000)
+      Audit.Grpc.Connection.with_channel(ep, fn ch ->
+        Stub.list_organization_features(ch, req, timeout: 3_000)
+      end)
       |> tap(fn
         {:ok, _res} ->
           Watchman.increment("feature_hub.list_organization_features.success")

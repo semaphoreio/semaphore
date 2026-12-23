@@ -2,7 +2,10 @@ defmodule Audit.GrpcEncryptor do
   require Logger
   @behaviour Audit.Encryptor
 
+  alias Audit.Grpc.Connection
+
   alias InternalApi.Encryptor.{
+    Encryptor.Stub,
     EncryptRequest,
     DecryptRequest
   }
@@ -11,10 +14,9 @@ defmodule Audit.GrpcEncryptor do
   def encrypt(raw, associated_data, opts) do
     Watchman.benchmark("audit.encryption", fn ->
       with {:ok, url} <- fetch_url(opts),
-           {:ok, channel} <- GRPC.Stub.connect(url),
            request <- %EncryptRequest{raw: raw, associated_data: associated_data},
            {:ok, response} <-
-             InternalApi.Encryptor.Encryptor.Stub.encrypt(channel, request, timeout: 5_000) do
+             Connection.with_channel(url, &Stub.encrypt(&1, request, timeout: 5_000)) do
         {:ok, response.cypher}
       else
         e ->
@@ -29,10 +31,9 @@ defmodule Audit.GrpcEncryptor do
   def decrypt(cypher, associated_data, opts) do
     Watchman.benchmark("audit.decryption", fn ->
       with {:ok, url} <- fetch_url(opts),
-           {:ok, channel} <- GRPC.Stub.connect(url),
            request <- %DecryptRequest{cypher: cypher, associated_data: associated_data},
            {:ok, response} <-
-             InternalApi.Encryptor.Encryptor.Stub.decrypt(channel, request, timeout: 5_000) do
+             Connection.with_channel(url, &Stub.decrypt(&1, request, timeout: 5_000)) do
         {:ok, response.raw}
       else
         e ->

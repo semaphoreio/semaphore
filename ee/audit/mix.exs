@@ -31,13 +31,17 @@ defmodule Audit.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:grpc, "0.5.0-beta.1", override: true},
-      {:cowlib, "~> 2.16.1", override: true},
-      {:cowboy, "~> 2.15.0", override: true},
-      {:ranch, "~> 1.8", override: true},
-      {:amqp, "~> 1.3", override: true},
-      {:grpc_mock, github: "renderedtext/grpc-mock", only: [:dev, :test]},
-      {:protobuf, "~> 0.7.1"},
+      # grpc_mock asks for grpc 0.x, but works with 1.1
+      {:grpc, "~> 1.1.0", override: true},
+      {:grpc_server, "~> 1.1.0"},
+      {:mint, "~> 1.9"},
+      {:cowboy, "~> 2.21.0"},
+      {:cowlib, "~> 2.22.0"},
+      # ex-tackle still asks for amqp 3
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
+      {:grpc_mock, github: "renderedtext/grpc-mock", ref: "f91407c", only: [:dev, :test]},
+      {:protobuf, "~> 0.17.1"},
       {:ecto, "~> 3.12.0"},
       {:ecto_sql, "~> 3.12.0"},
       {:postgrex, "~> 0.20.0"},
@@ -48,9 +52,8 @@ defmodule Audit.MixProject do
       {:jason, "~> 1.4"},
       {:sentry, "~> 8.0"},
       {:hackney, "~> 1.24"},
-      {:sentry_grpc, github: "renderedtext/sentry_grpc"},
+      {:sentry_grpc, github: "renderedtext/sentry_grpc", ref: "83181aa"},
       {:util, github: "renderedtext/elixir-util"},
-      {:grpc_health_check, github: "renderedtext/grpc_health_check", branch: "protobuf_0.7.1"},
       # used for feature flags
       {:uuid, "~> 1.1"},
       # used for feature flags

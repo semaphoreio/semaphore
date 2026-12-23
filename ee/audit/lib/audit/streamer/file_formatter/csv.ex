@@ -5,9 +5,9 @@ defmodule Audit.Streamer.FileFormatter do
     events
     |> Enum.map(fn e ->
       %{
-        "resource" => Resource.key(e.resource),
-        "operation" => Operation.key(e.operation),
-        "medium" => Medium.key(e.medium),
+        "resource" => name(Resource.key(e.resource)),
+        "operation" => name(Operation.key(e.operation)),
+        "medium" => name(Medium.key(e.medium)),
         "user_id" => e.user_id,
         "username" => e.username,
         "resource_id" => e.resource_id,
@@ -33,4 +33,8 @@ defmodule Audit.Streamer.FileFormatter do
     )
     |> Enum.join()
   end
+
+  # A kind that this version doesn't know has only a number. No file is written with it, so
+  # the events are sent once the kind has a name.
+  defp name(kind) when is_atom(kind), do: kind
 end

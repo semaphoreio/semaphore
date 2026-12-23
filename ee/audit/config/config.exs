@@ -2,15 +2,14 @@ import Config
 
 config :audit, :environment, config_env()
 
-config :grpc, start_server: true
-
-config :logger, :console,
-  level: :info,
-  truncate: 16096,
+config :logger, :default_formatter,
   format: "\n$time $metadata[$level] $message",
-  metadata: [:module, :job_id, :ctx],
-  handle_otp_reports: true,
-  handle_sasl_reports: true
+  metadata: [:module, :job_id, :ctx]
+
+# Without the second setting, lines after the first 500 in a second are dropped silently.
+config :logger, :default_handler,
+  level: :info,
+  config: [burst_limit_enable: false]
 
 if config_env() == :test do
   config :audit, Audit.Repo, pool: Ecto.Adapters.SQL.Sandbox

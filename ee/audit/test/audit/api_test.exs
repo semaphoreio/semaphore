@@ -878,7 +878,7 @@ defmodule Audit.ApiTest do
 
     request = %InternalApi.Audit.ListStreamLogsRequest{org_id: org_id}
 
-    {:ok, channel} = Support.Grpc.connect(deadline: :infinity)
+    {:ok, channel} = Support.Grpc.connect()
 
     {:ok, res} =
       InternalApi.Audit.AuditService.Stub.list_stream_logs(channel, request, timeout: :infinity)
