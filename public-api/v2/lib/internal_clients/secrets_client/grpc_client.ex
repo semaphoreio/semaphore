@@ -6,7 +6,6 @@ defmodule InternalClients.Secrets.GrpcClient do
   alias InternalApi.Secrethub, as: API
   alias PublicAPI.Util.{Log, Metrics}
   alias API.SecretService.Stub
-  require Logger
 
   @metrics_name "InternalClients.Secrethub"
 

@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.Notifications.Create do
   @moduledoc false
-  require Logger
 
   alias InternalClients.Notifications, as: NotificationsClient
   alias PublicAPI.Schemas

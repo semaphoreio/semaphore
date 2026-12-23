@@ -96,7 +96,7 @@ defmodule PublicAPI.Handlers.Tasks.Update do
         |> set_response(conn)
 
       {:error, _reason} = error ->
-        error |> set_response(error)
+        error |> set_response(conn)
     end
   end
 

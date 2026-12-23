@@ -63,9 +63,7 @@ defmodule PublicAPI.Util.Page do
     @spec into(PublicAPI.Util.Page.t()) ::
             {term, (term, Collectable.command() -> PublicAPI.Util.Page.t() | term)}
     def into(original) do
-      original_entries = original.entries
-      impl = Collectable.impl_for(original_entries)
-      {_, entries_fun} = impl.into(original_entries)
+      {_, entries_fun} = Collectable.into(original.entries)
 
       fun = fn page, command ->
         %{page | entries: entries_fun.(page.entries, command)}

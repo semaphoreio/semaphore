@@ -78,9 +78,6 @@ defmodule InternalClients.Workflow.WFResponseFormatter do
          {:ok, message} <- Map.fetch(response_status, :message) do
       {:ok, %{message: message}}
     else
-      :BAD_PARAM ->
-        terminate_response.response_status |> Map.get(:message) |> ToTuple.user_error()
-
       _ ->
         log_invalid_response(terminate_response, "wf terminate")
     end

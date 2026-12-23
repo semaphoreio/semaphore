@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.Notifications.Describe do
   @moduledoc false
-  require Logger
 
   alias PublicAPI.Schemas
 

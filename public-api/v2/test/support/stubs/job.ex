@@ -2,8 +2,6 @@ defmodule Support.Stubs.Job do
   alias Support.Stubs.DB
   alias InternalApi.ServerFarm.Job.Job, as: JobGRPC
 
-  require Logger
-
   def init do
     DB.add_table(:jobs, [:id, :api_model])
 

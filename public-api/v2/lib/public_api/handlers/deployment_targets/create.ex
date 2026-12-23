@@ -13,7 +13,6 @@ defmodule PublicAPI.Handlers.DeploymentTargets.Create do
 
   use PublicAPI.SpecHelpers.Operation
   use Plug.Builder
-  require Logger
 
   plug(:remove_sensitive_params)
   plug(:has_deployment_targets_enabled)

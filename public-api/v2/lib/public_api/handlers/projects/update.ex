@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.Projects.Update do
   @moduledoc false
-  require Logger
 
   alias InternalClients.Projecthub, as: ProjectsClient
   alias PublicAPI.Schemas

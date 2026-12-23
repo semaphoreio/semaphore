@@ -3,7 +3,6 @@ defmodule PublicAPI.Schemas.DeploymentTargets.DeploymentTarget.ObjectRule do
   Schemas for a deployment target object rule
   """
   alias OpenApiSpex.Cast
-  require OpenApiSpex
 
   defmacro __using__(opts) do
     object = Keyword.get(opts, :object)

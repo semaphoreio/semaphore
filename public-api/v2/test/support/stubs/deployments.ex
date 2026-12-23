@@ -355,13 +355,13 @@ defmodule Support.Stubs.Deployments do
 
       target = DB.find(:deployment_targets, target_params.id)
 
-      target_params =
-        %{target_params | subject_rules: subject_rules, object_rules: object_rules}
-        |> Map.put(:organization_id, target.api_model.organization_id)
-
       unless target do
         raise GRPC.RPCError, status: :not_found, message: "Target not found"
       end
+
+      target_params =
+        %{target_params | subject_rules: subject_rules, object_rules: object_rules}
+        |> Map.put(:organization_id, target.api_model.organization_id)
 
       secret = DB.find_by(:deployment_secrets, :dt_id, target.id)
 

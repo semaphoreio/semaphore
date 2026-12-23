@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.Notifications.List do
   @moduledoc false
-  require Logger
 
   alias InternalClients.Notifications, as: NotificationsClient
   import PublicAPI.Util.PlugContextHelper

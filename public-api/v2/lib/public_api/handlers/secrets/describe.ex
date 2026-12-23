@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.Secrets.Describe do
   @moduledoc false
-  require Logger
 
   alias PublicAPI.Schemas
 

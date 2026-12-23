@@ -1,6 +1,4 @@
 defmodule PublicAPI.SpecHelpers.Pagination do
-  require OpenApiSpex
-
   @moduledoc """
   Helper functions for pagination for OpenAPI parameter specs,
   add params to your operation like this:

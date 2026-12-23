@@ -6,7 +6,6 @@ defmodule InternalClients.DeploymentTargetsClient.GrpcClient do
   alias InternalApi.Gofer.DeploymentTargets, as: API
   alias PublicAPI.Util.{Log, Metrics}
   alias API.DeploymentTargets.Stub
-  require Logger
 
   @metrics_name "InternalClients.DeploymentTargets"
 

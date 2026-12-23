@@ -2,7 +2,6 @@ defmodule PublicAPI.Handlers.Dashboards.List do
   @moduledoc false
   require Logger
 
-  require OpenApiSpex
   alias InternalClients.Dashboards, as: DashboardsClient
   alias PublicAPI.Schemas
 

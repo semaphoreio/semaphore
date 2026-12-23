@@ -6,8 +6,6 @@ defmodule InternalClients.RBACClient.GrpcClient do
   alias InternalApi.RBAC.RBAC
   alias PublicAPI.Util.{Log, Metrics, ToTuple}
 
-  require Logger
-
   defp url(), do: Application.get_env(:public_api, :rbac_api_grpc_endpoint)
   defp opts(), do: [{:timeout, Application.get_env(:public_api, :grpc_timeout)}]
 

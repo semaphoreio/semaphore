@@ -6,7 +6,6 @@ defmodule InternalClients.Projecthub.GrpcClient do
   alias InternalApi.Projecthub, as: API
   alias PublicAPI.Util.{Log, Metrics}
   alias API.ProjectService.Stub
-  require Logger
 
   @metrics_name "InternalClients.Projecthub"
 

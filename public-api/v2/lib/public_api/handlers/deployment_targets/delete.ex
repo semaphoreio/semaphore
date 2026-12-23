@@ -14,7 +14,6 @@ defmodule PublicAPI.Handlers.DeploymentTargets.Delete do
   import PublicAPI.Util.PlugContextHelper
   use PublicAPI.SpecHelpers.Operation
   use Plug.Builder
-  require Logger
 
   plug(:remove_sensitive_params)
   plug(PublicAPI.Plugs.FeatureFlag, feature: "deployment_targets")

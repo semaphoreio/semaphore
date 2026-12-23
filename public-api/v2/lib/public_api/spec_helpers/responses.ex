@@ -1,5 +1,4 @@
 defmodule PublicAPI.SpecHelpers.Responses do
-  require OpenApiSpex
   alias OpenApiSpex.Operation
 
   @moduledoc """

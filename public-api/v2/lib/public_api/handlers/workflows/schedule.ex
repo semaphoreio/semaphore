@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.Workflows.Schedule do
   @moduledoc false
-  require Logger
 
   alias InternalClients.RepoProxy, as: RepoProxyClient
 

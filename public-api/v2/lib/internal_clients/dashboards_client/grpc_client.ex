@@ -6,7 +6,6 @@ defmodule InternalClients.Dashboards.GrpcClient do
   alias InternalApi.Dashboardhub, as: API
   alias PublicAPI.Util.{Log, Metrics}
   alias API.DashboardsService.Stub
-  require Logger
 
   @metrics_name "InternalClients.Dashboardhub"
 

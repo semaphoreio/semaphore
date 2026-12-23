@@ -114,9 +114,6 @@ defmodule InternalClients.Pipelines.ResponseFormatter do
          response <- Map.put(response, :page_size, request.page_size) do
       {:ok, response}
     else
-      :BAD_PARAM ->
-        list_response.response_status |> Map.get(:message) |> ToTuple.user_error()
-
       _ ->
         log_invalid_response(list_response, "list")
     end

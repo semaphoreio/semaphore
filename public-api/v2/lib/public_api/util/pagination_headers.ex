@@ -111,7 +111,7 @@ defmodule PublicAPI.Util.Headers do
       |> URI.encode_query()
 
     uri_str =
-      %URI{uri | query: query}
+      %{uri | query: query}
       |> URI.to_string()
 
     ~s(<#{uri_str}>; rel="#{rel}")

@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.Pipelines.List do
   @moduledoc false
-  require Logger
 
   alias InternalClients.Pipelines, as: PipelinesClient
   use PublicAPI.SpecHelpers.Operation

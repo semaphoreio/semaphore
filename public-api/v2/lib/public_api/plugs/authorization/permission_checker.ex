@@ -7,8 +7,6 @@ defmodule PublicAPI.Plugs.Authorization.PermissionsChecker do
   authorize the request.
   """
 
-  require Logger
-
   alias Plug.Conn
   alias InternalClients.Permissions, as: PermissionsClient
 

@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.Workflows.Terminate do
   @moduledoc false
-  require Logger
 
   alias InternalClients.Workflow, as: WorkflowClient
 

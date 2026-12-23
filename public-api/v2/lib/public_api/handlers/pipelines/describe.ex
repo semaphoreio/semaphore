@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.Pipelines.Describe do
   @moduledoc false
-  require Logger
 
   use PublicAPI.SpecHelpers.Operation
   use Plug.Builder

@@ -1,8 +1,6 @@
 defmodule PublicAPI.Cache do
   @moduledoc false
 
-  require Logger
-
   def get(key) do
     case Cacheman.get(:public_api, key) do
       {:ok, nil} -> {:not_cached, key}

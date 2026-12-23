@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.Projects.List do
   @moduledoc false
-  require Logger
 
   alias InternalClients.Projecthub, as: ProjectsClient
   use PublicAPI.SpecHelpers.Operation

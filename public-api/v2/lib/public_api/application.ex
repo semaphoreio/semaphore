@@ -9,6 +9,9 @@ defmodule PublicAPI.Application do
 
   alias Support
 
+  # only compiled for dev and test
+  @compile {:no_warn_undefined, [Support.Stubs, Support.MockData]}
+
   def start(_type, _args) do
     provider = Application.fetch_env!(:public_api, :feature_provider)
     FeatureProvider.init(provider)

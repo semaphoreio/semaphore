@@ -17,7 +17,9 @@ defmodule PublicAPI.Workers.CacheInvalidator do
       durable: false,
       auto_delete: true,
       exlusive: true
-    ]
+    ],
+    # a literal value makes the compiler warn about the conditions in the library
+    dead_letter_queue: Application.get_env(:public_api, :tackle_dead_letter_queue, true)
 
   def features_changed(_message) do
     Logger.info("Invalidating features")

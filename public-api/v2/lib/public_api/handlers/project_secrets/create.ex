@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.ProjectSecrets.Create do
   @moduledoc false
-  require Logger
 
   alias InternalClients.Secrets, as: SecretsClient
   alias PublicAPI.Schemas

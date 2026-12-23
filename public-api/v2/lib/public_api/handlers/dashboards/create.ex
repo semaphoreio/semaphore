@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.Dashboards.Create do
   @moduledoc false
-  require Logger
 
   alias InternalClients.Dashboards, as: DashboardsClient
   alias PublicAPI.Schemas

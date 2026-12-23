@@ -6,7 +6,6 @@ defmodule InternalClients.Notifications.GrpcClient do
   alias InternalApi.Notifications, as: API
   alias PublicAPI.Util.{Log, Metrics}
   alias API.NotificationsApi.Stub
-  require Logger
 
   @metrics_name "InternalClients.Notifications"
 

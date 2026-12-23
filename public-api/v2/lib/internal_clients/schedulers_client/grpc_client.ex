@@ -6,7 +6,6 @@ defmodule InternalClients.Schedulers.GrpcClient do
   alias InternalApi.PeriodicScheduler, as: API
   alias PublicAPI.Util.{Log, Metrics}
   alias API.PeriodicService.Stub
-  require Logger
 
   @metrics_name "InternalClients.Schedulers"
 

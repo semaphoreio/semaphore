@@ -1,8 +1,6 @@
 defmodule PublicAPI.Handlers.Pipelines.ValidateYaml do
   @moduledoc false
 
-  require Logger
-
   alias InternalClients.Pipelines, as: PipelinesClient
   use PublicAPI.SpecHelpers.Operation
   use Plug.Builder

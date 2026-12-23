@@ -7,7 +7,6 @@ defmodule PublicAPI.Plugs.Authorization do
   and the `PublicAPI.Plugs.Authorization.PermissionsChecker` plug always.
   """
   use Plug.Builder, copy_opts_to_assign: :builder_opts
-  require Logger
 
   alias PublicAPI.Plugs.Authorization.ProjectFetcher
   alias PublicAPI.Plugs.Authorization.PermissionsChecker

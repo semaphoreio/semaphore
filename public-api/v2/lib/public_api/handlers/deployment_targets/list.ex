@@ -1,6 +1,5 @@
 defmodule PublicAPI.Handlers.DeploymentTargets.List do
   @moduledoc false
-  require Logger
 
   alias InternalClients.DeploymentTargets, as: DTClient
   alias PublicAPI.Schemas
