@@ -220,5 +220,12 @@ defmodule PublicAPI.ApiSpec do
       PublicAPI.Schemas.SelfHostedAgents.AgentTypeListResponse,
       PublicAPI.Schemas.ProjectSecrets.Secret
     ])
+    |> put_kind()
+  end
+
+  # Each resource has a schema with the title Kind, and only one of them can be listed.
+  defp put_kind(spec) do
+    kind = PublicAPI.Schemas.SelfHostedAgents.Agent.ResourceKind.schema()
+    put_in(spec.components.schemas["Kind"], kind)
   end
 end
