@@ -1,29 +1,32 @@
 defmodule Dashboardhub.Utils do
   require Logger
 
+  # Names every stored key. The structs of the protobuf library get other fields when it is
+  # upgraded, and rows have to look the same whichever version has written them.
   def proto_to_record(proto) do
-    alias Semaphore.Dashboards.V1alpha.Dashboard
-
-    dashboard = %Dashboard{
-      metadata: %Dashboard.Metadata{
+    to_map_with_string_keys(%{
+      __unknown_fields__: [],
+      metadata: %{
+        __unknown_fields__: [],
         id: proto.metadata.id,
         name: proto.metadata.name,
-        title: titleize(proto.metadata.name, proto.metadata.title)
+        title: titleize(proto.metadata.name, proto.metadata.title),
+        create_time: 0,
+        update_time: 0
       },
-      spec: %Dashboard.Spec{
+      spec: %{
+        __unknown_fields__: [],
         widgets:
-          proto.spec.widgets
-          |> Enum.map(fn widget ->
-            %Dashboard.Spec.Widget{
+          Enum.map(proto.spec.widgets, fn widget ->
+            %{
+              __unknown_fields__: [],
               name: widget.name,
               type: widget.type,
               filters: widget.filters
             }
           end)
       }
-    }
-
-    to_map_with_string_keys(dashboard)
+    })
   end
 
   def record_to_proto(record, module \\ Semaphore.Dashboards.V1alpha.Dashboard) do
