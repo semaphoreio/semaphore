@@ -42,9 +42,9 @@ defmodule Audit.MixProject do
       {:amqp_client, "~> 4.2.1"},
       {:grpc_mock, github: "renderedtext/grpc-mock", ref: "f91407c", only: [:dev, :test]},
       {:protobuf, "~> 0.17.1"},
-      {:ecto, "~> 3.12.0"},
-      {:ecto_sql, "~> 3.12.0"},
-      {:postgrex, "~> 0.20.0"},
+      {:ecto, "~> 3.14.3"},
+      {:ecto_sql, "~> 3.14.0"},
+      {:postgrex, "~> 0.23.1"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:poison, "~> 3.1"},
       # util asks for it without a version
@@ -59,7 +59,9 @@ defmodule Audit.MixProject do
       {:uuid, "~> 1.1"},
       # used for feature flags
       {:yaml_elixir, "~> 2.13"},
-      {:paginator, "~> 1.1.0"},
+      {:paginator, "~> 1.2"},
+      # paginator asks for plug_crypto 1, but works with 2
+      {:plug_crypto, "~> 2.2", override: true},
       # used for audit streaming
       {:ex_aws, "~> 2.8.3"},
       {:ex_aws_s3, "~> 2.6.1"},

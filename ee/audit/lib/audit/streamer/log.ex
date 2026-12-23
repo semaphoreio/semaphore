@@ -98,7 +98,7 @@ defmodule Audit.Streamer.Log do
         :last_event_timestamp
       ],
       # Text is stored as it came in, only empty text becomes null
-      empty_values: [""]
+      trim_values: fn _type, value -> value end
     )
   end
 end

@@ -147,7 +147,7 @@ defmodule Audit.Streamer.Config do
         :activity_toggled_by
       ],
       # Text is stored as it came in, only empty text becomes null
-      empty_values: [""]
+      trim_values: fn _type, value -> value end
     )
     |> validate_metadata_host()
     |> maybe_encrypt_credentials(params)
