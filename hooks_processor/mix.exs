@@ -30,7 +30,9 @@ defmodule HooksProcessor.MixProject do
       {:hackney, "~> 1.23.0"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:log_tee, github: "renderedtext/log-tee"},
-      {:amqp_client, "~> 3.11.18"},
+      # ex-tackle still asks for amqp 3.x
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:util, github: "renderedtext/elixir-util"},
       {:watchman, github: "renderedtext/ex-watchman", tag: "v0.3.0", override: true},
