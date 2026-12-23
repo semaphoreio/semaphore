@@ -15,7 +15,13 @@ defmodule Auth.Application do
     children =
       [
         {GRPC.Client.Supervisor, []},
-        Plug.Cowboy.child_spec(scheme: :http, plug: Auth, options: [port: port]),
+        # Cowboy checks the length of the request line and of a header after each read, so the
+        # size of a read is part of these limits.
+        Plug.Cowboy.child_spec(
+          scheme: :http,
+          plug: Auth,
+          options: [port: port, transport_options: [socket_opts: [buffer: 1460]]]
+        ),
         %{id: Cachex, start: {Cachex, :start_link, [:grpc_api_cache, []]}},
         %{
           id: FeatureProvider.Cachex,
