@@ -44,6 +44,8 @@ defmodule PublicAPI.Plugs.AuditLoggerTest do
 
   describe "Only allowed to view organization, logs in all cases" do
     setup do
+      Support.Stubs.reset()
+
       organization_id = UUID.uuid4()
       user_id = UUID.uuid4()
 

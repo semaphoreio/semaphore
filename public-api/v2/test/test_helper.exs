@@ -179,4 +179,9 @@ defmodule PublicAPI.Case do
       alias Support.Stubs.PermissionPatrol
     end
   end
+
+  # answers replaced by an earlier test must not reach the next one
+  setup do
+    Support.Stubs.reset()
+  end
 end

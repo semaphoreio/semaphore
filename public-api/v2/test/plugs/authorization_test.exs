@@ -72,6 +72,8 @@ defmodule PublicAPI.Plugs.AuthorizationTest do
 
   describe "endpoints using only allow organization settings view and rerun of a workflow" do
     setup do
+      Support.Stubs.reset()
+
       organization_id = UUID.uuid4()
       user_id = UUID.uuid4()
 
