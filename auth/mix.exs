@@ -22,7 +22,7 @@ defmodule Auth.Mixfile do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:plug, "~> 1.14"},
+      {:plug, "~> 1.21"},
       {:remote_ip, "~> 1.1"},
       {:grpc, "~> 1.1"},
       {:grpc_server, "~> 1.1", only: [:dev, :test]},
