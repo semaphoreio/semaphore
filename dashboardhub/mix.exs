@@ -47,16 +47,17 @@ defmodule Dashboardhub.MixProject do
       {:ecto_sql, "~> 3.0"},
       {:postgrex, ">= 0.0.0"},
       {:poison, "~> 3.1"},
-      {:watchman, github: "renderedtext/ex-watchman"},
+      {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:amqp, "~> 3.0", override: true},
       {:paginator, "~> 1.0"},
+      # paginator still asks for plug_crypto 1.2
+      {:plug_crypto, "~> 2.2", override: true},
       {:junit_formatter, "~> 3.1", only: [:test]},
       {:jason, "~> 1.2"},
-      {:credo, "~> 1.5", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:sentry, "~> 8.0"},
-      {:sentry_grpc, github: "renderedtext/sentry_grpc"},
-      {:hackney, "~> 1.8"}
+      {:hackney, "~> 1.23.0"}
     ]
   end
 end
