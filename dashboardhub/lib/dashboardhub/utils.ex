@@ -1,6 +1,4 @@
 defmodule Dashboardhub.Utils do
-  require Logger
-
   # Names every stored key. The structs of the protobuf library get other fields when it is
   # upgraded, and rows have to look the same whichever version has written them.
   def proto_to_record(proto) do

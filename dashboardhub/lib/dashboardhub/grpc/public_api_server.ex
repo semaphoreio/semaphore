@@ -51,9 +51,6 @@ defmodule Dashboardhub.Grpc.PublicApiServer do
 
       {:error, :not_found} ->
         raise GRPC.RPCError, status: :not_found, message: "Dashboard #{id_or_name} not found"
-
-      {:error, :unknown, message} ->
-        raise GRPC.RPCError, status: :unknown, message: message
     end
   end
 

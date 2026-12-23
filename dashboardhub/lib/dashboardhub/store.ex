@@ -1,6 +1,4 @@
 defmodule Dashboardhub.Store do
-  require Logger
-
   alias Dashboardhub.Repo
   alias Dashboardhub.Utils
   import Ecto.Query

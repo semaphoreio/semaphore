@@ -1,7 +1,5 @@
 defmodule Dashboardhub.PublicGrpcApi.ListDashboards do
   import Ecto.Query
-  require Logger
-
   alias Dashboardhub.Repo
 
   @default_page_size 100

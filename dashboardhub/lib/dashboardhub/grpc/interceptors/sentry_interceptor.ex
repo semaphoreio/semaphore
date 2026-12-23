@@ -1,6 +1,5 @@
 defmodule Dashboardhub.Grpc.SentryInterceptor do
   @behaviour GRPC.ServerInterceptor
-  require Logger
 
   def init(opts \\ []) do
     opts
