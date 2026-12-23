@@ -74,7 +74,7 @@ defmodule Audit.PageTokensTest do
       direction: direction
     }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, response} = AuditService.Stub.paginated_list(channel, request)
     Enum.map(response.events, &String.to_integer(&1.resource_name))
   end

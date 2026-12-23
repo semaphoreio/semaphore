@@ -171,7 +171,7 @@ defmodule Audit.ApiAnswersTest do
   end
 
   defp call(name, request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
 
     case apply(Stub, name, [channel, request]) do
       {:ok, answer} -> {:ok, answer}

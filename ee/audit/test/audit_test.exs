@@ -49,7 +49,7 @@ defmodule AuditTest do
 
   defp list(org_id) do
     request = %InternalApi.Audit.ListRequest{org_id: org_id}
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, res} = InternalApi.Audit.AuditService.Stub.list(channel, request)
 
     res

@@ -10,7 +10,7 @@ defmodule Audit.ApiTest do
     create_events(org_id)
 
     request = %InternalApi.Audit.ListRequest{org_id: org_id}
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, res} = InternalApi.Audit.AuditService.Stub.list(channel, request)
 
     assert length(res.events) == 5
@@ -65,7 +65,7 @@ defmodule Audit.ApiTest do
     %{op1: _op1, op2: op2, op3: op3} = create_events(org_id)
 
     request = %InternalApi.Audit.PaginatedListRequest{org_id: org_id, page_size: 1}
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, res} = InternalApi.Audit.AuditService.Stub.paginated_list(channel, request)
 
     assert length(res.events) == 1
@@ -122,7 +122,7 @@ defmodule Audit.ApiTest do
     # create_events/1 creates events at unix 0, 20, 30, 40 and 45
     defp list_timestamps(org_id, opts) do
       request = struct!(InternalApi.Audit.PaginatedListRequest, [org_id: org_id] ++ opts)
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       case InternalApi.Audit.AuditService.Stub.paginated_list(channel, request) do
         {:ok, res} -> {:ok, Enum.map(res.events, & &1.timestamp.seconds), res}
@@ -233,7 +233,7 @@ defmodule Audit.ApiTest do
       create_events(org_id)
       create_events(other_org_id)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       request =
         %InternalApi.Audit.PaginatedListRequest{
@@ -356,7 +356,7 @@ defmodule Audit.ApiTest do
           }
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:error, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
 
     assert res.message == "user_id required"
@@ -384,7 +384,7 @@ defmodule Audit.ApiTest do
           }
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:error, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
 
     assert res.message == "Failed to save stream: invalid host"
@@ -411,7 +411,7 @@ defmodule Audit.ApiTest do
           }
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
 
     assert res.stream.provider == :S3
@@ -466,7 +466,7 @@ defmodule Audit.ApiTest do
           }
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
 
     assert res.stream.provider == :S3
@@ -518,7 +518,7 @@ defmodule Audit.ApiTest do
           }
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:error, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
 
     assert res.message == "stream already exists, delete it to create new one"
@@ -556,7 +556,7 @@ defmodule Audit.ApiTest do
           }
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:error, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
 
     assert res.message == "stream already exists, delete it to create new one"
@@ -581,7 +581,7 @@ defmodule Audit.ApiTest do
 
     request = %InternalApi.Audit.DescribeStreamRequest{org_id: org_id}
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, res} = InternalApi.Audit.AuditService.Stub.describe_stream(channel, request)
 
     assert res.stream.provider == :S3
@@ -600,7 +600,7 @@ defmodule Audit.ApiTest do
 
     request = %InternalApi.Audit.DescribeStreamRequest{org_id: org_id}
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, res} = InternalApi.Audit.AuditService.Stub.describe_stream(channel, request)
 
     assert res.stream.provider == :S3
@@ -635,7 +635,7 @@ defmodule Audit.ApiTest do
           }
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, res} = InternalApi.Audit.AuditService.Stub.update_stream(channel, request)
 
     assert res.stream.s3_config == request.stream.s3_config
@@ -679,7 +679,7 @@ defmodule Audit.ApiTest do
           }
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, res} = InternalApi.Audit.AuditService.Stub.update_stream(channel, request)
 
     assert res.stream.s3_config == request.stream.s3_config
@@ -718,7 +718,7 @@ defmodule Audit.ApiTest do
           }
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:error, res} = InternalApi.Audit.AuditService.Stub.update_stream(channel, request)
 
     assert res.message == "Failed to save stream: invalid host"
@@ -738,7 +738,7 @@ defmodule Audit.ApiTest do
         user_id: other_user_id
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, _} = InternalApi.Audit.AuditService.Stub.set_stream_state(channel, request)
 
     {:ok, config} = Audit.Streamer.Config.get_one(%{org_id: org_id, stream_id: original.id})
@@ -787,7 +787,7 @@ defmodule Audit.ApiTest do
         user_id: other_user_id
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, _} = InternalApi.Audit.AuditService.Stub.set_stream_state(channel, request)
 
     {:ok, config} = Audit.Streamer.Config.get_one(%{org_id: org_id, stream_id: original.id})
@@ -838,7 +838,7 @@ defmodule Audit.ApiTest do
           }
       }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, resp} = InternalApi.Audit.AuditService.Stub.test_stream(channel, req)
 
     assert resp.success == true
@@ -878,7 +878,7 @@ defmodule Audit.ApiTest do
 
     request = %InternalApi.Audit.ListStreamLogsRequest{org_id: org_id}
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051", deadline: :infinity)
+    {:ok, channel} = Support.Grpc.connect(deadline: :infinity)
 
     {:ok, res} =
       InternalApi.Audit.AuditService.Stub.list_stream_logs(channel, request, timeout: :infinity)
