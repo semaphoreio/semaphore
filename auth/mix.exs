@@ -33,7 +33,7 @@ defmodule Auth.Mixfile do
       {:fun_registry, github: "renderedtext/fun-registry", only: [:dev, :test]},
       {:watchman, github: "renderedtext/ex-watchman"},
       {:feature_provider, path: "../feature_provider"},
-      {:yaml_elixir, ">= 2.0.0"},
+      {:yaml_elixir, ">= 2.13.0"},
       {:cachex, "~> 3.0"},
       {:httpoison, "~> 0.11", only: [:dev, :test]},
       {:sentry, "~> 8.0"},
