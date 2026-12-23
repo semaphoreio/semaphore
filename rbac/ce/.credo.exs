@@ -84,6 +84,8 @@
         ## Warnings
         #
         {Credo.Check.Warning.BoolOperationOnSameValues},
+        # Tests say how many elements they expect, `assert length(list) > 0` included.
+        {Credo.Check.Warning.ExpensiveEmptyEnumCheck, files: %{excluded: ["test/"]}},
         {Credo.Check.Warning.IExPry},
         {Credo.Check.Warning.IoInspect},
         {Credo.Check.Warning.OperationOnSameValues},
