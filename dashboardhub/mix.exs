@@ -41,15 +41,21 @@ defmodule Dashboardhub.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:grpc, "~> 0.6"},
-      {:protobuf, "~> 0.11"},
+      {:grpc, "~> 1.1"},
+      {:grpc_server, "~> 1.1"},
+      {:cowboy, "~> 2.21.0"},
+      {:cowlib, "~> 2.22.0"},
+      {:gun, "~> 2.7.0", only: :test},
+      {:protobuf, "~> 0.17.1"},
       {:fun_registry, github: "renderedtext/fun-registry", only: [:dev, :test]},
       {:ecto_sql, "~> 3.0"},
       {:postgrex, ">= 0.0.0"},
       {:poison, "~> 3.1"},
       {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
-      {:amqp, "~> 3.0", override: true},
+      # ex-tackle still asks for amqp 3
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
       {:paginator, "~> 1.0"},
       # paginator still asks for plug_crypto 1.2
       {:plug_crypto, "~> 2.2", override: true},
@@ -57,6 +63,7 @@ defmodule Dashboardhub.MixProject do
       {:jason, "~> 1.2"},
       {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:sentry, "~> 8.0"},
+      {:logger_backends, "~> 1.0"},
       {:hackney, "~> 1.23.0"}
     ]
   end
