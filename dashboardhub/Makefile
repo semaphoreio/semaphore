@@ -39,11 +39,11 @@ test.ex.setup: export MIX_ENV=test
 test.ex.setup: build
 test.ex.setup:
 ifeq ($(CI),)
-	docker compose $(DOCKER_COMPOSE_OPTS) run --rm app mix do ecto.create, ecto.migrate
+	docker compose $(DOCKER_COMPOSE_OPTS) run --rm app mix do ecto.create + ecto.migrate
 else
 	sem-service start postgres 9.6 --db=$(POSTGRES_DB_NAME) --user=$(POSTGRES_DB_USER) --password=$(POSTGRES_DB_PASSWORD)
 	sem-service start rabbitmq 3.8
-	docker run --network host -v $(PWD)/out:/app/out $(CONTAINER_ENV_VARS) $(IMAGE):$(IMAGE_TAG) mix do ecto.create, ecto.migrate
+	docker run --network host -v $(PWD)/out:/app/out $(CONTAINER_ENV_VARS) $(IMAGE):$(IMAGE_TAG) mix do ecto.create + ecto.migrate
 endif
 
 dev.console:
@@ -52,7 +52,7 @@ dev.console:
 
 compile:
 	mkdir -p deps _build
-	docker run -v $(PWD)/deps:/app/deps -v $(PWD)/_build:/app/_build -e MIX_ENV=$(MIX_ENV) $(IMAGE):$(IMAGE_TAG) mix do deps.get, deps.compile
+	docker run -v $(PWD)/deps:/app/deps -v $(PWD)/_build:/app/_build -e MIX_ENV=$(MIX_ENV) $(IMAGE):$(IMAGE_TAG) mix do deps.get + deps.compile
 
 pb.clone:
 	rm -rf $(TMP_INTERNAL_REPO_DIR)

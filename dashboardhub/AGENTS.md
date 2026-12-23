@@ -1,6 +1,6 @@
 # Overview
 - Dashboardhub is a gRPC service for managing project dashboards with internal/public APIs, authentication, and event handling. (See: README.md)
-- Runtime targets: Elixir "~> 1.14" (mix.exs), Docker uses Elixir 1.14.5/OTP 25.3.2.21 on Alpine 3.22.2 (Dockerfile); local deps via Docker Compose use Postgres 9.6 and RabbitMQ 3-management (docker-compose.yml).
+- Runtime targets: Elixir "~> 1.20" (mix.exs), Docker uses Elixir 1.20.5/OTP 28.5.0.11 on Alpine 3.23.8 (Dockerfile); local deps via Docker Compose use Postgres 9.6 and RabbitMQ 3-management (docker-compose.yml).
 - Primary docs and deployment config live in the service README and Helm chart. (See: README.md, helm/templates/deployment.yml)
 
 # Golden Rules (Must Follow)
@@ -26,7 +26,7 @@
 - Build image: `make build` (../Makefile).
 - Interactive dev shell: `make console.ex` for IEx or `make dev.console` for bash. (See: ../Makefile, Makefile)
 - Compile deps quickly: `make compile`. (See: Makefile)
-- Tests: `make test.ex` (../Makefile). Locally this runs `mix do ecto.create, ecto.migrate` via `test.ex.setup`. (See: Makefile)
+- Tests: `make test.ex` (../Makefile). Locally this runs `mix do ecto.create + ecto.migrate` via `test.ex.setup`. (See: Makefile)
 - Formatting/lint: `make format.ex` and `make lint.ex`. (See: ../Makefile, .formatter.exs, .credo.exs)
 - Test reports: CI enables JUnit formatter and writes to `./out/test-reports.xml`. (See: test/test_helper.exs, config/test.exs)
 - CI summary (Dashboardhub): builds test/prod images, runs format/credo/tests, and security checks `check.ex.code`, `check.ex.deps`, `check.docker`. (See: .semaphore/semaphore.yml, ../Makefile)
