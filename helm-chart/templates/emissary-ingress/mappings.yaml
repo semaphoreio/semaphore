@@ -303,6 +303,23 @@ spec:
   timeout_ms: 30000
   precedence: 100
 ---
+# loghub2 streams GET logs with no app-side timeout, so this mapping's idle and
+# total timeouts are the only time bound on that route.
+apiVersion: getambassador.io/v3alpha1
+kind: Mapping
+metadata:
+  name: loghub2-public-api-get-mapping
+  namespace: {{ .Release.Namespace }}
+spec:
+  hostname: "*"
+  prefix: /api/v1/logs/
+  method: GET
+  rewrite: ""
+  service: loghub2-public-api.{{ .Release.Namespace }}:80
+  timeout_ms: 600000
+  idle_timeout_ms: 30000
+  precedence: 101
+---
 apiVersion: getambassador.io/v3alpha1
 kind: Mapping
 metadata:

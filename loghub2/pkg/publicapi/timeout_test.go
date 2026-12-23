@@ -19,12 +19,10 @@ func Test__Timeout(t *testing.T) {
 	}
 
 	jobID := uuid.New()
-	pullToken := generateJwtToken(jobID.String(), "PULL")
 	pushToken := generateJwtToken(jobID.String(), "PUSH")
 
 	for _, testCase := range []testCase{
 		{path: "api/v1/logs/" + jobID.String(), method: "POST", token: pushToken},
-		{path: "api/v1/logs/" + jobID.String(), method: "GET", token: pullToken},
 	} {
 		t.Run(fmt.Sprintf("%s_%s", testCase.path, testCase.method), func(t *testing.T) {
 			server, port := setupServer(t)
