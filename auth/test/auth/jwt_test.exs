@@ -54,6 +54,41 @@ defmodule Auth.JWTTest do
     end
   end
 
+  test "a key, a compression or a link in the header is not used" do
+    sender_key = "a-key-of-the-sender-000000000000000000"
+
+    for extra <- [
+          %{"jwk" => %{"kty" => "oct", "k" => Base.url_encode64(sender_key, padding: false)}},
+          %{"jku" => "http://localhost:1/keys"},
+          %{"kid" => sender_key},
+          %{"zip" => "DEF"},
+          %{"enc" => "A128GCM"}
+        ] do
+      header = Map.merge(%{"alg" => "HS256"}, extra)
+      input = "#{encode(header)}.#{encode(claims())}"
+
+      token = "#{input}.#{hmac(:sha256, sender_key, input)}"
+      assert {extra, Auth.JWT.validate_mcp_token(token)} == {extra, invalid()}
+
+      token = "#{input}.#{hmac(:sha256, @first_key, input)}"
+      assert {:ok, "user", _} = Auth.JWT.validate_mcp_token(token)
+    end
+  end
+
+  test "an encrypted token or one in another format is not accepted" do
+    [header, payload, signature] = %{} |> token(@first_key) |> String.split(".")
+    signed = %{"protected" => header, "signature" => signature}
+
+    for text <- [
+          "#{encode(%{"alg" => "dir", "enc" => "A128GCM"})}..aaaa.#{payload}.#{signature}",
+          "#{header}..aaaa.#{payload}.#{signature}",
+          Jason.encode!(Map.put(signed, "payload", payload)),
+          Jason.encode!(%{"payload" => payload, "signatures" => [signed]})
+        ] do
+      assert {text, Auth.JWT.validate_mcp_token(text)} == {text, invalid()}
+    end
+  end
+
   test "a changed payload or signature is not accepted" do
     [header, _payload, signature] = %{} |> token(@first_key) |> String.split(".")
     other = encode(claims(%{"semaphore_user_id" => "somebody else"}))

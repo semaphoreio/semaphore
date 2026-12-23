@@ -13,6 +13,10 @@ defmodule Auth.ErrorReporterTest do
       send(:error_reporter_test, {:report, body})
       send_resp(conn, 200, ~s({"id":"1"}))
     end
+
+    match _ do
+      send_resp(conn, 404, "not found")
+    end
   end
 
   setup do
@@ -69,6 +73,45 @@ defmodule Auth.ErrorReporterTest do
     assert_receive {:report, body}, 5_000
     assert [%{"value" => "crash in a process"}] = event(body)["exception"]
     assert event(body)["tags"] == %{"application" => "auth"}
+  end
+
+  test "a report that arrived is not sent again" do
+    spawn(fn -> raise "crash that is reported once" end)
+
+    assert_receive {:report, _}, 5_000
+    # a report that seems to have failed is sent again after two seconds
+    refute_receive {:report, _}, 3_000
+  end
+
+  test "the answer of the server, and a server that can't be reached" do
+    post = &Sentry.Config.client().post(&1, [{"Content-Type", "text/plain"}], "report")
+
+    assert {:ok, 200, headers, ~s({"id":"1"})} = post.("http://localhost:4999/api/1/envelope")
+    assert {"server", "Cowboy"} in headers
+    assert_receive {:report, "report"}
+
+    assert {:ok, 404, _, "not found"} = post.("http://localhost:4999/other")
+    assert {:error, _} = post.("http://localhost:1/api/1/envelope")
+  end
+
+  test "nothing is sent to a server with a certificate that isn't trusted" do
+    key = [key: {:rsa, 2048, 65_537}]
+    chain = %{root: key, intermediates: [], peer: key}
+
+    %{server_config: certificate, client_config: trust} =
+      :public_key.pkix_test_data(%{server_chain: chain, client_chain: chain})
+
+    options = [port: 4998, cipher_suite: :strong] ++ Keyword.take(certificate, [:cert, :key])
+    start_supervised!({Plug.Cowboy, scheme: :https, plug: Endpoint, options: options})
+
+    # the server works, for a client that trusts it
+    trust = [server_name_indication: :net_adm.localhost(), cacerts: trust[:cacerts]]
+    assert {:ok, socket} = :ssl.connect(~c"localhost", 4998, trust, 5_000)
+    :ssl.close(socket)
+
+    post = &Sentry.Config.client().post(&1, [], "report")
+    assert {:error, {:tls_alert, _}} = post.("https://localhost:4998/api/1/envelope")
+    refute_received {:report, _}
   end
 
   defp reports(timeout) do
