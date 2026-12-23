@@ -3,9 +3,9 @@ defmodule PublicAPI.Util.RegexSyntax do
   Compiles an expression that a service on Erlang 27 or older is going to use.
 
   Erlang 28 refuses some spellings that are valid there: a hyphen after a character class in
-  brackets, `[\\w-.]`, a backslash before a letter without a special meaning, `\\y`, and a
-  count without a lower end that has nothing to repeat, `{,3}`. They are changed here to
-  spellings that both take, so use the result only to see if an expression is valid.
+  brackets, `[\\w-.]`, a backslash before a letter without a special meaning, `\\y`, and counts
+  that were plain text, `{,3}` and `{1, 3}`, where there is nothing to repeat. They are changed
+  here to spellings that both take, so use the result only to see if an expression is valid.
   """
 
   # escaped letters and digits that stood for themselves, outside and inside of brackets
@@ -25,8 +25,10 @@ defmodule PublicAPI.Util.RegexSyntax do
 
   defp outside(<<"\\", c, rest::binary>>, done), do: outside(rest, <<done::binary, "\\", c>>)
 
-  # `{,3}` was plain text
-  defp outside("{," <> rest, done), do: outside(rest, done <> "\\{,")
+  defp outside(pattern = "{" <> rest, done) do
+    brace = if Regex.match?(new_count(), pattern), do: "\\{", else: "{"
+    outside(rest, done <> brace)
+  end
 
   # a closing bracket in the first place is a plain character
   defp outside("[^]" <> rest, done), do: brackets(rest, done <> "[^]")
@@ -61,6 +63,10 @@ defmodule PublicAPI.Util.RegexSyntax do
   defp brackets(<<"\\", c, rest::binary>>, done), do: brackets(rest, <<done::binary, "\\", c>>)
   defp brackets(<<c, rest::binary>>, done), do: brackets(rest, <<done::binary, c>>)
   defp brackets("", done), do: done
+
+  # counts that were plain text: `{,3}`, `{1, 3}` and `{ 1 }`
+  defp new_count,
+    do: ~r/\A\{(?!\d+(,\d*)?\})[ \t]*(\d+[ \t]*(,[ \t]*\d*)?|,[ \t]*\d+)[ \t]*\}/
 
   defp after_class("-" <> rest, done), do: brackets(rest, done <> "\\-")
   defp after_class(rest, done), do: brackets(rest, done)

@@ -50,9 +50,12 @@ defmodule PublicAPI.Schemas.ObjectRulePatternsTest do
     "release\\8",
     "[\\i-z]",
     "[\\B]",
-    # a count without a lower end
+    # counts without a lower end or with spaces
     "a{,3}",
-    "{,3}"
+    "{,3}",
+    "{1, 3}",
+    "({ 1 })",
+    "a{ 1 , 3 }"
   ]
 
   @invalid [
