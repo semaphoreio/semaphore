@@ -152,6 +152,15 @@ defmodule Badges.HttpTest do
       refute_received {:describe, _, _}
     end
 
+    test "that is not valid UTF-8 gets the badge of a branch without pipelines" do
+      Backend.fail(PipelineMock, GRPC.Status.internal())
+
+      for branch <- ["%E9", "a%FFb", <<0xE9>>] do
+        assert Http.get("/badges/testproject/branches/#{branch}.svg") ==
+                 badge("unknown", "semaphore")
+      end
+    end
+
     test "longer than a request line may be gets an empty 414" do
       capture_log(fn ->
         response = Http.get("/badges/testproject/branches/#{String.duplicate("a", 9000)}.svg")
@@ -173,6 +182,14 @@ defmodule Badges.HttpTest do
           ] do
         assert Http.get(path) == badge("passed")
         assert_received {:describe, %{name: ^name}, _}
+      end
+    end
+
+    test "that is not valid UTF-8 gets a 404" do
+      Backend.fail(ProjectMock, GRPC.Status.internal())
+
+      for name <- ["%E9", "a%FFb", <<0xE9>>] do
+        assert Http.get("/badges/#{name}.svg") == text(404, @not_found)
       end
     end
 
@@ -318,6 +335,19 @@ defmodule Badges.HttpTest do
       end)
 
       refute_received {:describe, _, _}
+    end
+  end
+
+  describe "headers" do
+    test "that are too large or too many get an empty 431 and a line in the log" do
+      for headers <- [["a: " <> String.duplicate("a", 5_000)], Enum.map(1..101, &"a#{&1}: b")] do
+        log =
+          capture_log(fn ->
+            assert %{status: 431, body: ""} = Http.get("/is_alive", headers: headers)
+          end)
+
+        assert log =~ "[error] Cowboy returned 431"
+      end
     end
   end
 
