@@ -110,7 +110,7 @@ defmodule PreFlightChecks.ProjectPFC.Model.ProjectPFC.Definition.Agent do
     schema
     |> cast(params, [:machine_type])
     # A blank image is kept as it is, a blank machine type is refused.
-    |> cast(params, [:os_image], empty_values: [""])
+    |> cast(params, [:os_image], trim_values: fn _type, value -> value end)
     |> validate_required(:machine_type)
   end
 end

@@ -39,10 +39,10 @@ defmodule PreFlightChecks.MixProject do
   # Type "mix help deps" for more examples and options
   defp deps do
     [
-      {:ecto_sql, "~> 3.12"},
-      {:ecto, "~> 3.12"},
+      {:ecto_sql, "~> 3.14"},
+      {:ecto, "~> 3.14"},
       {:jason, "~> 1.4"},
-      {:postgrex, "~> 0.20"},
+      {:postgrex, "~> 0.23"},
       {:uuid, "~> 1.1"},
       {:vmstats, "~> 2.4"},
       {:grpc, "~> 1.1"},
