@@ -62,7 +62,9 @@ LABEL org.opencontainers.image.source https://github.com/semaphoreio/semaphore
 
 HEALTHCHECK NONE
 
-RUN apt-get update -y && apt-get install --no-install-recommends -y libstdc++6 openssl libncurses6 locales openssh-client \
+# ca-certificates: the RabbitMQ client reads the system's certificates for every TLS connection,
+# also when the certificate isn't verified, and can't connect without them.
+RUN apt-get update -y && apt-get install --no-install-recommends -y libstdc++6 openssl libncurses6 locales ca-certificates openssh-client \
   && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
 # Set the locale
