@@ -4,14 +4,15 @@ defmodule Rbac.Api.Organization do
 
   def get(id) do
     req = %Organization.DescribeRequest{org_id: id}
+    endpoint = Application.fetch_env!(:rbac, :organization_grpc_endpoint)
 
-    {:ok, channel} =
-      GRPC.Stub.connect(Application.fetch_env!(:rbac, :organization_grpc_endpoint))
+    {:ok, grpc_result} =
+      Rbac.GrpcConnection.with_channel(endpoint, fn channel ->
+        Logger.info("Sending Organization describe request for org id: #{id}")
+        Logger.info(inspect(req))
 
-    Logger.info("Sending Organization describe request for org id: #{id}")
-    Logger.info(inspect(req))
-
-    grpc_result = Organization.OrganizationService.Stub.describe(channel, req, timeout: 30_000)
+        {:ok, Organization.OrganizationService.Stub.describe(channel, req, timeout: 30_000)}
+      end)
 
     Logger.info("Received Organization describe response")
     Logger.info(inspect(grpc_result))

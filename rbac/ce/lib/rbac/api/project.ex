@@ -7,10 +7,10 @@ defmodule Rbac.Api.Project do
   def list_by_org_id(org_id) do
     endpoint = Application.get_env(:rbac, :projecthub_grpc_endpoint)
 
-    with {:ok, channel} <- GRPC.Stub.connect(endpoint),
-         {:ok, projects} <- do_list_by_org_id(channel, org_id, 1, []) do
-      {:ok, projects}
-    else
+    case Rbac.GrpcConnection.with_channel(endpoint, &do_list_by_org_id(&1, org_id, 1, [])) do
+      {:ok, projects} ->
+        {:ok, projects}
+
       {:error, message} ->
         Logger.error(message)
         {:error, message}
