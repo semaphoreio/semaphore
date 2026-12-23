@@ -28,5 +28,7 @@ config :audit, ecto_repos: [Audit.Repo]
 # A call that gets no connection fails after about a second. The default is twice that.
 config :audit, Audit.Repo, queue_interval: 1_000
 
+# hackney 1 leaves the body unread, and its connection in use, unless it is told to read it
 config :ex_aws,
-  json_codec: Poison
+  json_codec: Poison,
+  hackney_opts: [recv_timeout: 30_000, with_body: true]

@@ -51,7 +51,8 @@ defmodule Audit.MixProject do
       {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1", override: true},
       {:jason, "~> 1.4"},
       {:sentry, "~> 8.0"},
-      {:hackney, "~> 1.24"},
+      # ex_aws asks for hackney 4, but works with 1.25, which sentry needs
+      {:hackney, "~> 1.25", override: true},
       {:sentry_grpc, github: "renderedtext/sentry_grpc", ref: "83181aa"},
       {:util, github: "renderedtext/elixir-util"},
       # used for feature flags
@@ -60,8 +61,8 @@ defmodule Audit.MixProject do
       {:yaml_elixir, "~> 2.4"},
       {:paginator, "~> 1.1.0"},
       # used for audit streaming
-      {:ex_aws, "~> 2.1"},
-      {:ex_aws_s3, "~> 2.0"},
+      {:ex_aws, "~> 2.8.3"},
+      {:ex_aws_s3, "~> 2.6.1"},
       {:sweet_xml, "~> 0.6"},
       {:csv, "~> 2.3"},
       {:timex, "~> 3.0"},
