@@ -5,7 +5,8 @@ defmodule Rbac.Services.ProjectDeleted do
     url: Application.get_env(:rbac, :amqp_url),
     exchange: "project_exchange",
     routing_key: "deleted",
-    service: "rbac.project_deleted"
+    service: "rbac.project_deleted",
+    dead_letter_queue: Application.get_env(:rbac, :tackle_dead_letter_queue, true)
 
   def handle_message(message) do
     Watchman.benchmark("project_deleted.duration", fn ->
