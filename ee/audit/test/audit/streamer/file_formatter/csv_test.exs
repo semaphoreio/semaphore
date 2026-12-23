@@ -14,8 +14,7 @@ defmodule Audit.Streamer.FileFormatterTest do
 
   # What is stored, and the line of the file
   @lines [
-    {%{},
-     "Secret,Added,Web,#{@user},name,id,secret,192.0.2.1,{},2018-04-03 11:17:39Z\r\n"},
+    {%{}, "Secret,Added,Web,#{@user},name,id,secret,192.0.2.1,{},2018-04-03 11:17:39Z\r\n"},
     {%{user_id: nil, username: nil, resource_id: nil, resource_name: nil, ip_address: nil},
      "Secret,Added,Web,,,,,,{},2018-04-03 11:17:40Z\r\n"},
     {%{username: "", resource_id: "", resource_name: "", ip_address: ""},
@@ -52,7 +51,14 @@ defmodule Audit.Streamer.FileFormatterTest do
      "Secret,Added,Web,#{@user},name,id,secret,192.0.2.1,\"{\"\"text\"\":\"\"é ☃ 漢字 😀 \u2028\u2029 \d \\u0001 \\u001F \u0080\"\"}\",2018-04-03 11:17:56Z\r\n"},
     {%{metadata: %{"list" => [1, "2", [], %{}], "map" => %{"z" => %{"y" => 1}, "a" => 2}}},
      "Secret,Added,Web,#{@user},name,id,secret,192.0.2.1,\"{\"\"map\"\":{\"\"z\"\":{\"\"y\"\":1},\"\"a\"\":2},\"\"list\"\":[1,\"\"2\"\",[],{}]}\",2018-04-03 11:17:57Z\r\n"},
-    {%{metadata: %{"int" => 12_345_678_901_234_567_890, "neg" => -1, "float" => 1.5, "exp" => 1.0e30}},
+    {%{
+       metadata: %{
+         "int" => 12_345_678_901_234_567_890,
+         "neg" => -1,
+         "float" => 1.5,
+         "exp" => 1.0e30
+       }
+     },
      "Secret,Added,Web,#{@user},name,id,secret,192.0.2.1,\"{\"\"neg\"\":-1,\"\"int\"\":12345678901234567890,\"\"float\"\":1.5,\"\"exp\"\":1.0e30}\",2018-04-03 11:17:58Z\r\n"},
     {%{metadata: %{"small" => 0.001, "one" => 1.0, "third" => 0.3333333333333333, "e" => 1.0e16}},
      "Secret,Added,Web,#{@user},name,id,secret,192.0.2.1,\"{\"\"third\"\":0.3333333333333333,\"\"small\"\":0.001,\"\"one\"\":1.0,\"\"e\"\":1.0e16}\",2018-04-03 11:17:59Z\r\n"},

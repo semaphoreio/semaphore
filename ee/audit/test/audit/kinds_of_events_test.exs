@@ -74,7 +74,8 @@ defmodule Audit.KindsOfEventsTest do
   end
 
   test "each resource, from the message to the table, the file and the answer", %{org_id: org_id} do
-    for {name, number} <- @resources, do: consume(org_id, resource: name, resource_name: "#{number}")
+    for {name, number} <- @resources,
+        do: consume(org_id, resource: name, resource_name: "#{number}")
 
     assert stored("resource", org_id) == for({_, number} <- @resources, do: [number, "#{number}"])
     assert exported(0, org_id) == names(@resources)
@@ -85,7 +86,9 @@ defmodule Audit.KindsOfEventsTest do
     for {name, number} <- @operations,
         do: consume(org_id, operation: name, resource_name: "#{number}")
 
-    assert stored("operation", org_id) == for({_, number} <- @operations, do: [number, "#{number}"])
+    assert stored("operation", org_id) ==
+             for({_, number} <- @operations, do: [number, "#{number}"])
+
     assert exported(1, org_id) == names(@operations)
     assert answered(:operation, org_id) == Keyword.keys(@operations)
   end

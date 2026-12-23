@@ -23,11 +23,10 @@ defmodule Support.DataCase do
             organization_features: [
               %IA.Feature.OrganizationFeature{
                 feature: %IA.Feature.Feature{type: "audit_logs"},
-                availability:
-                  %IA.Feature.Availability{
-                    state: IA.Feature.Availability.State.value(state),
-                    quantity: 1
-                  }
+                availability: %IA.Feature.Availability{
+                  state: IA.Feature.Availability.State.value(state),
+                  quantity: 1
+                }
               }
             ]
           }

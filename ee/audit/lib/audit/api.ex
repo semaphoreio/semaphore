@@ -409,10 +409,12 @@ defmodule Audit.Api do
     %IA.StreamLog{
       timestamp: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(l.streamed_at)},
       error_message: l.errors,
-      first_event_timestamp:
-        %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(l.first_event_timestamp)},
-      last_event_timestamp:
-        %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(l.last_event_timestamp)},
+      first_event_timestamp: %Google.Protobuf.Timestamp{
+        seconds: DateTime.to_unix(l.first_event_timestamp)
+      },
+      last_event_timestamp: %Google.Protobuf.Timestamp{
+        seconds: DateTime.to_unix(l.last_event_timestamp)
+      },
       file_name: l.file_name,
       file_size: l.file_size
     }

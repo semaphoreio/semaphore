@@ -343,17 +343,15 @@ defmodule Audit.ApiTest do
 
     request =
       %InternalApi.Audit.CreateStreamRequest{
-        stream:
-          %Stream{
-            org_id: org_id,
-            provider: InternalApi.Audit.StreamProvider.value(:S3),
-            s3_config:
-              %InternalApi.Audit.S3StreamConfig{
-                bucket: "my-bucket",
-                key_id: "key-id",
-                key_secret: "the-cake-is-a-lie-secret"
-              }
+        stream: %Stream{
+          org_id: org_id,
+          provider: InternalApi.Audit.StreamProvider.value(:S3),
+          s3_config: %InternalApi.Audit.S3StreamConfig{
+            bucket: "my-bucket",
+            key_id: "key-id",
+            key_secret: "the-cake-is-a-lie-secret"
           }
+        }
       }
 
     {:ok, channel} = Support.Grpc.connect()
@@ -370,18 +368,16 @@ defmodule Audit.ApiTest do
     request =
       %InternalApi.Audit.CreateStreamRequest{
         user_id: user_id,
-        stream:
-          %Stream{
-            org_id: org_id,
-            provider: InternalApi.Audit.StreamProvider.value(:S3),
-            s3_config:
-              %InternalApi.Audit.S3StreamConfig{
-                bucket: "my-bucket",
-                key_id: "key-id",
-                key_secret: "the-cake-is-a-lie-secret",
-                host: "127.0.0.1"
-              }
+        stream: %Stream{
+          org_id: org_id,
+          provider: InternalApi.Audit.StreamProvider.value(:S3),
+          s3_config: %InternalApi.Audit.S3StreamConfig{
+            bucket: "my-bucket",
+            key_id: "key-id",
+            key_secret: "the-cake-is-a-lie-secret",
+            host: "127.0.0.1"
           }
+        }
       }
 
     {:ok, channel} = Support.Grpc.connect()
@@ -398,17 +394,15 @@ defmodule Audit.ApiTest do
     request =
       %InternalApi.Audit.CreateStreamRequest{
         user_id: user_id,
-        stream:
-          %Stream{
-            org_id: org_id,
-            provider: InternalApi.Audit.StreamProvider.value(:S3),
-            s3_config:
-              %InternalApi.Audit.S3StreamConfig{
-                bucket: "my-bucket",
-                key_id: "key-id",
-                key_secret: "the-cake-is-a-lie-secret"
-              }
+        stream: %Stream{
+          org_id: org_id,
+          provider: InternalApi.Audit.StreamProvider.value(:S3),
+          s3_config: %InternalApi.Audit.S3StreamConfig{
+            bucket: "my-bucket",
+            key_id: "key-id",
+            key_secret: "the-cake-is-a-lie-secret"
           }
+        }
       }
 
     {:ok, channel} = Support.Grpc.connect()
@@ -454,16 +448,14 @@ defmodule Audit.ApiTest do
     request =
       %InternalApi.Audit.CreateStreamRequest{
         user_id: user_id,
-        stream:
-          %Stream{
-            org_id: org_id,
-            provider: InternalApi.Audit.StreamProvider.value(:S3),
-            s3_config:
-              %InternalApi.Audit.S3StreamConfig{
-                bucket: "my-bucket",
-                type: :INSTANCE_ROLE
-              }
+        stream: %Stream{
+          org_id: org_id,
+          provider: InternalApi.Audit.StreamProvider.value(:S3),
+          s3_config: %InternalApi.Audit.S3StreamConfig{
+            bucket: "my-bucket",
+            type: :INSTANCE_ROLE
           }
+        }
       }
 
     {:ok, channel} = Support.Grpc.connect()
@@ -505,17 +497,15 @@ defmodule Audit.ApiTest do
     request =
       %InternalApi.Audit.CreateStreamRequest{
         user_id: user_id,
-        stream:
-          %Stream{
-            org_id: org_id,
-            provider: InternalApi.Audit.StreamProvider.value(:S3),
-            s3_config:
-              %InternalApi.Audit.S3StreamConfig{
-                bucket: "my-bucket-update",
-                key_id: "key-id",
-                key_secret: "the-cake-is-a-lie-secret"
-              }
+        stream: %Stream{
+          org_id: org_id,
+          provider: InternalApi.Audit.StreamProvider.value(:S3),
+          s3_config: %InternalApi.Audit.S3StreamConfig{
+            bucket: "my-bucket-update",
+            key_id: "key-id",
+            key_secret: "the-cake-is-a-lie-secret"
           }
+        }
       }
 
     {:ok, channel} = Support.Grpc.connect()
@@ -544,16 +534,14 @@ defmodule Audit.ApiTest do
     request =
       %InternalApi.Audit.CreateStreamRequest{
         user_id: user_id,
-        stream:
-          %Stream{
-            org_id: org_id,
-            provider: InternalApi.Audit.StreamProvider.value(:S3),
-            s3_config:
-              %InternalApi.Audit.S3StreamConfig{
-                bucket: "my-bucket-update",
-                type: :INSTANCE_ROLE
-              }
+        stream: %Stream{
+          org_id: org_id,
+          provider: InternalApi.Audit.StreamProvider.value(:S3),
+          s3_config: %InternalApi.Audit.S3StreamConfig{
+            bucket: "my-bucket-update",
+            type: :INSTANCE_ROLE
           }
+        }
       }
 
     {:ok, channel} = Support.Grpc.connect()
@@ -619,20 +607,18 @@ defmodule Audit.ApiTest do
     request =
       %InternalApi.Audit.UpdateStreamRequest{
         user_id: user_id,
-        stream:
-          %Stream{
-            org_id: org_id,
-            provider: InternalApi.Audit.StreamProvider.value(:S3),
-            s3_config:
-              %InternalApi.Audit.S3StreamConfig{
-                bucket: "my-bucket-update",
-                key_id: "key-id-update",
-                key_secret: "the-cake-is-a-lie-secret-update",
-                host: "",
-                region: "",
-                type: :USER
-              }
+        stream: %Stream{
+          org_id: org_id,
+          provider: InternalApi.Audit.StreamProvider.value(:S3),
+          s3_config: %InternalApi.Audit.S3StreamConfig{
+            bucket: "my-bucket-update",
+            key_id: "key-id-update",
+            key_secret: "the-cake-is-a-lie-secret-update",
+            host: "",
+            region: "",
+            type: :USER
           }
+        }
       }
 
     {:ok, channel} = Support.Grpc.connect()
@@ -663,20 +649,18 @@ defmodule Audit.ApiTest do
     request =
       %InternalApi.Audit.UpdateStreamRequest{
         user_id: user_id,
-        stream:
-          %Stream{
-            org_id: org_id,
-            provider: InternalApi.Audit.StreamProvider.value(:S3),
-            s3_config:
-              %InternalApi.Audit.S3StreamConfig{
-                bucket: "my-bucket-update",
-                key_id: "",
-                key_secret: "",
-                host: "",
-                region: "",
-                type: :INSTANCE_ROLE
-              }
+        stream: %Stream{
+          org_id: org_id,
+          provider: InternalApi.Audit.StreamProvider.value(:S3),
+          s3_config: %InternalApi.Audit.S3StreamConfig{
+            bucket: "my-bucket-update",
+            key_id: "",
+            key_secret: "",
+            host: "",
+            region: "",
+            type: :INSTANCE_ROLE
           }
+        }
       }
 
     {:ok, channel} = Support.Grpc.connect()
@@ -704,18 +688,16 @@ defmodule Audit.ApiTest do
     request =
       %InternalApi.Audit.UpdateStreamRequest{
         user_id: user_id,
-        stream:
-          %Stream{
-            org_id: org_id,
-            provider: InternalApi.Audit.StreamProvider.value(:S3),
-            s3_config:
-              %InternalApi.Audit.S3StreamConfig{
-                bucket: "my-bucket",
-                key_id: "key-id",
-                key_secret: "the-cake-is-a-lie-secret",
-                host: "127.0.0.1"
-              }
+        stream: %Stream{
+          org_id: org_id,
+          provider: InternalApi.Audit.StreamProvider.value(:S3),
+          s3_config: %InternalApi.Audit.S3StreamConfig{
+            bucket: "my-bucket",
+            key_id: "key-id",
+            key_secret: "the-cake-is-a-lie-secret",
+            host: "127.0.0.1"
           }
+        }
       }
 
     {:ok, channel} = Support.Grpc.connect()
@@ -823,19 +805,17 @@ defmodule Audit.ApiTest do
 
     req =
       %InternalApi.Audit.TestStreamRequest{
-        stream:
-          %InternalApi.Audit.Stream{
-            org_id: org_id,
-            provider: InternalApi.Audit.StreamProvider.value(:S3),
-            status: InternalApi.Audit.StreamStatus.value(:ACTIVE),
-            s3_config:
-              %InternalApi.Audit.S3StreamConfig{
-                bucket: "test-bucket",
-                key_id: "key-id",
-                key_secret: "the-cake-is-a-lie-secret",
-                host: "localhost"
-              }
+        stream: %InternalApi.Audit.Stream{
+          org_id: org_id,
+          provider: InternalApi.Audit.StreamProvider.value(:S3),
+          status: InternalApi.Audit.StreamStatus.value(:ACTIVE),
+          s3_config: %InternalApi.Audit.S3StreamConfig{
+            bucket: "test-bucket",
+            key_id: "key-id",
+            key_secret: "the-cake-is-a-lie-secret",
+            host: "localhost"
           }
+        }
       }
 
     {:ok, channel} = Support.Grpc.connect()
