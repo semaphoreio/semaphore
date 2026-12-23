@@ -44,6 +44,9 @@ config :pre_flight_checks, PreFlightChecks.EctoRepo,
 # Do not print empty line between log events.
 config :logger, :default_formatter, format: "$time $metadata[$level] $message\n"
 
+# By default the log handler drops lines when there are more than 500 in a second.
+config :logger, :default_handler, config: [burst_limit_enable: false]
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{Mix.env()}.exs"
