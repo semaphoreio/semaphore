@@ -42,8 +42,9 @@ defmodule Audit.MixProject do
       {:postgrex, ">= 0.0.0"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:poison, "~> 3.1"},
-      {:watchman, github: "renderedtext/ex-watchman"},
-      {:jason, "~> 1.1"},
+      # util asks for it without a version
+      {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1", override: true},
+      {:jason, "~> 1.4"},
       {:sentry, "~> 8.0"},
       {:hackney, "~> 1.24"},
       {:sentry_grpc, github: "renderedtext/sentry_grpc"},
