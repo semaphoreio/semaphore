@@ -18,7 +18,7 @@ defmodule Audit.Release do
     create_db_for(@app)
   end
 
-  def create_db_for(app) do
+  def create_db_for(_app) do
     for repo <- get_repos() do
       :ok = ensure_repo_created(repo)
     end
@@ -27,7 +27,7 @@ defmodule Audit.Release do
   defp ensure_repo_created(repo) do
     IO.puts("Create #{inspect(repo)} database if it doesn't exist")
 
-    case repo.__adapter__.storage_up(repo.config) do
+    case repo.__adapter__().storage_up(repo.config()) do
       :ok ->
         IO.puts("Database created!")
         :ok

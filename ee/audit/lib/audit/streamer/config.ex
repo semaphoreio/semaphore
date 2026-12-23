@@ -119,7 +119,7 @@ defmodule Audit.Streamer.Config do
     {:ok, delete!(org_id)}
   rescue
     e ->
-      {:error, e.message}
+      {:error, Exception.message(e)}
   end
 
   def delete!(org_id) do
@@ -227,8 +227,6 @@ defmodule Audit.Streamer.Config do
         }
     end
   end
-
-  defp convert_keys_to_atoms(nil), do: nil
 
   defp convert_keys_to_atoms(config) do
     %{

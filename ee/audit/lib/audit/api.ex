@@ -333,26 +333,19 @@ defmodule Audit.Api do
     do: observe("list_stream_logs", fn -> list_stream_logs(req) end)
 
   defp list_stream_logs(req) do
-    case non_empty_value_or_default(req, :page_size, 20) do
-      {:ok, page_size} ->
-        # The answer doesn't carry the tokens of the neighbouring pages.
-        {logs, _next_token, _previous_token} =
-          Audit.Streamer.Log.list(req.org_id, %{
-            page_size: min(page_size, @max_page_size),
-            page_token: req.page_token,
-            direction: req.direction
-          })
+    {:ok, page_size} = non_empty_value_or_default(req, :page_size, 20)
 
-        logs = logs |> Enum.map(&serialize_stream_log/1)
+    # The answer doesn't carry the tokens of the neighbouring pages.
+    {logs, _next_token, _previous_token} =
+      Audit.Streamer.Log.list(req.org_id, %{
+        page_size: min(page_size, @max_page_size),
+        page_token: req.page_token,
+        direction: req.direction
+      })
 
-        %IA.ListStreamLogsResponse{stream_logs: logs}
+    logs = logs |> Enum.map(&serialize_stream_log/1)
 
-      _error ->
-        raise RPCError.exception(
-                Status.unknown(),
-                ""
-              )
-    end
+    %IA.ListStreamLogsResponse{stream_logs: logs}
   end
 
   defp non_empty_value_or_default(map, key, default) do

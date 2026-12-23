@@ -3,8 +3,6 @@ defmodule Audit.Application do
 
   use Application
 
-  require Logger
-
   alias Audit.Grpc.{ErrorText, ExceptionLog}
 
   @grpc_port 50_051

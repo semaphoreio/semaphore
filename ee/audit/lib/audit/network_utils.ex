@@ -62,7 +62,7 @@ defmodule Audit.NetworkUtils do
   """
   @spec internal_url?(String.t()) :: boolean
 
-  if Application.fetch_env!(:audit, :environment) == :test do
+  if Application.compile_env!(:audit, :environment) == :test do
     # Special case for testing environment
     def internal_url?("S3") do
       false

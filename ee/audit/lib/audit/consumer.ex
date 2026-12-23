@@ -3,7 +3,9 @@ defmodule Audit.Consumer do
     url: Application.get_env(:audit, :amqp_url),
     service: "audit",
     exchange: "audit",
-    routing_key: "log"
+    routing_key: "log",
+    # With a literal here, the compiler warns about a condition that is always true.
+    dead_letter_queue: Application.get_env(:audit, :dead_letter_queue, true)
 
   require Logger
 

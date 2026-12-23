@@ -1,6 +1,5 @@
 defmodule Audit.Streamer.Provider.S3 do
   alias ExAws.S3
-  require Logger
 
   def upload(content, config, file_name) do
     S3.put_object(config.bucket_name, file_name, content)
