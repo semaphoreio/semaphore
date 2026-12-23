@@ -3,6 +3,7 @@ defmodule InternalClients.RBACClient.GrpcClient do
   Module is used for making gRPC calls to Guard RBAC service.
   """
 
+  alias InternalClients.Common.GrpcConnection
   alias InternalApi.RBAC.RBAC
   alias PublicAPI.Util.{Log, Metrics, ToTuple}
 
@@ -35,16 +36,17 @@ defmodule InternalClients.RBACClient.GrpcClient do
 
   def list_members_(list_members_request) do
     LogTee.debug(list_members_request, "RBACClient.GrpcClient.list_members_ connecting")
-    {:ok, channel} = GRPC.Stub.connect(url())
 
-    Metrics.benchmark("PipelinesAPI.RBAC_client", ["list_members_"], fn ->
-      LogTee.debug(
-        list_members_request,
-        "RBACClient.GrpcClient.list_members_ making grpc call"
-      )
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PipelinesAPI.RBAC_client", ["list_members_"], fn ->
+        LogTee.debug(
+          list_members_request,
+          "RBACClient.GrpcClient.list_members_ making grpc call"
+        )
 
-      channel
-      |> RBAC.Stub.list_members(list_members_request, opts())
+        channel
+        |> RBAC.Stub.list_members(list_members_request, opts())
+      end)
     end)
   end
 
@@ -66,11 +68,11 @@ defmodule InternalClients.RBACClient.GrpcClient do
   def list_roles(error), do: error
 
   def list_roles_(list_roles_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PipelinesAPI.RBAC_client", ["list_roles_"], fn ->
-      channel
-      |> RBAC.Stub.list_roles(list_roles_request, opts())
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PipelinesAPI.RBAC_client", ["list_roles_"], fn ->
+        channel
+        |> RBAC.Stub.list_roles(list_roles_request, opts())
+      end)
     end)
   end
 end

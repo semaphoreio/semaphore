@@ -1,4 +1,5 @@
 defmodule InternalClients.Permissions do
+  alias InternalClients.Common.GrpcConnection
   require Logger
 
   @moduledoc """
@@ -79,8 +80,9 @@ defmodule InternalClients.Permissions do
         project_id: project_id
       }
 
-    rbac_channel()
-    |> Stub.list_user_permissions(request, timeout: rbac_grpc_timeout())
+    GrpcConnection.with_channel!(rbac_grpc_endpoint(), fn channel ->
+      Stub.list_user_permissions(channel, request, timeout: rbac_grpc_timeout())
+    end)
     |> case do
       {:ok, response} ->
         #
@@ -113,10 +115,11 @@ defmodule InternalClients.Permissions do
       permissions: permissions
     }
 
-    permission_patrol_channel()
-    |> InternalApi.PermissionPatrol.PermissionPatrol.Stub.has_permissions(req,
-      timeout: permission_patrol_timeout()
-    )
+    GrpcConnection.with_channel!(permission_patrol_grpc_endpoint(), fn channel ->
+      InternalApi.PermissionPatrol.PermissionPatrol.Stub.has_permissions(channel, req,
+        timeout: permission_patrol_timeout()
+      )
+    end)
     |> case do
       {:ok, resp} ->
         resp.has_permissions
@@ -132,22 +135,12 @@ defmodule InternalClients.Permissions do
     end)
   end
 
-  def permission_patrol_channel do
-    {:ok, ch} = GRPC.Stub.connect(permission_patrol_grpc_endpoint())
-    ch
-  end
-
   defp permission_patrol_timeout do
     Application.fetch_env!(:public_api, :permission_patrol_timeout)
   end
 
   defp permission_patrol_grpc_endpoint do
     Application.fetch_env!(:public_api, :permission_patrol_grpc_endpoint)
-  end
-
-  def rbac_channel do
-    {:ok, ch} = GRPC.Stub.connect(rbac_grpc_endpoint())
-    ch
   end
 
   def rbac_grpc_timeout do

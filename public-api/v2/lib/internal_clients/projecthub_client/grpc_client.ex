@@ -3,6 +3,7 @@ defmodule InternalClients.Projecthub.GrpcClient do
   Module is used for making gRPC calls to Projecthub service.
   """
 
+  alias InternalClients.Common.GrpcConnection
   alias InternalApi.Projecthub, as: API
   alias PublicAPI.Util.{Log, Metrics}
   alias API.ProjectService.Stub
@@ -25,10 +26,7 @@ defmodule InternalClients.Projecthub.GrpcClient do
   def send_request(error = {:error, _reason}), do: error
 
   def do_send_request(request) do
-    case GRPC.Stub.connect(endpoint_url()) do
-      {:ok, channel} -> grpc_send(channel, request)
-      {:error, _reason} = error -> error
-    end
+    GrpcConnection.with_channel(endpoint_url(), &grpc_send(&1, request))
   end
 
   def grpc_send(channel, request = %{__struct__: request_module}) do
@@ -38,8 +36,7 @@ defmodule InternalClients.Projecthub.GrpcClient do
   end
 
   def grpc_send(channel, func, request),
-    do: func.(channel, request, grpc_opts()),
-    after: GRPC.Stub.disconnect(channel)
+    do: func.(channel, request, grpc_opts())
 
   defp endpoint_url, do: Application.get_env(:public_api, :projecthub_grpc_endpoint)
   defp grpc_opts, do: [{:timeout, Application.get_env(:public_api, :grpc_timeout)}]

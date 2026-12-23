@@ -3,6 +3,7 @@ defmodule InternalClients.SelfHostedHub.GrpcClient do
   Module is used for making gRPC calls to Self-Hosted Hub service.
   """
 
+  alias InternalClients.Common.GrpcConnection
   alias InternalApi.SelfHosted.SelfHostedAgents, as: SelfHostedHub
   alias PublicAPI.Util.{Log, Metrics, ToTuple}
 
@@ -26,12 +27,12 @@ defmodule InternalClients.SelfHostedHub.GrpcClient do
   def create(error), do: error
 
   def create_(create_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["create"], fn ->
-      channel
-      |> SelfHostedHub.Stub.create(create_request, opts())
-      |> process_response("create")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["create"], fn ->
+        channel
+        |> SelfHostedHub.Stub.create(create_request, opts())
+        |> process_response("create")
+      end)
     end)
   end
 
@@ -50,12 +51,12 @@ defmodule InternalClients.SelfHostedHub.GrpcClient do
   def update(error), do: error
 
   def update_(update_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["update"], fn ->
-      channel
-      |> SelfHostedHub.Stub.update(update_request, opts())
-      |> process_response("update")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["update"], fn ->
+        channel
+        |> SelfHostedHub.Stub.update(update_request, opts())
+        |> process_response("update")
+      end)
     end)
   end
 
@@ -72,12 +73,12 @@ defmodule InternalClients.SelfHostedHub.GrpcClient do
   def describe(error), do: error
 
   def describe_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["describe"], fn ->
-      channel
-      |> SelfHostedHub.Stub.describe(request, opts())
-      |> process_response("describe")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["describe"], fn ->
+        channel
+        |> SelfHostedHub.Stub.describe(request, opts())
+        |> process_response("describe")
+      end)
     end)
   end
 
@@ -96,12 +97,12 @@ defmodule InternalClients.SelfHostedHub.GrpcClient do
   def describe_agent(error), do: error
 
   def describe_agent_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["describe"], fn ->
-      channel
-      |> SelfHostedHub.Stub.describe_agent(request, opts())
-      |> process_response("describe_agent")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["describe"], fn ->
+        channel
+        |> SelfHostedHub.Stub.describe_agent(request, opts())
+        |> process_response("describe_agent")
+      end)
     end)
   end
 
@@ -119,12 +120,12 @@ defmodule InternalClients.SelfHostedHub.GrpcClient do
   def list(error), do: error
 
   def list_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["list"], fn ->
-      channel
-      |> SelfHostedHub.Stub.list_keyset(request, opts())
-      |> process_response("list")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["list"], fn ->
+        channel
+        |> SelfHostedHub.Stub.list_keyset(request, opts())
+        |> process_response("list")
+      end)
     end)
   end
 
@@ -143,12 +144,12 @@ defmodule InternalClients.SelfHostedHub.GrpcClient do
   def list_agents(error), do: error
 
   def list_agents_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["list_agents"], fn ->
-      channel
-      |> SelfHostedHub.Stub.list_agents(request, opts())
-      |> process_response("list_agents")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["list_agents"], fn ->
+        channel
+        |> SelfHostedHub.Stub.list_agents(request, opts())
+        |> process_response("list_agents")
+      end)
     end)
   end
 
@@ -166,12 +167,12 @@ defmodule InternalClients.SelfHostedHub.GrpcClient do
   def delete(error), do: error
 
   def delete_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["delete"], fn ->
-      channel
-      |> SelfHostedHub.Stub.delete_agent_type(request, opts())
-      |> process_response("delete")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["delete"], fn ->
+        channel
+        |> SelfHostedHub.Stub.delete_agent_type(request, opts())
+        |> process_response("delete")
+      end)
     end)
   end
 
@@ -190,12 +191,12 @@ defmodule InternalClients.SelfHostedHub.GrpcClient do
   def disable_all(error), do: error
 
   def disable_all_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["disable_all"], fn ->
-      channel
-      |> SelfHostedHub.Stub.disable_all_agents(request, opts())
-      |> process_response("disable_all")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PipelinesAPI.self_hosted_hub_client.grpc_client", ["disable_all"], fn ->
+        channel
+        |> SelfHostedHub.Stub.disable_all_agents(request, opts())
+        |> process_response("disable_all")
+      end)
     end)
   end
 

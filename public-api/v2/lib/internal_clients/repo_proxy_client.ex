@@ -3,6 +3,7 @@ defmodule InternalClients.RepoProxy do
   Module is used for communication with RepoProxy service over gRPC.
   """
 
+  alias InternalClients.Common.GrpcConnection
   alias PublicAPI.Util.{Metrics, ToTuple}
   alias InternalApi.RepoProxy.{CreateRequest, RepoProxyService}
   alias LogTee, as: LT
@@ -64,8 +65,8 @@ defmodule InternalClients.RepoProxy do
   end
 
   def call_repo_proxy(request) do
-    {:ok, channel} = url() |> GRPC.Stub.connect()
-
-    RepoProxyService.Stub.create(channel, request, timeout: @wormhole_timeout)
+    GrpcConnection.with_channel!(url(), fn channel ->
+      RepoProxyService.Stub.create(channel, request, timeout: @wormhole_timeout)
+    end)
   end
 end

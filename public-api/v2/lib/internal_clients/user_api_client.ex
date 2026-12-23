@@ -3,6 +3,7 @@ defmodule InternalClients.UserApi do
     Module is used for communication with user API service over gRPC.
   """
 
+  alias InternalClients.Common.GrpcConnection
   alias InternalApi.User.DescribeManyRequest
   alias InternalApi.User.UserService.Stub
   alias PublicAPI.Util.{Metrics, ToTuple}
@@ -37,7 +38,8 @@ defmodule InternalClients.UserApi do
   end
 
   def call_user_api(request) do
-    {:ok, channel} = url() |> GRPC.Stub.connect()
-    Stub.describe_many(channel, request, timeout: @wormhole_timeout)
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Stub.describe_many(channel, request, timeout: @wormhole_timeout)
+    end)
   end
 end

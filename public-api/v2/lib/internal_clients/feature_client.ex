@@ -7,6 +7,7 @@ defmodule InternalClients.Feature do
   require Logger
 
   alias InternalApi.Feature.FeatureService.Stub
+  alias InternalClients.Common.GrpcConnection
 
   alias InternalApi.Feature.{
     OrganizationFeature,
@@ -114,10 +115,10 @@ defmodule InternalClients.Feature do
     metric = Keyword.fetch!(opts, :metric)
 
     Watchman.benchmark("#{metric}.duration", fn ->
-      connect(metric)
+      endpoint(metric)
       |> case do
-        {:ok, channel} ->
-          cb.(channel)
+        {:ok, endpoint} ->
+          GrpcConnection.with_channel(endpoint, cb)
 
         other ->
           other
@@ -137,7 +138,7 @@ defmodule InternalClients.Feature do
     end
   end
 
-  defp connect(metric) do
+  defp endpoint(metric) do
     Application.fetch_env(:public_api, :feature_grpc_endpoint)
     |> case do
       {:ok, endpoint} ->
@@ -146,13 +147,6 @@ defmodule InternalClients.Feature do
       :error ->
         Watchman.increment("#{metric}.failure")
         {:error, "Can't fetch feature_api_endpoint"}
-    end
-    |> case do
-      {:ok, endpoint} ->
-        GRPC.Stub.connect(endpoint)
-
-      other ->
-        other
     end
   end
 

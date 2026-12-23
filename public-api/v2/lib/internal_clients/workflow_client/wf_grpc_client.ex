@@ -3,6 +3,7 @@ defmodule InternalClients.Workflow.WFGrpcClient do
   Module is used for making gRPC calls to Workflow service.
   """
 
+  alias InternalClients.Common.GrpcConnection
   alias PublicAPI.Util.ResponseValidation, as: Resp
   alias PublicAPI.Util.Log
 
@@ -29,12 +30,12 @@ defmodule InternalClients.Workflow.WFGrpcClient do
   def list(error), do: error
 
   def list_(list_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PublicAPI.InternalClients", ["wf list"], fn ->
-      channel
-      |> WorkflowService.Stub.list_keyset(list_request, opts())
-      |> Resp.ok?("list")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PublicAPI.InternalClients", ["wf list"], fn ->
+        channel
+        |> WorkflowService.Stub.list_keyset(list_request, opts())
+        |> Resp.ok?("list")
+      end)
     end)
   end
 
@@ -52,12 +53,12 @@ defmodule InternalClients.Workflow.WFGrpcClient do
   def terminate(error), do: error
 
   def terminate_(terminate_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PublicAPI.InternalClients", ["wf terminate"], fn ->
-      channel
-      |> WorkflowService.Stub.terminate(terminate_request, opts())
-      |> Resp.ok?("terminate")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PublicAPI.InternalClients", ["wf terminate"], fn ->
+        channel
+        |> WorkflowService.Stub.terminate(terminate_request, opts())
+        |> Resp.ok?("terminate")
+      end)
     end)
   end
 
@@ -79,12 +80,12 @@ defmodule InternalClients.Workflow.WFGrpcClient do
   def reschedule(error), do: error
 
   def reschedule_(reschedule_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PublicAPI.InternalClients", ["reschedule"], fn ->
-      channel
-      |> WorkflowService.Stub.reschedule(reschedule_request, opts())
-      |> Resp.ok?("schedule")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PublicAPI.InternalClients", ["reschedule"], fn ->
+        channel
+        |> WorkflowService.Stub.reschedule(reschedule_request, opts())
+        |> Resp.ok?("schedule")
+      end)
     end)
   end
 
@@ -102,12 +103,12 @@ defmodule InternalClients.Workflow.WFGrpcClient do
   def describe(error), do: error
 
   def describe_(describe_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PipelinesAPI.ppl_client.grpc_client", ["describe"], fn ->
-      channel
-      |> WorkflowService.Stub.describe(describe_request, opts())
-      |> Resp.ok?("describe")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PipelinesAPI.ppl_client.grpc_client", ["describe"], fn ->
+        channel
+        |> WorkflowService.Stub.describe(describe_request, opts())
+        |> Resp.ok?("describe")
+      end)
     end)
   end
 end

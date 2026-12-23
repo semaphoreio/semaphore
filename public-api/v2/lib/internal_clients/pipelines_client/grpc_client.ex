@@ -3,6 +3,7 @@ defmodule InternalClients.Pipelines.GrpcClient do
   Module is used for making gRPC calls to Pipelines service.
   """
 
+  alias InternalClients.Common.GrpcConnection
   alias PublicAPI.Util.Metrics
   alias InternalApi.Plumber.PipelineService
   alias PublicAPI.Util.Log
@@ -31,12 +32,12 @@ defmodule InternalClients.Pipelines.GrpcClient do
   def describe(error), do: error
 
   def describe_(describe_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["describe"], fn ->
-      channel
-      |> PipelineService.Stub.describe(describe_request, opts())
-      |> Resp.ok?("describe")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["describe"], fn ->
+        channel
+        |> PipelineService.Stub.describe(describe_request, opts())
+        |> Resp.ok?("describe")
+      end)
     end)
   end
 
@@ -58,12 +59,12 @@ defmodule InternalClients.Pipelines.GrpcClient do
   def terminate(error), do: error
 
   def terminate_(terminate_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["terminate"], fn ->
-      channel
-      |> PipelineService.Stub.terminate(terminate_request, opts())
-      |> Resp.ok?("terminate")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["terminate"], fn ->
+        channel
+        |> PipelineService.Stub.terminate(terminate_request, opts())
+        |> Resp.ok?("terminate")
+      end)
     end)
   end
 
@@ -82,12 +83,12 @@ defmodule InternalClients.Pipelines.GrpcClient do
   def list(error), do: error
 
   def list_(list_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["list"], fn ->
-      channel
-      |> PipelineService.Stub.list_keyset(list_request, opts())
-      |> Resp.ok?("list")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["list"], fn ->
+        channel
+        |> PipelineService.Stub.list_keyset(list_request, opts())
+        |> Resp.ok?("list")
+      end)
     end)
   end
 
@@ -112,12 +113,12 @@ defmodule InternalClients.Pipelines.GrpcClient do
   def describe_topology(error), do: error
 
   def describe_topology_(describe_topology_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["describe_topology"], fn ->
-      channel
-      |> PipelineService.Stub.describe_topology(describe_topology_request, opts())
-      |> Resp.ok?("describe_topology")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["describe_topology"], fn ->
+        channel
+        |> PipelineService.Stub.describe_topology(describe_topology_request, opts())
+        |> Resp.ok?("describe_topology")
+      end)
     end)
   end
 
@@ -137,12 +138,12 @@ defmodule InternalClients.Pipelines.GrpcClient do
   def partial_rebuild(error), do: error
 
   def partial_rebuild_(partial_rebuild_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["partial_rebuild"], fn ->
-      channel
-      |> PipelineService.Stub.partial_rebuild(partial_rebuild_request, opts())
-      |> Resp.ok?("partial_rebuild")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["partial_rebuild"], fn ->
+        channel
+        |> PipelineService.Stub.partial_rebuild(partial_rebuild_request, opts())
+        |> Resp.ok?("partial_rebuild")
+      end)
     end)
   end
 
@@ -165,12 +166,12 @@ defmodule InternalClients.Pipelines.GrpcClient do
   def validate_yaml(error), do: error
 
   def validate_yaml_(validate_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["validate_yaml"], fn ->
-      channel
-      |> PipelineService.Stub.validate_yaml(validate_request, opts())
-      |> Resp.ok?("validate_yaml")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      Metrics.benchmark("PublicAPI.ppl_client.grpc_client", ["validate_yaml"], fn ->
+        channel
+        |> PipelineService.Stub.validate_yaml(validate_request, opts())
+        |> Resp.ok?("validate_yaml")
+      end)
     end)
   end
 
@@ -186,10 +187,10 @@ defmodule InternalClients.Pipelines.GrpcClient do
   end
 
   def version_(version_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    channel
-    |> PipelineService.Stub.version(version_request, opts())
-    |> Resp.ok?("version")
+    GrpcConnection.with_channel!(url(), fn channel ->
+      channel
+      |> PipelineService.Stub.version(version_request, opts())
+      |> Resp.ok?("version")
+    end)
   end
 end

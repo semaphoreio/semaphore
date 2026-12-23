@@ -3,6 +3,7 @@ defmodule InternalClients.DeploymentTargetsClient.GrpcClient do
   Module is used for making gRPC calls to Gofer/DeploymentTargets service.
   """
 
+  alias InternalClients.Common.GrpcConnection
   alias InternalApi.Gofer.DeploymentTargets, as: API
   alias PublicAPI.Util.{Log, Metrics}
   alias API.DeploymentTargets.Stub
@@ -25,10 +26,7 @@ defmodule InternalClients.DeploymentTargetsClient.GrpcClient do
   def send_request(error = {:error, _reason}), do: error
 
   def do_send_request(request) do
-    case GRPC.Stub.connect(endpoint_url()) do
-      {:ok, channel} -> grpc_send(channel, request)
-      {:error, _reason} = error -> error
-    end
+    GrpcConnection.with_channel(endpoint_url(), &grpc_send(&1, request))
   end
 
   defp grpc_send(channel, request = %{__struct__: request_module}) do
@@ -38,8 +36,7 @@ defmodule InternalClients.DeploymentTargetsClient.GrpcClient do
   end
 
   defp grpc_send(channel, func, request),
-    do: func.(channel, request, grpc_opts()),
-    after: GRPC.Stub.disconnect(channel)
+    do: func.(channel, request, grpc_opts())
 
   defp endpoint_url, do: Application.get_env(:public_api, :gofer_grpc_endpoint)
   defp grpc_opts, do: [{:timeout, Application.get_env(:public_api, :grpc_timeout)}]
