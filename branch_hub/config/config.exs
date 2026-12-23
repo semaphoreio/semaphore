@@ -3,6 +3,9 @@ import Config
 # Do not print empty line between log events.
 config :logger, :default_formatter, format: "$time $metadata[$level] $message\n"
 
+# Without this the handler drops, silently, what comes after 500 lines in a second.
+config :logger, :default_handler, config: [burst_limit_enable: false]
+
 # A failed call is logged with its exception, and Sentry.Grpc has already reported it.
 config :sentry, filter: BranchHub.SentryFilter
 

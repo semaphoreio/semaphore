@@ -69,6 +69,11 @@ defmodule BranchHub.Reporting.Test do
 
       assert log =~ "Branch persisted: {:error, #Ecto.Changeset<action: :insert"
     end
+
+    test "a burst of lines is written completely" do
+      {:ok, handler} = :logger.get_handler_config(:default)
+      refute handler.config.burst_limit_enable
+    end
   end
 
   describe "error reports" do
