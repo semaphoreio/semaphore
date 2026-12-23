@@ -53,11 +53,13 @@ defmodule HooksReceiver.GRPCConnection do
 
     with {:ok, channel} <- result do
       receive do
-        :close -> :ok
-        {:DOWN, ^monitor, :process, ^caller, _reason} -> :ok
-      end
+        :close ->
+          Gun.disconnect(channel)
 
-      Gun.disconnect(channel)
+        # The exit also ends the process that waits for the answer of an unfinished call.
+        {:DOWN, ^monitor, :process, ^caller, _reason} ->
+          Process.exit(channel.adapter_payload.conn_pid, :shutdown)
+      end
     end
   end
 end
