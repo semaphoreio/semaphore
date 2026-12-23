@@ -19,14 +19,13 @@ defmodule PreFlightChecks.Consumers.CleanupConsumerTest do
                OrganizationPFCQueries.find(organization_id)
 
       exchange = Tackle.Exchange.create(channel, "organization_exchange")
-      timestamp = %{seconds: DateTime.utc_now() |> DateTime.to_unix()}
+      timestamp = %Google.Protobuf.Timestamp{seconds: DateTime.utc_now() |> DateTime.to_unix()}
 
       message =
-        InternalApi.Organization.OrganizationDeleted
-        |> Util.Proto.deep_new!(%{
+        %InternalApi.Organization.OrganizationDeleted{
           org_id: organization_id,
           timestamp: timestamp
-        })
+        }
         |> InternalApi.Organization.OrganizationDeleted.encode()
 
       Tackle.Exchange.publish(channel, exchange, message, "deleted")
@@ -67,15 +66,14 @@ defmodule PreFlightChecks.Consumers.CleanupConsumerTest do
       assert {:ok, %{project_id: ^project_id}} = ProjectPFCQueries.find(project_id)
 
       exchange = Tackle.Exchange.create(channel, "project_exchange")
-      timestamp = %{seconds: DateTime.utc_now() |> DateTime.to_unix()}
+      timestamp = %Google.Protobuf.Timestamp{seconds: DateTime.utc_now() |> DateTime.to_unix()}
 
       message =
-        InternalApi.Projecthub.ProjectDeleted
-        |> Util.Proto.deep_new!(%{
+        %InternalApi.Projecthub.ProjectDeleted{
           org_id: organization_id,
           project_id: project_id,
           timestamp: timestamp
-        })
+        }
         |> InternalApi.Projecthub.ProjectDeleted.encode()
 
       Tackle.Exchange.publish(channel, exchange, message, "deleted")

@@ -30,12 +30,10 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                 },
                 status: %InternalApi.Status{code: :OK}
               }} =
-               send(
-                 API.DescribeRequest.new(
-                   level: :ORGANIZATION,
-                   organization_id: context[:organization_id]
-                 )
-               )
+               send(%API.DescribeRequest{
+                 level: :ORGANIZATION,
+                 organization_id: context[:organization_id]
+               })
     end
 
     test "when `level = ORGANIZATION` " <>
@@ -51,12 +49,10 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: ^message
                 }
               }} =
-               send(
-                 API.DescribeRequest.new(
-                   level: :ORGANIZATION,
-                   organization_id: organization_id
-                 )
-               )
+               send(%API.DescribeRequest{
+                 level: :ORGANIZATION,
+                 organization_id: organization_id
+               })
     end
 
     test "when level is ORGANIZATION " <>
@@ -69,7 +65,7 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   code: :INVALID_ARGUMENT,
                   message: "organization_id can't be blank"
                 }
-              }} = send(API.DescribeRequest.new(level: :ORGANIZATION))
+              }} = send(%API.DescribeRequest{level: :ORGANIZATION})
     end
 
     test "when `level = PROJECT` " <>
@@ -96,12 +92,10 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                 },
                 status: %InternalApi.Status{code: :OK}
               }} =
-               send(
-                 API.DescribeRequest.new(
-                   level: :PROJECT,
-                   project_id: context[:project_id]
-                 )
-               )
+               send(%API.DescribeRequest{
+                 level: :PROJECT,
+                 project_id: context[:project_id]
+               })
     end
 
     test "when `level = PROJECT` " <>
@@ -117,12 +111,10 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: ^message
                 }
               }} =
-               send(
-                 API.DescribeRequest.new(
-                   level: :PROJECT,
-                   project_id: project_id
-                 )
-               )
+               send(%API.DescribeRequest{
+                 level: :PROJECT,
+                 project_id: project_id
+               })
     end
 
     test "when level is PROJECT " <>
@@ -135,7 +127,7 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   code: :INVALID_ARGUMENT,
                   message: "project_id can't be blank"
                 }
-              }} = send(API.DescribeRequest.new(level: :PROJECT))
+              }} = send(%API.DescribeRequest{level: :PROJECT})
     end
 
     test "when `level = EVERYTHING` " <>
@@ -162,13 +154,11 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                 },
                 status: %InternalApi.Status{code: :OK}
               }} =
-               send(
-                 API.DescribeRequest.new(
-                   level: :EVERYTHING,
-                   organization_id: context[:organization_id],
-                   project_id: context[:project_id]
-                 )
-               )
+               send(%API.DescribeRequest{
+                 level: :EVERYTHING,
+                 organization_id: context[:organization_id],
+                 project_id: context[:project_id]
+               })
     end
 
     test "when `level = EVERYTHING` " <>
@@ -182,12 +172,10 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "organization_id can't be blank"
                 }
               }} =
-               send(
-                 API.DescribeRequest.new(
-                   level: :EVERYTHING,
-                   project_id: context[:project_id]
-                 )
-               )
+               send(%API.DescribeRequest{
+                 level: :EVERYTHING,
+                 project_id: context[:project_id]
+               })
     end
 
     test "when `level = EVERYTHING` " <>
@@ -201,12 +189,10 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "project_id can't be blank"
                 }
               }} =
-               send(
-                 API.DescribeRequest.new(
-                   level: :EVERYTHING,
-                   organization_id: context[:organization_id]
-                 )
-               )
+               send(%API.DescribeRequest{
+                 level: :EVERYTHING,
+                 organization_id: context[:organization_id]
+               })
     end
   end
 
@@ -228,19 +214,17 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   }
                 }
               }} =
-               send(
-                 Util.Proto.deep_new!(API.ApplyRequest,
-                   level: :ORGANIZATION,
-                   organization_id: context[:organization_id],
-                   requester_id: context[:requester_id],
-                   pre_flight_checks: %{
-                     organization_pfc: %{
-                       commands: commands,
-                       secrets: secrets
-                     }
+               send(%API.ApplyRequest{
+                 level: :ORGANIZATION,
+                 organization_id: context[:organization_id],
+                 requester_id: context[:requester_id],
+                 pre_flight_checks: %API.PreFlightChecks{
+                   organization_pfc: %API.OrganizationPFC{
+                     commands: commands,
+                     secrets: secrets
                    }
-                 )
-               )
+                 }
+               })
     end
 
     test "when level is ORGANIZATION " <>
@@ -249,8 +233,6 @@ defmodule PreFlightChecks.GRPC.ServerTest do
          context do
       commands = context[:proj_pfc].definition.commands
       secrets = context[:proj_pfc].definition.secrets
-      agent_machine_type = "a1-standard-4"
-      agent_os_image = "macos-xcode11"
 
       assert {:ok,
               %API.ApplyResponse{
@@ -259,21 +241,15 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "organization_id can't be blank"
                 }
               }} =
-               send(
-                 Util.Proto.deep_new!(API.ApplyRequest,
-                   level: :ORGANIZATION,
-                   pre_flight_checks: %{
-                     organization_pfc: %{
-                       commands: commands,
-                       secrets: secrets,
-                       agent: %{
-                         machine_type: agent_machine_type,
-                         os_image: agent_os_image
-                       }
-                     }
+               send(%API.ApplyRequest{
+                 level: :ORGANIZATION,
+                 pre_flight_checks: %API.PreFlightChecks{
+                   organization_pfc: %API.OrganizationPFC{
+                     commands: commands,
+                     secrets: secrets
                    }
-                 )
-               )
+                 }
+               })
     end
 
     test "when level is ORGANIZATION " <>
@@ -282,8 +258,6 @@ defmodule PreFlightChecks.GRPC.ServerTest do
          context do
       commands = context[:proj_pfc].definition.commands
       secrets = context[:proj_pfc].definition.secrets
-      agent_machine_type = "a1-standard-4"
-      agent_os_image = "macos-xcode11"
 
       assert {:ok,
               %API.ApplyResponse{
@@ -292,22 +266,16 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "requester_id can't be blank"
                 }
               }} =
-               send(
-                 Util.Proto.deep_new!(API.ApplyRequest,
-                   level: :ORGANIZATION,
-                   organization_id: context[:organization_id],
-                   pre_flight_checks: %{
-                     organization_pfc: %{
-                       commands: commands,
-                       secrets: secrets,
-                       agent: %{
-                         machine_type: agent_machine_type,
-                         os_image: agent_os_image
-                       }
-                     }
+               send(%API.ApplyRequest{
+                 level: :ORGANIZATION,
+                 organization_id: context[:organization_id],
+                 pre_flight_checks: %API.PreFlightChecks{
+                   organization_pfc: %API.OrganizationPFC{
+                     commands: commands,
+                     secrets: secrets
                    }
-                 )
-               )
+                 }
+               })
     end
 
     test "when level is ORGANIZATION " <>
@@ -315,8 +283,6 @@ defmodule PreFlightChecks.GRPC.ServerTest do
            "then replies with INVALID_ARGUMENT response",
          context do
       secrets = context[:proj_pfc].definition.secrets
-      agent_machine_type = "a1-standard-4"
-      agent_os_image = "macos-xcode11"
 
       assert {:ok,
               %API.ApplyResponse{
@@ -325,22 +291,16 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "commands should have at least 1 item(s)"
                 }
               }} =
-               send(
-                 Util.Proto.deep_new!(API.ApplyRequest,
-                   level: :ORGANIZATION,
-                   organization_id: context[:organization_id],
-                   requester_id: context[:requester_id],
-                   pre_flight_checks: %{
-                     organization_pfc: %{
-                       secrets: secrets,
-                       agent: %{
-                         machine_type: agent_machine_type,
-                         os_image: agent_os_image
-                       }
-                     }
+               send(%API.ApplyRequest{
+                 level: :ORGANIZATION,
+                 organization_id: context[:organization_id],
+                 requester_id: context[:requester_id],
+                 pre_flight_checks: %API.PreFlightChecks{
+                   organization_pfc: %API.OrganizationPFC{
+                     secrets: secrets
                    }
-                 )
-               )
+                 }
+               })
     end
 
     test "when level is PROJECT " <>
@@ -361,20 +321,18 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                 },
                 status: %InternalApi.Status{code: :OK}
               }} =
-               send(
-                 Util.Proto.deep_new!(API.ApplyRequest,
-                   level: :PROJECT,
-                   organization_id: context[:organization_id],
-                   project_id: context[:project_id],
-                   requester_id: context[:requester_id],
-                   pre_flight_checks: %{
-                     project_pfc: %{
-                       commands: commands,
-                       secrets: secrets
-                     }
+               send(%API.ApplyRequest{
+                 level: :PROJECT,
+                 organization_id: context[:organization_id],
+                 project_id: context[:project_id],
+                 requester_id: context[:requester_id],
+                 pre_flight_checks: %API.PreFlightChecks{
+                   project_pfc: %API.ProjectPFC{
+                     commands: commands,
+                     secrets: secrets
                    }
-                 )
-               )
+                 }
+               })
     end
 
     test "when level is PROJECT " <>
@@ -391,19 +349,17 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "organization_id can't be blank"
                 }
               }} =
-               send(
-                 Util.Proto.deep_new!(API.ApplyRequest,
-                   level: :PROJECT,
-                   project_id: context[:project_id],
-                   requester_id: context[:requester_id],
-                   pre_flight_checks: %{
-                     project_pfc: %{
-                       commands: commands,
-                       secrets: secrets
-                     }
+               send(%API.ApplyRequest{
+                 level: :PROJECT,
+                 project_id: context[:project_id],
+                 requester_id: context[:requester_id],
+                 pre_flight_checks: %API.PreFlightChecks{
+                   project_pfc: %API.ProjectPFC{
+                     commands: commands,
+                     secrets: secrets
                    }
-                 )
-               )
+                 }
+               })
     end
 
     test "when level is PROJECT " <>
@@ -420,19 +376,17 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "project_id can't be blank"
                 }
               }} =
-               send(
-                 Util.Proto.deep_new!(API.ApplyRequest,
-                   level: :PROJECT,
-                   organization_id: context[:organization_id],
-                   requester_id: context[:requester_id],
-                   pre_flight_checks: %{
-                     project_pfc: %{
-                       commands: commands,
-                       secrets: secrets
-                     }
+               send(%API.ApplyRequest{
+                 level: :PROJECT,
+                 organization_id: context[:organization_id],
+                 requester_id: context[:requester_id],
+                 pre_flight_checks: %API.PreFlightChecks{
+                   project_pfc: %API.ProjectPFC{
+                     commands: commands,
+                     secrets: secrets
                    }
-                 )
-               )
+                 }
+               })
     end
 
     test "when level is PROJECT " <>
@@ -449,19 +403,17 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "requester_id can't be blank"
                 }
               }} =
-               send(
-                 Util.Proto.deep_new!(API.ApplyRequest,
-                   level: :PROJECT,
-                   organization_id: context[:organization_id],
-                   project_id: context[:project_id],
-                   pre_flight_checks: %{
-                     project_pfc: %{
-                       commands: commands,
-                       secrets: secrets
-                     }
+               send(%API.ApplyRequest{
+                 level: :PROJECT,
+                 organization_id: context[:organization_id],
+                 project_id: context[:project_id],
+                 pre_flight_checks: %API.PreFlightChecks{
+                   project_pfc: %API.ProjectPFC{
+                     commands: commands,
+                     secrets: secrets
                    }
-                 )
-               )
+                 }
+               })
     end
 
     test "when level is PROJECT " <>
@@ -477,19 +429,17 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "commands should have at least 1 item(s)"
                 }
               }} =
-               send(
-                 Util.Proto.deep_new!(API.ApplyRequest,
-                   level: :PROJECT,
-                   organization_id: context[:organization_id],
-                   project_id: context[:project_id],
-                   requester_id: context[:requester_id],
-                   pre_flight_checks: %{
-                     organization_pfc: %{
-                       secrets: secrets
-                     }
+               send(%API.ApplyRequest{
+                 level: :PROJECT,
+                 organization_id: context[:organization_id],
+                 project_id: context[:project_id],
+                 requester_id: context[:requester_id],
+                 pre_flight_checks: %API.PreFlightChecks{
+                   organization_pfc: %API.OrganizationPFC{
+                     secrets: secrets
                    }
-                 )
-               )
+                 }
+               })
     end
 
     test "when level is PROJECT " <>
@@ -505,22 +455,20 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "machine_type can't be blank"
                 }
               }} =
-               send(
-                 Util.Proto.deep_new!(API.ApplyRequest,
-                   level: :PROJECT,
-                   organization_id: context[:organization_id],
-                   project_id: context[:project_id],
-                   requester_id: context[:requester_id],
-                   pre_flight_checks: %{
-                     project_pfc: %{
-                       commands: commands,
-                       agent: %{
-                         os_image: "macos-xcode11"
-                       }
+               send(%API.ApplyRequest{
+                 level: :PROJECT,
+                 organization_id: context[:organization_id],
+                 project_id: context[:project_id],
+                 requester_id: context[:requester_id],
+                 pre_flight_checks: %API.PreFlightChecks{
+                   project_pfc: %API.ProjectPFC{
+                     commands: commands,
+                     agent: %API.Agent{
+                       os_image: "macos-xcode11"
                      }
                    }
-                 )
-               )
+                 }
+               })
     end
 
     test "when level is PROJECT " <>
@@ -546,24 +494,22 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                 },
                 status: %InternalApi.Status{code: :OK}
               }} =
-               send(
-                 Util.Proto.deep_new!(API.ApplyRequest,
-                   level: :PROJECT,
-                   organization_id: context[:organization_id],
-                   project_id: context[:project_id],
-                   requester_id: context[:requester_id],
-                   pre_flight_checks: %{
-                     project_pfc: %{
-                       commands: commands,
-                       secrets: secrets,
-                       agent: %{
-                         machine_type: machine_type,
-                         os_image: os_image
-                       }
+               send(%API.ApplyRequest{
+                 level: :PROJECT,
+                 organization_id: context[:organization_id],
+                 project_id: context[:project_id],
+                 requester_id: context[:requester_id],
+                 pre_flight_checks: %API.PreFlightChecks{
+                   project_pfc: %API.ProjectPFC{
+                     commands: commands,
+                     secrets: secrets,
+                     agent: %API.Agent{
+                       machine_type: machine_type,
+                       os_image: os_image
                      }
                    }
-                 )
-               )
+                 }
+               })
     end
 
     test "when level is EVERYTHING " <>
@@ -574,7 +520,7 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   code: :INVALID_ARGUMENT,
                   message: "level EVERYTHING is not supported"
                 }
-              }} = send(Util.Proto.deep_new!(API.ApplyRequest, level: :EVERYTHING))
+              }} = send(%API.ApplyRequest{level: :EVERYTHING})
     end
   end
 
@@ -587,13 +533,11 @@ defmodule PreFlightChecks.GRPC.ServerTest do
               %API.DestroyResponse{
                 status: %InternalApi.Status{code: :OK}
               }} =
-               send(
-                 API.DestroyRequest.new(
-                   level: :ORGANIZATION,
-                   organization_id: context[:organization_id],
-                   requester_id: context[:requester_id]
-                 )
-               )
+               send(%API.DestroyRequest{
+                 level: :ORGANIZATION,
+                 organization_id: context[:organization_id],
+                 requester_id: context[:requester_id]
+               })
 
       assert request_traced?(context[:requester_id], :SUCCESS)
     end
@@ -606,13 +550,11 @@ defmodule PreFlightChecks.GRPC.ServerTest do
               %API.DestroyResponse{
                 status: %InternalApi.Status{code: :OK}
               }} =
-               send(
-                 API.DestroyRequest.new(
-                   level: :ORGANIZATION,
-                   organization_id: UUID.uuid4(),
-                   requester_id: context[:requester_id]
-                 )
-               )
+               send(%API.DestroyRequest{
+                 level: :ORGANIZATION,
+                 organization_id: UUID.uuid4(),
+                 requester_id: context[:requester_id]
+               })
 
       assert request_traced?(context[:requester_id], :SUCCESS)
     end
@@ -628,12 +570,10 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "organization_id can't be blank"
                 }
               }} =
-               send(
-                 API.DestroyRequest.new(
-                   level: :ORGANIZATION,
-                   requester_id: context[:requester_id]
-                 )
-               )
+               send(%API.DestroyRequest{
+                 level: :ORGANIZATION,
+                 requester_id: context[:requester_id]
+               })
     end
 
     test "when level is ORGANIZATION " <>
@@ -647,12 +587,10 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "requester_id can't be blank"
                 }
               }} =
-               send(
-                 API.DestroyRequest.new(
-                   level: :ORGANIZATION,
-                   organization_id: context[:organization_id]
-                 )
-               )
+               send(%API.DestroyRequest{
+                 level: :ORGANIZATION,
+                 organization_id: context[:organization_id]
+               })
     end
 
     test "when level is PROJECT " <>
@@ -663,13 +601,11 @@ defmodule PreFlightChecks.GRPC.ServerTest do
               %API.DestroyResponse{
                 status: %InternalApi.Status{code: :OK}
               }} =
-               send(
-                 API.DestroyRequest.new(
-                   level: :PROJECT,
-                   project_id: context[:project_id],
-                   requester_id: context[:requester_id]
-                 )
-               )
+               send(%API.DestroyRequest{
+                 level: :PROJECT,
+                 project_id: context[:project_id],
+                 requester_id: context[:requester_id]
+               })
 
       assert request_traced?(context[:requester_id], :SUCCESS)
     end
@@ -682,13 +618,11 @@ defmodule PreFlightChecks.GRPC.ServerTest do
               %API.DestroyResponse{
                 status: %InternalApi.Status{code: :OK}
               }} =
-               send(
-                 API.DestroyRequest.new(
-                   level: :PROJECT,
-                   project_id: UUID.uuid4(),
-                   requester_id: context[:requester_id]
-                 )
-               )
+               send(%API.DestroyRequest{
+                 level: :PROJECT,
+                 project_id: UUID.uuid4(),
+                 requester_id: context[:requester_id]
+               })
 
       assert request_traced?(context[:requester_id], :SUCCESS)
     end
@@ -704,12 +638,10 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "project_id can't be blank"
                 }
               }} =
-               send(
-                 API.DestroyRequest.new(
-                   level: :PROJECT,
-                   requester_id: context[:requester_id]
-                 )
-               )
+               send(%API.DestroyRequest{
+                 level: :PROJECT,
+                 requester_id: context[:requester_id]
+               })
     end
 
     test "when level is PROJECT " <>
@@ -723,12 +655,10 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   message: "requester_id can't be blank"
                 }
               }} =
-               send(
-                 API.DestroyRequest.new(
-                   level: :PROJECT,
-                   project_id: context[:project_id]
-                 )
-               )
+               send(%API.DestroyRequest{
+                 level: :PROJECT,
+                 project_id: context[:project_id]
+               })
     end
 
     test "when level is EVERYTHING " <>
@@ -739,7 +669,7 @@ defmodule PreFlightChecks.GRPC.ServerTest do
                   code: :INVALID_ARGUMENT,
                   message: "level EVERYTHING is not supported"
                 }
-              }} = send(API.DestroyRequest.new(level: :EVERYTHING))
+              }} = send(%API.DestroyRequest{level: :EVERYTHING})
     end
   end
 

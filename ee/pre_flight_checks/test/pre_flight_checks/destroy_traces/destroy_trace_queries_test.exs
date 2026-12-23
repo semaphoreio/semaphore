@@ -25,13 +25,11 @@ defmodule PreFlightChecks.DestroyTraces.DestroyTraceQueriesTest do
                 level: :ORGANIZATION,
                 status: :RECEIVED
               }} =
-               DestroyTraceQueries.register(
-                 DestroyRequest.new(
-                   level: :ORGANIZATION,
-                   organization_id: organization_id,
-                   requester_id: requester_id
-                 )
-               )
+               DestroyTraceQueries.register(%DestroyRequest{
+                 level: :ORGANIZATION,
+                 organization_id: organization_id,
+                 requester_id: requester_id
+               })
     end
 
     test "when level = PROJECT then inserts a new record in the table" do
@@ -45,13 +43,11 @@ defmodule PreFlightChecks.DestroyTraces.DestroyTraceQueriesTest do
                 level: :PROJECT,
                 status: :RECEIVED
               }} =
-               DestroyTraceQueries.register(
-                 DestroyRequest.new(
-                   level: :PROJECT,
-                   project_id: project_id,
-                   requester_id: requester_id
-                 )
-               )
+               DestroyTraceQueries.register(%DestroyRequest{
+                 level: :PROJECT,
+                 project_id: project_id,
+                 requester_id: requester_id
+               })
     end
   end
 
@@ -66,15 +62,12 @@ defmodule PreFlightChecks.DestroyTraces.DestroyTraceQueriesTest do
                 level: :ORGANIZATION,
                 status: :RECEIVED
               }} =
-               DestroyTraceQueries.register(
-                 OrganizationDeleted.new(
-                   org_id: organization_id,
-                   timestamp:
-                     Google.Protobuf.Timestamp.new(
-                       seconds: DateTime.utc_now() |> DateTime.to_unix()
-                     )
-                 )
-               )
+               DestroyTraceQueries.register(%OrganizationDeleted{
+                 org_id: organization_id,
+                 timestamp: %Google.Protobuf.Timestamp{
+                   seconds: DateTime.utc_now() |> DateTime.to_unix()
+                 }
+               })
     end
 
     test "when level = PROJECT then inserts a new record in the table" do
@@ -89,16 +82,13 @@ defmodule PreFlightChecks.DestroyTraces.DestroyTraceQueriesTest do
                 level: :PROJECT,
                 status: :RECEIVED
               }} =
-               DestroyTraceQueries.register(
-                 ProjectDeleted.new(
-                   org_id: organization_id,
-                   project_id: project_id,
-                   timestamp:
-                     Google.Protobuf.Timestamp.new(
-                       seconds: DateTime.utc_now() |> DateTime.to_unix()
-                     )
-                 )
-               )
+               DestroyTraceQueries.register(%ProjectDeleted{
+                 org_id: organization_id,
+                 project_id: project_id,
+                 timestamp: %Google.Protobuf.Timestamp{
+                   seconds: DateTime.utc_now() |> DateTime.to_unix()
+                 }
+               })
     end
   end
 
@@ -108,13 +98,11 @@ defmodule PreFlightChecks.DestroyTraces.DestroyTraceQueriesTest do
       requester_id = UUID.uuid4()
 
       assert {:ok, trace} =
-               DestroyTraceQueries.register(
-                 DestroyRequest.new(
-                   level: :ORGANIZATION,
-                   organization_id: organization_id,
-                   requester_id: requester_id
-                 )
-               )
+               DestroyTraceQueries.register(%DestroyRequest{
+                 level: :ORGANIZATION,
+                 organization_id: organization_id,
+                 requester_id: requester_id
+               })
 
       assert {:ok,
               %DestroyTrace{
@@ -130,13 +118,11 @@ defmodule PreFlightChecks.DestroyTraces.DestroyTraceQueriesTest do
       requester_id = UUID.uuid4()
 
       assert {:ok, trace} =
-               DestroyTraceQueries.register(
-                 DestroyRequest.new(
-                   level: :ORGANIZATION,
-                   project_id: project_id,
-                   requester_id: requester_id
-                 )
-               )
+               DestroyTraceQueries.register(%DestroyRequest{
+                 level: :ORGANIZATION,
+                 project_id: project_id,
+                 requester_id: requester_id
+               })
 
       assert {:ok,
               %DestroyTrace{
@@ -154,13 +140,11 @@ defmodule PreFlightChecks.DestroyTraces.DestroyTraceQueriesTest do
       requester_id = UUID.uuid4()
 
       assert {:ok, trace} =
-               DestroyTraceQueries.register(
-                 DestroyRequest.new(
-                   level: :ORGANIZATION,
-                   organization_id: organization_id,
-                   requester_id: requester_id
-                 )
-               )
+               DestroyTraceQueries.register(%DestroyRequest{
+                 level: :ORGANIZATION,
+                 organization_id: organization_id,
+                 requester_id: requester_id
+               })
 
       assert {:ok,
               %DestroyTrace{
@@ -176,13 +160,11 @@ defmodule PreFlightChecks.DestroyTraces.DestroyTraceQueriesTest do
       requester_id = UUID.uuid4()
 
       assert {:ok, trace} =
-               DestroyTraceQueries.register(
-                 DestroyRequest.new(
-                   level: :ORGANIZATION,
-                   project_id: project_id,
-                   requester_id: requester_id
-                 )
-               )
+               DestroyTraceQueries.register(%DestroyRequest{
+                 level: :ORGANIZATION,
+                 project_id: project_id,
+                 requester_id: requester_id
+               })
 
       assert {:ok,
               %DestroyTrace{
