@@ -18,6 +18,7 @@ class ProjectsController < ApplicationController
 
       if webhook_filter.unsupported_webhook?
         Watchman.increment("repo_host_post_commit_hooks.controller.unsupported_webhook")
+        Watchman.increment("IncommingHooks.unsupported", { external: true })
         logger.info("Unsupported Webhook")
         head :ok and return
       end
