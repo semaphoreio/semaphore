@@ -27,19 +27,19 @@ defmodule Audit.ConsumerTest do
     org_id = Ecto.UUID.generate()
 
     event =
-      IA.Audit.Event.new(
+      %IA.Audit.Event{
         resource: Resource.value(:Secret),
         operation: Operation.value(:Added),
         org_id: org_id,
         user_id: Ecto.UUID.generate(),
         ip_address: "2.3.4.5",
         operation_id: Ecto.UUID.generate(),
-        timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_259),
+        timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_259},
         resource_id: Ecto.UUID.generate(),
         resource_name: "my-secret",
         metadata: Poison.encode!(%{"hello" => "world"}),
         medium: Medium.value(:MCP)
-      )
+      }
       |> IA.Audit.Event.encode()
 
     Audit.Consumer.handle_message(event)
@@ -138,7 +138,7 @@ defmodule Audit.ConsumerTest do
   end
 
   defp organization_features_changed(org_id) do
-    IA.Feature.OrganizationFeaturesChanged.new(org_id: org_id)
+    %IA.Feature.OrganizationFeaturesChanged{org_id: org_id}
     |> IA.Feature.OrganizationFeaturesChanged.encode()
     |> Audit.FeatureProviderInvalidatorWorker.organization_features_changed()
   end
@@ -156,19 +156,19 @@ defmodule Audit.ConsumerTest do
   end
 
   defp secret_event(org_id) do
-    IA.Audit.Event.new(
+    %IA.Audit.Event{
       resource: Resource.value(:Secret),
       operation: Operation.value(:Added),
       org_id: org_id,
       user_id: Ecto.UUID.generate(),
       ip_address: "2.3.4.5",
       operation_id: Ecto.UUID.generate(),
-      timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_259),
+      timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_259},
       resource_id: Ecto.UUID.generate(),
       resource_name: "my-secret",
       metadata: Poison.encode!(%{"hello" => "world"}),
       medium: Medium.value(:API)
-    )
+    }
     |> IA.Audit.Event.encode()
   end
 end

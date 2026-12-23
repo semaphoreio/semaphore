@@ -22,7 +22,7 @@ defmodule Audit.FeatureHubProvider do
     alias InternalApi.Feature.FeatureService.Stub
 
     Watchman.benchmark("feature_hub.list_organization_features.duration", fn ->
-      req = Request.new(org_id: org_id)
+      req = %Request{org_id: org_id}
 
       {:ok, ep} = Application.fetch_env(:audit, :feature_api_endpoint)
       {:ok, ch} = GRPC.Stub.connect(ep)

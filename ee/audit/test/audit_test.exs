@@ -8,19 +8,19 @@ defmodule AuditTest do
     stub_feature()
 
     event =
-      IA.Audit.Event.new(
+      %IA.Audit.Event{
         resource: Resource.value(:Secret),
         operation: Operation.value(:Added),
         org_id: Ecto.UUID.generate(),
         user_id: Ecto.UUID.generate(),
         operation_id: Ecto.UUID.generate(),
         ip_address: "1.3.5.8",
-        timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_259),
+        timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_259, nanos: 0},
         resource_id: Ecto.UUID.generate(),
         resource_name: "my-secret",
         metadata: Poison.encode!(%{"hello" => "world"}),
         medium: Medium.value(:API)
-      )
+      }
 
     publish(event)
 
@@ -48,7 +48,7 @@ defmodule AuditTest do
   end
 
   defp list(org_id) do
-    request = InternalApi.Audit.ListRequest.new(org_id: org_id)
+    request = %InternalApi.Audit.ListRequest{org_id: org_id}
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, res} = InternalApi.Audit.AuditService.Stub.list(channel, request)
 

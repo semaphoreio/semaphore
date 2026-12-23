@@ -9,7 +9,7 @@ defmodule Audit.ApiTest do
 
     create_events(org_id)
 
-    request = InternalApi.Audit.ListRequest.new(org_id: org_id)
+    request = %InternalApi.Audit.ListRequest{org_id: org_id}
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, res} = InternalApi.Audit.AuditService.Stub.list(channel, request)
 
@@ -64,7 +64,7 @@ defmodule Audit.ApiTest do
 
     %{op1: _op1, op2: op2, op3: op3} = create_events(org_id)
 
-    request = InternalApi.Audit.PaginatedListRequest.new(org_id: org_id, page_size: 1)
+    request = %InternalApi.Audit.PaginatedListRequest{org_id: org_id, page_size: 1}
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, res} = InternalApi.Audit.AuditService.Stub.paginated_list(channel, request)
 
@@ -90,11 +90,11 @@ defmodule Audit.ApiTest do
 
     # 2nd page, for previous page token to work, we need at least page_size: 2
     request =
-      InternalApi.Audit.PaginatedListRequest.new(
+      %InternalApi.Audit.PaginatedListRequest{
         org_id: org_id,
         page_size: 2,
         page_token: res.next_page_token
-      )
+      }
 
     {:ok, res} = InternalApi.Audit.AuditService.Stub.paginated_list(channel, request)
 
@@ -121,7 +121,7 @@ defmodule Audit.ApiTest do
   describe "paginated_list with a time range" do
     # create_events/1 creates events at unix 0, 20, 30, 40 and 45
     defp list_timestamps(org_id, opts) do
-      request = InternalApi.Audit.PaginatedListRequest.new([org_id: org_id] ++ opts)
+      request = struct!(InternalApi.Audit.PaginatedListRequest, [org_id: org_id] ++ opts)
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
       case InternalApi.Audit.AuditService.Stub.paginated_list(channel, request) do
@@ -130,7 +130,7 @@ defmodule Audit.ApiTest do
       end
     end
 
-    defp ts(seconds), do: Google.Protobuf.Timestamp.new(seconds: seconds)
+    defp ts(seconds), do: %Google.Protobuf.Timestamp{seconds: seconds}
 
     test "no range returns every event (old behaviour)" do
       org_id = Ecto.UUID.generate()
@@ -236,11 +236,11 @@ defmodule Audit.ApiTest do
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
       request =
-        InternalApi.Audit.PaginatedListRequest.new(
+        %InternalApi.Audit.PaginatedListRequest{
           org_id: org_id,
           from_timestamp: ts(0),
           to_timestamp: ts(100)
-        )
+        }
 
       {:ok, res} = InternalApi.Audit.AuditService.Stub.paginated_list(channel, request)
 
@@ -342,19 +342,19 @@ defmodule Audit.ApiTest do
     org_id = Ecto.UUID.generate()
 
     request =
-      InternalApi.Audit.CreateStreamRequest.new(
+      %InternalApi.Audit.CreateStreamRequest{
         stream:
-          Stream.new(
+          %Stream{
             org_id: org_id,
             provider: InternalApi.Audit.StreamProvider.value(:S3),
             s3_config:
-              InternalApi.Audit.S3StreamConfig.new(
+              %InternalApi.Audit.S3StreamConfig{
                 bucket: "my-bucket",
                 key_id: "key-id",
                 key_secret: "the-cake-is-a-lie-secret"
-              )
-          )
-      )
+              }
+          }
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:error, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
@@ -368,21 +368,21 @@ defmodule Audit.ApiTest do
     user_id = Ecto.UUID.generate()
 
     request =
-      InternalApi.Audit.CreateStreamRequest.new(
+      %InternalApi.Audit.CreateStreamRequest{
         user_id: user_id,
         stream:
-          Stream.new(
+          %Stream{
             org_id: org_id,
             provider: InternalApi.Audit.StreamProvider.value(:S3),
             s3_config:
-              InternalApi.Audit.S3StreamConfig.new(
+              %InternalApi.Audit.S3StreamConfig{
                 bucket: "my-bucket",
                 key_id: "key-id",
                 key_secret: "the-cake-is-a-lie-secret",
                 host: "127.0.0.1"
-              )
-          )
-      )
+              }
+          }
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:error, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
@@ -396,20 +396,20 @@ defmodule Audit.ApiTest do
     user_id = Ecto.UUID.generate()
 
     request =
-      InternalApi.Audit.CreateStreamRequest.new(
+      %InternalApi.Audit.CreateStreamRequest{
         user_id: user_id,
         stream:
-          Stream.new(
+          %Stream{
             org_id: org_id,
             provider: InternalApi.Audit.StreamProvider.value(:S3),
             s3_config:
-              InternalApi.Audit.S3StreamConfig.new(
+              %InternalApi.Audit.S3StreamConfig{
                 bucket: "my-bucket",
                 key_id: "key-id",
                 key_secret: "the-cake-is-a-lie-secret"
-              )
-          )
-      )
+              }
+          }
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
@@ -452,19 +452,19 @@ defmodule Audit.ApiTest do
     user_id = Ecto.UUID.generate()
 
     request =
-      InternalApi.Audit.CreateStreamRequest.new(
+      %InternalApi.Audit.CreateStreamRequest{
         user_id: user_id,
         stream:
-          Stream.new(
+          %Stream{
             org_id: org_id,
             provider: InternalApi.Audit.StreamProvider.value(:S3),
             s3_config:
-              InternalApi.Audit.S3StreamConfig.new(
+              %InternalApi.Audit.S3StreamConfig{
                 bucket: "my-bucket",
                 type: :INSTANCE_ROLE
-              )
-          )
-      )
+              }
+          }
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
@@ -503,20 +503,20 @@ defmodule Audit.ApiTest do
     {:ok, stream} = create_stream(org_id, user_id)
 
     request =
-      InternalApi.Audit.CreateStreamRequest.new(
+      %InternalApi.Audit.CreateStreamRequest{
         user_id: user_id,
         stream:
-          Stream.new(
+          %Stream{
             org_id: org_id,
             provider: InternalApi.Audit.StreamProvider.value(:S3),
             s3_config:
-              InternalApi.Audit.S3StreamConfig.new(
+              %InternalApi.Audit.S3StreamConfig{
                 bucket: "my-bucket-update",
                 key_id: "key-id",
                 key_secret: "the-cake-is-a-lie-secret"
-              )
-          )
-      )
+              }
+          }
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:error, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
@@ -542,19 +542,19 @@ defmodule Audit.ApiTest do
     {:ok, stream} = create_instance_stream(org_id, user_id)
 
     request =
-      InternalApi.Audit.CreateStreamRequest.new(
+      %InternalApi.Audit.CreateStreamRequest{
         user_id: user_id,
         stream:
-          Stream.new(
+          %Stream{
             org_id: org_id,
             provider: InternalApi.Audit.StreamProvider.value(:S3),
             s3_config:
-              InternalApi.Audit.S3StreamConfig.new(
+              %InternalApi.Audit.S3StreamConfig{
                 bucket: "my-bucket-update",
                 type: :INSTANCE_ROLE
-              )
-          )
-      )
+              }
+          }
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:error, res} = InternalApi.Audit.AuditService.Stub.create_stream(channel, request)
@@ -579,7 +579,7 @@ defmodule Audit.ApiTest do
     user_id = Ecto.UUID.generate()
     create_stream(org_id, user_id)
 
-    request = InternalApi.Audit.DescribeStreamRequest.new(org_id: org_id)
+    request = %InternalApi.Audit.DescribeStreamRequest{org_id: org_id}
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, res} = InternalApi.Audit.AuditService.Stub.describe_stream(channel, request)
@@ -598,7 +598,7 @@ defmodule Audit.ApiTest do
     user_id = Ecto.UUID.generate()
     create_instance_stream(org_id, user_id)
 
-    request = InternalApi.Audit.DescribeStreamRequest.new(org_id: org_id)
+    request = %InternalApi.Audit.DescribeStreamRequest{org_id: org_id}
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, res} = InternalApi.Audit.AuditService.Stub.describe_stream(channel, request)
@@ -617,20 +617,23 @@ defmodule Audit.ApiTest do
     create_stream(org_id, user_id)
 
     request =
-      InternalApi.Audit.UpdateStreamRequest.new(
+      %InternalApi.Audit.UpdateStreamRequest{
         user_id: user_id,
         stream:
-          Stream.new(
+          %Stream{
             org_id: org_id,
             provider: InternalApi.Audit.StreamProvider.value(:S3),
             s3_config:
-              InternalApi.Audit.S3StreamConfig.new(
+              %InternalApi.Audit.S3StreamConfig{
                 bucket: "my-bucket-update",
                 key_id: "key-id-update",
-                key_secret: "the-cake-is-a-lie-secret-update"
-              )
-          )
-      )
+                key_secret: "the-cake-is-a-lie-secret-update",
+                host: "",
+                region: "",
+                type: :USER
+              }
+          }
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, res} = InternalApi.Audit.AuditService.Stub.update_stream(channel, request)
@@ -658,19 +661,23 @@ defmodule Audit.ApiTest do
     create_stream(org_id, user_id)
 
     request =
-      InternalApi.Audit.UpdateStreamRequest.new(
+      %InternalApi.Audit.UpdateStreamRequest{
         user_id: user_id,
         stream:
-          Stream.new(
+          %Stream{
             org_id: org_id,
             provider: InternalApi.Audit.StreamProvider.value(:S3),
             s3_config:
-              InternalApi.Audit.S3StreamConfig.new(
+              %InternalApi.Audit.S3StreamConfig{
                 bucket: "my-bucket-update",
+                key_id: "",
+                key_secret: "",
+                host: "",
+                region: "",
                 type: :INSTANCE_ROLE
-              )
-          )
-      )
+              }
+          }
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, res} = InternalApi.Audit.AuditService.Stub.update_stream(channel, request)
@@ -695,21 +702,21 @@ defmodule Audit.ApiTest do
     create_stream(org_id, user_id)
 
     request =
-      InternalApi.Audit.UpdateStreamRequest.new(
+      %InternalApi.Audit.UpdateStreamRequest{
         user_id: user_id,
         stream:
-          Stream.new(
+          %Stream{
             org_id: org_id,
             provider: InternalApi.Audit.StreamProvider.value(:S3),
             s3_config:
-              InternalApi.Audit.S3StreamConfig.new(
+              %InternalApi.Audit.S3StreamConfig{
                 bucket: "my-bucket",
                 key_id: "key-id",
                 key_secret: "the-cake-is-a-lie-secret",
                 host: "127.0.0.1"
-              )
-          )
-      )
+              }
+          }
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:error, res} = InternalApi.Audit.AuditService.Stub.update_stream(channel, request)
@@ -725,11 +732,11 @@ defmodule Audit.ApiTest do
     other_user_id = Ecto.UUID.generate()
 
     request =
-      InternalApi.Audit.SetStreamStateRequest.new(
+      %InternalApi.Audit.SetStreamStateRequest{
         org_id: org_id,
         status: InternalApi.Audit.StreamStatus.value(:PAUSED),
         user_id: other_user_id
-      )
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, _} = InternalApi.Audit.AuditService.Stub.set_stream_state(channel, request)
@@ -752,11 +759,11 @@ defmodule Audit.ApiTest do
 
     ## unpause stream
     request =
-      InternalApi.Audit.SetStreamStateRequest.new(
+      %InternalApi.Audit.SetStreamStateRequest{
         org_id: org_id,
         status: InternalApi.Audit.StreamStatus.value(:ACTIVE),
         user_id: user_id
-      )
+      }
 
     {:ok, _} = InternalApi.Audit.AuditService.Stub.set_stream_state(channel, request)
 
@@ -774,11 +781,11 @@ defmodule Audit.ApiTest do
     other_user_id = Ecto.UUID.generate()
 
     request =
-      InternalApi.Audit.SetStreamStateRequest.new(
+      %InternalApi.Audit.SetStreamStateRequest{
         org_id: org_id,
         status: InternalApi.Audit.StreamStatus.value(:PAUSED),
         user_id: other_user_id
-      )
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, _} = InternalApi.Audit.AuditService.Stub.set_stream_state(channel, request)
@@ -795,11 +802,11 @@ defmodule Audit.ApiTest do
 
     ## unpause stream
     request =
-      InternalApi.Audit.SetStreamStateRequest.new(
+      %InternalApi.Audit.SetStreamStateRequest{
         org_id: org_id,
         status: InternalApi.Audit.StreamStatus.value(:ACTIVE),
         user_id: user_id
-      )
+      }
 
     {:ok, _} = InternalApi.Audit.AuditService.Stub.set_stream_state(channel, request)
 
@@ -815,21 +822,21 @@ defmodule Audit.ApiTest do
     org_id = Ecto.UUID.generate()
 
     req =
-      InternalApi.Audit.TestStreamRequest.new(
+      %InternalApi.Audit.TestStreamRequest{
         stream:
-          InternalApi.Audit.Stream.new(
+          %InternalApi.Audit.Stream{
             org_id: org_id,
             provider: InternalApi.Audit.StreamProvider.value(:S3),
             status: InternalApi.Audit.StreamStatus.value(:ACTIVE),
             s3_config:
-              InternalApi.Audit.S3StreamConfig.new(
+              %InternalApi.Audit.S3StreamConfig{
                 bucket: "test-bucket",
                 key_id: "key-id",
                 key_secret: "the-cake-is-a-lie-secret",
                 host: "localhost"
-              )
-          )
-      )
+              }
+          }
+      }
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     {:ok, resp} = InternalApi.Audit.AuditService.Stub.test_stream(channel, req)
@@ -869,7 +876,7 @@ defmodule Audit.ApiTest do
       )
     )
 
-    request = InternalApi.Audit.ListStreamLogsRequest.new(org_id: org_id)
+    request = %InternalApi.Audit.ListStreamLogsRequest{org_id: org_id}
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50051", deadline: :infinity)
 

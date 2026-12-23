@@ -22,7 +22,7 @@ defmodule Audit.Api do
       Audit.Event.all(%{org_id: req.org_id})
       |> Enum.map(&serialize_event/1)
 
-    IA.ListResponse.new(events: events)
+    %IA.ListResponse{events: events}
   end
 
   def paginated_list(req, _call), do: observe("paginated_list", fn -> paginated_list(req) end)
@@ -54,11 +54,11 @@ defmodule Audit.Api do
 
     events = events |> Enum.map(&serialize_event/1)
 
-    IA.PaginatedListResponse.new(
+    %IA.PaginatedListResponse{
       events: events,
       next_page_token: next_token,
       previous_page_token: previous_token
-    )
+    }
   end
 
   # page_token is client-supplied: reject anything that isn't a cursor issued
@@ -138,35 +138,33 @@ defmodule Audit.Api do
         Watchman.increment("audit.test_stream.error")
         Logger.error("Error connecting to S3: #{Audit.Streamer.error_summary(error)}")
 
-        IA.TestStreamResponse.new(
+        %IA.TestStreamResponse{
           success: false,
           message: body
-        )
+        }
 
       {:error, unknown} ->
         Watchman.increment("audit.test_stream.error")
         Logger.error("Unknown error connecting to S3: #{Audit.Streamer.error_summary(unknown)}")
 
-        IA.TestStreamRequest.new(
-          success: false,
-          message: inspect(unknown)
-        )
+        # The reason is in the log, the answer doesn't carry it.
+        %IA.TestStreamResponse{success: false, message: ""}
 
       {:ok, _} ->
         Watchman.increment("audit.test_stream.success")
         # attempt cleanup
         case Audit.Streamer.cleanup(req.stream, file_name) do
           {:ok, _} ->
-            IA.TestStreamResponse.new(
+            %IA.TestStreamResponse{
               success: true,
               message: "Successfully connected to S3"
-            )
+            }
 
           {:error, _} ->
-            IA.TestStreamResponse.new(
+            %IA.TestStreamResponse{
               success: true,
               message: "Successfully connected to S3, but failed to cleanup test file"
-            )
+            }
         end
     end
   end
@@ -204,10 +202,10 @@ defmodule Audit.Api do
             inserted =
               Map.update!(inserted, :provider, fn value -> IA.StreamProvider.key(value) end)
 
-            IA.CreateStreamResponse.new(
+            %IA.CreateStreamResponse{
               meta: serialize_meta(inserted),
               stream: serialize_stream(inserted)
-            )
+            }
 
           {:error, msg} ->
             Logger.error("Failed to create S3 stream: #{msg}")
@@ -233,10 +231,10 @@ defmodule Audit.Api do
               )
 
       stream ->
-        IA.DescribeStreamResponse.new(
+        %IA.DescribeStreamResponse{
           meta: serialize_meta(stream),
           stream: serialize_stream(stream)
-        )
+        }
     end
   end
 
@@ -267,10 +265,10 @@ defmodule Audit.Api do
       {:ok, inserted} ->
         inserted = Map.update!(inserted, :provider, fn value -> IA.StreamProvider.key(value) end)
 
-        IA.UpdateStreamResponse.new(
+        %IA.UpdateStreamResponse{
           meta: serialize_meta(inserted),
           stream: serialize_stream(inserted)
-        )
+        }
 
       {:error, msg} ->
         Logger.error("Failed to update S3 stream: #{msg}")
@@ -298,7 +296,7 @@ defmodule Audit.Api do
 
     case result do
       {:ok, _} ->
-        Google.Protobuf.Empty.new()
+        %Google.Protobuf.Empty{}
 
       {:error, msg} ->
         Logger.error("Failed to pause stream #{req.org_id}: #{inspect(msg)}")
@@ -318,7 +316,7 @@ defmodule Audit.Api do
 
       case result do
         {:ok, _} ->
-          Google.Protobuf.Empty.new()
+          %Google.Protobuf.Empty{}
 
         {:error, msg} ->
           Logger.error("Failed to destroy stream #{req.stream_id}: #{inspect(msg)}")
@@ -337,7 +335,8 @@ defmodule Audit.Api do
   defp list_stream_logs(req) do
     case non_empty_value_or_default(req, :page_size, 20) do
       {:ok, page_size} ->
-        {logs, next_token, previous_token} =
+        # The answer doesn't carry the tokens of the neighbouring pages.
+        {logs, _next_token, _previous_token} =
           Audit.Streamer.Log.list(req.org_id, %{
             page_size: min(page_size, @max_page_size),
             page_token: req.page_token,
@@ -346,11 +345,7 @@ defmodule Audit.Api do
 
         logs = logs |> Enum.map(&serialize_stream_log/1)
 
-        IA.ListStreamLogsResponse.new(
-          stream_logs: logs,
-          next_token: next_token,
-          previous_token: previous_token
-        )
+        %IA.ListStreamLogsResponse{stream_logs: logs}
 
       _error ->
         raise RPCError.exception(
@@ -370,10 +365,10 @@ defmodule Audit.Api do
   end
 
   def serialize_event(e) do
-    IA.Event.new(
+    %IA.Event{
       resource: IA.Event.Resource.value(e.resource),
       operation: IA.Event.Operation.value(e.operation),
-      timestamp: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(e.timestamp)),
+      timestamp: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(e.timestamp)},
       org_id: e.org_id,
       user_id: e.user_id,
       operation_id: e.operation_id,
@@ -384,50 +379,50 @@ defmodule Audit.Api do
       metadata: Poison.encode!(e.metadata),
       description: e.description,
       medium: IA.Event.Medium.value(e.medium)
-    )
+    }
   end
 
   defp serialize_meta(s) do
-    IA.EditMeta.new(
+    %IA.EditMeta{
       created_at: timestamp(s.created_at),
       updated_at: timestamp(s.updated_at),
       activity_toggled_at: timestamp(s.activity_toggled_at),
       updated_by: s.updated_by,
       activity_toggled_by: s.activity_toggled_by
-    )
+    }
   end
 
   defp timestamp(nil) do
-    Google.Protobuf.Timestamp.new()
+    %Google.Protobuf.Timestamp{}
   end
 
   defp timestamp(t) do
-    Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(t))
+    %Google.Protobuf.Timestamp{seconds: Timex.to_unix(t)}
   end
 
   defp serialize_stream(s) do
     case s.provider do
       :S3 ->
-        IA.Stream.new(
+        %IA.Stream{
           org_id: s.org_id,
           provider: IA.StreamProvider.value(s.provider),
           s3_config: Audit.Streamer.Config.metadata_to_api(s),
           status: IA.StreamStatus.value(s.status)
-        )
+        }
     end
   end
 
   defp serialize_stream_log(l) do
-    IA.StreamLog.new(
-      timestamp: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(l.streamed_at)),
+    %IA.StreamLog{
+      timestamp: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(l.streamed_at)},
       error_message: l.errors,
       first_event_timestamp:
-        Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(l.first_event_timestamp)),
+        %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(l.first_event_timestamp)},
       last_event_timestamp:
-        Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(l.last_event_timestamp)),
+        %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(l.last_event_timestamp)},
       file_name: l.file_name,
       file_size: l.file_size
-    )
+    }
   end
 
   defp observe(action_name, f) do

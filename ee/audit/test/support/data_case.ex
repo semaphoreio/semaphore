@@ -11,26 +11,26 @@ defmodule Support.DataCase do
       alias InternalApi, as: IA
 
       def stub_user do
-        status_ok = IA.ResponseStatus.new(code: IA.ResponseStatus.Code.value(:OK))
-        response = IA.User.DescribeResponse.new(status: status_ok, name: "tester")
+        status_ok = %IA.ResponseStatus{code: IA.ResponseStatus.Code.value(:OK)}
+        response = %IA.User.DescribeResponse{status: status_ok, name: "tester"}
 
         GrpcMock.stub(UserMock, :describe, response)
       end
 
       def stub_feature(state \\ :ENABLED) do
         response =
-          IA.Feature.ListOrganizationFeaturesResponse.new(
+          %IA.Feature.ListOrganizationFeaturesResponse{
             organization_features: [
-              IA.Feature.OrganizationFeature.new(
-                feature: IA.Feature.Feature.new(type: "audit_logs"),
+              %IA.Feature.OrganizationFeature{
+                feature: %IA.Feature.Feature{type: "audit_logs"},
                 availability:
-                  IA.Feature.Availability.new(
+                  %IA.Feature.Availability{
                     state: IA.Feature.Availability.State.value(state),
                     quantity: 1
-                  )
-              )
+                  }
+              }
             ]
-          )
+          }
 
         GrpcMock.stub(FeatureMock, :list_organization_features, response)
       end

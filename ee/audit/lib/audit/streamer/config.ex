@@ -212,14 +212,14 @@ defmodule Audit.Streamer.Config do
   def metadata_to_api(stream) do
     case stream.provider do
       :S3 ->
-        InternalApi.Audit.S3StreamConfig.new(
+        %InternalApi.Audit.S3StreamConfig{
           bucket: stream.metadata.bucket_name,
           host: Map.get(stream.metadata, :host, ""),
           key_id: Map.get(stream.cridentials, :key_id, ""),
           key_secret: Map.get(stream.cridentials, :key_secret, ""),
           region: Map.get(stream.metadata, :region, ""),
           type: to_credentials_type_atom(stream.cridentials)
-        )
+        }
     end
   end
 
