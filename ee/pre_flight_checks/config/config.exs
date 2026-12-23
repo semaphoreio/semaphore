@@ -41,11 +41,8 @@ config :pre_flight_checks, PreFlightChecks.EctoRepo,
     # {Ecto.LogEntry, :log, [:debug]}
   ]
 
-config :grpc,
-  start_server: true
-
 # Do not print empty line between log events.
-config :logger, :console, format: "$time $metadata[$level] $message\n"
+config :logger, :default_formatter, format: "$time $metadata[$level] $message\n"
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

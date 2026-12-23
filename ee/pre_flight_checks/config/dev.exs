@@ -21,4 +21,4 @@ config :vmstats,
   interval: 10_000
 
 # Do not include metadata nor timestamps in development logs
-config :logger, :console, format: "[$level] $message\n"
+config :logger, :default_formatter, format: "[$level] $message\n"

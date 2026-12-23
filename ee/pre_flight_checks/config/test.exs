@@ -33,8 +33,6 @@ config :vmstats,
   interval: 10_000
 
 # Print only warnings and errors during test
-config :logger, level: :warn
+config :logger, level: :warning
 
-config :logger, :console,
-  level: :emergency,
-  format: "$time $metadata[$level] $message\n"
+config :logger, :default_handler, level: :emergency

@@ -9,12 +9,20 @@ defmodule PreFlightChecks.GRPC do
       start: {
         GRPC.Server.Supervisor,
         :start_link,
-        endpoints()
+        [options()]
       }
     }
   end
 
-  defp endpoints do
-    [{[PreFlightChecks.GRPC.Server, PreFlightChecks.GRPC.HealthCheck], 50_051}]
+  # The library accepts 4 MiB by default, which is less than a definition may have.
+  @max_body_size 16 * 1024 * 1024
+
+  defp options do
+    [
+      servers: [PreFlightChecks.GRPC.Server, PreFlightChecks.GRPC.HealthCheck],
+      port: 50_051,
+      max_body_size: @max_body_size,
+      start_server: true
+    ]
   end
 end

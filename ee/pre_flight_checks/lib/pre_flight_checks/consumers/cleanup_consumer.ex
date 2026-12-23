@@ -9,6 +9,8 @@ defmodule PreFlightChecks.Consumers.CleanupConsumer do
   use Tackle.Multiconsumer,
     url: Application.get_env(:pre_flight_checks, :amqp_url),
     service: "pre_flight_checks_hub",
+    # Each exchange keeps a queue of its own, named after the service and the exchange.
+    service_per_exchange: true,
     routes: [
       {"organization_exchange", "deleted", :handle_organization_messages},
       {"project_exchange", "deleted", :handle_project_messages}

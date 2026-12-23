@@ -694,7 +694,8 @@ defmodule PreFlightChecks.GRPC.ServerTest do
   defp send(%API.DestroyRequest{} = request), do: do_send(request, :destroy)
 
   defp do_send(request, fun) do
-    with {:ok, channel} <- GRPC.Stub.connect("#{@host}:#{@port}") do
+    with {:ok, channel} <-
+           GRPC.Stub.connect("#{@host}:#{@port}", adapter: GRPC.Client.Adapters.Mint) do
       apply(PFCService.Stub, fun, [channel, request])
     end
   end

@@ -222,7 +222,7 @@ defmodule PreFlightChecks.GRPC.WireTest do
         pre_flight_checks: %API.PreFlightChecks{project_pfc: checks}
       }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = GRPC.Stub.connect("localhost:50051", adapter: GRPC.Client.Adapters.Mint)
       assert {:ok, response} = API.PreFlightChecksService.Stub.apply(channel, request)
       assert response.status.code == :OK
       assert response.pre_flight_checks.project_pfc.commands == checks.commands

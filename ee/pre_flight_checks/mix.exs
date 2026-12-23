@@ -8,7 +8,7 @@ defmodule PreFlightChecks.MixProject do
     [
       app: :pre_flight_checks,
       version: "0.1.0",
-      elixir: "~> 1.13",
+      elixir: "~> 1.18",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
@@ -45,9 +45,13 @@ defmodule PreFlightChecks.MixProject do
       {:postgrex, "~> 0.20"},
       {:uuid, "~> 1.1"},
       {:vmstats, "~> 2.4"},
-      {:grpc, "0.5.0-beta.1", override: true},
-      {:amqp, "~> 1.2", override: true},
-      {:tackle, github: "renderedtext/ex-tackle"},
+      {:grpc, "~> 1.1"},
+      {:grpc_server, "~> 1.1"},
+      {:mint, "~> 1.9"},
+      {:protobuf, "~> 0.17.1"},
+      # ex-tackle still asks for amqp 3.x
+      {:amqp, "~> 4.1", override: true},
+      {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:util, github: "renderedtext/elixir-util"},
       {:log_tee, github: "renderedtext/log-tee"},
       # util asks for it without a version

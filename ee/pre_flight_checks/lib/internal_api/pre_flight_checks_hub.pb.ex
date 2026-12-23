@@ -1,8 +1,11 @@
 defmodule InternalApi.PreFlightChecksHub.PFCLevel do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
 
-  @type t :: integer | :ORGANIZATION | :PROJECT | :EVERYTHING
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.PreFlightChecksHub.PFCLevel",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :ORGANIZATION, 0
   field :PROJECT, 1
@@ -11,15 +14,11 @@ end
 
 defmodule InternalApi.PreFlightChecksHub.PreFlightChecks do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          organization_pfc: InternalApi.PreFlightChecksHub.OrganizationPFC.t() | nil,
-          project_pfc: InternalApi.PreFlightChecksHub.ProjectPFC.t() | nil
-        }
-
-  defstruct organization_pfc: nil,
-            project_pfc: nil
+  use Protobuf,
+    full_name: "InternalApi.PreFlightChecksHub.PreFlightChecks",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :organization_pfc, 1,
     type: InternalApi.PreFlightChecksHub.OrganizationPFC,
@@ -30,23 +29,11 @@ end
 
 defmodule InternalApi.PreFlightChecksHub.OrganizationPFC do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          commands: [String.t()],
-          secrets: [String.t()],
-          agent: InternalApi.PreFlightChecksHub.Agent.t() | nil,
-          requester_id: String.t(),
-          created_at: Google.Protobuf.Timestamp.t() | nil,
-          updated_at: Google.Protobuf.Timestamp.t() | nil
-        }
-
-  defstruct commands: [],
-            secrets: [],
-            agent: nil,
-            requester_id: "",
-            created_at: nil,
-            updated_at: nil
+  use Protobuf,
+    full_name: "InternalApi.PreFlightChecksHub.OrganizationPFC",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :commands, 1, repeated: true, type: :string
   field :secrets, 2, repeated: true, type: :string
@@ -58,23 +45,11 @@ end
 
 defmodule InternalApi.PreFlightChecksHub.ProjectPFC do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          commands: [String.t()],
-          secrets: [String.t()],
-          requester_id: String.t(),
-          created_at: Google.Protobuf.Timestamp.t() | nil,
-          updated_at: Google.Protobuf.Timestamp.t() | nil,
-          agent: InternalApi.PreFlightChecksHub.Agent.t() | nil
-        }
-
-  defstruct commands: [],
-            secrets: [],
-            requester_id: "",
-            created_at: nil,
-            updated_at: nil,
-            agent: nil
+  use Protobuf,
+    full_name: "InternalApi.PreFlightChecksHub.ProjectPFC",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :commands, 1, repeated: true, type: :string
   field :secrets, 2, repeated: true, type: :string
@@ -86,15 +61,11 @@ end
 
 defmodule InternalApi.PreFlightChecksHub.Agent do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          machine_type: String.t(),
-          os_image: String.t()
-        }
-
-  defstruct machine_type: "",
-            os_image: ""
+  use Protobuf,
+    full_name: "InternalApi.PreFlightChecksHub.Agent",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :machine_type, 1, type: :string, json_name: "machineType"
   field :os_image, 2, type: :string, json_name: "osImage"
@@ -102,17 +73,11 @@ end
 
 defmodule InternalApi.PreFlightChecksHub.DescribeRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          level: InternalApi.PreFlightChecksHub.PFCLevel.t(),
-          organization_id: String.t(),
-          project_id: String.t()
-        }
-
-  defstruct level: :ORGANIZATION,
-            organization_id: "",
-            project_id: ""
+  use Protobuf,
+    full_name: "InternalApi.PreFlightChecksHub.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :level, 1, type: InternalApi.PreFlightChecksHub.PFCLevel, enum: true
   field :organization_id, 2, type: :string, json_name: "organizationId"
@@ -121,15 +86,11 @@ end
 
 defmodule InternalApi.PreFlightChecksHub.DescribeResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t() | nil,
-          pre_flight_checks: InternalApi.PreFlightChecksHub.PreFlightChecks.t() | nil
-        }
-
-  defstruct status: nil,
-            pre_flight_checks: nil
+  use Protobuf,
+    full_name: "InternalApi.PreFlightChecksHub.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :status, 1, type: InternalApi.Status
 
@@ -140,21 +101,11 @@ end
 
 defmodule InternalApi.PreFlightChecksHub.ApplyRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          level: InternalApi.PreFlightChecksHub.PFCLevel.t(),
-          organization_id: String.t(),
-          project_id: String.t(),
-          requester_id: String.t(),
-          pre_flight_checks: InternalApi.PreFlightChecksHub.PreFlightChecks.t() | nil
-        }
-
-  defstruct level: :ORGANIZATION,
-            organization_id: "",
-            project_id: "",
-            requester_id: "",
-            pre_flight_checks: nil
+  use Protobuf,
+    full_name: "InternalApi.PreFlightChecksHub.ApplyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :level, 1, type: InternalApi.PreFlightChecksHub.PFCLevel, enum: true
   field :organization_id, 2, type: :string, json_name: "organizationId"
@@ -168,15 +119,11 @@ end
 
 defmodule InternalApi.PreFlightChecksHub.ApplyResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t() | nil,
-          pre_flight_checks: InternalApi.PreFlightChecksHub.PreFlightChecks.t() | nil
-        }
-
-  defstruct status: nil,
-            pre_flight_checks: nil
+  use Protobuf,
+    full_name: "InternalApi.PreFlightChecksHub.ApplyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :status, 1, type: InternalApi.Status
 
@@ -187,19 +134,11 @@ end
 
 defmodule InternalApi.PreFlightChecksHub.DestroyRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          level: InternalApi.PreFlightChecksHub.PFCLevel.t(),
-          organization_id: String.t(),
-          project_id: String.t(),
-          requester_id: String.t()
-        }
-
-  defstruct level: :ORGANIZATION,
-            organization_id: "",
-            project_id: "",
-            requester_id: ""
+  use Protobuf,
+    full_name: "InternalApi.PreFlightChecksHub.DestroyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :level, 1, type: InternalApi.PreFlightChecksHub.PFCLevel, enum: true
   field :organization_id, 2, type: :string, json_name: "organizationId"
@@ -209,20 +148,21 @@ end
 
 defmodule InternalApi.PreFlightChecksHub.DestroyResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t() | nil
-        }
-
-  defstruct status: nil
+  use Protobuf,
+    full_name: "InternalApi.PreFlightChecksHub.DestroyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :status, 1, type: InternalApi.Status
 end
 
 defmodule InternalApi.PreFlightChecksHub.PreFlightChecksService.Service do
   @moduledoc false
-  use GRPC.Service, name: "InternalApi.PreFlightChecksHub.PreFlightChecksService"
+
+  use GRPC.Service,
+    name: "InternalApi.PreFlightChecksHub.PreFlightChecksService",
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc :Describe,
       InternalApi.PreFlightChecksHub.DescribeRequest,
@@ -239,5 +179,6 @@ end
 
 defmodule InternalApi.PreFlightChecksHub.PreFlightChecksService.Stub do
   @moduledoc false
+
   use GRPC.Stub, service: InternalApi.PreFlightChecksHub.PreFlightChecksService.Service
 end
