@@ -13,7 +13,6 @@ defmodule PreFlightChecks.GRPC.Server do
   alias PreFlightChecks.GRPC.{Request, Response}
 
   use GRPC.Server, service: API.PreFlightChecksService.Service
-  require Logger
 
   @doc """
   Describes pre-flight checks for given organization and/or project

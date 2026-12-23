@@ -37,13 +37,12 @@ defmodule PreFlightChecks.GRPC.Response do
   """
   @spec success(proto(), keyword(pfc())) :: t()
   def success(response_module, pre_flight_checks) do
-    response_module.new(
-      status: InternalApi.Status.new(code: :OK),
-      pre_flight_checks:
-        API.PreFlightChecks.new(
-          organization_pfc: to_response_format(pre_flight_checks[:org_pfc]),
-          project_pfc: to_response_format(pre_flight_checks[:proj_pfc])
-        )
+    struct!(response_module,
+      status: %InternalApi.Status{code: :OK},
+      pre_flight_checks: %API.PreFlightChecks{
+        organization_pfc: to_response_format(pre_flight_checks[:org_pfc]),
+        project_pfc: to_response_format(pre_flight_checks[:proj_pfc])
+      }
     )
   end
 
@@ -52,22 +51,20 @@ defmodule PreFlightChecks.GRPC.Response do
   """
   @spec invalid_argument(proto(), Ecto.Changeset.t() | binary()) :: t()
   def invalid_argument(response_module, %Ecto.Changeset{} = changeset) do
-    response_module.new(
-      status:
-        InternalApi.Status.new(
-          code: :INVALID_ARGUMENT,
-          message: message_from_changeset(changeset)
-        )
+    struct!(response_module,
+      status: %InternalApi.Status{
+        code: :INVALID_ARGUMENT,
+        message: message_from_changeset(changeset)
+      }
     )
   end
 
   def invalid_argument(response_module, message) when is_binary(message) do
-    response_module.new(
-      status:
-        InternalApi.Status.new(
-          code: :INVALID_ARGUMENT,
-          message: message
-        )
+    struct!(response_module,
+      status: %InternalApi.Status{
+        code: :INVALID_ARGUMENT,
+        message: message
+      }
     )
   end
 
@@ -78,12 +75,11 @@ defmodule PreFlightChecks.GRPC.Response do
   def not_found(response_module, entity, entity_id) do
     message = "Pre-flight check for #{entity} \"#{entity_id}\" was not found"
 
-    response_module.new(
-      status:
-        InternalApi.Status.new(
-          code: :NOT_FOUND,
-          message: message
-        )
+    struct!(response_module,
+      status: %InternalApi.Status{
+        code: :NOT_FOUND,
+        message: message
+      }
     )
   end
 
@@ -92,38 +88,38 @@ defmodule PreFlightChecks.GRPC.Response do
   #
 
   defp to_response_format(%OrganizationPFC{definition: definition} = pfc) do
-    API.OrganizationPFC.new(
+    %API.OrganizationPFC{
       commands: definition.commands,
       secrets: definition.secrets,
       requester_id: pfc.requester_id,
       created_at: to_response_format(pfc.inserted_at),
       updated_at: to_response_format(pfc.updated_at)
-    )
+    }
   end
 
   defp to_response_format(%ProjectPFC{definition: definition} = pfc) do
-    API.ProjectPFC.new(
+    %API.ProjectPFC{
       commands: definition.commands,
       secrets: definition.secrets,
       requester_id: pfc.requester_id,
       created_at: to_response_format(pfc.inserted_at),
       updated_at: to_response_format(pfc.updated_at),
       agent: to_response_format(definition.agent)
-    )
+    }
   end
 
   defp to_response_format(%ProjectPFC.Definition.Agent{} = agent) do
-    API.Agent.new(
+    %API.Agent{
       machine_type: agent.machine_type,
       os_image: agent.os_image
-    )
+    }
   end
 
   defp to_response_format(%DateTime{} = dt) do
-    Google.Protobuf.Timestamp.new(
+    %Google.Protobuf.Timestamp{
       seconds: DateTime.to_unix(dt),
       nanos: elem(dt.microsecond, 0) * 1000
-    )
+    }
   end
 
   defp to_response_format(nil), do: nil

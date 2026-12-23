@@ -4,18 +4,18 @@ defmodule PreFlightChecks.GRPC.HealthCheck do
   """
 
   alias Grpc.Health.V1.Health.Service, as: HealthService
-  alias Grpc.Health.V1.{HealthCheckResponse, HealthCheckResponse.ServingStatus}
+  alias Grpc.Health.V1.HealthCheckResponse
   alias InternalApi.PreFlightChecksHub, as: API
   alias API.PreFlightChecksService, as: APIService
 
   use GRPC.Server, service: HealthService
 
   def check(_request, _) do
-    request = API.DescribeRequest.new()
+    request = %API.DescribeRequest{}
 
     with {:ok, channel} <- GRPC.Stub.connect("localhost:50051"),
          {:ok, _response} <- grpc_send(channel, request) do
-      HealthCheckResponse.new(status: ServingStatus.value(:SERVING))
+      %HealthCheckResponse{status: :SERVING}
     end
   end
 
