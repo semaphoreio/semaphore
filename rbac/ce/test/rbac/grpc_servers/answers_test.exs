@@ -16,6 +16,13 @@ defmodule Rbac.GrpcServers.AnswersTest do
 
   @invalid_uuid "Invalid uuid passed as an argument where uuid v4 was expected."
 
+  # A release loads all modules at start, a test run only when they are used. The answers need
+  # the names of the subject types, so without this a test depends on the ones before it.
+  setup_all do
+    Code.ensure_loaded!(InternalApi.RBAC.SubjectType)
+    :ok
+  end
+
   setup do
     names = fn request, _ ->
       %User.DescribeManyResponse{
