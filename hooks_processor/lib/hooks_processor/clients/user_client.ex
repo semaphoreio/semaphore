@@ -9,7 +9,8 @@ defmodule HooksProcessor.Clients.UserClient do
     UserService,
     DescribeRequest,
     DescribeByRepositoryProviderRequest,
-    DescribeByEmailRequest
+    DescribeByEmailRequest,
+    RepositoryProvider
   }
 
   alias Util.{Metrics, ToTuple}
@@ -62,7 +63,7 @@ defmodule HooksProcessor.Clients.UserClient do
   def describe_by_repository_provider(provider_uid, provider_type) do
     Metrics.benchmark("HooksProcessor.UserClient", ["describe_by_repository_provider"], fn ->
       %DescribeByRepositoryProviderRequest{
-        provider: %{
+        provider: %RepositoryProvider{
           type: provider_type(provider_type),
           uid: provider_uid
         }

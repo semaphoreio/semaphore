@@ -4,7 +4,7 @@ defmodule HooksProcessor.Clients.RepositoryClient do
   """
 
   alias HooksProcessor.Clients.GrpcConnection
-  alias InternalApi.Repository.{RepositoryService, DescribeRevisionRequest, VerifyWebhookSignatureRequest}
+  alias InternalApi.Repository.{RepositoryService, DescribeRevisionRequest, Revision, VerifyWebhookSignatureRequest}
 
   alias Util.{Metrics, ToTuple}
   alias LogTee, as: LT
@@ -23,7 +23,7 @@ defmodule HooksProcessor.Clients.RepositoryClient do
     Metrics.benchmark("HooksProcessor.RepositoryClient", ["describe_revision"], fn ->
       %DescribeRevisionRequest{
         repository_id: repository_id,
-        revision: %{reference: reference, commit_sha: commit_sha}
+        revision: %Revision{reference: reference, commit_sha: commit_sha}
       }
       |> do_describe_revision()
     end)

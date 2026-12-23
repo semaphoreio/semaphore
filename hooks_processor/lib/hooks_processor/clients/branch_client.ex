@@ -3,6 +3,7 @@ defmodule HooksProcessor.Clients.BranchClient do
   Module is used for communication with Branch service over gRPC.
   """
 
+  alias Google.Protobuf.Timestamp
   alias HooksProcessor.Clients.GrpcConnection
   alias InternalApi.Branch.{BranchService, FindOrCreateRequest, DescribeRequest, ArchiveRequest}
   alias Util.{Metrics, ToTuple}
@@ -127,12 +128,13 @@ defmodule HooksProcessor.Clients.BranchClient do
     |> do_archive()
   end
 
-  def datetime_to_timestamp(nil), do: %{seconds: 0, nanos: 0}
+  def datetime_to_timestamp(nil), do: %Timestamp{seconds: 0, nanos: 0}
 
   def datetime_to_timestamp(datetime = %DateTime{}) do
-    %{}
-    |> Map.put(:seconds, DateTime.to_unix(datetime, :second))
-    |> Map.put(:nanos, elem(datetime.microsecond, 0) * 1_000)
+    %Timestamp{
+      seconds: DateTime.to_unix(datetime, :second),
+      nanos: elem(datetime.microsecond, 0) * 1_000
+    }
   end
 
   def date_time_to_timestamps(_field_name, value), do: value

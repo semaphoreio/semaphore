@@ -28,7 +28,7 @@ defmodule HooksProcessor.Clients.WorkflowClient do
       service: provider_to_service_type(parsed_data.provider),
       definition_file: parsed_data.yml_file,
       label: label(parsed_data.branch_name),
-      repo: %{
+      repo: %ScheduleRequest.Repo{
         owner: parsed_data.owner,
         repo_name: parsed_data.repo_name,
         branch_name: parsed_data.branch_name,

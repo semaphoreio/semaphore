@@ -4,7 +4,7 @@ defmodule HooksProcessor.Clients.ProjectHubClient do
   """
 
   alias HooksProcessor.Clients.GrpcConnection
-  alias InternalApi.Projecthub.{ProjectService, DescribeRequest}
+  alias InternalApi.Projecthub.{ProjectService, DescribeRequest, RequestMeta}
   alias Util.{Metrics, ToTuple}
   alias LogTee, as: LT
 
@@ -30,7 +30,7 @@ defmodule HooksProcessor.Clients.ProjectHubClient do
     Metrics.benchmark("HooksProcessor.ProjectHubClient.describe", fn ->
       request = %DescribeRequest{
         id: project_id,
-        metadata: %{api_version: "", kind: "", req_id: "", org_id: "", user_id: ""}
+        metadata: %RequestMeta{api_version: "", kind: "", req_id: "", org_id: "", user_id: ""}
       }
 
       url()

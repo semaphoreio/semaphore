@@ -176,7 +176,7 @@ defmodule HooksProcessor.Hooks.Grpc.Server do
       wf_id: hook.wf_id,
       pipeline_id: hook.ppl_id,
       branch_id: hook.branch_id,
-      repo: %{
+      repo: %CreateBlankResponse.Repo{
         owner: get_in(hook.request, ["repository", "owner"]),
         repo_name: get_in(hook.request, ["repository", "name"]),
         branch_name: branch_name,
