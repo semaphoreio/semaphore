@@ -68,4 +68,8 @@ WORKDIR /app
 COPY --chown=default --from=builder /app/_build/prod/rel/badges/ .
 COPY assets assets
 
+# The limit of processes that older Erlang versions had. The table for the new default,
+# four times as many, takes about 10 MB.
+ENV ERL_AFLAGS="+P 262144"
+
 CMD ["/app/bin/badges", "start"]
