@@ -1,7 +1,11 @@
 defmodule InternalApi.Gofer.GitRefType do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Gofer.GitRefType",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:BRANCH, 0)
   field(:TAG, 1)
@@ -11,7 +15,11 @@ end
 defmodule InternalApi.Gofer.DeploymentTargetDescription.Access.Reason do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Gofer.DeploymentTargetDescription.Access.Reason",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:INTERNAL_ERROR, 0)
   field(:NO_REASON, 1)
@@ -25,7 +33,11 @@ end
 defmodule InternalApi.Gofer.TriggerEvent.ProcessingResult do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Gofer.TriggerEvent.ProcessingResult",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:PASSED, 0)
   field(:FAILED, 1)
@@ -34,7 +46,11 @@ end
 defmodule InternalApi.Gofer.ResponseStatus.ResponseCode do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Gofer.ResponseStatus.ResponseCode",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:OK, 0)
   field(:BAD_PARAM, 1)
@@ -49,7 +65,10 @@ end
 defmodule InternalApi.Gofer.CreateRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.CreateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:pipeline_id, 1, type: :string, json_name: "pipelineId")
   field(:targets, 2, repeated: true, type: InternalApi.Gofer.Target)
@@ -69,7 +88,10 @@ end
 defmodule InternalApi.Gofer.Target do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.Target",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:pipeline_path, 2, type: :string, json_name: "pipelinePath")
@@ -93,7 +115,10 @@ end
 defmodule InternalApi.Gofer.ParamEnvVar do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.ParamEnvVar",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:options, 2, repeated: true, type: :string)
@@ -105,7 +130,10 @@ end
 defmodule InternalApi.Gofer.AutoTriggerCond do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.AutoTriggerCond",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:result, 1, type: :string)
   field(:branch, 2, repeated: true, type: :string)
@@ -117,7 +145,10 @@ end
 defmodule InternalApi.Gofer.CreateResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.CreateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus, json_name: "responseStatus")
   field(:switch_id, 2, type: :string, json_name: "switchId")
@@ -126,7 +157,10 @@ end
 defmodule InternalApi.Gofer.DescribeRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:switch_id, 1, type: :string, json_name: "switchId")
   field(:events_per_target, 2, type: :int32, json_name: "eventsPerTarget")
@@ -136,7 +170,10 @@ end
 defmodule InternalApi.Gofer.DescribeResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus, json_name: "responseStatus")
   field(:switch_id, 2, type: :string, json_name: "switchId")
@@ -150,7 +187,10 @@ end
 defmodule InternalApi.Gofer.TargetDescription do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.TargetDescription",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:pipeline_path, 2, type: :string, json_name: "pipelinePath")
@@ -182,7 +222,10 @@ end
 defmodule InternalApi.Gofer.DeploymentTargetDescription.Access do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.DeploymentTargetDescription.Access",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:allowed, 1, type: :bool)
   field(:reason, 2, type: InternalApi.Gofer.DeploymentTargetDescription.Access.Reason, enum: true)
@@ -192,7 +235,10 @@ end
 defmodule InternalApi.Gofer.DeploymentTargetDescription do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.DeploymentTargetDescription",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:target_id, 1, type: :string, json_name: "targetId")
   field(:target_name, 2, type: :string, json_name: "targetName")
@@ -202,7 +248,10 @@ end
 defmodule InternalApi.Gofer.TriggerEvent do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.TriggerEvent",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:target_name, 1, type: :string, json_name: "targetName")
   field(:triggered_at, 2, type: Google.Protobuf.Timestamp, json_name: "triggeredAt")
@@ -231,7 +280,10 @@ end
 defmodule InternalApi.Gofer.DescribeManyRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.DescribeManyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:switch_ids, 1, repeated: true, type: :string, json_name: "switchIds")
   field(:events_per_target, 2, type: :int32, json_name: "eventsPerTarget")
@@ -241,7 +293,10 @@ end
 defmodule InternalApi.Gofer.DescribeManyResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.DescribeManyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus, json_name: "responseStatus")
   field(:switches, 2, repeated: true, type: InternalApi.Gofer.SwitchDetails)
@@ -250,7 +305,10 @@ end
 defmodule InternalApi.Gofer.SwitchDetails do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.SwitchDetails",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:switch_id, 1, type: :string, json_name: "switchId")
   field(:ppl_id, 2, type: :string, json_name: "pplId")
@@ -263,7 +321,10 @@ end
 defmodule InternalApi.Gofer.ListTriggerEventsRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.ListTriggerEventsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:switch_id, 1, type: :string, json_name: "switchId")
   field(:target_name, 2, type: :string, json_name: "targetName")
@@ -274,7 +335,10 @@ end
 defmodule InternalApi.Gofer.ListTriggerEventsResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.ListTriggerEventsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus, json_name: "responseStatus")
 
@@ -293,7 +357,10 @@ end
 defmodule InternalApi.Gofer.PipelineDoneRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.PipelineDoneRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:switch_id, 1, type: :string, json_name: "switchId")
   field(:result, 2, type: :string)
@@ -303,7 +370,10 @@ end
 defmodule InternalApi.Gofer.PipelineDoneResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.PipelineDoneResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus, json_name: "responseStatus")
 end
@@ -311,7 +381,10 @@ end
 defmodule InternalApi.Gofer.TriggerRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.TriggerRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:switch_id, 1, type: :string, json_name: "switchId")
   field(:target_name, 2, type: :string, json_name: "targetName")
@@ -329,7 +402,10 @@ end
 defmodule InternalApi.Gofer.EnvVariable do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.EnvVariable",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:value, 2, type: :string)
@@ -338,7 +414,10 @@ end
 defmodule InternalApi.Gofer.TriggerResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.TriggerResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus, json_name: "responseStatus")
 end
@@ -346,13 +425,19 @@ end
 defmodule InternalApi.Gofer.VersionRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.VersionRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Gofer.VersionResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.VersionResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:version, 1, type: :string)
 end
@@ -360,7 +445,10 @@ end
 defmodule InternalApi.Gofer.ResponseStatus do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Gofer.ResponseStatus",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:code, 1, type: InternalApi.Gofer.ResponseStatus.ResponseCode, enum: true)
   field(:message, 2, type: :string)
@@ -369,7 +457,7 @@ end
 defmodule InternalApi.Gofer.Switch.Service do
   @moduledoc false
 
-  use GRPC.Service, name: "InternalApi.Gofer.Switch", protoc_gen_elixir_version: "0.12.0"
+  use GRPC.Service, name: "InternalApi.Gofer.Switch", protoc_gen_elixir_version: "0.17.1"
 
   rpc(:Create, InternalApi.Gofer.CreateRequest, InternalApi.Gofer.CreateResponse)
 

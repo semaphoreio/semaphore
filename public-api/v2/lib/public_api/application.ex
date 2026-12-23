@@ -16,6 +16,9 @@ defmodule PublicAPI.Application do
     provider = Application.fetch_env!(:public_api, :feature_provider)
     FeatureProvider.init(provider)
 
+    # the gRPC client writes two debug lines for each call
+    Logger.put_application_level(:grpc, :info)
+
     # See http://elixir-lang.org/docs/stable/elixir/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: PublicAPI.Supervisor, max_restarts: 1000]

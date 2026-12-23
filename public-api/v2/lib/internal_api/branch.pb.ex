@@ -1,7 +1,11 @@
 defmodule InternalApi.Branch.Branch.Type do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Branch.Branch.Type",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:BRANCH, 0)
   field(:TAG, 1)
@@ -11,7 +15,10 @@ end
 defmodule InternalApi.Branch.DescribeRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Branch.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:branch_id, 1, type: :string, json_name: "branchId")
   field(:branch_name, 2, type: :string, json_name: "branchName")
@@ -21,7 +28,10 @@ end
 defmodule InternalApi.Branch.DescribeResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Branch.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:branch, 12, type: InternalApi.Branch.Branch)
@@ -40,7 +50,10 @@ end
 defmodule InternalApi.Branch.ListRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Branch.ListRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:project_id, 1, type: :string, json_name: "projectId")
   field(:page, 2, type: :int32)
@@ -53,7 +66,10 @@ end
 defmodule InternalApi.Branch.ListResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Branch.ListResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:branches, 2, repeated: true, type: InternalApi.Branch.Branch)
@@ -66,7 +82,10 @@ end
 defmodule InternalApi.Branch.FindOrCreateRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Branch.FindOrCreateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:project_id, 1, type: :string, json_name: "projectId")
   field(:repository_id, 2, type: :string, json_name: "repositoryId")
@@ -80,7 +99,10 @@ end
 defmodule InternalApi.Branch.FindOrCreateResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Branch.FindOrCreateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:branch, 2, type: InternalApi.Branch.Branch)
@@ -89,7 +111,10 @@ end
 defmodule InternalApi.Branch.ArchiveRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Branch.ArchiveRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:branch_id, 1, type: :string, json_name: "branchId")
   field(:requested_at, 2, type: Google.Protobuf.Timestamp, json_name: "requestedAt")
@@ -98,7 +123,10 @@ end
 defmodule InternalApi.Branch.ArchiveResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Branch.ArchiveResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
 end
@@ -106,7 +134,10 @@ end
 defmodule InternalApi.Branch.FilterRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Branch.FilterRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:project_id, 1, type: :string, json_name: "projectId")
   field(:name_contains, 2, type: :string, json_name: "nameContains")
@@ -117,7 +148,10 @@ end
 defmodule InternalApi.Branch.FilterResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Branch.FilterResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:branches, 1, repeated: true, type: InternalApi.Branch.Branch)
 
@@ -136,7 +170,10 @@ end
 defmodule InternalApi.Branch.Branch do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Branch.Branch",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 2, type: :string)
   field(:name, 3, type: :string)
@@ -153,7 +190,7 @@ end
 defmodule InternalApi.Branch.BranchService.Service do
   @moduledoc false
 
-  use GRPC.Service, name: "InternalApi.Branch.BranchService", protoc_gen_elixir_version: "0.12.0"
+  use GRPC.Service, name: "InternalApi.Branch.BranchService", protoc_gen_elixir_version: "0.17.1"
 
   rpc(:Describe, InternalApi.Branch.DescribeRequest, InternalApi.Branch.DescribeResponse)
 

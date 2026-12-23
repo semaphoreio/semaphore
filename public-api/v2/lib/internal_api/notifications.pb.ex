@@ -1,7 +1,11 @@
 defmodule InternalApi.Notifications.Notification.Rule.Filter.State do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Notifications.Notification.Rule.Filter.State",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:STARTED, 0)
   field(:FINISHED, 1)
@@ -10,7 +14,11 @@ end
 defmodule InternalApi.Notifications.Notification.Rule.Filter.Results do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Notifications.Notification.Rule.Filter.Results",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:PASSED, 0)
   field(:STOPPED, 1)
@@ -21,7 +29,11 @@ end
 defmodule InternalApi.Notifications.Notification.Rule.Notify.Status do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Notifications.Notification.Rule.Notify.Status",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:ACTIVE, 0)
   field(:INACTIVE, 1)
@@ -30,7 +42,11 @@ end
 defmodule InternalApi.Notifications.ListRequest.Order do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Notifications.ListRequest.Order",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:BY_NAME_ASC, 0)
 end
@@ -38,7 +54,10 @@ end
 defmodule InternalApi.Notifications.RequestMeta do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.RequestMeta",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:org_id, 1, type: :string, json_name: "orgId")
   field(:user_id, 2, type: :string, json_name: "userId")
@@ -47,7 +66,10 @@ end
 defmodule InternalApi.Notifications.Notification.Rule.Filter do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule.Filter",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:projects, 1, repeated: true, type: :string)
   field(:branches, 2, repeated: true, type: :string)
@@ -72,7 +94,10 @@ end
 defmodule InternalApi.Notifications.Notification.Rule.Notify.Slack do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule.Notify.Slack",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:endpoint, 1, type: :string)
   field(:channels, 2, repeated: true, type: :string)
@@ -83,7 +108,10 @@ end
 defmodule InternalApi.Notifications.Notification.Rule.Notify.Email do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule.Notify.Email",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:subject, 1, type: :string)
   field(:cc, 2, repeated: true, type: :string)
@@ -95,7 +123,10 @@ end
 defmodule InternalApi.Notifications.Notification.Rule.Notify.Webhook do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule.Notify.Webhook",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:endpoint, 1, type: :string)
   field(:timeout, 2, type: :int32)
@@ -108,7 +139,10 @@ end
 defmodule InternalApi.Notifications.Notification.Rule.Notify do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule.Notify",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:slack, 1, type: InternalApi.Notifications.Notification.Rule.Notify.Slack)
   field(:email, 2, type: InternalApi.Notifications.Notification.Rule.Notify.Email)
@@ -118,7 +152,10 @@ end
 defmodule InternalApi.Notifications.Notification.Rule do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:filter, 2, type: InternalApi.Notifications.Notification.Rule.Filter)
@@ -128,7 +165,10 @@ end
 defmodule InternalApi.Notifications.Notification.Status.Failure do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Status.Failure",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:time, 1, type: :int64)
   field(:message, 2, type: :string)
@@ -137,7 +177,10 @@ end
 defmodule InternalApi.Notifications.Notification.Status do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Status",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:failures, 1, repeated: true, type: InternalApi.Notifications.Notification.Status.Failure)
 end
@@ -145,7 +188,10 @@ end
 defmodule InternalApi.Notifications.Notification do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:id, 2, type: :string)
@@ -160,7 +206,10 @@ end
 defmodule InternalApi.Notifications.ListRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.ListRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Notifications.RequestMeta)
   field(:page_size, 2, type: :int32, json_name: "pageSize")
@@ -171,7 +220,10 @@ end
 defmodule InternalApi.Notifications.ListResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.ListResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:notifications, 1, repeated: true, type: InternalApi.Notifications.Notification)
   field(:next_page_token, 2, type: :string, json_name: "nextPageToken")
@@ -180,7 +232,10 @@ end
 defmodule InternalApi.Notifications.DescribeRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Notifications.RequestMeta)
   field(:id, 2, type: :string)
@@ -190,7 +245,10 @@ end
 defmodule InternalApi.Notifications.DescribeResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:notification, 1, type: InternalApi.Notifications.Notification)
 end
@@ -198,7 +256,10 @@ end
 defmodule InternalApi.Notifications.CreateRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.CreateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Notifications.RequestMeta)
   field(:notification, 2, type: InternalApi.Notifications.Notification)
@@ -207,7 +268,10 @@ end
 defmodule InternalApi.Notifications.CreateResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.CreateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:notification, 1, type: InternalApi.Notifications.Notification)
 end
@@ -215,7 +279,10 @@ end
 defmodule InternalApi.Notifications.UpdateRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.UpdateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Notifications.RequestMeta)
   field(:id, 2, type: :string)
@@ -226,7 +293,10 @@ end
 defmodule InternalApi.Notifications.UpdateResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.UpdateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:notification, 1, type: InternalApi.Notifications.Notification)
 end
@@ -234,7 +304,10 @@ end
 defmodule InternalApi.Notifications.DestroyRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.DestroyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Notifications.RequestMeta)
   field(:id, 2, type: :string)
@@ -244,7 +317,10 @@ end
 defmodule InternalApi.Notifications.DestroyResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Notifications.DestroyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 1, type: :string)
 end
@@ -254,7 +330,7 @@ defmodule InternalApi.Notifications.NotificationsApi.Service do
 
   use GRPC.Service,
     name: "InternalApi.Notifications.NotificationsApi",
-    protoc_gen_elixir_version: "0.12.0"
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc(:List, InternalApi.Notifications.ListRequest, InternalApi.Notifications.ListResponse)
 

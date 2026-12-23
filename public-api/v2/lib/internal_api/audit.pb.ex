@@ -1,7 +1,11 @@
 defmodule InternalApi.Audit.StreamProvider do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Audit.StreamProvider",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:S3, 0)
 end
@@ -9,7 +13,11 @@ end
 defmodule InternalApi.Audit.StreamStatus do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Audit.StreamStatus",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:ACTIVE, 0)
   field(:PAUSED, 1)
@@ -18,7 +26,11 @@ end
 defmodule InternalApi.Audit.PaginatedListRequest.Direction do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Audit.PaginatedListRequest.Direction",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:NEXT, 0)
   field(:PREVIOUS, 1)
@@ -27,7 +39,11 @@ end
 defmodule InternalApi.Audit.ListStreamLogsRequest.Direction do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Audit.ListStreamLogsRequest.Direction",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:NEXT, 0)
   field(:PREVIOUS, 1)
@@ -36,7 +52,11 @@ end
 defmodule InternalApi.Audit.S3StreamConfig.Type do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Audit.S3StreamConfig.Type",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:USER, 0)
   field(:INSTANCE_ROLE, 1)
@@ -45,7 +65,11 @@ end
 defmodule InternalApi.Audit.Event.Resource do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Audit.Event.Resource",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:Project, 0)
   field(:User, 1)
@@ -73,7 +97,11 @@ end
 defmodule InternalApi.Audit.Event.Operation do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Audit.Event.Operation",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:Added, 0)
   field(:Removed, 1)
@@ -90,7 +118,11 @@ end
 defmodule InternalApi.Audit.Event.Medium do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Audit.Event.Medium",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:Web, 0)
   field(:API, 1)
@@ -101,7 +133,10 @@ end
 defmodule InternalApi.Audit.ListRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.ListRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:org_id, 1, type: :string, json_name: "orgId")
   field(:all_events_in_operation, 2, type: :bool, json_name: "allEventsInOperation")
@@ -110,7 +145,10 @@ end
 defmodule InternalApi.Audit.ListResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.ListResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:events, 1, repeated: true, type: InternalApi.Audit.Event)
 end
@@ -118,7 +156,10 @@ end
 defmodule InternalApi.Audit.PaginatedListRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.PaginatedListRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:org_id, 1, type: :string, json_name: "orgId")
   field(:page_size, 2, type: :int32, json_name: "pageSize")
@@ -129,7 +170,10 @@ end
 defmodule InternalApi.Audit.PaginatedListResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.PaginatedListResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:events, 1, repeated: true, type: InternalApi.Audit.Event)
   field(:next_page_token, 2, type: :string, json_name: "nextPageToken")
@@ -139,7 +183,10 @@ end
 defmodule InternalApi.Audit.ListStreamLogsRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.ListStreamLogsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:org_id, 1, type: :string, json_name: "orgId")
   field(:page_size, 2, type: :int32, json_name: "pageSize")
@@ -150,7 +197,10 @@ end
 defmodule InternalApi.Audit.ListStreamLogsResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.ListStreamLogsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:stream_logs, 1,
     repeated: true,
@@ -165,7 +215,10 @@ end
 defmodule InternalApi.Audit.StreamLog do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.StreamLog",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:timestamp, 1, type: Google.Protobuf.Timestamp)
   field(:error_message, 2, type: :string, json_name: "errorMessage")
@@ -186,7 +239,10 @@ end
 defmodule InternalApi.Audit.Stream do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.Stream",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:org_id, 1, type: :string, json_name: "orgId")
   field(:provider, 2, type: InternalApi.Audit.StreamProvider, enum: true)
@@ -197,7 +253,10 @@ end
 defmodule InternalApi.Audit.EditMeta do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.EditMeta",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:created_at, 1, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:updated_at, 2, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
@@ -209,7 +268,10 @@ end
 defmodule InternalApi.Audit.S3StreamConfig do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.S3StreamConfig",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:bucket, 1, type: :string)
   field(:key_id, 2, type: :string, json_name: "keyId")
@@ -222,7 +284,10 @@ end
 defmodule InternalApi.Audit.TestStreamRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.TestStreamRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
 end
@@ -230,7 +295,10 @@ end
 defmodule InternalApi.Audit.TestStreamResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.TestStreamResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:success, 1, type: :bool)
   field(:message, 2, type: :string)
@@ -239,7 +307,10 @@ end
 defmodule InternalApi.Audit.CreateStreamRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.CreateStreamRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
   field(:user_id, 2, type: :string, json_name: "userId")
@@ -248,7 +319,10 @@ end
 defmodule InternalApi.Audit.CreateStreamResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.CreateStreamResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
   field(:meta, 2, type: InternalApi.Audit.EditMeta)
@@ -257,7 +331,10 @@ end
 defmodule InternalApi.Audit.DescribeStreamRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.DescribeStreamRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:org_id, 1, type: :string, json_name: "orgId")
 end
@@ -265,7 +342,10 @@ end
 defmodule InternalApi.Audit.DescribeStreamResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.DescribeStreamResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
   field(:meta, 2, type: InternalApi.Audit.EditMeta)
@@ -274,7 +354,10 @@ end
 defmodule InternalApi.Audit.UpdateStreamRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.UpdateStreamRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
   field(:user_id, 2, type: :string, json_name: "userId")
@@ -283,7 +366,10 @@ end
 defmodule InternalApi.Audit.UpdateStreamResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.UpdateStreamResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
   field(:meta, 2, type: InternalApi.Audit.EditMeta)
@@ -292,7 +378,10 @@ end
 defmodule InternalApi.Audit.DestroyStreamRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.DestroyStreamRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:org_id, 1, type: :string, json_name: "orgId")
 end
@@ -300,7 +389,10 @@ end
 defmodule InternalApi.Audit.SetStreamStateRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.SetStreamStateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:org_id, 1, type: :string, json_name: "orgId")
   field(:status, 2, type: InternalApi.Audit.StreamStatus, enum: true)
@@ -310,7 +402,10 @@ end
 defmodule InternalApi.Audit.Event do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Audit.Event",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:resource, 1, type: InternalApi.Audit.Event.Resource, enum: true)
   field(:operation, 2, type: InternalApi.Audit.Event.Operation, enum: true)
@@ -330,7 +425,7 @@ end
 defmodule InternalApi.Audit.AuditService.Service do
   @moduledoc false
 
-  use GRPC.Service, name: "InternalApi.Audit.AuditService", protoc_gen_elixir_version: "0.12.0"
+  use GRPC.Service, name: "InternalApi.Audit.AuditService", protoc_gen_elixir_version: "0.17.1"
 
   rpc(:List, InternalApi.Audit.ListRequest, InternalApi.Audit.ListResponse)
 

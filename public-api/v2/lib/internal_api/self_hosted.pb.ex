@@ -1,7 +1,11 @@
 defmodule InternalApi.SelfHosted.Agent.State do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.SelfHosted.Agent.State",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:WAITING_FOR_JOB, 0)
   field(:RUNNING_JOB, 1)
@@ -10,7 +14,11 @@ end
 defmodule InternalApi.SelfHosted.AgentNameSettings.AssignmentOrigin do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.SelfHosted.AgentNameSettings.AssignmentOrigin",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:ASSIGNMENT_ORIGIN_UNSPECIFIED, 0)
   field(:ASSIGNMENT_ORIGIN_AGENT, 1)
@@ -20,7 +28,10 @@ end
 defmodule InternalApi.SelfHosted.AgentType do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.AgentType",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:name, 2, type: :string)
@@ -38,7 +49,10 @@ end
 defmodule InternalApi.SelfHosted.Agent do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.Agent",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:version, 2, type: :string)
@@ -59,7 +73,10 @@ end
 defmodule InternalApi.SelfHosted.CreateRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.CreateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:name, 2, type: :string)
@@ -74,7 +91,10 @@ end
 defmodule InternalApi.SelfHosted.AgentNameSettings.AWS do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.AgentNameSettings.AWS",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:account_id, 2, type: :string, json_name: "accountId")
   field(:role_name_patterns, 3, type: :string, json_name: "roleNamePatterns")
@@ -83,7 +103,10 @@ end
 defmodule InternalApi.SelfHosted.AgentNameSettings do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.AgentNameSettings",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:assignment_origin, 1,
     type: InternalApi.SelfHosted.AgentNameSettings.AssignmentOrigin,
@@ -98,7 +121,10 @@ end
 defmodule InternalApi.SelfHosted.CreateResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.CreateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:agent_type, 1, type: InternalApi.SelfHosted.AgentType, json_name: "agentType")
   field(:agent_registration_token, 2, type: :string, json_name: "agentRegistrationToken")
@@ -107,7 +133,10 @@ end
 defmodule InternalApi.SelfHosted.UpdateRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.UpdateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:name, 2, type: :string)
@@ -118,7 +147,10 @@ end
 defmodule InternalApi.SelfHosted.UpdateResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.UpdateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:agent_type, 1, type: InternalApi.SelfHosted.AgentType, json_name: "agentType")
 end
@@ -126,7 +158,10 @@ end
 defmodule InternalApi.SelfHosted.DescribeRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:name, 2, type: :string)
@@ -135,7 +170,10 @@ end
 defmodule InternalApi.SelfHosted.DescribeResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:agent_type, 1, type: InternalApi.SelfHosted.AgentType, json_name: "agentType")
 end
@@ -143,7 +181,10 @@ end
 defmodule InternalApi.SelfHosted.DescribeAgentRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.DescribeAgentRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:name, 2, type: :string)
@@ -152,7 +193,10 @@ end
 defmodule InternalApi.SelfHosted.DescribeAgentResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.DescribeAgentResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:agent, 1, type: InternalApi.SelfHosted.Agent)
 end
@@ -160,7 +204,10 @@ end
 defmodule InternalApi.SelfHosted.ListRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.ListRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:page, 2, type: :int32)
@@ -169,7 +216,10 @@ end
 defmodule InternalApi.SelfHosted.ListResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.ListResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:agent_types, 1,
     repeated: true,
@@ -185,7 +235,10 @@ end
 defmodule InternalApi.SelfHosted.ListKeysetRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.ListKeysetRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:cursor, 2, type: :string)
@@ -195,7 +248,10 @@ end
 defmodule InternalApi.SelfHosted.ListKeysetResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.ListKeysetResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:agent_types, 1,
     repeated: true,
@@ -209,7 +265,10 @@ end
 defmodule InternalApi.SelfHosted.ListAgentsRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.ListAgentsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:agent_type_name, 2, type: :string, json_name: "agentTypeName")
@@ -221,7 +280,10 @@ end
 defmodule InternalApi.SelfHosted.ListAgentsResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.ListAgentsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:agents, 1, repeated: true, type: InternalApi.SelfHosted.Agent)
   field(:total_count, 2, type: :int32, json_name: "totalCount")
@@ -233,7 +295,10 @@ end
 defmodule InternalApi.SelfHosted.OccupyAgentRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.OccupyAgentRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:job_id, 2, type: :string, json_name: "jobId")
@@ -243,7 +308,10 @@ end
 defmodule InternalApi.SelfHosted.OccupyAgentResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.OccupyAgentResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:agent_id, 1, type: :string, json_name: "agentId")
   field(:agent_name, 2, type: :string, json_name: "agentName")
@@ -252,7 +320,10 @@ end
 defmodule InternalApi.SelfHosted.ReleaseAgentRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.ReleaseAgentRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:agent_type, 2, type: :string, json_name: "agentType")
@@ -262,13 +333,19 @@ end
 defmodule InternalApi.SelfHosted.ReleaseAgentResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.ReleaseAgentResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.SelfHosted.DisableAgentRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.DisableAgentRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:agent_type, 2, type: :string, json_name: "agentType")
@@ -278,13 +355,19 @@ end
 defmodule InternalApi.SelfHosted.DisableAgentResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.DisableAgentResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.SelfHosted.DisableAllAgentsRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.DisableAllAgentsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:agent_type, 2, type: :string, json_name: "agentType")
@@ -294,13 +377,19 @@ end
 defmodule InternalApi.SelfHosted.DisableAllAgentsResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.DisableAllAgentsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.SelfHosted.DeleteAgentTypeRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.DeleteAgentTypeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:name, 2, type: :string)
@@ -309,13 +398,19 @@ end
 defmodule InternalApi.SelfHosted.DeleteAgentTypeResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.DeleteAgentTypeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.SelfHosted.StopJobRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.StopJobRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:agent_type, 2, type: :string, json_name: "agentType")
@@ -325,13 +420,19 @@ end
 defmodule InternalApi.SelfHosted.StopJobResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.StopJobResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.SelfHosted.ResetTokenRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.ResetTokenRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:organization_id, 1, type: :string, json_name: "organizationId")
   field(:agent_type, 2, type: :string, json_name: "agentType")
@@ -342,7 +443,10 @@ end
 defmodule InternalApi.SelfHosted.ResetTokenResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.SelfHosted.ResetTokenResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:token, 1, type: :string)
 end
@@ -352,7 +456,7 @@ defmodule InternalApi.SelfHosted.SelfHostedAgents.Service do
 
   use GRPC.Service,
     name: "InternalApi.SelfHosted.SelfHostedAgents",
-    protoc_gen_elixir_version: "0.12.0"
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc(:Create, InternalApi.SelfHosted.CreateRequest, InternalApi.SelfHosted.CreateResponse)
 

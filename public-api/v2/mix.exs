@@ -7,7 +7,7 @@ defmodule PublicAPI.Mixfile do
     [
       app: :public_api,
       version: "0.1.0",
-      elixir: "~> 1.15",
+      elixir: "~> 1.18",
       elixirc_paths: elixirc_paths(Mix.env()),
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
@@ -40,8 +40,10 @@ defmodule PublicAPI.Mixfile do
   # Type "mix help deps" for more examples and options
   defp deps do
     [
-      {:grpc, "~> 0.3"},
-      {:protobuf, "~> 0.12.0"},
+      # grpc_mock still asks for grpc 0.x
+      {:grpc, "~> 1.1", override: true},
+      {:grpc_server, "~> 1.1", only: [:dev, :test]},
+      {:protobuf, "~> 0.17.1", override: true},
       {:plug_cowboy, "~> 2.8.1"},
       {:cowboy, "~> 2.21.0"},
       {:cowlib, "~> 2.22.0"},

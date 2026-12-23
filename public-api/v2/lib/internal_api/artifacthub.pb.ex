@@ -1,7 +1,11 @@
 defmodule InternalApi.Artifacthub.CountArtifactsRequest.Category do
   @moduledoc false
 
-  use Protobuf, enum: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Artifacthub.CountArtifactsRequest.Category",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:PROJECT, 0)
   field(:WORKFLOW, 1)
@@ -11,19 +15,28 @@ end
 defmodule InternalApi.Artifacthub.HealthCheckRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.HealthCheckRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Artifacthub.HealthCheckResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.HealthCheckResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Artifacthub.RetentionPolicy.RetentionPolicyRule do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.RetentionPolicy.RetentionPolicyRule",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:selector, 1, type: :string)
   field(:age, 2, type: :int64)
@@ -32,7 +45,10 @@ end
 defmodule InternalApi.Artifacthub.RetentionPolicy do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.RetentionPolicy",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:project_level_retention_policies, 1,
     repeated: true,
@@ -63,7 +79,10 @@ end
 defmodule InternalApi.Artifacthub.UpdateRetentionPolicyRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.UpdateRetentionPolicyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:artifact_id, 1, type: :string, json_name: "artifactId")
 
@@ -76,7 +95,10 @@ end
 defmodule InternalApi.Artifacthub.UpdateRetentionPolicyResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.UpdateRetentionPolicyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:retention_policy, 1,
     type: InternalApi.Artifacthub.RetentionPolicy,
@@ -87,7 +109,10 @@ end
 defmodule InternalApi.Artifacthub.CreateRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.CreateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:request_token, 1, type: :string, json_name: "requestToken")
 
@@ -100,7 +125,10 @@ end
 defmodule InternalApi.Artifacthub.CreateResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.CreateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:artifact, 1, type: InternalApi.Artifacthub.Artifact)
 end
@@ -108,7 +136,10 @@ end
 defmodule InternalApi.Artifacthub.DescribeRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:artifact_id, 1, type: :string, json_name: "artifactId")
   field(:include_retention_policy, 2, type: :bool, json_name: "includeRetentionPolicy")
@@ -117,7 +148,10 @@ end
 defmodule InternalApi.Artifacthub.DescribeResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:artifact, 1, type: InternalApi.Artifacthub.Artifact)
 
@@ -130,7 +164,10 @@ end
 defmodule InternalApi.Artifacthub.DestroyRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.DestroyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:artifact_id, 1, type: :string, json_name: "artifactId")
 end
@@ -138,13 +175,19 @@ end
 defmodule InternalApi.Artifacthub.DestroyResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.DestroyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Artifacthub.ListPathRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.ListPathRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:artifact_id, 1, type: :string, json_name: "artifactId")
   field(:path, 2, type: :string)
@@ -154,7 +197,10 @@ end
 defmodule InternalApi.Artifacthub.ListPathResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.ListPathResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:items, 1, repeated: true, type: InternalApi.Artifacthub.ListItem)
 end
@@ -162,7 +208,10 @@ end
 defmodule InternalApi.Artifacthub.DeletePathRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.DeletePathRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:artifact_id, 1, type: :string, json_name: "artifactId")
   field(:path, 2, type: :string)
@@ -171,25 +220,37 @@ end
 defmodule InternalApi.Artifacthub.DeletePathResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.DeletePathResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Artifacthub.CleanupRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.CleanupRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Artifacthub.CleanupResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.CleanupResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Artifacthub.GetSignedURLRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.GetSignedURLRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:artifact_id, 1, type: :string, json_name: "artifactId")
   field(:path, 2, type: :string)
@@ -199,7 +260,10 @@ end
 defmodule InternalApi.Artifacthub.GetSignedURLResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.GetSignedURLResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:url, 1, type: :string)
 end
@@ -207,7 +271,10 @@ end
 defmodule InternalApi.Artifacthub.ListBucketsRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.ListBucketsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:ids, 1, repeated: true, type: :string)
 end
@@ -215,7 +282,11 @@ end
 defmodule InternalApi.Artifacthub.ListBucketsResponse.BucketNamesForIdsEntry do
   @moduledoc false
 
-  use Protobuf, map: true, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.ListBucketsResponse.BucketNamesForIdsEntry",
+    map: true,
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:key, 1, type: :string)
   field(:value, 2, type: :string)
@@ -224,7 +295,10 @@ end
 defmodule InternalApi.Artifacthub.ListBucketsResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.ListBucketsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:bucket_names_for_ids, 1,
     repeated: true,
@@ -237,7 +311,10 @@ end
 defmodule InternalApi.Artifacthub.CountArtifactsRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.CountArtifactsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:category, 1, type: InternalApi.Artifacthub.CountArtifactsRequest.Category, enum: true)
   field(:category_id, 2, type: :string, json_name: "categoryId")
@@ -247,7 +324,10 @@ end
 defmodule InternalApi.Artifacthub.CountArtifactsResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.CountArtifactsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:artifact_count, 5, type: :int32, json_name: "artifactCount")
 end
@@ -255,13 +335,19 @@ end
 defmodule InternalApi.Artifacthub.CountBucketsRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.CountBucketsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Artifacthub.CountBucketsResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.CountBucketsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:bucket_count, 1, type: :int32, json_name: "bucketCount")
 end
@@ -269,7 +355,10 @@ end
 defmodule InternalApi.Artifacthub.UpdateCORSRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.UpdateCORSRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:bucket_name, 1, type: :string, json_name: "bucketName")
 end
@@ -277,7 +366,10 @@ end
 defmodule InternalApi.Artifacthub.UpdateCORSResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.UpdateCORSResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:next_bucket_name, 1, type: :string, json_name: "nextBucketName")
 end
@@ -285,7 +377,10 @@ end
 defmodule InternalApi.Artifacthub.ListItem do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.ListItem",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:is_directory, 2, type: :bool, json_name: "isDirectory")
@@ -295,7 +390,10 @@ end
 defmodule InternalApi.Artifacthub.Artifact do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.Artifact",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 1, type: :string)
   field(:bucket_name, 2, type: :string, json_name: "bucketName")
@@ -305,7 +403,10 @@ end
 defmodule InternalApi.Artifacthub.GenerateTokenRequest do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.GenerateTokenRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:artifact_id, 1, type: :string, json_name: "artifactId")
   field(:job_id, 2, type: :string, json_name: "jobId")
@@ -317,7 +418,10 @@ end
 defmodule InternalApi.Artifacthub.GenerateTokenResponse do
   @moduledoc false
 
-  use Protobuf, syntax: :proto3, protoc_gen_elixir_version: "0.12.0"
+  use Protobuf,
+    full_name: "InternalApi.Artifacthub.GenerateTokenResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:token, 1, type: :string)
 end
@@ -327,7 +431,7 @@ defmodule InternalApi.Artifacthub.ArtifactService.Service do
 
   use GRPC.Service,
     name: "InternalApi.Artifacthub.ArtifactService",
-    protoc_gen_elixir_version: "0.12.0"
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc(
     :HealthCheck,

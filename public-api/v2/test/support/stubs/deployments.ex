@@ -291,7 +291,7 @@ defmodule Support.Stubs.Deployments do
 
       subject_rules =
         Enum.map(target_params.subject_rules, fn rule ->
-          %{
+          %API.SubjectRule{
             type: InternalApi.Gofer.DeploymentTargets.SubjectRule.Type.value(rule.type),
             subject_id: rule.subject_id
           }
@@ -299,7 +299,7 @@ defmodule Support.Stubs.Deployments do
 
       object_rules =
         Enum.map(target_params.object_rules, fn rule ->
-          %{
+          %API.ObjectRule{
             type: InternalApi.Gofer.DeploymentTargets.ObjectRule.Type.value(rule.type),
             match_mode:
               InternalApi.Gofer.DeploymentTargets.ObjectRule.Mode.value(rule.match_mode),
@@ -337,7 +337,7 @@ defmodule Support.Stubs.Deployments do
 
       subject_rules =
         Enum.map(target_params.subject_rules, fn rule ->
-          %{
+          %API.SubjectRule{
             type: InternalApi.Gofer.DeploymentTargets.SubjectRule.Type.value(rule.type),
             subject_id: rule.subject_id
           }
@@ -345,7 +345,7 @@ defmodule Support.Stubs.Deployments do
 
       object_rules =
         Enum.map(target_params.object_rules, fn rule ->
-          %{
+          %API.ObjectRule{
             type: InternalApi.Gofer.DeploymentTargets.ObjectRule.Type.value(rule.type),
             match_mode:
               InternalApi.Gofer.DeploymentTargets.ObjectRule.Mode.value(rule.match_mode),
@@ -493,7 +493,7 @@ defmodule Support.Stubs.Deployments do
 
     defp validate_subject_rule(params) do
       {%API.SubjectRule{}, %{type: :integer, subject_id: :string}}
-      |> Ecto.Changeset.cast(params, [:type, :subject_id])
+      |> Ecto.Changeset.cast(Map.from_struct(params), [:type, :subject_id])
       |> Ecto.Changeset.validate_inclusion(:type, [0, 1, 3, 4])
       |> validate_subject_id()
       |> (& &1.valid?).()
@@ -507,7 +507,7 @@ defmodule Support.Stubs.Deployments do
 
     defp validate_object_rule(params) do
       {%API.ObjectRule{}, %{type: :integer, match_mode: :integer, pattern: :string}}
-      |> Ecto.Changeset.cast(params, [:type, :match_mode, :pattern])
+      |> Ecto.Changeset.cast(Map.from_struct(params), [:type, :match_mode, :pattern])
       |> Ecto.Changeset.validate_inclusion(:type, 0..2)
       |> Ecto.Changeset.validate_inclusion(:match_mode, 0..2)
       |> validate_pattern()
