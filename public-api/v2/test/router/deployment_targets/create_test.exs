@@ -302,7 +302,7 @@ defmodule Router.Deployments.CreateTest do
 
     {:ok, encrypted_data} =
       Support.Stubs.Secret.Keys.encrypt(
-        Util.Proto.deep_new!(Data, %{
+        Support.Proto.deep_new!(Data, %{
           env_vars: [%{name: "VAR", value: "VALUE"}],
           files: [%{path: "FILE", content: "CONTENT"}]
         })

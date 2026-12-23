@@ -46,7 +46,7 @@ defmodule Support.Stubs.Deployments do
       project_id: params[:project_id],
       name: params[:name],
       unique_token: params[:unique_token],
-      api_model: Util.Proto.deep_new!(DeploymentTarget, params),
+      api_model: Support.Proto.deep_new!(DeploymentTarget, params),
       history: []
     })
   end
@@ -57,7 +57,7 @@ defmodule Support.Stubs.Deployments do
       name: params[:secret_name],
       dt_id: params[:id],
       api_model:
-        Util.Proto.deep_new!(
+        Support.Proto.deep_new!(
           InternalApi.Secrethub.Secret,
           %{
             metadata: %{
@@ -101,9 +101,9 @@ defmodule Support.Stubs.Deployments do
 
     api_model =
       target.api_model
-      |> Util.Proto.to_map!()
+      |> Support.Proto.to_map!()
       |> Map.put(:last_deployment, deployment)
-      |> Util.Proto.deep_new!(DeploymentTarget)
+      |> Support.Proto.deep_new!(DeploymentTarget)
 
     DB.upsert(:deployment_targets, %{target | api_model: api_model})
   end
@@ -113,7 +113,7 @@ defmodule Support.Stubs.Deployments do
     now = Map.from_struct(StubTime.now())
 
     deployment =
-      Util.Proto.deep_new!(Deployment, %{
+      Support.Proto.deep_new!(Deployment, %{
         id: UUID.gen(),
         target_id: target.id,
         prev_pipeline_id: switch.pipeline_id,
@@ -369,7 +369,7 @@ defmodule Support.Stubs.Deployments do
         raise GRPC.RPCError, status: :invalid_argument, message: "Changeset error"
       end
 
-      target_params = target.api_model |> Util.Proto.to_map!() |> Map.merge(target_params)
+      target_params = target.api_model |> Support.Proto.to_map!() |> Map.merge(target_params)
       request = %{request | target: target_params}
       target = upsert_target(request, target.id, secret && secret.id, target.history)
       %API.UpdateResponse{target: target.api_model}
@@ -454,7 +454,7 @@ defmodule Support.Stubs.Deployments do
       {:ok, secret_data} = SecretKeys.decrypt(request.secret)
       timestamp = Map.from_struct(StubTime.now())
 
-      Util.Proto.deep_new!(InternalApi.Secrethub.Secret,
+      Support.Proto.deep_new!(InternalApi.Secrethub.Secret,
         metadata: %{
           id: secret_id,
           name: "dt.#{target_id}",
@@ -464,7 +464,7 @@ defmodule Support.Stubs.Deployments do
           created_at: timestamp,
           updated_at: timestamp
         },
-        data: Util.Proto.to_map!(secret_data),
+        data: Support.Proto.to_map!(secret_data),
         dt_config: %{deployment_target_id: target_id}
       )
     end

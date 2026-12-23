@@ -1,8 +1,6 @@
 defmodule Support.Stubs.Job do
   alias Support.Stubs.DB
-  alias Google.Protobuf.Timestamp
   alias InternalApi.ServerFarm.Job.Job, as: JobGRPC
-  alias Util.Proto
 
   require Logger
 
@@ -59,13 +57,16 @@ defmodule Support.Stubs.Job do
 
     params = defaults |> Keyword.merge(params)
 
-    trasnformation_functions = %{
-      Timestamp => {__MODULE__, :date_time_to_timestamps},
-      JobGRPC.State => {__MODULE__, :string_to_enum_atom_or_0},
-      JobGRPC.Result => {__MODULE__, :string_to_enum_atom_or_0}
-    }
+    timeline = Map.new(params[:timeline], fn {k, v} -> {k, date_time_to_timestamps(k, v)} end)
 
-    Proto.deep_new!(JobGRPC, params, transformations: trasnformation_functions)
+    params =
+      Keyword.merge(params,
+        timeline: timeline,
+        state: string_to_enum_atom_or_0(:state, params[:state]),
+        result: string_to_enum_atom_or_0(:result, params[:result])
+      )
+
+    Support.Proto.deep_new!(JobGRPC, params)
   end
 
   def date_time_to_timestamps(_field_name, nil), do: %{seconds: 0, nanos: 0}

@@ -68,7 +68,7 @@ defmodule Router.Deployments.DeleteTest do
         name: "TargetName",
         unique_token: UUID.uuid4(),
         api_model:
-          Util.Proto.deep_new!(InternalApi.Gofer.DeploymentTargets.DeploymentTarget, params),
+          Support.Proto.deep_new!(InternalApi.Gofer.DeploymentTargets.DeploymentTarget, params),
         history: []
       })
 
@@ -99,7 +99,7 @@ defmodule Router.Deployments.DeleteTest do
         name: "TargetName",
         unique_token: params.unique_token,
         api_model:
-          Util.Proto.deep_new!(InternalApi.Gofer.DeploymentTargets.DeploymentTarget, params),
+          Support.Proto.deep_new!(InternalApi.Gofer.DeploymentTargets.DeploymentTarget, params),
         history: []
       })
 
