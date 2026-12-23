@@ -32,7 +32,7 @@ defmodule HooksProcessor.Application do
         {{GRPC.Server.Supervisor, endpoint: GrpcEndpoint, port: @grpc_port, start_server: true},
          enabled?("START_HOOK_API", true)},
         {{Task.Supervisor, name: HooksProcessor.SentryEventSupervisor}, true},
-        {{HooksProcessor.EctoRepo, []}, true},
+        {repo(), true},
         {{Registry, [keys: :unique, name: WorkersRegistry]}, enabled?("START_HOOK_WORKERS", true)},
         {{HooksProcessor.RabbitMQConsumer, []}, enabled?("START_HOOK_WORKERS", true)},
         {{Plug.Cowboy, scheme: :http, plug: HealthCheck, options: [port: 4000]}, enabled?("START_HOOK_WORKERS", true)},
@@ -50,6 +50,10 @@ defmodule HooksProcessor.Application do
     opts = [strategy: :one_for_one, name: HooksProcessor.Supervisor, max_restarts: 1000]
     Supervisor.start_link(children, opts)
   end
+
+  # The pool would close its connections one by one while the application stops. A message that is
+  # processed at that time must not meet a closing pool: it stays unacknowledged and is delivered again.
+  defp repo, do: Supervisor.child_spec({HooksProcessor.EctoRepo, []}, shutdown: :brutal_kill)
 
   def enabled?(env_var, force_in_test \\ false) do
     (force_in_test && get_env() == :test) ||

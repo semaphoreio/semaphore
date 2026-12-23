@@ -17,10 +17,8 @@ config :hooks_processor, HooksProcessor.EctoRepo,
   password: System.get_env("POSTGRES_DB_PASSWORD"),
   hostname: System.get_env("POSTGRES_DB_HOST"),
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false,
-  ssl_opts: [
-    verify: :verify_none
-  ]
+  # false, or the options of an encrypted connection that doesn't check the certificate
+  ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 
 config :logger, level: (System.get_env("LOG_LEVEL") || "info") |> String.to_atom()
 
