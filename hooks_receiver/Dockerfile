@@ -81,6 +81,10 @@ ENV APP_NAME=${APP_NAME}
 # set runner ENV
 ENV MIX_ENV="prod"
 
+# Memory for the process table is taken at start, for the whole limit. The default limit of
+# OTP 28 is 1,048,576 processes, which costs about 15 MB more than this one, OTP 26's default.
+ENV ERL_AFLAGS "+P 262144"
+
 # Only copy the final release from the build stage
 COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/${APP_NAME} ./
 
