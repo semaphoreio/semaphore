@@ -64,4 +64,8 @@ WORKDIR /app
 COPY --chown=default --from=builder /app/_build/prod/rel/scouter/ .
 COPY --chown=default --from=builder /app/priv/repo/migrations /app/migrations
 
+# Erlang reserves memory for its whole process table at start. This limit takes about 12 MB
+# less than the default of 1,048,576 processes.
+ENV ERL_AFLAGS="+P 262144"
+
 CMD ["sh", "-c", "bin/scouter eval \"Scouter.Release.migrate()\" && bin/scouter start"]
