@@ -14,7 +14,6 @@ defmodule Auth.Application do
 
     children =
       [
-        {GRPC.Client.Supervisor, []},
         # Cowboy checks the length of the request line and of a header after each read, so the
         # size of a read is part of these limits.
         Plug.Cowboy.child_spec(
