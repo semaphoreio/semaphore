@@ -10,6 +10,9 @@ defmodule Rbac.Application do
   def start(_type, _args) do
     Logger.info("Running application in #{@rbac_env} environment")
 
+    # The gRPC client writes debug lines for every call, also for the ones that succeed.
+    Logger.put_application_level(:grpc, :info)
+
     children =
       [Rbac.Repo]
       |> add_grpc_service()
