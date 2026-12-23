@@ -3,6 +3,10 @@ defmodule InternalClients.PermissionsTest do
 
   import Mock
 
+  setup do
+    on_exit(&Support.Stubs.reset/0)
+  end
+
   describe "has? with permission patrol" do
     setup do
       Application.put_env(:public_api, :use_rbac_api, false)
