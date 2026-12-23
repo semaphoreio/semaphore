@@ -2,34 +2,61 @@ defmodule Auth.GrpcConnection do
   @moduledoc """
   Opens a gRPC connection for one call and closes it after the call.
 
-  The connection is linked to the calling process, so it also ends when that
-  process is stopped in the middle of a call. A crash of the connection takes
-  the caller down too: call this only from a process that is allowed to fail.
+  `GRPC.Stub.connect/2` is made for long-lived, shared connections: opening and closing one
+  costs time in every process of the VM. This connection comes directly from the adapter. The
+  adapter doesn't tie it to the caller, so a process of its own closes it after the call, and
+  also when the caller is stopped at any point.
   """
 
-  alias GRPC.Client.Connection
+  alias GRPC.Client.Adapters.Gun
 
+  # As long as the adapter waits for a connection. Without it, the socket of an address where
+  # nobody answers stays until the system gives up, after minutes.
   @connect_timeout 5_000
 
   def with_channel(endpoint, callback) do
-    name = make_ref()
+    channel = new_channel(endpoint)
+    caller = self()
+    {owner, monitor} = spawn_monitor(fn -> own_connection(channel, caller) end)
 
-    with {:ok, connection} <- Connection.start_link(endpoint, name: name) do
-      try do
-        with :ok <- Connection.await_ready(name, @connect_timeout),
-             {:ok, channel} <- Connection.get_channel(name) do
+    receive do
+      {^owner, {:ok, channel}} ->
+        try do
           callback.(channel)
+        after
+          Process.demonitor(monitor, [:flush])
+          send(owner, :close)
         end
-      after
-        close(connection)
-      end
+
+      {^owner, {:error, reason}} ->
+        Process.demonitor(monitor, [:flush])
+        {:error, reason}
+
+      {:DOWN, ^monitor, :process, ^owner, reason} ->
+        {:error, reason}
     end
   end
 
-  # An exit signal from the parent ends the connection at any stage, also while it is still
-  # being opened, and doesn't make the caller wait for it.
-  defp close(connection) do
-    Process.unlink(connection)
-    Process.exit(connection, :shutdown)
+  defp new_channel(endpoint) do
+    [host, port] = String.split(endpoint, ":")
+
+    %GRPC.Channel{adapter: Gun, scheme: "http", host: host, port: String.to_integer(port)}
+  end
+
+  defp own_connection(channel, caller) do
+    monitor = Process.monitor(caller)
+    result = Gun.connect(channel, connect_timeout: @connect_timeout)
+    send(caller, {self(), result})
+
+    with {:ok, channel} <- result do
+      receive do
+        :close ->
+          Gun.disconnect(channel)
+
+        # The exit also ends the process that waits for the answer of an unfinished call.
+        {:DOWN, ^monitor, :process, ^caller, _reason} ->
+          Process.exit(channel.adapter_payload.conn_pid, :shutdown)
+      end
+    end
   end
 end

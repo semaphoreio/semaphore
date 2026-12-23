@@ -22,7 +22,7 @@ defmodule Auth.FeatureClient do
   defp grpc_call(request, action) do
     Watchman.benchmark("feature_hub.#{action}.duration", fn ->
       # The cache waits for this call without a time limit, so it must return even if the
-      # connection crashes: run it in a process of its own.
+      # call ends with an exit: run it in a process of its own.
       case Wormhole.capture(fn -> call(request, action) end, timeout: call_timeout()) do
         {:ok, result} -> result
         {:error, _} = error -> error
