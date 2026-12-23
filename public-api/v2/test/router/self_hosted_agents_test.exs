@@ -65,7 +65,7 @@ defmodule Router.SelfHostedAgentsTest do
         agents = SH.list_agents(wrong_org, req.agent_type_name)
 
         %InternalApi.SelfHosted.ListAgentsResponse{
-          agents: agents,
+          agents: Enum.map(agents, &Support.Proto.deep_new!(InternalApi.SelfHosted.Agent, &1)),
           total_pages: 1,
           page: 1
         }

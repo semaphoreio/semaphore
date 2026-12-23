@@ -26,4 +26,8 @@ defmodule InternalClients.Common do
       value_from_atom_key || value_from_string_key || default
     end
   end
+
+  @doc "Builds a message from a map or from a struct of another type with the same field names."
+  def to_message(params = %_{}, module), do: params |> Map.from_struct() |> to_message(module)
+  def to_message(params, module), do: struct(module, params)
 end

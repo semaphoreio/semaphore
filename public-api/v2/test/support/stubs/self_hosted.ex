@@ -31,7 +31,7 @@ defmodule Support.Stubs.SelfHostedAgent do
     __MODULE__.Grpc.init()
   end
 
-  def create(org_id, name, user_id, name_settings \\ %{}) do
+  def create(org_id, name, user_id, name_settings \\ nil) do
     # This makes it easier to test
     now = 1_668_202_871
 

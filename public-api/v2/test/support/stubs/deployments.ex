@@ -10,7 +10,7 @@ defmodule Support.Stubs.Deployments do
 
   def create(project, user, name, params \\ []) do
     target_id = UUID.gen()
-    now = Map.from_struct(StubTime.now())
+    now = StubTime.now()
     params = Map.new(params)
 
     params =
@@ -84,7 +84,7 @@ defmodule Support.Stubs.Deployments do
 
   def put_last_deployment(target, user, switch, params) do
     alias InternalApi.Gofer.DeploymentTargets.DeploymentTarget
-    now = Map.from_struct(StubTime.now())
+    now = StubTime.now()
 
     deployment = %{
       id: UUID.gen(),
@@ -110,7 +110,7 @@ defmodule Support.Stubs.Deployments do
 
   def add_deployment(target, user, switch, params) do
     alias InternalApi.Gofer.DeploymentTargets.Deployment
-    now = Map.from_struct(StubTime.now())
+    now = StubTime.now()
 
     deployment =
       Support.Proto.deep_new!(Deployment, %{
@@ -430,7 +430,7 @@ defmodule Support.Stubs.Deployments do
     end
 
     defp target_api_model(target_id, request) do
-      timestamp = Map.from_struct(StubTime.now())
+      timestamp = StubTime.now()
       target = request.target
 
       %API.DeploymentTarget{
@@ -452,7 +452,7 @@ defmodule Support.Stubs.Deployments do
 
     defp secret_api_model(target_id, secret_id, request) do
       {:ok, secret_data} = SecretKeys.decrypt(request.secret)
-      timestamp = Map.from_struct(StubTime.now())
+      timestamp = StubTime.now()
 
       Support.Proto.deep_new!(InternalApi.Secrethub.Secret,
         metadata: %{

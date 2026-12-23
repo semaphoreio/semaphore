@@ -50,7 +50,7 @@ defmodule InternalClients.Pipelines.ResponseFormatter do
     |> Transformers.transform_fields(:enums, [:state, :result, :result_reason])
     |> remove_result_if_not_done()
     |> terminated_by()
-    |> Map.drop([:__unknown_fields__, :__struct__])
+    |> Map.drop([:__unknown_fields__, :__protobuf__, :__struct__])
     |> ToTuple.ok()
   end
 
@@ -81,7 +81,7 @@ defmodule InternalClients.Pipelines.ResponseFormatter do
       block
       |> Transformers.transform_fields(:enums, [:state, :result, :result_reason])
       |> remove_result_if_not_done()
-      |> Map.drop([:__unknown_fields__, :__struct__])
+      |> Map.drop([:__unknown_fields__, :__protobuf__, :__struct__])
     end)
     |> ToTuple.ok()
   end
@@ -152,8 +152,8 @@ defmodule InternalClients.Pipelines.ResponseFormatter do
          {:code, :OK} <- {:code, Map.get(status, :code)},
          {:ok, blocks} <- Map.fetch(describe_topology_response, :blocks),
          {:ok, after_pipeline} <- Map.fetch(describe_topology_response, :after_pipeline) do
-      blocks = Enum.map(blocks, &Map.drop(&1, [:__unknown_fields__, :__struct__]))
-      after_pipeline = Map.drop(after_pipeline, [:__unknown_fields__, :__struct__])
+      blocks = Enum.map(blocks, &Map.drop(&1, [:__unknown_fields__, :__protobuf__, :__struct__]))
+      after_pipeline = Map.drop(after_pipeline, [:__unknown_fields__, :__protobuf__, :__struct__])
 
       OpenApiSpex.Cast.cast(PublicAPI.Schemas.Pipelines.DescribeTopologyResponse.schema(), %{
         blocks: blocks,

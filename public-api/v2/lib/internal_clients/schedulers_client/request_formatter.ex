@@ -60,7 +60,7 @@ defmodule InternalClients.Schedulers.RequestFormatter do
        pipeline_file: from_params!(params, :pipeline_file),
        requester_id: from_params!(params, :requester_id),
        at: from_params(params, :cron_schedule, ""),
-       parameters: from_params(params, :parameters)
+       parameters: params |> from_params(:parameters, []) |> to_messages(API.Periodic.Parameter)
      }}
   rescue
     error in ArgumentError ->
@@ -87,12 +87,14 @@ defmodule InternalClients.Schedulers.RequestFormatter do
        requester: from_params!(params, :requester_id),
        reference: reference,
        pipeline_file: from_params(params, :pipeline_file),
-       parameter_values: from_params(params, :parameters)
+       parameter_values: params |> from_params(:parameters, []) |> to_messages(API.ParameterValue)
      }}
   rescue
     error in ArgumentError ->
       {:error, {:user, error.message}}
   end
+
+  defp to_messages(params, module), do: Enum.map(params, &to_message(&1, module))
 
   defp state_from_params(params) do
     case from_params(params, :paused) do

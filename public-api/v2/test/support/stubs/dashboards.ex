@@ -39,7 +39,7 @@ defmodule Support.Stubs.Dashboards do
     }
 
     widgets = [
-      %{
+      %Dashboard.Spec.Widget{
         name: "Widget 1",
         type: "list_workflows",
         filters: params[:filters]

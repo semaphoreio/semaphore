@@ -74,6 +74,19 @@ defmodule Router.Deployments.CreateTest do
       assert length(target.api_model.object_rules) == 2
     end
 
+    test "when auto-promotions are allowed then the target gets a rule for them", ctx do
+      target_params = Map.merge(ctx.target_params, ctx.extra_args)
+      target_params = put_in(target_params, [:spec, :subject_rules], %{auto: true})
+      params = create_params(target_params, UUID.uuid4(), [], [])
+
+      {status_code, _, body} = create_deployment(ctx, params)
+      assert status_code == 200
+
+      target = Support.Stubs.DB.find(:deployment_targets, body["metadata"]["id"])
+      assert Enum.map(target.api_model.subject_rules, & &1.type) == [:AUTO]
+      assert body["spec"]["subject_rules"]["auto"] == true
+    end
+
     test "when params are valid, with secret, then creates a new target with default rules",
          ctx do
       target_params = Map.merge(ctx.target_params, ctx.extra_args)

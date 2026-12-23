@@ -199,7 +199,7 @@ defmodule InternalClients.DeploymentTargetsClient.RequestFormatter do
     auto_rules ++ user_rules ++ role_rules
   end
 
-  def subject_rules_for_type(:auto, true, _, _), do: [%API.ObjectRule{type: :AUTO}]
+  def subject_rules_for_type(:auto, true, _, _), do: [%API.SubjectRule{type: :AUTO}]
   def subject_rules_for_type(:auto, false, _, _), do: []
 
   def subject_rules_for_type(:roles, roles, org_id, _) do
@@ -319,7 +319,7 @@ defmodule InternalClients.DeploymentTargetsClient.RequestFormatter do
   defp encode_secret_data!(params, key) do
     PublicAPI.Handlers.DeploymentTargets.Util.Encrypt.encrypt_data(params, process_key(key))
     |> case do
-      {:ok, data} -> data
+      {:ok, data} -> to_message(data, API.EncryptedSecretData)
       {:error, msg} -> raise ArgumentError, msg
     end
   end

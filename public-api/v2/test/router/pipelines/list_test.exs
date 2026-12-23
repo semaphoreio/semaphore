@@ -127,7 +127,7 @@ defmodule Router.ListTest do
 
       GrpcMock.stub(PipelineMock, :list_keyset, fn _req, _ ->
         %InternalApi.Plumber.ListKeysetResponse{
-          pipelines: [pipeline],
+          pipelines: [pipeline.api_model],
           next_page_token: "asdf",
           previous_page_token: ""
         }

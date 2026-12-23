@@ -25,7 +25,7 @@ defmodule InternalClients.RepoProxy do
       project_id: params |> Map.get(:project_id, ""),
       requester_id: params |> Map.get(:requester_id, ""),
       definition_file: params |> Map.get(:pipeline_file, ""),
-      git: %{
+      git: %CreateRequest.Git{
         reference: params |> Map.get(:reference, "") |> ref(),
         commit_sha: params |> Map.get(:commit_sha, "")
       },

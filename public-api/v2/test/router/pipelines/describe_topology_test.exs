@@ -27,12 +27,13 @@ defmodule Router.DescribeTopologyTest do
           job_names: ["Nameless 1"]
         })
 
-      assert %{
-               "blocks" => [
-                 %{"jobs" => ["Nameless 1"], "name" => "Nameless block 1", "dependencies" => []}
-               ],
-               "after_pipeline" => _
-             } = describe_topology(ctx, pipeline.id, 200)
+      assert %{"blocks" => [block], "after_pipeline" => after_pipeline} =
+               describe_topology(ctx, pipeline.id, 200)
+
+      assert block ==
+               %{"jobs" => ["Nameless 1"], "name" => "Nameless block 1", "dependencies" => []}
+
+      assert Map.keys(after_pipeline) == ["jobs"]
     end
 
     test "Unauthorized access to pipeline by non-owner should be denied", ctx do
