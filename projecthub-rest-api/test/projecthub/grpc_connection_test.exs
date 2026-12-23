@@ -28,11 +28,20 @@ defmodule Projecthub.GrpcConnectionTest do
     spawn(fn ->
       {:ok, channel} = GrpcConnection.connect(@endpoint)
       send(test, {:connected, channel.adapter_payload.conn_pid})
-      GRPC.Stub.disconnect(channel)
+      GrpcConnection.disconnect(channel)
     end)
 
     assert_receive {:connected, connection}
     assert_closed(connection)
+  end
+
+  test "a connection is not published to the whole VM" do
+    before = :persistent_term.info().count
+    caller = start_caller()
+    assert_receive {:connected, _connection}
+
+    assert :persistent_term.info().count == before
+    send(caller, :stop)
   end
 
   test "requests leave no connection behind" do

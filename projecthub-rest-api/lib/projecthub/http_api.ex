@@ -796,7 +796,7 @@ defmodule Projecthub.HttpApi do
         code -> {:error, code}
       end
     after
-      GRPC.Stub.disconnect(channel)
+      GrpcConnection.disconnect(channel)
     end
   rescue
     error -> {:error, error}
