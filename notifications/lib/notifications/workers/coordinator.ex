@@ -92,6 +92,9 @@ defmodule Notifications.Workers.Coordinator do
     end
 
     # Messages for a pipeline without a hook are built from the pipeline itself.
+    # A blank hook_id means the hook was never created, so there is none to look up.
+    defp find_hook(_request_id, %{hook_id: ""}), do: nil
+
     defp find_hook(request_id, pipeline) do
       case Api.find_hook(pipeline.hook_id) do
         nil ->

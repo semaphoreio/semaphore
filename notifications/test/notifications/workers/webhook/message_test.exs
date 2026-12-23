@@ -174,6 +174,45 @@ defmodule Notifications.Workers.Webhook.MessageTest do
       assert revision["branch"] == nil
       assert revision["commit_message"] == "Nightly build"
     end
+
+    test "builds the revision from a pull request pipeline when the hook is missing" do
+      for name <- ["pull-request-12", "pull-request-12/head", "pull-request-12/merge"] do
+        data = build_data(nil)
+        data = %{data | pipeline: %{data.pipeline | branch_name: name}}
+
+        assert Message.construct(data)["revision"] == %{
+                 "reference" => "",
+                 "reference_type" => "pull_request",
+                 "commit_sha" => "273b85fbebf7a9493af8c4102d40eb059c9fc6e7",
+                 "commit_message" => "Nightly build",
+                 "sender" => %{"login" => "", "email" => "", "avatar_url" => ""},
+                 "branch" => nil,
+                 "pull_request" => %{
+                   "head_repo_slug" => "",
+                   "number" => "12",
+                   "name" => "",
+                   "head_sha" => "",
+                   "branch_name" => "",
+                   "commit_range" => ""
+                 },
+                 "tag" => nil
+               }
+      end
+    end
+
+    test "keeps a branch named like a pull request as a branch when the hook is missing" do
+      for name <- ["pull-request-template", "pull-request-12-fixes", "pull-request-12/fixes"] do
+        data = build_data(nil)
+        data = %{data | pipeline: %{data.pipeline | branch_name: name}}
+
+        revision = Message.construct(data)["revision"]
+
+        assert revision["reference_type"] == "branch"
+        assert revision["reference"] == "refs/heads/#{name}"
+        assert revision["branch"]["name"] == name
+        assert revision["pull_request"] == nil
+      end
+    end
   end
 
   defp build_data(hook) do

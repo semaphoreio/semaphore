@@ -85,8 +85,9 @@ defmodule Notifications.Workers.Webhook.Message do
     }
   end
 
-  # Without a hook only the pipeline's commit and reference are known; the
-  # payload keeps its shape and the repository and sender fields stay empty.
+  # Without a hook only the pipeline's commit and branch name are known; the
+  # payload keeps its shape and everything else stays empty. A pull request is
+  # named pull-request-N, or pull-request-N/head if its ref was given in full.
   defp hook_from_pipeline(pipeline = %{branch_name: "refs/tags/" <> tag_name}) do
     Hook.new(
       git_ref_type: :TAG,
@@ -98,13 +99,24 @@ defmodule Notifications.Workers.Webhook.Message do
   end
 
   defp hook_from_pipeline(pipeline) do
-    Hook.new(
-      git_ref_type: :BRANCH,
-      git_ref: "refs/heads/#{pipeline.branch_name}",
-      branch_name: pipeline.branch_name,
-      head_commit_sha: pipeline.commit_sha,
-      commit_message: pipeline.commit_message
-    )
+    case Regex.run(~r{\Apull-request-(\d+)(?:/head|/merge)?\z}, pipeline.branch_name) do
+      [_, pr_number] ->
+        Hook.new(
+          git_ref_type: :PR,
+          pr_number: pr_number,
+          head_commit_sha: pipeline.commit_sha,
+          commit_message: pipeline.commit_message
+        )
+
+      nil ->
+        Hook.new(
+          git_ref_type: :BRANCH,
+          git_ref: "refs/heads/#{pipeline.branch_name}",
+          branch_name: pipeline.branch_name,
+          head_commit_sha: pipeline.commit_sha,
+          commit_message: pipeline.commit_message
+        )
+    end
   end
 
   defp reference_type(git_ref_type) do
