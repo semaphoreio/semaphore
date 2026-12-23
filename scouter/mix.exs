@@ -55,10 +55,10 @@ defmodule Scouter.MixProject do
       {:postgrex, "~> 0.23.1"},
       {:watchman, github: "renderedtext/ex-watchman"},
       {:excoveralls, "~> 0.18", only: :test},
-      {:grpc, "~> 1.0"},
-      {:grpc_server, "~> 1.0"},
-      {:gun, "~> 2.4", only: :test},
-      {:protobuf, "~> 0.17"},
+      {:grpc, "~> 1.1"},
+      {:grpc_server, "~> 1.1"},
+      {:gun, "~> 2.7", only: :test},
+      {:protobuf, "~> 0.17.1"},
       {:junit_formatter, "~> 3.4", only: [:test]}
     ]
   end
