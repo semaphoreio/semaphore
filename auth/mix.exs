@@ -35,10 +35,10 @@ defmodule Auth.Mixfile do
       {:feature_provider, path: "../feature_provider"},
       {:yaml_elixir, ">= 2.13.0"},
       {:cachex, "~> 3.0"},
-      {:httpoison, "~> 0.11", only: [:dev, :test]},
       {:sentry, "~> 8.0"},
       {:logger_backends, "~> 1.0"},
-      {:hackney, "~> 1.20"},
+      # sentry 8 asks for hackney 1, Auth.SentryClient makes it work with hackney 4
+      {:hackney, "~> 4.14.2", override: true},
       {:plug_cowboy, "~> 2.7"},
       {:jason, "~> 1.4"},
       {:inet_cidr, "~> 1.0.0"},
