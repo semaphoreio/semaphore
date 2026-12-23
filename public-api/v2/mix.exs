@@ -43,6 +43,12 @@ defmodule PublicAPI.Mixfile do
       {:grpc, "~> 0.3"},
       {:protobuf, "~> 0.12.0"},
       {:plug_cowboy, "~> 2.8.1"},
+      {:cowboy, "~> 2.21.0"},
+      {:cowlib, "~> 2.22.0"},
+      {:gun, "~> 2.7.0"},
+      # ex-tackle still asks for amqp 3.x
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
       {:cors_plug, "~> 3.0"},
       {:httpoison, "~> 2.2", only: [:dev, :test]},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
