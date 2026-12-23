@@ -24,7 +24,7 @@ defmodule HooksProcessor.MixProject do
 
   defp deps do
     [
-      {:plug_cowboy, "~> 2.0"},
+      {:plug_cowboy, "~> 2.8.1"},
       {:httpoison, "~> 2.0"},
       # sentry asks for hackney 1.x, and the releases after 1.23.0 have a critical advisory
       {:hackney, "~> 1.23.0"},
