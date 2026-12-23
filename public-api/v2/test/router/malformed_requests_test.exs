@@ -38,6 +38,15 @@ defmodule PublicAPI.Router.MalformedRequestsTest do
       assert {413, "Something went wrong"} = post(ctx, "/yaml", json_body(8_100_000))
     end
 
+    test "a list that takes more than 32 MB of memory to decode is refused", ctx do
+      list = fn count ->
+        Jason.encode!(%{env_vars: List.duplicate(%{name: "VARIABLE", value: "a value"}, count)})
+      end
+
+      assert {422, _} = post(ctx, "/yaml", list.(60_000))
+      assert {413, _} = post(ctx, "/yaml", list.(200_000))
+    end
+
     test "a form up to 8 MB is read, and refused above", ctx do
       form = "application/x-www-form-urlencoded"
 

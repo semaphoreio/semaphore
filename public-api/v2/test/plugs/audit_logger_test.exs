@@ -1,6 +1,7 @@
 defmodule PublicAPI.Plugs.AuditLoggerTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
   import ExUnit.CaptureLog
   alias Support.Stubs.PermissionPatrol
 

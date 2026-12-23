@@ -1,6 +1,7 @@
 defmodule PublicAPI.Plugs.FeatureFlagTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
 
   alias Support.Stubs.Feature
 

@@ -100,10 +100,9 @@ defmodule InternalClients.DeploymentTargetsClient.ResponseFormatter do
 
   defp subject_rules_from_pb(%API.DeploymentTarget{
          organization_id: org_id,
-         subject_rules: subject_rules,
+         subject_rules: subject_rules = [_ | _],
          project_id: project_id
-       })
-       when length(subject_rules) > 0 do
+       }) do
     any? = Enum.any?(subject_rules, &(&1.type == :ANY))
     auto? = Enum.any?(subject_rules, &(&1.type == :AUTO))
     roles = Enum.filter(subject_rules, &(&1.type == :ROLE)) |> Enum.map(& &1.subject_id)
@@ -147,7 +146,7 @@ defmodule InternalClients.DeploymentTargetsClient.ResponseFormatter do
         Enum.map(tags_rules, &%{match_mode: &1.match_mode, pattern: &1.pattern})
       end
 
-    prs = if length(prs_rules) > 0, do: "ALL", else: "NONE"
+    prs = if prs_rules != [], do: "ALL", else: "NONE"
 
     %{
       branches: branches,

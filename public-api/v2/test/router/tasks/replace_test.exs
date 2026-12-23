@@ -254,7 +254,6 @@ defmodule Router.Tasks.ReplaceTest do
     middleware = [
       {Tesla.Middleware.Headers,
        [
-         {"content-type", "application/json"},
          {"x-semaphore-org-id", ctx.org_id},
          {"x-semaphore-user-id", ctx.user_id}
        ]},
