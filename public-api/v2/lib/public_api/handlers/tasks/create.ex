@@ -69,8 +69,9 @@ defmodule PublicAPI.Handlers.Tasks.Create do
 
   def call(conn, opts) do
     conn = super(conn, opts)
+    spec = %{} = conn.body_params[:spec]
 
-    conn.body_params[:spec]
+    spec
     |> Map.from_struct()
     |> Map.put(:organization_id, conn.assigns[:organization_id])
     |> Map.put(:requester_id, conn.assigns[:user_id])
