@@ -25,6 +25,8 @@ defmodule HooksProcessor.MixProject do
   defp deps do
     [
       {:plug_cowboy, "~> 2.8.1"},
+      {:cowboy, "~> 2.21.0"},
+      {:cowlib, "~> 2.22.0"},
       {:httpoison, "~> 2.0"},
       # sentry asks for hackney 1.x, and the releases after 1.23.0 have a critical advisory
       {:hackney, "~> 1.23.0"},
@@ -37,8 +39,11 @@ defmodule HooksProcessor.MixProject do
       {:util, github: "renderedtext/elixir-util"},
       {:watchman, github: "renderedtext/ex-watchman", tag: "v0.3.0", override: true},
       {:grpc_mock, github: "renderedtext/grpc-mock", branch: "grpc08", only: [:dev, :test]},
-      {:grpc, "~> 0.9.0"},
-      {:protobuf, "~> 0.13.0"},
+      # grpc_mock still asks for grpc 0.x
+      {:grpc, "~> 1.1", override: true},
+      {:grpc_server, "~> 1.1"},
+      {:gun, "~> 2.7.0"},
+      {:protobuf, "~> 0.17.1"},
       {:ecto, "~> 3.14.3"},
       {:ecto_sql, "~> 3.14.0"},
       {:postgrex, "~> 0.23.1"},

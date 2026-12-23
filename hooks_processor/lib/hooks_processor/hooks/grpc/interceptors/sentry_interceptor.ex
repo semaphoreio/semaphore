@@ -3,7 +3,7 @@ defmodule HooksProcessor.Hooks.Grpc.SentryInterceptor do
   Reports refused calls. Unexpected exceptions are reported by `Sentry.Grpc`, which wraps each call of the server.
   """
 
-  @behaviour GRPC.ServerInterceptor
+  @behaviour GRPC.Server.Interceptor
 
   def init(opts \\ []) do
     opts

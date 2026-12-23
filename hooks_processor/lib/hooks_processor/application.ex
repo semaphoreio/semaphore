@@ -25,6 +25,9 @@ defmodule HooksProcessor.Application do
       {&:logger_filters.domain/2, {:stop, :equal, [:progress]}}
     )
 
+    # The gRPC client writes debug lines for every call, also for the ones that succeed
+    Logger.put_application_level(:grpc, :info)
+
     children =
       filter_enabled([
         {{GRPC.Server.Supervisor, endpoint: GrpcEndpoint, port: @grpc_port, start_server: true},
