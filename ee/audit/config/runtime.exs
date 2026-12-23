@@ -29,7 +29,8 @@ config :audit, Audit.Repo,
   hostname: System.get_env("POSTGRES_DB_HOST") || "127.0.0.1",
   parameters: [application_name: "audit"],
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false,
+  # The connection is encrypted, but the certificate of the server isn't verified
+  ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none],
   start_apps_before_migration: [:ssl]
 
 config :audit, amqp_url: System.get_env("AMQP_URL") || "amqp://127.0.0.1:5672"

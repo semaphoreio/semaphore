@@ -131,19 +131,24 @@ defmodule Audit.Streamer.Config do
 
   def changeset(struct, params) do
     struct
-    |> cast(params, [
-      :org_id,
-      :provider,
-      :status,
-      :last_streamed,
-      :metadata,
-      :cridentials,
-      :created_at,
-      :updated_at,
-      :activity_toggled_at,
-      :updated_by,
-      :activity_toggled_by
-    ])
+    |> cast(
+      params,
+      [
+        :org_id,
+        :provider,
+        :status,
+        :last_streamed,
+        :metadata,
+        :cridentials,
+        :created_at,
+        :updated_at,
+        :activity_toggled_at,
+        :updated_by,
+        :activity_toggled_by
+      ],
+      # Text is stored as it came in, only empty text becomes null
+      empty_values: [""]
+    )
     |> validate_metadata_host()
     |> maybe_encrypt_credentials(params)
   end

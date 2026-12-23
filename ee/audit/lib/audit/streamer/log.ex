@@ -85,15 +85,20 @@ defmodule Audit.Streamer.Log do
 
   def changeset(struct, params) do
     struct
-    |> cast(params, [
-      :org_id,
-      :streamed_at,
-      :errors,
-      :provider,
-      :file_size,
-      :file_name,
-      :first_event_timestamp,
-      :last_event_timestamp
-    ])
+    |> cast(
+      params,
+      [
+        :org_id,
+        :streamed_at,
+        :errors,
+        :provider,
+        :file_size,
+        :file_name,
+        :first_event_timestamp,
+        :last_event_timestamp
+      ],
+      # Text is stored as it came in, only empty text becomes null
+      empty_values: [""]
+    )
   end
 end

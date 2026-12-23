@@ -171,20 +171,25 @@ defmodule Audit.Event do
 
   def changeset(struct, params) do
     struct
-    |> cast(params, [
-      :resource,
-      :operation,
-      :timestamp,
-      :org_id,
-      :user_id,
-      :operation_id,
-      :ip_address,
-      :username,
-      :resource_id,
-      :resource_name,
-      :metadata,
-      :description,
-      :medium
-    ])
+    |> cast(
+      params,
+      [
+        :resource,
+        :operation,
+        :timestamp,
+        :org_id,
+        :user_id,
+        :operation_id,
+        :ip_address,
+        :username,
+        :resource_id,
+        :resource_name,
+        :metadata,
+        :description,
+        :medium
+      ],
+      # Text is stored as it came in, only empty text becomes null
+      empty_values: [""]
+    )
   end
 end

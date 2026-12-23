@@ -38,8 +38,9 @@ defmodule Audit.MixProject do
       {:amqp, "~> 1.3", override: true},
       {:grpc_mock, github: "renderedtext/grpc-mock", only: [:dev, :test]},
       {:protobuf, "~> 0.7.1"},
-      {:ecto_sql, "~> 3.0"},
-      {:postgrex, ">= 0.0.0"},
+      {:ecto, "~> 3.12.0"},
+      {:ecto_sql, "~> 3.12.0"},
+      {:postgrex, "~> 0.20.0"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:poison, "~> 3.1"},
       # util asks for it without a version

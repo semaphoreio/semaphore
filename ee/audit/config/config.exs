@@ -26,5 +26,8 @@ end
 
 config :audit, ecto_repos: [Audit.Repo]
 
+# A call that gets no connection fails after about a second. The default is twice that.
+config :audit, Audit.Repo, queue_interval: 1_000
+
 config :ex_aws,
   json_codec: Poison
