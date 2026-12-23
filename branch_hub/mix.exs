@@ -40,7 +40,8 @@ defmodule BranchHub.MixProject do
       {:sentry, "~> 8.0"},
       {:logger_backends, "~> 1.0"},
       {:jason, "~> 1.1"},
-      {:hackney, "~> 1.25"},
+      # 1.24 and 1.25 don't limit trust to a custom CA, a critical advisory 1.23 doesn't have.
+      {:hackney, "~> 1.23.0"},
       {:credo, "~> 1.7.19", only: [:dev, :test]}
     ]
   end

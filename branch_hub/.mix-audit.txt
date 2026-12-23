@@ -4,3 +4,6 @@ GHSA-gp9c-pm5m-5cxr
 GHSA-j9wq-vxxc-94wf
 GHSA-mp55-p8c9-rfw2
 GHSA-pj7v-xfvx-wmjq
+# hackney before 1.24: a connection isn't returned to the pool after a 307 redirect. Reports go
+# to one fixed address, and 1.24 and 1.25 have a critical advisory instead.
+GHSA-9fm9-hp7p-53mf
