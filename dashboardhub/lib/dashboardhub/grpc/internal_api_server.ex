@@ -61,7 +61,7 @@ defmodule Dashboardhub.Grpc.InternalApiServer do
 
     dashboard = create_req.dashboard
 
-    name = dashboard.metadata.name
+    name = dashboard |> Utils.field!(:metadata) |> Utils.field!(:name)
     content = Utils.proto_to_record(dashboard)
 
     Logger.info(
@@ -89,7 +89,7 @@ defmodule Dashboardhub.Grpc.InternalApiServer do
 
     id_or_name = req.id_or_name
 
-    new_name = req.dashboard.metadata.name
+    new_name = req.dashboard |> Utils.field!(:metadata) |> Utils.field!(:name)
     new_content = Utils.proto_to_record(req.dashboard)
 
     Logger.info(
@@ -137,7 +137,7 @@ defmodule Dashboardhub.Grpc.InternalApiServer do
   end
 
   defp extract_ids(%{metadata: metadata}) do
-    {metadata.org_id, metadata.user_id}
+    {Utils.field!(metadata, :org_id), Utils.field!(metadata, :user_id)}
   end
 
   def encode(records) when is_list(records) do

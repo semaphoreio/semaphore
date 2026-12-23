@@ -60,7 +60,7 @@ defmodule Dashboardhub.Grpc.PublicApiServer do
   def create_dashboard(dashboard, call) do
     {org_id, user_id} = call |> extract_headers
 
-    name = dashboard.metadata.name
+    name = Utils.field!(dashboard.metadata, :name)
     content = Utils.proto_to_record(dashboard)
 
     Logger.info(
@@ -94,7 +94,7 @@ defmodule Dashboardhub.Grpc.PublicApiServer do
 
     id_or_name = req.id_or_name
 
-    new_name = req.dashboard.metadata.name
+    new_name = req.dashboard |> Utils.field!(:metadata) |> Utils.field!(:name)
     new_content = Utils.proto_to_record(req.dashboard)
 
     Logger.info(

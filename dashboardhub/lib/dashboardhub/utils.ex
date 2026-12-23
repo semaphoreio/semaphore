@@ -17,7 +17,7 @@ defmodule Dashboardhub.Utils do
       spec: %{
         __unknown_fields__: [],
         widgets:
-          Enum.map(proto.spec.widgets, fn widget ->
+          Enum.map(field!(proto.spec, :widgets), fn widget ->
             %{
               __unknown_fields__: [],
               name: widget.name,
@@ -41,6 +41,14 @@ defmodule Dashboardhub.Utils do
 
     map_to_dashboard(content, module)
   end
+
+  # Reads a field of a message that the caller may have left out. From Elixir 1.20 on, `nil.name`
+  # raises another error than before, and error reports are grouped by the name of the error.
+  def field!(nil, key) do
+    raise KeyError, key: key, term: nil, message: "key #{inspect(key)} not found in: nil"
+  end
+
+  def field!(message, key), do: Map.fetch!(message, key)
 
   def uuid?(string) do
     String.match?(string, ~r/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/)
