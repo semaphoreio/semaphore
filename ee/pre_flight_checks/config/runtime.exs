@@ -13,7 +13,8 @@ if config_env() == :prod do
     username: System.get_env("DB_USERNAME") || raise("env variable DB_USERNAME is missing"),
     password: System.get_env("DB_PASSWORD") || raise("env variable DB_PASSWORD is missing"),
     database: "pre_flight_checks",
-    ssl: System.get_env("POSTGRES_DB_SSL") == "true"
+    # The connection is encrypted, but the server's certificate isn't verified.
+    ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 
   config :pre_flight_checks,
     amqp_url: System.get_env("AMQP_URL") || raise("env variable AMQP_URL is missing")

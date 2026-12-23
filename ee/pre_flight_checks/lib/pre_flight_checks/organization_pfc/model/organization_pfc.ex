@@ -68,7 +68,8 @@ defmodule PreFlightChecks.OrganizationPFC.Model.OrganizationPFC.Definition do
   @doc false
   def changeset(schema, params) do
     schema
-    |> cast(params, @fields)
+    # Blank commands and secrets are kept as they are.
+    |> cast(params, @fields, empty_values: [])
     |> validate_length(:commands, min: 1)
   end
 end

@@ -35,6 +35,8 @@ config :pre_flight_checks,
 config :pre_flight_checks, PreFlightChecks.EctoRepo,
   migration_primary_key: [name: :id, type: :binary_id],
   migration_timestamps: [type: :utc_datetime],
+  # A call that gets no connection fails after about a second. The default is twice that.
+  queue_interval: 1_000,
   loggers: [
     # {Ecto.LogEntry, :log, [:debug]}
   ]

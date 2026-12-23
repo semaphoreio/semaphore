@@ -76,7 +76,8 @@ defmodule PreFlightChecks.ProjectPFC.Model.ProjectPFC.Definition do
   @doc false
   def changeset(schema, params) do
     schema
-    |> cast(params, @fields)
+    # Blank commands and secrets are kept as they are.
+    |> cast(params, @fields, empty_values: [])
     |> cast_embed(:agent)
     |> validate_length(:commands, min: 1)
   end
@@ -98,7 +99,6 @@ defmodule PreFlightChecks.ProjectPFC.Model.ProjectPFC.Definition.Agent do
         }
 
   @primary_key false
-  @fields ~w(machine_type os_image)a
 
   embedded_schema do
     field :machine_type, :string
@@ -108,7 +108,9 @@ defmodule PreFlightChecks.ProjectPFC.Model.ProjectPFC.Definition.Agent do
   @doc false
   def changeset(schema, params) do
     schema
-    |> cast(params, @fields)
+    |> cast(params, [:machine_type])
+    # A blank image is kept as it is, a blank machine type is refused.
+    |> cast(params, [:os_image], empty_values: [""])
     |> validate_required(:machine_type)
   end
 end

@@ -37,6 +37,7 @@ defmodule PreFlightChecks.DestroyTraces.DestroyTrace do
   @doc false
   def changeset(schema, params) do
     schema
-    |> cast(params, @fields)
+    # A trace has the values as they came in, blank ones too.
+    |> cast(params, @fields, empty_values: [""])
   end
 end
