@@ -278,21 +278,22 @@ func Test__PullLogs__NotBoundedByServerTimeouts(t *testing.T) {
 }
 
 func Test__PullLogs__ClientStallThenDisconnect(t *testing.T) {
-	// Endless log: the client stops reading long before it ends.
+	// A log far larger than the socket buffers, so the handler blocks writing
+	// it; then the storage holds the request open until it is cancelled.
 	s3 := newFakeS3(t, func(ctx context.Context, gz *gzip.Writer, flush func()) error {
-		next := 0
-		for {
-			var err error
-			if next, err = writeLines(gz, next, 64<<10); err != nil {
-				return err
-			}
-			flush()
+		if _, err := writeLines(gz, 0, 256<<20); err != nil {
+			return err
 		}
+		flush()
+
+		<-ctx.Done()
+		return ctx.Err()
 	})
 	server := newStreamTestServer(t, s3, 30*time.Second)
 
 	conn := server.dialGet(t)
-	_, err := io.ReadFull(conn, make([]byte, 1024))
+	require.NoError(t, conn.SetReadDeadline(time.Now().Add(5*time.Second)))
+	_, err := io.ReadFull(conn, make([]byte, 64<<10))
 	require.NoError(t, err)
 
 	// Stall long enough for the handler to block writing to the full connection.
