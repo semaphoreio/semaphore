@@ -360,7 +360,7 @@ defmodule Support.Stubs.Pipeline do
         pipelines
         |> Enum.chunk_every(req.page_size)
 
-      page = pages |> Enum.at(req.page - 1)
+      page = pages |> Enum.at(req.page - 1, [])
 
       ListResponse.new(
         response_status: ok(""),
