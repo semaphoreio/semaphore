@@ -78,7 +78,7 @@ defmodule PublicAPI.Schemas.DeploymentTargets.DeploymentTarget.ObjectRule do
     end
 
     def cast_regex(ctx) do
-      case Regex.compile(ctx.value) do
+      case PublicAPI.Util.RegexSyntax.compile(ctx.value) do
         {:ok, _} ->
           Cast.ok(ctx)
 
