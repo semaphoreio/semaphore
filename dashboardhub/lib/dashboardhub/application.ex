@@ -40,11 +40,18 @@ defmodule Dashboardhub.Application do
     end)
 
     if get_env() == :prod do
-      {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
+      report_errors()
     end
 
     opts = [strategy: :one_for_one, name: Dashboardhub.Supervisor]
     Supervisor.start_link(children, opts)
+  end
+
+  # The backend reports errors only, and for each warning it would print a notice of its own.
+  def report_errors do
+    {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
+    only_errors = {&:logger_filters.level/2, {:stop, :lt, :error}}
+    :ok = :logger.add_handler_filter(LoggerBackends, :only_errors, only_errors)
   end
 
   def enabled?(env_var, force_in_test \\ false) do

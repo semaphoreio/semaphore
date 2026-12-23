@@ -6,7 +6,10 @@ defmodule Dashboardhub.Reporting.Test do
   use ExUnit.Case
 
   import Dashboardhub.Messages
+  import ExUnit.CaptureIO
   import ExUnit.CaptureLog
+
+  require Logger
 
   alias Dashboardhub.Store
 
@@ -148,6 +151,21 @@ defmodule Dashboardhub.Reporting.Test do
         for {key, _} <- Application.get_all_env(:sentry), do: Application.delete_env(:sentry, key)
         Application.put_all_env(sentry: before)
       end)
+    end
+
+    test "the log backend of production takes errors, and prints nothing for a warning" do
+      logger(:remove)
+
+      printed =
+        capture_io(:stderr, fn ->
+          Dashboardhub.Application.report_errors()
+          Logger.warning("a warning")
+          Process.sleep(100)
+        end)
+
+      :ok = :logger.remove_handler_filter(LoggerBackends, :only_errors)
+      refute printed =~ "deprecated"
+      assert Sentry.LoggerBackend in :gen_event.which_handlers(LoggerBackends)
     end
 
     test "none is sent as long as the environment isn't among the included ones" do
