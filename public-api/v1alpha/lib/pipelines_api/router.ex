@@ -80,6 +80,7 @@ defmodule PipelinesAPI.Router do
   alias PipelinesAPI.ServiceAccounts.Reactivate, as: ReactivateServiceAccount
   alias PipelinesAPI.ServiceAccounts.RegenerateToken, as: RegenerateTokenServiceAccount
 
+  plug(Plug.RewriteOn, [:x_forwarded_proto])
   plug(PipelinesAPI.Plug.Logger)
   plug(PipelinesAPI.Plug.ClientMetrics)
 
@@ -264,6 +265,13 @@ defmodule PipelinesAPI.Router do
   match("/service_accounts/:id/regenerate_token", via: :post, to: RegenerateTokenServiceAccount)
 
   match("/logs/:job_id", via: :get, to: PipelinesAPI.Logs.Get)
+
+  match("/metrics/jobs/:job_id/series", via: :get, to: PipelinesAPI.Metrics.JobSeries)
+  match("/metrics/jobs/:job_id", via: :get, to: PipelinesAPI.Metrics.Job)
+  match("/metrics/jobs", via: :get, to: PipelinesAPI.Metrics.Jobs)
+  match("/metrics/pipelines/:pipeline_id", via: :get, to: PipelinesAPI.Metrics.Pipeline)
+  match("/metrics/commands", via: :get, to: PipelinesAPI.Metrics.Commands)
+  match("/metrics/usage", via: :get, to: PipelinesAPI.Metrics.Usage)
 
   get "/health_check/ping" do
     send_resp(conn, 200, "pong")

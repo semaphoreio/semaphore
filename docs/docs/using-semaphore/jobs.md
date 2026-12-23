@@ -306,6 +306,8 @@ blocks:
  - [`SEMAPHORE_GIT_DIR`](../reference/env-vars#git-dir): the path where the repository is to be cloned (e.g. `/home/semaphore/myproject`)
  - [`SEMAPHORE_GIT_SHA`](../reference/env-vars#commit-sha): the SHA key for the HEAD used for `git reset -q --hard`
  - [`SEMAPHORE_GIT_DEPTH`](../reference/env-vars#git-depth): checkout does by default a shallow clone. This is the depth level for the shallow clone. Defaults to 50
+
+ You can set `SEMAPHORE_GIT_DIR` and `SEMAPHORE_GIT_DEPTH` in the pipeline YAML. To change `SEMAPHORE_GIT_URL` or `SEMAPHORE_GIT_SHA`, `export` them in the job commands before running `checkout`. See [reserved variables](../reference/env-vars#reserved-variables).
  </div>
 </details>
 
@@ -1226,12 +1228,13 @@ Using job matrices causes Semaphore to run an [initialization job](./pipelines#i
 
 ## Job priority {#priority}
 
-Every job in Semaphore has an internal priority value from 0 to 100. Job prioritization determines which jobs will get a machine assigned first when all agents are in use.
+Every job has a priority from 0 to 100, with 100 being the highest. When selecting jobs to schedule
+from an organization's queue, Semaphore considers higher-priority jobs first.
 
-The priority of a job matters when there are more jobs than available agents. Because paid plans do not enforce limits on the number of available agents, the job priority value is only useful in two situations:
-
-- For projects on organizations on free and open source plans. These plans enforce concurrency limits
-- For projects running on a limited number of [self-hosted agents](./self-hosted)
+For both Semaphore Cloud machines and [self-hosted agents](./self-hosted), a job starts when a
+compatible agent is available and the organization's applicable concurrency and machine quotas
+allow it to run. See [Quotas and limits](../reference/quotas-and-limits) for details and instructions
+on checking quota usage.
 
 ### Default priorities {#default-priority}
 
