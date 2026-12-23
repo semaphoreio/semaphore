@@ -158,6 +158,20 @@ defmodule Badges.GrpcTest do
     assert_in_delta length(Process.list()), processes, 5
   end
 
+  test "service that drops the connection does not make the client wait for long" do
+    drop_connections(:plumber_grpc_endpoint)
+
+    capture_log(fn ->
+      for index <- 1..10 do
+        {duration, response} = timed_get("/badges/testproject/branches/#{index}.svg")
+
+        # It depends on the moment whether the connection or the call fails.
+        assert response in [badge("unknown"), not_found()]
+        assert duration < 6_500
+      end
+    end)
+  end
+
   test "connections are closed after the call" do
     Http.get("/badges/warmup.svg")
     before = wait_for_connections(0)
@@ -170,6 +184,20 @@ defmodule Badges.GrpcTest do
   end
 
   defp unreachable(service), do: Application.put_env(:badges, service, "127.0.0.1:1")
+
+  defp drop_connections(service) do
+    {:ok, listener} = :gen_tcp.listen(0, ip: {127, 0, 0, 1}, linger: {true, 0}, active: false)
+    {:ok, port} = :inet.port(listener)
+    Application.put_env(:badges, service, "127.0.0.1:#{port}")
+
+    start_supervised!({Task, fn -> drop_next(listener) end})
+  end
+
+  defp drop_next(listener) do
+    {:ok, socket} = :gen_tcp.accept(listener)
+    :gen_tcp.close(socket)
+    drop_next(listener)
+  end
 
   defp timed_get(path) do
     {duration, response} = :timer.tc(fn -> Http.get(path, timeout: 20_000) end)
@@ -194,6 +222,20 @@ defmodule Badges.GrpcTest do
   end
 
   defp hex(bytes), do: Base.encode16(bytes, case: :lower)
+
+  defp not_found do
+    %{
+      status: 404,
+      headers: [
+        {"cache-control", "max-age=0, private, must-revalidate"},
+        {"connection", "close"},
+        {"content-length", "15"},
+        {"content-type", "text/plain; charset=utf-8"},
+        {"server", "Cowboy"}
+      ],
+      body: "Badge not found"
+    }
+  end
 
   defp badge(variant) do
     svg = File.read!("assets/badges/semaphore/#{variant}.svg")
