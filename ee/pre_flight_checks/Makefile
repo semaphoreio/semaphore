@@ -31,11 +31,11 @@ CONTAINER_ENV_VARS= \
 test.ex.setup: export MIX_ENV=test
 test.ex.setup: build
 ifeq ($(CI),)
-	docker compose run --rm app mix do ecto.create, ecto.migrate
+	docker compose run --rm app mix do ecto.create + ecto.migrate
 else
 	sem-service start rabbitmq 3.8
 	sem-service start postgres 9.6 --db=$(DB_NAME) --user=$(DB_USERNAME) --password=$(POSTGRES_DB_PASSWORD)
-	docker run --network host -v $(PWD)/out:/app/out $(CONTAINER_ENV_VARS) $(IMAGE):$(IMAGE_TAG) mix do ecto.create, ecto.migrate
+	docker run --network host -v $(PWD)/out:/app/out $(CONTAINER_ENV_VARS) $(IMAGE):$(IMAGE_TAG) mix do ecto.create + ecto.migrate
 endif
 
 run: dev.setup

@@ -11,6 +11,8 @@ defmodule PreFlightChecks.Consumers.CleanupConsumer do
     service: "pre_flight_checks_hub",
     # Each exchange keeps a queue of its own, named after the service and the exchange.
     service_per_exchange: true,
+    # With a literal here, the compiler warns about a condition that is always true.
+    dead_letter_queue: Application.get_env(:pre_flight_checks, :dead_letter_queue, true),
     routes: [
       {"organization_exchange", "deleted", :handle_organization_messages},
       {"project_exchange", "deleted", :handle_project_messages}

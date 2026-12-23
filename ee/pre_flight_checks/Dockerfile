@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.18.4
-ARG OTP_VERSION=27.3.4.11
-ARG UBUNTU_VERSION=jammy-20260509
+ARG ELIXIR_VERSION=1.20.5
+ARG OTP_VERSION=28.5.0.11
+ARG UBUNTU_VERSION=noble-20261214
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-ubuntu-${UBUNTU_VERSION}"
 ARG RUNNER_IMAGE="ubuntu:${UBUNTU_VERSION}"
@@ -31,7 +31,7 @@ WORKDIR /app
 COPY mix.exs .
 COPY mix.lock .
 COPY config config
-RUN mix do deps.get, deps.compile
+RUN mix do deps.get + deps.compile
 
 COPY lib lib
 COPY priv/ecto_repo/migrations priv/ecto_repo/migrations
@@ -57,7 +57,7 @@ LABEL org.opencontainers.image.source https://github.com/semaphoreio/semaphore
 
 HEALTHCHECK NONE
 
-RUN apt-get update -y && apt-get install --no-install-recommends -y libstdc++6 openssl libncurses5 locales openssh-client \
+RUN apt-get update -y && apt-get install --no-install-recommends -y libstdc++6 openssl libncurses6 locales ca-certificates openssh-client \
   && apt-get clean && rm -f /var/lib/apt/lists/*_*
 # Set the locale
 RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
