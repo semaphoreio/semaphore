@@ -76,6 +76,10 @@ COPY --from=builder --chown="${USER}":"${USER}" /app/_build/"${MIX_ENV}"/rel/bra
 # copy migrations
 COPY priv/repo/migrations priv/repo/migrations
 
+# Erlang reserves memory at start for every process it allows. The default limit is
+# 1,048,576 processes, and this one takes about 10 MB less.
+ENV ERL_AFLAGS="+P 262144"
+
 ENTRYPOINT ["bin/branch_hub"]
 
 CMD ["start"]
