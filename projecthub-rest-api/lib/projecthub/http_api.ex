@@ -31,7 +31,9 @@ defmodule Projecthub.HttpApi do
 
   plug(Plug.Logger, log: :debug)
   plug(:track_client_metrics)
-  plug(Plug.Parsers, parsers: [:json], json_decoder: Poison)
+  # The largest body, in bytes. The default of the library is lower.
+  plug(Plug.Parsers, parsers: [{:json, length: 8_000_000}], json_decoder: Poison)
+
   plug(:match)
   plug(:dispatch)
 
