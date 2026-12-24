@@ -149,6 +149,52 @@ defmodule Audit.Retention.DeleterTest do
     refute_receive :tick, 300
   end
 
+  describe "streams" do
+    test "keeps events not exported yet while the organization has a stream, paused or not" do
+      stub_retention_feature(true)
+
+      active = insert_expired_event(500)
+      RetentionFixtures.insert_stream(active.org_id, :ACTIVE)
+      paused = insert_expired_event(500)
+      RetentionFixtures.insert_stream(paused.org_id, :PAUSED)
+      unknown = insert_expired_event(500)
+      RetentionFixtures.insert_stream(unknown.org_id, :ACTIVE)
+      set_streamed(unknown.id, nil)
+
+      tick()
+
+      for event <- [active, paused, unknown] do
+        assert event_exists?(event.id)
+        assert_unmarked(event.id)
+      end
+    end
+
+    test "deletes kept events once they are exported or the stream is removed" do
+      stub_retention_feature(true)
+
+      exported_later = insert_expired_event(500)
+      RetentionFixtures.insert_stream(exported_later.org_id, :ACTIVE)
+      stream_removed = insert_expired_event(500)
+      RetentionFixtures.insert_stream(stream_removed.org_id, :PAUSED)
+
+      tick()
+      assert event_exists?(exported_later.id)
+      assert event_exists?(stream_removed.id)
+
+      set_streamed(exported_later.id, true)
+      force_expiration(exported_later.id)
+
+      from(c in Audit.Streamer.Config, where: c.org_id == ^stream_removed.org_id)
+      |> Repo.delete_all()
+
+      force_expiration(stream_removed.id)
+
+      tick()
+      refute event_exists?(exported_later.id)
+      refute event_exists?(stream_removed.id)
+    end
+  end
+
   defp tick do
     {:noreply, _state} =
       Deleter.handle_info(:tick, %{
@@ -167,6 +213,11 @@ defmodule Audit.Retention.DeleterTest do
       timestamp: DateTime.add(now, -age_days * 86_400, :second),
       expires_at: DateTime.add(now, -60, :second)
     })
+  end
+
+  defp set_streamed(event_id, streamed) do
+    from(e in Event, where: e.id == ^event_id)
+    |> Repo.update_all(set: [streamed: streamed])
   end
 
   defp organization_features_changed(org_id) do

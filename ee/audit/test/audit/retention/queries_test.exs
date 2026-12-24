@@ -257,6 +257,27 @@ defmodule Audit.Retention.QueriesTest do
       assert is_nil(get_event(unmarked_later.id).expires_at)
       refute is_nil(get_event(marked_again_later.id).expires_at)
     end
+
+    test "checks again for a stream when it deletes" do
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      floor = DateTime.add(now, -400 * 86_400, :second)
+
+      event =
+        RetentionFixtures.insert_event(%{
+          timestamp: DateTime.add(now, -500 * 86_400, :second),
+          expires_at: DateTime.add(now, -60, :second)
+        })
+
+      # The flag lookup runs after the read, so the stream appears in between.
+      enabled? = fn org_id ->
+        RetentionFixtures.insert_stream(org_id)
+        true
+      end
+
+      assert {:ok, %{deleted: 0, unmarked: 1}} = Queries.delete_expired_batch(10, enabled?, floor)
+
+      assert is_nil(get_event(event.id).expires_at)
+    end
   end
 
   defp set_expires_at(event_id, expires_at) do

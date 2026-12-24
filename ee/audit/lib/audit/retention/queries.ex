@@ -157,14 +157,15 @@ defmodule Audit.Retention.Queries do
   @doc """
   Takes up to `limit` events where `expires_at` has passed. Deletes those of
   organizations for which `enabled?` returns true with a `timestamp` before
-  `floor`, and unmarks the others so they leave the deletion queue instead of
+  `floor`, except events of an organization with a stream that are not exported
+  yet. The others are unmarked so they leave the deletion queue instead of
   blocking it.
 
   `enabled?` is called once per organization before any row is locked, so a
   slow lookup holds no locks. The delete and the unmark then lock their rows
-  with FOR UPDATE SKIP LOCKED and check `expires_at` again, so rows that were
-  unmarked or marked again in the meantime, or that another worker holds, are
-  left alone.
+  with FOR UPDATE SKIP LOCKED and check `expires_at` and the export state again,
+  so rows that changed in the meantime, or that another worker holds, are left
+  alone.
 
   Returns `{:ok, %{deleted: deleted_count, unmarked: unmarked_count}}`.
   """
@@ -188,7 +189,7 @@ defmodule Audit.Retention.Queries do
     {:ok,
      %{
        deleted: delete_expired(ids(to_delete), now),
-       unmarked: unmark_expired(ids(to_unmark), now)
+       unmarked: unmark_kept(ids(expired), ids(to_unmark), now)
      }}
   rescue
     e in [Postgrex.Error, DBConnection.ConnectionError] -> {:error, e}
@@ -206,9 +207,20 @@ defmodule Audit.Retention.Queries do
 
   defp ids(events), do: Enum.map(events, fn {id, _org_id, _timestamp} -> id end)
 
-  defp still_expired(ids, now) do
+  # An organization with a stream, whatever its status, keeps its events until
+  # they are exported. An unknown export state counts as not exported.
+  defp exported do
+    dynamic(
+      [e],
+      fragment("? IS TRUE", e.streamed) or
+        fragment("NOT EXISTS (SELECT 1 FROM streamers AS s WHERE s.org_id = ?)", e.org_id)
+    )
+  end
+
+  defp still_expired(ids, now, condition) do
     from(e in Event,
       where: e.id in ^ids and e.expires_at <= ^now,
+      where: ^condition,
       select: e.id,
       lock: "FOR UPDATE SKIP LOCKED"
     )
@@ -218,17 +230,21 @@ defmodule Audit.Retention.Queries do
 
   defp delete_expired(ids, now) do
     {count, _} =
-      from(e in Event, where: e.id in subquery(still_expired(ids, now)))
+      from(e in Event, where: e.id in subquery(still_expired(ids, now, exported())))
       |> Repo.delete_all()
 
     count
   end
 
-  defp unmark_expired([], _now), do: 0
+  # Unmarks the kept rows of the batch: those decided above, and those left
+  # because their organization has a stream and they are not exported yet.
+  defp unmark_kept([], _to_unmark_ids, _now), do: 0
 
-  defp unmark_expired(ids, now) do
+  defp unmark_kept(ids, to_unmark_ids, now) do
+    kept = dynamic([e], e.id in ^to_unmark_ids or not (^exported()))
+
     {count, _} =
-      from(e in Event, where: e.id in subquery(still_expired(ids, now)))
+      from(e in Event, where: e.id in subquery(still_expired(ids, now, kept)))
       |> Repo.update_all(set: [expires_at: nil])
 
     count

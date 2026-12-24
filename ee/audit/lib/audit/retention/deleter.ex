@@ -9,15 +9,16 @@ defmodule Audit.Retention.Deleter do
   interval. This lets it clear a backlog (e.g. the initial 400-day sweep)
   instead of being capped at `batch_size / idle_interval` rows per second.
 
-  ## Feature flag and retention floor
+  ## What is kept
 
   Before deleting, the `:audit_logs_retention` feature of each organization in a
   batch is checked again, and so is the retention floor (`Audit.Retention.floor/0`).
-  Expired events of an organization with the feature off, or younger than the
-  floor, are unmarked instead of deleted. Turning the feature off therefore stops
-  deletion of events marked earlier as soon as the feature change event arrives.
-  Raising the floor keeps events marked under the old one. The next policy event
-  marks them again with a new grace period if they are still due.
+  An organization with a stream (in `streamers`, whatever its status) keeps its
+  events until they are exported. Kept events are unmarked instead of deleted, so
+  they leave the queue: turning the feature off stops deletion as soon as the
+  feature change event arrives, and raising the floor keeps events marked under
+  the old one. The next policy event marks them again with a new grace period if
+  they are still due.
 
   ## Configuration
 
@@ -110,7 +111,7 @@ defmodule Audit.Retention.Deleter do
       Watchman.submit({"retention.delete.unmarked", []}, unmarked, :count)
 
       Logger.info(
-        "[Retention] unmarked=#{unmarked}: feature disabled or younger than the retention floor"
+        "[Retention] unmarked=#{unmarked}: feature off, younger than the retention floor, or not exported yet"
       )
     end
   end

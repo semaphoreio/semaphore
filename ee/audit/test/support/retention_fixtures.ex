@@ -36,6 +36,16 @@ defmodule Support.RetentionFixtures do
     |> Repo.one!()
   end
 
+  def insert_stream(org_id, status \\ :ACTIVE) do
+    Repo.insert!(%Audit.Streamer.Config{
+      org_id: org_id,
+      provider: InternalApi.Audit.StreamProvider.value(:S3),
+      status: InternalApi.Audit.StreamStatus.value(status),
+      metadata: %{},
+      last_streamed: DateTime.utc_now() |> DateTime.truncate(:second)
+    })
+  end
+
   def encode_policy_event(org_id, cutoff = %DateTime{}) do
     %OrganizationPolicyApply{
       org_id: org_id,

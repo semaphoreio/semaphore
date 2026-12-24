@@ -6,6 +6,7 @@ defmodule Audit.Streamer.SchedulerTest do
   alias InternalApi.Audit.Event.{Resource, Operation, Medium}
   alias InternalApi, as: IA
   alias ExAws.S3
+  alias Support.RetentionFixtures
 
   test "test locking and processing" do
     config = create_streamer_conf()
@@ -86,6 +87,108 @@ defmodule Audit.Streamer.SchedulerTest do
     refute log =~ key_id
     refute log =~ key_secret
     refute log =~ "headers"
+  end
+
+  describe "oldest unexported event" do
+    test "its age is reported for streams that never export, paused or not, and 0 once exported" do
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      paused_org = Ecto.UUID.generate()
+      RetentionFixtures.insert_stream(paused_org, :PAUSED)
+
+      RetentionFixtures.insert_event(%{
+        org_id: paused_org,
+        timestamp: DateTime.add(now, -3 * 86_400, :second)
+      })
+
+      exported_org = Ecto.UUID.generate()
+      RetentionFixtures.insert_stream(exported_org, :ACTIVE)
+
+      RetentionFixtures.insert_event(%{
+        org_id: exported_org,
+        timestamp: DateTime.add(now, -86_400, :second),
+        streamed: true
+      })
+
+      no_stream_org = Ecto.UUID.generate()
+
+      RetentionFixtures.insert_event(%{
+        org_id: no_stream_org,
+        timestamp: DateTime.add(now, -86_400, :second)
+      })
+
+      ages = Map.new(Audit.Streamer.Scheduler.oldest_unexported_ages(now))
+      assert ages[paused_org] == 3 * 86_400
+      assert ages[exported_org] == 0
+      refute Map.has_key?(ages, no_stream_org)
+
+      # Nothing gets exported, so the age keeps growing.
+      later = DateTime.add(now, 86_400, :second)
+
+      assert Map.new(Audit.Streamer.Scheduler.oldest_unexported_ages(later))[paused_org] ==
+               4 * 86_400
+    end
+
+    test "every tick sends it, also when an export raises" do
+      {:ok, _socket} = :gen_udp.open(8125, [:binary, active: true])
+      stub_streaming_feature()
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      paused_org = Ecto.UUID.generate()
+      RetentionFixtures.insert_stream(paused_org, :PAUSED)
+
+      # Due for an export, with credentials that cannot be read.
+      broken_org = Ecto.UUID.generate()
+
+      broken_org
+      |> RetentionFixtures.insert_stream()
+      |> Ecto.Changeset.change(
+        encrypted_credentials: "unreadable",
+        last_streamed: DateTime.add(now, -2 * 86_400, :second)
+      )
+      |> Audit.Repo.update!()
+
+      for org_id <- [paused_org, broken_org] do
+        RetentionFixtures.insert_event(%{
+          org_id: org_id,
+          timestamp: DateTime.add(now, -86_400, :second)
+        })
+      end
+
+      assert_raise MatchError, fn -> Audit.Streamer.Scheduler.tick() end
+
+      packets = received_packets()
+
+      for org_id <- [paused_org, broken_org] do
+        assert Enum.any?(packets, &(&1 =~ ~r/#{org_id}.*oldest_unexported_age:\d+\|g$/))
+      end
+    end
+  end
+
+  defp received_packets(packets \\ []) do
+    receive do
+      {:udp, _socket, _address, _port, packet} -> received_packets([packet | packets])
+    after
+      500 -> packets
+    end
+  end
+
+  defp stub_streaming_feature do
+    response =
+      IA.Feature.ListOrganizationFeaturesResponse.new(
+        organization_features: [
+          IA.Feature.OrganizationFeature.new(
+            feature: IA.Feature.Feature.new(type: "audit_streaming"),
+            availability:
+              IA.Feature.Availability.new(
+                state: IA.Feature.Availability.State.value(:ENABLED),
+                quantity: 1
+              )
+          )
+        ]
+      )
+
+    GrpcMock.stub(FeatureMock, :list_organization_features, response)
   end
 
   def create_streamer_conf do
