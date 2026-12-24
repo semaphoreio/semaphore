@@ -22,7 +22,7 @@ defmodule FrontWeb.AgentsView do
       },
       docsDomain: Application.fetch_env!(:front, :docs_domain)
     }
-    |> Poison.encode!()
+    |> Poison.encode!(escape: :html_safe)
   end
 
   @spec feature_state(Plug.Conn.t(), atom()) :: String.t()

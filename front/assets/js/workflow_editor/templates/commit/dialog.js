@@ -156,9 +156,9 @@ function renderChanges(workflow) {
     let path = ""
 
     if(!p.createdInEditor && p.isPathChangedFromInitial() && !p.workflow.pipelineWithPathExists(p.initialFilePath)) {
-      path = `<span style="text-decoration: line-through;">${p.initialFilePath}</span> &rarr; <span>${p.filePath}</span>`
+      path = `<span style="text-decoration: line-through;">${escapeHtml(p.initialFilePath)}</span> &rarr; <span>${escapeHtml(p.filePath)}</span>`
     } else {
-      path = `<span>${p.filePath}</span>`
+      path = `<span>${escapeHtml(p.filePath)}</span>`
     }
 
     return renderYamlDiff(path, initial, p.toYaml())
@@ -167,7 +167,7 @@ function renderChanges(workflow) {
   diffs += workflow.deletedPipelines.filter((p) => {
     return !p.workflow.pipelineWithPathExists(p.filePath)
   }).map(p => {
-    let path = `<span>${p.filePath}</span>`
+    let path = `<span>${escapeHtml(p.filePath)}</span>`
 
     return renderYamlDiff(path, p.initialYaml, "")
   }).join("\n")

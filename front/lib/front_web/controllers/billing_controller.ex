@@ -38,8 +38,10 @@ defmodule FrontWeb.BillingController do
   @top_projects_count 5
 
   def index(conn, _params) do
+    js = if conn.assigns.permissions["organization.plans_and_billing.view"], do: :billingDashboard
+
     conn
-    |> assign(:js, :billingDashboard)
+    |> assign(:js, js)
     |> assign(:title, "Plans & Billing・Semaphore")
     |> render("index.html", permissions: conn.assigns.permissions)
   end
