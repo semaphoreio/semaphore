@@ -268,7 +268,7 @@ defmodule RepositoryHub.GithubClient do
 
     with_client(opts[:token], owner, :list_repository_collaborators, fn client ->
       client
-      |> Tentacat.Repositories.Collaborators.list(owner, repo, etag: etag)
+      |> fetch_collaborators("repos/#{owner}/#{repo}/collaborators", etag)
       |> case do
         {307, _, response} ->
           fail_with(:precondition, "Repository collaborators not found. #{fetch_status_message(response)}")
@@ -1046,6 +1046,18 @@ defmodule RepositoryHub.GithubClient do
 
       _ ->
         []
+    end
+  end
+
+  defp fetch_collaborators(client, path, nil), do: Tentacat.get(path, client, per_page: 100)
+
+  # Tentacat can't send an ETag, so ask GitHub whether the first page changed before listing.
+  defp fetch_collaborators(client, path, etag) do
+    headers = Tentacat.authorization_header(client.auth, [{"User-agent", "tentacat"}, {"If-None-Match", etag}])
+
+    case Tentacat.json_request(:get, "#{client.endpoint}#{path}?per_page=100", "", headers) do
+      {304, _, _} = not_modified -> not_modified
+      _ -> fetch_collaborators(client, path, nil)
     end
   end
 
