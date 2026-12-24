@@ -296,6 +296,60 @@ defmodule FrontWeb.DashboardControllerTest do
     end
   end
 
+  describe "widgets of projects the user can't access" do
+    setup %{organization: organization, user: user, dashboard: dashboard, project: project} do
+      other_project = Support.Stubs.Project.create(organization, user, name: "other-project")
+
+      GrpcMock.stub(RBACMock, :list_accessible_projects, fn _, _ ->
+        InternalApi.RBAC.ListAccessibleProjectsResponse.new(project_ids: [project.id])
+      end)
+
+      test_pid = self()
+
+      for {mock, name} <- [
+            {PipelineMock, :list},
+            {PipelineMock, :list_keyset},
+            {WorkflowMock, :list},
+            {WorkflowMock, :list_keyset}
+          ] do
+        GrpcMock.stub(mock, name, fn req, _ ->
+          send(test_pid, {:data_requested, req})
+          raise GRPC.RPCError, status: :internal, message: "not expected"
+        end)
+      end
+
+      set_widgets(dashboard, other_project.id)
+
+      :ok
+    end
+
+    test "GET show renders the page without their data", %{conn: conn, dashboard: dashboard} do
+      conn = get(conn, "/dashboards/#{dashboard.name}")
+
+      assert html_response(conn, 200) =~ dashboard.api_model.metadata.title
+      refute_received {:data_requested, _}
+    end
+
+    test "GET poll renders an empty widget", %{conn: conn, dashboard: dashboard} do
+      for index <- [0, 1], params <- ["", "?page_token=token&direction=previous"] do
+        conn = get(conn, "/dashboards/#{dashboard.id}/#{index}/poll#{params}")
+
+        refute html_response(conn, 200) =~ "/workflows/"
+      end
+
+      refute_received {:data_requested, _}
+    end
+
+    test "GET chart returns no data", %{conn: conn, dashboard: dashboard} do
+      duration = get(conn, "/dashboards/#{dashboard.id}/2/chart")
+      ratio = get(conn, "/dashboards/#{dashboard.id}/3/chart")
+
+      assert %{"date" => [], "values" => [[], []]} = json_response(duration, 200)
+      assert %{"date" => [], "values" => [[]]} = json_response(ratio, 200)
+      refute_received {:data_requested, _}
+    end
+  end
+
   describe "GET workflows" do
     test "returns 200 when there are workflows", %{conn: conn} do
       conn =
@@ -463,6 +517,23 @@ defmodule FrontWeb.DashboardControllerTest do
       )
 
     Model.cache_key(params)
+  end
+
+  defp set_widgets(dashboard, project_id) do
+    alias Semaphore.Dashboards.V1alpha.Dashboard
+
+    widgets =
+      for type <- ["list_pipelines", "list_workflows", "duration_pipelines", "ratio_pipelines"] do
+        Dashboard.Spec.Widget.new(
+          name: type,
+          type: type,
+          filters: %{"project_id" => project_id}
+        )
+      end
+
+    api_model = %{dashboard.api_model | spec: Dashboard.Spec.new(widgets: widgets)}
+
+    DB.update(:dashboards, %{dashboard | api_model: api_model})
   end
 
   defp project_ids_fingerprint(project_ids) do
