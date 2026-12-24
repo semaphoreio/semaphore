@@ -11,7 +11,7 @@ defmodule Rbac.Application do
     Logger.info("Running application in #{@rbac_env} environment")
 
     children =
-      [Rbac.Repo, Rbac.FrontRepo]
+      [repo(Rbac.Repo), repo(Rbac.FrontRepo)]
       |> add_grpc_service()
       |> add_workers()
       |> add_okta_services()
@@ -21,6 +21,10 @@ defmodule Rbac.Application do
     opts = [strategy: :one_for_one, name: Rbac.Supervisor, max_restarts: 1000]
     Supervisor.start_link(children, opts)
   end
+
+  # A pool that stops in order closes its connections one by one. Work that is still running
+  # would get an error meanwhile, and answer or confirm it, instead of ending with the service.
+  defp repo(module), do: Supervisor.child_spec({module, []}, shutdown: :brutal_kill)
 
   defp add_rabbit_workers(services) do
     if System.get_env("RABBIT_CONSUMER") == "true" do

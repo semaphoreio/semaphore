@@ -10,6 +10,10 @@ config :watchman,
   port: 8125,
   prefix: "rbac-ee.#{System.get_env("METRICS_NAMESPACE") || "dev"}"
 
+# A query that gets no connection fails after about a second. The default is twice that.
+config :rbac, Rbac.Repo, queue_interval: 1_000
+config :rbac, Rbac.FrontRepo, queue_interval: 1_000
+
 config :rbac, :migrations_path, "/app/repo/migrations"
 
 config :rbac, Rbac.Repo,
@@ -21,8 +25,8 @@ config :rbac, Rbac.Repo,
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
   parameters: [application_name: "rbac"],
   migration_primary_key: [name: :id, type: :binary_id],
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false,
-  ssl_opts: [verify: :verify_none],
+  # false, or the options of an encrypted connection that doesn't check the certificate
+  ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none],
   migration_timestamps: [
     type: :naive_datetime,
     inserted_at: :inserted_at,
@@ -42,8 +46,7 @@ config :rbac, Rbac.FrontRepo,
         "1"
     ),
   parameters: [application_name: "rbac"],
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false,
-  ssl_opts: [verify: :verify_none]
+  ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 
 config :rbac, ecto_repos: [Rbac.Repo, Rbac.FrontRepo]
 

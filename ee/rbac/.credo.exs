@@ -76,7 +76,8 @@
         {Credo.Check.Refactor.MatchInCondition},
         {Credo.Check.Refactor.NegatedConditionsInUnless},
         {Credo.Check.Refactor.NegatedConditionsWithElse},
-        {Credo.Check.Refactor.Nesting, max_nesting: 3},
+        # credo counts `with` and `for` as levels too now, so the same code has one more
+        {Credo.Check.Refactor.Nesting, max_nesting: 4},
         {Credo.Check.Refactor.PipeChainStart, false},
         {Credo.Check.Refactor.UnlessWithElse},
 
@@ -84,6 +85,8 @@
         ## Warnings
         #
         {Credo.Check.Warning.BoolOperationOnSameValues},
+        # Tests say how many elements they expect, `assert length(list) > 0` included.
+        {Credo.Check.Warning.ExpensiveEmptyEnumCheck, files: %{excluded: ["test/"]}},
         {Credo.Check.Warning.IExPry},
         {Credo.Check.Warning.IoInspect},
         {Credo.Check.Warning.OperationOnSameValues},
@@ -95,6 +98,9 @@
         {Credo.Check.Warning.UnusedPathOperation},
         {Credo.Check.Warning.UnusedRegexOperation},
         {Credo.Check.Warning.UnusedStringOperation},
+        # this file isn't run by `mix test`
+        {Credo.Check.Warning.WrongTestFilename,
+         files: %{excluded: ["test/rbac/workers/refresh_project_access.exs"]}},
         {Credo.Check.Warning.UnusedTupleOperation},
         {Credo.Check.Warning.RaiseInsideRescue},
 
