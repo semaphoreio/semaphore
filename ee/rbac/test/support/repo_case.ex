@@ -17,6 +17,13 @@ defmodule Rbac.RepoCase do
     unless tags[:async] do
       Ecto.Adapters.SQL.Sandbox.mode(Rbac.Repo, {:shared, self()})
       Ecto.Adapters.SQL.Sandbox.mode(Rbac.FrontRepo, {:shared, self()})
+
+      # When the owner of a shared connection ends, tests without this case would no longer get
+      # a connection. With the default mode restored, the order of the tests doesn't matter.
+      on_exit(fn ->
+        Ecto.Adapters.SQL.Sandbox.mode(Rbac.Repo, :auto)
+        Ecto.Adapters.SQL.Sandbox.mode(Rbac.FrontRepo, :auto)
+      end)
     end
 
     :ok
