@@ -1,5 +1,4 @@
 defmodule Rbac.Repo.RbacRole do
-  require Logger
   use Rbac.Repo.Schema
   alias Rbac.Repo.{Permission, Scope}
   import Ecto.Query, only: [where: 3, preload: 2]

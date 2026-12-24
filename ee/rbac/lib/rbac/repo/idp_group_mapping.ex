@@ -141,9 +141,6 @@ defmodule Rbac.Repo.IdpGroupMapping do
         %__MODULE__{}
         |> changeset(Map.new(fields))
         |> Rbac.Repo.insert()
-
-      error ->
-        error
     end
   end
 

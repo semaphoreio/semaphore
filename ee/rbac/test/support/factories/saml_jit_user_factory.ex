@@ -25,11 +25,10 @@ defmodule Support.Factories.SamlJitUser do
   defp get_id(nil), do: UUID.generate()
   defp get_id(id), do: id
 
-  defp get_email(nil), do: "#{get_string(nil)}@#{get_string(nil)}.com"
+  defp get_email(nil), do: "#{get_string()}@#{get_string()}.com"
   defp get_email(string), do: string
 
-  defp get_string(nil), do: for(_ <- 1..10, into: "", do: <<Enum.random(~c"abcdefghijk")>>)
-  defp get_string(string), do: string
+  defp get_string, do: for(_ <- 1..10, into: "", do: <<Enum.random(~c"abcdefghijk")>>)
 
   defp get_state(nil), do: :pending
   defp get_state(state), do: state

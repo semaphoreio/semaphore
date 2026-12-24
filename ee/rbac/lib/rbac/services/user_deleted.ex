@@ -5,7 +5,8 @@ defmodule Rbac.Services.UserDeleted do
     url: Application.get_env(:rbac, :amqp_url),
     exchange: "user_exchange",
     routing_key: "deleted",
-    service: "guard.user_deleted"
+    service: "guard.user_deleted",
+    dead_letter_queue: Application.get_env(:rbac, :tackle_dead_letter_queue, true)
 
   def handle_message(message) do
     Watchman.benchmark("user_deleted.duration", fn ->

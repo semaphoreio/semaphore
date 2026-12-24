@@ -15,7 +15,6 @@ defmodule Support.Okta.Saml.PayloadBuilder do
   - Valid digital signatures for the envelope and for the assertions
   """
 
-  require Support.Okta.Saml.XML
   alias Support.Okta.Saml.XML, as: XML
 
   def build(inputs, issuer) do

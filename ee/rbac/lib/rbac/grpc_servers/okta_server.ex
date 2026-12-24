@@ -80,19 +80,9 @@ defmodule Rbac.GrpcServers.OktaServer do
 
   def list(req, _stream) do
     observe("list", fn ->
-      case Rbac.Okta.Integration.list_for_org(req.org_id) do
-        {:ok, integrations} ->
-          serialized = Enum.map(integrations, fn i -> serialize(i) end)
+      {:ok, integrations} = Rbac.Okta.Integration.list_for_org(req.org_id)
 
-          %ListResponse{integrations: serialized}
-
-        e ->
-          Logger.error(
-            "Error while listing okta integrations for #{req.org_id}, error: #{inspect(e)}"
-          )
-
-          grpc_error!(:unknown, "Unknown error while listing okta integrations")
-      end
+      %ListResponse{integrations: Enum.map(integrations, &serialize/1)}
     end)
   end
 

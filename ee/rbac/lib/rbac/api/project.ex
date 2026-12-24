@@ -1,6 +1,4 @@
 defmodule Rbac.Api.Project do
-  require Logger
-
   def fetch(project_id) do
     Watchman.benchmark("fetch_project.duration", fn ->
       req = %InternalApi.Projecthub.DescribeRequest{

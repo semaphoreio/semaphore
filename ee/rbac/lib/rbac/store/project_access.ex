@@ -11,7 +11,6 @@ defmodule Rbac.Store.ProjectAccess do
   alias Rbac.Repo.SubjectRoleBinding
   alias Rbac.RoleBindingIdentification, as: RBI
 
-  @store_backend Application.compile_env(:rbac, :key_value_store_backend)
   @project_access_store_name Application.compile_env(:rbac, :project_access_store_name)
 
   @spec get_list_of_projects(Ecto.UUID.t(), Ecto.UUID.t()) :: list(Ecto.UUID.t())
@@ -24,7 +23,7 @@ defmodule Rbac.Store.ProjectAccess do
       {:ok, project_ids} = Rbac.Store.Project.list_projects(org_id)
       project_ids
     else
-      case @store_backend.get(@project_access_store_name, key) do
+      case store_backend().get(@project_access_store_name, key) do
         {:ok, nil} ->
           Logger.error("[Project Access Store] Key #{key} not found in the store")
           []
@@ -56,7 +55,7 @@ defmodule Rbac.Store.ProjectAccess do
     user_org_projects = query |> Rbac.Repo.all()
     keys = Enum.map(user_org_projects, &"user:#{&1[:user_id]}_org:#{&1[:org_id]}")
 
-    case @store_backend.delete(@project_access_store_name, keys) do
+    case store_backend().delete(@project_access_store_name, keys) do
       {:ok, no_deleted_entities} ->
         Logger.info(
           "[Project Access Store] Removed #{no_deleted_entities} keys for rbi #{inspect(rbi)}"
@@ -78,7 +77,7 @@ defmodule Rbac.Store.ProjectAccess do
   def remove_project_access(user_id, org_id, project_id) do
     key = "user:#{user_id}_org:#{org_id}"
 
-    case @store_backend.get(@project_access_store_name, key) do
+    case store_backend().get(@project_access_store_name, key) do
       {:error, err_msg} ->
         Logger.error(
           "[Project Access Store] Error while fetching from the store: #{inspect(err_msg)}"
@@ -111,10 +110,10 @@ defmodule Rbac.Store.ProjectAccess do
           {:error, "Project removal unseccessful"}
         else
           if projects == [] do
-            @store_backend.delete(@project_access_store_name, [key])
+            store_backend().delete(@project_access_store_name, [key])
           else
             projects = Enum.join(projects, ",")
-            @store_backend.put(@project_access_store_name, key, projects)
+            store_backend().put(@project_access_store_name, key, projects)
           end
 
           :ok
@@ -130,7 +129,7 @@ defmodule Rbac.Store.ProjectAccess do
     keys = Enum.map(user_org_projects, &"user:#{&1[:user_id]}_org:#{&1[:org_id]}")
     values = Enum.map(user_org_projects, & &1[:project_ids])
 
-    case @store_backend.put_batch(@project_access_store_name, keys, values) do
+    case store_backend().put_batch(@project_access_store_name, keys, values) do
       {:ok, no_of_inserts} ->
         Logger.info(
           "[Project Access Store] Inserted #{no_of_inserts} pairs for rbi #{inspect(rbi)}"
@@ -156,7 +155,7 @@ defmodule Rbac.Store.ProjectAccess do
 
     key = "user:#{user_id}_org:#{org_id}"
 
-    case @store_backend.get(@project_access_store_name, key) do
+    case store_backend().get(@project_access_store_name, key) do
       {:error, err_msg} ->
         Logger.error(
           "[Project Access Store] Error while fetching from the store: #{inspect(err_msg)}"
@@ -166,7 +165,7 @@ defmodule Rbac.Store.ProjectAccess do
         {:error, err_msg}
 
       {:ok, nil} ->
-        {:ok, _project_id} = @store_backend.put(@project_access_store_name, key, project_id)
+        {:ok, _project_id} = store_backend().put(@project_access_store_name, key, project_id)
         :ok
 
       {:ok, projects} ->
@@ -174,14 +173,14 @@ defmodule Rbac.Store.ProjectAccess do
           :ok
         else
           projects = projects <> "," <> project_id
-          {:ok, _project_id} = @store_backend.put(@project_access_store_name, key, projects)
+          {:ok, _project_id} = store_backend().put(@project_access_store_name, key, projects)
           :ok
         end
     end
   end
 
   def delete_all do
-    case @store_backend.clear(@project_access_store_name) do
+    case store_backend().clear(@project_access_store_name) do
       {:ok, _} -> :ok
       {:errer, _} -> :error
     end
@@ -190,7 +189,7 @@ defmodule Rbac.Store.ProjectAccess do
   def recalculate_entire_key_value_store(batch_size \\ 20_000) do
     Logger.info("[Project Access Store] Recalculating entire key-value store")
 
-    @store_backend.clear(@project_access_store_name)
+    store_backend().clear(@project_access_store_name)
 
     {:ok, _} = GenServer.start(Rbac.Utils.Counter, 0, name: :batch_inserts_counter)
 
@@ -214,7 +213,7 @@ defmodule Rbac.Store.ProjectAccess do
     keys = Enum.map(user_org_projects, &"user:#{&1[:user_id]}_org:#{&1[:org_id]}")
     values = Enum.map(user_org_projects, & &1[:project_ids])
 
-    case @store_backend.put_batch(@project_access_store_name, keys, values) do
+    case store_backend().put_batch(@project_access_store_name, keys, values) do
       {:ok, no_of_inserts} ->
         Logger.info("[Project Access Store] Batch inserted #{no_of_inserts} into the cache")
         :ok
@@ -257,4 +256,7 @@ defmodule Rbac.Store.ProjectAccess do
 
   defp add_where_clause_for_specific_org(query, org_id),
     do: query |> where([srb], srb.org_id == ^org_id)
+
+  # Looked up at run time: a store may return errors, also if the one we use now never does.
+  defp store_backend, do: Application.fetch_env!(:rbac, :key_value_store_backend)
 end

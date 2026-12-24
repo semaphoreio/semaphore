@@ -1,7 +1,5 @@
 # TODO deprecated, should be removed once we migrate invitations to Rbac
 defmodule Rbac.Store.Members do
-  require Logger
-
   alias Rbac.FrontRepo
   alias Rbac.Repo
 

@@ -6,7 +6,6 @@ defmodule Rbac.RoleBindingIdentification do
     functions within the Rbac (cache, queries...), extracting it in this struct
     resulted in cleaner code and easier to enforce datatypes.
   """
-  require Logger
 
   @type t :: %__MODULE__{
           user_id: String.t(),

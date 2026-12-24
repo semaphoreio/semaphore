@@ -1,6 +1,4 @@
 defmodule Rbac.Store.Project do
-  require Logger
-
   alias Rbac.Repo
   import Ecto.Query
 

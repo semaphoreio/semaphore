@@ -5,7 +5,8 @@ defmodule Rbac.Services.UserLeftOrganization do
     url: Application.get_env(:rbac, :amqp_url),
     exchange: "user_exchange",
     routing_key: "user_left_organization",
-    service: "guard.user_left_organization"
+    service: "guard.user_left_organization",
+    dead_letter_queue: Application.get_env(:rbac, :tackle_dead_letter_queue, true)
 
   def handle_message(message) do
     Watchman.benchmark("user_left_organization.duration", fn ->

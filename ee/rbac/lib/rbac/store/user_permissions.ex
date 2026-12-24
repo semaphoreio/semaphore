@@ -11,7 +11,6 @@ defmodule Rbac.Store.UserPermissions do
   alias Rbac.RoleBindingIdentification, as: RBI
 
   @user_permissions_store_name Application.compile_env(:rbac, :user_permissions_store_name)
-  @store_backend Application.compile_env(:rbac, :key_value_store_backend)
   @no_permissions_string ""
 
   @doc """
@@ -113,7 +112,7 @@ defmodule Rbac.Store.UserPermissions do
           end)
 
         if keys_to_delete != [] do
-          case @store_backend.delete(@user_permissions_store_name, keys_to_delete) do
+          case store_backend().delete(@user_permissions_store_name, keys_to_delete) do
             {:ok, no_of_keys_removed} ->
               Logger.info(
                 "[User-Permissions Store] Removed #{no_of_keys_removed} keys from the cache"
@@ -186,7 +185,7 @@ defmodule Rbac.Store.UserPermissions do
 
   @spec delete_all() :: :ok | :error
   def delete_all do
-    case @store_backend.clear(@user_permissions_store_name) do
+    case store_backend().clear(@user_permissions_store_name) do
       {:ok, _} -> :ok
       {:errer, _} -> :error
     end
@@ -194,7 +193,7 @@ defmodule Rbac.Store.UserPermissions do
 
   @spec read(String.t()) :: String.t()
   defp read(key) do
-    case @store_backend.get(@user_permissions_store_name, key) do
+    case store_backend().get(@user_permissions_store_name, key) do
       {:ok, nil} ->
         # This is expected behavior, as cache misses will happen on more or less every read. This happens
         # beacuse there are 3 possible cache keys where permisions can be stored (function 'generate_all_keys'
@@ -226,7 +225,7 @@ defmodule Rbac.Store.UserPermissions do
         RBI.generate_cache_key(rbi)
       end)
 
-    case @store_backend.put_batch(@user_permissions_store_name, keys, permissions,
+    case store_backend().put_batch(@user_permissions_store_name, keys, permissions,
            timeout: 60_000
          ) do
       {:ok, no_of_inserts} ->
@@ -246,7 +245,7 @@ defmodule Rbac.Store.UserPermissions do
   defp write(role_binding_identification, permissions) do
     key = RBI.generate_cache_key(role_binding_identification)
 
-    case @store_backend.put(@user_permissions_store_name, key, permissions) do
+    case store_backend().put(@user_permissions_store_name, key, permissions) do
       {:ok, _} ->
         Watchman.increment("rbac_cache.write_cache")
         :ok
@@ -262,4 +261,7 @@ defmodule Rbac.Store.UserPermissions do
         :error
     end
   end
+
+  # Looked up at run time: a store may return errors, also if the one we use now never does.
+  defp store_backend, do: Application.fetch_env!(:rbac, :key_value_store_backend)
 end

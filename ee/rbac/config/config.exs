@@ -60,6 +60,9 @@ config :rbac,
   repositoryhub_grpc_endpoint: "127.0.0.1:50052",
   organization_grpc_endpoint: "127.0.0.1:50052"
 
+# Two clients are built with `use Tesla`, which a future major version of Tesla removes.
+config :tesla, disable_deprecated_builder_warning: true
+
 config :rbac, amqp_url: System.get_env("AMQP_URL") || "amqp://127.0.0.1:5672"
 
 if System.get_env("AMQP_URL") != nil do

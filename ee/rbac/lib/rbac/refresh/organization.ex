@@ -1,6 +1,4 @@
 defmodule Rbac.Refresh.Organization do
-  require Logger
-
   def refresh(ids) do
     if Application.get_env(:rbac, :ignore_refresh_requests) do
       :ok

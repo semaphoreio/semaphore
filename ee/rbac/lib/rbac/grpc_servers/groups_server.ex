@@ -6,7 +6,6 @@ defmodule Rbac.GrpcServers.GroupsServer do
 
   import Rbac.Utils.Grpc, only: [validate_uuid!: 1, authorize!: 3, grpc_error!: 1, grpc_error!: 2]
 
-  require Logger
   alias InternalApi.Groups
   alias Rbac.Store.Group
 
@@ -111,10 +110,6 @@ defmodule Rbac.GrpcServers.GroupsServer do
 
       {:error, :not_found} ->
         grpc_error!(:not_found, "The group you are trying to destroy does not exist")
-
-      {:error, _error_msg} ->
-        Watchman.increment("destroy_group.failure")
-        grpc_error!(:internal, "Groups service, internal server error")
     end
   end
 

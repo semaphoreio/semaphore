@@ -33,10 +33,9 @@ defmodule Support.Factories.OktaIntegration do
   defp get_id(nil), do: UUID.generate()
   defp get_id(id), do: id
 
-  defp get_string(nil), do: for(_ <- 1..10, into: "", do: <<Enum.random(~c"abcdefghijk")>>)
-  defp get_string(string), do: string
+  defp get_string, do: for(_ <- 1..10, into: "", do: <<Enum.random(~c"abcdefghijk")>>)
 
-  defp get_url(nil), do: "https://#{get_string(nil)}.com/#{get_string(nil)}"
+  defp get_url(nil), do: "https://#{get_string()}.com/#{get_string()}"
   defp get_url(url_string), do: url_string
 
   defp get_cert(nil),
