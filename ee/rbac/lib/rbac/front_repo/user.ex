@@ -6,6 +6,9 @@ defmodule Rbac.FrontRepo.User do
 
   alias Rbac.FrontRepo
 
+  # What `\w` matches in an address up to OTP 27: also the bytes that are letters in Latin-1.
+  @word ~S(\w\xAA\xB5\xBA\xC0-\xD6\xD8-\xF6\xF8-\xFF)
+
   @type t :: %__MODULE__{
           authentication_token: String.t(),
           blocked_at: DateTime.t(),
@@ -71,7 +74,7 @@ defmodule Rbac.FrontRepo.User do
       :visited_at
     ])
     |> validate_required([:email, :name])
-    |> validate_format(:email, ~r/^([\w\.%\+\-]+)@([\w\-]+\.)+([\w]{2,})$/i,
+    |> validate_format(:email, ~r/^([#{@word}\.%\+\-]+)@([#{@word}\-]+\.)+([#{@word}]{2,})$/i,
       message: "is not a valid email"
     )
     |> unique_constraint(:email, name: :index_users_on_email)
