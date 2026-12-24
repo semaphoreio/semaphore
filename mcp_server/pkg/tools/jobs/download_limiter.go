@@ -7,9 +7,11 @@ import (
 	"time"
 )
 
+// Load-tested with 16 MB logs, the largest loghub2 keeps. One loghub2 replica
+// (800Mi) peaked at 410Mi with 4 parallel downloads, 735Mi with 8, and was OOM-killed with 12.
 const (
-	maxParallelDownloads        = 8
-	maxParallelDownloadsPerUser = 4
+	maxParallelDownloads        = 4
+	maxParallelDownloadsPerUser = 2
 	downloadSlotTimeout         = 10 * time.Second
 )
 
