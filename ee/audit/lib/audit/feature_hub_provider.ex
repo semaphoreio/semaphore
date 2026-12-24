@@ -25,8 +25,8 @@ defmodule Audit.FeatureHubProvider do
 
       {:ok, ep} = Application.fetch_env(:audit, :feature_api_endpoint)
 
-      # A failed connect is returned like a failed call, so a reload can fall
-      # back to the cached features instead of raising.
+      # A failed connect is returned like a failed call, so it is logged and
+      # counted the same way instead of raising.
       case GRPC.Stub.connect(ep) do
         {:ok, ch} ->
           list_organization_features(ch, req)
