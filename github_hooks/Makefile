@@ -18,6 +18,25 @@ APP_NAME=github_hooks
 # compiles the forked grpc gem.
 SECURITY_TOOLBOX_RUBY_IMAGE=registry.semaphoreci.com/ruby:4.0
 
+# On CI the compiled grpc gem is pulled from its own image instead of being
+# recompiled. The tag hashes the Dockerfile stages and the Gemfile that build it.
+GRPC_IMAGE_TAG=$(shell sed '/^FROM $${GRPC_GEM} AS grpc$$/,$$d' Dockerfile | cat - docker/grpc.Gemfile | git hash-object --stdin | cut -c 1-12)
+GRPC_IMAGE=$(REGISTRY_HOST)/$(APP_NAME)/grpc:$(GRPC_IMAGE_TAG)
+
+ifneq ($(CI),)
+DOCKER_BUILD_OPTS=--build-arg GRPC_GEM=$(GRPC_IMAGE)
+build: grpc.image
+endif
+
+.PHONY: grpc.image
+grpc.image:
+	docker pull $(GRPC_IMAGE) || $(MAKE) grpc.image.build
+
+.PHONY: grpc.image.build
+grpc.image.build:
+	docker build -f Dockerfile --target grpc-gem --progress $(DOCKER_BUILD_PROGRESS) --build-arg APP_NAME=$(APP_NAME) -t $(GRPC_IMAGE) $(DOCKER_BUILD_PATH)
+	-docker push $(GRPC_IMAGE)
+
 POSTGRES_DB_NAME="front"
 POSTGRES_DB_USER?="postgres"
 POSTGRES_DB_PASSWORD?="the-cake-is-a-lie"
