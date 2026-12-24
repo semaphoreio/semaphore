@@ -74,6 +74,7 @@ endif
 
 DOCKER_BUILD_PATH=.
 DOCKER_BUILD_OPTS?=
+CHECK_DEPS_DOCKER_OPTS?=
 EX_CATCH_WARRNINGS_FLAG=--warnings-as-errors
 CHECK_DEPS_EXTRA_OPTS?=-w feature_provider,env_var_policy,grpc_health_check,tentacat,util,watchman,fun_registry,sentry_grpc,traceman,cacheman,log_tee,spec,proto,sys2app,looper,job_matrix,definition_validator,gofer_client,open_api_spex,when,uuid,esaml,openid_connect,block
 ROOT_MAKEFILE_PATH := $(shell dirname $(abspath $(lastword $(MAKEFILE_LIST))))
@@ -118,6 +119,7 @@ check.deps:
 		-e GIT_TERMINAL_PROMPT=0 \
 		-e TRIVY_DB_REPOSITORY \
 		-e TRIVY_JAVA_DB_REPOSITORY \
+		$(CHECK_DEPS_DOCKER_OPTS) \
 		$(SECURITY_TOOLBOX_RUBY_IMAGE) \
 		bash -c 'cd $(APP_DIRECTORY) && $(SECURITY_TOOLBOX_TMP_DIR)/dependencies --language $(LANGUAGE) -d --output-dir $(SCAN_RESULT_DIR) $(CHECK_DEPS_OPTS); EXIT_CODE=$$?; chown -R "$$HOST_UID:$$HOST_GID" $(SCAN_RESULT_DIR) 2>/dev/null || true; exit $$EXIT_CODE'
 

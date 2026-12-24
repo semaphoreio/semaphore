@@ -1,6 +1,6 @@
 ARG BASE_IMAGE=ruby:4.0.10-slim-trixie
 # Stage or image that holds the compiled grpc gem. CI passes a published image.
-ARG GRPC_GEM=grpc-gem
+ARG GRPC_GEM=grpc-bundle
 
 FROM ${BASE_IMAGE} as base
 
@@ -77,13 +77,18 @@ RUN bundle install --jobs=${BUNDLE_JOBS} && \
     find "$BUNDLE_PATH"/ruby/*/extensions -type f -name '*.o' -delete && \
     rm -f "$BUNDLE_PATH/config"
 
+# Only the compiled bundle, so the published image stays small.
+FROM scratch AS grpc-bundle
+
+COPY --from=grpc-gem /app/vendor/bundle /app/vendor/bundle
+
 FROM ${GRPC_GEM} AS grpc
 
 FROM builder AS dev
 
 WORKDIR /app
 
-# Reuse the pre-compiled grpc from the cached grpc-gem layer, so this stage's
+# Reuse the pre-compiled grpc from the grpc stage, so this stage's
 # bundle install skips the C-core build and only installs the remaining gems.
 COPY --from=grpc ${BUNDLE_PATH} ${BUNDLE_PATH}
 COPY Gemfile Gemfile.lock ./
@@ -102,7 +107,7 @@ FROM builder as production-builder
 
 WORKDIR /app
 
-# Reuse the pre-compiled grpc from the cached grpc-gem layer (see dev stage).
+# Reuse the pre-compiled grpc from the grpc stage (see dev stage).
 COPY --from=grpc ${BUNDLE_PATH} ${BUNDLE_PATH}
 COPY Gemfile Gemfile.lock ./
 RUN bundle config set --local deployment true && \
