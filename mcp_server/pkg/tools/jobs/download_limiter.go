@@ -3,6 +3,7 @@ package jobs
 import (
 	"context"
 	"errors"
+	"slices"
 	"sync"
 	"time"
 )
@@ -26,7 +27,12 @@ type downloadLimiter struct {
 	mu           sync.Mutex
 	active       int
 	activeByUser map[string]int
-	released     chan struct{} // closed and replaced on every release
+	waiting      []*downloadWaiter
+}
+
+type downloadWaiter struct {
+	userID  string
+	granted chan struct{}
 }
 
 func newDownloadLimiter(maxTotal, maxPerUser int, timeout time.Duration) *downloadLimiter {
@@ -35,39 +41,51 @@ func newDownloadLimiter(maxTotal, maxPerUser int, timeout time.Duration) *downlo
 		maxPerUser:   maxPerUser,
 		timeout:      timeout,
 		activeByUser: map[string]int{},
-		released:     make(chan struct{}),
 	}
 }
 
-// acquire waits for a free slot. On success the caller must call release once.
+// acquire waits for a free slot, first come first served among users below
+// their limit. On success the caller must call release once.
 func (l *downloadLimiter) acquire(ctx context.Context, userID string) (release func(), err error) {
+	release = func() { l.release(userID) }
+
+	l.mu.Lock()
+	if l.hasSlotFor(userID) {
+		l.take(userID)
+		l.mu.Unlock()
+		return release, nil
+	}
+	waiter := &downloadWaiter{userID: userID, granted: make(chan struct{})}
+	l.waiting = append(l.waiting, waiter)
+	l.mu.Unlock()
+
 	timer := time.NewTimer(l.timeout)
 	defer timer.Stop()
 
-	for {
-		acquired, released := l.tryAcquire(userID)
-		if acquired {
-			return func() { l.release(userID) }, nil
-		}
-		select {
-		case <-released:
-		case <-timer.C:
-			return nil, errDownloadsBusy
-		case <-ctx.Done():
-			return nil, ctx.Err()
-		}
+	select {
+	case <-waiter.granted:
+		return release, nil
+	case <-timer.C:
+		err = errDownloadsBusy
+	case <-ctx.Done():
+		err = ctx.Err()
 	}
+	if l.stopWaiting(waiter) {
+		return nil, err
+	}
+	// The slot was granted while giving up, so use it.
+	return release, nil
 }
 
-func (l *downloadLimiter) tryAcquire(userID string) (bool, <-chan struct{}) {
+func (l *downloadLimiter) stopWaiting(waiter *downloadWaiter) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.active >= l.maxTotal || l.activeByUser[userID] >= l.maxPerUser {
-		return false, l.released
+	index := slices.Index(l.waiting, waiter)
+	if index < 0 {
+		return false
 	}
-	l.active++
-	l.activeByUser[userID]++
-	return true, nil
+	l.waiting = slices.Delete(l.waiting, index, index+1)
+	return true
 }
 
 func (l *downloadLimiter) release(userID string) {
@@ -78,6 +96,21 @@ func (l *downloadLimiter) release(userID string) {
 	if l.activeByUser[userID] == 0 {
 		delete(l.activeByUser, userID)
 	}
-	close(l.released)
-	l.released = make(chan struct{})
+	l.waiting = slices.DeleteFunc(l.waiting, func(waiter *downloadWaiter) bool {
+		if !l.hasSlotFor(waiter.userID) {
+			return false
+		}
+		l.take(waiter.userID)
+		close(waiter.granted)
+		return true
+	})
+}
+
+func (l *downloadLimiter) hasSlotFor(userID string) bool {
+	return l.active < l.maxTotal && l.activeByUser[userID] < l.maxPerUser
+}
+
+func (l *downloadLimiter) take(userID string) {
+	l.active++
+	l.activeByUser[userID]++
 }
