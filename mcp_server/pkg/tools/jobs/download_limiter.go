@@ -3,17 +3,28 @@ package jobs
 import (
 	"context"
 	"errors"
+	"os"
 	"slices"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
+
+	"github.com/semaphoreio/semaphore/mcp_server/pkg/logging"
 )
 
+const (
+	downloadsPerPodEnv  = "MCP_LOG_DOWNLOADS_PER_POD"
+	downloadsPerUserEnv = "MCP_LOG_DOWNLOADS_PER_USER"
+	downloadSlotTimeout = 10 * time.Second
+)
+
+// Defaults for one replica; divide them when running more, as each pod counts on its own.
 // Load-tested with 16 MB logs, the largest loghub2 keeps. One loghub2 replica
 // (800Mi) peaked at 410Mi with 4 parallel downloads, 735Mi with 8, and was OOM-killed with 12.
 const (
-	maxParallelDownloads        = 4
-	maxParallelDownloadsPerUser = 2
-	downloadSlotTimeout         = 10 * time.Second
+	defaultDownloadsPerPod  = 4
+	defaultDownloadsPerUser = 2
 )
 
 var errDownloadsBusy = errors.New("too many job logs are being downloaded right now")
@@ -42,6 +53,28 @@ func newDownloadLimiter(maxTotal, maxPerUser int, timeout time.Duration) *downlo
 		timeout:      timeout,
 		activeByUser: map[string]int{},
 	}
+}
+
+func newDownloadLimiterFromEnv() *downloadLimiter {
+	perPod := positiveIntFromEnv(downloadsPerPodEnv, defaultDownloadsPerPod)
+	perUser := min(positiveIntFromEnv(downloadsPerUserEnv, defaultDownloadsPerUser), perPod)
+	return newDownloadLimiter(perPod, perUser, downloadSlotTimeout)
+}
+
+func positiveIntFromEnv(key string, def int) int {
+	raw := strings.TrimSpace(os.Getenv(key))
+	if raw == "" {
+		return def
+	}
+	value, err := strconv.Atoi(raw)
+	if err != nil || value < 1 {
+		logging.ForComponent("config").
+			WithField("key", key).
+			WithField("default", def).
+			Warn("value must be a positive integer, using the default")
+		return def
+	}
+	return value
 }
 
 // acquire waits for a free slot, first come first served among users below

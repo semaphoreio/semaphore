@@ -96,7 +96,7 @@ func TestSelfHostedLogsLimitsParallelDownloadsPerUser(t *testing.T) {
 		time.Sleep(20 * time.Millisecond)
 		return selfHostedLog{preview: []string{"ok"}, totalLines: 1}, nil
 	}
-	limiter := newDownloadLimiter(maxParallelDownloads, maxParallelDownloadsPerUser, time.Minute)
+	limiter := newDownloadLimiter(defaultDownloadsPerPod, defaultDownloadsPerUser, time.Minute)
 
 	var wg sync.WaitGroup
 	for range 12 {
@@ -112,7 +112,7 @@ func TestSelfHostedLogsLimitsParallelDownloadsPerUser(t *testing.T) {
 	}
 	wg.Wait()
 
-	assert.Equal(t, int32(maxParallelDownloadsPerUser), peak.Load())
+	assert.Equal(t, int32(defaultDownloadsPerUser), peak.Load())
 }
 
 func TestSelfHostedLogsAsksToRetryWhenDownloadsAreBusy(t *testing.T) {

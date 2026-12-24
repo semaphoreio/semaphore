@@ -98,8 +98,7 @@ func newLogsTool(name, description string) mcp.Tool {
 type logDownloader func(ctx context.Context, url string, startingLine int) (selfHostedLog, error)
 
 func logsHandler(api internalapi.Provider, downloader logDownloader) server.ToolHandlerFunc {
-	limiter := newDownloadLimiter(maxParallelDownloads, maxParallelDownloadsPerUser, downloadSlotTimeout)
-	return limitedLogsHandler(api, downloader, limiter)
+	return limitedLogsHandler(api, downloader, newDownloadLimiterFromEnv())
 }
 
 func limitedLogsHandler(api internalapi.Provider, downloader logDownloader, limiter *downloadLimiter) server.ToolHandlerFunc {

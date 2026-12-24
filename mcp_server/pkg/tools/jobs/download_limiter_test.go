@@ -67,6 +67,34 @@ func TestDownloadLimiterStopsWaitingWhenRequestIsCanceled(t *testing.T) {
 	require.ErrorIs(t, err, context.Canceled)
 }
 
+func TestDownloadLimiterFromEnv(t *testing.T) {
+	testCases := []struct {
+		name        string
+		perPod      string
+		perUser     string
+		wantPerPod  int
+		wantPerUser int
+	}{
+		{name: "defaults", wantPerPod: 4, wantPerUser: 2},
+		{name: "configured", perPod: "2", perUser: "1", wantPerPod: 2, wantPerUser: 1},
+		{name: "userLimitNeverAbovePodLimit", perPod: "1", wantPerPod: 1, wantPerUser: 1},
+		{name: "notANumber", perPod: "many", perUser: "1.5", wantPerPod: 4, wantPerUser: 2},
+		{name: "zeroWouldBlockEveryDownload", perPod: "0", perUser: "-1", wantPerPod: 4, wantPerUser: 2},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("MCP_LOG_DOWNLOADS_PER_POD", tc.perPod)
+			t.Setenv("MCP_LOG_DOWNLOADS_PER_USER", tc.perUser)
+
+			limiter := newDownloadLimiterFromEnv()
+
+			assert.Equal(t, tc.wantPerPod, limiter.maxTotal)
+			assert.Equal(t, tc.wantPerUser, limiter.maxPerUser)
+		})
+	}
+}
+
 func TestDownloadLimiterServesWaitersInOrder(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		limiter := newDownloadLimiter(1, 1, time.Minute)
