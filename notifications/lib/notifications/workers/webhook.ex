@@ -1,7 +1,7 @@
 defmodule Notifications.Workers.Webhook do
   require Logger
 
-  alias Notifications.Util.Endpoint
+  alias Notifications.Util.{Endpoint, Tls}
   alias Notifications.Workers.Webhook
 
   @default_connect_timeout 1_000
@@ -65,7 +65,9 @@ defmodule Notifications.Workers.Webhook do
   end
 
   defp do_request_with_retry(request_id, req, attempt) do
-    case HTTPoison.request(req.method, req.endpoint, req.body, req.headers, req.options) do
+    options = req.options ++ Tls.request_options(req.endpoint)
+
+    case HTTPoison.request(req.method, req.endpoint, req.body, req.headers, options) do
       {:ok, response} ->
         Logger.debug(fn ->
           "#{request_id} #{req.webhook_id} Success with #{req.endpoint} #{req.body} and signature '#{req.signature}'"

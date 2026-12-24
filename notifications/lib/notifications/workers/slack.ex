@@ -1,5 +1,6 @@
 defmodule Notifications.Workers.Slack do
   require Logger
+  alias Notifications.Util.Tls
 
   def publish(request_id, nil, _, _) do
     Watchman.increment("notification.slack.skipped")
@@ -41,7 +42,7 @@ defmodule Notifications.Workers.Slack do
     headers = [{"Content-type", "application/json"}]
 
     Watchman.benchmark("notification.slack.duration", fn ->
-      case HTTPoison.request(:post, url, body, headers, []) do
+      case HTTPoison.request(:post, url, body, headers, Tls.request_options(url)) do
         {:ok, response} ->
           Logger.info(fn ->
             "#{request_id} Success with #{url} #{body}"
