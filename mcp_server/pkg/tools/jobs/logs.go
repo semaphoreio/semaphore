@@ -2,10 +2,7 @@ package jobs
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
-	"net/http"
 	"strconv"
 	"strings"
 	"sync"
@@ -34,7 +31,6 @@ const (
 	maxLogPreviewLines   = 200
 	errLoghubMissing     = "loghub gRPC endpoint is not configured"
 	errLoghub2Missing    = "loghub2 gRPC endpoint is not configured"
-	maxLogDownloadBytes  = 10 << 20 // 10 MiB safety cap for HTTP log downloads
 	logCacheTTL          = 60 * time.Second
 	maxCacheEntries      = 10
 )
@@ -97,11 +93,16 @@ func newLogsTool(name, description string) mcp.Tool {
 	)
 }
 
-// logDownloader fetches self-hosted job logs from the given URL and returns
-// the individual output lines.
-type logDownloader func(ctx context.Context, url string) ([]string, error)
+// logDownloader fetches the page of a self-hosted job log that begins at
+// startingLine, or its latest lines when startingLine is -1.
+type logDownloader func(ctx context.Context, url string, startingLine int) (selfHostedLog, error)
 
 func logsHandler(api internalapi.Provider, downloader logDownloader) server.ToolHandlerFunc {
+	limiter := newDownloadLimiter(maxParallelDownloads, maxParallelDownloadsPerUser, downloadSlotTimeout)
+	return limitedLogsHandler(api, downloader, limiter)
+}
+
+func limitedLogsHandler(api internalapi.Provider, downloader logDownloader, limiter *downloadLimiter) server.ToolHandlerFunc {
 	return func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		jobIDRaw, err := req.RequireString("job_id")
 		if err != nil {
@@ -169,7 +170,7 @@ Troubleshooting:
 					Warn("failed to resolve org username for logs URL")
 			}
 			jobFinished := job.GetState() == jobpb.Job_FINISHED
-			result, callErr = fetchSelfHostedLogs(ctx, api, downloader, jobID, orgUsername, startingLine, jobFinished)
+			result, callErr = fetchSelfHostedLogs(ctx, api, downloader, limiter, userID, jobID, orgUsername, startingLine, jobFinished)
 		} else {
 			result, callErr = fetchHostedLogs(ctx, api, jobID, startingLine)
 		}
@@ -201,9 +202,9 @@ func parseCursor(cursor string) (int, error) {
 }
 
 type paginationWindow struct {
-	Start       int    // slice start index (inclusive)
-	End         int    // slice end index (exclusive)
-	DisplayLine int    // logical line number for display
+	Start       int // slice start index (inclusive)
+	End         int // slice end index (exclusive)
+	DisplayLine int // logical line number for display
 	Truncated   bool
 	NextCursor  string
 }
@@ -225,9 +226,8 @@ func computePaginationWindow(totalLines, startingLine, maxLines int) paginationW
 	} else {
 		w.DisplayLine = startingLine
 		start = startingLine
-		end = startingLine + maxLines
-		if end > totalLines {
-			end = totalLines
+		if startingLine < totalLines-maxLines {
+			end = startingLine + maxLines
 		}
 	}
 
@@ -337,25 +337,9 @@ func fetchHostedLogs(ctx context.Context, api internalapi.Provider, jobID string
 	}, nil
 }
 
-// errLogResponseTooLarge is returned when the log response exceeds maxLogDownloadBytes.
-var errLogResponseTooLarge = fmt.Errorf("log response exceeded %d bytes size limit", maxLogDownloadBytes)
-
-type logEvent struct {
-	Output string `json:"output"`
-}
-
-type logResponse struct {
-	Events []logEvent `json:"events"`
-}
-
-// selfHostedHTTPClient is reused across download calls to enable connection
-// pooling and avoid creating a new transport per invocation.
-var selfHostedHTTPClient = &http.Client{Timeout: 30 * time.Second}
-
 // cachedLogLines holds downloaded log lines with an expiration time. The cache
-// avoids re-downloading the full log response on every pagination call — since
-// self-hosted logs are fetched via a single HTTP GET (no server-side windowing),
-// each paginated request would otherwise re-download the entire payload.
+// avoids re-downloading small logs on every pagination call. Logs above
+// maxCacheableLogBytes are streamed again for each page instead.
 type cachedLogLines struct {
 	lines           []string
 	expiresAt       time.Time
@@ -423,7 +407,7 @@ func resetLogCache() {
 	logCache = map[string]*cachedLogLines{}
 }
 
-func fetchSelfHostedLogs(ctx context.Context, api internalapi.Provider, downloader logDownloader, jobID, orgUsername string, startingLine int, jobFinished bool) (*mcp.CallToolResult, error) {
+func fetchSelfHostedLogs(ctx context.Context, api internalapi.Provider, downloader logDownloader, limiter *downloadLimiter, userID, jobID, orgUsername string, startingLine int, jobFinished bool) (*mcp.CallToolResult, error) {
 	// Check cache first to avoid unnecessary gRPC token generation on
 	// paginated calls. The token from the initial (cache-miss) call has
 	// a 300s TTL (> 60s cache TTL) and is available in that response's
@@ -457,6 +441,16 @@ func fetchSelfHostedLogs(ctx context.Context, api internalapi.Provider, download
 	if client == nil {
 		return mcp.NewToolResultError(errLoghub2Missing), nil
 	}
+
+	release, err := limiter.acquire(ctx, userID)
+	if err != nil {
+		logging.ForComponent("tools").
+			WithField("jobId", jobID).
+			WithError(err).
+			Warn("no free slot to download self-hosted job logs")
+		return mcp.NewToolResultError(fmt.Sprintf("%v. Wait a few seconds and retry, with fewer jobs_logs calls in parallel.", err)), nil
+	}
+	defer release()
 
 	request := &loghub2pb.GenerateTokenRequest{
 		JobId:    jobID,
@@ -492,19 +486,20 @@ func fetchSelfHostedLogs(ctx context.Context, api internalapi.Provider, download
 	}
 
 	if logsURL != "" {
-		lines, dlErr := downloader(ctx, logsURL)
+		jobLog, dlErr := downloader(ctx, logsURL, startingLine)
 		if dlErr != nil {
 			logging.ForComponent("tools").
 				WithField("jobId", jobID).
 				WithError(dlErr).
 				Warn("failed to download self-hosted job logs, falling back to token/URL")
-		} else if len(lines) > 0 {
+		} else if jobLog.totalLines > 0 {
 			// Only cache finished jobs — running jobs may produce more
 			// output, so their logs should be re-downloaded on each call.
-			if jobFinished {
-				cacheLogLines(jobID, lines, resp.GetToken(), tokenType, loghub2TokenDuration, logsURL)
+			if jobFinished && jobLog.allLines != nil {
+				cacheLogLines(jobID, jobLog.allLines, resp.GetToken(), tokenType, loghub2TokenDuration, logsURL)
 			}
-			paginateSelfHostedLines(&result, lines, startingLine)
+			result.Preview = jobLog.preview
+			applyPaginationWindow(&result, computePaginationWindow(jobLog.totalLines, startingLine, maxLogPreviewLines))
 		} else {
 			result.DownloadEmpty = true
 		}
@@ -521,58 +516,13 @@ func fetchSelfHostedLogs(ctx context.Context, api internalapi.Provider, download
 	}, nil
 }
 
-func downloadSelfHostedLogs(ctx context.Context, logsURL string) ([]string, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, logsURL, nil) // #nosec G107 -- URL is constructed from trusted internal sources
-	if err != nil {
-		return nil, fmt.Errorf("failed to create log download request: %w", err)
-	}
-
-	resp, err := selfHostedHTTPClient.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("failed to download logs: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		_, _ = io.Copy(io.Discard, resp.Body) // drain body so the connection can be reused
-		return nil, fmt.Errorf("log download returned HTTP %d", resp.StatusCode)
-	}
-
-	body, err := io.ReadAll(io.LimitReader(resp.Body, maxLogDownloadBytes+1))
-	if err != nil {
-		return nil, fmt.Errorf("failed to read log response body: %w", err)
-	}
-
-	if int64(len(body)) > int64(maxLogDownloadBytes) {
-		return nil, errLogResponseTooLarge
-	}
-
-	var logResp logResponse
-	if err := json.Unmarshal(body, &logResp); err != nil {
-		return nil, fmt.Errorf("failed to parse log response JSON: %w", err)
-	}
-
-	var outputs []string
-	for _, event := range logResp.Events {
-		outputs = append(outputs, event.Output)
-	}
-
-	combined := strings.Join(outputs, "")
-	if combined == "" {
-		return nil, nil
-	}
-
-	lines := strings.Split(combined, "\n")
-	if len(lines) > 0 && lines[len(lines)-1] == "" {
-		lines = lines[:len(lines)-1]
-	}
-
-	return lines, nil
-}
-
 func paginateSelfHostedLines(result *logsResult, lines []string, startingLine int) {
 	w := computePaginationWindow(len(lines), startingLine, maxLogPreviewLines)
 	result.Preview = lines[w.Start:w.End]
+	applyPaginationWindow(result, w)
+}
+
+func applyPaginationWindow(result *logsResult, w paginationWindow) {
 	result.StartLine = w.DisplayLine
 	result.PreviewTruncated = w.Truncated
 	result.NextCursor = w.NextCursor

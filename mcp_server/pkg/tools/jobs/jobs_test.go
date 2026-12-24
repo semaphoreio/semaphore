@@ -43,6 +43,7 @@ const (
 // newSelfHostedTestEnv, allowing tests to inspect gRPC request details.
 type selfHostedTestEnv struct {
 	Handler       server.ToolHandlerFunc
+	Provider      *support.MockProvider
 	Loghub2Client *loghub2ClientStub
 	OrgClient     *orgClientStub
 }
@@ -59,11 +60,11 @@ func newSelfHostedTestEnv(t *testing.T, httpHandler http.HandlerFunc, opts ...se
 	t.Cleanup(resetLogCache)
 
 	expectedLogsURL := fmt.Sprintf("https://acme.semaphoreci.com/api/v1/logs/%s?jwt=token", selfHostedTestJobID)
-	testDownloader := func(ctx context.Context, url string) ([]string, error) {
+	testDownloader := func(ctx context.Context, url string, startingLine int) (selfHostedLog, error) {
 		if url != expectedLogsURL {
 			t.Errorf("downloader received unexpected URL %q, want %q", url, expectedLogsURL)
 		}
-		return downloadSelfHostedLogs(ctx, ts.URL)
+		return downloadSelfHostedLogs(ctx, ts.URL, startingLine)
 	}
 
 	loghub2Client := &loghub2ClientStub{
@@ -107,6 +108,7 @@ func newSelfHostedTestEnv(t *testing.T, httpHandler http.HandlerFunc, opts ...se
 
 	return selfHostedTestEnv{
 		Handler:       logsHandler(provider, testDownloader),
+		Provider:      provider,
 		Loghub2Client: loghub2Client,
 		OrgClient:     orgClient,
 	}
@@ -1569,7 +1571,8 @@ func TestDownloadSelfHostedLogs(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		lines, err := downloadSelfHostedLogs(ctx, ts.URL)
+		jobLog, err := downloadSelfHostedLogs(ctx, ts.URL, -1)
+		lines := jobLog.preview
 		if err != nil {
 			toFail(t, "unexpected error: %v", err)
 		}
@@ -1589,7 +1592,8 @@ func TestDownloadSelfHostedLogs(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		lines, err := downloadSelfHostedLogs(ctx, ts.URL)
+		jobLog, err := downloadSelfHostedLogs(ctx, ts.URL, -1)
+		lines := jobLog.preview
 		if err != nil {
 			toFail(t, "unexpected error: %v", err)
 		}
@@ -1604,7 +1608,8 @@ func TestDownloadSelfHostedLogs(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		lines, err := downloadSelfHostedLogs(ctx, ts.URL)
+		jobLog, err := downloadSelfHostedLogs(ctx, ts.URL, -1)
+		lines := jobLog.preview
 		if err == nil {
 			toFail(t, "expected error for 500 status, got lines: %v", lines)
 		}
@@ -1619,7 +1624,8 @@ func TestDownloadSelfHostedLogs(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		lines, err := downloadSelfHostedLogs(ctx, ts.URL)
+		jobLog, err := downloadSelfHostedLogs(ctx, ts.URL, -1)
+		lines := jobLog.preview
 		if err == nil {
 			toFail(t, "expected error for invalid JSON, got lines: %v", lines)
 		}
@@ -1628,13 +1634,13 @@ func TestDownloadSelfHostedLogs(t *testing.T) {
 		}
 	})
 
-	t.Run("responseTooLarge", func(t *testing.T) {
+	t.Run("eventTooLarge", func(t *testing.T) {
 		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
-			// Write a response that exceeds maxLogDownloadBytes.
+			// Write a response that has one event above maxLogEventBytes.
 			// Start with valid JSON prefix, then pad to exceed the limit.
 			w.Write([]byte(`{"events":[{"output":"`))
-			padding := make([]byte, maxLogDownloadBytes)
+			padding := make([]byte, maxLogEventBytes)
 			for i := range padding {
 				padding[i] = 'x'
 			}
@@ -1643,12 +1649,13 @@ func TestDownloadSelfHostedLogs(t *testing.T) {
 		}))
 		defer ts.Close()
 
-		lines, err := downloadSelfHostedLogs(ctx, ts.URL)
+		jobLog, err := downloadSelfHostedLogs(ctx, ts.URL, -1)
+		lines := jobLog.preview
 		if err == nil {
 			toFail(t, "expected error for oversized response, got lines: %v", lines)
 		}
 		if !strings.Contains(err.Error(), "size limit") {
-			toFail(t, "expected errLogResponseTooLarge, got: %v", err)
+			toFail(t, "expected errLogEventTooLarge, got: %v", err)
 		}
 	})
 }
