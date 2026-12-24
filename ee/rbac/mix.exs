@@ -23,9 +23,12 @@ defmodule Rbac.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:grpc, "< 0.9.0"},
+      # grpc_mock still asks for grpc 0.x
+      {:grpc, "~> 1.1", override: true},
+      {:grpc_server, "~> 1.1"},
+      {:gun, "~> 2.7.0"},
       {:grpc_mock, github: "renderedtext/grpc-mock", branch: "grpc08", only: [:dev, :test]},
-      {:protobuf, "~> 0.13.0"},
+      {:protobuf, "~> 0.17.1"},
       {:mix_test_watch, "~> 1.2.0", only: :dev},
       {:watchman, github: "renderedtext/ex-watchman"},
       {:postgrex, "~> 0.23.1"},
@@ -41,8 +44,9 @@ defmodule Rbac.MixProject do
       {:esaml, git: "https://github.com/handnot2/esaml", tag: "v4.2.0"},
       {:plug_cowboy, "~> 2.0"},
       {:plug, "~> 1.15.5", override: true},
-      {:cowboy, "~> 2.15", override: true},
-      {:cowlib, "~> 2.16", override: true},
+      # esaml asks for cowboy 2.6.0 exactly
+      {:cowboy, "~> 2.21.0", override: true},
+      {:cowlib, "~> 2.22.0"},
       {:sentry, "~> 10.8"},
       {:x509, "~> 0.8.10"},
       {:httpoison, "~> 2.2"},
@@ -59,7 +63,7 @@ defmodule Rbac.MixProject do
       {:openid_connect,
        github: "firezone/openid_connect", ref: "dee689382699fce7a6ca70084ccbc8bc351d3246"},
       {:tesla, "~> 1.20"},
-      {:castore, "0.1.22"},
+      {:castore, "~> 1.0"},
       {:argon2_elixir, "~> 4.0"},
       {:wormhole, "~> 2.3"},
       {:gen_retry, "~> 1.4.0"}
