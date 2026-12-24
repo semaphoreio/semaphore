@@ -73,6 +73,7 @@ else
 endif
 
 DOCKER_BUILD_PATH=.
+DOCKER_BUILD_OPTS?=
 EX_CATCH_WARRNINGS_FLAG=--warnings-as-errors
 CHECK_DEPS_EXTRA_OPTS?=-w feature_provider,env_var_policy,grpc_health_check,tentacat,util,watchman,fun_registry,sentry_grpc,traceman,cacheman,log_tee,spec,proto,sys2app,looper,job_matrix,definition_validator,gofer_client,open_api_spex,when,uuid,esaml,openid_connect,block
 ROOT_MAKEFILE_PATH := $(shell dirname $(abspath $(lastword $(MAKEFILE_LIST))))
@@ -196,6 +197,7 @@ ifeq ($(NO_BUILD_CACHE),true)
 		--build-arg BUILDKIT_INLINE_CACHE=$(BUILDKIT_INLINE_CACHE) \
 		--build-arg APP_NAME=$(APP_NAME) \
 		--build-arg BUILD_ENV=$(BUILD_ENV) \
+		$(DOCKER_BUILD_OPTS) \
 		-t $(IMAGE):$(IMAGE_TAG) \
 		$(DOCKER_BUILD_PATH)
 else
@@ -208,6 +210,7 @@ else
 		--build-arg BUILD_ENV=$(BUILD_ENV) \
 		--cache-from=$(REGISTRY_HOST)/$(IMAGE):$(IMAGE_TAG) \
 		--cache-from=$(REGISTRY_HOST)/$(MAIN_IMAGE):$(IMAGE_TAG) \
+		$(DOCKER_BUILD_OPTS) \
 		-t $(IMAGE):$(IMAGE_TAG) \
 		$(DOCKER_BUILD_PATH)
 endif
