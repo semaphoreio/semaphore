@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=ruby:3.3.11-slim-bookworm
+ARG BASE_IMAGE=ruby:4.0.10-slim-trixie
 
 FROM ${BASE_IMAGE} as base
 
@@ -13,7 +13,7 @@ RUN echo "Build of $APP_NAME for $RAILS_ENV environment started"
 RUN apt-get update && apt-get install --no-install-recommends -y -qq \
   libpq5 \
   libjemalloc2 \
-  libgnutls30 \
+  libgnutls30t64 \
   openssl \
   perl-base \
   && apt-get clean && rm -f /var/lib/apt/lists/*_*
@@ -22,13 +22,6 @@ ENV LANG=C.UTF-8 \
   BUNDLE_APP_CONFIG=/app/vendor/bundle \
   BUNDLE_PATH=/app/vendor/bundle \
   GEM_HOME=/app/vendor/bundle
-
-RUN gem update --system 3.5.23
-RUN gem install bundler -v '2.6.2' --no-document
-RUN gem install net-imap -v '0.5.15' --no-document && \
-  rm -rf /usr/local/lib/ruby/gems/3.3.0/gems/net-imap-0.4.21 && \
-  rm -f /usr/local/lib/ruby/gems/3.3.0/specifications/net-imap-0.4.21.gemspec \
-    /usr/local/lib/ruby/gems/3.3.0/specifications/default/net-imap-0.4.21.gemspec
 
 FROM base AS builder
 
@@ -113,7 +106,7 @@ RUN bundle config set --local deployment true && \
     bundle config set --local clean 'true' && \
     bundle config set --local no-cache 'true' && \
     bundle install --jobs=${BUNDLE_JOBS} && \
-    rm -rf $BUNDLE_PATH/ruby/3.3.0/cache/*
+    rm -rf $BUNDLE_PATH/ruby/*/cache/*
 
 FROM base as runner
 
