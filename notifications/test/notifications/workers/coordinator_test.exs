@@ -405,7 +405,7 @@ defmodule Notifications.Workers.CoordinatorTest do
       :describe,
       fn _, _ ->
         PlumberWF.DescribeResponse.new(
-          status: ResponseStatus.new(code: ResponseStatus.Code.value(:OK)),
+          status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK)),
           workflow: PlumberWF.WorkflowDetails.new()
         )
       end

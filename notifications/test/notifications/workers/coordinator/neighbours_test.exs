@@ -38,7 +38,8 @@ defmodule Notifications.Workers.Coordinator.NeighboursTest do
     end)
 
     GrpcMock.stub(WorkflowMock, :describe, fn _, _ ->
-      %PlumberWF.DescribeResponse{status: ok, workflow: %PlumberWF.WorkflowDetails{}}
+      status = %InternalApi.Status{code: :OK}
+      %PlumberWF.DescribeResponse{status: status, workflow: %PlumberWF.WorkflowDetails{}}
     end)
 
     GrpcMock.stub(OrganizationMock, :describe, fn _, _ ->
