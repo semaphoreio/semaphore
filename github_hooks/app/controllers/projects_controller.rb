@@ -1,6 +1,4 @@
 class ProjectsController < ApplicationController
-  skip_before_action :verify_authenticity_token
-
   def repo_host_post_commit_hook
     return head :forbidden if App.ee? && !LicenseVerifier.verify
 
@@ -18,6 +16,7 @@ class ProjectsController < ApplicationController
 
       if webhook_filter.unsupported_webhook?
         Watchman.increment("repo_host_post_commit_hooks.controller.unsupported_webhook")
+        Watchman.increment("IncommingHooks.unsupported", { external: true })
         logger.info("Unsupported Webhook")
         head :ok and return
       end

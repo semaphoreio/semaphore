@@ -24,6 +24,7 @@ import { Diagram } from "./workflow_view/diagram";
 import { ForkExplanation } from "./workflow_view/fork_explanation";
 import { FaviconUpdater } from "./workflow_view/favicon_updater";
 import { DiagramDrag } from "./workflow_view/diagram_drag";
+import { default as WorkflowMap } from "./workflow_map";
 import { WorkflowEditor } from "./workflow_editor/editor.js";
 import { JobLogs } from "./job_logs/logs.js";
 import { GeneralSettings } from "./project_settings/general.js";
@@ -52,6 +53,7 @@ import { CronParser } from "./cron_parser";
 import { SelfHostedAgents } from "./self_hosted_agents/main.js";
 import { PreFlightChecks } from "./pre_flight_checks";
 import { AuditLogs } from "./audit.js";
+import { AuditCsvExport } from "./audit/csv_export.js";
 import { Tasks } from "./tasks";
 import { DeployKeyConfig } from "./project_settings/deploy_key_config"
 import { WebhookConfig } from "./project_settings/webhook_config"
@@ -69,6 +71,8 @@ import { default as EditPerson } from "./people/edit_person";
 import { default as SyncPeople } from "./people/sync_people";
 import { default as ServiceAccounts } from "./service_accounts";
 import { default as Report } from "./report";
+import { JobResources } from "./job_resources/job_resources";
+import { JobMetricsSidebar } from "./job_resources/sidebar";
 import { initPylonChatDraggable } from "./pylon_chat_draggable";
 
 import { InitializingScreen } from "./project_onboarding/initializing";
@@ -155,6 +159,9 @@ export var App = {
   audit_logs: function () {
     window.auditLogs = AuditLogs.init()
   },
+  audit_csv_export: function () {
+    window.auditCsvExport = AuditCsvExport.init()
+  },
   offboarding: function () {
     Offboarding.init();
   },
@@ -178,6 +185,7 @@ export var App = {
     window.WorkflowEditor = WorkflowEditor.init();
   },
   workflow_view: function () {
+    JobMetricsSidebar.init();
     window.Diagram = Diagram;
     window.Switch = Switch;
     window.InteractivePipelineTree = InteractivePipelineTree;
@@ -194,11 +202,21 @@ export var App = {
     Pollman.init({ interval: 4000, forceRefreshCycle: 10, saveScrollElements: ["#workflow-tree-container", "#diagram"] });
     Timer.init();
     Switch.init();
-    InteractivePipelineTree.init();
-    TriggerEvent.init();
     WorkflowTips.init();
     ForkExplanation.init();
-    DiagramDrag.init();
+
+    const mapConfig = window.InjectedDataByBackend.WorkflowMap;
+    if (!mapConfig) {
+      InteractivePipelineTree.init();
+      TriggerEvent.init();
+      DiagramDrag.init();
+      return;
+    }
+
+    WorkflowMap({
+      dom: islandRoot(document.getElementById("workflow-map")),
+      config: mapConfig,
+    });
   },
   new_project: function () {
     Fork.init(window.InjectedDataByBackend.Fork.DefaultProvider);
@@ -488,6 +506,9 @@ export var App = {
       config: InjectedDataByBackend.GetStartedConfig,
     })
   },
+  job_resources: function () {
+    JobResources.init(document.getElementById("job-resources"), InjectedDataByBackend.JobResources);
+  },
   report: function() {
     Report({
       dom: islandRoot(document.getElementById("report-app")),
@@ -561,7 +582,14 @@ export var App = {
     Pollman.stop();
     Timer.stop();
     DiagramDrag.stop();
+    JobMetricsSidebar.stop();
+    JobResources.stop();
     unmountIslands();
+
+    if (window.auditCsvExport) {
+      window.auditCsvExport.dispose();
+      window.auditCsvExport = null;
+    }
 
     if (window.FaviconUpdater) {
       window.FaviconUpdater.stop();

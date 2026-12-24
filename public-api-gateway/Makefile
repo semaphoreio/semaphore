@@ -20,7 +20,7 @@ endif
 
 pb.gen: api.checkout
 	mkdir -p api/$(API)
-	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_REPO_DIR):/home/protoc/source -t golang:1.22-alpine sh -c /home/protoc/code/scripts/public_protos.sh
+	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_REPO_DIR):/home/protoc/source -t golang:1.26-alpine sh -c /home/protoc/code/scripts/public_protos.sh
 
 api.checkout:
 	rm -rf $(TMP_REPO_DIR)

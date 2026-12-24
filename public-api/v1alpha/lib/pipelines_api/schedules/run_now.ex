@@ -11,10 +11,10 @@ defmodule PipelinesAPI.Schedules.RunNow do
   alias PipelinesAPI.PeriodicSchedulerClient
 
   import PipelinesAPI.Schedules.Authorize, only: [authorize_run_now: 2]
-  import PipelinesAPI.Schedules.Common, only: [get_project_id: 2]
+  import PipelinesAPI.Schedules.Common, only: [get_periodic_project_id: 2]
 
   plug(:identify_path_param)
-  plug(:get_project_id)
+  plug(:get_periodic_project_id)
   plug(:authorize_run_now)
   plug(:validate_and_normalize_params)
   plug(:run_now)
