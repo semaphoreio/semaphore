@@ -5,6 +5,8 @@ defmodule Dashboardhub.Auth do
   The caller is authorized only when RBAC answers and the answer contains the
   permission. A missing organization or user id is a refusal, and a failed RBAC
   call is reported as unavailable; neither ever authorizes the request.
+
+  Every refusal is logged and counted.
   """
 
   require Logger
@@ -26,8 +28,8 @@ defmodule Dashboardhub.Auth do
   @spec authorize_manage(String.t() | nil, String.t() | nil) :: result()
   def authorize_manage(org_id, user_id), do: authorize(org_id, user_id, @manage_permission)
 
-  defp authorize(org_id, user_id, _permission) when org_id in [nil, ""] or user_id in [nil, ""],
-    do: {:error, :permission_denied}
+  defp authorize(org_id, user_id, permission) when org_id in [nil, ""] or user_id in [nil, ""],
+    do: refuse(org_id, user_id, permission)
 
   defp authorize(org_id, user_id, permission) do
     Watchman.benchmark("dashboardhub.authorize.duration", fn ->
@@ -37,7 +39,7 @@ defmodule Dashboardhub.Auth do
            {:ok, response} <- Stub.list_user_permissions(channel, request, timeout: @timeout) do
         if permission in response.permissions,
           do: {:ok, :authorized},
-          else: {:error, :permission_denied}
+          else: refuse(org_id, user_id, permission)
       else
         error ->
           Logger.error(
@@ -47,6 +49,16 @@ defmodule Dashboardhub.Auth do
           {:error, :authorization_unavailable}
       end
     end)
+  end
+
+  defp refuse(org_id, user_id, permission) do
+    Watchman.increment("dashboardhub.authorize.refused")
+
+    Logger.warning(
+      "Permission denied org_id=#{inspect(org_id)} user_id=#{inspect(user_id)} permission=#{permission}"
+    )
+
+    {:error, :permission_denied}
   end
 
   defp rbac_endpoint, do: Application.fetch_env!(:dashboardhub, :rbac_grpc_endpoint)

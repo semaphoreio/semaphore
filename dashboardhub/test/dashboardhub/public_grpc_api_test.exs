@@ -1,6 +1,8 @@
 defmodule Dashboardhub.PublicGrpcApi.Test do
   use ExUnit.Case
 
+  import ExUnit.CaptureLog
+
   @org_id "12345678-1234-5678-0000-010101010101"
   @user_id "12345678-1234-5678-0000-010101010102"
 
@@ -153,6 +155,52 @@ defmodule Dashboardhub.PublicGrpcApi.Test do
 
       refute_received :rbac_called
       assert_only_original_dashboard()
+    end
+
+    test "every refused call is logged with the caller and the missing permission" do
+      grant([])
+
+      for {calls, permission} <- [{view_calls(), @view}, {manage_calls(), @manage}],
+          {name, call} <- calls do
+        log = capture_log(fn -> assert_refused(name, call.(@options), @permission_denied) end)
+
+        assert log =~
+                 "Permission denied org_id=#{inspect(@org_id)} user_id=#{inspect(@user_id)} permission=#{permission}"
+      end
+    end
+
+    test "call refused because the user is missing is logged" do
+      for {name, call} <- view_calls() ++ manage_calls() do
+        log =
+          capture_log(fn ->
+            result = call.(metadata: %{"x-semaphore-org-id" => @org_id})
+            assert_refused(name, result, @permission_denied)
+          end)
+
+        assert log =~ "Permission denied org_id=#{inspect(@org_id)} user_id=nil"
+      end
+    end
+
+    test "allowed calls and failed permission checks are not logged as refused" do
+      {:ok, _} = create("dashboard")
+
+      log =
+        capture_log(fn ->
+          for {name, call} <- view_calls() ++ manage_calls() do
+            assert {^name, {:ok, _}} = {name, call.(@options)}
+          end
+
+          FunRegistry.set!(RbacService, :list_user_permissions, fn _, _ ->
+            raise GRPC.RPCError, status: :internal, message: "rbac is down"
+          end)
+
+          for {name, call} <- view_calls() ++ manage_calls() do
+            assert_refused(name, call.(@options), @unavailable)
+          end
+        end)
+
+      assert log =~ "Listing permissions failed"
+      refute log =~ "Permission denied"
     end
   end
 
