@@ -5,6 +5,12 @@ imageTag: latest
 imagePullSecrets: []
 replicas: 1
 
+# Parallel self-hosted log downloads. Each pod counts on its own, so divide
+# these when raising replicas: too many at once can OOM loghub2.
+logDownloads:
+  perPod: 4
+  perUser: 2
+
 logging:
   level: info
 

@@ -68,6 +68,10 @@ spec:
           env:
             - name: LOG_LEVEL
               value: {{ .Values.logging.level }}
+            - name: MCP_LOG_DOWNLOADS_PER_POD
+              value: {{ .Values.logDownloads.perPod | quote }}
+            - name: MCP_LOG_DOWNLOADS_PER_USER
+              value: {{ .Values.logDownloads.perUser | quote }}
             - name: PPL_GRPC_URL
               valueFrom:
                 configMapKeyRef:
