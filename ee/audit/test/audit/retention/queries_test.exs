@@ -264,7 +264,7 @@ defmodule Audit.Retention.QueriesTest do
     |> Repo.update_all(set: [expires_at: expires_at])
   end
 
-  defp get_event(event_id), do: Repo.get!(Event, event_id)
+  defp get_event(event_id), do: RetentionFixtures.get_event(event_id)
 
   defp assert_expires_in_about_days(expires_at = %DateTime{}, days) do
     expected = DateTime.add(DateTime.utc_now(), days * 86_400, :second)

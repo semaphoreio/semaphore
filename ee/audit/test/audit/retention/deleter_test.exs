@@ -202,5 +202,5 @@ defmodule Audit.Retention.DeleterTest do
   end
 
   defp event_exists?(event_id), do: Repo.get(Event, event_id) != nil
-  defp get_event(event_id), do: Repo.get!(Event, event_id)
+  defp get_event(event_id), do: RetentionFixtures.get_event(event_id)
 end

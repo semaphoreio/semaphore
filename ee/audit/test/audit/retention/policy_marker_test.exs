@@ -1,7 +1,6 @@
 defmodule Audit.Retention.PolicyMarkerTest do
   use Support.DataCase
 
-  alias Audit.Event
   alias Audit.Retention.PolicyMarker
   alias Google.Protobuf.Timestamp
   alias InternalApi.Usage.OrganizationPolicyApply
@@ -222,5 +221,5 @@ defmodule Audit.Retention.PolicyMarkerTest do
     RetentionFixtures.encode_policy_event(org_id, cutoff)
   end
 
-  defp get_event(event_id), do: Repo.get!(Event, event_id)
+  defp get_event(event_id), do: RetentionFixtures.get_event(event_id)
 end

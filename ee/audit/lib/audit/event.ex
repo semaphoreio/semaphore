@@ -24,7 +24,9 @@ defmodule Audit.Event do
 
     field(:operation_id, :string)
 
-    field(:expires_at, :utc_datetime)
+    # Not loaded by default, so reading events works on an instance that starts
+    # before this column exists. Retention queries name it explicitly.
+    field(:expires_at, :utc_datetime, load_in_query: false)
   end
 
   def create(params) do

@@ -1,4 +1,6 @@
 defmodule Support.RetentionFixtures do
+  import Ecto.Query
+
   alias Audit.Event
   alias Audit.Repo
   alias Google.Protobuf.Timestamp
@@ -26,6 +28,12 @@ defmodule Support.RetentionFixtures do
     |> Map.merge(attrs)
     |> then(&struct(Event, &1))
     |> Repo.insert!()
+  end
+
+  # expires_at is not loaded by default, so it is selected explicitly.
+  def get_event(event_id) do
+    from(e in Event, where: e.id == ^event_id, select_merge: %{expires_at: e.expires_at})
+    |> Repo.one!()
   end
 
   def encode_policy_event(org_id, cutoff = %DateTime{}) do
