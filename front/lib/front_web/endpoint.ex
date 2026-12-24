@@ -3,6 +3,9 @@ defmodule FrontWeb.Endpoint do
 
   use Phoenix.Endpoint, otp_app: :front
 
+  # Before Plug.Static, so that responses for assets close their connection too.
+  plug(FrontWeb.Plugs.CloseOnShutdown)
+
   plug(
     Plug.Static,
     at: "/projects/assets/workers",

@@ -41,6 +41,9 @@ spec:
 {{- end }}
 {{- end }}
       automountServiceAccountToken: false
+      # Must cover the preStop pause, the endpoint's drain limit (FrontWeb.Endpoint
+      # :drainer, 20s) and the 5s Cowboy allows after it.
+      terminationGracePeriodSeconds: 45
       volumes:
         - name: front-features-volume
           configMap:
@@ -151,6 +154,12 @@ spec:
                   name: {{ .Values.global.redis.secretName }}
                   key: port
 
+          # The pod is removed from the Service while it is being stopped, not before.
+          # Keep serving until no new connections are sent here.
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
           startupProbe:
             httpGet:
               path: /is_alive
