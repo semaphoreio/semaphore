@@ -57,7 +57,6 @@ defmodule Front.Mixfile do
       {:sentry, "~> 8.0"},
       {:jason, "~> 1.1"},
       {:cachex, "~> 3.4"},
-      {:tentacat, github: "renderedtext/tentacat"},
       {:httpoison, ">= 0.0.0"},
       {:uuid, "~> 1.1"},
       {:wallaby, "~> 0.30", runtime: false, only: [:dev, :test]},
