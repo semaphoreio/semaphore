@@ -6,6 +6,7 @@ defmodule Front.Widgets.ListPipelines do
     Workflow
   }
 
+  alias Front.RBAC.Members
   alias Front.TaskSupervisor
 
   defmodule Front.Widgets.ListPipelines.Element do
@@ -59,6 +60,8 @@ defmodule Front.Widgets.ListPipelines do
         project_id,
         branch_name,
         yml_file_path,
+        org_id,
+        user_id,
         page,
         page_size,
         from,
@@ -75,6 +78,12 @@ defmodule Front.Widgets.ListPipelines do
       created_before: timestamp(:end, to)
     ]
 
+    if Members.accessible_project?(project_id, org_id, user_id),
+      do: list_pipelines(params, tracing_headers),
+      else: {[], Workflow.empty_page()}
+  end
+
+  defp list_pipelines(params, tracing_headers) do
     options = [pagination: :manual]
 
     case Pipeline.list(params, options, tracing_headers) do

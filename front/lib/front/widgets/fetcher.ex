@@ -2,6 +2,7 @@ defmodule Front.Widgets.Fetcher do
   require Logger
 
   alias Front.{Decorators, Models}
+  alias Front.RBAC.Members
 
   alias Front.Widgets.{
     Duration,
@@ -31,9 +32,13 @@ defmodule Front.Widgets.Fetcher do
       |> drop_empty_keys()
 
     {ppls, next_page_token, previous_page_token} =
-      case {Models.Pipeline.list_keyset(params), ctx.page_token} do
-        {{:error, _}, ""} -> {[], "", ""}
-        {response, _} -> response
+      if Members.accessible_project?(filters.project_id, ctx.org_id, ctx.user_id) do
+        case {Models.Pipeline.list_keyset(params), ctx.page_token} do
+          {{:error, _}, ""} -> {[], "", ""}
+          {response, _} -> response
+        end
+      else
+        {[], "", ""}
       end
 
     workflows = Decorators.Workflow.decorate_with_pipelines(ppls)
@@ -76,7 +81,6 @@ defmodule Front.Widgets.Fetcher do
         page_token: ctx.page_token,
         organization_id: ctx.org_id,
         requester_id: user_id,
-        project_id: filters.project_id,
         label: filters.branch,
         git_ref_types: git_ref_types(filters.branch),
         direction: map_workflow_direction(ctx.direction),
@@ -85,7 +89,8 @@ defmodule Front.Widgets.Fetcher do
       ]
       |> drop_empty_keys()
 
-    {wfs, next_page_token, previous_page_token} = Models.Workflow.list_keyset(params)
+    {wfs, next_page_token, previous_page_token} = list_workflows(filters.project_id, params, ctx)
+
     workflows = Decorators.Workflow.decorate_many(wfs)
 
     previous = if previous_page_token != "", do: previous_page_token, else: nil
@@ -109,6 +114,20 @@ defmodule Front.Widgets.Fetcher do
     }
 
     %{workflows: workflows, pagination: pagination, pollman: pollman}
+  end
+
+  # A widget that doesn't name a project covers all the projects the user can access.
+  defp list_workflows("", params, ctx) do
+    case Members.accessible_project_ids(ctx.org_id, ctx.user_id) do
+      [] -> {[], "", ""}
+      project_ids -> Models.Workflow.list_keyset(params ++ [project_ids: project_ids])
+    end
+  end
+
+  defp list_workflows(project_id, params, ctx) do
+    if Members.accessible_project?(project_id, ctx.org_id, ctx.user_id),
+      do: Models.Workflow.list_keyset(params ++ [project_id: project_id]),
+      else: {[], "", ""}
   end
 
   defp map_workflow_direction("next"),
@@ -273,8 +292,8 @@ defmodule Front.Widgets.Fetcher do
         {:list_pipelines, {filters, name}},
         dashboard,
         index,
-        _user_id,
-        _org_id,
+        user_id,
+        org_id,
         page,
         page_size,
         from,
@@ -292,6 +311,8 @@ defmodule Front.Widgets.Fetcher do
         project_id,
         branch_name,
         yml_file_path,
+        org_id,
+        user_id,
         page,
         page_size,
         from,
