@@ -2,11 +2,13 @@ defmodule Audit.Retention.DeleterTest do
   use Support.DataCase
 
   import Ecto.Query
+  import ExUnit.CaptureLog
 
   alias Audit.Event
   alias Audit.FeatureProviderInvalidatorWorker
   alias Audit.Retention
   alias Audit.Retention.Deleter
+  alias Audit.Retention.Deletion
   alias Audit.Retention.PolicyMarker
   alias InternalApi.Feature.OrganizationFeaturesChanged
   alias Support.RetentionFixtures
@@ -130,7 +132,8 @@ defmodule Audit.Retention.DeleterTest do
       batch_size: 1,
       idle_interval_ms: 60_000,
       drain_interval_ms: 20,
-      backlog_tick: 0
+      backlog_tick: 0,
+      run_id: nil
     }
 
     {:noreply, _} = Deleter.handle_info(:tick, drain_state)
@@ -142,11 +145,69 @@ defmodule Audit.Retention.DeleterTest do
       batch_size: 5,
       idle_interval_ms: 60_000,
       drain_interval_ms: 20,
-      backlog_tick: 0
+      backlog_tick: 0,
+      run_id: nil
     }
 
     {:noreply, _} = Deleter.handle_info(:tick, idle_state)
     refute_receive :tick, 300
+  end
+
+  describe "deletion record" do
+    test "the ticks of one run add up to one row per organization" do
+      stub_retention_feature(true)
+      org_id = Ecto.UUID.generate()
+      [oldest, _, newest] = for days <- [600, 500, 450], do: insert_expired_event(days, org_id)
+
+      state = %{
+        batch_size: 2,
+        idle_interval_ms: 60_000,
+        drain_interval_ms: 60_000,
+        backlog_tick: 0,
+        run_id: nil
+      }
+
+      # A full batch keeps the run going; the partial one after it ends the run.
+      {:noreply, %{run_id: run_id} = state} = Deleter.handle_info(:tick, state)
+      assert run_id
+      {:noreply, %{run_id: nil}} = Deleter.handle_info(:tick, state)
+
+      assert [record] = deletions(org_id)
+      assert record.run_id == run_id
+      assert record.deleted == 3
+      assert record.oldest_event_at == oldest.timestamp
+      assert record.newest_event_at == newest.timestamp
+    end
+
+    test "a batch with two organizations gives one row for each" do
+      stub_retention_feature(true)
+      org_a = Ecto.UUID.generate()
+      org_b = Ecto.UUID.generate()
+      insert_expired_event(500, org_a)
+      insert_expired_event(510, org_a)
+      insert_expired_event(520, org_b)
+
+      tick()
+
+      assert [%{deleted: 2}] = deletions(org_a)
+      assert [%{deleted: 1}] = deletions(org_b)
+    end
+
+    test "reports the deleted events when the unmark after the delete fails" do
+      stub_retention_feature(true)
+      insert_expired_event(500)
+      # Younger than the floor, so it is unmarked, and the constraint fails that.
+      insert_expired_event(100)
+
+      Repo.query!(
+        "ALTER TABLE events ADD CONSTRAINT keeps_expires_at CHECK (expires_at IS NOT NULL) NOT VALID"
+      )
+
+      log = capture_log(fn -> tick() end)
+
+      assert log =~ "deleted=1"
+      assert log =~ "delete error"
+    end
   end
 
   describe "streams" do
@@ -201,19 +262,23 @@ defmodule Audit.Retention.DeleterTest do
         batch_size: 100,
         idle_interval_ms: 60_000,
         drain_interval_ms: 1_000,
-        backlog_tick: 0
+        backlog_tick: 0,
+        run_id: nil
       })
   end
 
   # An event `age_days` old whose grace period ended a minute ago.
-  defp insert_expired_event(age_days) do
+  defp insert_expired_event(age_days, org_id \\ Ecto.UUID.generate()) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     RetentionFixtures.insert_event(%{
+      org_id: org_id,
       timestamp: DateTime.add(now, -age_days * 86_400, :second),
       expires_at: DateTime.add(now, -60, :second)
     })
   end
+
+  defp deletions(org_id), do: Repo.all(from(d in Deletion, where: d.org_id == ^org_id))
 
   defp set_streamed(event_id, streamed) do
     from(e in Event, where: e.id == ^event_id)

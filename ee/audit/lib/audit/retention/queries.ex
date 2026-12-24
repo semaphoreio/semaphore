@@ -9,6 +9,7 @@ defmodule Audit.Retention.Queries do
 
   alias Audit.Event
   alias Audit.Repo
+  alias Audit.Retention.Deletion
 
   @default_grace_period_days 15
   @min_grace_period_days 7
@@ -161,17 +162,23 @@ defmodule Audit.Retention.Queries do
   yet. The others are unmarked so they leave the deletion queue instead of
   blocking it.
 
+  The delete and its record in `retention_deletions` commit together: one row
+  per organization for `run_id`, added to when the run already has one.
+
   `enabled?` is called once per organization before any row is locked, so a
   slow lookup holds no locks. The delete and the unmark then lock their rows
   with FOR UPDATE SKIP LOCKED and check `expires_at` and the export state again,
   so rows that changed in the meantime, or that another worker holds, are left
   alone.
 
-  Returns `{:ok, %{deleted: deleted_count, unmarked: unmarked_count}}`.
+  Returns `{:ok, %{deleted: deleted_count, unmarked: unmarked_count}}`, or
+  `{:error, reason, %{deleted: deleted_count}}` when only the unmark failed.
   """
-  @spec delete_expired_batch(pos_integer(), (String.t() -> boolean()), DateTime.t()) ::
-          {:ok, %{deleted: non_neg_integer(), unmarked: non_neg_integer()}} | {:error, term()}
-  def delete_expired_batch(limit, enabled?, floor) do
+  @spec delete_expired_batch(pos_integer(), (String.t() -> boolean()), DateTime.t(), String.t()) ::
+          {:ok, %{deleted: non_neg_integer(), unmarked: non_neg_integer()}}
+          | {:error, term(), %{deleted: non_neg_integer()}}
+          | {:error, term()}
+  def delete_expired_batch(limit, enabled?, floor, run_id) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     expired = fetch_expired(limit, now)
 
@@ -186,11 +193,12 @@ defmodule Audit.Retention.Queries do
         org_id in enabled_org_ids and DateTime.compare(timestamp, floor) == :lt
       end)
 
-    {:ok,
-     %{
-       deleted: delete_expired(ids(to_delete), now),
-       unmarked: unmark_kept(ids(expired), ids(to_unmark), now)
-     }}
+    deleted = delete_and_record(ids(to_delete), now, run_id)
+
+    case unmark_kept(ids(expired), ids(to_unmark), now) do
+      {:ok, unmarked} -> {:ok, %{deleted: deleted, unmarked: unmarked}}
+      {:error, reason} -> {:error, reason, %{deleted: deleted}}
+    end
   rescue
     e in [Postgrex.Error, DBConnection.ConnectionError] -> {:error, e}
   end
@@ -226,19 +234,63 @@ defmodule Audit.Retention.Queries do
     )
   end
 
-  defp delete_expired([], _now), do: 0
+  defp delete_and_record([], _now, _run_id), do: 0
 
-  defp delete_expired(ids, now) do
-    {count, _} =
-      from(e in Event, where: e.id in subquery(still_expired(ids, now, exported())))
-      |> Repo.delete_all()
+  defp delete_and_record(ids, now, run_id) do
+    {:ok, deleted} =
+      Repo.transaction(fn ->
+        {count, events} =
+          from(e in Event,
+            where: e.id in subquery(still_expired(ids, now, exported())),
+            select: {e.org_id, e.timestamp}
+          )
+          |> Repo.delete_all()
 
-    count
+        record_deletions(events, run_id, now)
+        count
+      end)
+
+    deleted
+  end
+
+  defp record_deletions([], _run_id, _now), do: :ok
+
+  defp record_deletions(events, run_id, now) do
+    rows =
+      events
+      |> Enum.group_by(fn {org_id, _} -> org_id end, fn {_, timestamp} -> timestamp end)
+      |> Enum.map(fn {org_id, timestamps} ->
+        %{
+          run_id: run_id,
+          org_id: org_id,
+          deleted: length(timestamps),
+          oldest_event_at: Enum.min(timestamps, DateTime),
+          newest_event_at: Enum.max(timestamps, DateTime),
+          inserted_at: now,
+          updated_at: now
+        }
+      end)
+
+    Repo.insert_all(Deletion, rows,
+      conflict_target: [:run_id, :org_id],
+      on_conflict:
+        from(d in Deletion,
+          update: [
+            set: [
+              deleted: fragment("? + EXCLUDED.deleted", d.deleted),
+              oldest_event_at: fragment("LEAST(?, EXCLUDED.oldest_event_at)", d.oldest_event_at),
+              newest_event_at:
+                fragment("GREATEST(?, EXCLUDED.newest_event_at)", d.newest_event_at),
+              updated_at: fragment("EXCLUDED.updated_at")
+            ]
+          ]
+        )
+    )
   end
 
   # Unmarks the kept rows of the batch: those decided above, and those left
   # because their organization has a stream and they are not exported yet.
-  defp unmark_kept([], _to_unmark_ids, _now), do: 0
+  defp unmark_kept([], _to_unmark_ids, _now), do: {:ok, 0}
 
   defp unmark_kept(ids, to_unmark_ids, now) do
     kept = dynamic([e], e.id in ^to_unmark_ids or not (^exported()))
@@ -247,7 +299,9 @@ defmodule Audit.Retention.Queries do
       from(e in Event, where: e.id in subquery(still_expired(ids, now, kept)))
       |> Repo.update_all(set: [expires_at: nil])
 
-    count
+    {:ok, count}
+  rescue
+    e in [Postgrex.Error, DBConnection.ConnectionError] -> {:error, e}
   end
 
   @doc """

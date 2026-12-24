@@ -115,7 +115,7 @@ defmodule Audit.Retention.QueriesTest do
     end
   end
 
-  describe "delete_expired_batch/3" do
+  describe "delete_expired_batch/4" do
     test "deletes only expired events up to batch size" do
       now = DateTime.utc_now() |> DateTime.truncate(:second)
       floor = DateTime.add(now, -400 * 86_400, :second)
@@ -142,14 +142,14 @@ defmodule Audit.Retention.QueriesTest do
       _no_expiry = RetentionFixtures.insert_event(%{timestamp: old, expires_at: nil})
 
       assert {:ok, %{deleted: 1, unmarked: 0}} =
-               Queries.delete_expired_batch(1, fn _ -> true end, floor)
+               Queries.delete_expired_batch(1, fn _ -> true end, floor, run_id())
 
       remaining_ids = from(e in Event, select: e.id) |> Repo.all()
       refute expired_1.id in remaining_ids
       assert expired_2.id in remaining_ids
 
       assert {:ok, %{deleted: 1, unmarked: 0}} =
-               Queries.delete_expired_batch(1, fn _ -> true end, floor)
+               Queries.delete_expired_batch(1, fn _ -> true end, floor, run_id())
 
       remaining_ids = from(e in Event, select: e.id) |> Repo.all()
       refute expired_2.id in remaining_ids
@@ -184,7 +184,7 @@ defmodule Audit.Retention.QueriesTest do
         })
 
       assert {:ok, %{deleted: 1, unmarked: 1}} =
-               Queries.delete_expired_batch(10, &(&1 == enabled_org), floor)
+               Queries.delete_expired_batch(10, &(&1 == enabled_org), floor, run_id())
 
       assert is_nil(Repo.get(Event, enabled_expired.id))
       assert is_nil(get_event(disabled_expired.id).expires_at)
@@ -205,7 +205,7 @@ defmodule Audit.Retention.QueriesTest do
         })
 
       assert {:ok, %{deleted: 1, unmarked: 1}} =
-               Queries.delete_expired_batch(10, fn _ -> true end, floor)
+               Queries.delete_expired_batch(10, fn _ -> true end, floor, run_id())
 
       assert is_nil(get_event(at_floor.id).expires_at)
       assert is_nil(Repo.get(Event, before_floor.id))
@@ -227,7 +227,7 @@ defmodule Audit.Retention.QueriesTest do
         true
       end
 
-      assert {:ok, %{deleted: 1}} = Queries.delete_expired_batch(10, enabled?, floor)
+      assert {:ok, %{deleted: 1}} = Queries.delete_expired_batch(10, enabled?, floor, run_id())
       assert_received {:in_transaction, false}
     end
 
@@ -252,10 +252,32 @@ defmodule Audit.Retention.QueriesTest do
         true
       end
 
-      assert {:ok, %{deleted: 0, unmarked: 0}} = Queries.delete_expired_batch(10, enabled?, floor)
+      assert {:ok, %{deleted: 0, unmarked: 0}} =
+               Queries.delete_expired_batch(10, enabled?, floor, run_id())
 
       assert is_nil(get_event(unmarked_later.id).expires_at)
       refute is_nil(get_event(marked_again_later.id).expires_at)
+    end
+
+    test "a failed deletion record undoes the delete" do
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      floor = DateTime.add(now, -400 * 86_400, :second)
+
+      event =
+        RetentionFixtures.insert_event(%{
+          timestamp: DateTime.add(now, -500 * 86_400, :second),
+          expires_at: DateTime.add(now, -60, :second)
+        })
+
+      Repo.query!("ALTER TABLE retention_deletions RENAME TO retention_deletions_gone")
+
+      assert {:error, %Postgrex.Error{}} =
+               Queries.delete_expired_batch(10, fn _ -> true end, floor, run_id())
+
+      Repo.query!("ALTER TABLE retention_deletions_gone RENAME TO retention_deletions")
+
+      assert get_event(event.id)
+      assert Repo.aggregate(Audit.Retention.Deletion, :count) == 0
     end
 
     test "checks again for a stream when it deletes" do
@@ -274,7 +296,8 @@ defmodule Audit.Retention.QueriesTest do
         true
       end
 
-      assert {:ok, %{deleted: 0, unmarked: 1}} = Queries.delete_expired_batch(10, enabled?, floor)
+      assert {:ok, %{deleted: 0, unmarked: 1}} =
+               Queries.delete_expired_batch(10, enabled?, floor, run_id())
 
       assert is_nil(get_event(event.id).expires_at)
     end
@@ -286,6 +309,8 @@ defmodule Audit.Retention.QueriesTest do
   end
 
   defp get_event(event_id), do: RetentionFixtures.get_event(event_id)
+
+  defp run_id, do: Ecto.UUID.generate()
 
   defp assert_expires_in_about_days(expires_at = %DateTime{}, days) do
     expected = DateTime.add(DateTime.utc_now(), days * 86_400, :second)

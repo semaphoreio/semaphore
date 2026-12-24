@@ -20,6 +20,14 @@ defmodule Audit.Retention.Deleter do
   the old one. The next policy event marks them again with a new grace period if
   they are still due.
 
+  ## Deletion record
+
+  Each delete writes, in the same transaction, one row per organization to
+  `retention_deletions` (`Audit.Retention.Deletion`): how many of its events were
+  deleted, and the oldest and newest of their timestamps. Ticks that follow each
+  other while a backlog drains form one run and add to that run's rows; the run
+  ends when the worker goes idle, or when it restarts.
+
   ## Configuration
 
   Via application config (typically set from env vars in runtime.exs):
@@ -72,39 +80,48 @@ defmodule Audit.Retention.Deleter do
 
   @impl true
   def handle_info(:tick, state) do
-    processed = delete_batch(state.batch_size)
+    run_id = state.run_id || Ecto.UUID.generate()
+    processed = delete_batch(state.batch_size, run_id)
     state = maybe_submit_backlog(state)
-    schedule(next_interval(processed, state))
-    {:noreply, state}
-  end
 
-  # A full batch means the table likely still holds expired rows, so keep
-  # draining quickly; anything less means we have caught up for now.
-  defp next_interval(processed, state) do
+    # A full batch means the table likely still holds expired rows, so keep
+    # draining quickly in the same run; anything less ends the run.
     if processed >= state.batch_size do
-      state.drain_interval_ms
+      schedule(state.drain_interval_ms)
+      {:noreply, %{state | run_id: run_id}}
     else
-      state.idle_interval_ms
+      schedule(state.idle_interval_ms)
+      {:noreply, %{state | run_id: nil}}
     end
   end
 
-  defp delete_batch(batch_size) do
-    case Queries.delete_expired_batch(batch_size, &Retention.enabled?/1, Retention.floor()) do
+  defp delete_batch(batch_size, run_id) do
+    case Queries.delete_expired_batch(
+           batch_size,
+           &Retention.enabled?/1,
+           Retention.floor(),
+           run_id
+         ) do
       {:ok, %{deleted: deleted, unmarked: unmarked}} ->
-        report(deleted, unmarked)
+        report(deleted, unmarked, run_id)
         deleted + unmarked
 
+      # The delete and its record were committed before the unmark failed.
+      {:error, reason, %{deleted: deleted}} ->
+        report(deleted, 0, run_id)
+        report_error(reason)
+        deleted
+
       {:error, reason} ->
-        Watchman.increment("retention.delete.error")
-        Logger.error("[Retention] delete error: #{inspect(reason)}")
+        report_error(reason)
         0
     end
   end
 
-  defp report(deleted, unmarked) do
+  defp report(deleted, unmarked, run_id) do
     if deleted > 0 do
       Watchman.submit({"retention.deleted", []}, deleted, :count)
-      Logger.info("[Retention] deleted=#{deleted}")
+      Logger.info("[Retention] deleted=#{deleted} run=#{run_id}")
     end
 
     if unmarked > 0 do
@@ -114,6 +131,11 @@ defmodule Audit.Retention.Deleter do
         "[Retention] unmarked=#{unmarked}: feature off, younger than the retention floor, or not exported yet"
       )
     end
+  end
+
+  defp report_error(reason) do
+    Watchman.increment("retention.delete.error")
+    Logger.error("[Retention] delete error: #{inspect(reason)}")
   end
 
   defp maybe_submit_backlog(state) do
@@ -169,7 +191,8 @@ defmodule Audit.Retention.Deleter do
       batch_size: batch_size,
       idle_interval_ms: idle_sec * 1000,
       drain_interval_ms: drain_sec * 1000,
-      backlog_tick: @backlog_submission_every_ticks - 1
+      backlog_tick: @backlog_submission_every_ticks - 1,
+      run_id: nil
     }
   end
 
