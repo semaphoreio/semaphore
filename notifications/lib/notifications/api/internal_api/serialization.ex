@@ -4,7 +4,7 @@ defmodule Notifications.Api.InternalApi.Serialization do
   alias InternalApi.Notifications.Notification
 
   def serialize(notification) do
-    Notification.new(
+    %Notification{
       name: notification.name,
       id: notification.id,
       org_id: notification.org_id,
@@ -12,7 +12,7 @@ defmodule Notifications.Api.InternalApi.Serialization do
       update_time: timestamp(notification.updated_at),
       rules: rules(notification.spec["rules"] || notification.spec.rules),
       status: status(notification)
-    )
+    }
   end
 
   def rules(rules) do
@@ -24,7 +24,7 @@ defmodule Notifications.Api.InternalApi.Serialization do
 
   def status(_notification) do
     # TODO
-    Notification.Status.new()
+    %Notification.Status{}
   end
 
   def timestamp(ecto_time) do

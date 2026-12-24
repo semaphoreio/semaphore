@@ -1,14 +1,16 @@
 defmodule Notifications.Util.Transforms do
+  alias Notifications.Util.ProtoStruct
+
   def decode_spec(spec, Semaphore.Notifications.V1alpha.Notification.Spec) do
     status = %{
       Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Status =>
-        {__MODULE__, :public_n_to_atom}
+        &__MODULE__.public_n_to_atom/2
     }
 
     transformations =
       Map.merge(status, %{
         Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Email =>
-          {__MODULE__, :public_nil_to_email},
+          &__MODULE__.public_nil_to_email/2,
         Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Slack =>
           empty_if_nil(
             Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Slack,
@@ -21,39 +23,28 @@ defmodule Notifications.Util.Transforms do
           )
       })
 
-    Util.Proto.deep_new!(
-      Semaphore.Notifications.V1alpha.Notification.Spec,
-      spec,
-      string_keys_to_atoms: true,
-      transformations: transformations
-    )
+    ProtoStruct.build!(Semaphore.Notifications.V1alpha.Notification.Spec, spec, transformations)
   end
 
   def decode_spec(rules, InternalApi.Notifications.Notification.Rule) do
     status = %{
-      InternalApi.Notifications.Notification.Rule.Notify.Status =>
-        {__MODULE__, :private_n_to_atom}
+      InternalApi.Notifications.Notification.Rule.Notify.Status => &__MODULE__.private_n_to_atom/2
     }
 
     transformations =
       Map.merge(status, %{
         InternalApi.Notifications.Notification.Rule.Notify.Email =>
-          {__MODULE__, :private_nil_to_email},
+          &__MODULE__.private_nil_to_email/2,
         InternalApi.Notifications.Notification.Rule.Notify.Slack =>
           empty_if_nil(InternalApi.Notifications.Notification.Rule.Notify.Slack, status),
         InternalApi.Notifications.Notification.Rule.Notify.Webhook =>
           empty_if_nil(InternalApi.Notifications.Notification.Rule.Notify.Webhook, status),
         InternalApi.Notifications.Notification.Rule.Filter.Results =>
-          {__MODULE__, :private_n_to_atom}
+          &__MODULE__.private_n_to_atom/2
       })
 
     Enum.map(rules, fn rule ->
-      Util.Proto.deep_new!(
-        InternalApi.Notifications.Notification.Rule,
-        rule,
-        string_keys_to_atoms: true,
-        transformations: transformations
-      )
+      ProtoStruct.build!(InternalApi.Notifications.Notification.Rule, rule, transformations)
     end)
   end
 
@@ -149,10 +140,7 @@ defmodule Notifications.Util.Transforms do
         module.new()
 
       _, value ->
-        Util.Proto.deep_new!(module, value,
-          string_keys_to_atoms: true,
-          transformations: transformations
-        )
+        ProtoStruct.build!(module, value, transformations)
     end
   end
 
@@ -163,19 +151,18 @@ defmodule Notifications.Util.Transforms do
   # for public_api
 
   def public_nil_to_email(_, nil),
-    do: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Email.new()
+    do: %Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Email{}
 
   def public_nil_to_email(_, value) do
     transformations = %{
       Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Status =>
-        {__MODULE__, :public_n_to_atom}
+        &__MODULE__.public_n_to_atom/2
     }
 
-    Util.Proto.deep_new!(
+    ProtoStruct.build!(
       Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Email,
       value,
-      string_keys_to_atoms: true,
-      transformations: transformations
+      transformations
     )
   end
 
@@ -187,19 +174,17 @@ defmodule Notifications.Util.Transforms do
 
   # transform functions for internal_api
   def private_nil_to_email(_, nil),
-    do: InternalApi.Notifications.Notification.Rule.Notify.Email.new()
+    do: %InternalApi.Notifications.Notification.Rule.Notify.Email{}
 
   def private_nil_to_email(_, value) do
     transformations = %{
-      InternalApi.Notifications.Notification.Rule.Notify.Status =>
-        {__MODULE__, :private_n_to_atom}
+      InternalApi.Notifications.Notification.Rule.Notify.Status => &__MODULE__.private_n_to_atom/2
     }
 
-    Util.Proto.deep_new!(
+    ProtoStruct.build!(
       InternalApi.Notifications.Notification.Rule.Notify.Email,
       value,
-      string_keys_to_atoms: true,
-      transformations: transformations
+      transformations
     )
   end
 

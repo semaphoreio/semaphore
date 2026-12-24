@@ -20,10 +20,10 @@ defmodule Notifications.Api.InternalApi.List do
           Serialization.serialize(n)
         end)
 
-      Api.ListResponse.new(
+      %Api.ListResponse{
         next_page_token: token,
         notifications: notifications
-      )
+      }
     else
       {:error, :invalid_argument, message} ->
         raise GRPC.RPCError,

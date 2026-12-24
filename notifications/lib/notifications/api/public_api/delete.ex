@@ -13,7 +13,7 @@ defmodule Notifications.Api.PublicApi.Delete do
     with {:ok, :authorized} <- Auth.can_manage?(user_id, org_id),
          {:ok, n} <- Model.find_by_id_or_name(org_id, name_or_id),
          {:ok, _} <- Repo.delete(n) do
-      Empty.new()
+      %Empty{}
     else
       {:error, :permission_denied} ->
         raise_error!(:not_found, "Notification #{name_or_id} not found")

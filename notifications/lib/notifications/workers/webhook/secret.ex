@@ -10,8 +10,8 @@ defmodule Notifications.Workers.Webhook.Secret do
   @secret_name "WEBHOOK_SECRET"
 
   def get(org_id, secret_name) when is_binary(secret_name) and secret_name != "" do
-    meta = RequestMeta.new(org_id: org_id)
-    req = DescribeRequest.new(metadata: meta, name: secret_name)
+    meta = %RequestMeta{org_id: org_id}
+    req = %DescribeRequest{metadata: meta, name: secret_name}
 
     {:ok, channel} = GRPC.Stub.connect(url())
 

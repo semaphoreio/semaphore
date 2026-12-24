@@ -19,7 +19,7 @@ defmodule Notifications.Auth do
   defp authorize(user_id, org_id, permission), do: authorize(user_id, org_id, "", permission)
 
   defp authorize(user_id, org_id, project_id, permission) do
-    req = Request.new(user_id: user_id, org_id: org_id, project_id: project_id)
+    req = %Request{user_id: user_id, org_id: org_id, project_id: project_id}
     endpoint = Application.fetch_env!(:notifications, :rbac_endpoint)
     {:ok, channel} = GRPC.Stub.connect(endpoint)
 

@@ -26,10 +26,10 @@ defmodule Notifications.Api.PublicApi.List do
 
       Logger.info("#{inspect(org_id)} #{inspect(user_id)}")
 
-      ListNotificationsResponse.new(
+      %ListNotificationsResponse{
         next_page_token: token,
         notifications: notifications
-      )
+      }
     else
       {:error, :permission_denied} ->
         raise GRPC.RPCError,

@@ -4,6 +4,8 @@ defmodule Notifications.Models.Rule do
   use Ecto.Schema
   import Ecto.Changeset
   alias Notifications.Repo
+  alias Notifications.Util.ProtoStruct
+  alias Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -33,29 +35,9 @@ defmodule Notifications.Models.Rule do
     }
   end
 
-  def decode_slack(map) do
-    Util.Proto.deep_new!(
-      Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Slack,
-      map,
-      string_keys_to_atoms: true
-    )
-  end
-
-  def decode_email(map) do
-    Util.Proto.deep_new!(
-      Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Email,
-      map,
-      string_keys_to_atoms: true
-    )
-  end
-
-  def decode_webhook(map) do
-    Util.Proto.deep_new!(
-      Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Webhook,
-      map,
-      string_keys_to_atoms: true
-    )
-  end
+  def decode_slack(map), do: ProtoStruct.build!(Notify.Slack, map)
+  def decode_email(map), do: ProtoStruct.build!(Notify.Email, map)
+  def decode_webhook(map), do: ProtoStruct.build!(Notify.Webhook, map)
 
   #
   # Lookup

@@ -4,21 +4,21 @@ defmodule Notifications.Api.PublicApi.Serialization do
   alias Semaphore.Notifications.V1alpha.Notification
 
   def serialize(notification) do
-    Notification.new(
+    %Notification{
       metadata: metadata(notification),
       spec: spec(notification),
       status: status(notification)
-    )
+    }
   end
 
   def metadata(notification) do
-    Notification.Metadata.new(
+    %Notification.Metadata{
       name: notification.name,
       id: notification.id,
       creator_id: notification.creator_id,
       create_time: unix_timestamp(notification.inserted_at),
       update_time: unix_timestamp(notification.updated_at)
-    )
+    }
   end
 
   def spec(notification) do
@@ -30,7 +30,7 @@ defmodule Notifications.Api.PublicApi.Serialization do
 
   def status(_notification) do
     # TODO
-    Notification.Status.new()
+    %Notification.Status{}
   end
 
   def unix_timestamp(ecto_time) do
