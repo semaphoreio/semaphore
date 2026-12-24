@@ -60,6 +60,8 @@ config :rbac,
   repositoryhub_grpc_endpoint: "127.0.0.1:50052",
   organization_grpc_endpoint: "127.0.0.1:50052"
 
+config :jose, json_module: Jason
+
 # Two clients are built with `use Tesla`, which a future major version of Tesla removes.
 config :tesla, disable_deprecated_builder_warning: true
 

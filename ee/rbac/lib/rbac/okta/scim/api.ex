@@ -77,7 +77,7 @@ defmodule Rbac.Okta.Scim.Api do
   plug(Sentry.PlugContext)
 
   plug(Plug.Parsers,
-    parsers: [:json],
+    parsers: [{:json, length: 8_000_000}],
     pass: ["application/json", "text/json"],
     json_decoder: Jason
   )
