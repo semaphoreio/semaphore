@@ -3535,6 +3535,15 @@ blocks:
               values: ["1.20"]
           commands:
             - make test
+        - name: Erlang 29
+          env_vars:
+            - name: ERLANG_VERSION
+              value: "29"
+          matrix:
+            - env_var: ELIXIR_VERSION
+              values: ["1.20"]
+          commands:
+            - make test
         - name: Format
           env_vars:
             - name: ERLANG_VERSION
