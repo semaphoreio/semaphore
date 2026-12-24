@@ -13,11 +13,12 @@ defmodule Rbac.Api.Organization do
   end
 
   defp describe_organization(req) do
-    {:ok, channel} = GRPC.Stub.connect(Application.fetch_env!(:rbac, :organization_grpc_endpoint))
+    {:ok, grpc_result} =
+      with_channel(fn channel ->
+        Logger.info("Sending Organization describe request: #{inspect(req)}")
 
-    Logger.info("Sending Organization describe request: #{inspect(req)}")
-
-    grpc_result = Organization.OrganizationService.Stub.describe(channel, req, timeout: 30_000)
+        {:ok, Organization.OrganizationService.Stub.describe(channel, req, timeout: 30_000)}
+      end)
 
     Logger.info("Received Organization describe response: #{inspect(grpc_result)}")
 
@@ -32,11 +33,13 @@ defmodule Rbac.Api.Organization do
 
   def update(organization) do
     req = %Organization.UpdateRequest{organization: organization}
-    {:ok, channel} = GRPC.Stub.connect(Application.fetch_env!(:rbac, :organization_grpc_endpoint))
 
-    Logger.info("Sending Organization update request: #{inspect(req)}")
+    {:ok, grpc_result} =
+      with_channel(fn channel ->
+        Logger.info("Sending Organization update request: #{inspect(req)}")
 
-    grpc_result = Organization.OrganizationService.Stub.update(channel, req, timeout: 30_000)
+        {:ok, Organization.OrganizationService.Stub.update(channel, req, timeout: 30_000)}
+      end)
 
     Logger.info("Received Organization update response: #{inspect(grpc_result)}")
 
@@ -44,5 +47,11 @@ defmodule Rbac.Api.Organization do
       {:ok, res} -> {:ok, res.organization}
       {:error, error} -> {:error, error}
     end
+  end
+
+  defp with_channel(callback) do
+    :rbac
+    |> Application.fetch_env!(:organization_grpc_endpoint)
+    |> Rbac.GrpcConnection.with_channel(callback)
   end
 end

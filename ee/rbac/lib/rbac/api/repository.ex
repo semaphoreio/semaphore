@@ -1,4 +1,6 @@
 defmodule Rbac.Api.Repository do
+  alias InternalApi.Repository.RepositoryService
+
   def fetch_collaborators(repository_id) do
     Watchman.benchmark("fetch_collaborators.duration", fn ->
       fetch_collaborators_(repository_id, [], nil)
@@ -25,12 +27,14 @@ defmodule Rbac.Api.Repository do
       page_token: page_token
     }
 
-    {:ok, channel} =
-      GRPC.Stub.connect(Application.fetch_env!(:rbac, :repositoryhub_grpc_endpoint))
+    endpoint = Application.fetch_env!(:rbac, :repositoryhub_grpc_endpoint)
 
-    case InternalApi.Repository.RepositoryService.Stub.list_collaborators(channel, req,
-           timeout: 30_000
-         ) do
+    {:ok, result} =
+      Rbac.GrpcConnection.with_channel(endpoint, fn channel ->
+        {:ok, RepositoryService.Stub.list_collaborators(channel, req, timeout: 30_000)}
+      end)
+
+    case result do
       {:ok, res} ->
         {:ok, {res.collaborators, res.next_page_token}}
 

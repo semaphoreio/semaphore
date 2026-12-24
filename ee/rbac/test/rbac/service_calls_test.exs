@@ -259,6 +259,23 @@ defmodule Rbac.ServiceCallsTest do
     assert eventually(fn -> length(Process.list()) <= before + 5 end)
   end
 
+  # The connection must not depend on the end of the process that made the call.
+  test "no connection is left while the caller lives on" do
+    GrpcMock.stub(ProjecthubMock, :describe, failing(5))
+    GrpcMock.stub(OrganizationMock, :describe, failing(5))
+    GrpcMock.stub(OrganizationMock, :update, failing(5))
+    GrpcMock.stub(RepositoryMock, :list_collaborators, failing(5))
+
+    for _ <- 1..10 do
+      assert Api.Project.fetch("p") == nil
+      assert Api.Organization.find_by_id("o") == {:error, :not_found}
+      assert {:error, _} = Api.Organization.update(%Organization.Organization{org_id: "o"})
+      assert {:skip, _} = Api.Repository.fetch_collaborators("r")
+    end
+
+    assert eventually(fn -> connections() == 0 end)
+  end
+
   test "no connection is left when the caller is killed at any moment of a call" do
     GrpcMock.stub(OrganizationMock, :describe, fn _, _ ->
       Process.sleep(5)

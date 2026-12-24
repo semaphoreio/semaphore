@@ -8,9 +8,13 @@ defmodule Rbac.Api.Project do
         metadata: %InternalApi.Projecthub.RequestMeta{}
       }
 
-      {:ok, channel} = GRPC.Stub.connect(Application.fetch_env!(:rbac, :projecthub_grpc_endpoint))
+      endpoint = Application.fetch_env!(:rbac, :projecthub_grpc_endpoint)
 
-      result = InternalApi.Projecthub.ProjectService.Stub.describe(channel, req, timeout: 30_000)
+      {:ok, result} =
+        Rbac.GrpcConnection.with_channel(endpoint, fn channel ->
+          {:ok,
+           InternalApi.Projecthub.ProjectService.Stub.describe(channel, req, timeout: 30_000)}
+        end)
 
       case result do
         {:ok, response} when response.metadata.status.code == :OK ->
