@@ -34,6 +34,9 @@ gem "connection_pool", "< 3" # Sidekiq 7 scheduler uses positional TimedStack#po
 gem "sidekiq-scheduler"
 gem "sidekiq-unique-jobs", "~> 8.0"
 gem "puma", "~> 7.2.3"
+# No longer default gems since Ruby 4.0.
+gem "benchmark" # Required by rt-watchman.
+gem "ostruct" # Required by app.
 gem "xmlrpc" # Prior to ruby 2.4 this was bundled with ruby. Required by active-support.
 gem "jwt"
 
@@ -58,6 +61,7 @@ group :test, :development do
   gem 'pry-byebug', '~> 3.10', '>= 3.10.1'
   gem "database_cleaner"
   gem "factory_bot_rails", "< 5"
+  gem "observer" # Required by factory_bot 4; not a default gem since Ruby 3.4.
   gem "rspec-benchmark"
   gem "rspec-its"
   gem "rspec-rails", "~> 6.0"
