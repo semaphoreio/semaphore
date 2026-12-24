@@ -49,8 +49,9 @@ defmodule Rbac.MixProject do
       {:hackney, "~> 1.24", override: true},
       {:plug_rails_cookie_session_store, "~> 2.0"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
-      {:amqp, "~> 3.3"},
-      {:amqp_client, "~> 3.12"},
+      # ex-tackle still asks for amqp 3.x
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
       {:ex_marshal,
        github: "renderedtext/ex_marshal", ref: "b729808efefb6c61e53b6de13c79c28e2594e97a"},
       # ex_marshal still asks for decimal 2.x
@@ -61,8 +62,6 @@ defmodule Rbac.MixProject do
       {:castore, "0.1.22"},
       {:argon2_elixir, "~> 4.0"},
       {:wormhole, "~> 2.3"},
-      {:rabbit_common, "~> 3.13.4", override: true},
-      {:ranch, "~> 1.8.0", override: true},
       {:gen_retry, "~> 1.4.0"}
     ]
   end
