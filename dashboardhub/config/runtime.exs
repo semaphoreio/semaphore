@@ -1,7 +1,8 @@
 import Config
 
 config :dashboardhub,
-  amqp_url: System.get_env("AMQP_URL")
+  amqp_url: System.get_env("AMQP_URL"),
+  rbac_grpc_endpoint: System.fetch_env!("INTERNAL_API_URL_RBAC")
 
 config :dashboardhub, Dashboardhub.Repo,
   database: System.get_env("POSTGRES_DB_NAME"),

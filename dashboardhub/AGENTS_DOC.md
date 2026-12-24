@@ -61,8 +61,8 @@ See: lib/dashboardhub/grpc/endpoint.ex, lib/dashboardhub/grpc/public_api_server.
 - List pagination uses cursor-based pagination via `Repo.paginate` and returns `next_page_token`. (See: lib/dashboardhub/public_grpc_api/list_dashboards.ex)
 
 # Request / Job Flows
-- Public gRPC create_dashboard -> extract org/user headers -> Auth.authorize -> Utils.valid_widgets? -> Store.save -> Event.publish("created") -> encode to proto response. (See: lib/dashboardhub/grpc/public_api_server.ex, lib/dashboardhub/auth.ex, lib/dashboardhub/utils.ex, lib/dashboardhub/store.ex, lib/dashboardhub/event.ex)
-- Public gRPC list_dashboards -> extract page_size -> ListDashboards.query -> Repo.paginate -> ListDashboardsResponse with next_page_token. (See: lib/dashboardhub/grpc/public_api_server.ex, lib/dashboardhub/public_grpc_api/list_dashboards.ex, lib/dashboardhub/repo.ex)
+- Public gRPC create_dashboard -> extract org/user headers -> Auth.authorize_manage (RBAC service) -> Utils.valid_widgets? -> Store.save -> Event.publish("created") -> encode to proto response. (See: lib/dashboardhub/grpc/public_api_server.ex, lib/dashboardhub/auth.ex, lib/dashboardhub/utils.ex, lib/dashboardhub/store.ex, lib/dashboardhub/event.ex)
+- Public gRPC list_dashboards -> Auth.authorize_view (RBAC service) -> extract page_size -> ListDashboards.query -> Repo.paginate -> ListDashboardsResponse with next_page_token. (See: lib/dashboardhub/grpc/public_api_server.ex, lib/dashboardhub/public_grpc_api/list_dashboards.ex, lib/dashboardhub/repo.ex)
 - Internal gRPC update -> Store.get -> Utils.valid_widgets? -> Store.update -> Event.publish("updated") -> UpdateResponse. (See: lib/dashboardhub/grpc/internal_api_server.ex, lib/dashboardhub/store.ex, lib/dashboardhub/utils.ex, lib/dashboardhub/event.ex)
 - Health check -> HealthCheck.check returns SERVING status. (See: lib/dashboardhub/grpc/health_check.ex)
 

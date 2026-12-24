@@ -28,9 +28,11 @@ defmodule Dashboardhub.Grpc.Endpoint do
 
   run(HealthCheck)
 
+  # A refused caller is an expected answer of the public API, not an error to report.
   run(PublicApiServer,
     interceptors: [
-      {SentryInterceptor, status_codes_to_capture: @status_codes_to_capture}
+      {SentryInterceptor,
+       status_codes_to_capture: @status_codes_to_capture -- [GRPC.Status.permission_denied()]}
     ]
   )
 
