@@ -81,11 +81,15 @@ function ensureSidebar() {
   sidebar = el("div", "jrm-side jrm-res");
   sidebar.innerHTML = `<div class="jrm-side-head"><div class="jrm-side-title f4 b truncate"></div><span class="jrm-close" title="Close (Esc)">×</span></div><div class="jrm-side-body"></div>`;
   sidebar.querySelector(".jrm-close").addEventListener("click", closeSidebar);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
   document.body.appendChild(sidebar);
   return sidebar;
 }
 let poller = null;
+let observer = null;
+
+function onKeydown(e) {
+  if (e.key === "Escape") closeSidebar();
+}
 
 function stopPolling() {
   if (poller) poller.stop();
@@ -293,21 +297,30 @@ export const JobMetricsSidebar = {
     return !!(marker && marker.dataset.enabled === "true");
   },
   init() {
+    JobMetricsSidebar.stop();
     if (!JobMetricsSidebar.enabled()) return;
     scan(document);
+    document.addEventListener("keydown", onKeydown);
     // the pipeline diagram re-renders on poll: decorate new job boxes as they appear
-    const obs = new MutationObserver((muts) => {
+    observer = new MutationObserver((muts) => {
       for (const m of muts) m.addedNodes.forEach((n) => n.nodeType === 1 && scan(n.matches && n.matches("a") ? n.parentNode || n : n));
     });
-    obs.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, subtree: true });
   },
   open: openFor,
-  // tests only
-  reset() {
+  // Releases the page before Turbo swaps it out: the poller, the observer and the document listener.
+  stop() {
     stopPolling();
+    if (observer) observer.disconnect();
+    observer = null;
+    document.removeEventListener("keydown", onKeydown);
     results.clear();
     current = null;
     if (sidebar) sidebar.remove();
     sidebar = null;
+  },
+  // tests only
+  reset() {
+    JobMetricsSidebar.stop();
   },
 };

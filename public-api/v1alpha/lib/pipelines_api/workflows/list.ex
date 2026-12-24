@@ -7,14 +7,15 @@ defmodule PipelinesAPI.Workflows.List do
 
   use Plug.Builder
 
-  import PipelinesAPI.Pipelines.Authorize, only: [authorize_read_list: 2]
+  import PipelinesAPI.Pipelines.Authorize, only: [scope_list_params: 2, authorize_read_list: 2]
   import PipelinesAPI.Workflows.WfAuthorize.AuthorizeParams, only: [get_initial_ppl_id: 2]
   import PipelinesAPI.Workflows.WfAuthorize.ValidateRequiredParams, only: [validate_params: 2]
 
   @timeout 16_000
 
+  plug(:scope_list_params, project_id_required: true)
   plug(:validate_params)
-  plug(:get_initial_ppl_id)
+  plug(:get_initial_ppl_id, from_workflow: false)
   plug(:authorize_read_list)
   plug(:list)
 
@@ -41,7 +42,7 @@ defmodule PipelinesAPI.Workflows.List do
       |> Map.replace("created_after", seconds: to_int(params["created_after"]))
       |> Map.replace("created_before", seconds: to_int(params["created_before"]))
 
-    Util.Proto.deep_new(ListRequest, p, string_keys_to_atoms: true)
+    Util.Proto.deep_new(ListRequest, PipelinesAPI.Util.Map.take_fields(p, ListRequest))
   end
 
   defp do_list_(request) do

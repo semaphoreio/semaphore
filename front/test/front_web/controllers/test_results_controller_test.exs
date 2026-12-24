@@ -125,6 +125,80 @@ defmodule FrontWeb.TestResultsControllerTest do
     end
   end
 
+  describe "GET job_summary with special characters in the job name" do
+    test "guests get the job name encoded", %{conn: conn, job_id: job_id, project_id: project_id} do
+      task = DB.find(:tasks, DB.find(:jobs, job_id).task_id)
+
+      job = Support.Stubs.Task.create_job(task, name: "<b>x</b>")
+
+      Support.Stubs.Task.add_job_artifact(job,
+        url: "https://some/path/to/tr.json",
+        path: "test-results/junit.json"
+      )
+
+      Support.Stubs.Project.switch_project_visibility(DB.find(:projects, project_id), "public")
+      Support.Stubs.PermissionPatrol.remove_all_permissions()
+
+      conn = get(conn, test_results_path(conn, :job_summary, job.id))
+      html = html_response(conn, 200)
+
+      assert conn.private.phoenix_template == "public/job.html"
+      assert html =~ "&lt;b&gt;x&lt;/b&gt; logs"
+      refute html =~ "<b>x</b>"
+    end
+  end
+
+  describe "GET pipeline_summary with special characters in the pipeline name" do
+    setup context do
+      workflow = DB.find(:workflows, context[:workflow_id])
+
+      Support.Stubs.Workflow.add_artifact(workflow,
+        url: "https://some/path/to/pipeline/tr.json",
+        path: "test-results/#{context[:pipeline_id]}.json"
+      )
+
+      pipeline = DB.find(:pipelines, workflow.api_model.initial_ppl_id)
+
+      DB.update(:pipelines, %{
+        pipeline
+        | api_model: %{
+            pipeline.api_model
+            | name: ~s|say "hi" <b>x</b>|
+          }
+      })
+
+      Map.put(context, :project, DB.find(:projects, context[:project_id]))
+    end
+
+    test "members get the pipeline name encoded", %{conn: conn, workflow_id: workflow_id} do
+      html =
+        conn
+        |> get(test_results_path(conn, :pipeline_summary, workflow_id))
+        |> html_response(200)
+
+      assert html =~
+               ~s|pipelineName = "say \\"hi\\" \\u003Cb\\u003Ex\\u003C/b\\u003E";|
+
+      refute html =~ "<b>x</b>"
+    end
+
+    test "guests get the pipeline name encoded", %{
+      conn: conn,
+      project: project,
+      workflow_id: workflow_id
+    } do
+      Support.Stubs.Project.switch_project_visibility(project, "public")
+      Support.Stubs.PermissionPatrol.remove_all_permissions()
+
+      conn = get(conn, test_results_path(conn, :pipeline_summary, workflow_id))
+
+      assert conn.private.phoenix_template == "public/pipeline.html"
+
+      assert html_response(conn, 200) =~
+               ~s|pipelineName = "say \\"hi\\" \\u003Cb\\u003Ex\\u003C/b\\u003E";|
+    end
+  end
+
   describe "GET details" do
     setup context do
       workflow = DB.find(:workflows, context[:workflow_id])

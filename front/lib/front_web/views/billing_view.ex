@@ -87,7 +87,7 @@ defmodule FrontWeb.BillingView do
         params
       end
     end)
-    |> Poison.encode!()
+    |> Poison.encode!(escape: :html_safe)
   end
 
   def can_create_organization?(conn) do
