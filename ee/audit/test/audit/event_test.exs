@@ -102,6 +102,26 @@ defmodule Audit.EventTest do
     assert Enum.at(events, 1).medium == Medium.value(:Web)
   end
 
+  test "events are stored and read before the expires_at column exists" do
+    org_id = Ecto.UUID.generate()
+
+    # An instance can run this code before the migration that adds the column.
+    Audit.Repo.query!("ALTER TABLE events DROP COLUMN expires_at")
+
+    {:ok, _} =
+      Audit.Event.create(%{
+        resource: Resource.value(:Secret),
+        operation: Operation.value(:Added),
+        org_id: org_id,
+        user_id: Ecto.UUID.generate(),
+        operation_id: Ecto.UUID.generate(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
+
+    assert [_] = Audit.Event.all(%{org_id: org_id})
+    assert {[_], _, _} = Audit.Event.paginated(%{org_id: org_id}, %{})
+  end
+
   describe "paginated/2" do
     defp create_event(org_id, seconds, opts \\ []) do
       {:ok, event} =
