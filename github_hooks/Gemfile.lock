@@ -330,7 +330,7 @@ GEM
       prism (>= 1.6.0)
       tsort
     rbtree (0.4.6)
-    rdoc (8.1.0)
+    rdoc (8.2.0)
       erb
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
