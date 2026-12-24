@@ -1,11 +1,5 @@
 import Config
 
-if System.get_env("TZDATA_DATA_DIRECTORY") != nil do
-  config :tzdata, :data_dir, System.get_env("TZDATA_DATA_DIRECTORY")
-else
-  config :tzdata, :autoupdate, :disabled
-end
-
 config :logger, level: (System.get_env("LOG_LEVEL") || "info") |> String.to_atom()
 
 config :watchman,

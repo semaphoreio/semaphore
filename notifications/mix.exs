@@ -30,8 +30,6 @@ defmodule Notifications.Mixfile do
       {:cowlib, "~> 2.9", override: true},
       {:amqp, "~> 1.3", override: true},
       {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1", override: true},
-      {:timex, "~> 3.1"},
-      {:cachex, "~> 3.0"},
       {:poison, "~> 5.0"},
       {:httpoison, "~> 1.8.2"},
       {:ecto_sql, "~> 3.0"},
