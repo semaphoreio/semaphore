@@ -1,6 +1,5 @@
 defmodule HooksProcessor.Hooks.Payload.GitlabTest do
   use ExUnit.Case
-  require Logger
 
   alias HooksProcessor.Hooks.Payload.Gitlab, as: GitlabPayload
   alias Support.GitlabHooks
