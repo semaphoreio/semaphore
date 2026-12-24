@@ -36,7 +36,7 @@ export const ChooseRepo = () => {
       if (provider) {
         setProvider(provider);
       } else {
-        navigate(`/`);
+        void navigate(`/`);
       }
     }
   }, []);

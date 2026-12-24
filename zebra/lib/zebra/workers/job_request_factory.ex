@@ -16,6 +16,7 @@ defmodule Zebra.Workers.JobRequestFactory do
     Project,
     RepoProxy,
     Repository,
+    ReservedEnvVars,
     Secrets,
     Settings,
     Spec,
@@ -65,14 +66,21 @@ defmodule Zebra.Workers.JobRequestFactory do
         if Job.self_hosted?(job.machine_type), do: {:ok, nil}, else: {:ok, generate_rsa()}
       end)
 
-    generate_token =
-      Task.async(fn ->
-        if Job.self_hosted?(job.machine_type),
-          do: Loghub2.generate_token(job.id),
-          else: {:ok, nil}
-      end)
-
     with :ok <- Machine.validate(org_id, job),
+         {:ok, spec_env_vars} <- Spec.env_vars(spec),
+         :ok <-
+           ReservedEnvVars.validate_spec(
+             job,
+             ReservedEnvVars.rule_type(job, job_type),
+             spec,
+             spec_env_vars
+           ),
+         generate_token <-
+           Task.async(fn ->
+             if Job.self_hosted?(job.machine_type),
+               do: Loghub2.generate_token(job.id),
+               else: {:ok, nil}
+           end),
          {:ok, hook_id} <- RepoProxy.extract_hook_id(job, job_type),
          find_repo_proxy <- Task.async(fn -> RepoProxy.find(hook_id) end),
          {:ok, rsa} <- await(gen_rsa, :rsa),
@@ -87,14 +95,23 @@ defmodule Zebra.Workers.JobRequestFactory do
            Task.async(fn ->
              if Job.self_hosted?(job.machine_type),
                do: {:ok, nil},
-               else: Cache.find(project.cache_id, repo_proxy, org_id)
+               else: Cache.find(project.cache_id, repo_proxy, org_id, job_type, project)
            end),
          find_secrets <-
-           Task.async(fn -> Secrets.load(org_id, job.id, spec, project, repo_proxy) end),
+           Task.async(fn ->
+             Secrets.load(
+               org_id,
+               job.id,
+               spec,
+               project,
+               repo_proxy,
+               job_type,
+               job.deployment_target_id
+             )
+           end),
          {:ok, repository, private_git_key} <- await(find_repository, :repository),
          {:ok, repo_files} <- Repository.files(private_git_key),
          {:ok, repo_env_vars} <- Repository.env_vars(repository, repo_proxy, job_type),
-         {:ok, spec_env_vars} <- Spec.env_vars(spec),
          {:ok, spec_files} <- Spec.files(spec),
          {:ok, spec_commands} <- Spec.commands(spec),
          {:ok, epilogue} <- Spec.epilogue(spec),
@@ -105,6 +122,7 @@ defmodule Zebra.Workers.JobRequestFactory do
          {:ok, all_secrets} <- await(find_secrets, :secrets),
          {:ok, artifact_env_var} <- await(find_artifact_token, :artifact_token),
          {:ok, loghub2_token} <- await(generate_token, :loghub2_token),
+         :ok <- ReservedEnvVars.validate_secrets(job, all_secrets),
          {:ok, open_id_token_env_vars} <-
            OpenIDConnect.load(job, repo_env_vars, organization, project, job_type, spec_env_vars),
          {:ok, callback_token} <- CallbackToken.generate(job) do
@@ -195,8 +213,13 @@ defmodule Zebra.Workers.JobRequestFactory do
   end
 
   def submit_metrics(job) do
+    tags =
+      if Job.self_hosted?(job.machine_type),
+        do: ["self_hosted"],
+        else: ["cloud", job.machine_type]
+
     Zebra.Metrics.submit_datetime_diff(
-      "job.initializing.duration",
+      {"job.initializing.duration", tags},
       job.enqueued_at,
       job.created_at
     )
@@ -240,7 +263,8 @@ defmodule Zebra.Workers.JobRequestFactory do
     # Forked-PR cache skips are intentional (gated by the disable_forked_pr_cache
     # feature flag in Cache.find/3), so they are not a dropped-vars condition.
     if cache_env_vars == [] and not Job.self_hosted?(job.machine_type) and
-         not is_nil(project.cache_id) and not Cache.forked_pr?(repo_proxy) do
+         not is_nil(project.cache_id) and
+         not Cache.forked_pr?(repo_proxy, job.organization_id, project) do
       Logger.warning(
         "Cache env vars not injected into job. job_id=#{job.id} project_id=#{project.id} cache_id=#{project.cache_id}"
       )

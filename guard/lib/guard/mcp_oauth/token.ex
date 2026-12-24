@@ -12,10 +12,9 @@ defmodule Guard.McpOAuth.Token do
 
   alias Guard.{FrontRepo, Repo}
   alias Guard.Store.{McpOAuthAuthCode, McpOAuthRefreshToken}
-  alias Guard.McpOAuth.{JWT, PKCE}
+  alias Guard.McpOAuth.{Computers, JWT, PKCE}
 
   @grant_types ["authorization_code", "refresh_token"]
-  @scope "mcp"
 
   @doc """
   Exchanges an authorization code or a refresh token for an access token and a
@@ -25,11 +24,13 @@ defmodule Guard.McpOAuth.Token do
   - params: Map with token request parameters
     - grant_type (required): "authorization_code" or "refresh_token"
     - client_id (required): Client identifier
+    - client_secret: Required for semaphore.computer's client
     - code (required for authorization_code): Authorization code
     - redirect_uri (required for authorization_code): Must match the original request
     - code_verifier (required for authorization_code): PKCE verifier
     - refresh_token (required for refresh_token): Refresh token
     - scope (optional for refresh_token): Must be the scope originally granted
+    - resource (optional for authorization_code): Must be the one authorized
 
   ## Returns
   - `{:ok, token_response}` on success
@@ -37,7 +38,8 @@ defmodule Guard.McpOAuth.Token do
   """
   @spec exchange(map()) :: {:ok, map()} | {:error, map()}
   def exchange(params) do
-    with :ok <- validate_grant_type(params) do
+    with :ok <- validate_grant_type(params),
+         :ok <- authenticate_client(params) do
       case params["grant_type"] do
         "authorization_code" -> exchange_code(params)
         "refresh_token" -> refresh(params)
@@ -50,10 +52,18 @@ defmodule Guard.McpOAuth.Token do
       with {:ok, auth_code} <- lock_code(params),
            :ok <- validate_pkce(auth_code, params),
            :ok <- validate_redirect_uri(auth_code, params),
+           :ok <- validate_resource(auth_code, params),
+           :ok <- validate_code_user(auth_code),
            {:ok, _} <- McpOAuthAuthCode.mark_code_used(auth_code),
-           {:ok, response} <- issue(auth_code.user_id) do
+           scope = scope(auth_code.client_id, auth_code.resource),
+           {:ok, response} <- issue(auth_code.user_id, scope, auth_code.resource) do
         refresh_token =
-          McpOAuthRefreshToken.create(auth_code.client_id, auth_code.user_id, @scope)
+          McpOAuthRefreshToken.create(
+            auth_code.client_id,
+            auth_code.user_id,
+            scope,
+            auth_code.resource
+          )
 
         Map.put(response, "refresh_token", refresh_token)
       else
@@ -78,7 +88,7 @@ defmodule Guard.McpOAuth.Token do
          :ok <- validate_reuse(refresh_token),
          :ok <- validate_scope(family, scope),
          :ok <- validate_user(family),
-         {:ok, response} <- issue(family.user_id) do
+         {:ok, response} <- issue(family.user_id, family.scope, family.resource) do
       {:ok, Map.put(response, "refresh_token", McpOAuthRefreshToken.rotate(refresh_token))}
     end
   end
@@ -99,6 +109,15 @@ defmodule Guard.McpOAuth.Token do
            "unsupported_grant_type",
            "grant_type must be 'authorization_code' or 'refresh_token', got '#{other}'"
          )}
+    end
+  end
+
+  defp authenticate_client(params) do
+    if Computers.client?(params["client_id"]) and
+         not Computers.valid_secret?(params["client_secret"]) do
+      {:error, error_response("invalid_client", "Client authentication failed")}
+    else
+      :ok
     end
   end
 
@@ -156,6 +175,39 @@ defmodule Guard.McpOAuth.Token do
     end
   end
 
+  # A code for one of semaphore.computer's MCP servers is for that server
+  # alone (RFC 8707). Any other code was issued as before resource was read.
+  defp validate_resource(%{resource: nil}, _params), do: :ok
+
+  defp validate_resource(%{resource: resource}, params) do
+    if params["resource"] in [nil, resource] do
+      :ok
+    else
+      {:error, error_response("invalid_target", "resource must be the one authorized")}
+    end
+  end
+
+  # The code was bound to an active user at grant-selection, but the user can be
+  # blocked or deactivated in the minutes before the client exchanges it. The
+  # refresh grant re-checks the user on every use (validate_user/1); the code
+  # exchange must too, or it mints a token for an account that was just shut.
+  # The error is the generic one, so it does not tell the client why.
+  defp validate_code_user(auth_code) do
+    case FrontRepo.User.active_user_by_id(auth_code.user_id) do
+      {:ok, _user} ->
+        :ok
+
+      {:error, :not_found} ->
+        Logger.warning(
+          "[McpOAuth.Token] Refused a code for a blocked or deactivated user: " <>
+            "client=#{auth_code.client_id} user=#{auth_code.user_id}"
+        )
+
+        {:error,
+         error_response("invalid_grant", "Invalid, expired, or already used authorization code")}
+    end
+  end
+
   defp refresh_params(%{"refresh_token" => token, "client_id" => client_id})
        when is_binary(token) and is_binary(client_id),
        do: {:ok, token, client_id}
@@ -170,8 +222,11 @@ defmodule Guard.McpOAuth.Token do
     end
   end
 
+  # The scope check refuses a Computers family whose client is no longer the
+  # configured one, as authenticate_client/1 did not authenticate it, and one
+  # for an MCP server no longer configured.
   defp validate_client(family, client_id) do
-    if family.client_id == client_id do
+    if family.client_id == client_id and family.scope == scope(client_id, family.resource) do
       :ok
     else
       {:error, invalid_refresh_token()}
@@ -225,18 +280,30 @@ defmodule Guard.McpOAuth.Token do
     {:error, invalid_refresh_token()}
   end
 
-  defp issue(user_id) do
-    with {:ok, token} <- JWT.create_token(%{user_id: user_id}) do
-      {:ok, build_response(token)}
+  defp scope(client_id, resource) do
+    if Computers.client?(client_id) or Computers.mcp_resource?(resource),
+      do: Computers.scope(),
+      else: "mcp"
+  end
+
+  defp issue(user_id, "computers" = scope, resource) do
+    with {:ok, token} <- Computers.create_token(user_id, resource) do
+      {:ok, build_response(token, Computers.ttl_seconds(), scope)}
     end
   end
 
-  defp build_response(token) do
+  defp issue(user_id, "mcp" = scope, _resource) do
+    with {:ok, token} <- JWT.create_token(%{user_id: user_id}) do
+      {:ok, build_response(token, JWT.default_token_ttl_seconds(), scope)}
+    end
+  end
+
+  defp build_response(token, ttl_seconds, scope) do
     %{
       "access_token" => token,
       "token_type" => "Bearer",
-      "expires_in" => JWT.default_token_ttl_seconds(),
-      "scope" => @scope
+      "expires_in" => ttl_seconds,
+      "scope" => scope
     }
   end
 

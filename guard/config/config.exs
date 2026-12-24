@@ -25,8 +25,6 @@ config :watchman,
 config :guard,
   projecthub_grpc_endpoint: "127.0.0.1:50052",
   organization_grpc_endpoint: "127.0.0.1:50052",
-  # sobelow_skip ["Config.Secrets"]
-  secrethub_grpc_endpoint: "127.0.0.1:50052",
   pipeline_grpc_endpoint: "127.0.0.1:50052",
   repo_proxy_grpc_endpoint: "127.0.0.1:50052",
   repositoryhub_grpc_endpoint: "127.0.0.1:50052",
@@ -151,6 +149,24 @@ config :guard, Guard.CLIAuth.AuthCodeCleaner,
   jobs: [
     # Every 30 minutes
     {"*/30 * * * *", {Guard.CLIAuth.AuthCodeCleaner, :process, []}}
+  ]
+
+config :guard, Guard.FederatedIdentitySyncDrainer,
+  # A batch leases its rows for a fixed window but processes them serially, so
+  # a slow Keycloak lets the leases expire while the batch is still running.
+  # Overlapping runs would then re-lease those rows and pile concurrent passes
+  # onto the already-failing dependency. Quantum tracks this per node, so each
+  # pod still drains, one run at a time.
+  overlap: false,
+  jobs: [
+    # Every minute
+    {"* * * * *", {Guard.FederatedIdentitySyncDrainer, :process, []}}
+  ]
+
+config :guard, Guard.ServiceAccount.OwnerBackfill,
+  jobs: [
+    # Every 15 minutes
+    {"*/15 * * * *", {Guard.ServiceAccount.OwnerBackfill, :process, []}}
   ]
 
 config :guard, :hard_destroy_grace_period_days, 30

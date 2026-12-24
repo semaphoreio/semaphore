@@ -30,7 +30,7 @@ defmodule Notifications.Workers.Coordinator.Api do
 
     case res.metadata.status.code do
       :OK -> res.project
-      _ -> nil
+      :NOT_FOUND -> nil
     end
   end
 
