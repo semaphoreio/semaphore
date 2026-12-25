@@ -47,12 +47,34 @@ defmodule Support.RawService do
     "127.0.0.1:#{port}"
   end
 
+  @doc "An address where each connection is dropped after some time, up to this many microseconds."
+  def dropping_address(longest) do
+    {:ok, listener} = :gen_tcp.listen(0, [:binary, active: false, backlog: 100])
+    {:ok, port} = :inet.port(listener)
+
+    acceptors = for _ <- 1..8, do: spawn(fn -> drop(listener, longest) end)
+    :ok = :gen_tcp.controlling_process(listener, hd(acceptors))
+    ExUnit.Callbacks.on_exit(fn -> Enum.each(acceptors, &Process.exit(&1, :kill)) end)
+
+    "127.0.0.1:#{port}"
+  end
+
   @doc "Changes the address of a service for one test."
   def use_address(key, address) do
     before = Application.fetch_env!(:projecthub, key)
     Application.put_env(:projecthub, key, address)
     ExUnit.Callbacks.on_exit(fn -> Application.put_env(:projecthub, key, before) end)
   end
+
+  defp drop(listener, longest) do
+    {:ok, socket} = :gen_tcp.accept(listener)
+    wait_until(System.monotonic_time(:microsecond) + :rand.uniform(longest))
+    :gen_tcp.close(socket)
+    drop(listener, longest)
+  end
+
+  # Process.sleep/1 is too coarse for this
+  defp wait_until(time), do: if(System.monotonic_time(:microsecond) < time, do: wait_until(time))
 
   defp accept(listener, test, callback) do
     {:ok, socket} = :gen_tcp.accept(listener)

@@ -108,6 +108,23 @@ defmodule Projecthub.Clients.NeighboursTest do
     end
   end
 
+  describe "a service that drops the connection at any moment" do
+    # The moment decides what the library reports, so it takes many calls to see all of it
+    test "is never waited for until the time is over" do
+      use_everywhere(RawService.dropping_address(1_500))
+
+      for _round <- 1..20 do
+        1..40
+        |> Enum.map(fn _ -> Task.async(fn -> timed(fn -> describe_many(timeout: 12_000) end) end) end)
+        |> Task.await_many(30_000)
+        |> Enum.each(fn {time, result} ->
+          assert {:returned, {:error, _reason}} = result
+          assert time < 11_000
+        end)
+      end
+    end
+  end
+
   describe "a service that answers with an error" do
     test "has its status and its text passed on" do
       for {status, sent, text} <- [
@@ -168,6 +185,35 @@ defmodule Projecthub.Clients.NeighboursTest do
       assert_receive :disconnected, 5_000
     end
 
+    test "leaves no process behind when callers are killed at any moment" do
+      use_everywhere(RawService.start(fn _name, _request -> {:ok, repositories(["r"])} end))
+      assert {:ok, _response} = describe_many([])
+      before = Process.list()
+
+      for _round <- 1..25 do
+        callers = for _ <- 1..20, do: spawn(fn -> describe_many([]) end)
+
+        Enum.each(callers, fn caller ->
+          Process.sleep(:rand.uniform(2) - 1)
+          Process.exit(caller, :kill)
+        end)
+      end
+
+      assert eventually(fn -> connection_processes() -- before == [] end)
+    end
+
+    test "doesn't keep its local port in use after the call" do
+      address = RawService.start(fn _name, _request -> :silence end)
+      use_everywhere(address)
+
+      for _call <- 1..5 do
+        assert {:error, %GRPC.RPCError{status: 4}} = describe_many(timeout: 50)
+        assert_receive :disconnected, 5_000
+      end
+
+      assert ports_in_time_wait(address) == []
+    end
+
     test "doesn't change how the caller handles exits, and leaves no process linked to it" do
       use_everywhere(RawService.start(fn _name, _request -> {:ok, repositories(["r"])} end))
       {:links, links} = Process.info(self(), :links)
@@ -203,6 +249,36 @@ defmodule Projecthub.Clients.NeighboursTest do
       assert second =~ ~r/\A[0-9a-f]{12}\z/
       assert first != second
       assert Logger.metadata()[:request_id] == nil
+    end
+  end
+
+  defp describe_many(opts), do: RepositoryHubClient.describe_many(%{project_ids: ["p"]}, opts)
+
+  # The owner of a connection, and the processes of the adapter
+  defp connection_processes do
+    Enum.filter(Process.list(), fn pid ->
+      case Process.info(pid, [:dictionary, :current_stacktrace]) do
+        nil -> false
+        info -> inspect(info) =~ ~r/Projecthub\.Grpc(Connection|Adapter)|Adapters\.Mint/
+      end
+    end)
+  end
+
+  # The local ports that a connection to this address held, and that can't be used for a minute
+  defp ports_in_time_wait("127.0.0.1:" <> port) do
+    port = port |> String.to_integer() |> Integer.to_string(16) |> String.pad_leading(4, "0")
+
+    for line <- "/proc/net/tcp" |> File.read!() |> String.split("\n"),
+        [_number, local, remote, "06" | _rest] <- [String.split(line)],
+        String.ends_with?(remote, ":" <> port),
+        do: local
+  end
+
+  defp eventually(condition, attempts \\ 50) do
+    cond do
+      condition.() -> true
+      attempts == 0 -> false
+      true -> Process.sleep(100) && eventually(condition, attempts - 1)
     end
   end
 

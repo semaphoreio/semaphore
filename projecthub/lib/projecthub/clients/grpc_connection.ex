@@ -7,13 +7,17 @@ defmodule Projecthub.GrpcConnection do
   happen to the callers: some of them live long, or run in a transaction or a cache.
   """
 
-  alias GRPC.Client.Adapters.Mint
+  alias Projecthub.GrpcAdapter
 
   @behaviour GRPC.Client.Interceptor
 
   # A service that doesn't accept connections is tried again until this time is over.
   @connect_timeout 5_000
   @retry_after 500
+
+  # Closing sends a reset, so the local port is free at once. After a normal close it can't be
+  # used for a minute, and there are only some 28,000 of them for the calls to one service.
+  @socket_options [linger: {true, 0}]
 
   @spec connect(String.t(), interceptors: [module() | {module(), any()}]) ::
           {:ok, GRPC.Channel.t()} | {:error, any()}
@@ -65,7 +69,7 @@ defmodule Projecthub.GrpcConnection do
       end)
 
     %GRPC.Channel{
-      adapter: Mint,
+      adapter: GrpcAdapter,
       scheme: "http",
       host: host,
       port: String.to_integer(port),
@@ -95,7 +99,7 @@ defmodule Projecthub.GrpcConnection do
       {:call, from, ref, call} -> send(from, {ref, run(call, channel)})
     end
 
-    Mint.disconnect(channel)
+    GrpcAdapter.disconnect(channel)
     # Also ends the processes of the adapter that are linked to this one
     exit(:shutdown)
   end
@@ -112,7 +116,9 @@ defmodule Projecthub.GrpcConnection do
   # The adapter itself must not retry: it would also replace a connection that was dropped, and
   # the call that was sent in between would wait for its whole timeout.
   defp open(channel, deadline) do
-    case Mint.connect(channel, transport_opts: [timeout: max(deadline - now(), 1)]) do
+    options = [{:timeout, max(deadline - now(), 1)} | @socket_options]
+
+    case GrpcAdapter.connect(channel, transport_opts: options) do
       {:ok, channel} ->
         {:ok, channel}
 
