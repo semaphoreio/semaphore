@@ -3872,18 +3872,41 @@ blocks:
     task:
       prologue:
         commands:
-          - sem-version erlang 24
+          - sem-version erlang $ERLANG_VERSION
           - sem-version elixir $ELIXIR_VERSION
           - checkout && cd env_var_policy
       jobs:
-        - name: Test
+        - name: Erlang 24
+          env_vars:
+            - name: ERLANG_VERSION
+              value: "24"
           matrix:
             - env_var: ELIXIR_VERSION
               values: ["1.11", "1.13"]
           commands:
             - make test
+        - name: Erlang 28
+          env_vars:
+            - name: ERLANG_VERSION
+              value: "28"
+          matrix:
+            - env_var: ELIXIR_VERSION
+              values: ["1.20"]
+          commands:
+            - make test
+        - name: Erlang 29
+          env_vars:
+            - name: ERLANG_VERSION
+              value: "29"
+          matrix:
+            - env_var: ELIXIR_VERSION
+              values: ["1.20"]
+          commands:
+            - make test
         - name: Format
           env_vars:
+            - name: ERLANG_VERSION
+              value: "24"
             - name: ELIXIR_VERSION
               value: "1.13"
           commands:
