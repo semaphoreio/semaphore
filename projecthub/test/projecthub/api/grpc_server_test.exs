@@ -27,7 +27,7 @@ defmodule Projecthub.Api.GrpcServerTest do
       repository = project.repository
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -126,7 +126,7 @@ defmodule Projecthub.Api.GrpcServerTest do
       repository = project.repository
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -259,7 +259,7 @@ defmodule Projecthub.Api.GrpcServerTest do
       repository = project.repository
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -434,7 +434,7 @@ defmodule Projecthub.Api.GrpcServerTest do
       repository = project.repository
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -547,7 +547,7 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, project} = Support.Factories.Project.create_with_repo()
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -634,7 +634,7 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, _} = Project.soft_destroy(project, %User{github_token: "token"})
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -674,7 +674,7 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, project} = Support.Factories.Project.create_with_repo()
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -712,7 +712,7 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, project} = Support.Factories.Project.create_with_repo()
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -745,7 +745,7 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, project} = Support.Factories.Project.create_with_repo()
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -782,7 +782,7 @@ defmodule Projecthub.Api.GrpcServerTest do
         })
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -827,7 +827,7 @@ defmodule Projecthub.Api.GrpcServerTest do
         })
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -871,7 +871,7 @@ defmodule Projecthub.Api.GrpcServerTest do
         })
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -907,7 +907,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when the project doesn't exist => returns a not found response" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -949,7 +949,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when the project doesn't exist and there is a retry => returns a not found response" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -995,7 +995,7 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, _} = Project.soft_destroy(project, %User{github_token: "token"})
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1037,7 +1037,7 @@ defmodule Projecthub.Api.GrpcServerTest do
   describe ".describe_many" do
     test "it returns the projects" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1100,7 +1100,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "it returns the soft_deleted projects when soft_deleted param is true" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1167,7 +1167,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when there are no projects => returns empty list" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1196,7 +1196,7 @@ defmodule Projecthub.Api.GrpcServerTest do
   describe ".list" do
     test "returns a paginated project list" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1254,7 +1254,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "returns a paginated project list of soft deleted projects" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1316,7 +1316,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "returns a paginated project list filtered by repo url" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1389,7 +1389,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "returns precondition error when url is invalid" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1426,7 +1426,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "returns a paginated project list filtered by owner" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1494,7 +1494,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "whrn there are no projects => returns an empty projects list" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1537,7 +1537,7 @@ defmodule Projecthub.Api.GrpcServerTest do
   describe ".list_keyset" do
     test "returns a paginated project list" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1608,7 +1608,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "returns a paginated project list created after" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1689,7 +1689,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "returns a paginated project list filtered by repo url" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1751,7 +1751,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "returns precondition error when url is invalid" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1785,7 +1785,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "returns a paginated project list filtered by owner" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1842,7 +1842,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when there are projects in onboarding state => they are included" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1890,7 +1890,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "whrn there are no projects => returns an empty projects list" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1927,7 +1927,7 @@ defmodule Projecthub.Api.GrpcServerTest do
         Support.Factories.Project.create_with_repo(%{state: Projecthub.Models.Project.StateMachine.onboarding()})
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -1959,7 +1959,7 @@ defmodule Projecthub.Api.GrpcServerTest do
         Support.Factories.Project.create_with_repo(%{state: Projecthub.Models.Project.StateMachine.ready()})
 
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -2072,7 +2072,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when there are errors with the repo => returns a failed precondition, project is removed" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -2178,7 +2178,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when the org is open source => creates public project" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -2237,7 +2237,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when everything is in order with request => creates the project and returns ok" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -2297,7 +2297,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when creating fails with specific error message => returns the error message" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -2384,7 +2384,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when the new_project_onboarding is enabled, skip_onboarding is false, initial project state is initializing" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -2719,7 +2719,7 @@ defmodule Projecthub.Api.GrpcServerTest do
   describe ".update" do
     test "returns FAILED_PRECONDITION when the stored task settings cannot be read" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -2775,7 +2775,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "updates the project and returns it" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -2869,7 +2869,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when allowed_secrets are ommited => set default empty value" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -2917,7 +2917,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "updates project with sem-approve options when forked PR prerequisites are met" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -2983,7 +2983,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "does not wipe stored sem-approve options when the feature is disabled during an update" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -3058,7 +3058,7 @@ defmodule Projecthub.Api.GrpcServerTest do
         ] do
       test "clears stored sem-approve options when #{label} while the feature is disabled" do
         {:ok, channel} =
-          GRPC.Stub.connect("localhost:50051",
+          Support.Grpc.connect(
             interceptors: [
               Projecthub.Util.GRPC.ClientRequestIdInterceptor,
               Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -3115,7 +3115,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when the project can't be found => returns not found" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -3162,7 +3162,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when the project update fails because of invalid params => returns an error response" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -3229,7 +3229,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when the project update fails for some reason => returns an error response" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -3308,7 +3308,7 @@ defmodule Projecthub.Api.GrpcServerTest do
   describe ".destroy" do
     test "destroys the project" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -3347,7 +3347,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when the request has the project name => destroys the project" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -3391,7 +3391,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
     test "when the project doesn't exist => returns a not found response" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -3422,7 +3422,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
   describe ".restore" do
     test "when a soft deleted project is set to be restored => restores the project and returns ok" do
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       org_id = Ecto.UUID.generate()
 
@@ -3450,7 +3450,7 @@ defmodule Projecthub.Api.GrpcServerTest do
     end
 
     test "when a project that is not soft deleted and it is requested to be restored => returns a not found response" do
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       org_id = Ecto.UUID.generate()
 
@@ -3555,7 +3555,7 @@ defmodule Projecthub.Api.GrpcServerTest do
     @describetag :skip
     test "when everything is in order with request => forks and creates the project and returns ok" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -3644,7 +3644,7 @@ defmodule Projecthub.Api.GrpcServerTest do
   describe ".github_app_switch" do
     test "when project exists -> switches it to github_app as the requester" do
       {:ok, channel} =
-        GRPC.Stub.connect("localhost:50051",
+        Support.Grpc.connect(
           interceptors: [
             Projecthub.Util.GRPC.ClientRequestIdInterceptor,
             Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -3692,7 +3692,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
   defp describe_project(project, opts) do
     {:ok, channel} =
-      GRPC.Stub.connect("localhost:50051",
+      Support.Grpc.connect(
         interceptors: [
           Projecthub.Util.GRPC.ClientRequestIdInterceptor,
           Projecthub.Util.GRPC.ClientLoggerInterceptor,
