@@ -75,7 +75,7 @@ defmodule Projecthub.Models.Scheduler do
   defp construct_status(false), do: :STATUS_ACTIVE
 
   defp channel do
-    GRPC.Stub.connect(Application.fetch_env!(:projecthub, :periodic_scheduler_grpc_endpoint),
+    Projecthub.GrpcConnection.connect(Application.fetch_env!(:projecthub, :periodic_scheduler_grpc_endpoint),
       interceptors: [
         Projecthub.Util.GRPC.ClientRequestIdInterceptor,
         {

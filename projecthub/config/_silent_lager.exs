@@ -1,4 +1,4 @@
-use Mix.Config
+import Config
 
 #
 # Lager is introduced by the Tackle (AMQP) dependency.

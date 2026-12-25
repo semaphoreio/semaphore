@@ -3,7 +3,7 @@ defmodule Projecthub.Api.GrpcServer do
   require Logger
   use GRPC.Server, service: InternalApi.Projecthub.ProjectService.Service
 
-  if Application.fetch_env!(:projecthub, :environment) == :prod do
+  if Application.compile_env!(:projecthub, :environment) == :prod do
     use Sentry.Grpc, service: InternalApi.Projecthub.ProjectService.Service
   end
 

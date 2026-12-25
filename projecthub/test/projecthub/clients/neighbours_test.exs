@@ -102,14 +102,14 @@ defmodule Projecthub.Clients.NeighboursTest do
 
   describe "a service that answers with an error" do
     test "has its status and its text passed on" do
-      for {status, text} <- [
-            {5, "not found"},
-            {9, "Not possible%2C sorry: é"},
-            {13, "internal"},
-            {14, "busy"},
-            {4, "late"}
+      for {status, sent, text} <- [
+            {5, "not found", "not found"},
+            {9, "Not possible%2C sorry: é", "Not possible, sorry: é"},
+            {13, "internal", "internal"},
+            {14, "busy", "busy"},
+            {4, "late", "late"}
           ] do
-        use_everywhere(RawService.start(fn _name, _request -> {:error, status, text} end))
+        use_everywhere(RawService.start(fn _name, _request -> {:error, status, sent} end))
 
         for {name, call} <- returning() ++ [{"schedulers", fn -> Scheduler.list(%{id: "p"}) end}] do
           assert {name, {:returned, {:error, %GRPC.RPCError{status: status, message: text}}}} == {name, run(call)}
@@ -146,6 +146,17 @@ defmodule Projecthub.Clients.NeighboursTest do
       monitor = Process.monitor(caller)
 
       assert_receive {:DOWN, ^monitor, :process, ^caller, :normal}, 5_000
+      assert_receive :disconnected, 5_000
+    end
+
+    test "ends when the process that waits for an answer is killed" do
+      use_everywhere(RawService.start(fn _name, _request -> :silence end))
+
+      {:ok, caller} = Task.start(fn -> RepositoryHubClient.describe_many(%{project_ids: ["p"]}) end)
+      assert_receive {:request, "DescribeMany", _request, _headers}, 5_000
+      refute_received :disconnected
+
+      Process.exit(caller, :kill)
       assert_receive :disconnected, 5_000
     end
 

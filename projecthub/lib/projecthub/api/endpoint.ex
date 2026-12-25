@@ -28,7 +28,7 @@ defmodule Projecthub.Api.Endpoint do
     ]
   )
 
-  Application.get_env(:projecthub, :grpc_stubs, [])
+  Application.compile_env(:projecthub, :grpc_stubs, [])
   |> case do
     [] ->
       nil

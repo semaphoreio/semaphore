@@ -14,7 +14,10 @@ config :projecthub, Projecthub.Repo,
   password: System.get_env("POSTGRES_DB_PASSWORD") || "the-cake-is-a-lie",
   hostname: System.get_env("POSTGRES_DB_HOST") || "127.0.0.1",
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false
+  # false, or the options of an encrypted connection that doesn't check the certificate
+  ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none],
+  # Calls that wait for a free connection give up after as long as before
+  queue_interval: 1_000
 
 config :projecthub, amqp_url: System.get_env("AMQP_URL") || "amqp://127.0.0.1:5672"
 

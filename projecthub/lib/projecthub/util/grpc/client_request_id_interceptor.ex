@@ -1,5 +1,5 @@
 defmodule Projecthub.Util.GRPC.ClientRequestIdInterceptor do
-  @behaviour GRPC.ClientInterceptor
+  @behaviour GRPC.Client.Interceptor
 
   def init(request_id) do
     request_id

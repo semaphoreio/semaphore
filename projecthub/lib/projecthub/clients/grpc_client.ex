@@ -19,7 +19,7 @@ defmodule Projecthub.GrpcClient do
     quote do
       def grpc_call(request, action, grpc_opts \\ []) do
         unquote(endpoint)
-        |> GRPC.Stub.connect(interceptors: unquote(interceptors))
+        |> Projecthub.GrpcConnection.connect(interceptors: unquote(interceptors))
         |> then(fn
           {:ok, channel} ->
             apply(unquote(service).Stub, action, [channel, request, with_default_opts(grpc_opts)])

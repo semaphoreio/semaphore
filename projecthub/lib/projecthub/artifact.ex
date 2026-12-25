@@ -17,7 +17,7 @@ defmodule Projecthub.Artifact do
     Logger.info("Creating artifact for project: #{project_id}")
 
     {:ok, channel} =
-      GRPC.Stub.connect(api_endpoint(),
+      Projecthub.GrpcConnection.connect(api_endpoint(),
         interceptors: [
           Projecthub.Util.GRPC.ClientRequestIdInterceptor,
           Projecthub.Util.GRPC.ClientLoggerInterceptor,
@@ -50,7 +50,7 @@ defmodule Projecthub.Artifact do
     Logger.info("Deleting artifact #{artifact_id}")
 
     {:ok, channel} =
-      GRPC.Stub.connect(api_endpoint(),
+      Projecthub.GrpcConnection.connect(api_endpoint(),
         interceptors: [
           Projecthub.Util.GRPC.ClientRequestIdInterceptor,
           Projecthub.Util.GRPC.ClientLoggerInterceptor,

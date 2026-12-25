@@ -1,5 +1,5 @@
 defmodule Projecthub.Util.GRPC.ServerMetricsInterceptor do
-  @behaviour GRPC.ServerInterceptor
+  @behaviour GRPC.Server.Interceptor
 
   def init(namespace) do
     namespace

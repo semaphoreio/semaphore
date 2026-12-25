@@ -1,7 +1,7 @@
 # credo:disable-for-this-file Credo.Check.Design.DuplicatedCode
 defmodule Projecthub.Util.GRPC.ServerLoggerInterceptor do
   require Logger
-  @behaviour GRPC.ServerInterceptor
+  @behaviour GRPC.Server.Interceptor
 
   def init(opts) do
     opts
@@ -9,14 +9,14 @@ defmodule Projecthub.Util.GRPC.ServerLoggerInterceptor do
 
   def call(request, stream, next, _opts) do
     start = System.monotonic_time()
-    action = to_string(elem(stream.rpc, 0))
+    action = stream.rpc |> elem(0) |> to_string() |> Macro.underscore()
 
     try do
       next.(request, stream)
       |> tap(fn
         {:ok, _stream, response} ->
           duration = stopwatch(start)
-          maybe_log("✅ #{action} in #{format_duration(duration)}", is_long_request?(duration))
+          maybe_log("✅ #{action} in #{format_duration(duration)}", long_request?(duration))
           Logger.debug("✅ #{action} #{inspect(response)}")
       end)
     rescue
@@ -50,7 +50,7 @@ defmodule Projecthub.Util.GRPC.ServerLoggerInterceptor do
     Logger.debug(message)
   end
 
-  defp is_long_request?(duration) do
+  defp long_request?(duration) do
     div(duration, 1000) >= :timer.seconds(5)
   end
 

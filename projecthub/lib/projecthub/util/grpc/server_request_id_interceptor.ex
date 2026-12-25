@@ -1,5 +1,5 @@
 defmodule Projecthub.Util.GRPC.ServerRequestIdInterceptor do
-  @behaviour GRPC.ServerInterceptor
+  @behaviour GRPC.Server.Interceptor
 
   def init(options) do
     options

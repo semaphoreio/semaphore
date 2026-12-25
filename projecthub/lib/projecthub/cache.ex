@@ -49,7 +49,7 @@ defmodule Projecthub.Cache do
   end
 
   defp channel do
-    case GRPC.Stub.connect(Application.fetch_env!(:projecthub, :cache_grpc_endpoint),
+    case Projecthub.GrpcConnection.connect(Application.fetch_env!(:projecthub, :cache_grpc_endpoint),
            interceptors: [
              Projecthub.Util.GRPC.ClientRequestIdInterceptor,
              Projecthub.Util.GRPC.ClientLoggerInterceptor,

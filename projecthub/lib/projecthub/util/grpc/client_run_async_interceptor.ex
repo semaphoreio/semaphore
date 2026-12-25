@@ -1,5 +1,5 @@
 defmodule Projecthub.Util.GRPC.ClientRunAsyncInterceptor do
-  @behaviour GRPC.ClientInterceptor
+  @behaviour GRPC.Client.Interceptor
 
   @type opts :: [
           timeout: non_neg_integer()
@@ -16,8 +16,17 @@ defmodule Projecthub.Util.GRPC.ClientRunAsyncInterceptor do
 
     Task.async(fn ->
       Logger.metadata(metadata)
-      next.(stream, request)
+      started_at = now()
+      result = next.(stream, request)
+
+      # The library gives up at the same moment and answers with an error. The exit of the caller
+      # has to come first: what exits is tried again, what gets an error is not.
+      if now() - started_at >= timeout, do: Process.sleep(1_000)
+
+      result
     end)
     |> Task.await(timeout)
   end
+
+  defp now, do: System.monotonic_time(:millisecond)
 end

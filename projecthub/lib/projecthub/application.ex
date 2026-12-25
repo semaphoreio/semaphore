@@ -4,6 +4,11 @@ defmodule Projecthub.Application do
   require Logger
   use Application
 
+  alias Projecthub.Util.GRPC.ExceptionLog
+
+  # The server refuses requests of more than 4 MB by default
+  @max_body_size 16 * 1024 * 1024
+
   def start(_type, _args) do
     env = Application.fetch_env!(:projecthub, :environment)
     port = Application.fetch_env!(:projecthub, :grpc_port)
@@ -12,11 +17,16 @@ defmodule Projecthub.Application do
 
     Logger.info("Running application in #{env} environment")
 
+    # The gRPC client writes debug lines for every call, also for the ones that succeed
+    Logger.put_application_level(:grpc, :info)
+
     # Disables too verbose logging from amqp supervisors
     :logger.add_primary_filter(
       :ignore_rabbitmq_progress_reports,
       {&:logger_filters.domain/2, {:stop, :equal, [:progress]}}
     )
+
+    ExceptionLog.attach()
 
     start_server? = enabled?(:start_internal_api?)
     start_worker? = enabled?(:start_project_init_worker?)
@@ -24,7 +34,7 @@ defmodule Projecthub.Application do
 
     children =
       [
-        {Projecthub.Repo, []},
+        repo(),
         {Projecthub.Workers.AgentStore, [name: :feature_store]},
         {Task.Supervisor, [name: Projecthub.TaskSupervisor]},
         {Projecthub.FeatureProviderInvalidatorWorker, []},
@@ -37,7 +47,7 @@ defmodule Projecthub.Application do
           {provider, System.get_env("FEATURE_YAML_PATH") != nil},
           {{Support.MemoryDb, []}, env != :prod},
           {{Projecthub.Workers.ProjectInit, []}, start_worker?},
-          {{GRPC.Server.Supervisor, {Projecthub.Api.Endpoint, port}}, start_server?},
+          {{GRPC.Server.Supervisor, server_options(port)}, start_server?},
           {{Projecthub.Workers.ProjectCleaner, []}, start_cleaner}
         ])
 
@@ -48,10 +58,25 @@ defmodule Projecthub.Application do
     opts = [strategy: :one_for_one, name: Projecthub.Supervisor, max_restarts: 1000]
 
     if env == :prod do
-      {:ok, _} = Logger.add_backend(Sentry.LoggerBackend)
+      {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
     end
 
     Supervisor.start_link(children, opts)
+  end
+
+  # The pool would close its connections one by one while the application stops. What still runs at
+  # that time must not meet a closing pool.
+  defp repo, do: Supervisor.child_spec({Projecthub.Repo, []}, shutdown: :brutal_kill)
+
+  defp server_options(port) do
+    [
+      endpoint: Projecthub.Api.Endpoint,
+      port: port,
+      start_server: true,
+      max_body_size: @max_body_size,
+      adapter_opts: [max_concurrent_streams: :infinity],
+      exception_log_filter: {ExceptionLog, :log_again?}
+    ]
   end
 
   defp filter_enabled(list) do

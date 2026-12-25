@@ -53,7 +53,7 @@ defmodule Projecthub.RbacClient do
   end
 
   defp channel do
-    {:ok, ch} = GRPC.Stub.connect(api_endpoint())
+    {:ok, ch} = Projecthub.GrpcConnection.connect(api_endpoint())
     ch
   end
 

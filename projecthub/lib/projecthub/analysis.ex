@@ -109,7 +109,7 @@ defmodule Projecthub.Analysis do
 
   defp channel do
     {:ok, ch} =
-      GRPC.Stub.connect(api_endpoint(),
+      Projecthub.GrpcConnection.connect(api_endpoint(),
         interceptors: [
           Projecthub.Util.GRPC.ClientRequestIdInterceptor,
           Projecthub.Util.GRPC.ClientLoggerInterceptor,

@@ -212,48 +212,53 @@ defmodule Projecthub.Models.Project do
   end
 
   def changeset(project \\ %Project{}, params) do
+    required = [:name, :organization_id, :creator_id]
+
     project
-    |> cast(params, [
-      :name,
-      :description,
-      :created_at,
-      :updated_at,
-      :creator_id,
-      :organization_id,
-      :cache_id,
-      :artifact_store_id,
-      :docker_registry_id,
-      :build_tag,
-      :build_branch,
-      :build_pr,
-      :build_forked_pr,
-      :build_draft_pr,
-      :allowed_secrets,
-      :allowed_contributors,
-      :allow_sem_approve_include_secrets,
-      :allow_sem_approve_enable_cache,
-      :public,
-      :request_id,
-      :state,
-      :state_reason,
-      :analysis,
-      :custom_permissions,
-      :permissions_setup,
-      :debug_empty,
-      :debug_default_branch,
-      :debug_non_default_branch,
-      :debug_pr,
-      :debug_forked_pr,
-      :debug_tag,
-      :attach_default_branch,
-      :attach_non_default_branch,
-      :attach_pr,
-      :attach_forked_pr,
-      :attach_tag,
-      :deleted_at,
-      :deleted_by
-    ])
-    |> validate_required([:name, :organization_id, :creator_id])
+    |> cast(params, required)
+    # Blank text in the other fields is stored as it is
+    |> cast(
+      params,
+      [
+        :description,
+        :created_at,
+        :updated_at,
+        :cache_id,
+        :artifact_store_id,
+        :docker_registry_id,
+        :build_tag,
+        :build_branch,
+        :build_pr,
+        :build_forked_pr,
+        :build_draft_pr,
+        :allowed_secrets,
+        :allowed_contributors,
+        :allow_sem_approve_include_secrets,
+        :allow_sem_approve_enable_cache,
+        :public,
+        :request_id,
+        :state,
+        :state_reason,
+        :analysis,
+        :custom_permissions,
+        :permissions_setup,
+        :debug_empty,
+        :debug_default_branch,
+        :debug_non_default_branch,
+        :debug_pr,
+        :debug_forked_pr,
+        :debug_tag,
+        :attach_default_branch,
+        :attach_non_default_branch,
+        :attach_pr,
+        :attach_forked_pr,
+        :attach_tag,
+        :deleted_at,
+        :deleted_by
+      ],
+      trim_values: fn _type, value -> value end
+    )
+    |> validate_required(required)
     |> validate_format(:name, ~r/\A[\w\-\.]+\z/,
       message: "Project name can have only alphanumeric characters, underscore and dash"
     )

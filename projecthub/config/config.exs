@@ -7,17 +7,17 @@ config :watchman,
   port: 8125,
   prefix: "projecthub.#{System.get_env("METRICS_NAMESPACE") || "dev"}"
 
-config :logger, :console,
-  format: "$level$levelpad[$metadata] $message\n",
+config :logger, :default_formatter,
+  format: "$level[$metadata] $message\n",
   metadata: [:request_id]
 
 config :logger,
   level: :debug
 
-config :grpc, start_server: true
+# By default, lines above 500 per second are dropped
+config :logger, :default_handler, config: [burst_limit_enable: false]
 
 config :projecthub, Projecthub.Repo,
-  adapter: Ecto.Adapters.Postgres,
   migration_primary_key: [id: :uuid, type: :binary_id],
   parameters: [application_name: "projecthub"]
 

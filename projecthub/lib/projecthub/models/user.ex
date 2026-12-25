@@ -61,7 +61,7 @@ defmodule Projecthub.Models.User do
   end
 
   defp channel do
-    GRPC.Stub.connect(Application.fetch_env!(:projecthub, :user_grpc_endpoint),
+    Projecthub.GrpcConnection.connect(Application.fetch_env!(:projecthub, :user_grpc_endpoint),
       interceptors: [
         Projecthub.Util.GRPC.ClientRequestIdInterceptor,
         {

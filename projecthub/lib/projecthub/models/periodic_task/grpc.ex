@@ -98,15 +98,14 @@ defmodule Projecthub.Models.PeriodicTask.GRPC do
   defp send(request, meta \\ nil) do
     func = stub_func(request)
 
-    with {:ok, channel} <- GRPC.Stub.connect(grpc_endpoint(), interceptors: @interceptors),
+    with {:ok, channel} <- Projecthub.GrpcConnection.connect(grpc_endpoint(), interceptors: @interceptors),
          {:ok, response} <- grpc_send(channel, func, request, meta) do
       parse_response(response.status, request, response)
     end
   end
 
   defp grpc_send(channel, func, request, meta),
-    do: func.(channel, request, grpc_options(meta)),
-    after: GRPC.Stub.disconnect(channel)
+    do: func.(channel, request, grpc_options(meta))
 
   defp stub_func(%API.ListRequest{}), do: &Stub.list/3
   defp stub_func(%API.ApplyRequest{}), do: &Stub.apply/3
