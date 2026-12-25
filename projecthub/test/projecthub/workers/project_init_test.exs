@@ -180,8 +180,14 @@ defmodule Projecthub.Workers.ProjectInitTest do
 
         %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
-            [feature: %{type: "max_projects_in_org"}, availability: availability],
-            [feature: %{type: "new_project_onboarding"}, availability: availability]
+            %InternalApi.Feature.OrganizationFeature{
+              feature: %InternalApi.Feature.Feature{type: "max_projects_in_org"},
+              availability: availability
+            },
+            %InternalApi.Feature.OrganizationFeature{
+              feature: %InternalApi.Feature.Feature{type: "new_project_onboarding"},
+              availability: availability
+            }
           ]
         }
       end)
@@ -192,7 +198,10 @@ defmodule Projecthub.Workers.ProjectInitTest do
 
           %InternalApi.Feature.ListOrganizationFeaturesResponse{
             organization_features: [
-              [feature: %{type: "max_projects_in_org"}, availability: availability]
+              %InternalApi.Feature.OrganizationFeature{
+                feature: %InternalApi.Feature.Feature{type: "max_projects_in_org"},
+                availability: availability
+              }
             ]
           }
         end)

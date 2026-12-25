@@ -1,6 +1,4 @@
 defmodule Projecthub.Models.ProjectTest do
-  require Logger
-
   use Projecthub.DataCase
   use ExVCR.Mock, adapter: ExVCR.Adapter.Hackney
 
@@ -72,7 +70,10 @@ defmodule Projecthub.Models.ProjectTest do
 
       %InternalApi.Feature.ListOrganizationFeaturesResponse{
         organization_features: [
-          [feature: %{type: "new_project_onboarding"}, availability: availability]
+          %InternalApi.Feature.OrganizationFeature{
+            feature: %InternalApi.Feature.Feature{type: "new_project_onboarding"},
+            availability: availability
+          }
         ]
       }
     end)
@@ -109,14 +110,17 @@ defmodule Projecthub.Models.ProjectTest do
       repo_details = %{
         url: "https://github.com/organization/repo_name.git",
         pipeline_file: ".semaphore/semaphore.yml",
-        commit_status: %{
-          "pipeline_files" => [
-            %{"path" => ".semaphore/semaphore.yml", "level" => "pipeline"}
+        commit_status: %InternalApi.Projecthub.Project.Spec.Repository.Status{
+          pipeline_files: [
+            %InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile{
+              path: ".semaphore/semaphore.yml",
+              level: :PIPELINE
+            }
           ]
         },
-        whitelist: %{
-          "branches" => ["master", "/feature-*/"],
-          "tags" => []
+        whitelist: %InternalApi.Projecthub.Project.Spec.Repository.Whitelist{
+          branches: ["master", "/feature-*/"],
+          tags: []
         },
         integration_type: InternalApi.RepositoryIntegrator.IntegrationType.value(:GITHUB_OAUTH_TOKEN)
       }
@@ -155,14 +159,17 @@ defmodule Projecthub.Models.ProjectTest do
       repo_details = %{
         url: "https://github.com/organization/repo_name.git",
         pipeline_file: ".semaphore/semaphore.yml",
-        commit_status: %{
-          "pipeline_files" => [
-            %{"path" => ".semaphore/semaphore.yml", "level" => "pipeline"}
+        commit_status: %InternalApi.Projecthub.Project.Spec.Repository.Status{
+          pipeline_files: [
+            %InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile{
+              path: ".semaphore/semaphore.yml",
+              level: :PIPELINE
+            }
           ]
         },
-        whitelist: %{
-          "branches" => ["master", "/feature-*/"],
-          "tags" => []
+        whitelist: %InternalApi.Projecthub.Project.Spec.Repository.Whitelist{
+          branches: ["master", "/feature-*/"],
+          tags: []
         },
         integration_type: InternalApi.RepositoryIntegrator.IntegrationType.value(:GITHUB_OAUTH_TOKEN)
       }
@@ -202,14 +209,17 @@ defmodule Projecthub.Models.ProjectTest do
       repo_details = %{
         pipeline_file: ".semaphore/semaphore.yml",
         url: "https://github.com/semaphoreci/project.git",
-        commit_status: %{
-          "pipeline_files" => [
-            %{"path" => ".semaphore/semaphore.yml", "level" => "pipeline"}
+        commit_status: %InternalApi.Projecthub.Project.Spec.Repository.Status{
+          pipeline_files: [
+            %InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile{
+              path: ".semaphore/semaphore.yml",
+              level: :PIPELINE
+            }
           ]
         },
-        whitelist: %{
-          "branches" => ["master", "/feature-*/"],
-          "tags" => []
+        whitelist: %InternalApi.Projecthub.Project.Spec.Repository.Whitelist{
+          branches: ["master", "/feature-*/"],
+          tags: []
         },
         integration_type: InternalApi.RepositoryIntegrator.IntegrationType.value(:GITHUB_OAUTH_TOKEN)
       }
@@ -233,7 +243,10 @@ defmodule Projecthub.Models.ProjectTest do
 
         %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
-            [feature: %{type: "new_project_onboarding"}, availability: availability]
+            %InternalApi.Feature.OrganizationFeature{
+              feature: %InternalApi.Feature.Feature{type: "new_project_onboarding"},
+              availability: availability
+            }
           ]
         }
       end)
@@ -259,14 +272,17 @@ defmodule Projecthub.Models.ProjectTest do
       repo_details = %{
         url: "https://github.com/organization/repo_name.git",
         pipeline_file: ".semaphore/semaphore.yml",
-        commit_status: %{
-          "pipeline_files" => [
-            %{"path" => ".semaphore/semaphore.yml", "level" => "pipeline"}
+        commit_status: %InternalApi.Projecthub.Project.Spec.Repository.Status{
+          pipeline_files: [
+            %InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile{
+              path: ".semaphore/semaphore.yml",
+              level: :PIPELINE
+            }
           ]
         },
-        whitelist: %{
-          "branches" => ["master", "/feature-*/"],
-          "tags" => []
+        whitelist: %InternalApi.Projecthub.Project.Spec.Repository.Whitelist{
+          branches: ["master", "/feature-*/"],
+          tags: []
         },
         integration_type: InternalApi.RepositoryIntegrator.IntegrationType.value(:GITHUB_OAUTH_TOKEN)
       }

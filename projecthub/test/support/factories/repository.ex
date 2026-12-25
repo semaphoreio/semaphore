@@ -2,7 +2,7 @@ defmodule Support.Factories.Repository do
   alias Projecthub.Models.Repository
   alias Projecthub.Repo
 
-  def create(params \\ %{}) do
+  def create(params) do
     {:ok, %{repository: repository}} =
       Projecthub.RepositoryHubClient.create(%{
         project_id: params.project_id,

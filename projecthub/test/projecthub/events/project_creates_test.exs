@@ -1,7 +1,6 @@
 defmodule Projecthub.Events.ProjectCreatedTest do
   use Projecthub.DataCase
   alias Projecthub.Events.ProjectCreated
-  require Logger
 
   describe ".publish" do
     test "it emits an event to rabbit" do

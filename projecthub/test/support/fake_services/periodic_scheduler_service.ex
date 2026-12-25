@@ -1,6 +1,5 @@
 defmodule Support.FakeServices.PeriodicSchedulerService do
   @moduledoc false
-  require Logger
 
   use GRPC.Server, service: InternalApi.PeriodicScheduler.PeriodicService.Service
 
