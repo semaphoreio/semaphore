@@ -41,9 +41,6 @@ defmodule Gofer.Deployment.Model.Deployment.ObjectRule do
   end
 
   defp validate_regex(:pattern, pattern) do
-    case Regex.compile(pattern) do
-      {:ok, _regex} -> []
-      {:error, _reason} -> [pattern: "must be regex"]
-    end
+    if Gofer.RefPattern.valid?(pattern), do: [], else: [pattern: "must be regex"]
   end
 end

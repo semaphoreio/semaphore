@@ -289,7 +289,7 @@ defmodule Gofer.DeploymentTrigger.Model.HistoryPage do
     case Regex.compile(string) do
       {:ok, regex} ->
         test_string = String.duplicate("a", @test_string_length)
-        task = Task.async(fn -> Regex.match?(regex, test_string) end)
+        task = Task.async(fn -> try_match(regex, test_string) end)
 
         case Task.yield(task, @regex_timeout) do
           {:ok, _result} ->
@@ -303,5 +303,13 @@ defmodule Gofer.DeploymentTrigger.Model.HistoryPage do
         Logger.warning("Invalid regex: #{inspect(string)}")
         false
     end
+  end
+
+  # An error would also end the process that waits for the task
+  defp try_match(regex, string) do
+    Regex.match?(regex, string)
+  rescue
+    # The engine gives up after too many steps
+    SystemLimitError -> false
   end
 end

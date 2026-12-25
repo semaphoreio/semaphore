@@ -8,6 +8,7 @@ defmodule Gofer.Actions.PipelineDoneImpl do
   alias Gofer.Deployment.Model.DeploymentQueries
   alias Gofer.SwitchTrigger.Model.SwitchTriggerQueries
   alias Gofer.SwitchTrigger.Engine.SwitchTriggerSupervisor
+  alias Gofer.{PromotionCondition, RefPattern}
   alias Util.ToTuple
   alias Ecto.Multi
   alias Gofer.EctoRepo, as: Repo
@@ -160,7 +161,7 @@ defmodule Gofer.Actions.PipelineDoneImpl do
   defp when_condition_satisfied(%{auto_promote_when: condition}, switch)
        when is_binary(condition) and condition != "" do
     with {:ok, params} <- when_params(switch, switch.git_ref_type),
-         {:ok, result} <- When.evaluate(condition, params) do
+         {:ok, result} <- PromotionCondition.evaluate(condition, params) do
       result
     end
   end
@@ -213,17 +214,11 @@ defmodule Gofer.Actions.PipelineDoneImpl do
   end
 
   defp branch_in_whitelist?(%{"label_patterns" => patterns}, branch_name) when patterns != [] do
-    patterns
-    |> Enum.any?(fn regex_exp ->
-      Regex.match?(~r/#{regex_exp}/, branch_name)
-    end)
+    patterns |> Enum.any?(fn pattern -> RefPattern.matches?(pattern, branch_name) end)
   end
 
   defp branch_in_whitelist?(%{"branch" => branches}, branch_name) when branches != [] do
-    branches
-    |> Enum.any?(fn regex_exp ->
-      Regex.match?(~r/#{regex_exp}/, branch_name)
-    end)
+    branches |> Enum.any?(fn pattern -> RefPattern.matches?(pattern, branch_name) end)
   end
 
   defp branch_in_whitelist?(_conditions, _branch_name), do: true

@@ -6,6 +6,7 @@ defmodule Gofer.Deployment.Guardian do
   alias Gofer.Deployment.Model.Deployment
   alias Gofer.Switch.Model.Switch
   alias Gofer.RBAC
+  alias Gofer.RefPattern
 
   @doc """
     Verifies than given user is allowed to run deployment from given switch
@@ -158,9 +159,8 @@ defmodule Gofer.Deployment.Guardian do
   defp object_rule_applies?(:EXACT, pattern, label), do: label == pattern
 
   defp object_rule_applies?(:REGEX, pattern, label) do
-    case Regex.compile(pattern) do
-      {:ok, regex} -> Regex.match?(regex, label)
-      {:error, _reason} -> false
-    end
+    RefPattern.matches?(pattern, label)
+  rescue
+    Regex.CompileError -> false
   end
 end
