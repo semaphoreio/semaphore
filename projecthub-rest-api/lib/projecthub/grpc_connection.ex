@@ -45,7 +45,9 @@ defmodule Projecthub.GrpcConnection do
 
     with {:ok, channel} <- result do
       receive do
-        {:DOWN, ^monitor, :process, _caller, _reason} -> disconnect(channel)
+        # The exit also ends the process that holds the answer of an unfinished call.
+        {:DOWN, ^monitor, :process, _caller, _reason} ->
+          Process.exit(channel.adapter_payload.conn_pid, :shutdown)
       end
     end
   end

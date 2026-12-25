@@ -110,6 +110,30 @@ defmodule Projecthub.GrpcConnectionTest do
     assert eventually(fn -> client_processes() == 0 end, 300)
   end
 
+  test "nothing is left when the caller is killed while the connection takes over its call" do
+    test = self()
+
+    caller =
+      spawn(fn ->
+        {:ok, channel} = GrpcConnection.connect(@endpoint)
+        send(test, {:connected, channel.adapter_payload.conn_pid})
+        receive do: (:call -> ProjectService.Stub.list(channel, %ListRequest{}, timeout: 30_000))
+      end)
+
+    assert_receive {:connected, connection}, 2_000
+    :ok = :sys.suspend(connection)
+    send(caller, :call)
+
+    assert eventually(fn ->
+             Process.info(connection, :message_queue_len) == {:message_queue_len, 1}
+           end)
+
+    Process.exit(caller, :kill)
+    Process.sleep(100)
+    if Process.alive?(connection), do: :sys.resume(connection)
+    assert eventually(fn -> client_processes() == 0 end)
+  end
+
   defp list_projects(endpoint) do
     with {:ok, channel} <- GrpcConnection.connect(endpoint) do
       ProjectService.Stub.list(channel, %ListRequest{}, timeout: 30_000)
