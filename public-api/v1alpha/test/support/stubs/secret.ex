@@ -50,8 +50,8 @@ defmodule Support.Stubs.Secret do
       Secret.Metadata.new(
         name: name,
         id: UUID.gen(),
-        created_at: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(Timex.now())),
-        updated_at: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(Timex.now())),
+        created_at: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now())),
+        updated_at: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now())),
         created_by: Support.Stubs.User.default_user_id(),
         updated_by: Support.Stubs.User.default_user_id(),
         secret_level: params.level
@@ -396,8 +396,8 @@ defmodule Support.Stubs.Secret do
             org_id: org_id,
             created_by: user_id,
             updated_by: user_id,
-            created_at: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(Timex.now())),
-            updated_at: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(Timex.now())),
+            created_at: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now())),
+            updated_at: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now())),
             level: secret.metadata.level
           ),
         org_config: secret.org_config || Secret.OrgConfig.new(%{}),
