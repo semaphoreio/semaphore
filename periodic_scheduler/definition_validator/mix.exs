@@ -24,7 +24,7 @@ defmodule DefinitionValidator.Mixfile do
 
   defp deps do
     [
-      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:mix_test_watch, "~> 1.0", only: :dev, runtime: false},
       {:yaml_elixir, "~> 2.9"},
       {:spec, path: "../spec"},

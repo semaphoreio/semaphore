@@ -41,27 +41,27 @@ defmodule Scheduler.Mixfile do
       {:postgrex, "~> 0.17"},
       {:ecto_sql, "~> 3.10"},
       {:scrivener_ecto, "~> 2.7"},
-      {:paginator, "~> 1.2"},
+      {:paginator, "~> 1.2.0"},
       {:uuid, "~> 1.1"},
-      {:jason, "~> 1.1"},
+      {:jason, "~> 1.4.5"},
       {:grpc, "~> 0.5"},
-      {:quantum, "~> 3.5"},
+      {:quantum, "~> 3.5.0"},
       {:timex, "~> 3.7"},
       {:vmstats, "~> 2.4"},
-      {:cachex, "~> 3.6"},
+      {:cachex, "~> 3.6.0"},
       {:amqp, "~> 1.6", override: true},
       # internal dependencies
       {:definition_validator, path: "../definition_validator"},
       # renderedtext dependencies
       {:util, github: "renderedtext/elixir-util"},
-      {:watchman, github: "renderedtext/ex-watchman"},
+      {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1", override: true},
       {:log_tee, github: "renderedtext/log-tee"},
       {:tackle, github: "renderedtext/ex-tackle"},
       {:feature_provider, path: "../../feature_provider"},
       # development dependencies
       {:ex_doc, "~> 0.19", only: :dev, runtime: false},
-      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-      {:junit_formatter, "~> 3.1", only: [:test]}
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
+      {:junit_formatter, "~> 3.4", only: [:test]}
     ]
   end
 
