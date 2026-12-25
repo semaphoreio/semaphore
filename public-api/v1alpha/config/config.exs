@@ -4,6 +4,9 @@ import Config
 
 config :pipelines_api, :enviroment, config_env()
 
+# Without this, lines after the first 500 in a second are dropped silently.
+config :logger, :default_handler, config: [burst_limit_enable: false]
+
 config :pipelines_api, grpc_timeout: 30_000
 config :pipelines_api, wormhole_timeout: 30_500
 

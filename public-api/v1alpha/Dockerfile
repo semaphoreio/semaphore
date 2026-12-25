@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.18.4
-ARG OTP_VERSION=27.3.4.11
-ARG ALPINE_VERSION=3.22.4
+ARG ELIXIR_VERSION=1.20.5
+ARG OTP_VERSION=28.5.0.11
+ARG ALPINE_VERSION=3.23.8
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-alpine-${ALPINE_VERSION}"
 ARG RUNNER_IMAGE="alpine:${ALPINE_VERSION}"
 
@@ -63,7 +63,11 @@ HEALTHCHECK NONE
 
 # install runtime dependencies
 RUN apk update \
-    && apk add --no-cache libstdc++ openssl ncurses-libs libcrypto3 libssl3 zlib
+    && apk add --no-cache libstdc++ openssl ncurses-libs libcrypto3 libssl3 zlib ca-certificates
+
+# Newer Erlang versions reserve memory for 1048576 processes at start. This is the limit
+# of the older ones.
+ENV ERL_AFLAGS="+P 262144"
 
 ENV USER="front"
 
