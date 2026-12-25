@@ -13,4 +13,7 @@ config :branch_hub, ecto_repos: [BranchHub.Repo]
 
 config :branch_hub, BranchHub.Repo, migration_primary_key: [id: :uuid, type: :binary_id]
 
+# A query that gets no connection fails after two to three seconds. The default is twice that.
+config :branch_hub, BranchHub.Repo, queue_interval: 1_000
+
 import_config "#{Mix.env()}.exs"
