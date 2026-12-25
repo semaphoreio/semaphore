@@ -29,6 +29,9 @@ config :repository_hub, RepositoryHub.RemoteIdSyncWorker, enabled: false
 config :repository_hub, RepositoryHub.BuildStatusGuardCleanupWorker, enabled: false
 config :repository_hub, github_application_id: "90709"
 
+# Tests of the callers replace this module with a mock
+config :repository_hub, :grpc_connector, GRPC.Stub
+
 config FeatureProvider,
        :provider,
        {FeatureProvider.YamlProvider,

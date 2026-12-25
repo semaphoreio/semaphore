@@ -3,7 +3,7 @@ defmodule RepositoryHub.RepositoryIntegratorClient do
   Wrapper for RepositoryIntegrator API Calls
   """
 
-  alias RepositoryHub.Toolkit
+  alias RepositoryHub.{GrpcConnection, Toolkit}
 
   import Toolkit
 
@@ -36,7 +36,7 @@ defmodule RepositoryHub.RepositoryIntegratorClient do
     channel()
     |> unwrap(fn connection ->
       try do: RepositoryIntegratorService.Stub.get_token(connection, request, opts),
-          after: GRPC.Stub.disconnect(connection)
+          after: GrpcConnection.disconnect(connection)
     end)
     |> unwrap(fn response ->
       token = response.token
@@ -51,7 +51,7 @@ defmodule RepositoryHub.RepositoryIntegratorClient do
 
   defp channel do
     Application.fetch_env!(:repository_hub, :repository_integrator_grpc_server)
-    |> GRPC.Stub.connect(
+    |> GrpcConnection.connect(
       interceptors: [
         RepositoryHub.Client.RequestIdInterceptor,
         {RepositoryHub.Client.LoggerInterceptor, skip_logs_for: ~w(get_token)},

@@ -4,7 +4,7 @@ defmodule RepositoryHub.ProjecthubClient do
   """
   import RepositoryHub.Toolkit
   alias Util.Proto
-  alias RepositoryHub.Toolkit
+  alias RepositoryHub.{GrpcConnection, Toolkit}
 
   alias InternalApi.Projecthub.{
     ProjectService,
@@ -34,7 +34,7 @@ defmodule RepositoryHub.ProjecthubClient do
       opts = Keyword.drop(opts, [:page_size, :page_token])
 
       try do: ProjectService.Stub.list_keyset(connection, request, opts),
-          after: GRPC.Stub.disconnect(connection)
+          after: GrpcConnection.disconnect(connection)
     end)
     |> unwrap(fn response ->
       response
@@ -77,7 +77,7 @@ defmodule RepositoryHub.ProjecthubClient do
             |> unwrap(fn response ->
               extract_project(response, connection, project_id, false, opts)
             end),
-          after: GRPC.Stub.disconnect(connection)
+          after: GrpcConnection.disconnect(connection)
     end)
     |> unwrap_error(fn
       %{message: message} -> error(message)
@@ -117,7 +117,7 @@ defmodule RepositoryHub.ProjecthubClient do
 
   defp channel do
     Application.fetch_env!(:repository_hub, :projecthub_grpc_server)
-    |> GRPC.Stub.connect(
+    |> GrpcConnection.connect(
       interceptors: [
         RepositoryHub.Client.RequestIdInterceptor,
         {RepositoryHub.Client.LoggerInterceptor, skip_logs_for: ~w(describe)},

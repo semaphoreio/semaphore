@@ -3,7 +3,7 @@ defmodule RepositoryHub.ServiceAccountClient do
   Wrapper for Service Account API Calls
   """
 
-  alias RepositoryHub.Toolkit
+  alias RepositoryHub.{GrpcConnection, Toolkit}
 
   import Toolkit
 
@@ -33,7 +33,7 @@ defmodule RepositoryHub.ServiceAccountClient do
       }
 
       try do: ServiceAccountService.Stub.describe(connection, request, opts),
-          after: GRPC.Stub.disconnect(connection)
+          after: GrpcConnection.disconnect(connection)
     end)
     |> unwrap_error(fn
       %{message: message} -> error(message)
@@ -45,7 +45,7 @@ defmodule RepositoryHub.ServiceAccountClient do
   # Service accounts are served next to the users they belong to, on the same endpoint.
   defp channel do
     Application.fetch_env!(:repository_hub, :user_grpc_server)
-    |> GRPC.Stub.connect(
+    |> GrpcConnection.connect(
       interceptors: [
         RepositoryHub.Client.RequestIdInterceptor,
         {RepositoryHub.Client.LoggerInterceptor, skip_logs_for: ~w(describe)},

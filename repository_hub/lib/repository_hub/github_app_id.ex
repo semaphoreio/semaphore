@@ -64,7 +64,7 @@ defmodule RepositoryHub.GithubAppId do
   defp fetch_from_instance_config(endpoint) do
     request = %ListConfigsRequest{types: [:CONFIG_TYPE_GITHUB_APP]}
 
-    with {:ok, channel} <- GRPC.Stub.connect(endpoint),
+    with {:ok, channel} <- connector().connect(endpoint),
          {:ok, response} <- list_configs(channel, request) do
       response.configs
       |> Enum.find(&(&1.type == :CONFIG_TYPE_GITHUB_APP and &1.state == :STATE_CONFIGURED))
@@ -79,8 +79,10 @@ defmodule RepositoryHub.GithubAppId do
   defp list_configs(channel, request) do
     InstanceConfigService.Stub.list_configs(channel, request, timeout: 3_000)
   after
-    GRPC.Stub.disconnect(channel)
+    connector().disconnect(channel)
   end
+
+  defp connector, do: Application.get_env(:repository_hub, :grpc_connector, RepositoryHub.GrpcConnection)
 
   defp app_id_field(nil), do: fail_with(:precondition, "GitHub App is not configured")
 

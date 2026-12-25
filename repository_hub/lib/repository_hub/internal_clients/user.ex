@@ -3,7 +3,7 @@ defmodule RepositoryHub.UserClient do
   Wrapper for User API Calls
   """
 
-  alias RepositoryHub.Toolkit
+  alias RepositoryHub.{GrpcConnection, Toolkit}
 
   import Toolkit
 
@@ -32,7 +32,7 @@ defmodule RepositoryHub.UserClient do
       }
 
       try do: UserService.Stub.describe(connection, request, opts),
-          after: GRPC.Stub.disconnect(connection)
+          after: GrpcConnection.disconnect(connection)
     end)
     |> unwrap_error(fn
       %{message: message} -> error(message)
@@ -105,7 +105,7 @@ defmodule RepositoryHub.UserClient do
     channel()
     |> unwrap(fn connection ->
       try do: UserService.Stub.get_repository_token(connection, request, opts),
-          after: GRPC.Stub.disconnect(connection)
+          after: GrpcConnection.disconnect(connection)
     end)
     # credo:disable-for-next-line
     |> unwrap(fn response ->
@@ -128,7 +128,7 @@ defmodule RepositoryHub.UserClient do
 
   defp channel do
     Application.fetch_env!(:repository_hub, :user_grpc_server)
-    |> GRPC.Stub.connect(
+    |> GrpcConnection.connect(
       interceptors: [
         RepositoryHub.Client.RequestIdInterceptor,
         {RepositoryHub.Client.LoggerInterceptor, skip_logs_for: ~w(describe get_repository_token)},

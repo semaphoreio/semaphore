@@ -3,7 +3,7 @@ defmodule RepositoryHub.OrganizationClient do
   Wrapper for Organization API Calls
   """
 
-  alias RepositoryHub.Toolkit
+  alias RepositoryHub.{GrpcConnection, Toolkit}
 
   import Toolkit
 
@@ -28,7 +28,7 @@ defmodule RepositoryHub.OrganizationClient do
     channel()
     |> unwrap(fn connection ->
       try do: OrganizationService.Stub.describe(connection, request, opts),
-          after: GRPC.Stub.disconnect(connection)
+          after: GrpcConnection.disconnect(connection)
     end)
     |> unwrap_error(fn
       %{message: message} -> error(message)
@@ -39,7 +39,7 @@ defmodule RepositoryHub.OrganizationClient do
 
   defp channel do
     Application.fetch_env!(:repository_hub, :organization_grpc_endpoint)
-    |> GRPC.Stub.connect(
+    |> GrpcConnection.connect(
       interceptors: [
         RepositoryHub.Client.RequestIdInterceptor,
         {RepositoryHub.Client.LoggerInterceptor, skip_logs_for: ~w(describe)},

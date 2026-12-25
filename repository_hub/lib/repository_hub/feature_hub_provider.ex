@@ -70,7 +70,7 @@ defmodule RepositoryHub.FeatureHubProvider do
         request = %InternalApi.Feature.ListOrganizationFeaturesRequest{org_id: org_id}
 
         try do: Stub.list_organization_features(channel, request, opts) |> classify_error(),
-            after: GRPC.Stub.disconnect(channel)
+            after: connector().disconnect(channel)
 
       {:error, reason} ->
         {:error, {:unavailable, reason}}
@@ -86,7 +86,7 @@ defmodule RepositoryHub.FeatureHubProvider do
         request = %InternalApi.Feature.ListFeaturesRequest{}
 
         try do: Stub.list_features(channel, request, opts) |> classify_error(),
-            after: GRPC.Stub.disconnect(channel)
+            after: connector().disconnect(channel)
 
       {:error, reason} ->
         {:error, {:unavailable, reason}}
@@ -105,8 +105,10 @@ defmodule RepositoryHub.FeatureHubProvider do
 
   defp channel do
     Application.fetch_env!(:repository_hub, :feature_grpc_endpoint)
-    |> GRPC.Stub.connect()
+    |> connector().connect()
   end
+
+  defp connector, do: Application.get_env(:repository_hub, :grpc_connector, RepositoryHub.GrpcConnection)
 
   defp feature_from_grpc(%OrganizationFeature{feature: feature, availability: availability}) do
     %FeatureProvider.Feature{
