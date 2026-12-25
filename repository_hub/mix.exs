@@ -40,10 +40,11 @@ defmodule RepositoryHub.MixProject do
       {:ecto_sql, "~> 3.14.0"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:postgrex, "~> 0.23.1"},
-      {:grpc, "0.9.0", github: "elixir-grpc/grpc"},
+      {:grpc, "~> 1.1"},
+      {:grpc_server, "~> 1.1"},
       {:protobuf, "~> 0.17.1"},
-      {:cowlib, "~> 2.16.1", override: true},
-      {:cowboy, "~> 2.15.0", override: true},
+      {:cowlib, "~> 2.22.0"},
+      {:cowboy, "~> 2.21.0"},
       {:hackney, "~> 1.25", override: true},
       {:watchman, github: "renderedtext/ex-watchman"},
       {:jason, "~> 1.1"},
@@ -66,7 +67,7 @@ defmodule RepositoryHub.MixProject do
       {:amqp_client, "~> 4.2.1"},
       {:broadway_rabbitmq, "~> 0.7"},
       {:tesla, "~> 1.9"},
-      {:gun, "~> 2.0.0", override: true},
+      {:gun, "~> 2.7.0"},
       {:feature_provider, path: "../feature_provider"}
     ]
   end

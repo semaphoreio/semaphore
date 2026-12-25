@@ -5,6 +5,9 @@ defmodule RepositoryHub.Application do
 
   require Logger
 
+  # Webhooks of up to 8 MB arrive in the requests, for the check of their signature
+  @max_body_size 16 * 1024 * 1024
+
   @impl true
   def start(_type, _args) do
     env = Application.fetch_env!(:repository_hub, :environment)
@@ -12,6 +15,9 @@ defmodule RepositoryHub.Application do
     grpc_port = Application.fetch_env!(:repository_hub, :grpc_listen_port)
 
     Logger.info("Running application in #{env} environment")
+
+    # The gRPC client writes debug lines for every call, also for the ones that succeed
+    Logger.put_application_level(:grpc, :info)
 
     remote_id_sync_worker = Application.get_env(:repository_hub, RepositoryHub.RemoteIdSyncWorker, [])
     remote_id_sync_worker_enabled = Keyword.get(remote_id_sync_worker, :enabled, false)
@@ -32,7 +38,9 @@ defmodule RepositoryHub.Application do
         {{feature_provider_module, feature_provider_opts}, feature_provider_module == FeatureProvider.YamlProvider},
         {{RepositoryHub.GithubAppId, []}, true},
         {{RepositoryHub.CheckRunCache, []}, true},
-        {{GRPC.Server.Supervisor, endpoint: RepositoryHub.Server.Endpoint, port: grpc_port, start_server: true}, true},
+        {{GRPC.Server.Supervisor,
+          endpoint: RepositoryHub.Server.Endpoint, port: grpc_port, start_server: true, max_body_size: @max_body_size},
+         true},
         {{RepositoryHub.RemoteRepositoryChangedConsumer, []}, true},
         {{RepositoryHub.FeatureProviderInvalidatorWorker, []}, true},
         {{RepositoryHub.RemoteIdSyncWorker, remote_id_sync_worker_opts}, remote_id_sync_worker_enabled},

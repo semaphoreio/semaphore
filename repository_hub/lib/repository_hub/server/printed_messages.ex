@@ -1,5 +1,6 @@
-# The protobuf library marks each of its structs with `__protobuf__: true`. That says nothing in a
-# printed request, so this leaves it out: the lines in the log keep their form.
+# The protobuf library marks each of its structs with `__protobuf__: true`, and errors of the gRPC
+# library have a new field for details. Both say nothing in a printed request or error, so this
+# leaves them out: the lines in the log keep their form.
 require Protocol
 
 with_nested = fn with_nested, message, found ->
@@ -31,3 +32,5 @@ messages =
 for message <- messages do
   Protocol.derive(Inspect, message, optional: [:__protobuf__])
 end
+
+Protocol.derive(Inspect, GRPC.RPCError, optional: [:details])
