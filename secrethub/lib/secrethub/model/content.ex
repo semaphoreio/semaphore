@@ -81,6 +81,7 @@ defmodule Secrethub.Model.Content do
         opts |> Keyword.get(String.to_existing_atom(key), key) |> to_string()
       end)
     end)
+    |> Enum.sort_by(fn {key, _messages} -> key end)
     |> Enum.map_join(
       ", ",
       fn {key, messages} ->
@@ -88,7 +89,7 @@ defmodule Secrethub.Model.Content do
         |> Enum.map_join(", ", fn message ->
           m =
             if is_map(message),
-              do: Enum.map(message, fn {k, v} -> "#{k} #{Enum.join(v, " ")}" end),
+              do: message |> Enum.sort() |> Enum.map(fn {k, v} -> "#{k} #{Enum.join(v, " ")}" end),
               else: message
 
           "#{key} #{m}"
