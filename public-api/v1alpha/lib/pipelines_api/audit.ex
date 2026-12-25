@@ -5,6 +5,7 @@ defmodule PipelinesAPI.Audit do
 
   require Logger
   alias Plug.Conn
+  alias PipelinesAPI.Util.Json
   alias PipelinesAPI.Util.Map, as: MapUtil
 
   @exchange_name "audit"
@@ -96,7 +97,7 @@ defmodule PipelinesAPI.Audit do
     event =
       audit
       |> Keyword.merge(
-        metadata: Poison.encode!(metadata),
+        metadata: Json.encode!(metadata),
         timestamp: Google.Protobuf.Timestamp.new(seconds: :os.system_time(:seconds))
       )
       |> InternalApi.Audit.Event.new()

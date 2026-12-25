@@ -3,6 +3,8 @@ defmodule PipelinesAPI.Pipelines.Common do
 
   import Plug.Conn
 
+  alias PipelinesAPI.Util.Json
+
   def respond(state, conn, encode? \\ true)
 
   def respond({:ok, response}, conn, encode?) do
@@ -41,7 +43,7 @@ defmodule PipelinesAPI.Pipelines.Common do
   #  json encoded content is safe to use send_resp.
   # sobelow_skip ["XSS.SendResp"]
   defp respond_(conn, code, content, _encode? = true),
-    do: send_resp(conn, code, content |> Poison.encode!())
+    do: send_resp(conn, code, Json.encode!(content))
 
   # The Sobelow.XSS.SendResp is focused on Phoenix apps so it does not recognise Plug.HTML.html_escape/1
   # sobelow_skip ["XSS.SendResp"]

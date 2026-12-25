@@ -29,6 +29,7 @@ defmodule PipelinesAPI.Util.ClientMetrics do
   plug layer (see `PipelinesAPI.Plug.ClientMetrics`).
   """
 
+  alias PipelinesAPI.Util.Json
   alias PipelinesAPI.Util.Metrics
   alias Plug.Conn
 
@@ -77,7 +78,7 @@ defmodule PipelinesAPI.Util.ClientMetrics do
         duration_ms: duration
       }
 
-      IO.puts(Poison.encode!(event))
+      IO.puts(Json.encode!(event))
       conn
     end)
   end
