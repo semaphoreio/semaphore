@@ -1,5 +1,6 @@
 defmodule Notifications.Api.PublicApi.EdgeCasesTest do
   use Notifications.DataCase
+  import ExUnit.CaptureLog
 
   alias Notifications.Models.Notification, as: Model
   alias Semaphore.Notifications.V1alpha.NotificationsApi.Stub
@@ -45,12 +46,44 @@ defmodule Notifications.Api.PublicApi.EdgeCasesTest do
     assert create(channel, "taken") ==
              {:error, %GRPC.RPCError{status: 9, message: "name 'taken' has already been taken"}}
 
+    # Names have letters of all languages, and the text of an error shows the name
+    for name <- ["Žluťoučký 日本 🚀", "a\tb", "50% off"] do
+      assert {:ok, _} = create(channel, name)
+      message = "name '#{name}' has already been taken"
+      assert create(channel, name) == {:error, %GRPC.RPCError{status: 9, message: message}}
+    end
+
     assert create(channel, "n", %{@headers | "x-semaphore-user-id" => "nobody"}) ==
              {:error,
               %GRPC.RPCError{status: 3, message: "Invalid user_id: expected a valid UUID"}}
 
     assert list(channel, page_size: 301) ==
              {:error, %GRPC.RPCError{status: 3, message: "Page size can't exceed 300"}}
+  end
+
+  test "an error is logged once, and a refused request isn't", %{channel: channel} do
+    count = fn request ->
+      log = capture_log(fn -> assert {:error, _} = request.() end)
+      length(String.split(log, "[error]")) - 1
+    end
+
+    assert count.(fn -> create(channel, "") end) == 1
+    assert count.(fn -> list(channel, page_size: 301) end) == 0
+  end
+
+  test "a rule with states is refused", %{channel: channel} do
+    notification = Support.Factories.Notification.api_model("n")
+    [rule | _] = notification.spec.rules
+
+    for states <- [[:STARTED], [7]] do
+      rule = %{rule | filter: %{rule.filter | states: states}}
+      notification = %{notification | spec: %{notification.spec | rules: [rule]}}
+
+      assert Stub.create_notification(channel, notification, metadata: @headers) ==
+               @internal_error
+    end
+
+    assert Model.find_by_name(@org_id, "n") == {:error, :not_found}
   end
 
   test "a page token from an older release still works", %{channel: channel} do
