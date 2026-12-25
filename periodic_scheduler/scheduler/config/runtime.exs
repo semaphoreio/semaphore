@@ -8,6 +8,8 @@ import Config
 # The block below contains prod specific runtime configuration.
 
 get_env! = &(System.get_env(&1) || raise("env variable #{&1} is missing"))
+# What `ssl: true` meant before postgrex 0.18
+ssl = System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 on_prem? = System.get_env("ON_PREM") == "true"
 namespaces = ~w(METRICS_NAMESPACE K8S_NAMESPACE)
 
@@ -18,8 +20,7 @@ if config_env() == :prod do
     password: get_env!.("DB_PASSWORD"),
     database: "periodics_repo",
     pool_size: String.to_integer(System.get_env("PERIODICS_DB_POOL_SIZE") || "2"),
-    ssl: System.get_env("POSTGRES_DB_SSL") == "true",
-    ssl_opts: [verify: :verify_none]
+    ssl: ssl
 
   config :scheduler, Scheduler.FrontRepo,
     hostname: get_env!.("DB_HOSTNAME"),
@@ -27,8 +28,7 @@ if config_env() == :prod do
     password: get_env!.("DB_PASSWORD"),
     database: "front",
     pool_size: String.to_integer(System.get_env("FRONT_DB_POOL_SIZE") || "2"),
-    ssl: System.get_env("POSTGRES_DB_SSL") == "true",
-    ssl_opts: [verify: :verify_none]
+    ssl: ssl
 
   config :scheduler,
     rabbitmq_url: get_env!.("RABBITMQ_URL")

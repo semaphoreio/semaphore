@@ -19,7 +19,7 @@ defmodule Spec.Mixfile do
     [
       {:yaml_elixir, "~> 2.13.1"},
       # {:jesse, "~> 1.4.0"},
-      {:ex_json_schema, ">= 0.9.2 and < 0.12.0"},
+      {:ex_json_schema, "~> 0.11.5"},
     ]
   end
 end

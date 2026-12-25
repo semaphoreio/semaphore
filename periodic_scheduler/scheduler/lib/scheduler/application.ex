@@ -30,8 +30,8 @@ defmodule Scheduler.Application do
 
   def children(:test) do
     [
-      {Scheduler.PeriodicsRepo, []},
-      {Scheduler.FrontRepo, []},
+      repo(Scheduler.PeriodicsRepo),
+      repo(Scheduler.FrontRepo),
       {GRPC.Server.Supervisor, grpc_options()},
       Scheduler.Workers.ScheduleTaskManager,
       Supervisor.child_spec(
@@ -51,6 +51,10 @@ defmodule Scheduler.Application do
       {Scheduler.EventsConsumers.OrgUnblocked, []}
     ]
   end
+
+  # The pool would close its connections one by one while the application stops. An event that is
+  # handled at that time must not meet a closing pool: it stays unconfirmed and comes again.
+  defp repo(module), do: Supervisor.child_spec({module, []}, shutdown: :brutal_kill)
 
   defp grpc_options do
     [

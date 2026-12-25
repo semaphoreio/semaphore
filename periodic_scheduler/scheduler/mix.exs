@@ -38,10 +38,13 @@ defmodule Scheduler.Mixfile do
   defp deps do
     [
       # regular dependencies
-      {:postgrex, "~> 0.17"},
-      {:ecto_sql, "~> 3.10"},
+      {:postgrex, "~> 0.23.1"},
+      {:ecto, "~> 3.14.3"},
+      {:ecto_sql, "~> 3.14.0"},
       {:scrivener_ecto, "~> 2.7"},
       {:paginator, "~> 1.2.0"},
+      # paginator asks for plug_crypto 1, but works with 2
+      {:plug_crypto, "~> 2.2.1", override: true},
       {:uuid, "~> 1.1"},
       {:jason, "~> 1.4.5"},
       {:grpc, "~> 1.1.0"},

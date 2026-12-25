@@ -13,6 +13,8 @@ defmodule Scheduler.PeriodicsTriggers.Model.PeriodicsTriggersParam do
   def changeset(param, params \\ %{}) do
     param
     |> Ecto.Changeset.cast(params, ~w(name value)a, empty_values: [])
+    # A value can be empty, a name can't
+    |> Map.put(:empty_values, Ecto.Changeset.empty_values())
     |> Ecto.Changeset.validate_required(~w(name)a)
   end
 end

@@ -14,11 +14,13 @@ config :vmstats,
 config :scheduler,
   ecto_repos: [Scheduler.PeriodicsRepo, Scheduler.FrontRepo]
 
+# A query that gets no connection fails after about a second. The default is twice that.
 config :scheduler, Scheduler.PeriodicsRepo,
   migration_timestamps: [type: :naive_datetime_usec],
-  pool_size: 2
+  pool_size: 2,
+  queue_interval: 1_000
 
-config :scheduler, Scheduler.FrontRepo, pool_size: 2
+config :scheduler, Scheduler.FrontRepo, pool_size: 2, queue_interval: 1_000
 
 config :scheduler, Scheduler.Workers.QuantumScheduler, timeout: 16_000
 
