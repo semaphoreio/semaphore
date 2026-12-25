@@ -41,6 +41,7 @@ defmodule RepositoryHub.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:postgrex, "~> 0.23.1"},
       {:grpc, "0.9.0", github: "elixir-grpc/grpc"},
+      {:protobuf, "~> 0.17.1"},
       {:cowlib, "~> 2.16.1", override: true},
       {:cowboy, "~> 2.15.0", override: true},
       {:hackney, "~> 1.25", override: true},
