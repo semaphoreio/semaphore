@@ -13,6 +13,10 @@ defmodule Projecthub.GrpcConnection do
 
   alias GRPC.Client.Adapters.Gun
 
+  # A service that refuses the connection is tried again until this time is over.
+  @connect_timeout 5_000
+  @retry_after 1_000
+
   @spec connect(String.t()) :: {:ok, GRPC.Channel.t()} | {:error, any()}
   def connect(endpoint) do
     caller = self()
@@ -36,7 +40,7 @@ defmodule Projecthub.GrpcConnection do
 
   defp own(endpoint, caller, ref) do
     monitor = Process.monitor(caller)
-    result = endpoint |> channel() |> Gun.connect([])
+    result = endpoint |> channel() |> open(monitor, now() + @connect_timeout)
     send(caller, {ref, result})
 
     with {:ok, channel} <- result do
@@ -45,6 +49,24 @@ defmodule Projecthub.GrpcConnection do
       end
     end
   end
+
+  # The adapter must not retry: it would also replace a connection that was closed, and the
+  # call that was sent in between would wait for its whole time limit. The limit for connecting
+  # is for an address where nobody answers, whose socket would stay open for minutes.
+  defp open(channel, monitor, deadline) do
+    with {:error, _reason} <-
+           Gun.connect(channel, retry: 0, connect_timeout: max(deadline - now(), 1)) do
+      receive do
+        {:DOWN, ^monitor, :process, _caller, _reason} -> exit(:normal)
+      after
+        min(@retry_after, max(deadline - now(), 0)) -> :ok
+      end
+
+      if now() < deadline, do: open(channel, monitor, deadline), else: {:error, :timeout}
+    end
+  end
+
+  defp now, do: System.monotonic_time(:millisecond)
 
   defp channel(endpoint) do
     [host, port] = String.split(endpoint, ":")
