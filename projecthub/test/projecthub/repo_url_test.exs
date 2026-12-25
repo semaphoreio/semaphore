@@ -23,5 +23,18 @@ defmodule Projecthub.RepoUrlTest do
       assert {:error, ["Repository host must be GitHub.com or Bitbucket.org"]} =
                RepoUrl.validate("git@notbitbucket.org:foo/bar.git")
     end
+
+    test "accepts an address with a long name" do
+      name = String.duplicate("a", 1_000)
+
+      assert {:ok, %RepoUrl{owner: "foo", repo: ^name}} = RepoUrl.validate("git@github.com:foo/#{name}.git")
+    end
+
+    test "rejects a long text that isn't an address" do
+      text = String.duplicate("a", 1_000)
+
+      assert {:error, [message]} = RepoUrl.validate(text)
+      assert message == "Unrecognized Git remote format '#{text}'"
+    end
   end
 end
