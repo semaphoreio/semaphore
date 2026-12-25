@@ -33,10 +33,7 @@ defmodule Support.FakeServices do
 
       %InternalApi.Feature.ListOrganizationFeaturesResponse{
         organization_features: [
-          %InternalApi.Feature.OrganizationFeature{
-            feature: %InternalApi.Feature.Feature{type: "max_projects_in_org"},
-            availability: availability
-          }
+          Support.Factories.OrganizationFeature.build("max_projects_in_org", availability)
         ]
       }
     end)

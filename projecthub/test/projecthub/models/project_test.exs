@@ -70,10 +70,7 @@ defmodule Projecthub.Models.ProjectTest do
 
       %InternalApi.Feature.ListOrganizationFeaturesResponse{
         organization_features: [
-          %InternalApi.Feature.OrganizationFeature{
-            feature: %InternalApi.Feature.Feature{type: "new_project_onboarding"},
-            availability: availability
-          }
+          Support.Factories.OrganizationFeature.build("new_project_onboarding", availability)
         ]
       }
     end)
@@ -243,10 +240,7 @@ defmodule Projecthub.Models.ProjectTest do
 
         %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
-            %InternalApi.Feature.OrganizationFeature{
-              feature: %InternalApi.Feature.Feature{type: "new_project_onboarding"},
-              availability: availability
-            }
+            Support.Factories.OrganizationFeature.build("new_project_onboarding", availability)
           ]
         }
       end)

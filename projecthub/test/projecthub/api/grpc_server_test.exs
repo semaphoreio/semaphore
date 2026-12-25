@@ -364,14 +364,11 @@ defmodule Projecthub.Api.GrpcServerTest do
 
         %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
-            %InternalApi.Feature.OrganizationFeature{
-              feature: %InternalApi.Feature.Feature{type: "max_projects_in_org"},
-              availability: availability
-            },
-            %InternalApi.Feature.OrganizationFeature{
-              feature: %InternalApi.Feature.Feature{type: "just_run"},
-              availability: %InternalApi.Feature.Availability{state: :ENABLED, quantity: 1}
-            }
+            Support.Factories.OrganizationFeature.build("max_projects_in_org", availability),
+            Support.Factories.OrganizationFeature.build("just_run", %InternalApi.Feature.Availability{
+              state: :ENABLED,
+              quantity: 1
+            })
           ]
         }
       end)
@@ -421,10 +418,7 @@ defmodule Projecthub.Api.GrpcServerTest do
 
           %InternalApi.Feature.ListOrganizationFeaturesResponse{
             organization_features: [
-              %InternalApi.Feature.OrganizationFeature{
-                feature: %InternalApi.Feature.Feature{type: "max_projects_in_org"},
-                availability: availability
-              }
+              Support.Factories.OrganizationFeature.build("max_projects_in_org", availability)
             ]
           }
         end)
@@ -2416,14 +2410,8 @@ defmodule Projecthub.Api.GrpcServerTest do
 
         %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
-            %InternalApi.Feature.OrganizationFeature{
-              feature: %InternalApi.Feature.Feature{type: "max_projects_in_org"},
-              availability: availability
-            },
-            %InternalApi.Feature.OrganizationFeature{
-              feature: %InternalApi.Feature.Feature{type: "new_project_onboarding"},
-              availability: availability
-            }
+            Support.Factories.OrganizationFeature.build("max_projects_in_org", availability),
+            Support.Factories.OrganizationFeature.build("new_project_onboarding", availability)
           ]
         }
       end)
@@ -2449,10 +2437,10 @@ defmodule Projecthub.Api.GrpcServerTest do
       FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
         %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
-            %InternalApi.Feature.OrganizationFeature{
-              feature: %InternalApi.Feature.Feature{type: "sem_approve_options"},
-              availability: %InternalApi.Feature.Availability{state: :ENABLED, quantity: 1}
-            }
+            Support.Factories.OrganizationFeature.build("sem_approve_options", %InternalApi.Feature.Availability{
+              state: :ENABLED,
+              quantity: 1
+            })
           ]
         }
       end)
@@ -2974,10 +2962,10 @@ defmodule Projecthub.Api.GrpcServerTest do
       FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
         %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
-            %InternalApi.Feature.OrganizationFeature{
-              feature: %InternalApi.Feature.Feature{type: "sem_approve_options"},
-              availability: %InternalApi.Feature.Availability{state: :ENABLED, quantity: 1}
-            }
+            Support.Factories.OrganizationFeature.build("sem_approve_options", %InternalApi.Feature.Availability{
+              state: :ENABLED,
+              quantity: 1
+            })
           ]
         }
       end)
@@ -3536,10 +3524,10 @@ defmodule Projecthub.Api.GrpcServerTest do
       FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
         %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
-            %InternalApi.Feature.OrganizationFeature{
-              feature: %InternalApi.Feature.Feature{type: "sem_approve_options"},
-              availability: %InternalApi.Feature.Availability{state: :ENABLED, quantity: 1}
-            }
+            Support.Factories.OrganizationFeature.build("sem_approve_options", %InternalApi.Feature.Availability{
+              state: :ENABLED,
+              quantity: 1
+            })
           ]
         }
       end)
@@ -3733,14 +3721,11 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       %InternalApi.Feature.ListOrganizationFeaturesResponse{
         organization_features: [
-          %InternalApi.Feature.OrganizationFeature{
-            feature: %InternalApi.Feature.Feature{type: "max_projects_in_org"},
-            availability: availability
-          },
-          %InternalApi.Feature.OrganizationFeature{
-            feature: %InternalApi.Feature.Feature{type: "just_run"},
-            availability: %InternalApi.Feature.Availability{state: :ENABLED, quantity: 1}
-          }
+          Support.Factories.OrganizationFeature.build("max_projects_in_org", availability),
+          Support.Factories.OrganizationFeature.build("just_run", %InternalApi.Feature.Availability{
+            state: :ENABLED,
+            quantity: 1
+          })
         ]
       }
     end)
