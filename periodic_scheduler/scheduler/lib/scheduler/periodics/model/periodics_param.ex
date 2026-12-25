@@ -4,6 +4,8 @@ defmodule Scheduler.Periodics.Model.PeriodicsParam do
   """
   use Ecto.Schema
 
+  alias Scheduler.Utils.InputFormat
+
   @primary_key false
   embedded_schema do
     field :name, :string
@@ -69,7 +71,7 @@ defmodule Scheduler.Periodics.Model.PeriodicsParam do
         changeset
 
       true ->
-        case Util.SafeRegex.validate_pattern(pattern) do
+        case InputFormat.validate_pattern(pattern) do
           :ok ->
             changeset
 
@@ -109,7 +111,7 @@ defmodule Scheduler.Periodics.Model.PeriodicsParam do
   end
 
   defp apply_default_value_match(changeset, pattern, default_value) do
-    case Util.SafeRegex.match(pattern, default_value) do
+    case InputFormat.match(pattern, default_value) do
       {:ok, true} ->
         changeset
 

@@ -11,7 +11,7 @@ defmodule Scheduler.Actions.RunNowImpl do
   alias Scheduler.Periodics.Model.Periodics
   alias Scheduler.Clients.{ProjecthubClient, RepositoryClient}
   alias Scheduler.Actions
-  alias Scheduler.Utils.GitReference
+  alias Scheduler.Utils.{GitReference, InputFormat}
   alias Util.ToTuple
 
   @grpc_unavailable GRPC.Status.unavailable()
@@ -100,7 +100,7 @@ defmodule Scheduler.Actions.RunNowImpl do
     pattern = Map.get(parameter, :regex_pattern)
 
     if validate_input_format? and is_binary(pattern) and pattern != "" do
-      case Util.SafeRegex.match(pattern, value) do
+      case InputFormat.match(pattern, value) do
         {:ok, true} ->
           :ok
 
