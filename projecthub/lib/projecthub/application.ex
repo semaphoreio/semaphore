@@ -73,6 +73,13 @@ defmodule Projecthub.Application do
     :ok = :logger.add_handler_filter(LoggerBackends, :only_errors, only_errors)
   end
 
+  # A release that stops can't send reports any more. Each try fails, and its failure would be
+  # reported too, again and again until the end.
+  def prep_stop(state) do
+    LoggerBackends.remove(Sentry.LoggerBackend)
+    state
+  end
+
   # The pool would close its connections one by one while the application stops. What still runs at
   # that time must not meet a closing pool.
   defp repo, do: Supervisor.child_spec({Projecthub.Repo, []}, shutdown: :brutal_kill)
