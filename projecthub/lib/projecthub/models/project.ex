@@ -259,7 +259,8 @@ defmodule Projecthub.Models.Project do
       trim_values: fn _type, value -> value end
     )
     |> validate_required(required)
-    |> validate_format(:name, ~r/\A[\w\-\.]+\z/,
+    # The bytes are the Latin-1 letters, which `\w` stands for only in older Erlang versions
+    |> validate_format(:name, ~r/\A[\w\xAA\xB5\xBA\xC0-\xD6\xD8-\xF6\xF8-\xFF\-\.]+\z/,
       message: "Project name can have only alphanumeric characters, underscore and dash"
     )
     |> unique_constraint(:request_id, name: :index_projects_on_request_id)

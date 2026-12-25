@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.18.4
-ARG OTP_VERSION=27.3.4.11
-ARG ALPINE_VERSION=3.22.4
+ARG ELIXIR_VERSION=1.20.5
+ARG OTP_VERSION=28.5.0.11
+ARG ALPINE_VERSION=3.23.8
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-alpine-${ALPINE_VERSION}"
 ARG RUNNER_IMAGE="alpine:${ALPINE_VERSION}"
@@ -77,7 +77,7 @@ HEALTHCHECK NONE
 
 RUN apk update && \
   apk add --no-cache \
-  "openssh-keygen>=10.0_p1-r12" openssl ncurses-libs libstdc++
+  "openssh-keygen>=10.2_p1-r2" openssl ncurses-libs libstdc++ ca-certificates
 
 WORKDIR "/app"
 RUN chown nobody /app
@@ -86,6 +86,9 @@ ENV MIX_ENV="prod"
 
 # Only copy the final release from the build stage
 COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/projecthub ./
+
+# Newer Erlang versions reserve room for four times as many processes, about 12 MB more.
+ENV ERL_AFLAGS="+P 262144"
 
 USER nobody
 
