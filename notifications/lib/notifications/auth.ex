@@ -1,5 +1,6 @@
 defmodule Notifications.Auth do
   require Logger
+  import Notifications.Grpc.Connection, only: [with_channel!: 2]
 
   alias InternalApi.RBAC.RBAC.Stub
   alias InternalApi.RBAC.ListUserPermissionsRequest, as: Request
@@ -21,9 +22,8 @@ defmodule Notifications.Auth do
   defp authorize(user_id, org_id, project_id, permission) do
     req = %Request{user_id: user_id, org_id: org_id, project_id: project_id}
     endpoint = Application.fetch_env!(:notifications, :rbac_endpoint)
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
 
-    case Stub.list_user_permissions(channel, req, timeout: 30_000) do
+    case with_channel!(endpoint, &Stub.list_user_permissions(&1, req, timeout: 30_000)) do
       {:ok, res} ->
         if Enum.member?(res.permissions, permission) do
           {:ok, :authorized}

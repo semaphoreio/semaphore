@@ -123,32 +123,29 @@ defmodule Notifications.Api.InternalApi.CreateTest do
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
       notification =
-        Notification.new(
+        %Notification{
           name: "A",
           rules: [
-            Rule.new(
+            %Rule{
               name: "Example Rule",
-              filter:
-                Rule.Filter.new(
-                  projects: [
-                    "/*/"
-                  ]
-                ),
-              notify:
-                Rule.Notify.new(
-                  slack:
-                    Rule.Notify.Slack.new(
-                      endpoint: "https://slack.com/api/dsasdf3243/34123412h1j2h34kj2",
-                      channels: [
-                        "#general",
-                        "#product-hq"
-                      ],
-                      message: "Slack notification!"
-                    )
-                )
-            )
+              filter: %Rule.Filter{
+                projects: [
+                  "/*/"
+                ]
+              },
+              notify: %Rule.Notify{
+                slack: %Rule.Notify.Slack{
+                  endpoint: "https://slack.com/api/dsasdf3243/34123412h1j2h34kj2",
+                  channels: [
+                    "#general",
+                    "#product-hq"
+                  ],
+                  message: "Slack notification!"
+                }
+              }
+            }
           ]
-        )
+        }
 
       req = %CreateRequest{
         metadata: %RequestMeta{org_id: @org_id, user_id: @creator_id},

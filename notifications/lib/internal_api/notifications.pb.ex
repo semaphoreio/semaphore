@@ -1,75 +1,75 @@
 defmodule InternalApi.Notifications.Notification.Rule.Filter.State do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
-  @type t :: integer | :STARTED | :FINISHED
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Notifications.Notification.Rule.Filter.State",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:STARTED, 0)
-
   field(:FINISHED, 1)
 end
 
 defmodule InternalApi.Notifications.Notification.Rule.Filter.Results do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
-  @type t :: integer | :PASSED | :STOPPED | :CANCELED | :FAILED
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Notifications.Notification.Rule.Filter.Results",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:PASSED, 0)
-
   field(:STOPPED, 1)
-
   field(:CANCELED, 2)
-
   field(:FAILED, 3)
 end
 
 defmodule InternalApi.Notifications.Notification.Rule.Notify.Status do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
-  @type t :: integer | :ACTIVE | :INACTIVE
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Notifications.Notification.Rule.Notify.Status",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:ACTIVE, 0)
-
   field(:INACTIVE, 1)
 end
 
 defmodule InternalApi.Notifications.ListRequest.Order do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
-  @type t :: integer | :BY_NAME_ASC
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Notifications.ListRequest.Order",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:BY_NAME_ASC, 0)
 end
 
 defmodule InternalApi.Notifications.RequestMeta do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          user_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.Notifications.RequestMeta",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:org_id, :user_id]
-
-  field(:org_id, 1, type: :string)
-  field(:user_id, 2, type: :string)
+  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:user_id, 2, type: :string, json_name: "userId")
 end
 
 defmodule InternalApi.Notifications.Notification.Rule.Filter do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          projects: [String.t()],
-          branches: [String.t()],
-          pipelines: [String.t()],
-          blocks: [String.t()],
-          states: [[InternalApi.Notifications.Notification.Rule.Filter.State.t()]],
-          results: [[InternalApi.Notifications.Notification.Rule.Filter.Results.t()]],
-          tags: [String.t()]
-        }
-
-  defstruct [:projects, :branches, :pipelines, :blocks, :states, :results, :tags]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule.Filter",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:projects, 1, repeated: true, type: :string)
   field(:branches, 2, repeated: true, type: :string)
@@ -93,16 +93,11 @@ end
 
 defmodule InternalApi.Notifications.Notification.Rule.Notify.Slack do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          endpoint: String.t(),
-          channels: [String.t()],
-          message: String.t(),
-          status: InternalApi.Notifications.Notification.Rule.Notify.Status.t()
-        }
-
-  defstruct [:endpoint, :channels, :message, :status]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule.Notify.Slack",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:endpoint, 1, type: :string)
   field(:channels, 2, repeated: true, type: :string)
@@ -112,17 +107,11 @@ end
 
 defmodule InternalApi.Notifications.Notification.Rule.Notify.Email do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          subject: String.t(),
-          cc: [String.t()],
-          bcc: [String.t()],
-          content: String.t(),
-          status: InternalApi.Notifications.Notification.Rule.Notify.Status.t()
-        }
-
-  defstruct [:subject, :cc, :bcc, :content, :status]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule.Notify.Email",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:subject, 1, type: :string)
   field(:cc, 2, repeated: true, type: :string)
@@ -133,18 +122,11 @@ end
 
 defmodule InternalApi.Notifications.Notification.Rule.Notify.Webhook do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          endpoint: String.t(),
-          timeout: integer,
-          action: String.t(),
-          retries: integer,
-          status: InternalApi.Notifications.Notification.Rule.Notify.Status.t(),
-          secret: String.t()
-        }
-
-  defstruct [:endpoint, :timeout, :action, :retries, :status, :secret]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule.Notify.Webhook",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:endpoint, 1, type: :string)
   field(:timeout, 2, type: :int32)
@@ -156,15 +138,11 @@ end
 
 defmodule InternalApi.Notifications.Notification.Rule.Notify do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          slack: InternalApi.Notifications.Notification.Rule.Notify.Slack.t() | nil,
-          email: InternalApi.Notifications.Notification.Rule.Notify.Email.t() | nil,
-          webhook: InternalApi.Notifications.Notification.Rule.Notify.Webhook.t() | nil
-        }
-
-  defstruct [:slack, :email, :webhook]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule.Notify",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:slack, 1, type: InternalApi.Notifications.Notification.Rule.Notify.Slack)
   field(:email, 2, type: InternalApi.Notifications.Notification.Rule.Notify.Email)
@@ -173,15 +151,11 @@ end
 
 defmodule InternalApi.Notifications.Notification.Rule do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          name: String.t(),
-          filter: InternalApi.Notifications.Notification.Rule.Filter.t() | nil,
-          notify: InternalApi.Notifications.Notification.Rule.Notify.t() | nil
-        }
-
-  defstruct [:name, :filter, :notify]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Rule",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:filter, 2, type: InternalApi.Notifications.Notification.Rule.Filter)
@@ -190,14 +164,11 @@ end
 
 defmodule InternalApi.Notifications.Notification.Status.Failure do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          time: integer,
-          message: String.t()
-        }
-
-  defstruct [:time, :message]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Status.Failure",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:time, 1, type: :int64)
   field(:message, 2, type: :string)
@@ -205,89 +176,66 @@ end
 
 defmodule InternalApi.Notifications.Notification.Status do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          failures: [InternalApi.Notifications.Notification.Status.Failure.t()]
-        }
-
-  defstruct [:failures]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification.Status",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:failures, 1, repeated: true, type: InternalApi.Notifications.Notification.Status.Failure)
 end
 
 defmodule InternalApi.Notifications.Notification do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          name: String.t(),
-          id: String.t(),
-          create_time: Google.Protobuf.Timestamp.t() | nil,
-          update_time: Google.Protobuf.Timestamp.t() | nil,
-          rules: [InternalApi.Notifications.Notification.Rule.t()],
-          status: InternalApi.Notifications.Notification.Status.t() | nil,
-          org_id: String.t(),
-          creator_id: String.t()
-        }
-
-  defstruct [:name, :id, :create_time, :update_time, :rules, :status, :org_id, :creator_id]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.Notification",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:id, 2, type: :string)
-  field(:create_time, 3, type: Google.Protobuf.Timestamp)
-  field(:update_time, 4, type: Google.Protobuf.Timestamp)
+  field(:create_time, 3, type: Google.Protobuf.Timestamp, json_name: "createTime")
+  field(:update_time, 4, type: Google.Protobuf.Timestamp, json_name: "updateTime")
   field(:rules, 5, repeated: true, type: InternalApi.Notifications.Notification.Rule)
   field(:status, 6, type: InternalApi.Notifications.Notification.Status)
-  field(:org_id, 7, type: :string)
-  field(:creator_id, 8, type: :string)
+  field(:org_id, 7, type: :string, json_name: "orgId")
+  field(:creator_id, 8, type: :string, json_name: "creatorId")
 end
 
 defmodule InternalApi.Notifications.ListRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Notifications.RequestMeta.t() | nil,
-          page_size: integer,
-          page_token: String.t(),
-          order: InternalApi.Notifications.ListRequest.Order.t()
-        }
-
-  defstruct [:metadata, :page_size, :page_token, :order]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.ListRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Notifications.RequestMeta)
-  field(:page_size, 2, type: :int32)
-  field(:page_token, 3, type: :string)
+  field(:page_size, 2, type: :int32, json_name: "pageSize")
+  field(:page_token, 3, type: :string, json_name: "pageToken")
   field(:order, 4, type: InternalApi.Notifications.ListRequest.Order, enum: true)
 end
 
 defmodule InternalApi.Notifications.ListResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          notifications: [InternalApi.Notifications.Notification.t()],
-          next_page_token: String.t()
-        }
-
-  defstruct [:notifications, :next_page_token]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.ListResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:notifications, 1, repeated: true, type: InternalApi.Notifications.Notification)
-  field(:next_page_token, 2, type: :string)
+  field(:next_page_token, 2, type: :string, json_name: "nextPageToken")
 end
 
 defmodule InternalApi.Notifications.DescribeRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Notifications.RequestMeta.t() | nil,
-          id: String.t(),
-          name: String.t()
-        }
-
-  defstruct [:metadata, :id, :name]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Notifications.RequestMeta)
   field(:id, 2, type: :string)
@@ -296,27 +244,22 @@ end
 
 defmodule InternalApi.Notifications.DescribeResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          notification: InternalApi.Notifications.Notification.t() | nil
-        }
-
-  defstruct [:notification]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:notification, 1, type: InternalApi.Notifications.Notification)
 end
 
 defmodule InternalApi.Notifications.CreateRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Notifications.RequestMeta.t() | nil,
-          notification: InternalApi.Notifications.Notification.t() | nil
-        }
-
-  defstruct [:metadata, :notification]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.CreateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Notifications.RequestMeta)
   field(:notification, 2, type: InternalApi.Notifications.Notification)
@@ -324,29 +267,22 @@ end
 
 defmodule InternalApi.Notifications.CreateResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          notification: InternalApi.Notifications.Notification.t() | nil
-        }
-
-  defstruct [:notification]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.CreateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:notification, 1, type: InternalApi.Notifications.Notification)
 end
 
 defmodule InternalApi.Notifications.UpdateRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Notifications.RequestMeta.t() | nil,
-          id: String.t(),
-          name: String.t(),
-          notification: InternalApi.Notifications.Notification.t() | nil
-        }
-
-  defstruct [:metadata, :id, :name, :notification]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.UpdateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Notifications.RequestMeta)
   field(:id, 2, type: :string)
@@ -356,28 +292,22 @@ end
 
 defmodule InternalApi.Notifications.UpdateResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          notification: InternalApi.Notifications.Notification.t() | nil
-        }
-
-  defstruct [:notification]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.UpdateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:notification, 1, type: InternalApi.Notifications.Notification)
 end
 
 defmodule InternalApi.Notifications.DestroyRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Notifications.RequestMeta.t() | nil,
-          id: String.t(),
-          name: String.t()
-        }
-
-  defstruct [:metadata, :id, :name]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.DestroyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Notifications.RequestMeta)
   field(:id, 2, type: :string)
@@ -386,20 +316,21 @@ end
 
 defmodule InternalApi.Notifications.DestroyResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t()
-        }
-
-  defstruct [:id]
+  use Protobuf,
+    full_name: "InternalApi.Notifications.DestroyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 1, type: :string)
 end
 
 defmodule InternalApi.Notifications.NotificationsApi.Service do
   @moduledoc false
-  use GRPC.Service, name: "InternalApi.Notifications.NotificationsApi"
+
+  use GRPC.Service,
+    name: "InternalApi.Notifications.NotificationsApi",
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc(:List, InternalApi.Notifications.ListRequest, InternalApi.Notifications.ListResponse)
 
@@ -422,5 +353,6 @@ end
 
 defmodule InternalApi.Notifications.NotificationsApi.Stub do
   @moduledoc false
+
   use GRPC.Stub, service: InternalApi.Notifications.NotificationsApi.Service
 end

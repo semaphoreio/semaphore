@@ -15,7 +15,7 @@ defmodule Notifications.Api.InternalApi.DestroyTest do
     test "when not found => returns error" do
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
-      req = DestroyRequest.new(metadata: %RequestMeta{org_id: @org_id}, name: "non-existing")
+      req = %DestroyRequest{metadata: %RequestMeta{org_id: @org_id}, name: "non-existing"}
       {:error, e} = Stub.destroy(channel, req)
 
       assert e == %GRPC.RPCError{
@@ -35,7 +35,7 @@ defmodule Notifications.Api.InternalApi.DestroyTest do
           notification: req
         })
 
-      req = DestroyRequest.new(metadata: %RequestMeta{org_id: @org_id}, name: "first")
+      req = %DestroyRequest{metadata: %RequestMeta{org_id: @org_id}, name: "first"}
       {:ok, _} = Stub.destroy(channel, req)
 
       assert Repo.aggregate(Models.Notification, :count, :id) == 0

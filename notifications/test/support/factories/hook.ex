@@ -1,6 +1,6 @@
 defmodule Support.Factories.Hook do
   def build do
-    InternalApi.RepoProxy.Hook.new(
+    %InternalApi.RepoProxy.Hook{
       hook_id: Ecto.UUID.generate(),
       head_commit_sha: "273b85fbebf7a9493af8c4102d40eb059c9fc6e7",
       commit_message: "Update README.md",
@@ -10,6 +10,6 @@ defmodule Support.Factories.Hook do
       repo_host_email: "test@test.com",
       user_id: Ecto.UUID.generate(),
       git_ref_type: :BRANCH
-    )
+    }
   end
 end

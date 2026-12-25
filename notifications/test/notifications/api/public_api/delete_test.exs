@@ -16,9 +16,9 @@ defmodule Notifications.Api.PublicApi.DeleteTest do
       RBACMock,
       :list_user_permissions,
       fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: ["organization.notifications.manage"]
-        )
+        }
       end
     )
 
@@ -36,15 +36,15 @@ defmodule Notifications.Api.PublicApi.DeleteTest do
         RBACMock,
         :list_user_permissions,
         fn _, _ ->
-          InternalApi.RBAC.ListUserPermissionsResponse.new(
+          %InternalApi.RBAC.ListUserPermissionsResponse{
             permissions: ["organization.notifications.view"]
-          )
+          }
         end
       )
 
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
-      req = DeleteNotificationRequest.new(notification_id_or_name: "non-existing")
+      req = %DeleteNotificationRequest{notification_id_or_name: "non-existing"}
       {:error, e} = Stub.delete_notification(channel, req, @options)
 
       assert e == %GRPC.RPCError{
@@ -59,7 +59,7 @@ defmodule Notifications.Api.PublicApi.DeleteTest do
 
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
-      req = DeleteNotificationRequest.new(notification_id_or_name: "non-existing")
+      req = %DeleteNotificationRequest{notification_id_or_name: "non-existing"}
       {:error, e} = Stub.delete_notification(channel, req, @options)
 
       assert e == %GRPC.RPCError{
@@ -77,7 +77,7 @@ defmodule Notifications.Api.PublicApi.DeleteTest do
       req = Support.Factories.Notification.api_model("first")
       {:ok, _} = Stub.create_notification(channel, req, @options)
 
-      req = DeleteNotificationRequest.new(notification_id_or_name: "first")
+      req = %DeleteNotificationRequest{notification_id_or_name: "first"}
       {:ok, _} = Stub.delete_notification(channel, req, @options)
 
       assert Repo.aggregate(Models.Notification, :count, :id) == 0

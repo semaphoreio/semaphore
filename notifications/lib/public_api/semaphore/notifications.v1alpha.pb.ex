@@ -1,67 +1,63 @@
 defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Filter.State do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
-  @type t :: integer | :STARTED | :FINISHED
+
+  use Protobuf,
+    enum: true,
+    full_name: "semaphore.notifications.v1alpha.Notification.Spec.Rule.Filter.State",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:STARTED, 0)
-
   field(:FINISHED, 1)
 end
 
 defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Status do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
-  @type t :: integer | :ACTIVE | :INACTIVE
+
+  use Protobuf,
+    enum: true,
+    full_name: "semaphore.notifications.v1alpha.Notification.Spec.Rule.Notify.Status",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:ACTIVE, 0)
-
   field(:INACTIVE, 1)
 end
 
 defmodule Semaphore.Notifications.V1alpha.ListNotificationsRequest.Order do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
-  @type t :: integer | :BY_NAME_ASC
+
+  use Protobuf,
+    enum: true,
+    full_name: "semaphore.notifications.v1alpha.ListNotificationsRequest.Order",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:BY_NAME_ASC, 0)
 end
 
 defmodule Semaphore.Notifications.V1alpha.Notification.Metadata do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          name: String.t(),
-          id: String.t(),
-          create_time: integer,
-          update_time: integer,
-          creator_id: String.t()
-        }
-
-  defstruct [:name, :id, :create_time, :update_time, :creator_id]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Notification.Metadata",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:id, 2, type: :string)
-  field(:create_time, 3, type: :int64)
-  field(:update_time, 4, type: :int64)
-  field(:creator_id, 5, type: :string)
+  field(:create_time, 3, type: :int64, json_name: "createTime")
+  field(:update_time, 4, type: :int64, json_name: "updateTime")
+  field(:creator_id, 5, type: :string, json_name: "creatorId")
 end
 
 defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Filter do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          projects: [String.t()],
-          branches: [String.t()],
-          pipelines: [String.t()],
-          blocks: [String.t()],
-          states: [[Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Filter.State.t()]],
-          results: [String.t()],
-          tags: [String.t()]
-        }
-
-  defstruct [:projects, :branches, :pipelines, :blocks, :states, :results, :tags]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Notification.Spec.Rule.Filter",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:projects, 1, repeated: true, type: :string)
   field(:branches, 2, repeated: true, type: :string)
@@ -80,16 +76,11 @@ end
 
 defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Slack do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          endpoint: String.t(),
-          channels: [String.t()],
-          message: String.t(),
-          status: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Status.t()
-        }
-
-  defstruct [:endpoint, :channels, :message, :status]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Notification.Spec.Rule.Notify.Slack",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:endpoint, 1, type: :string)
   field(:channels, 2, repeated: true, type: :string)
@@ -103,17 +94,11 @@ end
 
 defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Email do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          subject: String.t(),
-          cc: [String.t()],
-          bcc: [String.t()],
-          content: String.t(),
-          status: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Status.t()
-        }
-
-  defstruct [:subject, :cc, :bcc, :content, :status]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Notification.Spec.Rule.Notify.Email",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:subject, 1, type: :string)
   field(:cc, 2, repeated: true, type: :string)
@@ -128,18 +113,11 @@ end
 
 defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Webhook do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          endpoint: String.t(),
-          timeout: integer,
-          action: String.t(),
-          retries: integer,
-          status: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Status.t(),
-          secret: String.t()
-        }
-
-  defstruct [:endpoint, :timeout, :action, :retries, :status, :secret]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Notification.Spec.Rule.Notify.Webhook",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:endpoint, 1, type: :string)
   field(:timeout, 2, type: :int32)
@@ -156,15 +134,11 @@ end
 
 defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          slack: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Slack.t() | nil,
-          email: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Email.t() | nil,
-          webhook: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Webhook.t() | nil
-        }
-
-  defstruct [:slack, :email, :webhook]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Notification.Spec.Rule.Notify",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:slack, 2, type: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Slack)
   field(:email, 3, type: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Email)
@@ -173,15 +147,11 @@ end
 
 defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          name: String.t(),
-          filter: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Filter.t() | nil,
-          notify: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.t() | nil
-        }
-
-  defstruct [:name, :filter, :notify]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Notification.Spec.Rule",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:filter, 2, type: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Filter)
@@ -190,27 +160,22 @@ end
 
 defmodule Semaphore.Notifications.V1alpha.Notification.Spec do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          rules: [Semaphore.Notifications.V1alpha.Notification.Spec.Rule.t()]
-        }
-
-  defstruct [:rules]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Notification.Spec",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:rules, 1, repeated: true, type: Semaphore.Notifications.V1alpha.Notification.Spec.Rule)
 end
 
 defmodule Semaphore.Notifications.V1alpha.Notification.Status.Failure do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          time: integer,
-          message: String.t()
-        }
-
-  defstruct [:time, :message]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Notification.Status.Failure",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:time, 1, type: :int64)
   field(:message, 2, type: :string)
@@ -218,13 +183,11 @@ end
 
 defmodule Semaphore.Notifications.V1alpha.Notification.Status do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          failures: [Semaphore.Notifications.V1alpha.Notification.Status.Failure.t()]
-        }
-
-  defstruct [:failures]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Notification.Status",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:failures, 1,
     repeated: true,
@@ -234,15 +197,11 @@ end
 
 defmodule Semaphore.Notifications.V1alpha.Notification do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: Semaphore.Notifications.V1alpha.Notification.Metadata.t() | nil,
-          spec: Semaphore.Notifications.V1alpha.Notification.Spec.t() | nil,
-          status: Semaphore.Notifications.V1alpha.Notification.Status.t() | nil
-        }
-
-  defstruct [:metadata, :spec, :status]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Notification",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: Semaphore.Notifications.V1alpha.Notification.Metadata)
   field(:spec, 2, type: Semaphore.Notifications.V1alpha.Notification.Spec)
@@ -251,18 +210,14 @@ end
 
 defmodule Semaphore.Notifications.V1alpha.ListNotificationsRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          page_size: integer,
-          page_token: String.t(),
-          order: Semaphore.Notifications.V1alpha.ListNotificationsRequest.Order.t()
-        }
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.ListNotificationsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:page_size, :page_token, :order]
-
-  field(:page_size, 1, type: :int32)
-  field(:page_token, 2, type: :string)
+  field(:page_size, 1, type: :int32, json_name: "pageSize")
+  field(:page_token, 2, type: :string, json_name: "pageToken")
 
   field(:order, 3,
     type: Semaphore.Notifications.V1alpha.ListNotificationsRequest.Order,
@@ -272,71 +227,65 @@ end
 
 defmodule Semaphore.Notifications.V1alpha.ListNotificationsResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          notifications: [Semaphore.Notifications.V1alpha.Notification.t()],
-          next_page_token: String.t()
-        }
-
-  defstruct [:notifications, :next_page_token]
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.ListNotificationsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:notifications, 1, repeated: true, type: Semaphore.Notifications.V1alpha.Notification)
-  field(:next_page_token, 2, type: :string)
+  field(:next_page_token, 2, type: :string, json_name: "nextPageToken")
 end
 
 defmodule Semaphore.Notifications.V1alpha.GetNotificationRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          notification_id_or_name: String.t()
-        }
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.GetNotificationRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:notification_id_or_name]
-
-  field(:notification_id_or_name, 1, type: :string)
+  field(:notification_id_or_name, 1, type: :string, json_name: "notificationIdOrName")
 end
 
 defmodule Semaphore.Notifications.V1alpha.UpdateNotificationRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          notification_id_or_name: String.t(),
-          notification: Semaphore.Notifications.V1alpha.Notification.t() | nil
-        }
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.UpdateNotificationRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:notification_id_or_name, :notification]
-
-  field(:notification_id_or_name, 1, type: :string)
+  field(:notification_id_or_name, 1, type: :string, json_name: "notificationIdOrName")
   field(:notification, 2, type: Semaphore.Notifications.V1alpha.Notification)
 end
 
 defmodule Semaphore.Notifications.V1alpha.DeleteNotificationRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          notification_id_or_name: String.t()
-        }
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.DeleteNotificationRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:notification_id_or_name]
-
-  field(:notification_id_or_name, 1, type: :string)
+  field(:notification_id_or_name, 1, type: :string, json_name: "notificationIdOrName")
 end
 
 defmodule Semaphore.Notifications.V1alpha.Empty do
   @moduledoc false
-  use Protobuf, syntax: :proto3
-  @type t :: %__MODULE__{}
 
-  defstruct []
+  use Protobuf,
+    full_name: "semaphore.notifications.v1alpha.Empty",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule Semaphore.Notifications.V1alpha.NotificationsApi.Service do
   @moduledoc false
-  use GRPC.Service, name: "semaphore.notifications.v1alpha.NotificationsApi"
+
+  use GRPC.Service,
+    name: "semaphore.notifications.v1alpha.NotificationsApi",
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc(
     :ListNotifications,
@@ -371,5 +320,6 @@ end
 
 defmodule Semaphore.Notifications.V1alpha.NotificationsApi.Stub do
   @moduledoc false
+
   use GRPC.Stub, service: Semaphore.Notifications.V1alpha.NotificationsApi.Service
 end

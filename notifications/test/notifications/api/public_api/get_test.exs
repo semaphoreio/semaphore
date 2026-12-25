@@ -16,9 +16,9 @@ defmodule Notifications.Api.PublicApi.GetTest do
       RBACMock,
       :list_user_permissions,
       fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: ["organization.notifications.manage", "organization.notifications.view"]
-        )
+        }
       end
     )
 
@@ -34,13 +34,13 @@ defmodule Notifications.Api.PublicApi.GetTest do
         RBACMock,
         :list_user_permissions,
         fn _, _ ->
-          InternalApi.RBAC.ListUserPermissionsResponse.new(permissions: [])
+          %InternalApi.RBAC.ListUserPermissionsResponse{permissions: []}
         end
       )
 
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
-      req = GetNotificationRequest.new(notification_id_or_name: "non-existing")
+      req = %GetNotificationRequest{notification_id_or_name: "non-existing"}
       {:error, e} = Stub.get_notification(channel, req, @options)
 
       assert e == %GRPC.RPCError{
@@ -55,7 +55,7 @@ defmodule Notifications.Api.PublicApi.GetTest do
 
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
-      req = GetNotificationRequest.new(notification_id_or_name: "non-existing")
+      req = %GetNotificationRequest{notification_id_or_name: "non-existing"}
       {:error, e} = Stub.get_notification(channel, req, @options)
 
       assert e == %GRPC.RPCError{
@@ -73,7 +73,7 @@ defmodule Notifications.Api.PublicApi.GetTest do
       req1 = Support.Factories.Notification.api_model("first")
       {:ok, _} = Stub.create_notification(channel, req1, @options)
 
-      req2 = GetNotificationRequest.new(notification_id_or_name: "first")
+      req2 = %GetNotificationRequest{notification_id_or_name: "first"}
       {:ok, notification} = Stub.get_notification(channel, req2, @options)
 
       assert notification.metadata.name == "first"

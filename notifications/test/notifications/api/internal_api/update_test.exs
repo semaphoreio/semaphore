@@ -191,39 +191,36 @@ defmodule Notifications.Api.InternalApi.UpdateTest do
         })
 
       notif =
-        Notification.new(
+        %Notification{
           name: "A",
           rules: [
-            Rule.new(
+            %Rule{
               name: "Example Rule",
-              filter:
-                Rule.Filter.new(
-                  projects: [
-                    "/*/"
-                  ]
-                ),
-              notify:
-                Rule.Notify.new(
-                  slack:
-                    Rule.Notify.Slack.new(
-                      endpoint: "https://slack.com/api/dsasdf3243/34123412h1j2h34kj2",
-                      channels: [
-                        "#general",
-                        "#product-hq"
-                      ],
-                      message: "Slack notification!"
-                    )
-                )
-            )
+              filter: %Rule.Filter{
+                projects: [
+                  "/*/"
+                ]
+              },
+              notify: %Rule.Notify{
+                slack: %Rule.Notify.Slack{
+                  endpoint: "https://slack.com/api/dsasdf3243/34123412h1j2h34kj2",
+                  channels: [
+                    "#general",
+                    "#product-hq"
+                  ],
+                  message: "Slack notification!"
+                }
+              }
+            }
           ]
-        )
+        }
 
       req =
-        UpdateRequest.new(
+        %UpdateRequest{
           metadata: %RequestMeta{org_id: @org_id, user_id: @creator_id},
           name: "first",
           notification: notif
-        )
+        }
 
       assert {:error,
               %GRPC.RPCError{
@@ -256,17 +253,17 @@ defmodule Notifications.Api.InternalApi.UpdateTest do
         )
 
       notif =
-        Notification.new(
+        %Notification{
           name: "first-notification",
           rules: notification_2.rules
-        )
+        }
 
       req =
-        UpdateRequest.new(
+        %UpdateRequest{
           metadata: %RequestMeta{org_id: @org_id, user_id: @creator_id},
           name: "second-notification",
           notification: notif
-        )
+        }
 
       assert Stub.update(channel, req) ==
                {:error,

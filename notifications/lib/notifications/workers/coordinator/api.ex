@@ -1,13 +1,14 @@
 defmodule Notifications.Workers.Coordinator.Api do
+  import Notifications.Grpc.Connection, only: [with_channel!: 2]
+
   def find_hook(hook_id) do
     alias InternalApi.RepoProxy.RepoProxyService.Stub
     alias InternalApi.RepoProxy.DescribeRequest
 
     req = %DescribeRequest{hook_id: hook_id}
     endpoint = Application.fetch_env!(:notifications, :repo_proxy_endpoint)
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
 
-    {:ok, res} = Stub.describe(channel, req, timeout: 30_000)
+    {:ok, res} = with_channel!(endpoint, &Stub.describe(&1, req, timeout: 30_000))
 
     if res.status.code == :OK do
       res.hook
@@ -22,11 +23,9 @@ defmodule Notifications.Workers.Coordinator.Api do
 
     meta = %Projecthub.RequestMeta{}
     req = %Projecthub.DescribeRequest{metadata: meta, id: project_id}
-
     endpoint = Application.fetch_env!(:notifications, :projecthub_endpoint)
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
 
-    {:ok, res} = Stub.describe(channel, req, timeout: 30_000)
+    {:ok, res} = with_channel!(endpoint, &Stub.describe(&1, req, timeout: 30_000))
 
     case res.metadata.status.code do
       :OK -> res.project
@@ -39,9 +38,8 @@ defmodule Notifications.Workers.Coordinator.Api do
 
     req = %InternalApi.Plumber.DescribeRequest{ppl_id: pipeline_id, detailed: true}
     endpoint = Application.get_env(:notifications, :pipeline_endpoint)
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
 
-    {:ok, res} = Stub.describe(channel, req, timeout: 30_000)
+    {:ok, res} = with_channel!(endpoint, &Stub.describe(&1, req, timeout: 30_000))
 
     case res.response_status.code do
       :OK -> {res.pipeline, res.blocks}
@@ -53,11 +51,9 @@ defmodule Notifications.Workers.Coordinator.Api do
     alias InternalApi.PlumberWF.WorkflowService.Stub
 
     req = %InternalApi.PlumberWF.DescribeRequest{wf_id: workflow_id}
-
     endpoint = Application.get_env(:notifications, :workflow_endpoint)
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
 
-    {:ok, res} = Stub.describe(channel, req, timeout: 30_000)
+    {:ok, res} = with_channel!(endpoint, &Stub.describe(&1, req, timeout: 30_000))
 
     case res.status.code do
       :OK -> res.workflow
@@ -69,11 +65,9 @@ defmodule Notifications.Workers.Coordinator.Api do
     alias InternalApi.Organization.OrganizationService.Stub
 
     req = %InternalApi.Organization.DescribeRequest{org_id: id}
-
     endpoint = Application.get_env(:notifications, :organization_endpoint)
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
 
-    {:ok, res} = Stub.describe(channel, req, timeout: 30_000)
+    {:ok, res} = with_channel!(endpoint, &Stub.describe(&1, req, timeout: 30_000))
 
     case res.status.code do
       :OK -> res.organization

@@ -1,6 +1,6 @@
 defmodule Support.Factories.Block do
   def build do
-    InternalApi.Plumber.Block.new(
+    %InternalApi.Plumber.Block{
       block_id: Ecto.UUID.generate(),
       name: "Rspec",
       build_req_id: Ecto.UUID.generate(),
@@ -9,14 +9,14 @@ defmodule Support.Factories.Block do
       result_reason: :TEST,
       error_description: "",
       jobs: [
-        InternalApi.Plumber.Block.Job.new(
+        %InternalApi.Plumber.Block.Job{
           name: "Rspec 1",
           index: 0,
           job_id: Ecto.UUID.generate(),
           status: "FINISHED",
           result: "STOPPED"
-        )
+        }
       ]
-    )
+    }
   end
 end

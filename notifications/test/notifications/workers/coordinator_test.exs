@@ -26,7 +26,7 @@ defmodule Notifications.Workers.CoordinatorTest do
       authorize_everything()
 
       with_mock Slack, publish: fn _, _, _, _ -> :ok end do
-        pipeline_event = InternalApi.Plumber.PipelineEvent.new(pipeline_id: @pipeline_id)
+        pipeline_event = %InternalApi.Plumber.PipelineEvent{pipeline_id: @pipeline_id}
         message = InternalApi.Plumber.PipelineEvent.encode(pipeline_event)
 
         assert PipelineFinished.handle_message(message)
@@ -38,7 +38,7 @@ defmodule Notifications.Workers.CoordinatorTest do
       add_notification_with_rule_and_patterns()
 
       with_mock Slack, publish: fn _, _, _, _ -> :error end do
-        pipeline_event = InternalApi.Plumber.PipelineEvent.new(pipeline_id: @pipeline_id)
+        pipeline_event = %InternalApi.Plumber.PipelineEvent{pipeline_id: @pipeline_id}
         message = InternalApi.Plumber.PipelineEvent.encode(pipeline_event)
 
         assert PipelineFinished.handle_message(message)
@@ -50,7 +50,7 @@ defmodule Notifications.Workers.CoordinatorTest do
       setup_notification_with_empty_creator()
 
       with_mock Slack, publish: fn _, _, _, _ -> :ok end do
-        pipeline_event = InternalApi.Plumber.PipelineEvent.new(pipeline_id: @pipeline_id)
+        pipeline_event = %InternalApi.Plumber.PipelineEvent{pipeline_id: @pipeline_id}
         message = InternalApi.Plumber.PipelineEvent.encode(pipeline_event)
 
         assert PipelineFinished.handle_message(message)
@@ -64,7 +64,7 @@ defmodule Notifications.Workers.CoordinatorTest do
       mock_tag_hook("v1.0.0")
 
       with_mock Slack, publish: fn _, _, _, _ -> :ok end do
-        pipeline_event = InternalApi.Plumber.PipelineEvent.new(pipeline_id: @pipeline_id)
+        pipeline_event = %InternalApi.Plumber.PipelineEvent{pipeline_id: @pipeline_id}
         message = InternalApi.Plumber.PipelineEvent.encode(pipeline_event)
 
         assert PipelineFinished.handle_message(message)
@@ -78,7 +78,7 @@ defmodule Notifications.Workers.CoordinatorTest do
       mock_tag_hook("hotfix-123")
 
       with_mock Slack, publish: fn _, _, _, _ -> :ok end do
-        pipeline_event = InternalApi.Plumber.PipelineEvent.new(pipeline_id: @pipeline_id)
+        pipeline_event = %InternalApi.Plumber.PipelineEvent{pipeline_id: @pipeline_id}
         message = InternalApi.Plumber.PipelineEvent.encode(pipeline_event)
 
         assert PipelineFinished.handle_message(message)
@@ -92,7 +92,7 @@ defmodule Notifications.Workers.CoordinatorTest do
       mock_tag_hook("v1.0.0")
 
       with_mock Slack, publish: fn _, _, _, _ -> :ok end do
-        pipeline_event = InternalApi.Plumber.PipelineEvent.new(pipeline_id: @pipeline_id)
+        pipeline_event = %InternalApi.Plumber.PipelineEvent{pipeline_id: @pipeline_id}
         message = InternalApi.Plumber.PipelineEvent.encode(pipeline_event)
 
         assert PipelineFinished.handle_message(message)
@@ -107,7 +107,7 @@ defmodule Notifications.Workers.CoordinatorTest do
       mock_branch_hook("master")
 
       with_mock Slack, publish: fn _, _, _, _ -> :ok end do
-        pipeline_event = InternalApi.Plumber.PipelineEvent.new(pipeline_id: @pipeline_id)
+        pipeline_event = %InternalApi.Plumber.PipelineEvent{pipeline_id: @pipeline_id}
         message = InternalApi.Plumber.PipelineEvent.encode(pipeline_event)
 
         assert PipelineFinished.handle_message(message)
@@ -162,9 +162,9 @@ defmodule Notifications.Workers.CoordinatorTest do
       GrpcMock.stub(RepoProxyMock, :describe, fn _, _ ->
         send(test_pid, :hook_lookup)
 
-        InternalApi.RepoProxy.DescribeResponse.new(
-          status: InternalApi.ResponseStatus.new(code: :BAD_PARAM)
-        )
+        %InternalApi.RepoProxy.DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: :BAD_PARAM}
+        }
       end)
 
       with_mock Slack, publish: fn _, _, _, data -> send(test_pid, {:hook, data.hook}) end do
@@ -215,7 +215,7 @@ defmodule Notifications.Workers.CoordinatorTest do
   ###
 
   defp pipeline_finished_message do
-    InternalApi.Plumber.PipelineEvent.new(pipeline_id: @pipeline_id)
+    %InternalApi.Plumber.PipelineEvent{pipeline_id: @pipeline_id}
     |> InternalApi.Plumber.PipelineEvent.encode()
   end
 
@@ -235,7 +235,8 @@ defmodule Notifications.Workers.CoordinatorTest do
     alias InternalApi.Plumber
 
     pipeline =
-      Plumber.Pipeline.new(
+      struct!(
+        Plumber.Pipeline,
         Keyword.merge(
           [
             project_id: @project_id,
@@ -249,10 +250,10 @@ defmodule Notifications.Workers.CoordinatorTest do
       )
 
     GrpcMock.stub(PipelinesMock, :describe, fn _, _ ->
-      Plumber.DescribeResponse.new(
-        response_status: Plumber.ResponseStatus.new(code: :OK),
+      %Plumber.DescribeResponse{
+        response_status: %Plumber.ResponseStatus{code: :OK},
         pipeline: pipeline
-      )
+      }
     end)
   end
 
@@ -262,13 +263,11 @@ defmodule Notifications.Workers.CoordinatorTest do
     alias InternalApi.Projecthub
 
     GrpcMock.stub(ProjectServiceMock, :describe, fn _, _ ->
-      Projecthub.DescribeResponse.new(
-        metadata:
-          Projecthub.ResponseMeta.new(
-            status:
-              Projecthub.ResponseMeta.Status.new(code: Projecthub.ResponseMeta.Code.value(code))
-          )
-      )
+      %Projecthub.DescribeResponse{
+        metadata: %Projecthub.ResponseMeta{
+          status: %Projecthub.ResponseMeta.Status{code: Projecthub.ResponseMeta.Code.value(code)}
+        }
+      }
     end)
   end
 
@@ -276,9 +275,9 @@ defmodule Notifications.Workers.CoordinatorTest do
     alias InternalApi.{RepoProxy, ResponseStatus}
 
     GrpcMock.stub(RepoProxyMock, :describe, fn _, _ ->
-      RepoProxy.DescribeResponse.new(
-        status: ResponseStatus.new(code: ResponseStatus.Code.value(:BAD_PARAM))
-      )
+      %RepoProxy.DescribeResponse{
+        status: %ResponseStatus{code: ResponseStatus.Code.value(:BAD_PARAM)}
+      }
     end)
   end
 
@@ -286,16 +285,15 @@ defmodule Notifications.Workers.CoordinatorTest do
     alias InternalApi.{RepoProxy, ResponseStatus}
 
     GrpcMock.stub(RepoProxyMock, :describe, fn _, _ ->
-      RepoProxy.DescribeResponse.new(
-        status: ResponseStatus.new(code: ResponseStatus.Code.value(:OK)),
-        hook:
-          RepoProxy.Hook.new(
-            git_ref_type: :PR,
-            branch_name: "main",
-            pr_branch_name: pr_branch_name,
-            pr_number: "12"
-          )
-      )
+      %RepoProxy.DescribeResponse{
+        status: %ResponseStatus{code: ResponseStatus.Code.value(:OK)},
+        hook: %RepoProxy.Hook{
+          git_ref_type: :PR,
+          branch_name: "main",
+          pr_branch_name: pr_branch_name,
+          pr_number: "12"
+        }
+      }
     end)
   end
 
@@ -336,9 +334,9 @@ defmodule Notifications.Workers.CoordinatorTest do
       RBACMock,
       :list_user_permissions,
       fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: ["organization.view", "project.view"]
-        )
+        }
       end
     )
   end
@@ -350,17 +348,16 @@ defmodule Notifications.Workers.CoordinatorTest do
       PipelinesMock,
       :describe,
       fn _, _ ->
-        Plumber.DescribeResponse.new(
-          response_status: Plumber.ResponseStatus.new(code: :OK),
-          pipeline:
-            Plumber.Pipeline.new(
-              project_id: @project_id,
-              hook_id: @hook_id,
-              branch_name: "master",
-              yaml_file_name: "semaphore.yml",
-              result: :PASSED
-            )
-        )
+        %Plumber.DescribeResponse{
+          response_status: %Plumber.ResponseStatus{code: :OK},
+          pipeline: %Plumber.Pipeline{
+            project_id: @project_id,
+            hook_id: @hook_id,
+            branch_name: "master",
+            yaml_file_name: "semaphore.yml",
+            result: :PASSED
+          }
+        }
       end
     )
 
@@ -369,23 +366,20 @@ defmodule Notifications.Workers.CoordinatorTest do
       :describe,
       fn _, _ ->
         project =
-          Projecthub.Project.new(
-            metadata:
-              Projecthub.Project.Metadata.new(
-                id: @project_id,
-                org_id: @org_id,
-                name: "test-project"
-              )
-          )
+          %Projecthub.Project{
+            metadata: %Projecthub.Project.Metadata{
+              id: @project_id,
+              org_id: @org_id,
+              name: "test-project"
+            }
+          }
 
-        Projecthub.DescribeResponse.new(
-          metadata:
-            Projecthub.ResponseMeta.new(
-              status:
-                Projecthub.ResponseMeta.Status.new(code: Projecthub.ResponseMeta.Code.value(:OK))
-            ),
+        %Projecthub.DescribeResponse{
+          metadata: %Projecthub.ResponseMeta{
+            status: %Projecthub.ResponseMeta.Status{code: Projecthub.ResponseMeta.Code.value(:OK)}
+          },
           project: project
-        )
+        }
       end
     )
 
@@ -393,10 +387,10 @@ defmodule Notifications.Workers.CoordinatorTest do
       RepoProxyMock,
       :describe,
       fn _, _ ->
-        RepoProxy.DescribeResponse.new(
-          status: ResponseStatus.new(code: ResponseStatus.Code.value(:OK)),
-          hook: RepoProxy.Hook.new()
-        )
+        %RepoProxy.DescribeResponse{
+          status: %ResponseStatus{code: ResponseStatus.Code.value(:OK)},
+          hook: %RepoProxy.Hook{}
+        }
       end
     )
 
@@ -404,10 +398,10 @@ defmodule Notifications.Workers.CoordinatorTest do
       WorkflowMock,
       :describe,
       fn _, _ ->
-        PlumberWF.DescribeResponse.new(
-          status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK)),
-          workflow: PlumberWF.WorkflowDetails.new()
-        )
+        %PlumberWF.DescribeResponse{
+          status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK)},
+          workflow: %PlumberWF.WorkflowDetails{}
+        }
       end
     )
 
@@ -415,10 +409,10 @@ defmodule Notifications.Workers.CoordinatorTest do
       OrganizationMock,
       :describe,
       fn _, _ ->
-        Organization.DescribeResponse.new(
-          status: ResponseStatus.new(code: ResponseStatus.Code.value(:OK)),
-          organization: Organization.Organization.new()
-        )
+        %Organization.DescribeResponse{
+          status: %ResponseStatus{code: ResponseStatus.Code.value(:OK)},
+          organization: %Organization.Organization{}
+        }
       end
     )
 
@@ -426,7 +420,7 @@ defmodule Notifications.Workers.CoordinatorTest do
       RBACMock,
       :list_user_permissions,
       fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(permissions: [])
+        %InternalApi.RBAC.ListUserPermissionsResponse{permissions: []}
       end
     )
   end
@@ -647,17 +641,16 @@ defmodule Notifications.Workers.CoordinatorTest do
       fn _, _ ->
         alias InternalApi.{RepoProxy, ResponseStatus}
 
-        RepoProxy.DescribeResponse.new(
-          status: ResponseStatus.new(code: ResponseStatus.Code.value(:OK)),
-          hook:
-            RepoProxy.Hook.new(
-              git_ref_type: :TAG,
-              git_ref: tag_name,
-              branch_name: "refs/tags/#{tag_name}",
-              pr_branch_name: "",
-              tag_name: tag_name
-            )
-        )
+        %RepoProxy.DescribeResponse{
+          status: %ResponseStatus{code: ResponseStatus.Code.value(:OK)},
+          hook: %RepoProxy.Hook{
+            git_ref_type: :TAG,
+            git_ref: tag_name,
+            branch_name: "refs/tags/#{tag_name}",
+            pr_branch_name: "",
+            tag_name: tag_name
+          }
+        }
       end
     )
   end
@@ -669,17 +662,16 @@ defmodule Notifications.Workers.CoordinatorTest do
       fn _, _ ->
         alias InternalApi.{RepoProxy, ResponseStatus}
 
-        RepoProxy.DescribeResponse.new(
-          status: ResponseStatus.new(code: ResponseStatus.Code.value(:OK)),
-          hook:
-            RepoProxy.Hook.new(
-              git_ref_type: :BRANCH,
-              git_ref: branch_name,
-              branch_name: branch_name,
-              pr_branch_name: "",
-              tag_name: ""
-            )
-        )
+        %RepoProxy.DescribeResponse{
+          status: %ResponseStatus{code: ResponseStatus.Code.value(:OK)},
+          hook: %RepoProxy.Hook{
+            git_ref_type: :BRANCH,
+            git_ref: branch_name,
+            branch_name: branch_name,
+            pr_branch_name: "",
+            tag_name: ""
+          }
+        }
       end
     )
   end

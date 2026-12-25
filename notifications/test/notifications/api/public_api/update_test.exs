@@ -16,9 +16,9 @@ defmodule Notifications.Api.PublicApi.UpdateTest do
       RBACMock,
       :list_user_permissions,
       fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: ["organization.notifications.manage"]
-        )
+        }
       end
     )
 
@@ -35,13 +35,13 @@ defmodule Notifications.Api.PublicApi.UpdateTest do
         RBACMock,
         :list_user_permissions,
         fn _, _ ->
-          InternalApi.RBAC.ListUserPermissionsResponse.new(permissions: [])
+          %InternalApi.RBAC.ListUserPermissionsResponse{permissions: []}
         end
       )
 
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
-      req = UpdateNotificationRequest.new(notification_id_or_name: "non-exist")
+      req = %UpdateNotificationRequest{notification_id_or_name: "non-exist"}
       {:error, e} = Stub.update_notification(channel, req, @options)
 
       assert e == %GRPC.RPCError{
@@ -58,10 +58,10 @@ defmodule Notifications.Api.PublicApi.UpdateTest do
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
       req =
-        UpdateNotificationRequest.new(
+        %UpdateNotificationRequest{
           notification_id_or_name: "non-exist",
           notification: Support.Factories.Notification.api_model("first")
-        )
+        }
 
       {:error, e} = Stub.update_notification(channel, req, @options)
 
@@ -82,10 +82,10 @@ defmodule Notifications.Api.PublicApi.UpdateTest do
       {:ok, _} = Stub.create_notification(channel, notification, @options)
 
       req =
-        UpdateNotificationRequest.new(
+        %UpdateNotificationRequest{
           notification_id_or_name: "first",
           notification: Support.Factories.Notification.api_model("first")
-        )
+        }
 
       {:ok, _} = Stub.update_notification(channel, req, @options)
 
@@ -178,10 +178,10 @@ defmodule Notifications.Api.PublicApi.UpdateTest do
       {:ok, _} = Stub.create_notification(channel, notification, @options)
 
       req =
-        UpdateNotificationRequest.new(
+        %UpdateNotificationRequest{
           notification_id_or_name: "first",
           notification: Support.Factories.Notification.api_model("first")
-        )
+        }
 
       {:ok, notification} = Stub.update_notification(channel, req, @options)
 
@@ -203,41 +203,37 @@ defmodule Notifications.Api.PublicApi.UpdateTest do
       {:ok, _} = Stub.create_notification(channel, notification, @options)
 
       notif =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  filter:
-                    Rule.Filter.new(
-                      projects: [
-                        "/*/"
-                      ]
-                    ),
-                  notify:
-                    Rule.Notify.new(
-                      slack:
-                        Rule.Notify.Slack.new(
-                          endpoint: "https://slack.com/api/dsasdf3243/34123412h1j2h34kj2",
-                          channels: [
-                            "#general",
-                            "#product-hq"
-                          ],
-                          message: "Slack notification!"
-                        )
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                filter: %Rule.Filter{
+                  projects: [
+                    "/*/"
+                  ]
+                },
+                notify: %Rule.Notify{
+                  slack: %Rule.Notify.Slack{
+                    endpoint: "https://slack.com/api/dsasdf3243/34123412h1j2h34kj2",
+                    channels: [
+                      "#general",
+                      "#product-hq"
+                    ],
+                    message: "Slack notification!"
+                  }
+                }
+              }
+            ]
+          }
+        }
 
       req =
-        UpdateNotificationRequest.new(
+        %UpdateNotificationRequest{
           notification_id_or_name: "first",
           notification: notif
-        )
+        }
 
       assert {:error,
               %GRPC.RPCError{
@@ -269,16 +265,16 @@ defmodule Notifications.Api.PublicApi.UpdateTest do
         )
 
       notif =
-        Notification.new(
-          metadata: Metadata.new(name: "first-notification"),
+        %Notification{
+          metadata: %Metadata{name: "first-notification"},
           spec: notification_2.spec
-        )
+        }
 
       req =
-        UpdateNotificationRequest.new(
+        %UpdateNotificationRequest{
           notification_id_or_name: "second-notification",
           notification: notif
-        )
+        }
 
       assert Stub.update_notification(channel, req, @options) ==
                {:error,

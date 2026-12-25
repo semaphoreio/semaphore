@@ -1,6 +1,4 @@
 defmodule Notifications.Models.Pattern do
-  require Logger
-
   use Ecto.Schema
   import Ecto.Changeset
   alias Notifications.Repo
@@ -29,7 +27,7 @@ defmodule Notifications.Models.Pattern do
         org_id: org_id,
         rule_id: rule_id,
         # remove the first and last '/'
-        term: String.slice(term, 1..-2),
+        term: String.slice(term, 1..-2//1),
         regex: true,
         type: type
       }

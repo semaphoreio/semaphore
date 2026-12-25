@@ -1,5 +1,6 @@
 defmodule Notifications.Workers.Webhook.Secret do
   require Logger
+  import Notifications.Grpc.Connection, only: [with_channel!: 2]
   alias Util.{Proto, ToTuple}
 
   alias InternalApi.Secrethub.{DescribeRequest, RequestMeta}
@@ -13,10 +14,8 @@ defmodule Notifications.Workers.Webhook.Secret do
     meta = %RequestMeta{org_id: org_id}
     req = %DescribeRequest{metadata: meta, name: secret_name}
 
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    channel
-    |> Stub.describe(req, @opts)
+    url()
+    |> with_channel!(&Stub.describe(&1, req, @opts))
     |> response_to_map()
     |> process_status(org_id, secret_name)
     |> extract_secret(org_id, secret_name)

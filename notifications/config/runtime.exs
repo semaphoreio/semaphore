@@ -20,7 +20,7 @@ config :notifications, Notifications.Repo,
 
 config :notifications, amqp_url: System.get_env("AMQP_URL") || "amqp://127.0.0.1:5672"
 
-config :notifications, domain: System.get_env("BASE_DOMAIN") || if config_env() == :test, do: "testing.com", else: "semaphoreci.com"
+config :notifications, domain: System.get_env("BASE_DOMAIN") || if(config_env() == :test, do: "testing.com", else: "semaphoreci.com")
 
 config :sentry,
   dsn: System.get_env("SENTRY_DSN"),

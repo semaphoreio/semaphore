@@ -35,11 +35,11 @@ defmodule Notifications.Api.InternalApi.ListTest do
              ]
 
       req =
-        ListRequest.new(
+        %ListRequest{
           metadata: %RequestMeta{org_id: @org_id},
           page_size: 3,
           page_token: res.next_page_token
-        )
+        }
 
       {:ok, res} = Stub.list(channel, req)
 

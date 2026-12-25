@@ -5,21 +5,21 @@ defmodule Notifications.Util.TransformsTest do
   alias Semaphore.Notifications.V1alpha.Notification.Spec
 
   defp stored_spec(notify) do
-    Spec.new(
+    %Spec{
       rules: [
-        Spec.Rule.new(
+        %Spec.Rule{
           name: "r",
-          filter: Spec.Rule.Filter.new(projects: ["p"]),
-          notify: Spec.Rule.Notify.new(notify)
-        )
+          filter: %Spec.Rule.Filter{projects: ["p"]},
+          notify: struct!(Spec.Rule.Notify, notify)
+        }
       ]
-    )
+    }
     |> Transforms.encode_spec()
   end
 
   test "a rule with only a webhook decodes for the public API" do
     spec =
-      stored_spec(webhook: Spec.Rule.Notify.Webhook.new(endpoint: "https://example.com/hook"))
+      stored_spec(webhook: %Spec.Rule.Notify.Webhook{endpoint: "https://example.com/hook"})
 
     rule = hd(Transforms.decode_spec(spec, Spec).rules)
 
@@ -27,7 +27,7 @@ defmodule Notifications.Util.TransformsTest do
   end
 
   test "a rule with only Slack decodes for the public API" do
-    spec = stored_spec(slack: Spec.Rule.Notify.Slack.new(endpoint: "https://hooks.slack.com/x"))
+    spec = stored_spec(slack: %Spec.Rule.Notify.Slack{endpoint: "https://hooks.slack.com/x"})
 
     rule = hd(Transforms.decode_spec(spec, Spec).rules)
 
@@ -36,7 +36,7 @@ defmodule Notifications.Util.TransformsTest do
 
   test "a rule with only a webhook decodes for the internal API" do
     spec =
-      stored_spec(webhook: Spec.Rule.Notify.Webhook.new(endpoint: "https://example.com/hook"))
+      stored_spec(webhook: %Spec.Rule.Notify.Webhook{endpoint: "https://example.com/hook"})
 
     rule = hd(Transforms.decode_spec(spec["rules"], InternalApi.Notifications.Notification.Rule))
 

@@ -3,15 +3,13 @@ import Config
 config :notifications, environment: Mix.env()
 
 config :notifications, http_port: 4000
-config :grpc, start_server: true
 
-config :logger, :console,
+config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
-  metadata: [:module, :job_id],
-  handle_otp_reports: true,
-  handle_sasl_reports: true
+  metadata: [:module, :job_id]
 
-import_config "_silent_lager.exs"
+# Without this, lines after the first 500 in a second are dropped silently.
+config :logger, :default_handler, config: [burst_limit_enable: false]
 
 config :notifications, ecto_repos: [Notifications.Repo]
 

@@ -16,9 +16,9 @@ defmodule Notifications.Api.PublicApi.ListTest do
       RBACMock,
       :list_user_permissions,
       fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: ["organization.notifications.manage", "organization.notifications.view"]
-        )
+        }
       end
     )
 
@@ -34,13 +34,13 @@ defmodule Notifications.Api.PublicApi.ListTest do
         RBACMock,
         :list_user_permissions,
         fn _, _ ->
-          InternalApi.RBAC.ListUserPermissionsResponse.new(permissions: [])
+          %InternalApi.RBAC.ListUserPermissionsResponse{permissions: []}
         end
       )
 
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
-      req = ListNotificationsRequest.new()
+      req = %ListNotificationsRequest{}
       {:error, e} = Stub.list_notifications(channel, req, @options)
 
       assert e == %GRPC.RPCError{
@@ -60,7 +60,7 @@ defmodule Notifications.Api.PublicApi.ListTest do
         {:ok, _} = Stub.create_notification(channel, req, @options)
       end)
 
-      req = ListNotificationsRequest.new(page_size: 3)
+      req = %ListNotificationsRequest{page_size: 3}
       {:ok, res} = Stub.list_notifications(channel, req, @options)
 
       assert length(res.notifications) == 3
@@ -73,10 +73,10 @@ defmodule Notifications.Api.PublicApi.ListTest do
              ]
 
       req =
-        ListNotificationsRequest.new(
+        %ListNotificationsRequest{
           page_size: 3,
           page_token: res.next_page_token
-        )
+        }
 
       {:ok, res} = Stub.list_notifications(channel, req, @options)
 
@@ -115,13 +115,13 @@ defmodule Notifications.Api.PublicApi.ListTest do
 
         assert Map.get(stored_rule, unquote(missing)) == nil
 
-        {:ok, res} = Stub.list_notifications(channel, ListNotificationsRequest.new(), @options)
+        {:ok, res} = Stub.list_notifications(channel, %ListNotificationsRequest{}, @options)
         assert [listed] = res.notifications
         [listed_rule] = listed.spec.rules
         assert Map.get(listed_rule.notify, unquote(missing)).endpoint == ""
         assert listed_rule.notify.email == rule.notify.email
 
-        req = GetNotificationRequest.new(notification_id_or_name: "no-#{unquote(missing)}")
+        req = %GetNotificationRequest{notification_id_or_name: "no-#{unquote(missing)}"}
         {:ok, got} = Stub.get_notification(channel, req, @options)
         assert got.spec.rules == listed.spec.rules
       end

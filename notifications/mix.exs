@@ -5,7 +5,7 @@ defmodule Notifications.Mixfile do
     [
       app: :notifications,
       version: "0.1.0",
-      elixir: "~> 1.12",
+      elixir: "~> 1.18",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
@@ -26,31 +26,39 @@ defmodule Notifications.Mixfile do
 
   defp deps do
     [
-      {:grpc, "0.5.0-beta.1", override: true},
-      {:cowlib, "~> 2.9", override: true},
-      {:amqp, "~> 1.3", override: true},
+      # grpc_mock asks for grpc 0.x, but works with 1.1
+      {:grpc, "~> 1.1.0", override: true},
+      {:grpc_server, "~> 1.1.0"},
+      {:gun, "~> 2.7.0"},
+      {:protobuf, "~> 0.17.1"},
+      {:cowboy, "~> 2.21.0"},
+      {:cowlib, "~> 2.22.0"},
+      # ex-tackle still asks for amqp 3
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
+      {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1", override: true},
-      {:poison, "~> 5.0"},
+      {:poison, "~> 5.0.0"},
       {:httpoison, "~> 1.8.2"},
-      {:ecto, "~> 3.12.0"},
-      {:ecto_sql, "~> 3.12.0"},
-      {:postgrex, "~> 0.20.0"},
-      {:grpc_mock, github: "renderedtext/grpc-mock", only: [:dev, :test]},
-      {:mock, "~> 0.3.9", only: [:dev, :test]},
-      {:paginator, "~> 1.0"},
-      {:tackle, github: "renderedtext/ex-tackle"},
-      {:util,
-       github: "renderedtext/elixir-util", ref: "d45b317c405e38229187e07e19532e726bd7c095"},
-      {:sentry, "~> 8.0.6"},
       # Newer versions of hackney 1 give a whole answer the time that a part of it had before
       {:hackney, "1.18.1"},
       {:parse_trans, "~> 3.4.1", override: true},
       # The last one with the certificates that many servers of users still have
       {:certifi, "~> 2.14.0", override: true},
-      {:sentry_grpc, github: "renderedtext/sentry_grpc"},
+      {:ecto, "~> 3.12.0"},
+      {:ecto_sql, "~> 3.12.0"},
+      {:postgrex, "~> 0.20.0"},
+      {:paginator, "~> 1.1.0"},
+      {:util,
+       github: "renderedtext/elixir-util", ref: "d45b317c405e38229187e07e19532e726bd7c095"},
+      {:sentry, "~> 8.0.6"},
+      {:logger_backends, "~> 1.0"},
+      {:sentry_grpc, github: "renderedtext/sentry_grpc", ref: "83181aa"},
       {:jason, "~> 1.4.5"},
+      {:grpc_mock, github: "renderedtext/grpc-mock", ref: "f91407c", only: [:dev, :test]},
+      {:mock, "~> 0.3.9", only: [:dev, :test]},
       {:junit_formatter, "~> 3.4", only: [:test]},
-      {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false}
     ]
   end
 

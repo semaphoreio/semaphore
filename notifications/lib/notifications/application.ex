@@ -2,8 +2,13 @@ defmodule Notifications.Application do
   @moduledoc false
   @grpc_port 50_051
 
+  # The server refuses requests of more than 4 MB by default
+  @max_body_size 16 * 1024 * 1024
+
   use Application
   require Logger
+
+  alias Notifications.Grpc.{ErrorText, ExceptionLog}
 
   def start(_type, _args) do
     Logger.info("Running application in #{env()} environment")
@@ -13,6 +18,8 @@ defmodule Notifications.Application do
       :ignore_rabbitmq_progress_reports,
       {&:logger_filters.domain/2, {:stop, :equal, [:progress]}}
     )
+
+    ExceptionLog.attach()
 
     children =
       [
@@ -24,7 +31,7 @@ defmodule Notifications.Application do
     opts = [strategy: :one_for_one, name: Notifications.Supervisor, max_restarts: 1000]
 
     unless env() in [:dev, :test] do
-      {:ok, _} = Logger.add_backend(Sentry.LoggerBackend)
+      {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
     end
 
     Enum.each(children, fn c ->
@@ -38,7 +45,16 @@ defmodule Notifications.Application do
     services = public_grpc_api() ++ internal_grpc_api()
 
     if services != [] do
-      [{GRPC.Server.Supervisor, {services, @grpc_port}}]
+      options = [
+        servers: services,
+        port: @grpc_port,
+        start_server: true,
+        max_body_size: @max_body_size,
+        adapter_opts: [stream_handlers: [ErrorText, :grpc_stream_h]],
+        exception_log_filter: {ExceptionLog, :log_again?}
+      ]
+
+      [{GRPC.Server.Supervisor, options}]
     else
       []
     end

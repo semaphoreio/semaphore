@@ -16,9 +16,9 @@ defmodule Notifications.Api.PublicApi.CreateTest do
       RBACMock,
       :list_user_permissions,
       fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: ["organization.notifications.manage"]
-        )
+        }
       end
     )
 
@@ -136,35 +136,31 @@ defmodule Notifications.Api.PublicApi.CreateTest do
       {:ok, channel} = GRPC.Stub.connect("localhost:50051")
 
       req =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  filter:
-                    Rule.Filter.new(
-                      projects: [
-                        "/*/"
-                      ]
-                    ),
-                  notify:
-                    Rule.Notify.new(
-                      slack:
-                        Rule.Notify.Slack.new(
-                          endpoint: "https://slack.com/api/dsasdf3243/34123412h1j2h34kj2",
-                          channels: [
-                            "#general",
-                            "#product-hq"
-                          ],
-                          message: "Slack notification!"
-                        )
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                filter: %Rule.Filter{
+                  projects: [
+                    "/*/"
+                  ]
+                },
+                notify: %Rule.Notify{
+                  slack: %Rule.Notify.Slack{
+                    endpoint: "https://slack.com/api/dsasdf3243/34123412h1j2h34kj2",
+                    channels: [
+                      "#general",
+                      "#product-hq"
+                    ],
+                    message: "Slack notification!"
+                  }
+                }
+              }
+            ]
+          }
+        }
 
       assert {:error,
               %GRPC.RPCError{
@@ -180,9 +176,9 @@ defmodule Notifications.Api.PublicApi.CreateTest do
         RBACMock,
         :list_user_permissions,
         fn _, _ ->
-          InternalApi.RBAC.ListUserPermissionsResponse.new(
+          %InternalApi.RBAC.ListUserPermissionsResponse{
             permissions: ["organization.notifications.view"]
-          )
+          }
         end
       )
 

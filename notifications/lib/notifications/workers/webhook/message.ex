@@ -89,33 +89,33 @@ defmodule Notifications.Workers.Webhook.Message do
   # payload keeps its shape and everything else stays empty. A pull request is
   # named pull-request-N, or pull-request-N/head if its ref was given in full.
   defp hook_from_pipeline(pipeline = %{branch_name: "refs/tags/" <> tag_name}) do
-    Hook.new(
+    %Hook{
       git_ref_type: :TAG,
       git_ref: pipeline.branch_name,
       tag_name: tag_name,
       head_commit_sha: pipeline.commit_sha,
       commit_message: pipeline.commit_message
-    )
+    }
   end
 
   defp hook_from_pipeline(pipeline) do
     case Regex.run(~r{\Apull-request-(\d+)(?:/head|/merge)?\z}, pipeline.branch_name) do
       [_, pr_number] ->
-        Hook.new(
+        %Hook{
           git_ref_type: :PR,
           pr_number: pr_number,
           head_commit_sha: pipeline.commit_sha,
           commit_message: pipeline.commit_message
-        )
+        }
 
       nil ->
-        Hook.new(
+        %Hook{
           git_ref_type: :BRANCH,
           git_ref: "refs/heads/#{pipeline.branch_name}",
           branch_name: pipeline.branch_name,
           head_commit_sha: pipeline.commit_sha,
           commit_message: pipeline.commit_message
-        )
+        }
     end
   end
 

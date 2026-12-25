@@ -51,7 +51,9 @@ defmodule Notifications.Util.Transforms do
   def encode_spec(spec = %Semaphore.Notifications.V1alpha.Notification.Spec{}) do
     tf = %{
       Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Status =>
-        {__MODULE__, :atom_to_string}
+        {__MODULE__, :atom_to_string},
+      Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Filter.State =>
+        {__MODULE__, :refuse_state}
     }
 
     rules =
@@ -69,7 +71,8 @@ defmodule Notifications.Util.Transforms do
 
   def encode_spec(%{rules: rules}) do
     tf = %{
-      InternalApi.Notifications.Notification.Rule.Notify.Status => {__MODULE__, :atom_to_string}
+      InternalApi.Notifications.Notification.Rule.Notify.Status => {__MODULE__, :atom_to_string},
+      InternalApi.Notifications.Notification.Rule.Filter.State => {__MODULE__, :refuse_state}
     }
 
     %{
@@ -90,8 +93,8 @@ defmodule Notifications.Util.Transforms do
   defp fill_targets(rule, slack, webhook) do
     notify = %{
       rule.notify
-      | slack: rule.notify.slack || slack.new(),
-        webhook: rule.notify.webhook || webhook.new()
+      | slack: rule.notify.slack || struct!(slack),
+        webhook: rule.notify.webhook || struct!(webhook)
     }
 
     %{rule | notify: notify}
@@ -137,12 +140,15 @@ defmodule Notifications.Util.Transforms do
   defp empty_if_nil(module, transformations) do
     fn
       _, nil ->
-        module.new()
+        struct!(module)
 
       _, value ->
         ProtoStruct.build!(module, value, transformations)
     end
   end
+
+  # Rules can't be limited to states, so none are stored
+  def refuse_state(_name, value), do: raise(ArgumentError, "state #{inspect(value)} in a rule")
 
   def atom_to_string(_name, value) do
     value |> Atom.to_string()

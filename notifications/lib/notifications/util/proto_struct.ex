@@ -18,7 +18,7 @@ defmodule Notifications.Util.ProtoStruct do
         {field.name_atom, read(field, value, transformations)}
       end
 
-    struct!(module.new(), fields)
+    struct!(module, fields)
   end
 
   # Stored maps have text as keys

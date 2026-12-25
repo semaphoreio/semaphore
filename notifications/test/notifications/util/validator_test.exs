@@ -11,62 +11,54 @@ defmodule Notifications.Util.ValidatorTest do
   describe ".validate" do
     test "everything is valid" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  filter:
-                    Rule.Filter.new(
-                      projects: [
-                        "/.*/"
-                      ]
-                    ),
-                  notify:
-                    Rule.Notify.new(
-                      slack:
-                        Rule.Notify.Slack.new(
-                          endpoint: "https://whatever.com",
-                          channels: ["#testing-hq"]
-                        )
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                filter: %Rule.Filter{
+                  projects: [
+                    "/.*/"
+                  ]
+                },
+                notify: %Rule.Notify{
+                  slack: %Rule.Notify.Slack{
+                    endpoint: "https://whatever.com",
+                    channels: ["#testing-hq"]
+                  }
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) == {:ok, :valid}
     end
 
     test "user_id is empty" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  filter:
-                    Rule.Filter.new(
-                      projects: [
-                        "/.*/"
-                      ]
-                    ),
-                  notify:
-                    Rule.Notify.new(
-                      slack:
-                        Rule.Notify.Slack.new(
-                          endpoint: "https://whatever.com",
-                          channels: ["#testing-hq"]
-                        )
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                filter: %Rule.Filter{
+                  projects: [
+                    "/.*/"
+                  ]
+                },
+                notify: %Rule.Notify{
+                  slack: %Rule.Notify.Slack{
+                    endpoint: "https://whatever.com",
+                    channels: ["#testing-hq"]
+                  }
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, "") ==
                {:error, :invalid_argument, "Invalid user_id: expected a valid UUID"}
@@ -74,31 +66,27 @@ defmodule Notifications.Util.ValidatorTest do
 
     test "reports broken regexes" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  notify:
-                    Rule.Notify.new(
-                      slack:
-                        Rule.Notify.Slack.new(
-                          endpoint: "https://whatever.com",
-                          channels: ["#testing-hq"]
-                        )
-                    ),
-                  filter:
-                    Rule.Filter.new(
-                      projects: [
-                        "/*/"
-                      ]
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                notify: %Rule.Notify{
+                  slack: %Rule.Notify.Slack{
+                    endpoint: "https://whatever.com",
+                    channels: ["#testing-hq"]
+                  }
+                },
+                filter: %Rule.Filter{
+                  projects: [
+                    "/*/"
+                  ]
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) ==
                {:error, :invalid_argument, "Pattern /*/ is not a valid regex statement"}
@@ -106,34 +94,30 @@ defmodule Notifications.Util.ValidatorTest do
 
     test "multiple reports broken regexes" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  notify:
-                    Rule.Notify.new(
-                      slack:
-                        Rule.Notify.Slack.new(
-                          endpoint: "https://whatever.com",
-                          channels: ["#testing-hq"]
-                        )
-                    ),
-                  filter:
-                    Rule.Filter.new(
-                      projects: [
-                        "/*/"
-                      ],
-                      branches: [
-                        "/+dasdas/"
-                      ]
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                notify: %Rule.Notify{
+                  slack: %Rule.Notify.Slack{
+                    endpoint: "https://whatever.com",
+                    channels: ["#testing-hq"]
+                  }
+                },
+                filter: %Rule.Filter{
+                  projects: [
+                    "/*/"
+                  ],
+                  branches: [
+                    "/+dasdas/"
+                  ]
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) ==
                {:error, :invalid_argument,
@@ -142,31 +126,27 @@ defmodule Notifications.Util.ValidatorTest do
 
     test "reports wrong results value" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  notify:
-                    Rule.Notify.new(
-                      slack:
-                        Rule.Notify.Slack.new(
-                          endpoint: "https://whatever.com",
-                          channels: ["#testing-hq"]
-                        )
-                    ),
-                  filter:
-                    Rule.Filter.new(
-                      results: [
-                        "pass"
-                      ]
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                notify: %Rule.Notify{
+                  slack: %Rule.Notify.Slack{
+                    endpoint: "https://whatever.com",
+                    channels: ["#testing-hq"]
+                  }
+                },
+                filter: %Rule.Filter{
+                  results: [
+                    "pass"
+                  ]
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) ==
                {:error, :invalid_argument,
@@ -175,89 +155,79 @@ defmodule Notifications.Util.ValidatorTest do
 
     test "valid result values" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  notify:
-                    Rule.Notify.new(
-                      slack:
-                        Rule.Notify.Slack.new(
-                          endpoint: "https://whatever.com",
-                          channels: ["#testing-hq"]
-                        )
-                    ),
-                  filter:
-                    Rule.Filter.new(
-                      results: [
-                        "passed",
-                        "failed",
-                        "canceled",
-                        "stopped"
-                      ]
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                notify: %Rule.Notify{
+                  slack: %Rule.Notify.Slack{
+                    endpoint: "https://whatever.com",
+                    channels: ["#testing-hq"]
+                  }
+                },
+                filter: %Rule.Filter{
+                  results: [
+                    "passed",
+                    "failed",
+                    "canceled",
+                    "stopped"
+                  ]
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) == {:ok, :valid}
     end
 
     test "regex is valid result entry" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  notify:
-                    Rule.Notify.new(
-                      slack:
-                        Rule.Notify.Slack.new(
-                          endpoint: "https://whatever.com",
-                          channels: ["#testing-hq"]
-                        )
-                    ),
-                  filter:
-                    Rule.Filter.new(
-                      results: [
-                        "/^(?:passed|stopped)$/"
-                      ]
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                notify: %Rule.Notify{
+                  slack: %Rule.Notify.Slack{
+                    endpoint: "https://whatever.com",
+                    channels: ["#testing-hq"]
+                  }
+                },
+                filter: %Rule.Filter{
+                  results: [
+                    "/^(?:passed|stopped)$/"
+                  ]
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) == {:ok, :valid}
     end
 
     test "no notify target specified => not valid" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  notify: Rule.Notify.new(),
-                  filter:
-                    Rule.Filter.new(
-                      results: [
-                        "/^(?:passed|stopped)$/"
-                      ]
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                notify: %Rule.Notify{},
+                filter: %Rule.Filter{
+                  results: [
+                    "/^(?:passed|stopped)$/"
+                  ]
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) ==
                {:error, :invalid_argument,
@@ -266,23 +236,21 @@ defmodule Notifications.Util.ValidatorTest do
 
     test "no notify field specified => not valid" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  filter:
-                    Rule.Filter.new(
-                      results: [
-                        "/^(?:passed|stopped)$/"
-                      ]
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                filter: %Rule.Filter{
+                  results: [
+                    "/^(?:passed|stopped)$/"
+                  ]
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) ==
                {:error, :invalid_argument, "A notification rule must have a notify field."}
@@ -290,123 +258,108 @@ defmodule Notifications.Util.ValidatorTest do
 
     test "only valid slack target => valid" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  notify:
-                    Rule.Notify.new(
-                      slack:
-                        Rule.Notify.Slack.new(
-                          endpoint: "https://whatever.com",
-                          channels: ["#testing-hq"]
-                        )
-                    ),
-                  filter:
-                    Rule.Filter.new(
-                      results: [
-                        "/^(?:passed|stopped)$/"
-                      ]
-                    ),
-                  name: "Example Rule"
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                notify: %Rule.Notify{
+                  slack: %Rule.Notify.Slack{
+                    endpoint: "https://whatever.com",
+                    channels: ["#testing-hq"]
+                  }
+                },
+                filter: %Rule.Filter{
+                  results: [
+                    "/^(?:passed|stopped)$/"
+                  ]
+                },
+                name: "Example Rule"
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) == {:ok, :valid}
     end
 
     test "only valid webhook target => valid" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  notify:
-                    Rule.Notify.new(
-                      webhook: Rule.Notify.Webhook.new(endpoint: "https://whatever.com/hook")
-                    ),
-                  filter:
-                    Rule.Filter.new(
-                      results: [
-                        "/^(?:passed|stopped)$/"
-                      ]
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                notify: %Rule.Notify{
+                  webhook: %Rule.Notify.Webhook{endpoint: "https://whatever.com/hook"}
+                },
+                filter: %Rule.Filter{
+                  results: [
+                    "/^(?:passed|stopped)$/"
+                  ]
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) == {:ok, :valid}
     end
 
     test "only valid email target => valid" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  notify:
-                    Rule.Notify.new(email: Rule.Notify.Email.new(cc: ["user@whatever.com"])),
-                  filter:
-                    Rule.Filter.new(
-                      results: [
-                        "/^(?:passed|stopped)$/"
-                      ]
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                notify: %Rule.Notify{email: %Rule.Notify.Email{cc: ["user@whatever.com"]}},
+                filter: %Rule.Filter{
+                  results: [
+                    "/^(?:passed|stopped)$/"
+                  ]
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) == {:ok, :valid}
     end
 
     test "valid + invalid rule => fails" do
       n =
-        Notification.new(
-          metadata: Metadata.new(name: "A"),
-          spec:
-            Spec.new(
-              rules: [
-                Rule.new(
-                  name: "Example Rule",
-                  notify:
-                    Rule.Notify.new(
-                      slack:
-                        Rule.Notify.Slack.new(
-                          endpoint: "https://whatever.com",
-                          channels: ["#testing-hq"]
-                        )
-                    ),
-                  filter:
-                    Rule.Filter.new(
-                      results: [
-                        "/^(?:passed|stopped)$/"
-                      ]
-                    )
-                ),
-                Rule.new(
-                  name: "Example Rule 2",
-                  filter:
-                    Rule.Filter.new(
-                      results: [
-                        "/^(?:passed|stopped)$/"
-                      ]
-                    )
-                )
-              ]
-            )
-        )
+        %Notification{
+          metadata: %Metadata{name: "A"},
+          spec: %Spec{
+            rules: [
+              %Rule{
+                name: "Example Rule",
+                notify: %Rule.Notify{
+                  slack: %Rule.Notify.Slack{
+                    endpoint: "https://whatever.com",
+                    channels: ["#testing-hq"]
+                  }
+                },
+                filter: %Rule.Filter{
+                  results: [
+                    "/^(?:passed|stopped)$/"
+                  ]
+                }
+              },
+              %Rule{
+                name: "Example Rule 2",
+                filter: %Rule.Filter{
+                  results: [
+                    "/^(?:passed|stopped)$/"
+                  ]
+                }
+              }
+            ]
+          }
+        }
 
       assert Validator.validate(n, @user_id) ==
                {:error, :invalid_argument, "A notification rule must have a notify field."}
@@ -418,8 +371,8 @@ defmodule Notifications.Util.ValidatorTest do
       for action <- ["", "POST", "put", "PATCH"] do
         n =
           notification(
-            slack: Rule.Notify.Slack.new(endpoint: "https://hooks.slack.com/services/A"),
-            webhook: Rule.Notify.Webhook.new(endpoint: "https://example.com/hook", action: action)
+            slack: %Rule.Notify.Slack{endpoint: "https://hooks.slack.com/services/A"},
+            webhook: %Rule.Notify.Webhook{endpoint: "https://example.com/hook", action: action}
           )
 
         assert Validator.validate(n, @user_id) == {:ok, :valid}
@@ -429,8 +382,9 @@ defmodule Notifications.Util.ValidatorTest do
     test "rejects a webhook endpoint with control characters" do
       n =
         notification(
-          webhook:
-            Rule.Notify.Webhook.new(endpoint: "https://example.com/hook?a=1\r\nX-Header: value")
+          webhook: %Rule.Notify.Webhook{
+            endpoint: "https://example.com/hook?a=1\r\nX-Header: value"
+          }
         )
 
       assert {:error, :invalid_argument, message} = Validator.validate(n, @user_id)
@@ -440,7 +394,7 @@ defmodule Notifications.Util.ValidatorTest do
     test "rejects a Slack endpoint that is not http or https" do
       n =
         notification(
-          slack: Rule.Notify.Slack.new(endpoint: "http+unix://%2Fvar%2Frun%2Fdocker.sock/info")
+          slack: %Rule.Notify.Slack{endpoint: "http+unix://%2Fvar%2Frun%2Fdocker.sock/info"}
         )
 
       assert {:error, :invalid_argument, message} = Validator.validate(n, @user_id)
@@ -450,7 +404,7 @@ defmodule Notifications.Util.ValidatorTest do
     test "rejects an unsupported webhook action" do
       n =
         notification(
-          webhook: Rule.Notify.Webhook.new(endpoint: "https://example.com/hook", action: "GET")
+          webhook: %Rule.Notify.Webhook{endpoint: "https://example.com/hook", action: "GET"}
         )
 
       assert {:error, :invalid_argument, message} = Validator.validate(n, @user_id)
@@ -461,37 +415,35 @@ defmodule Notifications.Util.ValidatorTest do
       alias InternalApi.Notifications.Notification, as: Internal
 
       n =
-        Internal.new(
+        %Internal{
           name: "A",
           rules: [
-            Internal.Rule.new(
+            %Internal.Rule{
               name: "Example Rule",
-              filter: Internal.Rule.Filter.new(projects: ["/.*/"]),
-              notify:
-                Internal.Rule.Notify.new(
-                  webhook: Internal.Rule.Notify.Webhook.new(endpoint: "https://example.com/a b")
-                )
-            )
+              filter: %Internal.Rule.Filter{projects: ["/.*/"]},
+              notify: %Internal.Rule.Notify{
+                webhook: %Internal.Rule.Notify.Webhook{endpoint: "https://example.com/a b"}
+              }
+            }
           ]
-        )
+        }
 
       assert {:error, :invalid_argument, _} = Validator.validate(n, @user_id)
     end
   end
 
   defp notification(notify) do
-    Notification.new(
-      metadata: Metadata.new(name: "A"),
-      spec:
-        Spec.new(
-          rules: [
-            Rule.new(
-              name: "Example Rule",
-              filter: Rule.Filter.new(projects: ["/.*/"]),
-              notify: Rule.Notify.new(notify)
-            )
-          ]
-        )
-    )
+    %Notification{
+      metadata: %Metadata{name: "A"},
+      spec: %Spec{
+        rules: [
+          %Rule{
+            name: "Example Rule",
+            filter: %Rule.Filter{projects: ["/.*/"]},
+            notify: struct!(Rule.Notify, notify)
+          }
+        ]
+      }
+    }
   end
 end

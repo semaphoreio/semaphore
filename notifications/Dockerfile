@@ -1,5 +1,5 @@
-ARG ELIXIR_VERSION=1.12.3
-ARG OTP_VERSION=24.3.4.17
+ARG ELIXIR_VERSION=1.18.4
+ARG OTP_VERSION=27.3.4.11
 ARG ALPINE_VERSION=3.22.4
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-alpine-${ALPINE_VERSION}"
 ARG RUNNER_IMAGE="alpine:${ALPINE_VERSION}"
@@ -60,7 +60,7 @@ HEALTHCHECK NONE
 RUN apk update && \
     apk upgrade --no-cache && \
     apk add --no-cache \
-    "openssh-keygen>=10.0_p1-r12" openssl ncurses-libs libstdc++
+    "openssh-keygen>=10.0_p1-r12" openssl ncurses-libs libstdc++ ca-certificates
 
 WORKDIR /app
 

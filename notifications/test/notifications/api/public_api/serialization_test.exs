@@ -76,9 +76,9 @@ defmodule Notifications.Api.PublicApi.SerializationTest do
       RBACMock,
       :list_user_permissions,
       fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: ["organization.notifications.manage"]
-        )
+        }
       end
     )
 
