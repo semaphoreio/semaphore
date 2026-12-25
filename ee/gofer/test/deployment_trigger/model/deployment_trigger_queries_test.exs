@@ -136,7 +136,7 @@ defmodule Gofer.DeploymentTrigger.Model.DeploymentTriggerQueriesTest do
     end
 
     test "when deployment does not exist then return error", ctx do
-      deployment = %Deployment{ctx.deployment | id: UUID.uuid4()}
+      deployment = %{ctx.deployment | id: UUID.uuid4()}
 
       assert {:error, %Ecto.Changeset{errors: errors}} =
                TriggerQueries.create(ctx.switch, deployment, ctx.switch_trigger_params)

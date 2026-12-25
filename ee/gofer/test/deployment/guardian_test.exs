@@ -36,30 +36,28 @@ defmodule Gofer.Deployment.GuardianTestHelpers do
   end
 
   def insert_role(subject_params, role_id) do
-    subject_params
-    |> Keyword.values()
+    (Keyword.values(subject_params) ++ [role_id])
     |> List.to_tuple()
-    |> Tuple.append(role_id)
     |> RBACStub.set_role()
 
     role_id
   end
 
   def with_syncing_state(deployment) do
-    %Deployment{deployment | state: :SYNCING, result: :FAILURE}
+    %{deployment | state: :SYNCING, result: :FAILURE}
   end
 
   def with_failure(deployment) do
-    %Deployment{deployment | state: :FINISHED, result: :FAILURE}
+    %{deployment | state: :FINISHED, result: :FAILURE}
   end
 
   def with_cordon_on(deployment) do
-    %Deployment{deployment | cordoned: true}
+    %{deployment | cordoned: true}
   end
 
   def with_subject_rules(deployment, subject_rules) do
     as_rule = &%Deployment.SubjectRule{type: elem(&1, 0), subject_id: elem(&1, 1)}
-    %Deployment{deployment | subject_rules: Enum.map(subject_rules, as_rule)}
+    %{deployment | subject_rules: Enum.map(subject_rules, as_rule)}
   end
 
   def with_object_rules(deployment, object_rules) do
@@ -67,7 +65,7 @@ defmodule Gofer.Deployment.GuardianTestHelpers do
       %Deployment.ObjectRule{type: type, match_mode: match_mode, pattern: pattern}
     end
 
-    %Deployment{deployment | object_rules: Enum.map(object_rules, as_rule)}
+    %{deployment | object_rules: Enum.map(object_rules, as_rule)}
   end
 
   def check_subject_access(deployment, opts \\ []) do

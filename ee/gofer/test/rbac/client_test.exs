@@ -19,10 +19,8 @@ defmodule Gofer.ClientTest do
   end
 
   defp insert_role(subject_params, role_id) do
-    subject_params
-    |> Keyword.values()
+    (Keyword.values(subject_params) ++ [role_id])
     |> List.to_tuple()
-    |> Tuple.append(role_id)
     |> RBACStub.set_role()
 
     role_id

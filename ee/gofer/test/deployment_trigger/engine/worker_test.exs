@@ -142,14 +142,14 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
     test "when there are no errors then it is not restarted", ctx do
       :erlang.process_flag(:trap_exit, true)
 
-      assert {:ok, pid} = Worker.start_link(%Trigger{ctx.trigger | state: :DONE})
+      assert {:ok, pid} = Worker.start_link(%{ctx.trigger | state: :DONE})
       assert_receive {:EXIT, ^pid, :normal}, 1_000
     end
 
     test "when there are known errors then worker is stopped", ctx do
       :erlang.process_flag(:trap_exit, true)
 
-      assert {:ok, pid} = Worker.start_link(%Trigger{ctx.trigger | state: :UNKNOWN})
+      assert {:ok, pid} = Worker.start_link(%{ctx.trigger | state: :UNKNOWN})
       assert_receive {:EXIT, ^pid, :normal}, 5_000
     end
 
@@ -157,7 +157,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       :erlang.process_flag(:trap_exit, true)
 
       assert {:ok, pid} =
-               Worker.start_link(%Trigger{
+               Worker.start_link(%{
                  ctx.trigger
                  | state: :TRIGGERING,
                    switch_trigger_params: nil
@@ -179,7 +179,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
 
     test "and params are valid then transitions to :TRIGGERING state and continues", ctx do
       assert {:noreply, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{ctx.trigger | state: :INITIALIZING})
+               Worker.handle_info(:run, %{ctx.trigger | state: :INITIALIZING})
 
       assert %Trigger{state: :TRIGGERING} = EctoRepo.get(Trigger, ctx.trigger.id)
       assert_received :run
@@ -187,7 +187,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
 
     test "and deployment is not found then stops and doesn't retry", ctx do
       assert {:stop, :normal, %Trigger{id: trigger_id}} =
-               Worker.handle_info(:run, %Trigger{
+               Worker.handle_info(:run, %{
                  ctx.trigger
                  | state: :INITIALIZING,
                    deployment_id: UUID.uuid4()
@@ -201,7 +201,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
 
     test "and switch is not found then stops and doesn't retry", ctx do
       assert {:stop, :normal, %Trigger{id: trigger_id}} =
-               Worker.handle_info(:run, %Trigger{
+               Worker.handle_info(:run, %{
                  ctx.trigger
                  | state: :INITIALIZING,
                    switch_id: UUID.uuid4()
@@ -217,7 +217,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       ctx.deployment |> Ecto.Changeset.change(%{state: :SYNCING}) |> EctoRepo.update!()
 
       assert {:stop, :normal, %Trigger{id: trigger_id}} =
-               Worker.handle_info(:run, %Trigger{ctx.trigger | state: :INITIALIZING})
+               Worker.handle_info(:run, %{ctx.trigger | state: :INITIALIZING})
 
       assert %Trigger{state: :DONE, result: "failed", reason: "syncing_target"} =
                EctoRepo.get(Trigger, trigger_id)
@@ -227,7 +227,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
 
     test "and deployment is forbidden then stops and doesn't retry", ctx do
       assert {:stop, :normal, %Trigger{id: trigger_id}} =
-               Worker.handle_info(:run, %Trigger{
+               Worker.handle_info(:run, %{
                  ctx.trigger
                  | state: :INITIALIZING,
                    triggered_by: UUID.uuid4()
@@ -241,7 +241,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
 
     test "and params are invalid then retries the trigger", ctx do
       assert {:noreply, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{
+               Worker.handle_info(:run, %{
                  ctx.trigger
                  | state: :INITIALIZING,
                    triggered_at: nil
@@ -258,7 +258,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       updated_at = NaiveDateTime.add(now, -90)
 
       assert {:stop, :normal, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{
+               Worker.handle_info(:run, %{
                  ctx.trigger
                  | state: :INITIALIZING,
                    updated_at: updated_at
@@ -292,7 +292,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       %Trigger{switch_trigger_id: sti, switch_trigger_params: stp} = ctx.trigger
 
       assert {:noreply, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{ctx.trigger | state: :TRIGGERING})
+               Worker.handle_info(:run, %{ctx.trigger | state: :TRIGGERING})
 
       assert {:error, {:already_started, _}} = STSupervisor.start_switch_trigger_process(sti, stp)
       assert %Trigger{state: :STARTING} = EctoRepo.get(Trigger, ctx.trigger.id)
@@ -307,7 +307,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       STSupervisor.start_switch_trigger_process(sti, stp)
 
       assert {:noreply, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{ctx.trigger | state: :TRIGGERING})
+               Worker.handle_info(:run, %{ctx.trigger | state: :TRIGGERING})
 
       assert %Trigger{state: :STARTING} = EctoRepo.get(Trigger, ctx.trigger.id)
     end
@@ -324,7 +324,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       )
 
       assert {:noreply, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{
+               Worker.handle_info(:run, %{
                  ctx.trigger
                  | state: :TRIGGERING
                })
@@ -341,7 +341,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       assert {:ok, %Deployment{}} = EctoRepo.delete(ctx.deployment)
 
       assert {:stop, :normal, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{ctx.trigger | state: :TRIGGERING})
+               Worker.handle_info(:run, %{ctx.trigger | state: :TRIGGERING})
     end
 
     test "and params are invalid then retries the trigger", ctx do
@@ -349,7 +349,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       start_supervised!({Test.MockDynamicSupervisor, [name: STSupervisor]})
 
       assert {:noreply, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{
+               Worker.handle_info(:run, %{
                  ctx.trigger
                  | state: :TRIGGERING,
                    switch_trigger_params: nil
@@ -365,7 +365,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       updated_at = NaiveDateTime.add(now, -90)
 
       assert {:stop, :normal, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{
+               Worker.handle_info(:run, %{
                  ctx.trigger
                  | state: :TRIGGERING,
                    updated_at: updated_at
@@ -401,7 +401,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       })
 
       assert {:stop, :normal, %Trigger{pipeline_id: ^pipeline_id, state: :DONE, result: "passed"}} =
-               Worker.handle_info(:run, %Trigger{ctx.trigger | state: :STARTING})
+               Worker.handle_info(:run, %{ctx.trigger | state: :STARTING})
 
       truncate_tables(~w(target_triggers switch_triggers))
 
@@ -417,14 +417,13 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
                 pipeline_id: nil,
                 result: "failed",
                 reason: "Deadline reached"
-              }} = Worker.handle_info(:run, %Trigger{ctx.trigger | state: :STARTING})
+              }} = Worker.handle_info(:run, %{ctx.trigger | state: :STARTING})
     end
 
     test "and target trigger is unprocessed then retries the trigger", ctx do
       insert_target_trigger(ctx, %{processed: false})
 
-      assert {:noreply, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{ctx.trigger | state: :STARTING})
+      assert {:noreply, %Trigger{}} = Worker.handle_info(:run, %{ctx.trigger | state: :STARTING})
 
       assert %Trigger{updated_at: updated_at} = EctoRepo.get(Trigger, ctx.trigger.id)
       assert ^updated_at = ctx.trigger.updated_at
@@ -432,8 +431,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
     end
 
     test "and target trigger is missing then retries the trigger", ctx do
-      assert {:noreply, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{ctx.trigger | state: :STARTING})
+      assert {:noreply, %Trigger{}} = Worker.handle_info(:run, %{ctx.trigger | state: :STARTING})
 
       assert %Trigger{updated_at: updated_at} = EctoRepo.get(Trigger, ctx.trigger.id)
       assert ^updated_at = ctx.trigger.updated_at
@@ -450,12 +448,12 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       assert {:ok, %Deployment{}} = EctoRepo.delete(ctx.deployment)
 
       assert {:stop, :normal, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{ctx.trigger | state: :STARTING})
+               Worker.handle_info(:run, %{ctx.trigger | state: :STARTING})
     end
 
     test "and payload is faulty then retries the trigger", ctx do
       assert {:noreply, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{
+               Worker.handle_info(:run, %{
                  ctx.trigger
                  | state: :STARTING,
                    deployment_id: nil
@@ -471,7 +469,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
       updated_at = NaiveDateTime.add(now, -90)
 
       assert {:stop, :normal, %Trigger{}} =
-               Worker.handle_info(:run, %Trigger{
+               Worker.handle_info(:run, %{
                  ctx.trigger
                  | state: :STARTING,
                    updated_at: updated_at
@@ -499,7 +497,7 @@ defmodule Gofer.DeploymentTrigger.Engine.WorkerTest do
 
     test "then does nothing and stops the worker", ctx do
       assert {:stop, :normal, %Trigger{state: :DONE, result: "passed"}} =
-               Worker.handle_info(:run, %Trigger{ctx.trigger | state: :DONE, result: "passed"})
+               Worker.handle_info(:run, %{ctx.trigger | state: :DONE, result: "passed"})
 
       refute_received :run
     end
