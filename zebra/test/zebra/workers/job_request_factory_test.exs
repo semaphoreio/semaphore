@@ -1410,6 +1410,27 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
     assert_receive {:deployment_target_id, ^deployment_target_id}
   end
 
+  test "compilation task => OIDC job_type is pipeline_init_job, SEMAPHORE_JOB_TYPE stays pipeline_job" do
+    test_pid = self()
+
+    GrpcMock.stub(Support.FakeServers.SecretsApi, :generate_open_id_connect_token, fn req, _ ->
+      send(test_pid, {:oidc_job_type, req.job_type})
+      InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse.new(token: @oidc_token_value)
+    end)
+
+    ppl_id = Ecto.UUID.generate()
+    {:ok, task} = Support.Factories.Task.create(%{ppl_id: ppl_id, build_request_id: ppl_id})
+    {:ok, job} = Support.Factories.Job.create(:pending, %{spec: @job_spec, build_id: task.id})
+
+    {:ok, job} = Worker.process(job)
+
+    assert_receive {:oidc_job_type, "pipeline_init_job"}
+
+    assert %{"name" => "SEMAPHORE_JOB_TYPE", "value" => Base.encode64("pipeline_job")} in job.request[
+             "env_vars"
+           ]
+  end
+
   test "when we can't find a secret => force fails the job" do
     GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn _, _ ->
       InternalApi.Secrethub.CheckoutManyResponse.new(secrets: [])
