@@ -136,10 +136,6 @@ defmodule PipelinesAPI.WorkflowClient.WFResponseFormatter do
     DateTime.to_string(ts_date_time)
   end
 
-  def enum_to_string(_name, value) when is_binary(value) do
-    value |> Atom.to_string() |> String.downcase()
-  end
-
   def enum_to_string(_name, value) when is_integer(value) do
     value |> TriggeredBy.key() |> Atom.to_string() |> String.downcase()
   end

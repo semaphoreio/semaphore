@@ -212,8 +212,6 @@ defmodule PipelinesAPI.Artifacts.Common do
     |> Map.put(:params, Map.put(conn.params, "project_id", project_id))
   end
 
-  defp continue_or_halt(:ok, conn), do: conn
-
   defp continue_or_halt({:error, {:internal, _}}, conn) do
     increment_scope_ownership_metric(conn, "internal_error")
     conn |> resp(500, "Internal error") |> halt()
@@ -222,11 +220,6 @@ defmodule PipelinesAPI.Artifacts.Common do
   defp continue_or_halt({:error, _}, conn) do
     increment_scope_ownership_metric(conn, "failed")
     conn |> resp(404, "Not found") |> halt()
-  end
-
-  defp continue_or_halt(_error, conn) do
-    increment_scope_ownership_metric(conn, "internal_error")
-    conn |> resp(500, "Internal error") |> halt()
   end
 
   defp increment_scope_ownership_metric(conn, outcome) do
@@ -320,14 +313,5 @@ defmodule PipelinesAPI.Artifacts.Common do
 
   defp workflow_from_response(_response), do: ToTuple.internal_error("Internal error")
 
-  defp workflow_status(code) when is_integer(code) do
-    code
-    |> Code.key()
-    |> case do
-      nil -> :UNKNOWN
-      status -> status
-    end
-  rescue
-    _ -> :UNKNOWN
-  end
+  defp workflow_status(code) when is_integer(code), do: Code.key(code)
 end

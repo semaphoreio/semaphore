@@ -493,6 +493,5 @@ defmodule PipelinesAPI.ArtifactHubClient do
     |> Kernel.||("")
   end
 
-  defp list_item_invalid_reason(reason) when is_atom(reason), do: Atom.to_string(reason)
-  defp list_item_invalid_reason(reason), do: inspect(reason)
+  defp list_item_invalid_reason(reason), do: Atom.to_string(reason)
 end

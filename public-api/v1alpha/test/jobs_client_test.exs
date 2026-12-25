@@ -47,10 +47,6 @@ defmodule PipelinesAPI.JobsClient.Test do
     DateTime.to_string(ts_date_time)
   end
 
-  def enum_to_string(_name, value) when is_binary(value) do
-    value |> Atom.to_string() |> String.downcase()
-  end
-
   def enum_to_string(name, value) when is_integer(value) do
     atom =
       case name do

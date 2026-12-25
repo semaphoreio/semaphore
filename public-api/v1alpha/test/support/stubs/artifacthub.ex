@@ -1,6 +1,5 @@
 defmodule Support.Stubs.Artifacthub do
   alias Support.Stubs.{DB, UUID}
-  require Logger
 
   def init do
     DB.add_table(:artifacts, [:scope, :scope_id, :url, :api_model])

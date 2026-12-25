@@ -25,6 +25,8 @@ defmodule PipelinesAPI.FeatureProviderInvalidatorWorker do
       auto_delete: true,
       exclusive: true
     ],
+    # a literal value makes the compiler warn about the conditions in the library
+    dead_letter_queue: Application.get_env(:pipelines_api, :tackle_dead_letter_queue, true),
     connection_id: PipelinesAPI.FeatureProviderInvalidatorWorker
 
   def machines_changed(_message) do

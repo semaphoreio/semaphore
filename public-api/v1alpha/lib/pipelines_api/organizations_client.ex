@@ -9,8 +9,6 @@ defmodule PipelinesAPI.OrganizationsClient do
   alias InternalApi.Organization.{OrganizationService, CreateRequest, Organization}
   alias PipelinesAPI.Util.{Log, Metrics, ToTuple}
 
-  require Logger
-
   defp org_url, do: System.get_env("INTERNAL_API_URL_ORGANIZATION")
   defp billing_url, do: System.get_env("INTERNAL_API_URL_BILLING")
   defp opts, do: [{:timeout, Application.get_env(:pipelines_api, :grpc_timeout)}]

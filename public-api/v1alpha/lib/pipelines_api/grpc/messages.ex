@@ -64,7 +64,12 @@ defmodule PipelinesAPI.Grpc.Messages do
   defp valid?({:enum, enum}, value),
     do: is_integer(value) or (is_atom(value) and is_map_key(enum.mapping(), value))
 
-  defp valid?(module, value), do: is_struct(value, module) and is_struct(check!(value))
+  defp valid?(module, value) when is_struct(value, module) do
+    check!(value)
+    true
+  end
+
+  defp valid?(_module, _value), do: false
 
   @doc "Returns the message with the number of every enum value, instead of its name."
   def enums_to_numbers(message = %module{}) do

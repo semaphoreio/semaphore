@@ -7,8 +7,6 @@ defmodule PipelinesAPI.RBACClient.GrpcClient do
   alias InternalApi.RBAC.RBAC
   alias PipelinesAPI.Util.{Log, Metrics, ToTuple}
 
-  require Logger
-
   defp url(), do: System.get_env("INTERNAL_API_URL_RBAC")
 
   @wormhole_timeout Application.compile_env(:pipelines_api, :wormhole_timeout, [])

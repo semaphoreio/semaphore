@@ -81,7 +81,6 @@ defmodule PipelinesAPI.ProjectClient do
   end
 
   defp process_status(error = {:error, _msg}), do: error
-  defp process_status(error), do: {:error, error}
 
   # Utility
 
