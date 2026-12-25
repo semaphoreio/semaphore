@@ -5,8 +5,6 @@ defmodule PipelinesAPI.Application do
 
   use Application
 
-  require Logger
-
   alias PipelinesAPI.Util.Config
 
   def start(_type, _args) do
@@ -19,7 +17,12 @@ defmodule PipelinesAPI.Application do
 
     children =
       [
-        {Plug.Cowboy, scheme: :http, plug: PipelinesAPI.Router, options: [port: 4004]},
+        # The web server checks the length of a header and of the request line only when one
+        # read doesn't bring all of it, so the size of a read decides what is refused.
+        {Plug.Cowboy,
+         scheme: :http,
+         plug: PipelinesAPI.Router,
+         options: [port: 4004, transport_options: [socket_opts: [buffer: 1460]]]},
         %{
           id: :feature_provider_cache,
           start: {Cachex, :start_link, [:feature_provider_cache, []]}
