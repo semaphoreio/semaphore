@@ -5,7 +5,7 @@ defmodule PipelinesAPI.RBACClient.ResponseFormatter do
   API clients.
   """
 
-  alias Util.ToTuple
+  alias PipelinesAPI.Util.ToTuple
 
   def process_list_user_permissions({:ok, %{permissions: permissions}}),
     do: ToTuple.ok(permissions)

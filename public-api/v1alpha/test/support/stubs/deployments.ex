@@ -46,7 +46,7 @@ defmodule Support.Stubs.Deployments do
       project_id: params[:project_id],
       name: params[:name],
       unique_token: params[:unique_token],
-      api_model: Util.Proto.deep_new!(DeploymentTarget, params),
+      api_model: PipelinesAPI.Util.Proto.deep_new!(DeploymentTarget, params),
       history: []
     })
   end
@@ -57,7 +57,7 @@ defmodule Support.Stubs.Deployments do
       name: params[:secret_name],
       dt_id: params[:id],
       api_model:
-        Util.Proto.deep_new!(
+        PipelinesAPI.Util.Proto.deep_new!(
           InternalApi.Secrethub.Secret,
           %{
             metadata: %{
@@ -101,9 +101,9 @@ defmodule Support.Stubs.Deployments do
 
     api_model =
       target.api_model
-      |> Util.Proto.to_map!()
+      |> PipelinesAPI.Util.Proto.to_map!()
       |> Map.put(:last_deployment, deployment)
-      |> Util.Proto.deep_new!(DeploymentTarget)
+      |> PipelinesAPI.Util.Proto.deep_new!(DeploymentTarget)
 
     DB.upsert(:deployment_targets, %{target | api_model: api_model})
   end
@@ -113,7 +113,7 @@ defmodule Support.Stubs.Deployments do
     now = Map.from_struct(StubTime.now())
 
     deployment =
-      Util.Proto.deep_new!(Deployment, %{
+      PipelinesAPI.Util.Proto.deep_new!(Deployment, %{
         id: UUID.gen(),
         target_id: target.id,
         prev_pipeline_id: switch.pipeline_id,
@@ -155,26 +155,35 @@ defmodule Support.Stubs.Deployments do
     end
 
     def list(request = %API.ListRequest{}, _stream),
-      do: request |> Util.Proto.to_map!(transformations: transformations()) |> list()
+      do: request |> PipelinesAPI.Util.Proto.to_map!(transformations: transformations()) |> list()
 
     def describe(request = %API.DescribeRequest{}, _stream),
-      do: request |> Util.Proto.to_map!(transformations: transformations()) |> describe()
+      do:
+        request
+        |> PipelinesAPI.Util.Proto.to_map!(transformations: transformations())
+        |> describe()
 
     def history(request = %API.HistoryRequest{}, _stream),
-      do: request |> Util.Proto.to_map!(transformations: transformations()) |> history()
+      do:
+        request
+        |> PipelinesAPI.Util.Proto.to_map!(transformations: transformations())
+        |> history()
 
     def cordon(request = %API.CordonRequest{}, _stream),
-      do: request |> Util.Proto.to_map!(transformations: transformations()) |> cordon()
+      do:
+        request |> PipelinesAPI.Util.Proto.to_map!(transformations: transformations()) |> cordon()
 
     def create(request = %API.CreateRequest{}, _stream) do
-      request |> Util.Proto.to_map!(transformations: transformations()) |> create()
+      request |> PipelinesAPI.Util.Proto.to_map!(transformations: transformations()) |> create()
     end
 
     def update(request = %API.UpdateRequest{}, _stream),
-      do: request |> Util.Proto.to_map!(transformations: transformations()) |> update()
+      do:
+        request |> PipelinesAPI.Util.Proto.to_map!(transformations: transformations()) |> update()
 
     def delete(request = %API.DeleteRequest{}, _stream),
-      do: request |> Util.Proto.to_map!(transformations: transformations()) |> delete()
+      do:
+        request |> PipelinesAPI.Util.Proto.to_map!(transformations: transformations()) |> delete()
 
     defp list(%{project_id: ""}) do
       raise GRPC.RPCError,
@@ -301,7 +310,9 @@ defmodule Support.Stubs.Deployments do
         raise GRPC.RPCError, status: :invalid_argument, message: "Changeset error"
       end
 
-      target_params = target.api_model |> Util.Proto.to_map!() |> Map.merge(target_params)
+      target_params =
+        target.api_model |> PipelinesAPI.Util.Proto.to_map!() |> Map.merge(target_params)
+
       request = %{request | target: target_params}
       target = upsert_target(request, target.id, secret && secret.id, target.history)
       API.UpdateResponse.new(target: target.api_model)
@@ -368,14 +379,14 @@ defmodule Support.Stubs.Deployments do
         updated_at: timestamp
       })
       |> Map.delete(:last_deployment)
-      |> Util.Proto.deep_new!(API.DeploymentTarget)
+      |> PipelinesAPI.Util.Proto.deep_new!(API.DeploymentTarget)
     end
 
     defp secret_api_model(target_id, secret_id, request) do
       {:ok, secret_data} = SecretKeys.decrypt(request.secret)
       timestamp = Map.from_struct(StubTime.now())
 
-      Util.Proto.deep_new!(InternalApi.Secrethub.Secret,
+      PipelinesAPI.Util.Proto.deep_new!(InternalApi.Secrethub.Secret,
         metadata: %{
           id: secret_id,
           name: "dt.#{target_id}",
@@ -385,7 +396,7 @@ defmodule Support.Stubs.Deployments do
           created_at: timestamp,
           updated_at: timestamp
         },
-        data: Util.Proto.to_map!(secret_data),
+        data: PipelinesAPI.Util.Proto.to_map!(secret_data),
         dt_config: %{deployment_target_id: target_id}
       )
     end
@@ -455,9 +466,9 @@ defmodule Support.Stubs.Deployments do
 
     defp transformations do
       %{
-        API.SubjectRule.Type => fn _name, value -> value end,
-        API.ObjectRule.Type => fn _name, value -> value end,
-        API.ObjectRule.Mode => fn _name, value -> value end
+        API.SubjectRule.Type => fn _name, value -> API.SubjectRule.Type.value(value) end,
+        API.ObjectRule.Type => fn _name, value -> API.ObjectRule.Type.value(value) end,
+        API.ObjectRule.Mode => fn _name, value -> API.ObjectRule.Mode.value(value) end
       }
     end
   end

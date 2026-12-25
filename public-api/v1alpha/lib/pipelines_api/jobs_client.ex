@@ -3,11 +3,12 @@ defmodule PipelinesAPI.JobsClient do
   Module is used for handling jobs via gRPC calls to Zevbra service.
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.{Metrics, ToTuple}
   alias InternalApi.ServerFarm.Job.{JobService, DescribeRequest}
   alias InternalApi.ServerFarm.Job.Job.{State, Result}
   alias Google.Protobuf.Timestamp
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
   alias LogTee, as: LT
 
   defp url(), do: System.get_env("JOBS_API_URL")
@@ -56,7 +57,7 @@ defmodule PipelinesAPI.JobsClient do
   defp grpc_call(error), do: error
 
   def do_describe_call(request) do
-    {:ok, channel} = url() |> GRPC.Stub.connect()
+    {:ok, channel} = url() |> Connection.connect()
 
     JobService.Stub.describe(channel, request, timeout: @wormhole_timeout)
   end

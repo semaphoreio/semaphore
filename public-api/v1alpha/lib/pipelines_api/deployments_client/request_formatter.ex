@@ -67,7 +67,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
     %{
       project_id: project_id
     }
-    |> Util.Proto.deep_new(ListRequest)
+    |> PipelinesAPI.Util.Proto.deep_new(ListRequest)
   catch
     error -> error
   end
@@ -117,8 +117,11 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
       |> check_subject_rules
 
     case processed do
-      {:ok, request} -> Util.Proto.deep_new(request, CreateRequest, string_keys_to_atoms: true)
-      error -> error
+      {:ok, request} ->
+        PipelinesAPI.Util.Proto.deep_new(request, CreateRequest, string_keys_to_atoms: true)
+
+      error ->
+        error
     end
   catch
     error -> error
@@ -180,7 +183,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
 
     case processed do
       {:ok, request} ->
-        Util.Proto.deep_new(request, UpdateRequest)
+        PipelinesAPI.Util.Proto.deep_new(request, UpdateRequest)
 
       error ->
         LogTee.error(error, "DeploymentsClient.form_update_request_ error processing request")
@@ -227,7 +230,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
           unique_token: unique_token,
           target_id: target_id
         }
-        |> Util.Proto.deep_new(DeleteRequest, string_keys_to_atoms: true)
+        |> PipelinesAPI.Util.Proto.deep_new(DeleteRequest, string_keys_to_atoms: true)
     end
   catch
     error -> error
@@ -253,7 +256,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
       project_id: project_id,
       target_name: target_name
     }
-    |> Util.Proto.deep_new(DescribeRequest, string_keys_to_atoms: true)
+    |> PipelinesAPI.Util.Proto.deep_new(DescribeRequest, string_keys_to_atoms: true)
   end
 
   defp form_describe_request_(params = %{target_id: target_id})
@@ -261,7 +264,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
     %{
       target_id: target_id
     }
-    |> Util.Proto.deep_new(DescribeRequest, string_keys_to_atoms: true)
+    |> PipelinesAPI.Util.Proto.deep_new(DescribeRequest, string_keys_to_atoms: true)
   end
 
   defp form_describe_request_(params = %{id: target_id})
@@ -269,7 +272,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
     %{
       target_id: target_id
     }
-    |> Util.Proto.deep_new(DescribeRequest, string_keys_to_atoms: true)
+    |> PipelinesAPI.Util.Proto.deep_new(DescribeRequest, string_keys_to_atoms: true)
   end
 
   defp form_describe_request_(_),
@@ -315,7 +318,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
         parameter3: params[:parameter3] || ""
       }
     }
-    |> Util.Proto.deep_new(HistoryRequest, string_keys_to_atoms: true)
+    |> PipelinesAPI.Util.Proto.deep_new(HistoryRequest, string_keys_to_atoms: true)
   catch
     error -> error
   end
@@ -326,7 +329,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
       target_id: target_id,
       cordoned: is_cordoned(cordoned)
     }
-    |> Util.Proto.deep_new(CordonRequest, string_keys_to_atoms: true)
+    |> PipelinesAPI.Util.Proto.deep_new(CordonRequest, string_keys_to_atoms: true)
   catch
     error -> error
   end
@@ -389,7 +392,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
         env_vars: params[:env_vars] || [],
         files: params[:files] || []
       }
-      |> Util.Proto.deep_new!(Secret.Data, string_keys_to_atoms: true)
+      |> PipelinesAPI.Util.Proto.deep_new!(Secret.Data, string_keys_to_atoms: true)
       |> Secret.Data.encode()
 
     with {:ok, {key_id, public_key}} <- Secrets.Key.process_key(params[:key]),

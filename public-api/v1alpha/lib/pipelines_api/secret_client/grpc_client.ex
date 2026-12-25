@@ -3,6 +3,7 @@ defmodule PipelinesAPI.SecretClient.GrpcClient do
   Module is used for making gRPC calls to SecretHub service.
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.Metrics
 
   alias InternalApi.Secrethub.{
@@ -34,7 +35,7 @@ defmodule PipelinesAPI.SecretClient.GrpcClient do
   end
 
   def key_(key_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.secret_client.grpc_client", ["key"], fn ->
       channel
@@ -60,7 +61,7 @@ defmodule PipelinesAPI.SecretClient.GrpcClient do
   def describe(error), do: error
 
   def describe_(describe_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.secret_client.grpc_client", ["describe"], fn ->
       channel

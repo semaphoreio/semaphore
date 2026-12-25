@@ -4,6 +4,7 @@ defmodule PipelinesAPI.FeatureHubProvider do
   use FeatureProvider.Provider
   require Logger
 
+  alias PipelinesAPI.Grpc.Connection
   alias InternalApi.Feature.FeatureService.Stub
 
   alias InternalApi.Feature.{
@@ -147,7 +148,7 @@ defmodule PipelinesAPI.FeatureHubProvider do
     end
     |> case do
       {:ok, endpoint} ->
-        GRPC.Stub.connect(endpoint)
+        Connection.connect(endpoint)
 
       other ->
         other

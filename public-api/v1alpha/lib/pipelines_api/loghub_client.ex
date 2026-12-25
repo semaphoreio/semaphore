@@ -4,6 +4,7 @@ defmodule PipelinesAPI.LoghubClient do
   """
 
   require Logger
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.{Metrics, ToTuple}
   alias InternalApi.Loghub.GetLogEventsRequest
   alias LogTee, as: LT
@@ -48,7 +49,7 @@ defmodule PipelinesAPI.LoghubClient do
   defp grpc_call(error), do: error
 
   def do_get_log_events(request) do
-    {:ok, channel} = url() |> GRPC.Stub.connect()
+    {:ok, channel} = url() |> Connection.connect()
 
     InternalApi.Loghub.Loghub.Stub.get_log_events(channel, request, timeout: @wormhole_timeout)
   end

@@ -9,7 +9,7 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter do
   alias PipelinesAPI.Util.ToTuple
   alias InternalApi.Plumber.ResponseStatus.ResponseCode
   alias InternalApi.Plumber.{Pipeline, Block}
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
 
   # Describe
 

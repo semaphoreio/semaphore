@@ -13,6 +13,7 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
     ValidateYamlResponse
   }
 
+  alias InternalApi.Plumber.Pipeline
   alias InternalApi.Plumber.ResponseStatus
   alias InternalApi.Plumber.ResponseStatus.ResponseCode
   alias PipelinesAPI.Util.ToTuple
@@ -90,7 +91,7 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
   end
 
   defp expected_pipeline(state) do
-    pipeline = %{
+    fields = %{
       ppl_id: "ppl_id1",
       branch_name: "master",
       commit_sha: "sha1",
@@ -109,6 +110,8 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
       result: "stopped",
       result_reason: "stuck"
     }
+
+    pipeline = Map.merge(Pipeline.new(), fields)
 
     if state == "done" do
       pipeline
@@ -164,7 +167,7 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
     assert {:ok, page} = ResponseFormatter.process_list_response(response)
     assert %Scrivener.Page{entries: pipelines_list} = page
     assert is_list(pipelines_list)
-    assert [%{ppl_id: "1"}, %{ppl_id: "2"}] == pipelines_list
+    assert pipelines_list == [listed_pipeline("1"), listed_pipeline("2")]
   end
 
   test "process_list_response() returns error and server message when server returns BAD_PARAM code" do
@@ -186,6 +189,13 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
 
     assert {:error, {:user, message}} = ResponseFormatter.process_list_response(response)
     assert message == "Error message"
+  end
+
+  defp listed_pipeline(id) do
+    [ppl_id: id]
+    |> Pipeline.new()
+    |> Map.from_struct()
+    |> Map.drop([:__unknown_fields__, :result, :result_reason])
   end
 
   defp list_response(code, message) do

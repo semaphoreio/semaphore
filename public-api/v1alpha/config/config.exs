@@ -12,8 +12,6 @@ config :lager, async_threshold_window: 250
 config :pipelines_api, grpc_timeout: 30_000
 config :pipelines_api, wormhole_timeout: 30_500
 
-config :grpc, http2_client_adapter: GRPC.Adapter.Gun
-
 config :watchman,
   host: "localhost",
   port: 8125,

@@ -8,7 +8,7 @@ defmodule Support.Stubs.Secret do
   #
 
   alias Support.Stubs.{DB, UUID}
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
 
   def init do
     DB.add_table(:deployment_secrets, [:id, :name, :dt_id, :api_model])
@@ -205,7 +205,7 @@ defmodule Support.Stubs.Secret do
       name = req.secret.metadata.name
 
       secret = new_secret(req.secret, req.metadata.org_id, req.metadata.user_id, id)
-      level = req.secret.metadata.level || 0
+      level = Secret.SecretLevel.value(req.secret.metadata.level)
 
       exists? = find(name) != nil
 
@@ -248,7 +248,7 @@ defmodule Support.Stubs.Secret do
                 req.metadata.user_id,
                 req.secret.metadata.id
               ),
-            level: req.secret.metadata.level || 0
+            level: Secret.SecretLevel.value(req.secret.metadata.level)
           }
 
           DB.update(:secrets, new_secret)
@@ -295,18 +295,18 @@ defmodule Support.Stubs.Secret do
       InternalApi.Secrethub.GetKeyResponse.new(id: key_id, key: Base.encode64(der_public_key))
     end
 
-    defp find(_req = %{secret_level: 2, id: "", deployment_target_id: ""}) do
+    defp find(_req = %{secret_level: :DEPLOYMENT_TARGET, id: "", deployment_target_id: ""}) do
       {:error, :missing_arg}
     end
 
-    defp find(_req = %{secret_level: 2, id: id}) when id != "" do
+    defp find(_req = %{secret_level: :DEPLOYMENT_TARGET, id: id}) when id != "" do
       case DB.find(:deployment_secrets, id) do
         nil -> {:error, "Secret not found"}
         secret -> {:ok, secret.api_model}
       end
     end
 
-    defp find(_req = %{secret_level: 2, deployment_target_id: dt_id})
+    defp find(_req = %{secret_level: :DEPLOYMENT_TARGET, deployment_target_id: dt_id})
          when dt_id != "" do
       case DB.find_by(:deployment_secrets, :dt_id, dt_id) do
         nil -> {:error, "Secret not found"}
@@ -314,11 +314,11 @@ defmodule Support.Stubs.Secret do
       end
     end
 
-    defp find(_req = %{secret_level: 1, id: ""}) do
+    defp find(_req = %{secret_level: :PROJECT, id: ""}) do
       {:error, :missing_arg}
     end
 
-    defp find(_req = %{secret_level: 1, id: id}) when id != "" do
+    defp find(_req = %{secret_level: :PROJECT, id: id}) when id != "" do
       case DB.find(:secrets, id) do
         nil -> {:error, "Secret not found"}
         secret -> {:ok, secret.api_model}
@@ -371,11 +371,11 @@ defmodule Support.Stubs.Secret do
       DB.find_by(:secrets, :name, name)
     end
 
-    defp find_list(0, _project_id) do
+    defp find_list(:ORGANIZATION, _project_id) do
       DB.filter(:secrets, fn s -> s.level == 0 end) |> DB.extract(:api_model)
     end
 
-    defp find_list(1, project_id) do
+    defp find_list(:PROJECT, project_id) do
       DB.filter(:secrets, fn s ->
         s.level == 1 && s.api_model.project_config.project_id == project_id
       end)
@@ -396,8 +396,10 @@ defmodule Support.Stubs.Secret do
             org_id: org_id,
             created_by: user_id,
             updated_by: user_id,
-            created_at: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now())),
-            updated_at: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now())),
+            created_at:
+              Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now())),
+            updated_at:
+              Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now())),
             level: secret.metadata.level
           ),
         org_config: secret.org_config || Secret.OrgConfig.new(%{}),

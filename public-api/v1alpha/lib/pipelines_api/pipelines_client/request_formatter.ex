@@ -54,7 +54,7 @@ defmodule PipelinesAPI.PipelinesClient.RequestFormatter do
          params <- cast_if_exists(params, "created_before", &unix_to_datetime/1),
          params <- cast_if_exists(params, "done_after", &unix_to_datetime/1),
          params <- cast_if_exists(params, "done_before", &unix_to_datetime/1) do
-      Util.Proto.deep_new(
+      PipelinesAPI.Util.Proto.deep_new(
         ListRequest,
         PipelinesAPI.Util.Map.take_fields(params, ListRequest),
         transformations: %{Google.Protobuf.Timestamp => {__MODULE__, :date_time_to_timestamps}}

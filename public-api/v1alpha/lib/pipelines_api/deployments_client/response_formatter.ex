@@ -7,7 +7,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.ResponseFormatter do
 
   alias PipelinesAPI.UserApiClient
   alias PipelinesAPI.RBACClient
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
   alias Google.Protobuf.Timestamp
 
   @response_target_fields ~w(id name description url organization_id project_id created_by created_at updated_by updated_at state state_message subject_rules object_rules last_deployment active bookmark_parameter1 bookmark_parameter2 bookmark_parameter3)a

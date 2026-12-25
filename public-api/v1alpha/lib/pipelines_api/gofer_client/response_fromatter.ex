@@ -7,7 +7,7 @@ defmodule PipelinesAPI.GoferClient.ResponseFormatter do
 
   alias LogTee, as: LT
   alias PipelinesAPI.Util.ToTuple
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
 
   # List
 

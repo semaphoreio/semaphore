@@ -1,6 +1,7 @@
 defmodule PipelinesAPI.SuperjerryClient.GrpcClient do
   @moduledoc "gRPC calls to the Superjerry service."
 
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.Metrics
   alias PipelinesAPI.Util.Log
   alias PipelinesAPI.Util.ResponseValidation, as: Resp
@@ -26,7 +27,7 @@ defmodule PipelinesAPI.SuperjerryClient.GrpcClient do
   def list_flaky_tests(error), do: error
 
   def list_flaky_tests_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.superjerry_client.grpc_client", ["list_flaky_tests"], fn ->
       channel
@@ -51,7 +52,7 @@ defmodule PipelinesAPI.SuperjerryClient.GrpcClient do
   def flaky_test_details(error), do: error
 
   def flaky_test_details_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.superjerry_client.grpc_client", ["flaky_test_details"], fn ->
       channel
@@ -76,7 +77,7 @@ defmodule PipelinesAPI.SuperjerryClient.GrpcClient do
   def flaky_test_disruptions(error), do: error
 
   def flaky_test_disruptions_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark(
       "PipelinesAPI.superjerry_client.grpc_client",
@@ -105,7 +106,7 @@ defmodule PipelinesAPI.SuperjerryClient.GrpcClient do
   def list_flaky_history(error), do: error
 
   def list_flaky_history_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.superjerry_client.grpc_client", ["list_flaky_history"], fn ->
       channel
@@ -130,7 +131,7 @@ defmodule PipelinesAPI.SuperjerryClient.GrpcClient do
   def list_disruption_history(error), do: error
 
   def list_disruption_history_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark(
       "PipelinesAPI.superjerry_client.grpc_client",

@@ -3,6 +3,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.GrpcClient do
   Module is used for making gRPC calls to Gofer/DeploymentTargets service.
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias InternalApi.Gofer.DeploymentTargets.DeploymentTargets
   alias PipelinesAPI.Util.{Log, Metrics, ToTuple}
 
@@ -26,7 +27,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.GrpcClient do
   def list(error), do: error
 
   def list_(list_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.deployments_client.grpc_client", ["list"], fn ->
       channel
@@ -50,7 +51,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.GrpcClient do
   def create(error), do: error
 
   def create_(create_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.deployments_client.grpc_client", ["create"], fn ->
       channel
@@ -72,7 +73,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.GrpcClient do
   def update(error), do: error
 
   def update_(update_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.deployments_client.grpc_client", ["update"], fn ->
       channel
@@ -94,7 +95,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.GrpcClient do
   def delete(error), do: error
 
   def delete_(delete_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.deployments_client.grpc_client", ["delete"], fn ->
       channel
@@ -119,7 +120,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.GrpcClient do
   def describe(error), do: error
 
   def describe_(describe_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.deployments_client.grpc_client", ["describe"], fn ->
       channel
@@ -141,7 +142,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.GrpcClient do
   def history(error), do: error
 
   def history_(history_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.deployments_client.grpc_client", ["history"], fn ->
       channel
@@ -163,7 +164,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.GrpcClient do
   def cordon(error), do: error
 
   def cordon_(cordon_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.deployments_client.grpc_client", ["cordon"], fn ->
       channel

@@ -1,5 +1,6 @@
 defmodule PipelinesAPI.ServiceAccountClient.GrpcClient do
   @moduledoc false
+  alias PipelinesAPI.Grpc.Connection
   alias InternalApi.ServiceAccount.ServiceAccountService, as: SAService
   alias PipelinesAPI.Util.{Log, Metrics, ToTuple}
 
@@ -28,7 +29,7 @@ defmodule PipelinesAPI.ServiceAccountClient.GrpcClient do
   def create(error), do: error
 
   def create_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.service_account_client.grpc_client", ["create"], fn ->
       channel
@@ -54,7 +55,7 @@ defmodule PipelinesAPI.ServiceAccountClient.GrpcClient do
   def list(error), do: error
 
   def list_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.service_account_client.grpc_client", ["list"], fn ->
       channel
@@ -80,7 +81,7 @@ defmodule PipelinesAPI.ServiceAccountClient.GrpcClient do
   def describe(error), do: error
 
   def describe_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.service_account_client.grpc_client", ["describe"], fn ->
       channel
@@ -106,7 +107,7 @@ defmodule PipelinesAPI.ServiceAccountClient.GrpcClient do
   def update(error), do: error
 
   def update_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.service_account_client.grpc_client", ["update"], fn ->
       channel
@@ -132,7 +133,7 @@ defmodule PipelinesAPI.ServiceAccountClient.GrpcClient do
   def destroy(error), do: error
 
   def destroy_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.service_account_client.grpc_client", ["destroy"], fn ->
       channel
@@ -158,7 +159,7 @@ defmodule PipelinesAPI.ServiceAccountClient.GrpcClient do
   def deactivate(error), do: error
 
   def deactivate_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.service_account_client.grpc_client", ["deactivate"], fn ->
       channel
@@ -184,7 +185,7 @@ defmodule PipelinesAPI.ServiceAccountClient.GrpcClient do
   def reactivate(error), do: error
 
   def reactivate_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.service_account_client.grpc_client", ["reactivate"], fn ->
       channel
@@ -210,7 +211,7 @@ defmodule PipelinesAPI.ServiceAccountClient.GrpcClient do
   def regenerate_token(error), do: error
 
   def regenerate_token_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark(
       "PipelinesAPI.service_account_client.grpc_client",
@@ -223,7 +224,8 @@ defmodule PipelinesAPI.ServiceAccountClient.GrpcClient do
     )
   end
 
-  defp process_response({:ok, response}, _action), do: response |> Util.Proto.to_map()
+  defp process_response({:ok, response}, _action),
+    do: response |> PipelinesAPI.Util.Proto.to_map()
 
   defp process_response(
          {:error, %GRPC.RPCError{message: message, status: status}},

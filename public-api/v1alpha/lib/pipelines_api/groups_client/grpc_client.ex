@@ -1,5 +1,6 @@
 defmodule PipelinesAPI.GroupsClient.GrpcClient do
   @moduledoc false
+  alias PipelinesAPI.Grpc.Connection
   alias InternalApi.Groups.Groups
   alias PipelinesAPI.Util.{Log, Metrics, ToTuple}
 
@@ -28,7 +29,7 @@ defmodule PipelinesAPI.GroupsClient.GrpcClient do
   def list(error), do: error
 
   def list_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.groups_client.grpc_client", ["list"], fn ->
       channel
@@ -54,7 +55,7 @@ defmodule PipelinesAPI.GroupsClient.GrpcClient do
   def create(error), do: error
 
   def create_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.groups_client.grpc_client", ["create"], fn ->
       channel
@@ -80,7 +81,7 @@ defmodule PipelinesAPI.GroupsClient.GrpcClient do
   def modify(error), do: error
 
   def modify_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.groups_client.grpc_client", ["modify"], fn ->
       channel
@@ -106,7 +107,7 @@ defmodule PipelinesAPI.GroupsClient.GrpcClient do
   def destroy(error), do: error
 
   def destroy_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.groups_client.grpc_client", ["destroy"], fn ->
       channel
@@ -115,7 +116,8 @@ defmodule PipelinesAPI.GroupsClient.GrpcClient do
     end)
   end
 
-  defp process_response({:ok, response}, _action), do: response |> Util.Proto.to_map()
+  defp process_response({:ok, response}, _action),
+    do: response |> PipelinesAPI.Util.Proto.to_map()
 
   defp process_response({:error, %GRPC.RPCError{message: message, status: status}}, action) do
     cond do

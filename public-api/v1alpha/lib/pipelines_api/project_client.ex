@@ -3,8 +3,9 @@ defmodule PipelinesAPI.ProjectClient do
   Calls Project API
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias LogTee, as: LT
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
   alias Google.Protobuf.Timestamp
   alias PipelinesAPI.Util.{Metrics, ToTuple}
   alias InternalApi.Projecthub.{ProjectService, DescribeRequest, RequestMeta, Project}
@@ -44,7 +45,7 @@ defmodule PipelinesAPI.ProjectClient do
     Metrics.benchmark(__MODULE__, ["describe_by_name"], fn ->
       metadata = RequestMeta.new(org_id: org_id)
       request = DescribeRequest.new(metadata: metadata, name: name)
-      {:ok, channel} = GRPC.Stub.connect(url())
+      {:ok, channel} = Connection.connect(url())
 
       channel
       |> ProjectService.Stub.describe(request)
@@ -57,7 +58,7 @@ defmodule PipelinesAPI.ProjectClient do
     Metrics.benchmark(__MODULE__, ["describe"], fn ->
       metadata = RequestMeta.new()
       request = DescribeRequest.new(metadata: metadata, id: project_id)
-      {:ok, channel} = GRPC.Stub.connect(url())
+      {:ok, channel} = Connection.connect(url())
 
       channel
       |> ProjectService.Stub.describe(request)

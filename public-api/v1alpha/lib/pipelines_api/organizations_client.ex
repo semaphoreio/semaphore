@@ -4,6 +4,7 @@ defmodule PipelinesAPI.OrganizationsClient do
   Billing.CanSetupOrganization, and Organization.Create.
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias InternalApi.Billing.{BillingService, CanSetupOrganizationRequest}
   alias InternalApi.Organization.{OrganizationService, CreateRequest, Organization}
   alias PipelinesAPI.Util.{Log, Metrics, ToTuple}
@@ -30,7 +31,7 @@ defmodule PipelinesAPI.OrganizationsClient do
   end
 
   def is_valid_(name, username, owner_id) do
-    {:ok, channel} = GRPC.Stub.connect(org_url())
+    {:ok, channel} = Connection.connect(org_url())
 
     # Organization.new/1, not a struct literal: the literal leaves every other
     # field nil and protobuf raises Protobuf.InvalidError on encode (e.g.
@@ -60,7 +61,7 @@ defmodule PipelinesAPI.OrganizationsClient do
   end
 
   def can_setup_organization_(owner_id) do
-    {:ok, channel} = GRPC.Stub.connect(billing_url())
+    {:ok, channel} = Connection.connect(billing_url())
 
     Metrics.benchmark("PipelinesAPI.organizations_client", ["can_setup_organization"], fn ->
       channel
@@ -85,7 +86,7 @@ defmodule PipelinesAPI.OrganizationsClient do
   end
 
   def create_(creator_id, name, username) do
-    {:ok, channel} = GRPC.Stub.connect(org_url())
+    {:ok, channel} = Connection.connect(org_url())
 
     Metrics.benchmark("PipelinesAPI.organizations_client", ["create"], fn ->
       channel

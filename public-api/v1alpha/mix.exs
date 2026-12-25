@@ -40,10 +40,10 @@ defmodule PipelinesAPI.Mixfile do
   # Type "mix help deps" for more examples and options
   defp deps do
     [
-      {:grpc, "0.5.0-beta.1"},
+      {:grpc, "~> 0.9.0"},
       {:plug_cowboy, "~> 2.8.1"},
       {:plug, "~> 1.15.4", override: true},
-      {:protobuf, "~> 0.5.2", override: true},
+      {:protobuf, "~> 0.11.0"},
       {:cowboy, "~> 2.15.0", override: true},
       {:cowlib, "~> 2.16.1", override: true},
       {:ranch, "~> 1.8", override: true},
@@ -57,10 +57,9 @@ defmodule PipelinesAPI.Mixfile do
       {:lager, "~> 3.6"},
       {:scrivener_headers, "~> 3.2"},
       {:scrivener, "~> 2.7"},
-      {:util, github: "renderedtext/elixir-util"},
       {:wormhole, "~> 2.3", override: true},
       {:yaml_elixir, "~> 2.1"},
-      {:grpc_mock, github: "renderedtext/grpc-mock", only: [:dev, :test]},
+      {:grpc_mock, github: "renderedtext/grpc-mock", ref: "f91407c", only: [:dev, :test]},
       {:mix_test_watch, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ecto, "~> 3.12.0", only: [:dev, :test], runtime: false},
       {:ex_crypto, github: "ntrepid8/ex_crypto", ref: "0997a1aaebe701523c0a9b71d4acec4a1819354e"},

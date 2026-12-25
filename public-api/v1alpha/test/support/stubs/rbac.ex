@@ -195,7 +195,7 @@ defmodule Support.Stubs.RBAC do
       roles = DB.all(:rbac_roles)
 
       roles =
-        case InternalApi.RBAC.Scope.key(req.scope) do
+        case req.scope do
           :SCOPE_UNSPECIFIED ->
             roles
 

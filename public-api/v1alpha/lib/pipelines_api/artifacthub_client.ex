@@ -3,6 +3,7 @@ defmodule PipelinesAPI.ArtifactHubClient do
   Module is used for communication with ArtifactsHub service over gRPC.
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.{Log, Metrics, ToTuple}
   alias PipelinesAPI.Util.Map, as: MapUtil
 
@@ -15,7 +16,7 @@ defmodule PipelinesAPI.ArtifactHubClient do
     GetSignedURLRequest
   }
 
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
 
   require Logger
 
@@ -62,7 +63,7 @@ defmodule PipelinesAPI.ArtifactHubClient do
   defp describe(error), do: error
 
   def describe_(describe_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.artifacts_hub_client.grpc_client", ["describe"], fn ->
       channel
@@ -140,7 +141,7 @@ defmodule PipelinesAPI.ArtifactHubClient do
   defp update(error), do: error
 
   def update_(update_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.artifacts_hub_client.grpc_client", ["update"], fn ->
       channel
@@ -286,7 +287,7 @@ defmodule PipelinesAPI.ArtifactHubClient do
   end
 
   def list_path_(list_path_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.artifacts_hub_client.grpc_client", ["list_path"], fn ->
       channel
@@ -364,7 +365,7 @@ defmodule PipelinesAPI.ArtifactHubClient do
   end
 
   def get_signed_url_(signed_url_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.artifacts_hub_client.grpc_client", ["get_signed_url"], fn ->
       channel

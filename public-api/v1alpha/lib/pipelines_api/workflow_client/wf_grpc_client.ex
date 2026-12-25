@@ -3,6 +3,7 @@ defmodule PipelinesAPI.WorkflowClient.WFGrpcClient do
   Module is used for making gRPC calls to Workflow service.
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.ResponseValidation, as: Resp
   alias PipelinesAPI.Util.Log
 
@@ -31,7 +32,7 @@ defmodule PipelinesAPI.WorkflowClient.WFGrpcClient do
   def schedule(error), do: error
 
   def schedule_(schedule_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.router", ["schedule_snapshot"], fn ->
       channel
@@ -54,7 +55,7 @@ defmodule PipelinesAPI.WorkflowClient.WFGrpcClient do
   def terminate(error), do: error
 
   def terminate_(terminate_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.router", ["wf terminate"], fn ->
       channel
@@ -81,7 +82,7 @@ defmodule PipelinesAPI.WorkflowClient.WFGrpcClient do
   def reschedule(error), do: error
 
   def reschedule_(reschedule_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.router", ["reschedule"], fn ->
       channel
@@ -104,7 +105,7 @@ defmodule PipelinesAPI.WorkflowClient.WFGrpcClient do
   def describe(error), do: error
 
   def describe_(describe_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.ppl_client.grpc_client", ["describe"], fn ->
       channel

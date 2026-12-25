@@ -3,6 +3,7 @@ defmodule PipelinesAPI.PipelinesClient.GrpcClient do
   Module is used for making gRPC calls to Pipelines service.
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.Metrics
   alias InternalApi.Plumber.PipelineService
   alias PipelinesAPI.Util.Log
@@ -31,7 +32,7 @@ defmodule PipelinesAPI.PipelinesClient.GrpcClient do
   def describe(error), do: error
 
   def describe_(describe_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.ppl_client.grpc_client", ["describe"], fn ->
       channel
@@ -58,7 +59,7 @@ defmodule PipelinesAPI.PipelinesClient.GrpcClient do
   def terminate(error), do: error
 
   def terminate_(terminate_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.ppl_client.grpc_client", ["terminate"], fn ->
       channel
@@ -82,7 +83,7 @@ defmodule PipelinesAPI.PipelinesClient.GrpcClient do
   def list(error), do: error
 
   def list_(list_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.ppl_client.grpc_client", ["list"], fn ->
       channel
@@ -112,7 +113,7 @@ defmodule PipelinesAPI.PipelinesClient.GrpcClient do
   def get_project_id(error), do: error
 
   def get_project_id_(get_project_id_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.ppl_client.grpc_client", ["get_project_id"], fn ->
       channel
@@ -142,7 +143,7 @@ defmodule PipelinesAPI.PipelinesClient.GrpcClient do
   def describe_topology(error), do: error
 
   def describe_topology_(describe_topology_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.ppl_client.grpc_client", ["describe_topology"], fn ->
       channel
@@ -167,7 +168,7 @@ defmodule PipelinesAPI.PipelinesClient.GrpcClient do
   def partial_rebuild(error), do: error
 
   def partial_rebuild_(partial_rebuild_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.ppl_client.grpc_client", ["partial_rebuild"], fn ->
       channel
@@ -195,7 +196,7 @@ defmodule PipelinesAPI.PipelinesClient.GrpcClient do
   def validate_yaml(error), do: error
 
   def validate_yaml_(validate_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.ppl_client.grpc_client", ["validate_yaml"], fn ->
       channel
@@ -216,7 +217,7 @@ defmodule PipelinesAPI.PipelinesClient.GrpcClient do
   end
 
   def version_(version_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     channel
     |> PipelineService.Stub.version(version_request, opts())

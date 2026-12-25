@@ -5,13 +5,14 @@ defmodule PipelinesAPI.UserApiClient do
 
   require Logger
 
+  alias PipelinesAPI.Grpc.Connection
   alias InternalApi.User.DescribeManyRequest
   alias InternalApi.User.DescribeByEmailRequest
   alias InternalApi.User.DescribeByRepositoryProviderRequest
   alias InternalApi.User.RepositoryProvider
   alias InternalApi.User.UserService.Stub
   alias PipelinesAPI.Util.{Metrics, ToTuple}
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
 
   defp url(), do: System.get_env("USER_API_URL")
 
@@ -104,7 +105,7 @@ defmodule PipelinesAPI.UserApiClient do
   end
 
   def call_api(request, method) do
-    {:ok, channel} = url() |> GRPC.Stub.connect()
+    {:ok, channel} = url() |> Connection.connect()
     apply(Stub, method, [channel, request, [timeout: @wormhole_timeout]])
   end
 end

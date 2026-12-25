@@ -3,7 +3,7 @@ defmodule PipelinesAPI.GoferClient.ResponseFormatter.Test do
 
   alias PipelinesAPI.GoferClient.ResponseFormatter
   alias InternalApi.Gofer.TriggerResponse
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
 
   test "process_trigger_response() returns {:ok, msg} when given valid params" do
     response = trigger_response(:OK, "Everything OK")

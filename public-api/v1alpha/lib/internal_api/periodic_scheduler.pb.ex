@@ -1,28 +1,77 @@
+defmodule InternalApi.PeriodicScheduler.ListOrder do
+  @moduledoc false
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.PeriodicScheduler.ListOrder",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:BY_NAME_ASC, 0)
+  field(:BY_CREATION_DATE_DESC, 1)
+end
+
+defmodule InternalApi.PeriodicScheduler.PersistRequest.ScheduleState do
+  @moduledoc false
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.PeriodicScheduler.PersistRequest.ScheduleState",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:UNCHANGED, 0)
+  field(:ACTIVE, 1)
+  field(:PAUSED, 2)
+end
+
+defmodule InternalApi.PeriodicScheduler.HistoryRequest.CursorType do
+  @moduledoc false
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.PeriodicScheduler.HistoryRequest.CursorType",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:FIRST, 0)
+  field(:AFTER, 1)
+  field(:BEFORE, 2)
+end
+
+defmodule InternalApi.PeriodicScheduler.ListKeysetRequest.Direction do
+  @moduledoc false
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.PeriodicScheduler.ListKeysetRequest.Direction",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:NEXT, 0)
+  field(:PREV, 1)
+end
+
 defmodule InternalApi.PeriodicScheduler.ApplyRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          requester_id: String.t(),
-          organization_id: String.t(),
-          yml_definition: String.t()
-        }
-  defstruct [:requester_id, :organization_id, :yml_definition]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.ApplyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:requester_id, 1, type: :string)
-  field(:organization_id, 2, type: :string)
-  field(:yml_definition, 3, type: :string)
+  field(:requester_id, 1, type: :string, json_name: "requesterId")
+  field(:organization_id, 2, type: :string, json_name: "organizationId")
+  field(:yml_definition, 3, type: :string, json_name: "ymlDefinition")
 end
 
 defmodule InternalApi.PeriodicScheduler.ApplyResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t(),
-          id: String.t()
-        }
-  defstruct [:status, :id]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.ApplyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
   field(:id, 2, type: :string)
@@ -30,78 +79,41 @@ end
 
 defmodule InternalApi.PeriodicScheduler.PersistRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t(),
-          name: String.t(),
-          description: String.t(),
-          recurring: boolean,
-          state: integer,
-          organization_id: String.t(),
-          project_name: String.t(),
-          requester_id: String.t(),
-          reference: String.t(),
-          pipeline_file: String.t(),
-          at: String.t(),
-          parameters: [InternalApi.PeriodicScheduler.Periodic.Parameter.t()],
-          project_id: String.t(),
-          skip_scheduled_run_notifications: boolean,
-          skip_manual_run_notifications: boolean
-        }
-  defstruct [
-    :id,
-    :name,
-    :description,
-    :recurring,
-    :state,
-    :organization_id,
-    :project_name,
-    :requester_id,
-    :reference,
-    :pipeline_file,
-    :at,
-    :parameters,
-    :project_id,
-    :skip_scheduled_run_notifications,
-    :skip_manual_run_notifications
-  ]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.PersistRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
   field(:description, 3, type: :string)
   field(:recurring, 4, type: :bool)
   field(:state, 5, type: InternalApi.PeriodicScheduler.PersistRequest.ScheduleState, enum: true)
-  field(:organization_id, 6, type: :string)
-  field(:project_name, 7, type: :string)
-  field(:requester_id, 8, type: :string)
+  field(:organization_id, 6, type: :string, json_name: "organizationId")
+  field(:project_name, 7, type: :string, json_name: "projectName")
+  field(:requester_id, 8, type: :string, json_name: "requesterId")
   field(:reference, 9, type: :string)
-  field(:pipeline_file, 10, type: :string)
+  field(:pipeline_file, 10, type: :string, json_name: "pipelineFile")
   field(:at, 11, type: :string)
   field(:parameters, 12, repeated: true, type: InternalApi.PeriodicScheduler.Periodic.Parameter)
-  field(:project_id, 13, type: :string)
-  field(:skip_scheduled_run_notifications, 14, type: :bool)
-  field(:skip_manual_run_notifications, 15, type: :bool)
-end
+  field(:project_id, 13, type: :string, json_name: "projectId")
 
-defmodule InternalApi.PeriodicScheduler.PersistRequest.ScheduleState do
-  @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+  field(:skip_scheduled_run_notifications, 14,
+    type: :bool,
+    json_name: "skipScheduledRunNotifications"
+  )
 
-  field(:UNCHANGED, 0)
-  field(:ACTIVE, 1)
-  field(:PAUSED, 2)
+  field(:skip_manual_run_notifications, 15, type: :bool, json_name: "skipManualRunNotifications")
 end
 
 defmodule InternalApi.PeriodicScheduler.PersistResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t(),
-          periodic: InternalApi.PeriodicScheduler.Periodic.t()
-        }
-  defstruct [:status, :periodic]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.PersistResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
   field(:periodic, 2, type: InternalApi.PeriodicScheduler.Periodic)
@@ -109,13 +121,11 @@ end
 
 defmodule InternalApi.PeriodicScheduler.PauseRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t(),
-          requester: String.t()
-        }
-  defstruct [:id, :requester]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.PauseRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 1, type: :string)
   field(:requester, 2, type: :string)
@@ -123,25 +133,22 @@ end
 
 defmodule InternalApi.PeriodicScheduler.PauseResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t()
-        }
-  defstruct [:status]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.PauseResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
 end
 
 defmodule InternalApi.PeriodicScheduler.UnpauseRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t(),
-          requester: String.t()
-        }
-  defstruct [:id, :requester]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.UnpauseRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 1, type: :string)
   field(:requester, 2, type: :string)
@@ -149,47 +156,42 @@ end
 
 defmodule InternalApi.PeriodicScheduler.UnpauseResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t()
-        }
-  defstruct [:status]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.UnpauseResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
 end
 
 defmodule InternalApi.PeriodicScheduler.RunNowRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t(),
-          requester: String.t(),
-          reference: String.t(),
-          pipeline_file: String.t(),
-          parameter_values: [InternalApi.PeriodicScheduler.ParameterValue.t()]
-        }
-  defstruct [:id, :requester, :reference, :pipeline_file, :parameter_values]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.RunNowRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 1, type: :string)
   field(:requester, 2, type: :string)
   field(:reference, 3, type: :string)
-  field(:pipeline_file, 4, type: :string)
-  field(:parameter_values, 5, repeated: true, type: InternalApi.PeriodicScheduler.ParameterValue)
+  field(:pipeline_file, 4, type: :string, json_name: "pipelineFile")
+
+  field(:parameter_values, 5,
+    repeated: true,
+    type: InternalApi.PeriodicScheduler.ParameterValue,
+    json_name: "parameterValues"
+  )
 end
 
 defmodule InternalApi.PeriodicScheduler.RunNowResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t(),
-          periodic: InternalApi.PeriodicScheduler.Periodic.t(),
-          triggers: [InternalApi.PeriodicScheduler.Trigger.t()],
-          trigger: InternalApi.PeriodicScheduler.Trigger.t()
-        }
-  defstruct [:status, :periodic, :triggers, :trigger]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.RunNowResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
   field(:periodic, 2, type: InternalApi.PeriodicScheduler.Periodic)
@@ -199,185 +201,112 @@ end
 
 defmodule InternalApi.PeriodicScheduler.DescribeRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t()
-        }
-  defstruct [:id]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 1, type: :string)
 end
 
 defmodule InternalApi.PeriodicScheduler.DescribeResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t(),
-          periodic: InternalApi.PeriodicScheduler.Periodic.t(),
-          triggers: [InternalApi.PeriodicScheduler.Trigger.t()]
-        }
-  defstruct [:status, :periodic, :triggers]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
   field(:periodic, 2, type: InternalApi.PeriodicScheduler.Periodic)
   field(:triggers, 3, repeated: true, type: InternalApi.PeriodicScheduler.Trigger)
 end
 
-defmodule InternalApi.PeriodicScheduler.Periodic do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          id: String.t(),
-          name: String.t(),
-          project_id: String.t(),
-          reference: String.t(),
-          at: String.t(),
-          pipeline_file: String.t(),
-          requester_id: String.t(),
-          updated_at: Google.Protobuf.Timestamp.t(),
-          suspended: boolean,
-          paused: boolean,
-          pause_toggled_by: String.t(),
-          pause_toggled_at: Google.Protobuf.Timestamp.t(),
-          inserted_at: Google.Protobuf.Timestamp.t(),
-          recurring: boolean,
-          parameters: [InternalApi.PeriodicScheduler.Periodic.Parameter.t()],
-          description: String.t(),
-          organization_id: String.t(),
-          skip_scheduled_run_notifications: boolean,
-          skip_manual_run_notifications: boolean
-        }
-  defstruct [
-    :id,
-    :name,
-    :project_id,
-    :reference,
-    :at,
-    :pipeline_file,
-    :requester_id,
-    :updated_at,
-    :suspended,
-    :paused,
-    :pause_toggled_by,
-    :pause_toggled_at,
-    :inserted_at,
-    :recurring,
-    :parameters,
-    :description,
-    :organization_id,
-    :skip_scheduled_run_notifications,
-    :skip_manual_run_notifications
-  ]
-
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:project_id, 3, type: :string)
-  field(:reference, 4, type: :string)
-  field(:at, 5, type: :string)
-  field(:pipeline_file, 6, type: :string)
-  field(:requester_id, 7, type: :string)
-  field(:updated_at, 8, type: Google.Protobuf.Timestamp)
-  field(:suspended, 9, type: :bool)
-  field(:paused, 10, type: :bool)
-  field(:pause_toggled_by, 11, type: :string)
-  field(:pause_toggled_at, 12, type: Google.Protobuf.Timestamp)
-  field(:inserted_at, 13, type: Google.Protobuf.Timestamp)
-  field(:recurring, 14, type: :bool)
-  field(:parameters, 15, repeated: true, type: InternalApi.PeriodicScheduler.Periodic.Parameter)
-  field(:description, 16, type: :string)
-  field(:organization_id, 17, type: :string)
-  field(:skip_scheduled_run_notifications, 18, type: :bool)
-  field(:skip_manual_run_notifications, 19, type: :bool)
-end
-
 defmodule InternalApi.PeriodicScheduler.Periodic.Parameter do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          name: String.t(),
-          required: boolean,
-          description: String.t(),
-          default_value: String.t(),
-          options: [String.t()],
-          regex_pattern: String.t(),
-          validate_input_format: boolean
-        }
-  defstruct [
-    :name,
-    :required,
-    :description,
-    :default_value,
-    :options,
-    :regex_pattern,
-    :validate_input_format
-  ]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.Periodic.Parameter",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:required, 2, type: :bool)
   field(:description, 3, type: :string)
-  field(:default_value, 4, type: :string)
+  field(:default_value, 4, type: :string, json_name: "defaultValue")
   field(:options, 5, repeated: true, type: :string)
-  field(:regex_pattern, 6, type: :string)
-  field(:validate_input_format, 7, type: :bool)
+  field(:regex_pattern, 6, type: :string, json_name: "regexPattern")
+  field(:validate_input_format, 7, type: :bool, json_name: "validateInputFormat")
+end
+
+defmodule InternalApi.PeriodicScheduler.Periodic do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.Periodic",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:id, 1, type: :string)
+  field(:name, 2, type: :string)
+  field(:project_id, 3, type: :string, json_name: "projectId")
+  field(:reference, 4, type: :string)
+  field(:at, 5, type: :string)
+  field(:pipeline_file, 6, type: :string, json_name: "pipelineFile")
+  field(:requester_id, 7, type: :string, json_name: "requesterId")
+  field(:updated_at, 8, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
+  field(:suspended, 9, type: :bool)
+  field(:paused, 10, type: :bool)
+  field(:pause_toggled_by, 11, type: :string, json_name: "pauseToggledBy")
+  field(:pause_toggled_at, 12, type: Google.Protobuf.Timestamp, json_name: "pauseToggledAt")
+  field(:inserted_at, 13, type: Google.Protobuf.Timestamp, json_name: "insertedAt")
+  field(:recurring, 14, type: :bool)
+  field(:parameters, 15, repeated: true, type: InternalApi.PeriodicScheduler.Periodic.Parameter)
+  field(:description, 16, type: :string)
+  field(:organization_id, 17, type: :string, json_name: "organizationId")
+
+  field(:skip_scheduled_run_notifications, 18,
+    type: :bool,
+    json_name: "skipScheduledRunNotifications"
+  )
+
+  field(:skip_manual_run_notifications, 19, type: :bool, json_name: "skipManualRunNotifications")
 end
 
 defmodule InternalApi.PeriodicScheduler.Trigger do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          triggered_at: Google.Protobuf.Timestamp.t(),
-          project_id: String.t(),
-          reference: String.t(),
-          pipeline_file: String.t(),
-          scheduling_status: String.t(),
-          scheduled_workflow_id: String.t(),
-          scheduled_at: Google.Protobuf.Timestamp.t(),
-          error_description: String.t(),
-          run_now_requester_id: String.t(),
-          periodic_id: String.t(),
-          parameter_values: [InternalApi.PeriodicScheduler.ParameterValue.t()]
-        }
-  defstruct [
-    :triggered_at,
-    :project_id,
-    :reference,
-    :pipeline_file,
-    :scheduling_status,
-    :scheduled_workflow_id,
-    :scheduled_at,
-    :error_description,
-    :run_now_requester_id,
-    :periodic_id,
-    :parameter_values
-  ]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.Trigger",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:triggered_at, 1, type: Google.Protobuf.Timestamp)
-  field(:project_id, 2, type: :string)
+  field(:triggered_at, 1, type: Google.Protobuf.Timestamp, json_name: "triggeredAt")
+  field(:project_id, 2, type: :string, json_name: "projectId")
   field(:reference, 3, type: :string)
-  field(:pipeline_file, 4, type: :string)
-  field(:scheduling_status, 5, type: :string)
-  field(:scheduled_workflow_id, 6, type: :string)
-  field(:scheduled_at, 7, type: Google.Protobuf.Timestamp)
-  field(:error_description, 8, type: :string)
-  field(:run_now_requester_id, 9, type: :string)
-  field(:periodic_id, 10, type: :string)
-  field(:parameter_values, 11, repeated: true, type: InternalApi.PeriodicScheduler.ParameterValue)
+  field(:pipeline_file, 4, type: :string, json_name: "pipelineFile")
+  field(:scheduling_status, 5, type: :string, json_name: "schedulingStatus")
+  field(:scheduled_workflow_id, 6, type: :string, json_name: "scheduledWorkflowId")
+  field(:scheduled_at, 7, type: Google.Protobuf.Timestamp, json_name: "scheduledAt")
+  field(:error_description, 8, type: :string, json_name: "errorDescription")
+  field(:run_now_requester_id, 9, type: :string, json_name: "runNowRequesterId")
+  field(:periodic_id, 10, type: :string, json_name: "periodicId")
+
+  field(:parameter_values, 11,
+    repeated: true,
+    type: InternalApi.PeriodicScheduler.ParameterValue,
+    json_name: "parameterValues"
+  )
 end
 
 defmodule InternalApi.PeriodicScheduler.ParameterValue do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          name: String.t(),
-          value: String.t()
-        }
-  defstruct [:name, :value]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.ParameterValue",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:name, 1, type: :string)
   field(:value, 2, type: :string)
@@ -385,158 +314,119 @@ end
 
 defmodule InternalApi.PeriodicScheduler.LatestTriggersRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          periodic_ids: [String.t()]
-        }
-  defstruct [:periodic_ids]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.LatestTriggersRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:periodic_ids, 1, repeated: true, type: :string)
+  field(:periodic_ids, 1, repeated: true, type: :string, json_name: "periodicIds")
 end
 
 defmodule InternalApi.PeriodicScheduler.LatestTriggersResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t(),
-          triggers: [InternalApi.PeriodicScheduler.Trigger.t()]
-        }
-  defstruct [:status, :triggers]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.LatestTriggersResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
   field(:triggers, 2, repeated: true, type: InternalApi.PeriodicScheduler.Trigger)
-end
-
-defmodule InternalApi.PeriodicScheduler.HistoryRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          periodic_id: String.t(),
-          cursor_type: integer,
-          cursor_value: non_neg_integer,
-          filters: InternalApi.PeriodicScheduler.HistoryRequest.Filters.t()
-        }
-  defstruct [:periodic_id, :cursor_type, :cursor_value, :filters]
-
-  field(:periodic_id, 1, type: :string)
-
-  field(:cursor_type, 2, type: InternalApi.PeriodicScheduler.HistoryRequest.CursorType, enum: true)
-
-  field(:cursor_value, 3, type: :uint64)
-  field(:filters, 4, type: InternalApi.PeriodicScheduler.HistoryRequest.Filters)
 end
 
 defmodule InternalApi.PeriodicScheduler.HistoryRequest.Filters do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          branch_name: String.t(),
-          pipeline_file: String.t(),
-          triggered_by: String.t()
-        }
-  defstruct [:branch_name, :pipeline_file, :triggered_by]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.HistoryRequest.Filters",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:branch_name, 1, type: :string)
-  field(:pipeline_file, 2, type: :string)
-  field(:triggered_by, 3, type: :string)
+  field(:branch_name, 1, type: :string, json_name: "branchName")
+  field(:pipeline_file, 2, type: :string, json_name: "pipelineFile")
+  field(:triggered_by, 3, type: :string, json_name: "triggeredBy")
 end
 
-defmodule InternalApi.PeriodicScheduler.HistoryRequest.CursorType do
+defmodule InternalApi.PeriodicScheduler.HistoryRequest do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
 
-  field(:FIRST, 0)
-  field(:AFTER, 1)
-  field(:BEFORE, 2)
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.HistoryRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:periodic_id, 1, type: :string, json_name: "periodicId")
+
+  field(:cursor_type, 2,
+    type: InternalApi.PeriodicScheduler.HistoryRequest.CursorType,
+    json_name: "cursorType",
+    enum: true
+  )
+
+  field(:cursor_value, 3, type: :uint64, json_name: "cursorValue")
+  field(:filters, 4, type: InternalApi.PeriodicScheduler.HistoryRequest.Filters)
 end
 
 defmodule InternalApi.PeriodicScheduler.HistoryResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t(),
-          triggers: [InternalApi.PeriodicScheduler.Trigger.t()],
-          cursor_before: non_neg_integer,
-          cursor_after: non_neg_integer
-        }
-  defstruct [:status, :triggers, :cursor_before, :cursor_after]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.HistoryResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
   field(:triggers, 2, repeated: true, type: InternalApi.PeriodicScheduler.Trigger)
-  field(:cursor_before, 3, type: :uint64)
-  field(:cursor_after, 4, type: :uint64)
+  field(:cursor_before, 3, type: :uint64, json_name: "cursorBefore")
+  field(:cursor_after, 4, type: :uint64, json_name: "cursorAfter")
 end
 
 defmodule InternalApi.PeriodicScheduler.ListRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          organization_id: String.t(),
-          project_id: String.t(),
-          requester_id: String.t(),
-          page: integer,
-          page_size: integer,
-          order: integer,
-          query: String.t()
-        }
-  defstruct [:organization_id, :project_id, :requester_id, :page, :page_size, :order, :query]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.ListRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:organization_id, 1, type: :string)
-  field(:project_id, 2, type: :string)
-  field(:requester_id, 3, type: :string)
+  field(:organization_id, 1, type: :string, json_name: "organizationId")
+  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:requester_id, 3, type: :string, json_name: "requesterId")
   field(:page, 4, type: :int32)
-  field(:page_size, 5, type: :int32)
+  field(:page_size, 5, type: :int32, json_name: "pageSize")
   field(:order, 6, type: InternalApi.PeriodicScheduler.ListOrder, enum: true)
   field(:query, 7, type: :string)
 end
 
 defmodule InternalApi.PeriodicScheduler.ListResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t(),
-          periodics: [InternalApi.PeriodicScheduler.Periodic.t()],
-          page_number: integer,
-          page_size: integer,
-          total_entries: integer,
-          total_pages: integer
-        }
-  defstruct [:status, :periodics, :page_number, :page_size, :total_entries, :total_pages]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.ListResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
   field(:periodics, 2, repeated: true, type: InternalApi.PeriodicScheduler.Periodic)
-  field(:page_number, 3, type: :int32)
-  field(:page_size, 4, type: :int32)
-  field(:total_entries, 5, type: :int32)
-  field(:total_pages, 6, type: :int32)
+  field(:page_number, 3, type: :int32, json_name: "pageNumber")
+  field(:page_size, 4, type: :int32, json_name: "pageSize")
+  field(:total_entries, 5, type: :int32, json_name: "totalEntries")
+  field(:total_pages, 6, type: :int32, json_name: "totalPages")
 end
 
 defmodule InternalApi.PeriodicScheduler.ListKeysetRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          organization_id: String.t(),
-          project_id: String.t(),
-          page_token: String.t(),
-          page_size: integer,
-          direction: integer,
-          order: integer,
-          query: String.t()
-        }
-  defstruct [:organization_id, :project_id, :page_token, :page_size, :direction, :order, :query]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.ListKeysetRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:organization_id, 1, type: :string)
-  field(:project_id, 2, type: :string)
-  field(:page_token, 3, type: :string)
-  field(:page_size, 4, type: :int32)
+  field(:organization_id, 1, type: :string, json_name: "organizationId")
+  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:page_token, 3, type: :string, json_name: "pageToken")
+  field(:page_size, 4, type: :int32, json_name: "pageSize")
 
   field(:direction, 5, type: InternalApi.PeriodicScheduler.ListKeysetRequest.Direction, enum: true)
 
@@ -544,43 +434,28 @@ defmodule InternalApi.PeriodicScheduler.ListKeysetRequest do
   field(:query, 7, type: :string)
 end
 
-defmodule InternalApi.PeriodicScheduler.ListKeysetRequest.Direction do
-  @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
-
-  field(:NEXT, 0)
-  field(:PREV, 1)
-end
-
 defmodule InternalApi.PeriodicScheduler.ListKeysetResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t(),
-          periodics: [InternalApi.PeriodicScheduler.Periodic.t()],
-          next_page_token: String.t(),
-          prev_page_token: String.t(),
-          page_size: integer
-        }
-  defstruct [:status, :periodics, :next_page_token, :prev_page_token, :page_size]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.ListKeysetResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
   field(:periodics, 2, repeated: true, type: InternalApi.PeriodicScheduler.Periodic)
-  field(:next_page_token, 3, type: :string)
-  field(:prev_page_token, 4, type: :string)
-  field(:page_size, 5, type: :int32)
+  field(:next_page_token, 3, type: :string, json_name: "nextPageToken")
+  field(:prev_page_token, 4, type: :string, json_name: "prevPageToken")
+  field(:page_size, 5, type: :int32, json_name: "pageSize")
 end
 
 defmodule InternalApi.PeriodicScheduler.DeleteRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t(),
-          requester: String.t()
-        }
-  defstruct [:id, :requester]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.DeleteRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 1, type: :string)
   field(:requester, 4, type: :string)
@@ -588,119 +463,67 @@ end
 
 defmodule InternalApi.PeriodicScheduler.DeleteResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t()
-        }
-  defstruct [:status]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.DeleteResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
 end
 
 defmodule InternalApi.PeriodicScheduler.GetProjectIdRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          periodic_id: String.t(),
-          project_name: String.t(),
-          organization_id: String.t()
-        }
-  defstruct [:periodic_id, :project_name, :organization_id]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.GetProjectIdRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:periodic_id, 1, type: :string)
-  field(:project_name, 2, type: :string)
-  field(:organization_id, 3, type: :string)
+  field(:periodic_id, 1, type: :string, json_name: "periodicId")
+  field(:project_name, 2, type: :string, json_name: "projectName")
+  field(:organization_id, 3, type: :string, json_name: "organizationId")
 end
 
 defmodule InternalApi.PeriodicScheduler.GetProjectIdResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t(),
-          project_id: String.t()
-        }
-  defstruct [:status, :project_id]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.GetProjectIdResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
-  field(:project_id, 2, type: :string)
+  field(:project_id, 2, type: :string, json_name: "projectId")
 end
 
 defmodule InternalApi.PeriodicScheduler.VersionRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  defstruct []
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.VersionRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.PeriodicScheduler.VersionResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          version: String.t()
-        }
-  defstruct [:version]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.VersionResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:version, 1, type: :string)
 end
 
-defmodule InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          organization_id: String.t(),
-          project_id: String.t(),
-          requester_id: String.t(),
-          periodics: [
-            InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest.PeriodicDefinition.t()
-          ]
-        }
-  defstruct [:organization_id, :project_id, :requester_id, :periodics]
-
-  field(:organization_id, 1, type: :string)
-  field(:project_id, 2, type: :string)
-  field(:requester_id, 3, type: :string)
-
-  field(:periodics, 4,
-    repeated: true,
-    type: InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest.PeriodicDefinition
-  )
-end
-
 defmodule InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest.PeriodicDefinition do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t(),
-          name: String.t(),
-          description: String.t(),
-          recurring: boolean,
-          reference: String.t(),
-          at: String.t(),
-          pipeline_file: String.t(),
-          parameters: [InternalApi.PeriodicScheduler.Periodic.Parameter.t()],
-          state: integer,
-          skip_scheduled_run_notifications: boolean,
-          skip_manual_run_notifications: boolean
-        }
-  defstruct [
-    :id,
-    :name,
-    :description,
-    :recurring,
-    :reference,
-    :at,
-    :pipeline_file,
-    :parameters,
-    :state,
-    :skip_scheduled_run_notifications,
-    :skip_manual_run_notifications
-  ]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest.PeriodicDefinition",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -708,40 +531,55 @@ defmodule InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest.PeriodicDefini
   field(:recurring, 4, type: :bool)
   field(:reference, 5, type: :string)
   field(:at, 6, type: :string)
-  field(:pipeline_file, 7, type: :string)
+  field(:pipeline_file, 7, type: :string, json_name: "pipelineFile")
   field(:parameters, 8, repeated: true, type: InternalApi.PeriodicScheduler.Periodic.Parameter)
   field(:state, 9, type: InternalApi.PeriodicScheduler.PersistRequest.ScheduleState, enum: true)
-  field(:skip_scheduled_run_notifications, 10, type: :bool)
-  field(:skip_manual_run_notifications, 11, type: :bool)
+
+  field(:skip_scheduled_run_notifications, 10,
+    type: :bool,
+    json_name: "skipScheduledRunNotifications"
+  )
+
+  field(:skip_manual_run_notifications, 11, type: :bool, json_name: "skipManualRunNotifications")
+end
+
+defmodule InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:organization_id, 1, type: :string, json_name: "organizationId")
+  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:requester_id, 3, type: :string, json_name: "requesterId")
+
+  field(:periodics, 4,
+    repeated: true,
+    type: InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest.PeriodicDefinition
+  )
 end
 
 defmodule InternalApi.PeriodicScheduler.BulkUpsertAndPruneResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          status: InternalApi.Status.t(),
-          upserted: [InternalApi.PeriodicScheduler.Periodic.t()],
-          deleted_ids: [String.t()]
-        }
-  defstruct [:status, :upserted, :deleted_ids]
+  use Protobuf,
+    full_name: "InternalApi.PeriodicScheduler.BulkUpsertAndPruneResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
   field(:upserted, 2, repeated: true, type: InternalApi.PeriodicScheduler.Periodic)
-  field(:deleted_ids, 3, repeated: true, type: :string)
-end
-
-defmodule InternalApi.PeriodicScheduler.ListOrder do
-  @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
-
-  field(:BY_NAME_ASC, 0)
-  field(:BY_CREATION_DATE_DESC, 1)
+  field(:deleted_ids, 3, repeated: true, type: :string, json_name: "deletedIds")
 end
 
 defmodule InternalApi.PeriodicScheduler.PeriodicService.Service do
   @moduledoc false
-  use GRPC.Service, name: "InternalApi.PeriodicScheduler.PeriodicService"
+
+  use GRPC.Service,
+    name: "InternalApi.PeriodicScheduler.PeriodicService",
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc(
     :Apply,
@@ -830,5 +668,6 @@ end
 
 defmodule InternalApi.PeriodicScheduler.PeriodicService.Stub do
   @moduledoc false
+
   use GRPC.Stub, service: InternalApi.PeriodicScheduler.PeriodicService.Service
 end

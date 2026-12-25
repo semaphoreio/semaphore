@@ -17,7 +17,7 @@ defmodule PipelinesAPI.SecretClient.ResponseFormatter do
   def process_key_response(response), do: process_key_response_(response)
 
   defp process_key_response_({:ok, key_response}) do
-    Util.Proto.to_map(key_response)
+    PipelinesAPI.Util.Proto.to_map(key_response)
   end
 
   defp process_key_response_({:error, response}), do: {:error, response}
@@ -25,7 +25,7 @@ defmodule PipelinesAPI.SecretClient.ResponseFormatter do
   defp process_key_response_(_error), do: ToTuple.internal_error("internal error")
 
   def process_describe_response({:ok, response}) do
-    case Util.Proto.to_map(response) do
+    case PipelinesAPI.Util.Proto.to_map(response) do
       {:ok, response_map} ->
         process_describe_response_(response_map)
 

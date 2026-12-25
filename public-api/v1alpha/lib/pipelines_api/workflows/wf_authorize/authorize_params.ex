@@ -2,10 +2,11 @@ defmodule PipelinesAPI.Workflows.WfAuthorize.AuthorizeParams do
   @moduledoc false
 
   use Plug.Builder
+  alias PipelinesAPI.Grpc.Connection
   alias InternalApi.PlumberWF.WorkflowService
   alias InternalApi.PlumberWF.DescribeRequest
   alias Plug.Conn
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
 
   defp url(), do: System.get_env("PPL_GRPC_URL")
   defp opts(), do: [{:timeout, Application.get_env(:pipelines_api, :grpc_timeout)}]
@@ -15,7 +16,7 @@ defmodule PipelinesAPI.Workflows.WfAuthorize.AuthorizeParams do
   def get_initial_ppl_id(conn, opts) do
     if resolve_from_workflow?(conn, opts) do
       describe_request = %{wf_id: conn.params["wf_id"]} |> DescribeRequest.new()
-      {:ok, channel} = GRPC.Stub.connect(url())
+      {:ok, channel} = Connection.connect(url())
       {:ok, describe_resp} = channel |> WorkflowService.Stub.describe(describe_request, opts())
       {:ok, %{status: %{code: code}, workflow: workflow}} = describe_resp |> Proto.to_map()
 

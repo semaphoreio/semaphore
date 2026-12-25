@@ -1,5 +1,6 @@
 defmodule PipelinesAPI.GuardClient.GrpcClient do
   @moduledoc false
+  alias PipelinesAPI.Grpc.Connection
   alias InternalApi.Guard.Guard, as: GuardService
   alias PipelinesAPI.Util.{Log, Metrics, ToTuple}
 
@@ -28,7 +29,7 @@ defmodule PipelinesAPI.GuardClient.GrpcClient do
   def invite_collaborators(error), do: error
 
   def invite_collaborators_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.guard_client.grpc_client", ["invite_collaborators"], fn ->
       channel
@@ -37,7 +38,8 @@ defmodule PipelinesAPI.GuardClient.GrpcClient do
     end)
   end
 
-  defp process_response({:ok, response}, _action), do: response |> Util.Proto.to_map()
+  defp process_response({:ok, response}, _action),
+    do: response |> PipelinesAPI.Util.Proto.to_map()
 
   defp process_response(
          {:error, %GRPC.RPCError{message: message, status: status}},

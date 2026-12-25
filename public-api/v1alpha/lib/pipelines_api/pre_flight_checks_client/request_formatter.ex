@@ -17,7 +17,7 @@ defmodule PipelinesAPI.PreFlightChecksClient.RequestFormatter do
       organization_id: org_id(conn),
       project_id: project_id(params)
     }
-    |> Util.Proto.deep_new(DescribeRequest)
+    |> PipelinesAPI.Util.Proto.deep_new(DescribeRequest)
   catch
     error -> error
   end
@@ -33,7 +33,7 @@ defmodule PipelinesAPI.PreFlightChecksClient.RequestFormatter do
       requester_id: requester_id(conn),
       pre_flight_checks: pre_flight_checks(params)
     }
-    |> Util.Proto.deep_new(ApplyRequest)
+    |> PipelinesAPI.Util.Proto.deep_new(ApplyRequest)
   catch
     error -> error
   end
@@ -50,7 +50,7 @@ defmodule PipelinesAPI.PreFlightChecksClient.RequestFormatter do
       project_id: project_id(params),
       requester_id: requester_id(conn)
     }
-    |> Util.Proto.deep_new(DestroyRequest)
+    |> PipelinesAPI.Util.Proto.deep_new(DestroyRequest)
   catch
     error -> error
   end

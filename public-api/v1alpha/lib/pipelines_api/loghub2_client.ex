@@ -3,6 +3,7 @@ defmodule PipelinesAPI.Loghub2Client do
   Module is used for fetching logs for self-hosted jobs from loghub2
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.{Metrics, ToTuple}
   alias InternalApi.Loghub2.GenerateTokenRequest
   alias InternalApi.Loghub2.TokenType
@@ -54,7 +55,7 @@ defmodule PipelinesAPI.Loghub2Client do
   defp grpc_call(error), do: error
 
   def do_generate_token(request) do
-    {:ok, channel} = url() |> GRPC.Stub.connect()
+    {:ok, channel} = url() |> Connection.connect()
 
     InternalApi.Loghub2.Loghub2.Stub.generate_token(channel, request, timeout: @wormhole_timeout)
   end

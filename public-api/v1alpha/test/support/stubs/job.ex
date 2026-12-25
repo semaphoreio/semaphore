@@ -2,7 +2,7 @@ defmodule Support.Stubs.Job do
   alias Support.Stubs.DB
   alias Google.Protobuf.Timestamp
   alias InternalApi.ServerFarm.Job.Job, as: JobGRPC
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
 
   require Logger
 

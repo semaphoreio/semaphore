@@ -30,7 +30,7 @@ defmodule Router.Deployments.CommonTest do
 
       assert {:ok, encrypted_data} = Common.encrypt_data(secret_data, {key_id, public_key})
       assert {:ok, decrypted_data} = StubKeys.decrypt(encrypted_data)
-      assert ^secret_data = Util.Proto.to_map!(decrypted_data)
+      assert ^secret_data = PipelinesAPI.Util.Proto.to_map!(decrypted_data)
     end
 
     test "when key is corrupted then returns error" do

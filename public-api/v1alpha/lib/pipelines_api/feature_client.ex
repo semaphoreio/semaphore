@@ -5,7 +5,8 @@ defmodule PipelinesAPI.FeatureClient do
 
   use Plug.Builder
 
-  alias Util.Proto
+  alias PipelinesAPI.Grpc.Connection
+  alias PipelinesAPI.Util.Proto
 
   alias InternalApi.Feature.{
     ListOrganizationFeaturesRequest,
@@ -50,12 +51,12 @@ defmodule PipelinesAPI.FeatureClient do
   end
 
   def get_organization_features_(org_id) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.feature_client", ["get_organization_features"], fn ->
       channel
       |> FeatureService.Stub.list_organization_features(
-        Util.Proto.deep_new!(%{org_id: org_id}, ListOrganizationFeaturesRequest),
+        PipelinesAPI.Util.Proto.deep_new!(%{org_id: org_id}, ListOrganizationFeaturesRequest),
         opts()
       )
     end)

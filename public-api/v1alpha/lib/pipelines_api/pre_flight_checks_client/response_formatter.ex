@@ -10,7 +10,7 @@ defmodule PipelinesAPI.PreFlightChecksClient.ResponseFormatter do
 
   alias Google.Protobuf.Timestamp
   alias PipelinesAPI.Util.ToTuple
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
   alias LogTee, as: LT
 
   @response_fields ~w(commands secrets agent requester_id created_at updated_at)a

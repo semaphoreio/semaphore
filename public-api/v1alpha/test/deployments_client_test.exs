@@ -624,7 +624,7 @@ defmodule PipelinesAPI.DeploymentsClient.Test do
 
     {:ok, encrypted_data} =
       Support.Stubs.Secret.Keys.encrypt(
-        Util.Proto.deep_new!(Data, %{
+        PipelinesAPI.Util.Proto.deep_new!(Data, %{
           env_vars: [%{name: "VAR", value: "VALUE"}],
           files: [%{path: "FILE", content: "CONTENT"}]
         })

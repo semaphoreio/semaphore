@@ -6,7 +6,7 @@ defmodule PipelinesAPI.WorkflowClient.WFResponseFormatter do
   """
 
   alias LogTee, as: LT
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
   alias PipelinesAPI.Util.ToTuple
   alias InternalApi.Plumber.ResponseStatus.ResponseCode
   alias Google.Protobuf.Timestamp

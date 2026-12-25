@@ -8,7 +8,7 @@ defmodule PipelinesAPI.Deployments.Common do
 
   alias PipelinesAPI.DeploymentsClient
   alias PipelinesAPI.Pipelines.Common
-  alias Util.ToTuple
+  alias PipelinesAPI.Util.ToTuple
   alias Plug.Conn
 
   @sensitive_param_fields ~w(key old_env_vars old_files old_target)
@@ -49,7 +49,8 @@ defmodule PipelinesAPI.Deployments.Common do
   def encrypt_data(secret_data, key) do
     with secret_data_filtered <- secret_data |> Map.take(~w(env_vars files)a),
          {:ok, secret_data_grpc} <-
-           secret_data_filtered |> Util.Proto.deep_new(InternalApi.Secrethub.Secret.Data),
+           secret_data_filtered
+           |> PipelinesAPI.Util.Proto.deep_new(InternalApi.Secrethub.Secret.Data),
          encoded_payload <- secret_data_grpc |> InternalApi.Secrethub.Secret.Data.encode(),
          {key_id, public_key} <- key,
          {:ok, aes256_key} <-

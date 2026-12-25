@@ -70,8 +70,8 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter.Test do
 
       {:ok, %{env_vars: env_vars, files: files}} = Secret.Keys.decrypt(request.secret)
 
-      env_vars = env_vars |> Enum.into([], &Util.Proto.to_map!(&1))
-      files = files |> Enum.into([], &Util.Proto.to_map!(&1))
+      env_vars = env_vars |> Enum.into([], &PipelinesAPI.Util.Proto.to_map!(&1))
+      files = files |> Enum.into([], &PipelinesAPI.Util.Proto.to_map!(&1))
 
       assert env_vars == [
                %{name: "OLDVAR", value: "OLDVALUE"},

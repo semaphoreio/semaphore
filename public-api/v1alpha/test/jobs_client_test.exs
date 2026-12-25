@@ -6,7 +6,7 @@ defmodule PipelinesAPI.JobsClient.Test do
   alias Support.Stubs.Job
   alias InternalApi.ServerFarm.Job.Job.{State, Result}
   alias Google.Protobuf.Timestamp
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
 
   @ppl_id UUID.uuid4()
   @build_request_id UUID.uuid4()

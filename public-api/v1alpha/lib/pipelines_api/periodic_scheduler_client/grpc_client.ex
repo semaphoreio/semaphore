@@ -3,6 +3,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.GrpcClient do
   Module is used for making gRPC calls to PeriodicScheduler service.
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.Metrics
   alias InternalApi.PeriodicScheduler.PeriodicService
   alias PipelinesAPI.Util.Log
@@ -33,7 +34,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.GrpcClient do
   def apply(error), do: error
 
   def apply_(apply_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.periodic_scheduler_client.grpc_client", ["apply"], fn ->
       channel
@@ -61,7 +62,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.GrpcClient do
   def get_project_id(error), do: error
 
   def get_project_id_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark(
       "PipelinesAPI.periodic_scheduler_client.grpc_client",
@@ -93,7 +94,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.GrpcClient do
   def describe(error), do: error
 
   def describe_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.periodic_scheduler_client.grpc_client", ["describe"], fn ->
       channel
@@ -121,7 +122,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.GrpcClient do
   def delete(error), do: error
 
   def delete_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.periodic_scheduler_client.grpc_client", ["delete"], fn ->
       channel
@@ -149,7 +150,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.GrpcClient do
   def list(error), do: error
 
   def list_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.periodic_scheduler_client.grpc_client", ["list"], fn ->
       channel
@@ -177,7 +178,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.GrpcClient do
   def run_now(error), do: error
 
   def run_now_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.periodic_scheduler_client.grpc_client", ["run_now"], fn ->
       channel

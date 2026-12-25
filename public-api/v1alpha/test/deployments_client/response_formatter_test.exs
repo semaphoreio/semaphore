@@ -11,7 +11,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.ResponseFormatter.Test do
     HistoryResponse
   }
 
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
 
   test "process_list_response() returns {:ok, msg} when given valid params" do
     targetsMap = [
@@ -61,7 +61,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.ResponseFormatter.Test do
                  :state => 2
                }
              }
-             |> Util.Proto.deep_new(CreateResponse)
+             |> PipelinesAPI.Util.Proto.deep_new(CreateResponse)
 
     assert {:ok, targetMap} = ResponseFormatter.process_create_response({:ok, response})
 
@@ -72,7 +72,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.ResponseFormatter.Test do
   test "process_delete_response() returns {:ok, msg} when given valid params" do
     assert {:ok, response} =
              %{target_id: "id1"}
-             |> Util.Proto.deep_new(DeleteResponse)
+             |> PipelinesAPI.Util.Proto.deep_new(DeleteResponse)
 
     assert {:ok, targetMap} = ResponseFormatter.process_delete_response({:ok, response})
     assert targetMap.target_id == response.target_id
@@ -88,7 +88,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.ResponseFormatter.Test do
                  url: "http://url1.com"
                }
              }
-             |> Util.Proto.deep_new(DescribeResponse)
+             |> PipelinesAPI.Util.Proto.deep_new(DescribeResponse)
 
     assert {:ok, processed} = ResponseFormatter.process_describe_response({:ok, response})
     assert processed.id == response.target.id
@@ -109,7 +109,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.ResponseFormatter.Test do
                cursor_before: 0,
                cursor_after: 20
              }
-             |> Util.Proto.deep_new(HistoryResponse)
+             |> PipelinesAPI.Util.Proto.deep_new(HistoryResponse)
 
     assert {:ok, responseMap} = ResponseFormatter.process_history_response({:ok, response})
     assert length(responseMap.deployments) == 1

@@ -3,6 +3,7 @@ defmodule PipelinesAPI.RBACClient.GrpcClient do
   Module is used for making gRPC calls to Guard RBAC service.
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias InternalApi.RBAC.RBAC
   alias PipelinesAPI.Util.{Log, Metrics, ToTuple}
 
@@ -40,7 +41,7 @@ defmodule PipelinesAPI.RBACClient.GrpcClient do
   def list_user_permissions(error), do: error
 
   def list_user_permissions_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.RBAC_client", ["list_user_permissions_"], fn ->
       channel
@@ -75,7 +76,7 @@ defmodule PipelinesAPI.RBACClient.GrpcClient do
 
   def list_members_(list_members_request) do
     LogTee.debug(list_members_request, "RBACClient.GrpcClient.list_members_ connecting")
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.RBAC_client", ["list_members_"], fn ->
       LogTee.debug(
@@ -107,7 +108,7 @@ defmodule PipelinesAPI.RBACClient.GrpcClient do
   def list_roles(error), do: error
 
   def list_roles_(list_roles_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.RBAC_client", ["list_roles_"], fn ->
       channel
@@ -136,7 +137,7 @@ defmodule PipelinesAPI.RBACClient.GrpcClient do
   def retract_role(error), do: error
 
   def retract_role_(retract_role_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.RBAC_client", ["retract_role_"], fn ->
       channel
@@ -183,7 +184,7 @@ defmodule PipelinesAPI.RBACClient.GrpcClient do
   def describe_role(error), do: error
 
   def describe_role_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.RBAC_client", ["describe_role_"], fn ->
       channel
@@ -211,7 +212,7 @@ defmodule PipelinesAPI.RBACClient.GrpcClient do
   def modify_role(error), do: error
 
   def modify_role_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.RBAC_client", ["modify_role_"], fn ->
       channel
@@ -239,7 +240,7 @@ defmodule PipelinesAPI.RBACClient.GrpcClient do
   def destroy_role(error), do: error
 
   def destroy_role_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.RBAC_client", ["destroy_role_"], fn ->
       channel
@@ -267,7 +268,7 @@ defmodule PipelinesAPI.RBACClient.GrpcClient do
   def assign_role(error), do: error
 
   def assign_role_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.RBAC_client", ["assign_role_"], fn ->
       channel
@@ -297,7 +298,7 @@ defmodule PipelinesAPI.RBACClient.GrpcClient do
   def list_existing_permissions(error), do: error
 
   def list_existing_permissions_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.RBAC_client", ["list_existing_permissions_"], fn ->
       channel

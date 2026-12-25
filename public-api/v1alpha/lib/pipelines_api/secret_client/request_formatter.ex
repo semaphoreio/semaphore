@@ -17,7 +17,7 @@ defmodule PipelinesAPI.SecretClient.RequestFormatter do
   # forms GetKey request
   def form_key_request() do
     %{}
-    |> Util.Proto.deep_new(GetKeyRequest)
+    |> PipelinesAPI.Util.Proto.deep_new(GetKeyRequest)
   end
 
   # forms Describe request for deployment targets
@@ -44,7 +44,7 @@ defmodule PipelinesAPI.SecretClient.RequestFormatter do
             org_id: Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0)
           }
         }
-        |> Util.Proto.deep_new(DescribeRequest)
+        |> PipelinesAPI.Util.Proto.deep_new(DescribeRequest)
     end
   end
 end

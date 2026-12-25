@@ -12,7 +12,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.ResponseFormatter.Test do
     ListResponse
   }
 
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
 
   # Apply
 
@@ -131,7 +131,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.ResponseFormatter.Test do
 
     assert {:ok, resp} = ResponseFormatter.process_describe_response({:ok, proto})
 
-    assert proto.periodic |> Map.from_struct() |> Map.delete(:updated_at) ==
+    assert proto.periodic |> Map.from_struct() |> Map.drop([:updated_at, :__unknown_fields__]) ==
              resp.schedule |> Map.delete(:updated_at)
 
     assert resp.schedule.updated_at == "2018-12-12 09:26:53.765473Z"
@@ -139,7 +139,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.ResponseFormatter.Test do
     assert proto.triggers
            |> Enum.at(0)
            |> Map.from_struct()
-           |> Map.drop([:triggered_at, :scheduled_at]) ==
+           |> Map.drop([:triggered_at, :scheduled_at, :__unknown_fields__]) ==
              resp.triggers |> Enum.at(0) |> Map.drop([:triggered_at, :scheduled_at])
 
     assert resp.triggers |> Enum.at(0) |> Map.get(:triggered_at) == "2018-12-12 09:26:53.765473Z"
@@ -148,7 +148,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.ResponseFormatter.Test do
     assert proto.triggers
            |> Enum.at(1)
            |> Map.from_struct()
-           |> Map.drop([:triggered_at, :scheduled_at]) ==
+           |> Map.drop([:triggered_at, :scheduled_at, :__unknown_fields__]) ==
              resp.triggers |> Enum.at(1) |> Map.drop([:triggered_at, :scheduled_at])
 
     assert resp.triggers |> Enum.at(1) |> Map.get(:triggered_at) == "2018-12-12 09:26:53.765473Z"
@@ -310,7 +310,10 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.ResponseFormatter.Test do
     resp.entries
     |> Enum.with_index()
     |> Enum.map(fn {periodic, ind} ->
-      assert proto.periodics |> Enum.at(ind) |> Map.from_struct() |> Map.delete(:updated_at) ==
+      assert proto.periodics
+             |> Enum.at(ind)
+             |> Map.from_struct()
+             |> Map.drop([:updated_at, :__unknown_fields__]) ==
                periodic |> Map.delete(:updated_at)
 
       assert periodic.updated_at == "2018-12-12 09:26:53.765473Z"

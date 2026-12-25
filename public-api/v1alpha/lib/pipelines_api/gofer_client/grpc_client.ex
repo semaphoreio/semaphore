@@ -3,6 +3,7 @@ defmodule PipelinesAPI.GoferClient.GrpcClient do
   Module is used for making gRPC calls to Gofer service.
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.Metrics
   alias InternalApi.Gofer.Switch
   alias PipelinesAPI.Util.Log
@@ -26,7 +27,7 @@ defmodule PipelinesAPI.GoferClient.GrpcClient do
   def list(error), do: error
 
   def list_(list_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.gofer_client.grpc_client", ["list"], fn ->
       channel
@@ -50,7 +51,7 @@ defmodule PipelinesAPI.GoferClient.GrpcClient do
   def trigger(error), do: error
 
   def trigger_(trigger_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.gofer_client.grpc_client", ["trigger"], fn ->
       channel

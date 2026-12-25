@@ -1,6 +1,7 @@
 defmodule PipelinesAPI.Workflows.List do
   @moduledoc false
 
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.Metrics
   alias PipelinesAPI.Pipelines.Common
   alias InternalApi.PlumberWF.{ListRequest, WorkflowService}
@@ -42,7 +43,10 @@ defmodule PipelinesAPI.Workflows.List do
       |> Map.replace("created_after", seconds: to_int(params["created_after"]))
       |> Map.replace("created_before", seconds: to_int(params["created_before"]))
 
-    Util.Proto.deep_new(ListRequest, PipelinesAPI.Util.Map.take_fields(p, ListRequest))
+    PipelinesAPI.Util.Proto.deep_new(
+      ListRequest,
+      PipelinesAPI.Util.Map.take_fields(p, ListRequest)
+    )
   end
 
   defp do_list_(request) do
@@ -55,7 +59,7 @@ defmodule PipelinesAPI.Workflows.List do
   end
 
   def list_(list_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     WorkflowService.Stub.list(channel, list_request)
   end

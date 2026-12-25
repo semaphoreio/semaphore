@@ -7,7 +7,7 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.ResponseFormatter do
 
   alias Google.Protobuf.Timestamp
   alias PipelinesAPI.Util.ToTuple
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
   alias LogTee, as: LT
 
   # Apply

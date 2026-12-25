@@ -4,7 +4,7 @@ defmodule PipelinesAPI.WorkflowClient.WFRequestFormatter do
   messages suitable for gRPC communication with Workflow service.
   """
 
-  alias Util.Proto
+  alias PipelinesAPI.Util.Proto
   alias InternalApi.PlumberWF.ScheduleRequest
   alias PipelinesAPI.Util.ToTuple
   alias InternalApi.PlumberWF.TerminateRequest

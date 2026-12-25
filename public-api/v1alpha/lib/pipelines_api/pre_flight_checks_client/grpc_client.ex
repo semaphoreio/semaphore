@@ -3,6 +3,7 @@ defmodule PipelinesAPI.PreFlightChecksClient.GrpcClient do
   Module is used for making gRPC calls to PreFlightChecksHub service.
   """
 
+  alias PipelinesAPI.Grpc.Connection
   alias InternalApi.PreFlightChecksHub.PreFlightChecksService
   alias PipelinesAPI.Util.{Log, Metrics, ToTuple}
 
@@ -29,7 +30,7 @@ defmodule PipelinesAPI.PreFlightChecksClient.GrpcClient do
   def describe(error), do: error
 
   def describe_(describe_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.pre_flight_checks_client.grpc_client", ["describe"], fn ->
       channel
@@ -53,7 +54,7 @@ defmodule PipelinesAPI.PreFlightChecksClient.GrpcClient do
   def apply(error), do: error
 
   def apply_(apply_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.pre_flight_checks_client.grpc_client", ["apply"], fn ->
       channel
@@ -77,7 +78,7 @@ defmodule PipelinesAPI.PreFlightChecksClient.GrpcClient do
   def destroy(error), do: error
 
   def destroy_(destroy_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark("PipelinesAPI.pre_flight_checks_client.grpc_client", ["destroy"], fn ->
       channel

@@ -1,6 +1,7 @@
 defmodule PipelinesAPI.VelocityClient.GrpcClient do
   @moduledoc "gRPC calls to the Velocity PipelineMetricsService."
 
+  alias PipelinesAPI.Grpc.Connection
   alias PipelinesAPI.Util.Metrics
   alias PipelinesAPI.Util.Log
   alias PipelinesAPI.Util.ResponseValidation, as: Resp
@@ -26,7 +27,7 @@ defmodule PipelinesAPI.VelocityClient.GrpcClient do
   def list_pipeline_performance_metrics(error), do: error
 
   def list_pipeline_performance_metrics_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark(
       "PipelinesAPI.velocity_client.grpc_client",
@@ -55,7 +56,7 @@ defmodule PipelinesAPI.VelocityClient.GrpcClient do
   def list_pipeline_reliability_metrics(error), do: error
 
   def list_pipeline_reliability_metrics_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark(
       "PipelinesAPI.velocity_client.grpc_client",
@@ -84,7 +85,7 @@ defmodule PipelinesAPI.VelocityClient.GrpcClient do
   def list_pipeline_frequency_metrics(error), do: error
 
   def list_pipeline_frequency_metrics_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
 
     Metrics.benchmark(
       "PipelinesAPI.velocity_client.grpc_client",

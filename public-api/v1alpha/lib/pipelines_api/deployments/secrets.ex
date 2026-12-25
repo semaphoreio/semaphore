@@ -11,7 +11,7 @@ defmodule PipelinesAPI.Deployments.Secrets do
 
   alias PipelinesAPI.Deployments.Authorize
   alias PipelinesAPI.SecretClient
-  alias Util.ToTuple
+  alias PipelinesAPI.Util.ToTuple
 
   def include_secrets?(conn), do: is_true(Map.get(conn.params, "include_secrets", false))
 
