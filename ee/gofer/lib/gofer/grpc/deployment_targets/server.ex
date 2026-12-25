@@ -430,7 +430,10 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
   defp deployment_state_from_model(%Trigger{state: :DONE, result: "passed"}), do: :STARTED
   defp deployment_state_from_model(%Trigger{state: :DONE, result: "failed"}), do: :FAILED
 
-  defp env_vars_from_deployment_model(%Trigger{switch_trigger_params: params, target_name: target}) do
+  defp env_vars_from_deployment_model(%Trigger{
+         switch_trigger_params: params,
+         target_name: target
+       }) do
     mapper = &%API.Deployment.EnvVar{name: &1["name"], value: &1["value"]}
     Enum.into(get_in(params, ["env_vars_for_target", target]), [], mapper)
   end

@@ -85,7 +85,9 @@ defmodule Gofer.GenericScanner do
   end
 
   defp log_error(reason, state) do
-    log(:warning, "executing #{inspect(state.start_worker_fun)} at startup failed", reason: reason)
+    log(:warning, "executing #{inspect(state.start_worker_fun)} at startup failed",
+      reason: reason
+    )
   end
 
   defp log(level, message, metadata) do

@@ -523,7 +523,9 @@ defmodule DeploymentTrigger.Model.HistoryPageTest do
 
     test "filters for all pull requests", ctx do
       assert %HistoryPage{results: results} =
-               load_page_with_cursor(ctx, {:BEFORE, cursor_ago(ctx, 2, :days)}, git_ref_type: "pr")
+               load_page_with_cursor(ctx, {:BEFORE, cursor_ago(ctx, 2, :days)},
+                 git_ref_type: "pr"
+               )
 
       assert Enum.all?(results, &(&1.git_ref_type == "pr"))
     end
@@ -579,7 +581,10 @@ defmodule DeploymentTrigger.Model.HistoryPageTest do
     test "filters with parameter1 set using regex", ctx do
       for i <- Range.new(1, 7),
           do:
-            insert_trigger(ctx, triggered_at: ago(ctx.now, i, :hours), parameter1: "testwithregex")
+            insert_trigger(ctx,
+              triggered_at: ago(ctx.now, i, :hours),
+              parameter1: "testwithregex"
+            )
 
       assert %HistoryPage{results: results} =
                load_page_with_cursor(ctx, :FIRST, parameter1: "t(e)?stwith.*")
