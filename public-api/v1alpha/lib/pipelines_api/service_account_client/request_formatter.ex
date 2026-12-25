@@ -23,12 +23,12 @@ defmodule PipelinesAPI.ServiceAccountClient.RequestFormatter do
     if name == "" do
       ToTuple.user_error("Name must be provided")
     else
-      CreateRequest.new(
+      %CreateRequest{
         org_id: org_id,
         name: name,
         description: description,
         creator_id: creator_id
-      )
+      }
       |> ToTuple.ok()
     end
   catch
@@ -40,11 +40,11 @@ defmodule PipelinesAPI.ServiceAccountClient.RequestFormatter do
   def form_list_request(params, conn) when is_map(params) do
     org_id = Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, "")
 
-    ListRequest.new(
+    %ListRequest{
       org_id: org_id,
       page_size: params |> Map.get("page_size", 100) |> to_int("page_size"),
       page_token: params |> Map.get("page_token", "") |> to_page_token()
-    )
+    }
     |> ToTuple.ok()
   catch
     error -> error
@@ -55,7 +55,7 @@ defmodule PipelinesAPI.ServiceAccountClient.RequestFormatter do
   def form_describe_request(params, conn) when is_map(params) do
     org_id = Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, "")
 
-    DescribeRequest.new(service_account_id: Map.get(params, "id", ""), org_id: org_id)
+    %DescribeRequest{service_account_id: Map.get(params, "id", ""), org_id: org_id}
     |> ToTuple.ok()
   catch
     error -> error
@@ -66,12 +66,12 @@ defmodule PipelinesAPI.ServiceAccountClient.RequestFormatter do
   def form_update_request(params, conn) when is_map(params) do
     org_id = Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, "")
 
-    UpdateRequest.new(
+    %UpdateRequest{
       service_account_id: Map.get(params, "id", ""),
       name: Map.get(params, "name", ""),
       description: Map.get(params, "description", ""),
       org_id: org_id
-    )
+    }
     |> ToTuple.ok()
   catch
     error -> error
@@ -82,7 +82,7 @@ defmodule PipelinesAPI.ServiceAccountClient.RequestFormatter do
   def form_destroy_request(params, conn) when is_map(params) do
     org_id = Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, "")
 
-    DestroyRequest.new(service_account_id: Map.get(params, "id", ""), org_id: org_id)
+    %DestroyRequest{service_account_id: Map.get(params, "id", ""), org_id: org_id}
     |> ToTuple.ok()
   catch
     error -> error
@@ -93,7 +93,7 @@ defmodule PipelinesAPI.ServiceAccountClient.RequestFormatter do
   def form_deactivate_request(params, conn) when is_map(params) do
     org_id = Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, "")
 
-    DeactivateRequest.new(service_account_id: Map.get(params, "id", ""), org_id: org_id)
+    %DeactivateRequest{service_account_id: Map.get(params, "id", ""), org_id: org_id}
     |> ToTuple.ok()
   catch
     error -> error
@@ -104,7 +104,7 @@ defmodule PipelinesAPI.ServiceAccountClient.RequestFormatter do
   def form_reactivate_request(params, conn) when is_map(params) do
     org_id = Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, "")
 
-    ReactivateRequest.new(service_account_id: Map.get(params, "id", ""), org_id: org_id)
+    %ReactivateRequest{service_account_id: Map.get(params, "id", ""), org_id: org_id}
     |> ToTuple.ok()
   catch
     error -> error
@@ -116,13 +116,13 @@ defmodule PipelinesAPI.ServiceAccountClient.RequestFormatter do
     org_id = Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, "")
     requester_id = Conn.get_req_header(conn, "x-semaphore-user-id") |> Enum.at(0, "")
 
-    RegenerateTokenRequest.new(
+    %RegenerateTokenRequest{
       service_account_id: Map.get(params, "id", ""),
       org_id: org_id,
       # The new token is held by whoever asked for it, so guard needs to know who that
       # is before it lets the account keep using its owner's access.
       requester_id: requester_id
-    )
+    }
     |> ToTuple.ok()
   catch
     error -> error

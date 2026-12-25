@@ -25,22 +25,21 @@ defmodule PipelinesAPI.GuardClient.RequestFormatter do
     with {:ok, provider_type} <- provider_type(provider),
          :ok <- validate_handle(handle),
          :ok <- validate_bitbucket_uid(provider, uid) do
-      InviteCollaboratorsRequest.new(
+      %InviteCollaboratorsRequest{
         inviter_id: inviter_id,
         org_id: org_id,
         invitees: [
-          Invitee.new(
+          %Invitee{
             email: email,
             name: name,
-            provider:
-              RepositoryProvider.new(
-                type: provider_type,
-                login: handle,
-                uid: uid
-              )
-          )
+            provider: %RepositoryProvider{
+              type: provider_type,
+              login: handle,
+              uid: uid
+            }
+          }
         ]
-      )
+      }
       |> ToTuple.ok()
     end
   catch

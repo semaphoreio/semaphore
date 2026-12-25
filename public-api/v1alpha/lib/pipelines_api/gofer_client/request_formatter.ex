@@ -15,13 +15,12 @@ defmodule PipelinesAPI.GoferClient.RequestFormatter do
   # List
 
   def form_list_request(params) when is_map(params) do
-    %{
+    %ListTriggerEventsRequest{
       switch_id: params |> Map.get("switch_id", ""),
       target_name: params |> Map.get("name", ""),
       page: params |> Map.get("page", 1) |> to_int("page"),
       page_size: params |> Map.get("page_size", 10) |> to_int("page_size")
     }
-    |> ListTriggerEventsRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -49,7 +48,7 @@ defmodule PipelinesAPI.GoferClient.RequestFormatter do
   # Trigger
 
   def form_trigger_request(params) when is_map(params) do
-    %{
+    %TriggerRequest{
       switch_id: params |> Map.get("switch_id", ""),
       target_name: params |> Map.get("name", ""),
       override: params |> Map.get("override", false) |> to_bool(),
@@ -57,7 +56,6 @@ defmodule PipelinesAPI.GoferClient.RequestFormatter do
       triggered_by: params |> Map.get("user_id", ""),
       env_variables: form_env_vars(params)
     }
-    |> TriggerRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -78,7 +76,7 @@ defmodule PipelinesAPI.GoferClient.RequestFormatter do
     params
     |> Map.drop(["switch_id", "name", "user_id", "override", "request_token", "pipeline_id"])
     |> Enum.map(fn {key, value} ->
-      %{name: key, value: value} |> EnvVariable.new()
+      %EnvVariable{name: key, value: value}
     end)
   end
 end

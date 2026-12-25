@@ -32,14 +32,13 @@ defmodule PipelinesAPI.Roles.Create do
       with :ok <-
              PermissionResolver.ensure_requester_holds(scope, requested, requester_id, org_id),
            {:ok, permissions} <- PermissionResolver.resolve(scope, requested) do
-        role =
-          RBAC.Role.new(
-            name: params["name"] || "",
-            org_id: org_id,
-            scope: scope,
-            description: params["description"] || "",
-            rbac_permissions: permissions
-          )
+        role = %RBAC.Role{
+          name: params["name"] || "",
+          org_id: org_id,
+          scope: scope,
+          description: params["description"] || "",
+          rbac_permissions: permissions
+        }
 
         %{role: role, requester_id: requester_id}
         |> RBACClient.modify_role()

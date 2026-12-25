@@ -41,11 +41,10 @@ defmodule PipelinesAPI.ArtifactHubClient do
   end
 
   defp form_describe_request(params) do
-    %{
+    %DescribeRequest{
       artifact_id: params |> Map.get("artifact_store_id", ""),
       include_retention_policy: true
     }
-    |> DescribeRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -84,19 +83,16 @@ defmodule PipelinesAPI.ArtifactHubClient do
   end
 
   defp form_update_request(params) do
-    %{
+    %UpdateRetentionPolicyRequest{
       artifact_id: params |> Map.get("artifact_store_id", ""),
-      retention_policy:
-        %{
-          project_level_retention_policies:
-            parse_policies(params["project_level_retention_policies"]),
-          workflow_level_retention_policies:
-            parse_policies(params["workflow_level_retention_policies"]),
-          job_level_retention_policies: parse_policies(params["job_level_retention_policies"])
-        }
-        |> RetentionPolicy.new()
+      retention_policy: %RetentionPolicy{
+        project_level_retention_policies:
+          parse_policies(params["project_level_retention_policies"]),
+        workflow_level_retention_policies:
+          parse_policies(params["workflow_level_retention_policies"]),
+        job_level_retention_policies: parse_policies(params["job_level_retention_policies"])
+      }
     }
-    |> UpdateRetentionPolicyRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -106,11 +102,10 @@ defmodule PipelinesAPI.ArtifactHubClient do
 
   defp parse_policies(policies) do
     Enum.map(policies, fn policy ->
-      %{
+      %RetentionPolicy.RetentionPolicyRule{
         selector: policy["selector"] || "",
         age: age_string_to_seconds(policy["age"])
       }
-      |> RetentionPolicy.RetentionPolicyRule.new()
     end)
   end
 
@@ -260,7 +255,7 @@ defmodule PipelinesAPI.ArtifactHubClient do
   defp finalize_list_path_response(error, _params), do: error
 
   defp form_list_path_request(params) do
-    %{
+    %ListPathRequest{
       artifact_id: MapUtil.get(params, "artifact_store_id"),
       path:
         request_path(
@@ -270,7 +265,6 @@ defmodule PipelinesAPI.ArtifactHubClient do
         ),
       unwrap_directories: false
     }
-    |> ListPathRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -338,7 +332,7 @@ defmodule PipelinesAPI.ArtifactHubClient do
   defp finalize_get_signed_url_response(error), do: error
 
   defp form_get_signed_url_request(params) do
-    %{
+    %GetSignedURLRequest{
       artifact_id: MapUtil.get(params, "artifact_store_id"),
       path:
         request_path(
@@ -348,7 +342,6 @@ defmodule PipelinesAPI.ArtifactHubClient do
         ),
       method: MapUtil.get(params, "method") || "GET"
     }
-    |> GetSignedURLRequest.new()
     |> ToTuple.ok()
   catch
     error -> error

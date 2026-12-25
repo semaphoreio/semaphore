@@ -11,10 +11,10 @@ defmodule PipelinesAPI.GroupsClient.RequestFormatter do
     page_no = params |> Map.get("page_no", 0) |> to_int(0)
     page_size = params |> Map.get("page_size", @default_page_size) |> to_int(@default_page_size)
 
-    Groups.ListGroupsRequest.new(
+    %Groups.ListGroupsRequest{
       org_id: org_id,
-      page: Groups.ListGroupsRequest.Page.new(page_no: page_no, page_size: page_size)
-    )
+      page: %Groups.ListGroupsRequest.Page{page_no: page_no, page_size: page_size}
+    }
     |> ToTuple.ok()
   catch
     error -> error
@@ -42,16 +42,15 @@ defmodule PipelinesAPI.GroupsClient.RequestFormatter do
     if name == "" do
       ToTuple.user_error("Name must be provided")
     else
-      Groups.CreateGroupRequest.new(
-        group:
-          Groups.Group.new(
-            name: name,
-            description: description,
-            member_ids: member_ids
-          ),
+      %Groups.CreateGroupRequest{
+        group: %Groups.Group{
+          name: name,
+          description: description,
+          member_ids: member_ids
+        },
         org_id: org_id,
         requester_id: requester_id
-      )
+      }
       |> ToTuple.ok()
     end
   catch
@@ -70,18 +69,17 @@ defmodule PipelinesAPI.GroupsClient.RequestFormatter do
     to_remove = Map.get(params, "members_to_remove", [])
     to_remove = if is_list(to_remove), do: Enum.filter(to_remove, &is_binary/1), else: []
 
-    Groups.ModifyGroupRequest.new(
-      group:
-        Groups.Group.new(
-          id: group_id,
-          name: Map.get(params, "name", ""),
-          description: Map.get(params, "description", "")
-        ),
+    %Groups.ModifyGroupRequest{
+      group: %Groups.Group{
+        id: group_id,
+        name: Map.get(params, "name", ""),
+        description: Map.get(params, "description", "")
+      },
       org_id: org_id,
       requester_id: requester_id,
       members_to_add: to_add,
       members_to_remove: to_remove
-    )
+    }
     |> ToTuple.ok()
   catch
     error -> error
@@ -92,10 +90,10 @@ defmodule PipelinesAPI.GroupsClient.RequestFormatter do
   def form_destroy_request(params, conn) when is_map(params) do
     requester_id = Conn.get_req_header(conn, "x-semaphore-user-id") |> Enum.at(0, "")
 
-    Groups.DestroyGroupRequest.new(
+    %Groups.DestroyGroupRequest{
       group_id: Map.get(params, "id", ""),
       requester_id: requester_id
-    )
+    }
     |> ToTuple.ok()
   catch
     error -> error

@@ -98,9 +98,9 @@ defmodule PipelinesAPI.Audit do
       audit
       |> Keyword.merge(
         metadata: Json.encode!(metadata),
-        timestamp: Google.Protobuf.Timestamp.new(seconds: :os.system_time(:seconds))
+        timestamp: %Google.Protobuf.Timestamp{seconds: :os.system_time(:seconds)}
       )
-      |> InternalApi.Audit.Event.new()
+      |> then(&struct(InternalApi.Audit.Event, &1))
 
     case push_audit_log(event) do
       :ok ->

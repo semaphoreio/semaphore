@@ -83,7 +83,7 @@ defmodule PipelinesAPI.PipelinesClient do
   end
 
   def version() do
-    VersionRequest.new()
+    %VersionRequest{}
     |> GrpcClient.version()
     |> ResponseFormatter.process_version_response()
   end

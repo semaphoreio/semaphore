@@ -43,15 +43,14 @@ defmodule PipelinesAPI.Roles.Update do
              ),
            {:ok, permissions} <-
              PermissionResolver.resolve(scope, effective_permissions) do
-        role =
-          RBAC.Role.new(
-            id: role_id,
-            name: params["name"] || current.name,
-            org_id: org_id,
-            scope: scope,
-            description: params["description"] || current.description,
-            rbac_permissions: permissions
-          )
+        role = %RBAC.Role{
+          id: role_id,
+          name: params["name"] || current.name,
+          org_id: org_id,
+          scope: scope,
+          description: params["description"] || current.description,
+          rbac_permissions: permissions
+        }
 
         %{role: role, requester_id: requester_id}
         |> RBACClient.modify_role()

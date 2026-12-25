@@ -22,12 +22,11 @@ defmodule PipelinesAPI.Loghub2Client do
   end
 
   def form_generate_token_request(job_id) do
-    %{
+    %GenerateTokenRequest{
       job_id: job_id,
       type: TokenType.value(:PULL),
       duration: @token_duration
     }
-    |> GenerateTokenRequest.new()
     |> ToTuple.ok()
   catch
     error -> error

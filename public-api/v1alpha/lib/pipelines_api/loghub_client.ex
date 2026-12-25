@@ -21,7 +21,7 @@ defmodule PipelinesAPI.LoghubClient do
   end
 
   def form_get_log_events_request(job_id) do
-    GetLogEventsRequest.new(job_id: job_id)
+    %GetLogEventsRequest{job_id: job_id}
     |> ToTuple.ok()
   catch
     error -> error

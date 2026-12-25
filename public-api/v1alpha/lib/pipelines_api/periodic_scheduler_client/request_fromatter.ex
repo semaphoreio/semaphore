@@ -21,12 +21,11 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.RequestFormatter do
   # Apply
 
   def form_apply_request(params, conn) when is_map(params) do
-    %{
+    %ApplyRequest{
       organization_id: Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, ""),
       requester_id: Conn.get_req_header(conn, "x-semaphore-user-id") |> Enum.at(0, ""),
       yml_definition: params |> Map.get("yml_definition", "")
     }
-    |> ApplyRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -37,12 +36,11 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.RequestFormatter do
   # GetProjectId
 
   def form_get_project_id_request(params, conn) when is_map(params) do
-    %{
+    %GetProjectIdRequest{
       periodic_id: params |> Map.get("periodic_id", ""),
       project_name: params |> Map.get("project_name", ""),
       organization_id: Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, "")
     }
-    |> GetProjectIdRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -53,10 +51,9 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.RequestFormatter do
   # Describe
 
   def form_describe_request(params, _conn) when is_map(params) do
-    %{
+    %DescribeRequest{
       id: params |> Map.get("periodic_id", "")
     }
-    |> DescribeRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -67,11 +64,10 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.RequestFormatter do
   # Delete
 
   def form_delete_request(params, conn) when is_map(params) do
-    %{
+    %DeleteRequest{
       id: params |> Map.get("periodic_id", ""),
       requester: Conn.get_req_header(conn, "x-semaphore-user-id") |> Enum.at(0, "")
     }
-    |> DeleteRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -82,12 +78,11 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.RequestFormatter do
   # List
 
   def form_list_request(params, _conn) when is_map(params) do
-    %{
+    %ListRequest{
       project_id: params |> Map.get("project_id", ""),
       page: params |> Map.get("page", 1) |> to_int("page"),
       page_size: params |> Map.get("page_size", 30) |> to_int("page_size")
     }
-    |> ListRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -101,14 +96,13 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.RequestFormatter do
     reference = build_reference(params)
 
     req =
-      %{
+      %RunNowRequest{
         id: params |> Map.get("periodic_id", ""),
         requester: Conn.get_req_header(conn, "x-semaphore-user-id") |> Enum.at(0, ""),
         reference: reference,
         pipeline_file: params |> Map.get("pipeline_file", ""),
         parameter_values: params |> Map.get("parameters", %{}) |> to_param_values()
       }
-      |> RunNowRequest.new()
       |> ToTuple.ok()
   catch
     error -> error
@@ -153,6 +147,6 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.RequestFormatter do
   defp format_branch_reference(name), do: "refs/heads/#{name}"
 
   defp to_param_values(parameters) do
-    Enum.into(parameters, [], &ParameterValue.new(name: elem(&1, 0), value: elem(&1, 1)))
+    Enum.into(parameters, [], &%ParameterValue{name: elem(&1, 0), value: elem(&1, 1)})
   end
 end

@@ -21,7 +21,7 @@ defmodule PipelinesAPI.UserApiClient do
 
   def describe_many(user_ids) do
     Metrics.benchmark(__MODULE__, ["describe_many"], fn ->
-      request = DescribeManyRequest.new(user_ids: user_ids)
+      request = %DescribeManyRequest{user_ids: user_ids}
 
       case Wormhole.capture(
              __MODULE__,
@@ -44,7 +44,7 @@ defmodule PipelinesAPI.UserApiClient do
 
   def describe_by_email(email) do
     Metrics.benchmark(__MODULE__, ["describe_by_email"], fn ->
-      request = DescribeByEmailRequest.new(email: email)
+      request = %DescribeByEmailRequest{email: email}
 
       case Wormhole.capture(
              __MODULE__,
@@ -76,11 +76,9 @@ defmodule PipelinesAPI.UserApiClient do
   """
   def describe_by_repository_provider(provider_type, login, uid) do
     Metrics.benchmark(__MODULE__, ["describe_by_repository_provider"], fn ->
-      request =
-        DescribeByRepositoryProviderRequest.new(
-          provider:
-            RepositoryProvider.new(type: provider_type, login: login || "", uid: uid || "")
-        )
+      request = %DescribeByRepositoryProviderRequest{
+        provider: %RepositoryProvider{type: provider_type, login: login || "", uid: uid || ""}
+      }
 
       case Wormhole.capture(
              __MODULE__,

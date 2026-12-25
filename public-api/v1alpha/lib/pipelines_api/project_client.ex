@@ -43,8 +43,8 @@ defmodule PipelinesAPI.ProjectClient do
 
   def describe_project_by_name(name, org_id) do
     Metrics.benchmark(__MODULE__, ["describe_by_name"], fn ->
-      metadata = RequestMeta.new(org_id: org_id)
-      request = DescribeRequest.new(metadata: metadata, name: name)
+      metadata = %RequestMeta{org_id: org_id}
+      request = %DescribeRequest{metadata: metadata, name: name}
       {:ok, channel} = Connection.connect(url())
 
       channel
@@ -56,8 +56,8 @@ defmodule PipelinesAPI.ProjectClient do
 
   def describe_project(project_id) do
     Metrics.benchmark(__MODULE__, ["describe"], fn ->
-      metadata = RequestMeta.new()
-      request = DescribeRequest.new(metadata: metadata, id: project_id)
+      metadata = %RequestMeta{}
+      request = %DescribeRequest{metadata: metadata, id: project_id}
       {:ok, channel} = Connection.connect(url())
 
       channel

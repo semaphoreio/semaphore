@@ -69,7 +69,7 @@ defmodule PipelinesAPI.WorkflowClient.WFRequestFormatter do
   # Terminate
 
   def form_terminate_request(wf_id, requester_id) when is_binary(wf_id) do
-    %{wf_id: wf_id, requester_id: requester_id} |> TerminateRequest.new() |> ToTuple.ok()
+    %TerminateRequest{wf_id: wf_id, requester_id: requester_id} |> ToTuple.ok()
   end
 
   def form_terminate_request(_error),
@@ -80,8 +80,7 @@ defmodule PipelinesAPI.WorkflowClient.WFRequestFormatter do
   def form_reschedule_request(wf_id, requester_id, request_token) when is_binary(wf_id) do
     with {:ok, req_token} <- check_request_token(request_token),
          do:
-           %{wf_id: wf_id, requester_id: requester_id, request_token: req_token}
-           |> RescheduleRequest.new()
+           %RescheduleRequest{wf_id: wf_id, requester_id: requester_id, request_token: req_token}
            |> ToTuple.ok()
   end
 
@@ -97,8 +96,7 @@ defmodule PipelinesAPI.WorkflowClient.WFRequestFormatter do
   # Describe
 
   def form_describe_request(wf_id) when is_binary(wf_id) do
-    %{wf_id: wf_id}
-    |> DescribeRequest.new()
+    %DescribeRequest{wf_id: wf_id}
     |> ToTuple.ok()
   end
 end

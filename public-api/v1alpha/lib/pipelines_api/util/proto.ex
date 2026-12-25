@@ -72,7 +72,7 @@ defmodule PipelinesAPI.Util.Proto do
         Enum.map(attrs, &attribute(&1, module.__message_props__(), opts))
       end)
 
-    module.new(attrs)
+    struct(module, attrs)
   end
 
   defp attribute({key, value}, props, opts) do

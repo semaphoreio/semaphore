@@ -38,7 +38,7 @@ defmodule PipelinesAPI.SelfHostedHubClient.RequestFormatter do
 
       name ->
         common_params(conn, params, name)
-        |> CreateRequest.new()
+        |> then(&struct(CreateRequest, &1))
         |> ToTuple.ok()
     end
   catch
@@ -56,9 +56,9 @@ defmodule PipelinesAPI.SelfHostedHubClient.RequestFormatter do
         header_params(conn)
         |> Map.merge(%{
           name: name,
-          agent_type: InternalApi.SelfHosted.AgentType.new(common_params(conn, params, name))
+          agent_type: struct(InternalApi.SelfHosted.AgentType, common_params(conn, params, name))
         })
-        |> UpdateRequest.new()
+        |> then(&struct(UpdateRequest, &1))
         |> ToTuple.ok()
     end
   catch
@@ -70,11 +70,10 @@ defmodule PipelinesAPI.SelfHostedHubClient.RequestFormatter do
   # Describe
 
   def form_describe_request(params, conn) when is_map(params) do
-    %{
+    %DescribeRequest{
       organization_id: Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, ""),
       name: params |> Map.get("agent_type_name", "")
     }
-    |> DescribeRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -85,11 +84,10 @@ defmodule PipelinesAPI.SelfHostedHubClient.RequestFormatter do
   # Describe agent
 
   def form_describe_agent_request(params, conn) when is_map(params) do
-    %{
+    %DescribeAgentRequest{
       organization_id: Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, ""),
       name: params |> Map.get("agent_name", "")
     }
-    |> DescribeAgentRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -100,11 +98,10 @@ defmodule PipelinesAPI.SelfHostedHubClient.RequestFormatter do
   # Delete
 
   def form_delete_request(params, conn) when is_map(params) do
-    %{
+    %DeleteAgentTypeRequest{
       organization_id: Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, ""),
       name: params |> Map.get("agent_type_name", "")
     }
-    |> DeleteAgentTypeRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -115,12 +112,11 @@ defmodule PipelinesAPI.SelfHostedHubClient.RequestFormatter do
   def form_disable_all_request(params, conn) when is_map(params) do
     case to_boolean(Map.get(params, "only_idle", true)) do
       {:ok, value} ->
-        %{
+        %DisableAllAgentsRequest{
           organization_id: Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, ""),
           agent_type: params |> Map.get("agent_type_name", ""),
           only_idle: value
         }
-        |> DisableAllAgentsRequest.new()
         |> ToTuple.ok()
 
       {:error, message} ->
@@ -135,11 +131,10 @@ defmodule PipelinesAPI.SelfHostedHubClient.RequestFormatter do
   # List
 
   def form_list_request(params, conn) when is_map(params) do
-    %{
+    %ListRequest{
       organization_id: Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, ""),
       page: params |> Map.get("page", 1) |> to_int("page")
     }
-    |> ListRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -150,13 +145,12 @@ defmodule PipelinesAPI.SelfHostedHubClient.RequestFormatter do
   # List agents
 
   def form_list_agents_request(params, conn) when is_map(params) do
-    %{
+    %ListAgentsRequest{
       organization_id: Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, ""),
       agent_type_name: params |> Map.get("agent_type", ""),
       page_size: params |> Map.get("page_size", 200) |> to_int("page_size"),
       cursor: params |> Map.get("cursor", "")
     }
-    |> ListAgentsRequest.new()
     |> ToTuple.ok()
   catch
     error -> error
@@ -208,20 +202,19 @@ defmodule PipelinesAPI.SelfHostedHubClient.RequestFormatter do
       |> String.to_existing_atom()
 
     if Map.has_key?(from_request, "aws") and is_map(from_request["aws"]) do
-      AgentNameSettings.new(
+      %AgentNameSettings{
         assignment_origin: AssignmentOrigin.value(origin),
         release_after: Map.get(from_request, "release_after", 0),
-        aws:
-          AgentNameSettings.AWS.new(
-            account_id: Map.get(from_request["aws"], "account_id", ""),
-            role_name_patterns: Map.get(from_request["aws"], "role_name_patterns", "")
-          )
-      )
+        aws: %AgentNameSettings.AWS{
+          account_id: Map.get(from_request["aws"], "account_id", ""),
+          role_name_patterns: Map.get(from_request["aws"], "role_name_patterns", "")
+        }
+      }
     else
-      AgentNameSettings.new(
+      %AgentNameSettings{
         assignment_origin: AssignmentOrigin.value(origin),
         release_after: Map.get(from_request, "release_after", 0)
-      )
+      }
     end
   rescue
     e ->

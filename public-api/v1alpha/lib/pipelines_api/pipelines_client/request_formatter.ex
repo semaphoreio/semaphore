@@ -21,8 +21,7 @@ defmodule PipelinesAPI.PipelinesClient.RequestFormatter do
   # Describe
 
   def form_describe_request(pipeline_id, params) when is_binary(pipeline_id) do
-    %{ppl_id: pipeline_id, detailed: detailed?(params)}
-    |> DescribeRequest.new()
+    %DescribeRequest{ppl_id: pipeline_id, detailed: detailed?(params)}
     |> ToTuple.ok()
   end
 
@@ -37,7 +36,7 @@ defmodule PipelinesAPI.PipelinesClient.RequestFormatter do
   # Terminate
 
   def form_terminate_request(pipeline_id) when is_binary(pipeline_id) do
-    %{ppl_id: pipeline_id} |> TerminateRequest.new() |> ToTuple.ok()
+    %TerminateRequest{ppl_id: pipeline_id} |> ToTuple.ok()
   end
 
   def form_terminate_request(_error),
@@ -117,7 +116,7 @@ defmodule PipelinesAPI.PipelinesClient.RequestFormatter do
   # Get Project Id
 
   def form_get_project_id_request(pipeline_id) when is_binary(pipeline_id) do
-    %{ppl_id: pipeline_id} |> GetProjectIdRequest.new() |> ToTuple.ok()
+    %GetProjectIdRequest{ppl_id: pipeline_id} |> ToTuple.ok()
   end
 
   def form_get_project_id_request(_error),
@@ -126,7 +125,7 @@ defmodule PipelinesAPI.PipelinesClient.RequestFormatter do
   # DescribeTopology
 
   def form_describe_topology_request(pipeline_id) when is_binary(pipeline_id) do
-    %{ppl_id: pipeline_id} |> DescribeTopologyRequest.new() |> ToTuple.ok()
+    %DescribeTopologyRequest{ppl_id: pipeline_id} |> ToTuple.ok()
   end
 
   def form_describe_topology_request(_error),
@@ -138,8 +137,7 @@ defmodule PipelinesAPI.PipelinesClient.RequestFormatter do
       when is_binary(pipeline_id) do
     with {:ok, req_token} <- check_request_token(request_token),
          do:
-           %{ppl_id: pipeline_id, request_token: req_token, user_id: user_id}
-           |> PartialRebuildRequest.new()
+           %PartialRebuildRequest{ppl_id: pipeline_id, request_token: req_token, user_id: user_id}
            |> ToTuple.ok()
   end
 
@@ -164,14 +162,12 @@ defmodule PipelinesAPI.PipelinesClient.RequestFormatter do
 
   def form_validate_request_(yaml_definition, pipeline_id)
       when is_binary(pipeline_id) and pipeline_id != "" do
-    %{yaml_definition: yaml_definition, ppl_id: pipeline_id}
-    |> ValidateYamlRequest.new()
+    %ValidateYamlRequest{yaml_definition: yaml_definition, ppl_id: pipeline_id}
     |> ToTuple.ok()
   end
 
   def form_validate_request_(yaml_definition, _pipeline_id) do
-    %{yaml_definition: yaml_definition}
-    |> ValidateYamlRequest.new()
+    %ValidateYamlRequest{yaml_definition: yaml_definition}
     |> ToTuple.ok()
   end
 

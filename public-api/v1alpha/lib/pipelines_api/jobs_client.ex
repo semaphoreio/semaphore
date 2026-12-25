@@ -24,10 +24,9 @@ defmodule PipelinesAPI.JobsClient do
   end
 
   def form_describe_request(params) when is_map(params) do
-    %{
+    %DescribeRequest{
       job_id: params |> Map.get("job_id", "")
     }
-    |> DescribeRequest.new()
     |> ToTuple.ok()
   catch
     error -> error

@@ -61,7 +61,7 @@ defmodule PipelinesAPI.Roles.PermissionResolver do
           [] ->
             resolved =
               Enum.map(names, fn name ->
-                RBAC.Permission.new(id: ids_by_name[name], name: name)
+                %RBAC.Permission{id: ids_by_name[name], name: name}
               end)
 
             ToTuple.ok(resolved)

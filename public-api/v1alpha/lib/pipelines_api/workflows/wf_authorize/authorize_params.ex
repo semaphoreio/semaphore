@@ -15,7 +15,7 @@ defmodule PipelinesAPI.Workflows.WfAuthorize.AuthorizeParams do
   # `from_workflow: false`: there a project_id names the project to list instead.
   def get_initial_ppl_id(conn, opts) do
     if resolve_from_workflow?(conn, opts) do
-      describe_request = %{wf_id: conn.params["wf_id"]} |> DescribeRequest.new()
+      describe_request = %DescribeRequest{wf_id: conn.params["wf_id"]}
       {:ok, channel} = Connection.connect(url())
       {:ok, describe_resp} = channel |> WorkflowService.Stub.describe(describe_request, opts())
       {:ok, %{status: %{code: code}, workflow: workflow}} = describe_resp |> Proto.to_map()
