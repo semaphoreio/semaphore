@@ -1,6 +1,7 @@
 defmodule PipelinesAPI.AuditTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
   import ExUnit.CaptureLog
 
   alias PipelinesAPI.Audit

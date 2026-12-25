@@ -1,6 +1,7 @@
 defmodule Router.Deployments.CreateTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
 
   @default_org_id "92be62c2-9cf4-4dad-b168-d6efa6aa5e21"
   @default_project_id "92be1234-1234-4234-8234-123456789012"

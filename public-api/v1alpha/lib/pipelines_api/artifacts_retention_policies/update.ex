@@ -35,11 +35,11 @@ defmodule PipelinesAPI.ArtifactsRetentionPolicy.Update do
 
   def verify_params(conn, _otps) do
     VD.verify(
-      VD.is_present_string?(conn.params["project_id"]),
+      VD.present_string?(conn.params["project_id"]),
       "project_id must be present"
     )
     |> VD.verify(
-      VD.is_valid_uuid?(conn.params["project_id"]),
+      VD.valid_uuid?(conn.params["project_id"]),
       "project id must be a valid UUID"
     )
     |> verify_at_lease_one_rule_present(conn.params)
@@ -67,11 +67,11 @@ defmodule PipelinesAPI.ArtifactsRetentionPolicy.Update do
     Enum.map(list, fn rule ->
       result
       |> VD.verify(
-        VD.is_present_string?(rule["selector"]),
+        VD.present_string?(rule["selector"]),
         "the 'selector' filed must be a non-empty string"
       )
       |> VD.verify(
-        VD.is_present_string?(rule["age"]),
+        VD.present_string?(rule["age"]),
         "the 'age' fields must be a string, valid examples: 5 days, 1 week, 2 weeks, 3 months, 4 years"
       )
       |> VD.verify(

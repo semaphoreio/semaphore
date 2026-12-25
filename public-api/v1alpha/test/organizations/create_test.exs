@@ -1,6 +1,7 @@
 defmodule PipelinesAPI.Organizations.Create.Test do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
 
   alias PipelinesAPI.Organizations.Create
 

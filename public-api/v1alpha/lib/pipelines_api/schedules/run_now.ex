@@ -60,19 +60,13 @@ defmodule PipelinesAPI.Schedules.RunNow do
   # Request validation and normalization
 
   defp normalize_and_validate_reference_params(params) do
-    case normalize_reference_params(params) do
-      {:ok, normalized_params} ->
-        validate_reference_params(normalized_params)
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+    params |> normalize_reference_params() |> validate_reference_params()
   end
 
   defp normalize_reference_params(params) do
     cond do
       params["reference"] ->
-        {:ok, params}
+        params
 
       params["branch"] ->
         reference = %{
@@ -80,15 +74,12 @@ defmodule PipelinesAPI.Schedules.RunNow do
           "name" => params["branch"]
         }
 
-        updated_params =
-          params
-          |> Map.put("reference", reference)
-          |> Map.delete("branch")
-
-        {:ok, updated_params}
+        params
+        |> Map.put("reference", reference)
+        |> Map.delete("branch")
 
       true ->
-        {:ok, params}
+        params
     end
   end
 

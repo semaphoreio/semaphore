@@ -16,8 +16,8 @@ defmodule PipelinesAPI.Deployments.Update do
       get_project_id_from_target: 2,
       has_deployment_targets_enabled: 2,
       remove_sensitive_params: 2,
-      is_list_of_subject_rules: 1,
-      is_list_of_object_rules: 1
+      list_of_subject_rules?: 1,
+      list_of_object_rules?: 1
     ]
 
   import PipelinesAPI.Secrets.Key, only: [get_key: 2]
@@ -61,27 +61,27 @@ defmodule PipelinesAPI.Deployments.Update do
 
   def verify_params(conn, _otps) do
     VD.verify(
-      VD.is_valid_uuid?(conn.params["unique_token"]),
+      VD.valid_uuid?(conn.params["unique_token"]),
       "unique_token must be a valid UUID"
     )
     |> VD.verify(
-      VD.is_valid_uuid?(conn.params["id"]),
+      VD.valid_uuid?(conn.params["id"]),
       "target_id must be a valid UUID"
     )
     |> VD.verify(
-      VD.is_valid_uuid?(conn.params["target_id"]),
+      VD.valid_uuid?(conn.params["target_id"]),
       "target_id must be a valid UUID"
     )
     |> VD.verify(
-      VD.is_valid_uuid?(conn.params["project_id"]),
+      VD.valid_uuid?(conn.params["project_id"]),
       "project id must be a valid UUID"
     )
     |> VD.verify(
-      is_list_of_subject_rules(conn.params["subject_rules"]),
+      list_of_subject_rules?(conn.params["subject_rules"]),
       "subject_rules must be a list of proper objects"
     )
     |> VD.verify(
-      is_list_of_object_rules(conn.params["object_rules"]),
+      list_of_object_rules?(conn.params["object_rules"]),
       "object_rules must be a list of proper objects"
     )
     |> VD.finalize_verification(conn, @enabled_fields)

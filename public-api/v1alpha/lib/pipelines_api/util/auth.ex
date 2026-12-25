@@ -6,8 +6,6 @@ defmodule PipelinesAPI.Util.Auth do
   alias PipelinesAPI.ProjectClient
   require Logger
 
-  @project_api_cache
-
   def project_belongs_to_org(org_id, project_id)
       when is_nil(org_id) or is_nil(project_id),
       do: {:error, {:user, :unauthorized}}

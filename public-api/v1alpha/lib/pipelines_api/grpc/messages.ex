@@ -15,7 +15,7 @@ defmodule PipelinesAPI.Grpc.Messages do
   end
 
   @doc "Returns the message, or raises if a field has a value that its type doesn't allow."
-  def check!(%module{} = message) do
+  def check!(message = %module{}) do
     props = module.__message_props__()
 
     for {_number, field} <- props.field_props,
@@ -67,7 +67,7 @@ defmodule PipelinesAPI.Grpc.Messages do
   defp valid?(module, value), do: is_struct(value, module) and is_struct(check!(value))
 
   @doc "Returns the message with the number of every enum value, instead of its name."
-  def enums_to_numbers(%module{} = message) do
+  def enums_to_numbers(message = %module{}) do
     props = module.__message_props__()
 
     fields =

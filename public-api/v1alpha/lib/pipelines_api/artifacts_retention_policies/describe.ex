@@ -34,11 +34,11 @@ defmodule PipelinesAPI.ArtifactsRetentionPolicy.Describe do
 
   def verify_params(conn, _otps) do
     VD.verify(
-      VD.is_present_string?(conn.params["project_id"]),
+      VD.present_string?(conn.params["project_id"]),
       "project_id must be present"
     )
     |> VD.verify(
-      VD.is_valid_uuid?(conn.params["project_id"]),
+      VD.valid_uuid?(conn.params["project_id"]),
       "project id must be a valid UUID"
     )
     |> VD.finalize_verification(conn, @enabled_fields)

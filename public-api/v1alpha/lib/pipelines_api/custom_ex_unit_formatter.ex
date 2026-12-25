@@ -145,7 +145,7 @@ defmodule PipelinesAPI.CustomExUnitFormatter do
   end
 
   def handle_cast({:module_started, %ExUnit.TestModule{name: name, file: file}}, config) do
-    if config.trace() do
+    if config.trace do
       IO.puts("\n#{inspect(name)} [#{Path.relative_to_cwd(file)}]")
     end
 
@@ -347,7 +347,7 @@ defmodule PipelinesAPI.CustomExUnitFormatter do
     IO.puts("\nRandomized with seed #{config.seed}")
   end
 
-  defp print_failures(summary_failures) when length(summary_failures) > 0 do
+  defp print_failures(summary_failures) when summary_failures != [] do
     IO.puts("Failed tests summary:\n")
 
     summary_failures
@@ -356,7 +356,7 @@ defmodule PipelinesAPI.CustomExUnitFormatter do
 
   defp print_failures(_), do: :ok
 
-  defp print_invalids(summary_invalids) when length(summary_invalids) > 0 do
+  defp print_invalids(summary_invalids) when summary_invalids != [] do
     IO.puts("Invalid tests summary:\n")
 
     summary_invalids

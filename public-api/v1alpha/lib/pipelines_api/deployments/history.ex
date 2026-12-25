@@ -33,9 +33,9 @@ defmodule PipelinesAPI.Deployments.History do
   end
 
   def verify_params(conn, _otps) do
-    VD.verify(VD.is_valid_uuid?(conn.params["project_id"]), "project id must be a valid UUID")
-    |> VD.verify(VD.is_valid_uuid?(conn.params["target_id"]), "target_id must be a valid UUID")
-    |> VD.verify(VD.is_valid_uuid?(conn.params["id"]), "target id must be a valid UUID")
+    VD.verify(VD.valid_uuid?(conn.params["project_id"]), "project id must be a valid UUID")
+    |> VD.verify(VD.valid_uuid?(conn.params["target_id"]), "target_id must be a valid UUID")
+    |> VD.verify(VD.valid_uuid?(conn.params["id"]), "target id must be a valid UUID")
     |> VD.finalize_verification(conn, @enabled_fields)
   end
 end

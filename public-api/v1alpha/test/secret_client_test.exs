@@ -1,5 +1,6 @@
 defmodule PipelinesAPI.SecretClient.Test do
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
   use ExUnit.Case
 
   alias PipelinesAPI.DeploymentsClient

@@ -8,7 +8,7 @@ defmodule PipelinesAPI.ProjectClient do
   alias PipelinesAPI.Util.Proto
   alias Google.Protobuf.Timestamp
   alias PipelinesAPI.Util.{Metrics, ToTuple}
-  alias InternalApi.Projecthub.{ProjectService, DescribeRequest, RequestMeta, Project}
+  alias InternalApi.Projecthub.{ProjectService, DescribeRequest, RequestMeta}
 
   defp url(), do: System.get_env("PROJECTHUB_API_GRPC_URL")
 

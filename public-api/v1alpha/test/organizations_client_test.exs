@@ -25,7 +25,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
       message: message
     }
 
-  describe "is_valid/3" do
+  describe "valid?/3" do
     test "valid organization -> :ok, passing name/username/owner through" do
       test_pid = self()
 
@@ -34,7 +34,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
         %IsValidResponse{is_valid: true}
       end)
 
-      assert :ok = OrganizationsClient.is_valid("Acme Org", "acme", @owner_id)
+      assert :ok = OrganizationsClient.valid?("Acme Org", "acme", @owner_id)
 
       assert_receive {:is_valid_request, req}, 1_000
       assert req.name == "Acme Org"
@@ -48,7 +48,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
       end)
 
       assert {:error, {:user, "Organization name is already taken"}} =
-               OrganizationsClient.is_valid("Acme Org", "acme", @owner_id)
+               OrganizationsClient.valid?("Acme Org", "acme", @owner_id)
     end
 
     test "other validation failures surface the service's message" do
@@ -57,7 +57,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
       end)
 
       assert {:error, {:user, "Username is too short"}} =
-               OrganizationsClient.is_valid("A", "a", @owner_id)
+               OrganizationsClient.valid?("A", "a", @owner_id)
     end
   end
 

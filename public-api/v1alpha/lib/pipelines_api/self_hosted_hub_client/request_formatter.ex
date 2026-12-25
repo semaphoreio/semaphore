@@ -217,7 +217,7 @@ defmodule PipelinesAPI.SelfHostedHubClient.RequestFormatter do
       }
     end
   rescue
-    e ->
+    _ ->
       throw(
         ToTuple.user_error("invalid assignment_origin '#{from_request["assignment_origin"]}'")
       )

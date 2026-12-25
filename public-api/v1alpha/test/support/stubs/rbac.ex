@@ -111,7 +111,6 @@ defmodule Support.Stubs.RBAC do
   end
 
   defmodule Grpc do
-    @nil_uuid "00000000-0000-0000-0000-000000000000"
     def init do
       GrpcMock.stub(RBACMock, :list_roles, &__MODULE__.list_roles/2)
       GrpcMock.stub(RBACMock, :assign_role, &__MODULE__.assign_role/2)

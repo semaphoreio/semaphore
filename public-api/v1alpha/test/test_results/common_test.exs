@@ -1,6 +1,7 @@
 defmodule PipelinesAPI.TestResults.CommonTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
 
   alias PipelinesAPI.TestResults.Common
 

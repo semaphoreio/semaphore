@@ -32,7 +32,7 @@ defmodule PipelinesAPI.PreFlightChecks.Describe do
 
   def verify_params(conn, _otps) do
     VD.verify(
-      VD.is_valid_uuid?(conn.params["project_id"]),
+      VD.valid_uuid?(conn.params["project_id"]),
       "project_id must be a valid UUID"
     )
     |> VD.finalize_verification(conn, @enabled_fields)

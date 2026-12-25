@@ -1,6 +1,7 @@
 defmodule PipelinesAPI.Insights.AuthorizeTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
 
   alias PipelinesAPI.Insights.Authorize
 

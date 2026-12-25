@@ -21,14 +21,14 @@ defmodule PipelinesAPI.Deployments.Authorize do
   defp authorize_operation(permission, conn, _opts) do
     case conn.assigns[:project_id] do
       project_id when is_binary(project_id) and project_id != "" ->
-        is_authorized?(permission, project_id, conn)
+        authorized?(permission, project_id, conn)
 
       _ ->
         conn |> resp(404, "Project not found") |> halt
     end
   end
 
-  defp is_authorized?(permission, project_id, conn) do
+  defp authorized?(permission, project_id, conn) do
     with user_id <- Conn.get_req_header(conn, "x-semaphore-user-id") |> Enum.at(0, ""),
          org_id <- Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, ""),
          :ok <- PipelinesAPI.Util.Auth.project_belongs_to_org(org_id, project_id),

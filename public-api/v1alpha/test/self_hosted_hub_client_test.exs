@@ -1,6 +1,7 @@
 defmodule PipelinesAPI.SelfHostedHubClient.Test do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
 
   alias PipelinesAPI.SelfHostedHubClient
   alias Support.Stubs.SelfHostedAgent

@@ -1,6 +1,5 @@
 defmodule PipelinesAPI.LoghubClient.Test do
   use ExUnit.Case
-  use Plug.Test
 
   alias PipelinesAPI.LoghubClient
 

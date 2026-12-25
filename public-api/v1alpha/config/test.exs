@@ -1,4 +1,4 @@
-import Mix.Config
+import Config
 
 config :pipelines_api, grpc_timeout: 1_000
 config :pipelines_api, wormhole_timeout: 1_000

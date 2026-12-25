@@ -1,5 +1,6 @@
 defmodule Router.Deployments.UpdateTest do
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
   use ExUnit.Case
 
   alias PipelinesAPI.Validator

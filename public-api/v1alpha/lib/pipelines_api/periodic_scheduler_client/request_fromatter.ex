@@ -95,15 +95,14 @@ defmodule PipelinesAPI.PeriodicSchedulerClient.RequestFormatter do
   def form_run_now_request(params, conn) when is_map(params) do
     reference = build_reference(params)
 
-    req =
-      %RunNowRequest{
-        id: params |> Map.get("periodic_id", ""),
-        requester: Conn.get_req_header(conn, "x-semaphore-user-id") |> Enum.at(0, ""),
-        reference: reference,
-        pipeline_file: params |> Map.get("pipeline_file", ""),
-        parameter_values: params |> Map.get("parameters", %{}) |> to_param_values()
-      }
-      |> ToTuple.ok()
+    %RunNowRequest{
+      id: params |> Map.get("periodic_id", ""),
+      requester: Conn.get_req_header(conn, "x-semaphore-user-id") |> Enum.at(0, ""),
+      reference: reference,
+      pipeline_file: params |> Map.get("pipeline_file", ""),
+      parameter_values: params |> Map.get("parameters", %{}) |> to_param_values()
+    }
+    |> ToTuple.ok()
   catch
     error -> error
   end

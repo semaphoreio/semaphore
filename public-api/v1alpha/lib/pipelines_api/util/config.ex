@@ -29,8 +29,6 @@ defmodule PipelinesAPI.Util.Config do
   defp set_watchman_prefix_(_app_env = nil, _app), do: nil
   defp set_watchman_prefix_(app_env, app), do: put_env(:watchman, :prefix, "#{app}.#{app_env}")
 
-  defp put_env(_app, _key, _value = nil), do: nil
-
   defp put_env(app, key, value) do
     Application.put_env(app, key, value)
     app

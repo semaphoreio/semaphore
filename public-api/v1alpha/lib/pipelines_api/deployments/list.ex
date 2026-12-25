@@ -45,11 +45,11 @@ defmodule PipelinesAPI.Deployments.List do
 
   def verify_params(conn, _otps) do
     VD.verify(
-      VD.is_string_length?(conn.params["target_name"], 1, 255),
+      VD.string_length?(conn.params["target_name"], 1, 255),
       "target_name must be string with length between 1 and 255"
     )
     |> VD.verify(
-      VD.is_valid_uuid?(conn.params["project_id"]),
+      VD.valid_uuid?(conn.params["project_id"]),
       "project id must be a valid UUID"
     )
     |> VD.finalize_verification(conn, @enabled_fields)

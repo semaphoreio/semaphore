@@ -18,9 +18,9 @@ defmodule PipelinesAPI.PreFlightChecks.Apply do
     only: [
       has_pre_flight_checks_enabled: 2,
       audit_apply: 1,
-      is_non_empty_list_of_strings: 1,
-      is_list_of_strings: 1,
-      is_agent: 1
+      non_empty_list_of_strings?: 1,
+      list_of_strings?: 1,
+      agent?: 1
     ]
 
   import PipelinesAPI.PreFlightChecks.Authorize, only: [authorize_manage: 2]
@@ -50,19 +50,19 @@ defmodule PipelinesAPI.PreFlightChecks.Apply do
 
   def verify_params(conn, _otps) do
     VD.verify(
-      VD.is_valid_uuid?(conn.params["project_id"]),
+      VD.valid_uuid?(conn.params["project_id"]),
       "project_id must be a valid UUID"
     )
     |> VD.verify(
-      is_non_empty_list_of_strings(conn.params["commands"]),
+      non_empty_list_of_strings?(conn.params["commands"]),
       "commands must be a non-empty list of strings"
     )
     |> VD.verify(
-      is_list_of_strings(conn.params["secrets"]),
+      list_of_strings?(conn.params["secrets"]),
       "secrets must be a list of secret names"
     )
     |> VD.verify(
-      is_agent(conn.params["agent"]),
+      agent?(conn.params["agent"]),
       "agent must be an object with a machine_type and an optional os_image"
     )
     |> VD.finalize_verification(conn, @enabled_fields)

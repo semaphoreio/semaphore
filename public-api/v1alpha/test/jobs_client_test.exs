@@ -1,6 +1,5 @@
 defmodule PipelinesAPI.JobsClient.Test do
   use ExUnit.Case
-  use Plug.Test
 
   alias PipelinesAPI.JobsClient
   alias Support.Stubs.Job

@@ -673,7 +673,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
   end
 
   defp check_subject_rules_users(subject_rules, org_id, project_id)
-       when is_list(subject_rules) and length(subject_rules) > 0 do
+       when is_list(subject_rules) and subject_rules != [] do
     LogTee.debug(
       subject_rules,
       "DeploymentsClient.check_subject_rules_users"
@@ -705,7 +705,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
   end
 
   defp normalize_subject_rules_users(subject_rules, member_id_map, project_id, org_id) do
-    find_missing_id = Enum.find(subject_rules, &is_missing_user_id(&1, member_id_map))
+    find_missing_id = Enum.find(subject_rules, &missing_user_id?(&1, member_id_map))
 
     case find_missing_id do
       nil ->
@@ -737,7 +737,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
     end
   end
 
-  defp is_missing_user_id(rule, member_id_map) do
+  defp missing_user_id?(rule, member_id_map) do
     rule[:type] == :USER and
       (rule[:subject_id] == nil or
          member_id_map[String.downcase(rule.subject_id)] == nil)
@@ -969,45 +969,45 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
   ### Data Verification
 
   defp verify_list_request(params) do
-    VD.verify(VD.is_valid_uuid?(params[:project_id]), "project id must be a valid UUID")
+    VD.verify(VD.valid_uuid?(params[:project_id]), "project id must be a valid UUID")
   end
 
   defp verify_create_request(params) do
-    VD.verify(VD.is_valid_uuid?(params[:unique_token]), "unique_token must be a valid UUID")
+    VD.verify(VD.valid_uuid?(params[:unique_token]), "unique_token must be a valid UUID")
     |> VD.verify(
-      VD.is_string_length?(params[:name], 1, 255),
+      VD.string_length?(params[:name], 1, 255),
       "name must be string with length between 1 and 255"
     )
-    |> VD.verify(VD.is_valid_uuid?(params[:project_id]), "project id must be a valid UUID")
+    |> VD.verify(VD.valid_uuid?(params[:project_id]), "project id must be a valid UUID")
   end
 
   defp verify_update_request(params) do
-    VD.verify(VD.is_valid_uuid?(params[:unique_token]), "unique_token must be a valid UUID")
+    VD.verify(VD.valid_uuid?(params[:unique_token]), "unique_token must be a valid UUID")
     |> VD.verify(
-      VD.is_string_length?(params[:name], 1, 255),
+      VD.string_length?(params[:name], 1, 255),
       "name must be string with length between 1 and 255"
     )
-    |> VD.verify(VD.is_valid_uuid?(params[:project_id]), "project id must be a valid UUID")
-    |> VD.verify(VD.is_valid_uuid?(params[:id]), "target id must be a valid UUID")
-    |> VD.verify(VD.is_valid_uuid?(params[:target_id]), "target id must be a valid UUID")
+    |> VD.verify(VD.valid_uuid?(params[:project_id]), "project id must be a valid UUID")
+    |> VD.verify(VD.valid_uuid?(params[:id]), "target id must be a valid UUID")
+    |> VD.verify(VD.valid_uuid?(params[:target_id]), "target id must be a valid UUID")
   end
 
   defp verify_delete_request(params) do
-    VD.verify(VD.is_valid_uuid?(params[:unique_token]), "unique_token must be a valid UUID")
-    |> VD.verify(VD.is_valid_uuid?(params[:target_id]), "target_id must be a valid UUID")
+    VD.verify(VD.valid_uuid?(params[:unique_token]), "unique_token must be a valid UUID")
+    |> VD.verify(VD.valid_uuid?(params[:target_id]), "target_id must be a valid UUID")
   end
 
   defp verify_describe_request(params) do
-    VD.verify(VD.is_valid_uuid?(params[:project_id]), "project_id must be a valid UUID")
+    VD.verify(VD.valid_uuid?(params[:project_id]), "project_id must be a valid UUID")
     |> VD.verify(
-      VD.is_string_length?(params[:target_name], 1, 255),
+      VD.string_length?(params[:target_name], 1, 255),
       "target_name must be string with length between 1 and 255"
     )
-    |> VD.verify(VD.is_valid_uuid?(params[:target_id]), "target_id must be a valid UUID")
-    |> VD.verify(VD.is_valid_uuid?(params[:id]), "target_id must be a valid UUID")
+    |> VD.verify(VD.valid_uuid?(params[:target_id]), "target_id must be a valid UUID")
+    |> VD.verify(VD.valid_uuid?(params[:id]), "target_id must be a valid UUID")
   end
 
   defp verify_history_request(params) do
-    VD.verify(VD.is_valid_uuid?(params[:target_id]), "target_id must be a valid UUID")
+    VD.verify(VD.valid_uuid?(params[:target_id]), "target_id must be a valid UUID")
   end
 end

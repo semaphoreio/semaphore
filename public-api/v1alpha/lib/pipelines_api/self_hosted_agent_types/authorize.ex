@@ -10,14 +10,14 @@ defmodule PipelinesAPI.SelfHostedAgentTypes.Authorize do
   alias Plug.Conn
 
   def authorize_manage(conn, _opts) do
-    is_authorized?("organization.self_hosted_agents.manage", conn)
+    authorized?("organization.self_hosted_agents.manage", conn)
   end
 
   def authorize_view(conn, _opts) do
-    is_authorized?("organization.self_hosted_agents.view", conn)
+    authorized?("organization.self_hosted_agents.view", conn)
   end
 
-  defp is_authorized?(permission, conn) do
+  defp authorized?(permission, conn) do
     user_id = Conn.get_req_header(conn, "x-semaphore-user-id") |> Enum.at(0, "")
     org_id = Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, "")
 

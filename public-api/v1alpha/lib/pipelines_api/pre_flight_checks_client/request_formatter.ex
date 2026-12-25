@@ -25,7 +25,7 @@ defmodule PipelinesAPI.PreFlightChecksClient.RequestFormatter do
   def form_describe_request(error = {:error, _}, _conn), do: error
 
   def form_apply_request(params = %{"commands" => commands}, conn)
-      when is_map(params) and is_list(commands) and length(commands) > 0 do
+      when is_map(params) and is_list(commands) and commands != [] do
     %{
       level: level(params),
       organization_id: org_id(conn),

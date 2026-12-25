@@ -21,11 +21,11 @@ defmodule PipelinesAPI.ArtifactsRetentionPolicy.Authorize do
   defp authorize_operation(permission, conn, _opts) do
     case conn.params["project_id"] do
       nil -> conn |> resp(400, "Bad Request: missing project_id parameter") |> halt
-      project_id -> is_authorized?(project_id, permission, conn)
+      project_id -> authorized?(project_id, permission, conn)
     end
   end
 
-  defp is_authorized?(project_id, permission, conn) do
+  defp authorized?(project_id, permission, conn) do
     with user_id <- Conn.get_req_header(conn, "x-semaphore-user-id") |> Enum.at(0, ""),
          org_id <- Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, ""),
          :ok <- PipelinesAPI.Util.Auth.project_belongs_to_org(org_id, project_id),

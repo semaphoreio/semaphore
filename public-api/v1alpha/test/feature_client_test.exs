@@ -1,8 +1,6 @@
 defmodule PipelinesAPI.FeatureClient.Test do
   use ExUnit.Case
 
-  use Plug.Test
-
   alias PipelinesAPI.FeatureClient
 
   setup do

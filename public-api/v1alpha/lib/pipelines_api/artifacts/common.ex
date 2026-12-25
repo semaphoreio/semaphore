@@ -64,7 +64,7 @@ defmodule PipelinesAPI.Artifacts.Common do
          {:ok, normalized_path} <- sanitize_relative_path(conn.params["path"], require_path?) do
       result =
         VD.verify(
-          VD.is_present_string?(conn.params["scope"]),
+          VD.present_string?(conn.params["scope"]),
           "scope must be present"
         )
         |> VD.verify(
@@ -72,11 +72,11 @@ defmodule PipelinesAPI.Artifacts.Common do
           "scope must be one of: projects, workflows, jobs"
         )
         |> VD.verify(
-          VD.is_present_string?(conn.params["scope_id"]),
+          VD.present_string?(conn.params["scope_id"]),
           "scope_id must be present"
         )
         |> VD.verify(
-          VD.is_valid_uuid?(conn.params["scope_id"]),
+          VD.valid_uuid?(conn.params["scope_id"]),
           "scope_id must be a valid UUID"
         )
         |> maybe_verify_method(validate_method?, method)

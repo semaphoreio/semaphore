@@ -134,7 +134,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.ResponseFormatter do
   defp update_subject_rules(
          target = %{organization_id: org_id, subject_rules: subject_rules, project_id: project_id}
        )
-       when length(subject_rules) > 0 do
+       when is_list(subject_rules) and subject_rules != [] do
     case Enum.find(subject_rules, &has_user_subject_rule?/1) do
       nil ->
         target

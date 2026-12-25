@@ -49,7 +49,7 @@ defmodule PipelinesAPI.SecretClient.ResponseFormatter do
   defp process_describe_response_(%{metadata: %{status: %{code: :OK}}, secret: %{data: _data}}),
     do: ToTuple.user_error("secret data in unexpected format")
 
-  defp process_describe_response_(%{metadata: %{status: %{code: :NOT_FOUND, message: message}}}),
+  defp process_describe_response_(%{metadata: %{status: %{code: :NOT_FOUND}}}),
     do: {:ok, %{env_vars: [], files: []}}
 
   defp process_describe_response_(%{

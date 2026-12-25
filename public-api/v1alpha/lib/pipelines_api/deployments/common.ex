@@ -42,7 +42,7 @@ defmodule PipelinesAPI.Deployments.Common do
     |> process_response(conn)
   end
 
-  defp process_response({:ok, target}, conn), do: {:ok, target.project_id}
+  defp process_response({:ok, target}, _conn), do: {:ok, target.project_id}
 
   defp process_response(error, _conn), do: {:error, error}
 
@@ -121,33 +121,33 @@ defmodule PipelinesAPI.Deployments.Common do
     conn |> Map.put(:params, params |> Map.drop(@sensitive_param_fields))
   end
 
-  def is_list_of_subject_rules(nil), do: true
+  def list_of_subject_rules?(nil), do: true
 
-  def is_list_of_subject_rules(subject_rules) when is_list(subject_rules) do
-    Enum.all?(subject_rules, &is_map_of_subject_rule/1)
+  def list_of_subject_rules?(subject_rules) when is_list(subject_rules) do
+    Enum.all?(subject_rules, &map_of_subject_rule?/1)
   end
 
-  def is_list_of_subject_rules(_), do: false
+  def list_of_subject_rules?(_), do: false
 
-  defp is_map_of_subject_rule(subject_rule) when is_map(subject_rule) do
+  defp map_of_subject_rule?(subject_rule) when is_map(subject_rule) do
     Map.has_key?(subject_rule, "type")
   end
 
-  defp is_map_of_subject_rule(_), do: false
+  defp map_of_subject_rule?(_), do: false
 
-  def is_list_of_object_rules(nil), do: true
+  def list_of_object_rules?(nil), do: true
 
-  def is_list_of_object_rules(object_rules) when is_list(object_rules) do
-    Enum.all?(object_rules, &is_map_of_object_rule/1)
+  def list_of_object_rules?(object_rules) when is_list(object_rules) do
+    Enum.all?(object_rules, &map_of_object_rule?/1)
   end
 
-  def is_list_of_object_rules(_), do: false
+  def list_of_object_rules?(_), do: false
 
-  defp is_map_of_object_rule(object_rule) when is_map(object_rule) do
+  defp map_of_object_rule?(object_rule) when is_map(object_rule) do
     Map.has_key?(object_rule, "type") and
       Map.has_key?(object_rule, "match_mode") and
       Map.has_key?(object_rule, "pattern")
   end
 
-  defp is_map_of_object_rule(_), do: false
+  defp map_of_object_rule?(_), do: false
 end

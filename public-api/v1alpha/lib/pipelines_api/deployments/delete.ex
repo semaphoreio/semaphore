@@ -34,15 +34,15 @@ defmodule PipelinesAPI.Deployments.Delete do
 
   def verify_params(conn, _otps) do
     VD.verify(
-      VD.is_valid_uuid?(conn.params["unique_token"]),
+      VD.valid_uuid?(conn.params["unique_token"]),
       "unique_token must be a valid UUID"
     )
     |> VD.verify(
-      VD.is_valid_uuid?(conn.params["id"]),
+      VD.valid_uuid?(conn.params["id"]),
       "target_id must be a valid UUID"
     )
     |> VD.verify(
-      VD.is_valid_uuid?(conn.params["target_id"]),
+      VD.valid_uuid?(conn.params["target_id"]),
       "target_id must be a valid UUID"
     )
     |> VD.finalize_verification(conn, @enabled_fields)

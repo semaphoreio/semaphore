@@ -10,7 +10,7 @@ defmodule PipelinesAPI.Organizations.Onboarding do
           {:ok, map()} | {:error, tuple()}
   def create_organization(name, username, user_id) do
     with :ok <- validate_single_tenant(),
-         :ok <- OrganizationsClient.is_valid(name, username, user_id),
+         :ok <- OrganizationsClient.valid?(name, username, user_id),
          :ok <- validate_billing(user_id) do
       OrganizationsClient.create(user_id, name, username)
     end

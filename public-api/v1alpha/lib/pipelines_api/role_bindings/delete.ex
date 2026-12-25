@@ -39,13 +39,13 @@ defmodule PipelinesAPI.RoleBindings.Delete do
       is_nil(requester_id) ->
         Common.respond({:error, {:user, "Missing user id in request header"}}, conn)
 
-      not VD.is_valid_uuid?(requester_id) ->
+      not VD.valid_uuid?(requester_id) ->
         Common.respond({:error, {:user, "Invalid user id format"}}, conn)
 
       is_nil(org_id) ->
         Common.respond({:error, {:user, "Missing organization id in request header"}}, conn)
 
-      not VD.is_valid_uuid?(org_id) ->
+      not VD.valid_uuid?(org_id) ->
         Common.respond({:error, {:user, "Invalid organization id format"}}, conn)
 
       true ->
@@ -93,7 +93,7 @@ defmodule PipelinesAPI.RoleBindings.Delete do
 
   defp lookup_user_by_id(conn, user_id) do
     case UserApiClient.describe_many([user_id]) do
-      {:ok, %{users: users}} when is_list(users) and length(users) > 0 ->
+      {:ok, %{users: users}} when is_list(users) and users != [] ->
         [user | _] = users
         conn |> Plug.Conn.assign(:user_id, user.id)
 

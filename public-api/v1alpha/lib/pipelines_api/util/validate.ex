@@ -8,30 +8,30 @@ defmodule PipelinesAPI.Util.VerifyData do
 
   @uuid_regex ~r/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-  def is_valid_uuid?(nil), do: true
+  def valid_uuid?(nil), do: true
 
-  def is_valid_uuid?(value) when is_binary(value), do: String.match?(value, @uuid_regex)
+  def valid_uuid?(value) when is_binary(value), do: String.match?(value, @uuid_regex)
 
-  def is_valid_uuid?(_), do: false
+  def valid_uuid?(_), do: false
 
-  def is_present_string?(nil), do: false
+  def present_string?(nil), do: false
 
-  def is_present_string?(val) when is_binary(val), do: String.length(val) > 0
+  def present_string?(val) when is_binary(val), do: String.length(val) > 0
 
-  def is_present_string?(_val), do: false
+  def present_string?(_val), do: false
 
-  def is_string_length?(val, min_length, max_length, required? \\ false),
-    do: is_string_length_?(val, min_length, max_length, required?)
+  def string_length?(val, min_length, max_length, required? \\ false),
+    do: length_in_range?(val, min_length, max_length, required?)
 
-  defp is_string_length_?(nil, _min_length, _max_length, required?), do: not required?
+  defp length_in_range?(nil, _min_length, _max_length, required?), do: not required?
 
-  defp is_string_length_?(str, min_length, max_length, _required?) when is_binary(str) do
+  defp length_in_range?(str, min_length, max_length, _required?) when is_binary(str) do
     String.length(str) >= min_length and String.length(str) <= max_length
   end
 
-  defp is_string_length_?(_str, _min_length, _max_length, _required?), do: false
+  defp length_in_range?(_str, _min_length, _max_length, _required?), do: false
 
-  def non_empty_list?(val) when is_list(val) and length(val) > 0, do: true
+  def non_empty_list?(val) when is_list(val) and val != [], do: true
 
   def non_empty_list?(_val), do: false
 

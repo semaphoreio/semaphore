@@ -19,9 +19,9 @@ defmodule PipelinesAPI.OrganizationsClient do
     do: Application.get_env(:pipelines_api, :can_setup_organization_timeout, 10_000)
 
   # Organization.IsValid — name/username validation (mirrors validate_organization).
-  @spec is_valid(String.t(), String.t(), String.t()) :: :ok | {:error, tuple()}
-  def is_valid(name, username, owner_id) do
-    case Wormhole.capture(__MODULE__, :is_valid_, [name, username, owner_id],
+  @spec valid?(String.t(), String.t(), String.t()) :: :ok | {:error, tuple()}
+  def valid?(name, username, owner_id) do
+    case Wormhole.capture(__MODULE__, :valid_name?, [name, username, owner_id],
            stacktrace: true,
            skip_log: true
          ) do
@@ -30,7 +30,7 @@ defmodule PipelinesAPI.OrganizationsClient do
     end
   end
 
-  def is_valid_(name, username, owner_id) do
+  def valid_name?(name, username, owner_id) do
     {:ok, channel} = Connection.connect(org_url())
 
     request = %Organization{name: name, org_username: username, owner_id: owner_id}

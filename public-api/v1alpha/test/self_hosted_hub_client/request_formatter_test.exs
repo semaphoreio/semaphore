@@ -1,6 +1,7 @@
 defmodule PipelinesAPI.SelfHostedHubClient.RequestFormatter.Test do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
 
   alias PipelinesAPI.SelfHostedHubClient.RequestFormatter
 

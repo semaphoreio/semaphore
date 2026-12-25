@@ -18,7 +18,7 @@ defmodule PipelinesAPI.Util.Proto do
   def to_map!(message, opts) when is_struct(message), do: plain(message, "", opts)
   def to_map!(other, _opts), do: raise("Not a valid Proto struct: #{inspect(other)}")
 
-  defp plain(%module{} = message, name, opts) do
+  defp plain(message = %module{}, name, opts) do
     transform(module, name, message, opts, fn message ->
       Map.new(module.__message_props__().field_props, fn {_number, field} ->
         {field.name_atom, plain_field(field, Map.get(message, field.name_atom), opts)}
@@ -33,7 +33,7 @@ defmodule PipelinesAPI.Util.Proto do
 
   defp plain(value, _name, _opts), do: value
 
-  defp plain_field(%{type: {:enum, enum}} = field, value, opts) do
+  defp plain_field(field = %{type: {:enum, enum}}, value, opts) do
     each(field, value, fn value ->
       transform(enum, field.name_atom, value, opts, &enum_name!(enum, &1))
     end)

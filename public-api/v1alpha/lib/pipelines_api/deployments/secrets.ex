@@ -13,7 +13,7 @@ defmodule PipelinesAPI.Deployments.Secrets do
   alias PipelinesAPI.SecretClient
   alias PipelinesAPI.Util.ToTuple
 
-  def include_secrets?(conn), do: is_true(Map.get(conn.params, "include_secrets", false))
+  def include_secrets?(conn), do: true?(Map.get(conn.params, "include_secrets", false))
 
   def describe_targets_secrets(response = %{id: _target_id}, conn) do
     Metrics.benchmark("PipelinesAPI.deployments.secrets", ["describe_target_secrets"], fn ->
@@ -99,9 +99,9 @@ defmodule PipelinesAPI.Deployments.Secrets do
 
   defp hash_files(_), do: []
 
-  defp is_true(v) when is_atom(v), do: v
-  defp is_true(v) when is_binary(v), do: String.downcase(v) in ["true", "yes"]
-  defp is_true(_v), do: false
+  defp true?(v) when is_atom(v), do: v
+  defp true?(v) when is_binary(v), do: String.downcase(v) in ["true", "yes"]
+  defp true?(_v), do: false
 
   defp value_or_empty(value), do: if(value == nil, do: [], else: value)
 end

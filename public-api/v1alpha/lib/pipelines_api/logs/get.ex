@@ -266,7 +266,7 @@ defmodule PipelinesAPI.Logs.Get do
   end
 
   defp prepare_response(events) do
-    Enum.join(['{ "events": [', Enum.join(events, ","), "] }"], "")
+    Enum.join([~s({ "events": [), Enum.join(events, ","), "] }"], "")
   end
 
   defp build_loghub2_url(conn, job_id, token) do

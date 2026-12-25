@@ -1,7 +1,8 @@
 defmodule Router.Deployments.CommonTest do
   use ExUnit.Case
 
-  use Plug.Test
+  import Plug.Conn
+  import Plug.Test
 
   alias PipelinesAPI.Deployments.Common
   alias Support.Stubs.Secret.Keys, as: StubKeys
@@ -61,49 +62,49 @@ defmodule Router.Deployments.CommonTest do
     end
   end
 
-  describe "is_list_of_subject_rules/1" do
+  describe "list_of_subject_rules?/1" do
     test "when subject rules is nil then returns true" do
-      assert Common.is_list_of_subject_rules(nil)
+      assert Common.list_of_subject_rules?(nil)
     end
 
     test "when subject rules is a list of maps with type then returns true" do
-      assert Common.is_list_of_subject_rules([%{"type" => "USER"}])
+      assert Common.list_of_subject_rules?([%{"type" => "USER"}])
     end
 
     test "when subject rules is invalid then returns false" do
-      refute Common.is_list_of_subject_rules(%{"type" => "USER"})
-      refute Common.is_list_of_subject_rules([%{"foo" => "bar"}])
-      refute Common.is_list_of_subject_rules([%{"type" => "USER"}, %{"foo" => "bar"}])
-      refute Common.is_list_of_subject_rules("type => USER")
+      refute Common.list_of_subject_rules?(%{"type" => "USER"})
+      refute Common.list_of_subject_rules?([%{"foo" => "bar"}])
+      refute Common.list_of_subject_rules?([%{"type" => "USER"}, %{"foo" => "bar"}])
+      refute Common.list_of_subject_rules?("type => USER")
     end
   end
 
-  describe "is_list_of_object_rules/1" do
+  describe "list_of_object_rules?/1" do
     test "when object rules is nil then returns true" do
-      assert Common.is_list_of_object_rules(nil)
+      assert Common.list_of_object_rules?(nil)
     end
 
     test "when object rules is a list of maps with type then returns true" do
-      assert Common.is_list_of_object_rules([
+      assert Common.list_of_object_rules?([
                %{"type" => "BRANCH", "match_mode" => "EXACT", "pattern" => "master"}
              ])
     end
 
     test "when object rules is invalid then returns false" do
-      refute Common.is_list_of_object_rules(%{
+      refute Common.list_of_object_rules?(%{
                "type" => "BRANCH",
                "match_mode" => "EXACT",
                "pattern" => "master"
              })
 
-      refute Common.is_list_of_object_rules([%{"foo" => "bar"}])
+      refute Common.list_of_object_rules?([%{"foo" => "bar"}])
 
-      refute Common.is_list_of_object_rules([
+      refute Common.list_of_object_rules?([
                %{"type" => "BRANCH", "match_mode" => "EXACT", "pattern" => "master"},
                %{"foo" => "bar"}
              ])
 
-      refute Common.is_list_of_object_rules("type => USER")
+      refute Common.list_of_object_rules?("type => USER")
     end
   end
 

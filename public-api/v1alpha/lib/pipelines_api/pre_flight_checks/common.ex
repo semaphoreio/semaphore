@@ -27,25 +27,25 @@ defmodule PipelinesAPI.PreFlightChecks.Common do
     end
   end
 
-  def is_non_empty_list_of_strings(list) when is_list(list) and length(list) > 0,
+  def non_empty_list_of_strings?(list) when is_list(list) and list != [],
     do: Enum.all?(list, &is_binary/1)
 
-  def is_non_empty_list_of_strings(_list), do: false
+  def non_empty_list_of_strings?(_list), do: false
 
-  def is_list_of_strings(nil), do: true
+  def list_of_strings?(nil), do: true
 
-  def is_list_of_strings(list) when is_list(list), do: Enum.all?(list, &is_binary/1)
+  def list_of_strings?(list) when is_list(list), do: Enum.all?(list, &is_binary/1)
 
-  def is_list_of_strings(_list), do: false
+  def list_of_strings?(_list), do: false
 
-  def is_agent(nil), do: true
+  def agent?(nil), do: true
 
-  def is_agent(agent) when is_map(agent) do
+  def agent?(agent) when is_map(agent) do
     is_binary(agent["machine_type"]) and
       (is_nil(agent["os_image"]) or is_binary(agent["os_image"]))
   end
 
-  def is_agent(_agent), do: false
+  def agent?(_agent), do: false
 
   def audit_apply(conn = %{params: %{"project_id" => project_id}})
       when is_binary(project_id) and project_id != "",
