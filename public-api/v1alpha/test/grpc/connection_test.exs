@@ -1,6 +1,7 @@
 defmodule PipelinesAPI.Grpc.ConnectionTest do
   use ExUnit.Case, async: true
 
+  alias GRPC.Client.Adapters.Mint.StreamResponseProcess
   alias InternalApi.User.{DescribeRequest, UserService}
   alias PipelinesAPI.Grpc.Connection
 
@@ -62,6 +63,29 @@ defmodule PipelinesAPI.Grpc.ConnectionTest do
              describe_user(channel, timeout: 5_000)
 
     assert {:error, %GRPC.RPCError{status: 14}} = describe_user(channel, timeout: 5_000)
+  end
+
+  test "a call ends at once when the connection breaks while the request is sent", ctx do
+    {:ok, channel} = Connection.connect(ctx.endpoint)
+
+    # In place of the connection, because only one moment of a break shows it.
+    connection =
+      spawn_link(fn ->
+        receive do
+          {:"$gen_call", from, {:request, _method, _path, _headers, _body, opts}} ->
+            GenServer.reply(from, {:ok, %{request_ref: make_ref()}})
+            error = %Mint.TransportError{reason: :closed}
+            :ok = StreamResponseProcess.consume(opts[:stream_response_pid], :error, error)
+        end
+
+        Process.sleep(:infinity)
+      end)
+
+    channel = put_in(channel.adapter_payload.conn_pid, connection)
+    {time, result} = :timer.tc(fn -> describe_user(channel, timeout: 5_000) end)
+
+    assert {:error, %GRPC.RPCError{status: 14, message: "socket closed"}} = result
+    assert time < 1_000_000
   end
 
   test "the caller has no new links and handles exits as before", ctx do

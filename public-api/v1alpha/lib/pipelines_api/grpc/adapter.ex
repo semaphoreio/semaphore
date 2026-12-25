@@ -1,9 +1,10 @@
 defmodule PipelinesAPI.Grpc.Adapter do
   @moduledoc """
-  The Mint adapter of the library, made fit for large answers.
+  The Mint adapter of the library, made fit for large answers and for connections that break.
 
   The library's reader joins what it has with every piece that arrives, and copies all of it
-  each time. Here a process keeps the pieces, and the reader gets them joined, once.
+  each time. Here a process keeps the pieces, and the reader gets them joined, once. An error
+  always ends the answer.
   """
 
   use GenServer
@@ -69,6 +70,12 @@ defmodule PipelinesAPI.Grpc.Adapter do
     end
 
     hand_over(reader, message)
+
+    # The library doesn't always add this after an error, and then the caller would wait for its
+    # whole timeout.
+    if match?({:consume_response, {:error, _reason}}, message),
+      do: hand_over(reader, {:consume_response, :done})
+
     {:noreply, {reader, []}}
   end
 
