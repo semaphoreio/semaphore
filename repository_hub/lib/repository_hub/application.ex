@@ -25,7 +25,7 @@ defmodule RepositoryHub.Application do
     children =
       filter_enabled([
         {{Task.Supervisor, name: RepositoryHub.SentryEventSupervisor}, true},
-        {{RepositoryHub.Repo, []}, true},
+        {repo(), true},
         {{RepositoryHub.MaxStatusesCache, []}, true},
         {%{id: FeatureProvider.Cachex, start: {Cachex, :start_link, [:feature_provider_cache, []]}}, true},
         {{FeatureProvider.CircuitBreaker, name: :feature_provider_breaker}, true},
@@ -43,6 +43,10 @@ defmodule RepositoryHub.Application do
 
     Supervisor.start_link(children, opts)
   end
+
+  # The pool would close its connections one by one while the application stops. A message that is
+  # processed at that time must not meet a closing pool: it stays unacknowledged and is delivered again.
+  defp repo, do: Supervisor.child_spec({RepositoryHub.Repo, []}, shutdown: :brutal_kill)
 
   def filter_enabled(list) do
     list

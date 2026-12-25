@@ -19,8 +19,8 @@ if config_env() == :prod do
     hostname: System.get_env("POSTGRES_DB_HOST"),
     parameters: [application_name: "repository-hub"],
     pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
-    ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false,
-    ssl_opts: [verify: :verify_none]
+    # false, or the options of an encrypted connection that doesn't check the certificate
+    ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 
   config :repository_hub,
     projecthub_grpc_server: System.get_env("PROJECTHUB_GRPC_URL"),

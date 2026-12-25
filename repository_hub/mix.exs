@@ -36,9 +36,10 @@ defmodule RepositoryHub.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:ecto_sql, "~> 3.0"},
+      {:ecto, "~> 3.14.3"},
+      {:ecto_sql, "~> 3.14.0"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-      {:postgrex, ">= 0.0.0"},
+      {:postgrex, "~> 0.23.1"},
       {:grpc, "0.9.0", github: "elixir-grpc/grpc"},
       {:cowlib, "~> 2.16.1", override: true},
       {:cowboy, "~> 2.15.0", override: true},
@@ -54,7 +55,7 @@ defmodule RepositoryHub.MixProject do
       {:mix_test_watch, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ex_unit_notifier, "~> 1.2", only: :test},
       {:dialyxir, "~> 1.0", only: [:dev, :test], runtime: false},
-      {:scrivener_ecto, "~> 2.0"},
+      {:scrivener_ecto, "~> 2.7.0"},
       {:excoveralls, "~> 0.10", only: :test},
       {:timex, "~> 3.7.11"},
       {:sentry, "~> 8.0"},
