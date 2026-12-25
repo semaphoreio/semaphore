@@ -13,7 +13,7 @@ config :gofer, Gofer.EctoRepo,
   pool_size: 10,
   log: false
 
-config :logger, :console,
+config :logger, :default_formatter,
   format: "$time [$level] $message $metadata\n",
   metadata: [:extra, :reason]
 

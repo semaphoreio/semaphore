@@ -17,7 +17,7 @@ defmodule Gofer.Grpc.ResponseFormatter do
 
   alias InternalApi.Gofer.TriggerEvent.ProcessingResult
   alias Google.Protobuf.Timestamp
-  alias Util.Proto
+  alias Gofer.Grpc.MessageBuilder
 
   # Create
 
@@ -103,13 +103,13 @@ defmodule Gofer.Grpc.ResponseFormatter do
 
   defp form_response_proto(description, module) do
     transformations = %{
-      Timestamp => {Gofer.Grpc.ResponseFormatter, :date_time_to_timestamps},
-      ProcessingResult => {Gofer.Grpc.ResponseFormatter, :string_to_enum_atom},
-      EnvVariable => {Gofer.Grpc.ResponseFormatter, :keys_to_atom},
-      AutoTriggerCond => {Gofer.Grpc.ResponseFormatter, :keys_to_atom}
+      Timestamp => &date_time_to_timestamps/2,
+      ProcessingResult => &string_to_enum_atom/2,
+      EnvVariable => &keys_to_atom/2,
+      AutoTriggerCond => &keys_to_atom/2
     }
 
-    Proto.deep_new!(module, description, transformations: transformations)
+    MessageBuilder.build!(module, description, transformations)
   end
 
   def date_time_to_timestamps(_field_name, nil), do: %{seconds: 0, nanos: 0}
@@ -138,13 +138,13 @@ defmodule Gofer.Grpc.ResponseFormatter do
 
   defp form_list_response_proto(page) do
     transformations = %{
-      Timestamp => {Gofer.Grpc.ResponseFormatter, :date_time_to_timestamps},
-      ProcessingResult => {Gofer.Grpc.ResponseFormatter, :string_to_enum_atom},
-      EnvVariable => {Gofer.Grpc.ResponseFormatter, :keys_to_atom},
-      AutoTriggerCond => {Gofer.Grpc.ResponseFormatter, :keys_to_atom}
+      Timestamp => &date_time_to_timestamps/2,
+      ProcessingResult => &string_to_enum_atom/2,
+      EnvVariable => &keys_to_atom/2,
+      AutoTriggerCond => &keys_to_atom/2
     }
 
-    Proto.deep_new!(ListTriggerEventsResponse, page, transformations: transformations)
+    MessageBuilder.build!(ListTriggerEventsResponse, page, transformations)
   end
 
   # Utility

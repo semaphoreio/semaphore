@@ -11,6 +11,9 @@ defmodule Gofer.Application do
   ]
 
   def start(_type, _args) do
+    quiet_libraries()
+    Gofer.Grpc.ExceptionLog.attach()
+
     children = for module <- @children, start_child?(module), do: child(module)
 
     Supervisor.start_link(children,
@@ -18,6 +21,13 @@ defmodule Gofer.Application do
       name: Gofer.Supervisor,
       max_restarts: 1000
     )
+  end
+
+  # They write lines for each connection and call. A connection that fails is an error of the
+  # call, and logged there.
+  defp quiet_libraries do
+    Logger.put_application_level(:grpc, :info)
+    Logger.put_module_level(GRPC.Client.Adapters.Mint.ConnectionProcess, :none)
   end
 
   # A stop cuts off the work that still runs, so that its message is delivered again. A pool that

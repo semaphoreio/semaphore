@@ -47,19 +47,29 @@ defmodule Gofer.Mixfile do
       {:wormhole, "~> 2.0"},
       {:scrivener_ecto, "~> 2.7"},
       {:vmstats, "~> 2.4"},
-      {:grpc, "~> 0.5.0"},
+      # grpc_mock asks for grpc 0.x, but works with 1.1
+      {:grpc, "~> 1.1.0", override: true},
+      {:grpc_server, "~> 1.1.0"},
+      {:mint, "~> 1.9"},
+      {:cowboy, "~> 2.21.0"},
+      {:cowlib, "~> 2.22.0"},
+      {:protobuf, "~> 0.17.1"},
       {:jason, "~> 1.4"},
       {:cachex, "~> 3.5"},
       {:util, github: "renderedtext/elixir-util"},
       {:when, github: "renderedtext/when"},
+      {:poison, "~> 3.1"},
       # util asks for it without a version
       {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
+      # ex-tackle still asks for amqp 3
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
       {:junit_formatter, "~> 3.1", only: [:test]},
       {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:mix_test_watch, "~> 1.4", only: [:dev], runtime: false},
-      {:grpc_mock, github: "renderedtext/grpc-mock", only: [:dev, :test]}
+      {:grpc_mock, github: "renderedtext/grpc-mock", ref: "f91407c", only: [:dev, :test]}
     ]
   end
 

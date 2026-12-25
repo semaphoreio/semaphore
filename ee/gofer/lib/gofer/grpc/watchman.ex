@@ -3,7 +3,7 @@ defmodule Gofer.Grpc.Watchman do
   gRPC interceptor sending metrics to via Watchamn to InfluxDB
   """
 
-  @behaviour GRPC.ServerInterceptor
+  @behaviour GRPC.Server.Interceptor
   @default_prefix "grpc"
 
   @impl true

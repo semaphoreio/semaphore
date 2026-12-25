@@ -5,6 +5,7 @@ defmodule Gofer.PlumberClient.GrpcClient do
   repsonse in form of a proto message.
   """
 
+  alias Gofer.Grpc.Connection
   alias InternalApi.Plumber.PipelineService
   alias Util.Metrics
   alias LogTee, as: LT
@@ -24,12 +25,12 @@ defmodule Gofer.PlumberClient.GrpcClient do
   end
 
   def schedule_extension_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("Gofer.plumber_client", "schedule_extension", fn ->
-      channel
-      |> PipelineService.Stub.schedule_extension(request, opts())
-      |> parse_response("schedule_extension")
+    Connection.with_channel(url(), fn channel ->
+      Metrics.benchmark("Gofer.plumber_client", "schedule_extension", fn ->
+        channel
+        |> PipelineService.Stub.schedule_extension(request, opts())
+        |> parse_response("schedule_extension")
+      end)
     end)
   end
 
@@ -45,12 +46,12 @@ defmodule Gofer.PlumberClient.GrpcClient do
   end
 
   def describe_(describe_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    Metrics.benchmark("Gofer.plumber_client", "describe", fn ->
-      channel
-      |> PipelineService.Stub.describe(describe_request, opts())
-      |> parse_response("describe")
+    Connection.with_channel(url(), fn channel ->
+      Metrics.benchmark("Gofer.plumber_client", "describe", fn ->
+        channel
+        |> PipelineService.Stub.describe(describe_request, opts())
+        |> parse_response("describe")
+      end)
     end)
   end
 

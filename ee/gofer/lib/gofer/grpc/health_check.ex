@@ -6,17 +6,17 @@ defmodule Gofer.Grpc.HealthCheck do
   alias Grpc.Health.V1
   alias V1.Health.Service, as: HealthService
   alias V1.HealthCheckResponse
-  alias HealthCheckResponse.ServingStatus
+  alias Gofer.Grpc.Connection
   alias InternalApi.Gofer.{VersionRequest, Switch}
 
   use GRPC.Server, service: HealthService
 
   def check(_request, _) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50055")
     request = %VersionRequest{}
 
-    {:ok, _response} = Switch.Stub.version(channel, request)
+    {:ok, _response} =
+      Connection.with_channel("localhost:50055", &Switch.Stub.version(&1, request))
 
-    %HealthCheckResponse{status: ServingStatus.value(:SERVING)}
+    %HealthCheckResponse{status: :SERVING}
   end
 end

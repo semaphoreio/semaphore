@@ -3,7 +3,8 @@ defmodule Gofer.RepoHubClient do
   Calls RepoHub(Repository) API
   """
 
-  alias Util.{Metrics, Proto, ToTuple}
+  alias Gofer.Grpc.{Connection, MessageBuilder}
+  alias Util.{Metrics, ToTuple}
   alias LogTee, as: LT
 
   alias InternalApi.Repository.{
@@ -31,10 +32,9 @@ defmodule Gofer.RepoHubClient do
   def get_repo_id_(project_id) do
     Metrics.benchmark("Gofer.RepoHubClient.list", fn ->
       request = %ListRequest{project_id: project_id}
-      {:ok, channel} = GRPC.Stub.connect(url())
 
-      channel
-      |> RepositoryService.Stub.list(request, @opts)
+      url()
+      |> Connection.with_channel(&RepositoryService.Stub.list(&1, request, @opts))
       |> extract_repo_id(project_id)
     end)
   end
@@ -64,13 +64,16 @@ defmodule Gofer.RepoHubClient do
 
   def get_changes_(params) do
     Metrics.benchmark("Gofer.RepoHubClient.get_changes", fn ->
-      with {:ok, request} <- Proto.deep_new(params, GetChangedFilePathsRequest),
-           {:ok, channel} <- GRPC.Stub.connect(url()) do
-        channel
-        |> RepositoryService.Stub.get_changed_file_paths(request, @opts)
-        |> extract_changes(params)
+      with {:ok, request} <- MessageBuilder.build(GetChangedFilePathsRequest, params) do
+        Connection.with_channel(url(), &request_changes(&1, request, params))
       end
     end)
+  end
+
+  defp request_changes(channel, request, params) do
+    channel
+    |> RepositoryService.Stub.get_changed_file_paths(request, @opts)
+    |> extract_changes(params)
   end
 
   defp extract_changes({:ok, %{changed_file_paths: changes}}, request) do

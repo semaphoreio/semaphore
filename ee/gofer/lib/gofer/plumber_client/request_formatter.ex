@@ -5,14 +5,15 @@ defmodule Gofer.PlumberClient.RequestFormatter do
   """
 
   alias InternalApi.Plumber.{ScheduleExtensionRequest, DescribeRequest}
-  alias Util.{ToTuple, Proto}
+  alias Gofer.Grpc.MessageBuilder
+  alias Util.ToTuple
 
   # ScheduleExtension
 
   def form_schedule_extension_request(params) do
     params
     |> atom_keys()
-    |> Proto.deep_new(ScheduleExtensionRequest)
+    |> then(&MessageBuilder.build(ScheduleExtensionRequest, &1))
   end
 
   defp atom_keys(map) when is_map(map) do

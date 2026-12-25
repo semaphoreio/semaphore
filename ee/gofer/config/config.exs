@@ -2,13 +2,13 @@
 # and its dependencies with the aid of the Mix.Config module.
 import Config
 
-config :grpc,
-  start_server: true
-
 config :gofer, ecto_repos: [Gofer.EctoRepo]
 
-# queue_interval: milliseconds until a call without a free connection fails
+# Queries are refused once each of them has waited longer than queue_target for a whole
+# queue_interval (both in milliseconds). All followed pipelines ask at the same time after
+# a start, so queue_target has to cover that burst.
 config :gofer, Gofer.EctoRepo,
+  queue_target: 500,
   queue_interval: 1_000,
   migration_timestamps: [type: :naive_datetime_usec],
   loggers: [

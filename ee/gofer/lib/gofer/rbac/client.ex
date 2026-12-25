@@ -8,6 +8,7 @@ defmodule Gofer.RBAC.Client do
   alias InternalApi.RBAC.SubjectsHaveRolesResponse, as: Response
   alias InternalApi.RBAC
 
+  alias Gofer.Grpc.Connection
   alias Gofer.RBAC.Subject
 
   @metric_prefix "Gofer.deployments.rbac"
@@ -43,17 +44,9 @@ defmodule Gofer.RBAC.Client do
     request = %Request{role_assignments: to_assignments(subject, role_ids)}
     func = &RBAC.RBAC.Stub.subjects_have_roles/2
 
-    with {:ok, channel} <- GRPC.Stub.connect(config()[:endpoint]),
-         {:ok, response} <- grpc_send(channel, func, request) do
-      parse_response(response)
-    else
-      {:error, _reason} = error -> error
-    end
+    with {:ok, response} <- Connection.with_channel(config()[:endpoint], &func.(&1, request)),
+         do: parse_response(response)
   end
-
-  defp grpc_send(channel, func, request),
-    do: func.(channel, request),
-    after: GRPC.Stub.disconnect(channel)
 
   defp parse_response(%Response{has_roles: data}),
     do: {:ok, Enum.into(data, %{}, &{&1.role_assignment.role_id, &1.has_role})}

@@ -17,6 +17,7 @@ defmodule Gofer.Grpc.RequestParser do
 
   @max_resp_elements 100
   @defult_resp_elements 10
+  @trigger_fields ~w(switch_id target_name triggered_by override request_token env_variables)a
 
   def parse(request = %CreateRequest{}) do
     with {:ok, map} <-
@@ -44,7 +45,7 @@ defmodule Gofer.Grpc.RequestParser do
   end
 
   def parse(request = %TriggerRequest{}) do
-    with request_map <- Map.from_struct(request),
+    with request_map <- Map.take(request, @trigger_fields),
          {:triggered_by_set, true} <- {:triggered_by_set, request_map.triggered_by != ""} do
       {:ok, request_map}
     else

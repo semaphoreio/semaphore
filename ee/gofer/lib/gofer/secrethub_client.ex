@@ -13,6 +13,7 @@ defmodule Gofer.SecrethubClient do
 
   alias InternalApi.Secrethub, as: API
   alias API.ResponseMeta.Status
+  alias Gofer.Grpc.Connection
 
   # for some reason Dialyzer produces a pointless type mismatch for parse_response/3
   @dialyzer {:nowarn_function, parse_response: 3}
@@ -122,17 +123,9 @@ defmodule Gofer.SecrethubClient do
     request = form_request(request_type, args)
     func = grpc_for_request(request)
 
-    with {:ok, channel} <- GRPC.Stub.connect(config()[:endpoint]),
-         {:ok, response} <- grpc_send(channel, func, request) do
-      parse_response(response.metadata.status, request, response)
-    else
-      {:error, _reason} = error -> error
-    end
+    with {:ok, response} <- Connection.with_channel(config()[:endpoint], &func.(&1, request)),
+         do: parse_response(response.metadata.status, request, response)
   end
-
-  defp grpc_send(channel, func, request),
-    do: func.(channel, request),
-    after: GRPC.Stub.disconnect(channel)
 
   defp grpc_for_request(%API.CreateEncryptedRequest{}),
     do: &API.SecretService.Stub.create_encrypted/2
@@ -158,7 +151,7 @@ defmodule Gofer.SecrethubClient do
     do: {:ok, %{secret_id: request.id, secret_name: request.name}}
 
   defp parse_response(status = %Status{}, _request, _response),
-    do: {:error, Map.drop(status, [:__struct__, :__unknown_fields__])}
+    do: {:error, Map.drop(status, [:__struct__, :__unknown_fields__, :__protobuf__])}
 
   defp duration_metric(request_type), do: "#{@metric_prefix}.#{request_type}"
   defp success_metric(request_type), do: "#{@metric_prefix}.#{request_type}.success"

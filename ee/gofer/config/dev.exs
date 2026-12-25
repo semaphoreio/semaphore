@@ -34,7 +34,8 @@ config :watchman,
   port: 8125,
   prefix: "gofer.dev"
 
-config :logger, :console,
-  level: :debug,
+config :logger, level: :debug
+
+config :logger, :default_formatter,
   format: "$time [$level] $message $metadata\n",
   metadata: [:extra, :reason]
