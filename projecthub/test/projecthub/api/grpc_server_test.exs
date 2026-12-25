@@ -35,94 +35,83 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: "",
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id,
-          name: project.name
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: "",
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id,
+        name: project.name
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response ==
-               InternalApi.Projecthub.DescribeResponse.new(
-                 metadata:
-                   InternalApi.Projecthub.ResponseMeta.new(
-                     api_version: "",
-                     kind: "",
-                     req_id: "",
-                     org_id: "",
-                     user_id: "12345678-1234-5678-1234-567812345678",
-                     status: InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
-                   ),
-                 project:
-                   InternalApi.Projecthub.Project.new(
-                     metadata:
-                       InternalApi.Projecthub.Project.Metadata.new(
-                         name: project.name,
-                         id: project.id,
-                         owner_id: project.creator_id,
-                         org_id: project.organization_id,
-                         description: project.description,
-                         created_at: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(project.created_at))
-                       ),
-                     spec:
-                       InternalApi.Projecthub.Project.Spec.new(
-                         repository:
-                           InternalApi.Projecthub.Project.Spec.Repository.new(
-                             id: repository.id,
-                             url: repository.url,
-                             name: repository.name,
-                             owner: repository.owner,
-                             forked_pull_requests:
-                               InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                                 allowed_secrets: []
-                               ),
-                             run_on: [:TAGS, :BRANCHES, :DRAFT_PULL_REQUESTS],
-                             pipeline_file: ".semaphore/semaphore.yml",
-                             status:
-                               InternalApi.Projecthub.Project.Spec.Repository.Status.new(
-                                 pipeline_files: [
-                                   InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile.new(
-                                     path: ".semaphore/semaphore.yml",
-                                     level: :PIPELINE
-                                   )
-                                 ]
-                               ),
-                             whitelist:
-                               InternalApi.Projecthub.Project.Spec.Repository.Whitelist.new(
-                                 branches: ["master", "/feature-*/"],
-                                 tags: []
-                               ),
-                             public: true,
-                             connected: true
-                           ),
-                         private: true,
-                         public: false,
-                         visibility: :PRIVATE,
-                         custom_permissions: true,
-                         debug_permissions: [:EMPTY],
-                         attach_permissions: [],
-                         artifact_store_id: artifact_store_id
-                       ),
-                     status:
-                       InternalApi.Projecthub.Project.Status.new(
-                         state: :READY,
-                         cache: InternalApi.Projecthub.Project.Status.Cache.new(state: :INITIALIZING),
-                         artifact_store: InternalApi.Projecthub.Project.Status.ArtifactStore.new(state: :READY),
-                         repository: InternalApi.Projecthub.Project.Status.Repository.new(state: :INITIALIZING),
-                         analysis: InternalApi.Projecthub.Project.Status.Analysis.new(state: :INITIALIZING),
-                         permissions: InternalApi.Projecthub.Project.Status.Permissions.new(state: :INITIALIZING)
-                       )
-                   )
-               )
+               %InternalApi.Projecthub.DescribeResponse{
+                 metadata: %InternalApi.Projecthub.ResponseMeta{
+                   api_version: "",
+                   kind: "",
+                   req_id: "",
+                   org_id: "",
+                   user_id: "12345678-1234-5678-1234-567812345678",
+                   status: %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
+                 },
+                 project: %InternalApi.Projecthub.Project{
+                   metadata: %InternalApi.Projecthub.Project.Metadata{
+                     name: project.name,
+                     id: project.id,
+                     owner_id: project.creator_id,
+                     org_id: project.organization_id,
+                     description: project.description,
+                     created_at: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(project.created_at)}
+                   },
+                   spec: %InternalApi.Projecthub.Project.Spec{
+                     repository: %InternalApi.Projecthub.Project.Spec.Repository{
+                       id: repository.id,
+                       url: repository.url,
+                       name: repository.name,
+                       owner: repository.owner,
+                       forked_pull_requests: %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                         allowed_secrets: []
+                       },
+                       run_on: [:TAGS, :BRANCHES, :DRAFT_PULL_REQUESTS],
+                       pipeline_file: ".semaphore/semaphore.yml",
+                       status: %InternalApi.Projecthub.Project.Spec.Repository.Status{
+                         pipeline_files: [
+                           %InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile{
+                             path: ".semaphore/semaphore.yml",
+                             level: :PIPELINE
+                           }
+                         ]
+                       },
+                       whitelist: %InternalApi.Projecthub.Project.Spec.Repository.Whitelist{
+                         branches: ["master", "/feature-*/"],
+                         tags: []
+                       },
+                       public: true,
+                       connected: true
+                     },
+                     private: true,
+                     public: false,
+                     visibility: :PRIVATE,
+                     custom_permissions: true,
+                     debug_permissions: [:EMPTY],
+                     attach_permissions: [],
+                     artifact_store_id: artifact_store_id
+                   },
+                   status: %InternalApi.Projecthub.Project.Status{
+                     state: :READY,
+                     cache: %InternalApi.Projecthub.Project.Status.Cache{state: :INITIALIZING},
+                     artifact_store: %InternalApi.Projecthub.Project.Status.ArtifactStore{state: :READY},
+                     repository: %InternalApi.Projecthub.Project.Status.Repository{state: :INITIALIZING},
+                     analysis: %InternalApi.Projecthub.Project.Status.Analysis{state: :INITIALIZING},
+                     permissions: %InternalApi.Projecthub.Project.Status.Permissions{state: :INITIALIZING}
+                   }
+                 }
+               }
     end
 
     test "when a detailed project is requested => returns the project with schedulers" do
@@ -145,96 +134,85 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id,
-          name: project.name,
-          detailed: true
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id,
+        name: project.name,
+        detailed: true
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response ==
-               InternalApi.Projecthub.DescribeResponse.new(
-                 metadata:
-                   InternalApi.Projecthub.ResponseMeta.new(
-                     api_version: "",
-                     kind: "",
-                     req_id: "",
+               %InternalApi.Projecthub.DescribeResponse{
+                 metadata: %InternalApi.Projecthub.ResponseMeta{
+                   api_version: "",
+                   kind: "",
+                   req_id: "",
+                   org_id: project.organization_id,
+                   user_id: "12345678-1234-5678-1234-567812345678",
+                   status: %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
+                 },
+                 project: %InternalApi.Projecthub.Project{
+                   metadata: %InternalApi.Projecthub.Project.Metadata{
+                     name: project.name,
+                     id: project.id,
+                     owner_id: project.creator_id,
                      org_id: project.organization_id,
-                     user_id: "12345678-1234-5678-1234-567812345678",
-                     status: InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
-                   ),
-                 project:
-                   InternalApi.Projecthub.Project.new(
-                     metadata:
-                       InternalApi.Projecthub.Project.Metadata.new(
-                         name: project.name,
-                         id: project.id,
-                         owner_id: project.creator_id,
-                         org_id: project.organization_id,
-                         description: project.description,
-                         created_at: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(project.created_at))
-                       ),
-                     spec:
-                       InternalApi.Projecthub.Project.Spec.new(
-                         repository:
-                           InternalApi.Projecthub.Project.Spec.Repository.new(
-                             id: repository.id,
-                             url: repository.url,
-                             name: repository.name,
-                             owner: repository.owner,
-                             forked_pull_requests:
-                               InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                                 allowed_secrets: []
-                               ),
-                             run_on: [:TAGS, :BRANCHES, :DRAFT_PULL_REQUESTS],
-                             pipeline_file: ".semaphore/semaphore.yml",
-                             status:
-                               InternalApi.Projecthub.Project.Spec.Repository.Status.new(
-                                 pipeline_files: [
-                                   InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile.new(
-                                     path: ".semaphore/semaphore.yml",
-                                     level: :PIPELINE
-                                   )
-                                 ]
-                               ),
-                             whitelist:
-                               InternalApi.Projecthub.Project.Spec.Repository.Whitelist.new(
-                                 branches: ["master", "/feature-*/"],
-                                 tags: []
-                               ),
-                             public: true,
-                             connected: true
-                           ),
-                         schedulers: [],
-                         private: true,
-                         public: false,
-                         visibility: :PRIVATE,
-                         custom_permissions: true,
-                         debug_permissions: [:EMPTY],
-                         attach_permissions: [],
-                         artifact_store_id: artifact_store_id
-                       ),
-                     status:
-                       InternalApi.Projecthub.Project.Status.new(
-                         state: :READY,
-                         cache: InternalApi.Projecthub.Project.Status.Cache.new(state: :INITIALIZING),
-                         artifact_store: InternalApi.Projecthub.Project.Status.ArtifactStore.new(state: :READY),
-                         repository: InternalApi.Projecthub.Project.Status.Repository.new(state: :INITIALIZING),
-                         analysis: InternalApi.Projecthub.Project.Status.Analysis.new(state: :INITIALIZING),
-                         permissions: InternalApi.Projecthub.Project.Status.Permissions.new(state: :READY)
-                       )
-                   )
-               )
+                     description: project.description,
+                     created_at: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(project.created_at)}
+                   },
+                   spec: %InternalApi.Projecthub.Project.Spec{
+                     repository: %InternalApi.Projecthub.Project.Spec.Repository{
+                       id: repository.id,
+                       url: repository.url,
+                       name: repository.name,
+                       owner: repository.owner,
+                       forked_pull_requests: %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                         allowed_secrets: []
+                       },
+                       run_on: [:TAGS, :BRANCHES, :DRAFT_PULL_REQUESTS],
+                       pipeline_file: ".semaphore/semaphore.yml",
+                       status: %InternalApi.Projecthub.Project.Spec.Repository.Status{
+                         pipeline_files: [
+                           %InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile{
+                             path: ".semaphore/semaphore.yml",
+                             level: :PIPELINE
+                           }
+                         ]
+                       },
+                       whitelist: %InternalApi.Projecthub.Project.Spec.Repository.Whitelist{
+                         branches: ["master", "/feature-*/"],
+                         tags: []
+                       },
+                       public: true,
+                       connected: true
+                     },
+                     schedulers: [],
+                     private: true,
+                     public: false,
+                     visibility: :PRIVATE,
+                     custom_permissions: true,
+                     debug_permissions: [:EMPTY],
+                     attach_permissions: [],
+                     artifact_store_id: artifact_store_id
+                   },
+                   status: %InternalApi.Projecthub.Project.Status{
+                     state: :READY,
+                     cache: %InternalApi.Projecthub.Project.Status.Cache{state: :INITIALIZING},
+                     artifact_store: %InternalApi.Projecthub.Project.Status.ArtifactStore{state: :READY},
+                     repository: %InternalApi.Projecthub.Project.Status.Repository{state: :INITIALIZING},
+                     analysis: %InternalApi.Projecthub.Project.Status.Analysis{state: :INITIALIZING},
+                     permissions: %InternalApi.Projecthub.Project.Status.Permissions{state: :READY}
+                   }
+                 }
+               }
     end
 
     test "when a detailed project is requested and just run is disabled => returns the project with schedulers" do
@@ -243,10 +221,10 @@ defmodule Projecthub.Api.GrpcServerTest do
       FunRegistry.set!(
         Support.FakeServices.PeriodicSchedulerService,
         :list,
-        InternalApi.PeriodicScheduler.ListResponse.new(
-          status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK)),
+        %InternalApi.PeriodicScheduler.ListResponse{
+          status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK)},
           periodics: [
-            InternalApi.PeriodicScheduler.Periodic.new(
+            %InternalApi.PeriodicScheduler.Periodic{
               id: "12345678-1234-5678-1234-567812345678",
               name: "test",
               project_id: "12345678-1234-5678-1234-567812345678",
@@ -256,19 +234,19 @@ defmodule Projecthub.Api.GrpcServerTest do
               requester_id: "12345678-1234-5678-1234-567812345678",
               recurring: true,
               parameters: []
-            )
+            }
           ]
-        )
+        }
       )
 
       on_exit(fn ->
         FunRegistry.set!(
           Support.FakeServices.PeriodicSchedulerService,
           :list,
-          InternalApi.PeriodicScheduler.ListResponse.new(
-            status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK)),
+          %InternalApi.PeriodicScheduler.ListResponse{
+            status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK)},
             periodics: []
-          )
+          }
         )
       end)
 
@@ -289,131 +267,120 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id,
-          name: project.name,
-          detailed: true
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id,
+        name: project.name,
+        detailed: true
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response ==
-               InternalApi.Projecthub.DescribeResponse.new(
-                 metadata:
-                   InternalApi.Projecthub.ResponseMeta.new(
-                     api_version: "",
-                     kind: "",
-                     req_id: "",
+               %InternalApi.Projecthub.DescribeResponse{
+                 metadata: %InternalApi.Projecthub.ResponseMeta{
+                   api_version: "",
+                   kind: "",
+                   req_id: "",
+                   org_id: project.organization_id,
+                   user_id: "12345678-1234-5678-1234-567812345678",
+                   status: %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
+                 },
+                 project: %InternalApi.Projecthub.Project{
+                   metadata: %InternalApi.Projecthub.Project.Metadata{
+                     name: project.name,
+                     id: project.id,
+                     owner_id: project.creator_id,
                      org_id: project.organization_id,
-                     user_id: "12345678-1234-5678-1234-567812345678",
-                     status: InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
-                   ),
-                 project:
-                   InternalApi.Projecthub.Project.new(
-                     metadata:
-                       InternalApi.Projecthub.Project.Metadata.new(
-                         name: project.name,
-                         id: project.id,
-                         owner_id: project.creator_id,
-                         org_id: project.organization_id,
-                         description: project.description,
-                         created_at: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(project.created_at))
-                       ),
-                     spec:
-                       InternalApi.Projecthub.Project.Spec.new(
-                         repository:
-                           InternalApi.Projecthub.Project.Spec.Repository.new(
-                             id: repository.id,
-                             url: repository.url,
-                             name: repository.name,
-                             owner: repository.owner,
-                             forked_pull_requests:
-                               InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                                 allowed_secrets: []
-                               ),
-                             run_on: [:TAGS, :BRANCHES, :DRAFT_PULL_REQUESTS],
-                             pipeline_file: ".semaphore/semaphore.yml",
-                             status:
-                               InternalApi.Projecthub.Project.Spec.Repository.Status.new(
-                                 pipeline_files: [
-                                   InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile.new(
-                                     path: ".semaphore/semaphore.yml",
-                                     level: :PIPELINE
-                                   )
-                                 ]
-                               ),
-                             whitelist:
-                               InternalApi.Projecthub.Project.Spec.Repository.Whitelist.new(
-                                 branches: ["master", "/feature-*/"],
-                                 tags: []
-                               ),
-                             public: true,
-                             connected: true
-                           ),
-                         schedulers: [
-                           InternalApi.Projecthub.Project.Spec.Scheduler.new(
-                             id: "12345678-1234-5678-1234-567812345678",
-                             name: "test",
-                             branch: "master",
-                             at: "0 0 * * *",
-                             pipeline_file: ".semaphore/semaphore.yml",
-                             status: :STATUS_ACTIVE
-                           )
-                         ],
-                         private: true,
-                         public: false,
-                         visibility: :PRIVATE,
-                         custom_permissions: true,
-                         debug_permissions: [:EMPTY],
-                         attach_permissions: [],
-                         artifact_store_id: artifact_store_id
-                       ),
-                     status:
-                       InternalApi.Projecthub.Project.Status.new(
-                         state: :READY,
-                         cache: InternalApi.Projecthub.Project.Status.Cache.new(state: :INITIALIZING),
-                         artifact_store: InternalApi.Projecthub.Project.Status.ArtifactStore.new(state: :READY),
-                         repository: InternalApi.Projecthub.Project.Status.Repository.new(state: :INITIALIZING),
-                         analysis: InternalApi.Projecthub.Project.Status.Analysis.new(state: :INITIALIZING),
-                         permissions: InternalApi.Projecthub.Project.Status.Permissions.new(state: :READY)
-                       )
-                   )
-               )
+                     description: project.description,
+                     created_at: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(project.created_at)}
+                   },
+                   spec: %InternalApi.Projecthub.Project.Spec{
+                     repository: %InternalApi.Projecthub.Project.Spec.Repository{
+                       id: repository.id,
+                       url: repository.url,
+                       name: repository.name,
+                       owner: repository.owner,
+                       forked_pull_requests: %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                         allowed_secrets: []
+                       },
+                       run_on: [:TAGS, :BRANCHES, :DRAFT_PULL_REQUESTS],
+                       pipeline_file: ".semaphore/semaphore.yml",
+                       status: %InternalApi.Projecthub.Project.Spec.Repository.Status{
+                         pipeline_files: [
+                           %InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile{
+                             path: ".semaphore/semaphore.yml",
+                             level: :PIPELINE
+                           }
+                         ]
+                       },
+                       whitelist: %InternalApi.Projecthub.Project.Spec.Repository.Whitelist{
+                         branches: ["master", "/feature-*/"],
+                         tags: []
+                       },
+                       public: true,
+                       connected: true
+                     },
+                     schedulers: [
+                       %InternalApi.Projecthub.Project.Spec.Scheduler{
+                         id: "12345678-1234-5678-1234-567812345678",
+                         name: "test",
+                         branch: "master",
+                         at: "0 0 * * *",
+                         pipeline_file: ".semaphore/semaphore.yml",
+                         status: :STATUS_ACTIVE
+                       }
+                     ],
+                     private: true,
+                     public: false,
+                     visibility: :PRIVATE,
+                     custom_permissions: true,
+                     debug_permissions: [:EMPTY],
+                     attach_permissions: [],
+                     artifact_store_id: artifact_store_id
+                   },
+                   status: %InternalApi.Projecthub.Project.Status{
+                     state: :READY,
+                     cache: %InternalApi.Projecthub.Project.Status.Cache{state: :INITIALIZING},
+                     artifact_store: %InternalApi.Projecthub.Project.Status.ArtifactStore{state: :READY},
+                     repository: %InternalApi.Projecthub.Project.Status.Repository{state: :INITIALIZING},
+                     analysis: %InternalApi.Projecthub.Project.Status.Analysis{state: :INITIALIZING},
+                     permissions: %InternalApi.Projecthub.Project.Status.Permissions{state: :READY}
+                   }
+                 }
+               }
     end
 
     test "when a detailed project is requested and just run is enabled => returns the project with schedulers" do
       artifact_store_id = Ecto.UUID.generate()
 
       FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-        availability = InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 10)
+        availability = %InternalApi.Feature.Availability{state: :ENABLED, quantity: 10}
 
-        InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+        %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
             [feature: %{type: "max_projects_in_org"}, availability: availability],
             [
               feature: %{type: "just_run"},
-              availability: InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 1)
+              availability: %InternalApi.Feature.Availability{state: :ENABLED, quantity: 1}
             ]
           ]
-        )
+        }
       end)
 
       FunRegistry.set!(
         Support.FakeServices.PeriodicSchedulerService,
         :list,
-        InternalApi.PeriodicScheduler.ListResponse.new(
-          status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK)),
+        %InternalApi.PeriodicScheduler.ListResponse{
+          status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK)},
           periodics: [
-            InternalApi.PeriodicScheduler.Periodic.new(
+            %InternalApi.PeriodicScheduler.Periodic{
               id: "12345678-1234-5678-1234-567812345678",
               name: "test",
               description: "test description",
@@ -424,37 +391,37 @@ defmodule Projecthub.Api.GrpcServerTest do
               requester_id: "12345678-1234-5678-1234-567812345678",
               recurring: false,
               parameters: [
-                InternalApi.PeriodicScheduler.Periodic.Parameter.new(
+                %InternalApi.PeriodicScheduler.Periodic.Parameter{
                   name: "parameter",
                   required: true,
                   description: "description",
                   default_value: "default_value",
                   options: ["default_value", "other_value"]
-                )
+                }
               ]
-            )
+            }
           ]
-        )
+        }
       )
 
       on_exit(fn ->
         FunRegistry.set!(
           Support.FakeServices.PeriodicSchedulerService,
           :list,
-          InternalApi.PeriodicScheduler.ListResponse.new(
-            status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK)),
+          %InternalApi.PeriodicScheduler.ListResponse{
+            status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK)},
             periodics: []
-          )
+          }
         )
 
         FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-          availability = InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 10)
+          availability = %InternalApi.Feature.Availability{state: :ENABLED, quantity: 10}
 
-          InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+          %InternalApi.Feature.ListOrganizationFeaturesResponse{
             organization_features: [
               [feature: %{type: "max_projects_in_org"}, availability: availability]
             ]
-          )
+          }
         end)
       end)
 
@@ -475,116 +442,105 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id,
-          name: project.name,
-          detailed: true
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id,
+        name: project.name,
+        detailed: true
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response ==
-               InternalApi.Projecthub.DescribeResponse.new(
-                 metadata:
-                   InternalApi.Projecthub.ResponseMeta.new(
-                     api_version: "",
-                     kind: "",
-                     req_id: "",
+               %InternalApi.Projecthub.DescribeResponse{
+                 metadata: %InternalApi.Projecthub.ResponseMeta{
+                   api_version: "",
+                   kind: "",
+                   req_id: "",
+                   org_id: project.organization_id,
+                   user_id: "12345678-1234-5678-1234-567812345678",
+                   status: %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
+                 },
+                 project: %InternalApi.Projecthub.Project{
+                   metadata: %InternalApi.Projecthub.Project.Metadata{
+                     name: project.name,
+                     id: project.id,
+                     owner_id: project.creator_id,
                      org_id: project.organization_id,
-                     user_id: "12345678-1234-5678-1234-567812345678",
-                     status: InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
-                   ),
-                 project:
-                   InternalApi.Projecthub.Project.new(
-                     metadata:
-                       InternalApi.Projecthub.Project.Metadata.new(
-                         name: project.name,
-                         id: project.id,
-                         owner_id: project.creator_id,
-                         org_id: project.organization_id,
-                         description: project.description,
-                         created_at: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(project.created_at))
-                       ),
-                     spec:
-                       InternalApi.Projecthub.Project.Spec.new(
-                         repository:
-                           InternalApi.Projecthub.Project.Spec.Repository.new(
-                             id: repository.id,
-                             url: repository.url,
-                             name: repository.name,
-                             owner: repository.owner,
-                             forked_pull_requests:
-                               InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                                 allowed_secrets: []
-                               ),
-                             run_on: [:TAGS, :BRANCHES, :DRAFT_PULL_REQUESTS],
-                             pipeline_file: ".semaphore/semaphore.yml",
-                             status:
-                               InternalApi.Projecthub.Project.Spec.Repository.Status.new(
-                                 pipeline_files: [
-                                   InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile.new(
-                                     path: ".semaphore/semaphore.yml",
-                                     level: :PIPELINE
-                                   )
-                                 ]
-                               ),
-                             whitelist:
-                               InternalApi.Projecthub.Project.Spec.Repository.Whitelist.new(
-                                 branches: ["master", "/feature-*/"],
-                                 tags: []
-                               ),
-                             public: true,
-                             connected: true
-                           ),
-                         tasks: [
-                           InternalApi.Projecthub.Project.Spec.Task.new(
-                             id: "12345678-1234-5678-1234-567812345678",
-                             name: "test",
-                             description: "test description",
-                             branch: "master",
-                             at: "",
-                             pipeline_file: ".semaphore/semaphore.yml",
-                             status: :STATUS_ACTIVE,
-                             recurring: false,
-                             parameters: [
-                               InternalApi.Projecthub.Project.Spec.Task.Parameter.new(
-                                 name: "parameter",
-                                 required: true,
-                                 description: "description",
-                                 default_value: "default_value",
-                                 options: ["default_value", "other_value"]
-                               )
-                             ]
-                           )
-                         ],
-                         private: true,
-                         public: false,
-                         visibility: :PRIVATE,
-                         custom_permissions: true,
-                         debug_permissions: [:EMPTY],
-                         attach_permissions: [],
-                         artifact_store_id: artifact_store_id
-                       ),
-                     status:
-                       InternalApi.Projecthub.Project.Status.new(
-                         state: :READY,
-                         cache: InternalApi.Projecthub.Project.Status.Cache.new(state: :INITIALIZING),
-                         artifact_store: InternalApi.Projecthub.Project.Status.ArtifactStore.new(state: :READY),
-                         repository: InternalApi.Projecthub.Project.Status.Repository.new(state: :INITIALIZING),
-                         analysis: InternalApi.Projecthub.Project.Status.Analysis.new(state: :INITIALIZING),
-                         permissions: InternalApi.Projecthub.Project.Status.Permissions.new(state: :READY)
-                       )
-                   )
-               )
+                     description: project.description,
+                     created_at: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(project.created_at)}
+                   },
+                   spec: %InternalApi.Projecthub.Project.Spec{
+                     repository: %InternalApi.Projecthub.Project.Spec.Repository{
+                       id: repository.id,
+                       url: repository.url,
+                       name: repository.name,
+                       owner: repository.owner,
+                       forked_pull_requests: %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                         allowed_secrets: []
+                       },
+                       run_on: [:TAGS, :BRANCHES, :DRAFT_PULL_REQUESTS],
+                       pipeline_file: ".semaphore/semaphore.yml",
+                       status: %InternalApi.Projecthub.Project.Spec.Repository.Status{
+                         pipeline_files: [
+                           %InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile{
+                             path: ".semaphore/semaphore.yml",
+                             level: :PIPELINE
+                           }
+                         ]
+                       },
+                       whitelist: %InternalApi.Projecthub.Project.Spec.Repository.Whitelist{
+                         branches: ["master", "/feature-*/"],
+                         tags: []
+                       },
+                       public: true,
+                       connected: true
+                     },
+                     tasks: [
+                       %InternalApi.Projecthub.Project.Spec.Task{
+                         id: "12345678-1234-5678-1234-567812345678",
+                         name: "test",
+                         description: "test description",
+                         branch: "master",
+                         at: "",
+                         pipeline_file: ".semaphore/semaphore.yml",
+                         status: :STATUS_ACTIVE,
+                         recurring: false,
+                         parameters: [
+                           %InternalApi.Projecthub.Project.Spec.Task.Parameter{
+                             name: "parameter",
+                             required: true,
+                             description: "description",
+                             default_value: "default_value",
+                             options: ["default_value", "other_value"]
+                           }
+                         ]
+                       }
+                     ],
+                     private: true,
+                     public: false,
+                     visibility: :PRIVATE,
+                     custom_permissions: true,
+                     debug_permissions: [:EMPTY],
+                     attach_permissions: [],
+                     artifact_store_id: artifact_store_id
+                   },
+                   status: %InternalApi.Projecthub.Project.Status{
+                     state: :READY,
+                     cache: %InternalApi.Projecthub.Project.Status.Cache{state: :INITIALIZING},
+                     artifact_store: %InternalApi.Projecthub.Project.Status.ArtifactStore{state: :READY},
+                     repository: %InternalApi.Projecthub.Project.Status.Repository{state: :INITIALIZING},
+                     analysis: %InternalApi.Projecthub.Project.Status.Analysis{state: :INITIALIZING},
+                     permissions: %InternalApi.Projecthub.Project.Status.Permissions{state: :READY}
+                   }
+                 }
+               }
     end
 
     test "when project is requested by id => returns the project" do
@@ -599,24 +555,22 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: "",
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id,
-          name: ""
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: "",
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id,
+        name: ""
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+               %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
       assert response.project.metadata.name == project.name
       assert response.project.metadata.id == project.id
@@ -631,13 +585,12 @@ defmodule Projecthub.Api.GrpcServerTest do
       FunRegistry.set!(
         Support.FakeServices.PeriodicSchedulerService,
         :list,
-        InternalApi.PeriodicScheduler.ListResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Internal Server Error"
-            )
-        )
+        %InternalApi.PeriodicScheduler.ListResponse{
+          status: %InternalApi.Status{
+            code: Google.Rpc.Code.value(:INTERNAL),
+            message: "Internal Server Error"
+          }
+        }
       )
 
       {:ok, project} = Support.Factories.Project.create_with_repo()
@@ -645,10 +598,10 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, response} = describe_project(project, detailed: true)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(
+               %InternalApi.Projecthub.ResponseMeta.Status{
                  code: :FAILED_PRECONDITION,
                  message: "Failed to list schedulers: Internal Server Error"
-               )
+               }
     end
 
     test "when detailed task serialization fails => returns a failed describe response" do
@@ -657,13 +610,12 @@ defmodule Projecthub.Api.GrpcServerTest do
       FunRegistry.set!(
         Support.FakeServices.PeriodicSchedulerService,
         :list,
-        InternalApi.PeriodicScheduler.ListResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Internal Server Error"
-            )
-        )
+        %InternalApi.PeriodicScheduler.ListResponse{
+          status: %InternalApi.Status{
+            code: Google.Rpc.Code.value(:INTERNAL),
+            message: "Internal Server Error"
+          }
+        }
       )
 
       {:ok, project} = Support.Factories.Project.create_with_repo()
@@ -671,10 +623,10 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, response} = describe_project(project, detailed: true)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(
+               %InternalApi.Projecthub.ResponseMeta.Status{
                  code: :FAILED_PRECONDITION,
                  message: "Failed to list tasks: Internal Server Error"
-               )
+               }
     end
 
     test "when a soft_deleted project is requested by id and soft_deleted param is true => returns the project" do
@@ -690,25 +642,23 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: "",
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id,
-          name: "",
-          soft_deleted: true
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: "",
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id,
+        name: "",
+        soft_deleted: true
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+               %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
       cut_timestamp = create_cut_timestamp()
       assert response.project.metadata.name =~ "#{project.name}-deleted-#{cut_timestamp}"
@@ -732,24 +682,22 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id,
-          name: ""
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id,
+        name: ""
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+               %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
       assert response.project.metadata.name == project.name
       assert response.project.metadata.id == project.id
@@ -772,27 +720,25 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: Ecto.UUID.generate(),
-              user_id: Ecto.UUID.generate()
-            ),
-          id: project.id,
-          name: ""
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: Ecto.UUID.generate(),
+          user_id: Ecto.UUID.generate()
+        },
+        id: project.id,
+        name: ""
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(
+               %InternalApi.Projecthub.ResponseMeta.Status{
                  code: :NOT_FOUND,
                  message: "project #{project.id} not found"
-               )
+               }
     end
 
     test "when the project is requested by name and wrong org_id => returns a not found response" do
@@ -807,26 +753,24 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: Ecto.UUID.generate(),
-              user_id: Ecto.UUID.generate()
-            ),
-          name: project.name
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: Ecto.UUID.generate(),
+          user_id: Ecto.UUID.generate()
+        },
+        name: project.name
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(
+               %InternalApi.Projecthub.ResponseMeta.Status{
                  code: :NOT_FOUND,
                  message: "project #{project.name} not found"
-               )
+               }
     end
 
     test "when the project is requested by name => returns the project" do
@@ -846,24 +790,22 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: Ecto.UUID.generate()
-            ),
-          id: "",
-          name: project.name
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: Ecto.UUID.generate()
+        },
+        id: "",
+        name: project.name
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+               %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
       assert response.project.metadata.name == project.name
       assert response.project.metadata.id == project.id
@@ -893,25 +835,23 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: soft_deleted_project.organization_id,
-              user_id: Ecto.UUID.generate()
-            ),
-          id: "",
-          name: soft_deleted_project.name,
-          soft_deleted: true
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: soft_deleted_project.organization_id,
+          user_id: Ecto.UUID.generate()
+        },
+        id: "",
+        name: soft_deleted_project.name,
+        soft_deleted: true
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+               %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
       cut_timestamp = create_cut_timestamp()
       assert response.project.metadata.name == soft_deleted_project.name
@@ -939,24 +879,22 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id,
-          name: ""
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id,
+        name: ""
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+               %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
       assert response.project.metadata.name == project.name
       assert response.project.metadata.id == project.id
@@ -979,38 +917,34 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       org_id = Ecto.UUID.generate()
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: "",
-          name: "myproject"
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: "",
+        name: "myproject"
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response ==
-               InternalApi.Projecthub.DescribeResponse.new(
-                 metadata:
-                   InternalApi.Projecthub.ResponseMeta.new(
-                     api_version: "",
-                     kind: "",
-                     req_id: "",
-                     org_id: org_id,
-                     user_id: "12345678-1234-5678-1234-567812345678",
-                     status:
-                       InternalApi.Projecthub.ResponseMeta.Status.new(
-                         code: :NOT_FOUND,
-                         message: "project myproject not found"
-                       )
-                   )
-               )
+               %InternalApi.Projecthub.DescribeResponse{
+                 metadata: %InternalApi.Projecthub.ResponseMeta{
+                   api_version: "",
+                   kind: "",
+                   req_id: "",
+                   org_id: org_id,
+                   user_id: "12345678-1234-5678-1234-567812345678",
+                   status: %InternalApi.Projecthub.ResponseMeta.Status{
+                     code: :NOT_FOUND,
+                     message: "project myproject not found"
+                   }
+                 }
+               }
     end
 
     test "when the project doesn't exist and there is a retry => returns a not found response" do
@@ -1025,38 +959,34 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       org_id = Ecto.UUID.generate()
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: "myproject",
-          name: ""
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: "myproject",
+        name: ""
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response ==
-               InternalApi.Projecthub.DescribeResponse.new(
-                 metadata:
-                   InternalApi.Projecthub.ResponseMeta.new(
-                     api_version: "",
-                     kind: "",
-                     req_id: "",
-                     org_id: org_id,
-                     user_id: "12345678-1234-5678-1234-567812345678",
-                     status:
-                       InternalApi.Projecthub.ResponseMeta.Status.new(
-                         code: :NOT_FOUND,
-                         message: "project myproject not found"
-                       )
-                   )
-               )
+               %InternalApi.Projecthub.DescribeResponse{
+                 metadata: %InternalApi.Projecthub.ResponseMeta{
+                   api_version: "",
+                   kind: "",
+                   req_id: "",
+                   org_id: org_id,
+                   user_id: "12345678-1234-5678-1234-567812345678",
+                   status: %InternalApi.Projecthub.ResponseMeta.Status{
+                     code: :NOT_FOUND,
+                     message: "project myproject not found"
+                   }
+                 }
+               }
     end
 
     test "when the project is soft deleted => returns a not found response" do
@@ -1073,38 +1003,34 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: "",
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id,
-          name: ""
-        )
+      request = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: "",
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id,
+        name: ""
+      }
 
       {:ok, response} = Stub.describe(channel, request)
 
       assert response ==
-               InternalApi.Projecthub.DescribeResponse.new(
-                 metadata:
-                   InternalApi.Projecthub.ResponseMeta.new(
-                     api_version: "",
-                     kind: "",
-                     req_id: "",
-                     org_id: "",
-                     user_id: "12345678-1234-5678-1234-567812345678",
-                     status:
-                       InternalApi.Projecthub.ResponseMeta.Status.new(
-                         code: :NOT_FOUND,
-                         message: "project #{project.id} not found"
-                       )
-                   )
-               )
+               %InternalApi.Projecthub.DescribeResponse{
+                 metadata: %InternalApi.Projecthub.ResponseMeta{
+                   api_version: "",
+                   kind: "",
+                   req_id: "",
+                   org_id: "",
+                   user_id: "12345678-1234-5678-1234-567812345678",
+                   status: %InternalApi.Projecthub.ResponseMeta.Status{
+                     code: :NOT_FOUND,
+                     message: "project #{project.id} not found"
+                   }
+                 }
+               }
     end
   end
 
@@ -1142,30 +1068,28 @@ defmodule Projecthub.Api.GrpcServerTest do
       # Project 3 should not be returned
       {:ok, _} = Project.soft_destroy(project3, %User{github_token: "token"})
 
-      request =
-        InternalApi.Projecthub.DescribeManyRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          ids: [project1.id, project2.id, project3.id, project4.id]
-        )
+      request = %InternalApi.Projecthub.DescribeManyRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        ids: [project1.id, project2.id, project3.id, project4.id]
+      }
 
       {:ok, response} = Stub.describe_many(channel, request)
 
       assert response.metadata ==
-               InternalApi.Projecthub.ResponseMeta.new(
+               %InternalApi.Projecthub.ResponseMeta{
                  api_version: "",
                  kind: "",
                  req_id: "",
                  org_id: org_id,
                  user_id: "12345678-1234-5678-1234-567812345678",
-                 status: InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
-               )
+                 status: %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
+               }
 
       assert Enum.count(response.projects) == 2
 
@@ -1208,31 +1132,29 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, _} = Project.soft_destroy(project1, %User{github_token: "token"})
       {:ok, _} = Project.soft_destroy(project2, %User{github_token: "token"})
 
-      request =
-        InternalApi.Projecthub.DescribeManyRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          ids: [project1.id, project2.id, project3.id, project4.id],
-          soft_deleted: true
-        )
+      request = %InternalApi.Projecthub.DescribeManyRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        ids: [project1.id, project2.id, project3.id, project4.id],
+        soft_deleted: true
+      }
 
       {:ok, response} = Stub.describe_many(channel, request)
 
       assert response.metadata ==
-               InternalApi.Projecthub.ResponseMeta.new(
+               %InternalApi.Projecthub.ResponseMeta{
                  api_version: "",
                  kind: "",
                  req_id: "",
                  org_id: org_id,
                  user_id: "12345678-1234-5678-1234-567812345678",
-                 status: InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
-               )
+                 status: %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
+               }
 
       assert Enum.count(response.projects) == 2
 
@@ -1253,18 +1175,16 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.DescribeManyRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: Ecto.UUID.generate(),
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          ids: [Ecto.UUID.generate()]
-        )
+      request = %InternalApi.Projecthub.DescribeManyRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: Ecto.UUID.generate(),
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        ids: [Ecto.UUID.generate()]
+      }
 
       {:ok, response} = Stub.describe_many(channel, request)
 
@@ -1303,34 +1223,31 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, _non_org_project} = Support.Factories.Project.create()
 
-      request =
-        InternalApi.Projecthub.ListRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          pagination:
-            InternalApi.Projecthub.PaginationRequest.new(
-              page: 1,
-              page_size: 2
-            )
-        )
+      request = %InternalApi.Projecthub.ListRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        pagination: %InternalApi.Projecthub.PaginationRequest{
+          page: 1,
+          page_size: 2
+        }
+      }
 
       {:ok, response} = Stub.list(channel, request)
 
       assert response.metadata.status.code == :OK
 
       assert response.pagination ==
-               InternalApi.Projecthub.PaginationResponse.new(
+               %InternalApi.Projecthub.PaginationResponse{
                  page_number: 1,
                  page_size: 2,
                  total_entries: 3,
                  total_pages: 2
-               )
+               }
 
       assert Enum.count(response.projects) == 2
     end
@@ -1367,35 +1284,32 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, _} = Project.soft_destroy(project1, %User{github_token: "token"})
       {:ok, _} = Project.soft_destroy(project2, %User{github_token: "token"})
 
-      request =
-        InternalApi.Projecthub.ListRequest.new(
-          soft_deleted: true,
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          pagination:
-            InternalApi.Projecthub.PaginationRequest.new(
-              page: 1,
-              page_size: 2
-            )
-        )
+      request = %InternalApi.Projecthub.ListRequest{
+        soft_deleted: true,
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        pagination: %InternalApi.Projecthub.PaginationRequest{
+          page: 1,
+          page_size: 2
+        }
+      }
 
       {:ok, response} = Stub.list(channel, request)
 
       assert response.metadata.status.code == :OK
 
       assert response.pagination ==
-               InternalApi.Projecthub.PaginationResponse.new(
+               %InternalApi.Projecthub.PaginationResponse{
                  page_number: 1,
                  page_size: 2,
                  total_entries: 2,
                  total_pages: 1
-               )
+               }
 
       assert Enum.count(response.projects) == 2
     end
@@ -1443,35 +1357,32 @@ defmodule Projecthub.Api.GrpcServerTest do
           url: url
         })
 
-      request =
-        InternalApi.Projecthub.ListRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          pagination:
-            InternalApi.Projecthub.PaginationRequest.new(
-              page: 1,
-              page_size: 2
-            ),
-          repo_url: "git://github.com/myorg/projecthub.git"
-        )
+      request = %InternalApi.Projecthub.ListRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        pagination: %InternalApi.Projecthub.PaginationRequest{
+          page: 1,
+          page_size: 2
+        },
+        repo_url: "git://github.com/myorg/projecthub.git"
+      }
 
       {:ok, response} = Stub.list(channel, request)
 
       assert response.metadata.status.code == :OK
 
       assert response.pagination ==
-               InternalApi.Projecthub.PaginationResponse.new(
+               %InternalApi.Projecthub.PaginationResponse{
                  page_number: 1,
                  page_size: 2,
                  total_entries: 2,
                  total_pages: 1
-               )
+               }
 
       assert Enum.count(response.projects) == 2
     end
@@ -1489,23 +1400,20 @@ defmodule Projecthub.Api.GrpcServerTest do
       url = "git@foo.com:myorg/projecthub.git"
       org_id = Ecto.UUID.generate()
 
-      request =
-        InternalApi.Projecthub.ListRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          pagination:
-            InternalApi.Projecthub.PaginationRequest.new(
-              page: 1,
-              page_size: 2
-            ),
-          repo_url: url
-        )
+      request = %InternalApi.Projecthub.ListRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        pagination: %InternalApi.Projecthub.PaginationRequest{
+          page: 1,
+          page_size: 2
+        },
+        repo_url: url
+      }
 
       {:ok, response} = Stub.list(channel, request)
 
@@ -1554,35 +1462,32 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, _non_org_project} = Support.Factories.Project.create()
 
-      request =
-        InternalApi.Projecthub.ListRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          pagination:
-            InternalApi.Projecthub.PaginationRequest.new(
-              page: 1,
-              page_size: 2
-            ),
-          owner_id: owner_id
-        )
+      request = %InternalApi.Projecthub.ListRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        pagination: %InternalApi.Projecthub.PaginationRequest{
+          page: 1,
+          page_size: 2
+        },
+        owner_id: owner_id
+      }
 
       {:ok, response} = Stub.list(channel, request)
 
       assert response.metadata.status.code == :OK
 
       assert response.pagination ==
-               InternalApi.Projecthub.PaginationResponse.new(
+               %InternalApi.Projecthub.PaginationResponse{
                  page_number: 1,
                  page_size: 2,
                  total_entries: 3,
                  total_pages: 2
-               )
+               }
 
       assert Enum.count(response.projects) == 2
     end
@@ -1599,34 +1504,31 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       org_id = Ecto.UUID.generate()
 
-      request =
-        InternalApi.Projecthub.ListRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          pagination:
-            InternalApi.Projecthub.PaginationRequest.new(
-              page: 1,
-              page_size: 2
-            )
-        )
+      request = %InternalApi.Projecthub.ListRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        pagination: %InternalApi.Projecthub.PaginationRequest{
+          page: 1,
+          page_size: 2
+        }
+      }
 
       {:ok, response} = Stub.list(channel, request)
 
       assert response.metadata.status.code == :OK
 
       assert response.pagination ==
-               InternalApi.Projecthub.PaginationResponse.new(
+               %InternalApi.Projecthub.PaginationResponse{
                  page_number: 1,
                  page_size: 2,
                  total_entries: 0,
                  total_pages: 1
-               )
+               }
 
       assert Enum.empty?(response.projects)
     end
@@ -1671,19 +1573,17 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, _non_org_project} = Support.Factories.Project.create()
 
-      request =
-        InternalApi.Projecthub.ListKeysetRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          page_token: "",
-          page_size: 2
-        )
+      request = %InternalApi.Projecthub.ListKeysetRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        page_token: "",
+        page_size: 2
+      }
 
       {:ok, response} = Stub.list_keyset(channel, request)
 
@@ -1753,20 +1653,18 @@ defmodule Projecthub.Api.GrpcServerTest do
       one_minute_ago = Timex.shift(now, minutes: -1)
       {:ok, _} = Support.Factories.Project.move_in_time(project3, one_hour_ago)
 
-      request =
-        InternalApi.Projecthub.ListKeysetRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: "",
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          page_token: "",
-          page_size: 2,
-          created_after: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(one_minute_ago))
-        )
+      request = %InternalApi.Projecthub.ListKeysetRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: "",
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        page_token: "",
+        page_size: 2,
+        created_after: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(one_minute_ago)}
+      }
 
       {:ok, response} = Stub.list_keyset(channel, request)
 
@@ -1832,20 +1730,17 @@ defmodule Projecthub.Api.GrpcServerTest do
           url: url
         })
 
-      request =
-        InternalApi.Projecthub.ListKeysetRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          page_cursor: "",
-          page_size: 2,
-          repo_url: "git://github.com/myorg/projecthub.git"
-        )
+      request = %InternalApi.Projecthub.ListKeysetRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        page_size: 2,
+        repo_url: "git://github.com/myorg/projecthub.git"
+      }
 
       {:ok, response} = Stub.list_keyset(channel, request)
 
@@ -1867,20 +1762,17 @@ defmodule Projecthub.Api.GrpcServerTest do
       url = "git@foo.com:myorg/projecthub.git"
       org_id = Ecto.UUID.generate()
 
-      request =
-        InternalApi.Projecthub.ListKeysetRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          page_cursor: "",
-          page_size: 2,
-          repo_url: url
-        )
+      request = %InternalApi.Projecthub.ListKeysetRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        page_size: 2,
+        repo_url: url
+      }
 
       {:ok, response} = Stub.list_keyset(channel, request)
 
@@ -1929,20 +1821,17 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, _non_org_project} = Support.Factories.Project.create()
 
-      request =
-        InternalApi.Projecthub.ListKeysetRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          page_cursor: "",
-          page_size: 2,
-          owner_id: owner_id
-        )
+      request = %InternalApi.Projecthub.ListKeysetRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        page_size: 2,
+        owner_id: owner_id
+      }
 
       {:ok, response} = Stub.list_keyset(channel, request)
 
@@ -1979,20 +1868,17 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, _non_org_project} = Support.Factories.Project.create()
 
-      request =
-        InternalApi.Projecthub.ListKeysetRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          page_cursor: "",
-          page_size: 2,
-          owner_id: owner_id
-        )
+      request = %InternalApi.Projecthub.ListKeysetRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        page_size: 2,
+        owner_id: owner_id
+      }
 
       {:ok, response} = Stub.list_keyset(channel, request)
 
@@ -2014,19 +1900,16 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       org_id = Ecto.UUID.generate()
 
-      request =
-        InternalApi.Projecthub.ListKeysetRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          page_cursor: "",
-          page_size: 2
-        )
+      request = %InternalApi.Projecthub.ListKeysetRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        page_size: 2
+      }
 
       {:ok, response} = Stub.list_keyset(channel, request)
 
@@ -2052,18 +1935,16 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.FinishOnboardingRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id
-        )
+      request = %InternalApi.Projecthub.FinishOnboardingRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id
+      }
 
       {:ok, response} = Stub.finish_onboarding(channel, request)
 
@@ -2086,18 +1967,16 @@ defmodule Projecthub.Api.GrpcServerTest do
           ]
         )
 
-      request =
-        InternalApi.Projecthub.FinishOnboardingRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id
-        )
+      request = %InternalApi.Projecthub.FinishOnboardingRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id
+      }
 
       {:ok, response} = Stub.finish_onboarding(channel, request)
 
@@ -2130,76 +2009,65 @@ defmodule Projecthub.Api.GrpcServerTest do
 
   describe ".create" do
     def create_request(name: name, org_id: org_id, request_id: request_id) do
-      InternalApi.Projecthub.CreateRequest.new(
-        metadata:
-          InternalApi.Projecthub.RequestMeta.new(
-            api_version: "",
-            kind: "",
-            req_id: request_id,
+      %InternalApi.Projecthub.CreateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: request_id,
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{
+            name: name,
+            id: "12345678-1234-5678-1234-567812345678",
+            owner_id: "12345678-1234-5678-1234-567812345678",
             org_id: org_id,
-            user_id: "12345678-1234-5678-1234-567812345678"
-          ),
-        project:
-          InternalApi.Projecthub.Project.new(
-            metadata:
-              InternalApi.Projecthub.Project.Metadata.new(
-                name: name,
-                id: "12345678-1234-5678-1234-567812345678",
-                owner_id: "12345678-1234-5678-1234-567812345678",
-                org_id: org_id,
-                description: "A repo for testing SemaphoreCI features"
-              ),
-            spec:
-              InternalApi.Projecthub.Project.Spec.new(
-                repository:
-                  InternalApi.Projecthub.Project.Spec.Repository.new(
-                    url: "repo_url",
-                    name: "repo_name",
-                    owner: "repo_owner"
-                  )
-              )
-          )
-      )
+            description: "A repo for testing SemaphoreCI features"
+          },
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "repo_url",
+              name: "repo_name",
+              owner: "repo_owner"
+            }
+          }
+        }
+      }
     end
 
     def create_request_with_invalid_sem_approve_options(org_id: org_id, request_id: request_id) do
-      InternalApi.Projecthub.CreateRequest.new(
-        metadata:
-          InternalApi.Projecthub.RequestMeta.new(
-            api_version: "",
-            kind: "",
-            req_id: request_id,
+      %InternalApi.Projecthub.CreateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: request_id,
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{
+            name: "organization",
+            id: "12345678-1234-5678-1234-567812345678",
+            owner_id: "12345678-1234-5678-1234-567812345678",
             org_id: org_id,
-            user_id: "12345678-1234-5678-1234-567812345678"
-          ),
-        project:
-          InternalApi.Projecthub.Project.new(
-            metadata:
-              InternalApi.Projecthub.Project.Metadata.new(
-                name: "organization",
-                id: "12345678-1234-5678-1234-567812345678",
-                owner_id: "12345678-1234-5678-1234-567812345678",
-                org_id: org_id,
-                description: "A repo for testing SemaphoreCI features"
-              ),
-            spec:
-              InternalApi.Projecthub.Project.Spec.new(
-                repository:
-                  InternalApi.Projecthub.Project.Spec.Repository.new(
-                    url: "repo_url",
-                    name: "repo_name",
-                    owner: "repo_owner",
-                    run_on: [:PULL_REQUESTS],
-                    forked_pull_requests:
-                      InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                        allowed_contributors: [],
-                        allow_sem_approve_include_secrets: true,
-                        allow_sem_approve_enable_cache: true
-                      )
-                  )
-              )
-          )
-      )
+            description: "A repo for testing SemaphoreCI features"
+          },
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "repo_url",
+              name: "repo_name",
+              owner: "repo_owner",
+              run_on: [:PULL_REQUESTS],
+              forked_pull_requests: %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                allowed_contributors: [],
+                allow_sem_approve_include_secrets: true,
+                allow_sem_approve_enable_cache: true
+              }
+            }
+          }
+        }
+      }
     end
 
     test "when there are errors with the repo => returns a failed precondition, project is removed" do
@@ -2223,10 +2091,10 @@ defmodule Projecthub.Api.GrpcServerTest do
         {:ok, response} = Stub.create(channel, request)
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(
+                 %InternalApi.Projecthub.ResponseMeta.Status{
                    code: :FAILED_PRECONDITION,
                    message: "Some error"
-                 )
+                 }
 
         assert Repo.aggregate(Project, :count, :id) == 0
       end
@@ -2248,10 +2116,10 @@ defmodule Projecthub.Api.GrpcServerTest do
       response = GrpcServer.create(request, nil)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(
+               %InternalApi.Projecthub.ResponseMeta.Status{
                  code: InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION),
                  message: "Project name 'some_project' is already taken"
-               )
+               }
 
       assert Repo.aggregate(Project, :count, :id) == 1
     end
@@ -2289,20 +2157,20 @@ defmodule Projecthub.Api.GrpcServerTest do
         response = GrpcServer.create(request1, nil)
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(
+                 %InternalApi.Projecthub.ResponseMeta.Status{
                    code: InternalApi.Projecthub.ResponseMeta.Code.value(:OK),
                    message: ""
-                 )
+                 }
 
         {:ok, _project} = Support.Factories.Project.create_with_repo(%{organization_id: org_id})
         response = GrpcServer.create(request2, nil)
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(
+                 %InternalApi.Projecthub.ResponseMeta.Status{
                    code: InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION),
                    message:
                      "The organization has reached a maximum number of projects. To increase the quota, please contact support"
-                 )
+                 }
 
         assert Repo.aggregate(Project, :count, :id) == 10
       end
@@ -2320,57 +2188,49 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       org_id = Ecto.UUID.generate()
 
-      org_response =
-        InternalApi.Organization.DescribeResponse.new(
-          status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_username: "organization",
-              org_id: org_id,
-              open_source: true
-            )
-        )
+      org_response = %InternalApi.Organization.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %InternalApi.Organization.Organization{
+          org_username: "organization",
+          org_id: org_id,
+          open_source: true
+        }
+      }
 
       FunRegistry.set!(Support.FakeServices.OrganizationService, :describe, org_response)
       FunRegistry.set!(Support.FakeServices.FeatureService, :organization_features, org_response)
 
-      request =
-        InternalApi.Projecthub.CreateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata:
-                InternalApi.Projecthub.Project.Metadata.new(
-                  name: "organization",
-                  id: "12345678-1234-5678-1234-567812345678",
-                  owner_id: "12345678-1234-5678-1234-567812345678",
-                  org_id: org_id,
-                  description: "A repo for testing SemaphoreCI features"
-                ),
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(
-                      url: "repo_url",
-                      name: "repo_name",
-                      owner: "repo_owner"
-                    ),
-                  visibility: :PRIVATE
-                )
-            )
-        )
+      request = %InternalApi.Projecthub.CreateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{
+            name: "organization",
+            id: "12345678-1234-5678-1234-567812345678",
+            owner_id: "12345678-1234-5678-1234-567812345678",
+            org_id: org_id,
+            description: "A repo for testing SemaphoreCI features"
+          },
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "repo_url",
+              name: "repo_name",
+              owner: "repo_owner"
+            },
+            visibility: :PRIVATE
+          }
+        }
+      }
 
       {:ok, response} = Stub.create(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+               %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
       assert response.project.spec.visibility == :PUBLIC
     end
@@ -2387,56 +2247,48 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       org_id = Ecto.UUID.generate()
 
-      org_response =
-        InternalApi.Organization.DescribeResponse.new(
-          status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_username: "organization",
-              org_id: org_id
-            )
-        )
+      org_response = %InternalApi.Organization.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %InternalApi.Organization.Organization{
+          org_username: "organization",
+          org_id: org_id
+        }
+      }
 
       FunRegistry.set!(Support.FakeServices.OrganizationService, :describe, org_response)
 
       FunRegistry.set!(Support.FakeServices.FeatureService, :organization_features, org_response)
 
-      request =
-        InternalApi.Projecthub.CreateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata:
-                InternalApi.Projecthub.Project.Metadata.new(
-                  name: "organization",
-                  id: "12345678-1234-5678-1234-567812345678",
-                  owner_id: "12345678-1234-5678-1234-567812345678",
-                  org_id: org_id,
-                  description: "A repo for testing SemaphoreCI features"
-                ),
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(
-                      url: "repo_url",
-                      name: "repo_name",
-                      owner: "repo_owner"
-                    )
-                )
-            )
-        )
+      request = %InternalApi.Projecthub.CreateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{
+            name: "organization",
+            id: "12345678-1234-5678-1234-567812345678",
+            owner_id: "12345678-1234-5678-1234-567812345678",
+            org_id: org_id,
+            description: "A repo for testing SemaphoreCI features"
+          },
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "repo_url",
+              name: "repo_name",
+              owner: "repo_owner"
+            }
+          }
+        }
+      }
 
       {:ok, response} = Stub.create(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+               %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
       assert response.project
       {:ok, project} = Projecthub.Models.Project.find(response.project.metadata.id)
@@ -2455,50 +2307,42 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       org_id = Ecto.UUID.generate()
 
-      org_response =
-        InternalApi.Organization.DescribeResponse.new(
-          status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_username: "organization",
-              org_id: org_id
-            )
-        )
+      org_response = %InternalApi.Organization.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %InternalApi.Organization.Organization{
+          org_username: "organization",
+          org_id: org_id
+        }
+      }
 
       FunRegistry.set!(Support.FakeServices.OrganizationService, :describe, org_response)
 
-      request =
-        InternalApi.Projecthub.CreateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata:
-                InternalApi.Projecthub.Project.Metadata.new(
-                  name: "organization",
-                  id: "12345678-1234-5678-1234-567812345678",
-                  owner_id: "12345678-1234-5678-1234-567812345678",
-                  org_id: org_id,
-                  description: "A repo for testing SemaphoreCI features"
-                ),
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(
-                      url: "repo_url",
-                      name: "repo_name",
-                      owner: "repo_owner"
-                    ),
-                  public: true
-                )
-            )
-        )
+      request = %InternalApi.Projecthub.CreateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{
+            name: "organization",
+            id: "12345678-1234-5678-1234-567812345678",
+            owner_id: "12345678-1234-5678-1234-567812345678",
+            org_id: org_id,
+            description: "A repo for testing SemaphoreCI features"
+          },
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "repo_url",
+              name: "repo_name",
+              owner: "repo_owner"
+            },
+            public: true
+          }
+        }
+      }
 
       {:ok, project} = Support.Factories.Project.create()
 
@@ -2513,10 +2357,10 @@ defmodule Projecthub.Api.GrpcServerTest do
         {:ok, response} = Stub.create(channel, request)
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(
+                 %InternalApi.Projecthub.ResponseMeta.Status{
                    code: :FAILED_PRECONDITION,
                    message: "Custom error message"
-                 )
+                 }
       end
     end
 
@@ -2530,10 +2374,10 @@ defmodule Projecthub.Api.GrpcServerTest do
       response = GrpcServer.create(request, nil)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(
+               %InternalApi.Projecthub.ResponseMeta.Status{
                  code: InternalApi.Projecthub.ResponseMeta.Code.value(:OK),
                  message: ""
-               )
+               }
 
       assert response.project
     end
@@ -2550,29 +2394,27 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       org_id = Ecto.UUID.generate()
 
-      org_response =
-        InternalApi.Organization.DescribeResponse.new(
-          status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_username: "organization",
-              org_id: org_id
-            )
-        )
+      org_response = %InternalApi.Organization.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %InternalApi.Organization.Organization{
+          org_username: "organization",
+          org_id: org_id
+        }
+      }
 
       FunRegistry.set!(Support.FakeServices.OrganizationService, :describe, org_response)
 
       FunRegistry.set!(Support.FakeServices.FeatureService, :organization_features, org_response)
 
       FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-        availability = InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 10)
+        availability = %InternalApi.Feature.Availability{state: :ENABLED, quantity: 10}
 
-        InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+        %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
             [feature: %{type: "max_projects_in_org"}, availability: availability],
             [feature: %{type: "new_project_onboarding"}, availability: availability]
           ]
-        )
+        }
       end)
 
       request = create_request(name: "organization", org_id: org_id, request_id: Ecto.UUID.generate())
@@ -2580,7 +2422,7 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, response} = Stub.create(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+               %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
       {:ok, project} = Projecthub.Models.Project.find(response.project.metadata.id)
       assert project.state == Projecthub.Models.Project.StateMachine.initializing()
@@ -2594,14 +2436,14 @@ defmodule Projecthub.Api.GrpcServerTest do
         )
 
       FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-        InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+        %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
             [
               feature: %{type: "sem_approve_options"},
-              availability: InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 1)
+              availability: %InternalApi.Feature.Availability{state: :ENABLED, quantity: 1}
             ]
           ]
-        )
+        }
       end)
 
       response = GrpcServer.create(request, nil)
@@ -2619,48 +2461,42 @@ defmodule Projecthub.Api.GrpcServerTest do
 
   describe ".create github_app owner validation" do
     def integration_create_request(org_id, url, integration_type) do
-      InternalApi.Projecthub.CreateRequest.new(
-        metadata:
-          InternalApi.Projecthub.RequestMeta.new(
-            api_version: "",
-            kind: "",
-            req_id: "",
+      %InternalApi.Projecthub.CreateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{
+            name: "new_project",
+            id: "12345678-1234-5678-1234-567812345678",
+            owner_id: "12345678-1234-5678-1234-567812345678",
             org_id: org_id,
-            user_id: "12345678-1234-5678-1234-567812345678"
-          ),
-        project:
-          InternalApi.Projecthub.Project.new(
-            metadata:
-              InternalApi.Projecthub.Project.Metadata.new(
-                name: "new_project",
-                id: "12345678-1234-5678-1234-567812345678",
-                owner_id: "12345678-1234-5678-1234-567812345678",
-                org_id: org_id,
-                description: "A repo for testing SemaphoreCI features"
-              ),
-            spec:
-              InternalApi.Projecthub.Project.Spec.new(
-                repository:
-                  InternalApi.Projecthub.Project.Spec.Repository.new(
-                    url: url,
-                    name: "new_repo",
-                    owner: "",
-                    integration_type: integration_type
-                  )
-              )
-          )
-      )
+            description: "A repo for testing SemaphoreCI features"
+          },
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: url,
+              name: "new_repo",
+              owner: "",
+              integration_type: integration_type
+            }
+          }
+        }
+      }
     end
 
     def stub_service_account_user do
-      response =
-        InternalApi.User.DescribeResponse.new(
-          status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          user_id: Ecto.UUID.generate(),
-          name: "automation",
-          github_token: Support.FakeServices.github_token(),
-          user: InternalApi.User.User.new(creation_source: :SERVICE_ACCOUNT)
-        )
+      response = %InternalApi.User.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        user_id: Ecto.UUID.generate(),
+        name: "automation",
+        github_token: Support.FakeServices.github_token(),
+        user: %InternalApi.User.User{creation_source: :SERVICE_ACCOUNT}
+      }
 
       FunRegistry.set!(Support.FakeServices.UserService, :describe, response)
     end
@@ -2680,10 +2516,10 @@ defmodule Projecthub.Api.GrpcServerTest do
       response = GrpcServer.create(request, nil)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(
+               %InternalApi.Projecthub.ResponseMeta.Status{
                  code: InternalApi.Projecthub.ResponseMeta.Code.value(:OK),
                  message: ""
-               )
+               }
     end
 
     test "is rejected when the organization has no project for the owner" do
@@ -2729,10 +2565,10 @@ defmodule Projecthub.Api.GrpcServerTest do
       response = GrpcServer.create(request, nil)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(
+               %InternalApi.Projecthub.ResponseMeta.Status{
                  code: InternalApi.Projecthub.ResponseMeta.Code.value(:OK),
                  message: ""
-               )
+               }
     end
 
     test "does not apply the check to a github_oauth_token project" do
@@ -2744,10 +2580,10 @@ defmodule Projecthub.Api.GrpcServerTest do
       response = GrpcServer.create(request, nil)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(
+               %InternalApi.Projecthub.ResponseMeta.Status{
                  code: InternalApi.Projecthub.ResponseMeta.Code.value(:OK),
                  message: ""
-               )
+               }
     end
 
     test "matches the owner case-insensitively" do
@@ -2765,52 +2601,47 @@ defmodule Projecthub.Api.GrpcServerTest do
       response = GrpcServer.create(request, nil)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(
+               %InternalApi.Projecthub.ResponseMeta.Status{
                  code: InternalApi.Projecthub.ResponseMeta.Code.value(:OK),
                  message: ""
-               )
+               }
     end
   end
 
   describe ".fork_and_create github_app owner validation" do
     def fork_request(org_id, url, integration_type) do
-      InternalApi.Projecthub.ForkAndCreateRequest.new(
-        metadata:
-          InternalApi.Projecthub.RequestMeta.new(
-            api_version: "",
-            kind: "",
-            req_id: "",
+      %InternalApi.Projecthub.ForkAndCreateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{
+            name: "forked_project",
+            id: "12345678-1234-5678-1234-567812345678",
+            owner_id: "12345678-1234-5678-1234-567812345678",
             org_id: org_id,
-            user_id: "12345678-1234-5678-1234-567812345678"
-          ),
-        project:
-          InternalApi.Projecthub.Project.new(
-            metadata:
-              InternalApi.Projecthub.Project.Metadata.new(
-                name: "forked_project",
-                id: "12345678-1234-5678-1234-567812345678",
-                owner_id: "12345678-1234-5678-1234-567812345678",
-                org_id: org_id,
-                description: "A repo for testing SemaphoreCI features"
-              ),
-            spec:
-              InternalApi.Projecthub.Project.Spec.new(
-                repository:
-                  InternalApi.Projecthub.Project.Spec.Repository.new(
-                    url: url,
-                    name: "forked_repo",
-                    owner: "",
-                    integration_type: integration_type
-                  )
-              )
-          )
-      )
+            description: "A repo for testing SemaphoreCI features"
+          },
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: url,
+              name: "forked_repo",
+              owner: "",
+              integration_type: integration_type
+            }
+          }
+        }
+      }
     end
 
     def forked_repo_response do
-      InternalApi.Repository.ForkResponse.new(
-        remote_repository: InternalApi.Repository.RemoteRepository.new(url: "https://github.com/acme/forked-repo")
-      )
+      %InternalApi.Repository.ForkResponse{
+        remote_repository: %InternalApi.Repository.RemoteRepository{url: "https://github.com/acme/forked-repo"}
+      }
     end
 
     test "succeeds when the organization already has a github_app project for the source owner" do
@@ -2829,10 +2660,10 @@ defmodule Projecthub.Api.GrpcServerTest do
         response = GrpcServer.fork_and_create(request, nil)
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(
+                 %InternalApi.Projecthub.ResponseMeta.Status{
                    code: InternalApi.Projecthub.ResponseMeta.Code.value(:OK),
                    message: ""
-                 )
+                 }
       end
     end
 
@@ -2860,10 +2691,10 @@ defmodule Projecthub.Api.GrpcServerTest do
         response = GrpcServer.fork_and_create(request, nil)
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(
+                 %InternalApi.Projecthub.ResponseMeta.Status{
                    code: InternalApi.Projecthub.ResponseMeta.Code.value(:OK),
                    message: ""
-                 )
+                 }
       end
     end
 
@@ -2877,10 +2708,10 @@ defmodule Projecthub.Api.GrpcServerTest do
         response = GrpcServer.fork_and_create(request, nil)
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(
+                 %InternalApi.Projecthub.ResponseMeta.Status{
                    code: InternalApi.Projecthub.ResponseMeta.Code.value(:OK),
                    message: ""
-                 )
+                 }
       end
     end
   end
@@ -2899,47 +2730,41 @@ defmodule Projecthub.Api.GrpcServerTest do
       {:ok, project} = Support.Factories.Project.create_with_repo()
 
       FunRegistry.set!(Support.FakeServices.PeriodicSchedulerService, :list, fn _req, _stream ->
-        InternalApi.PeriodicScheduler.ListResponse.new(
-          status: InternalApi.Status.new(code: :INTERNAL, message: "scheduler down")
-        )
+        %InternalApi.PeriodicScheduler.ListResponse{
+          status: %InternalApi.Status{code: :INTERNAL, message: "scheduler down"}
+        }
       end)
 
-      request =
-        InternalApi.Projecthub.UpdateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata:
-                InternalApi.Projecthub.Project.Metadata.new(
-                  name: project.name,
-                  id: project.id,
-                  org_id: project.organization_id
-                ),
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(
-                      url: "git@github.com:myorg/hello-world.git",
-                      pipeline_file: ".semaphore/semaphore.yml",
-                      connected: true
-                    ),
-                  schedulers: [
-                    InternalApi.Projecthub.Project.Spec.Scheduler.new(
-                      id: "12345678-1234-5678-1234-567812345678",
-                      name: "cron",
-                      branch: "master",
-                      at: "* * * * *",
-                      pipeline_file: ".semaphore/cron.yml"
-                    )
-                  ],
-                  visibility: :PRIVATE
-                )
-            )
-        )
+      request = %InternalApi.Projecthub.UpdateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{
+            name: project.name,
+            id: project.id,
+            org_id: project.organization_id
+          },
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "git@github.com:myorg/hello-world.git",
+              pipeline_file: ".semaphore/semaphore.yml",
+              connected: true
+            },
+            schedulers: [
+              %InternalApi.Projecthub.Project.Spec.Scheduler{
+                id: "12345678-1234-5678-1234-567812345678",
+                name: "cron",
+                branch: "master",
+                at: "* * * * *",
+                pipeline_file: ".semaphore/cron.yml"
+              }
+            ],
+            visibility: :PRIVATE
+          }
+        }
+      }
 
       # the abort must surface as a precondition failure with a real message,
       # not crash the response encoder on its way out
@@ -2960,64 +2785,55 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, project} = Support.Factories.Project.create_with_repo()
 
-      project_params =
-        InternalApi.Projecthub.Project.Metadata.new(
-          name: "organization",
-          id: project.id,
-          owner_id: project.creator_id,
-          org_id: project.organization_id,
-          description: "A repo for testing SemaphoreCI features"
-        )
+      project_params = %InternalApi.Projecthub.Project.Metadata{
+        name: "organization",
+        id: project.id,
+        owner_id: project.creator_id,
+        org_id: project.organization_id,
+        description: "A repo for testing SemaphoreCI features"
+      }
 
-      request =
-        InternalApi.Projecthub.UpdateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata: project_params,
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(
-                      url: "git@github.com:myorg/hello-world.git",
-                      forked_pull_requests:
-                        InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                          allowed_secrets: ["aws-secret"]
-                        ),
-                      run_on: [:BRANCHES, :PULL_REQUESTS],
-                      owner: "",
-                      pipeline_file: ".semaphore/b.yml",
-                      status:
-                        InternalApi.Projecthub.Project.Spec.Repository.Status.new(
-                          pipeline_files: [
-                            InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile.new(
-                              path: ".semaphore/b.yml",
-                              level: :BLOCK
-                            )
-                          ]
-                        ),
-                      whitelist:
-                        InternalApi.Projecthub.Project.Spec.Repository.Whitelist.new(
-                          branches: ["master", "/feature-*/"],
-                          tags: []
-                        ),
-                      connected: true
-                    ),
-                  schedulers: [],
-                  visibility: :PUBLIC,
-                  custom_permissions: false,
-                  debug_permissions: [:DEFAULT_BRANCH],
-                  attach_permissions: []
-                )
-            )
-        )
+      request = %InternalApi.Projecthub.UpdateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: project_params,
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "git@github.com:myorg/hello-world.git",
+              forked_pull_requests: %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                allowed_secrets: ["aws-secret"]
+              },
+              run_on: [:BRANCHES, :PULL_REQUESTS],
+              owner: "",
+              pipeline_file: ".semaphore/b.yml",
+              status: %InternalApi.Projecthub.Project.Spec.Repository.Status{
+                pipeline_files: [
+                  %InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile{
+                    path: ".semaphore/b.yml",
+                    level: :BLOCK
+                  }
+                ]
+              },
+              whitelist: %InternalApi.Projecthub.Project.Spec.Repository.Whitelist{
+                branches: ["master", "/feature-*/"],
+                tags: []
+              },
+              connected: true
+            },
+            schedulers: [],
+            visibility: :PUBLIC,
+            custom_permissions: false,
+            debug_permissions: [:DEFAULT_BRANCH],
+            attach_permissions: []
+          }
+        }
+      }
 
       response =
         with_mock Projecthub.RepositoryHubClient, [:passthrough], [] do
@@ -3034,7 +2850,7 @@ defmodule Projecthub.Api.GrpcServerTest do
         end
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+               %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
       assert response.project.metadata.name == "organization"
       assert response.project.metadata.id == project.id
@@ -3063,42 +2879,36 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, project} = Support.Factories.Project.create_with_repo()
 
-      project_metadata =
-        InternalApi.Projecthub.Project.Metadata.new(
-          name: "organization",
-          id: project.id,
-          owner_id: project.creator_id,
-          org_id: project.organization_id,
-          description: "A repo for testing SemaphoreCI features"
-        )
+      project_metadata = %InternalApi.Projecthub.Project.Metadata{
+        name: "organization",
+        id: project.id,
+        owner_id: project.creator_id,
+        org_id: project.organization_id,
+        description: "A repo for testing SemaphoreCI features"
+      }
 
-      request =
-        InternalApi.Projecthub.UpdateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata: project_metadata,
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(url: "git@github.com:myorg/hello-world.git"),
-                  schedulers: []
-                )
-            )
-        )
+      request = %InternalApi.Projecthub.UpdateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: project_metadata,
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{url: "git@github.com:myorg/hello-world.git"},
+            schedulers: []
+          }
+        }
+      }
 
       with_mock Projecthub.Models.Repository, [:passthrough], update: fn repository, _params -> {:ok, repository} end do
         {:ok, response} = Stub.update(channel, request)
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+                 %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
         assert response.project.spec.public == false
         assert_called(Projecthub.Models.Repository.update(project.repository, %{}))
@@ -3117,61 +2927,54 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, project} = Support.Factories.Project.create_with_repo()
 
-      project_metadata =
-        InternalApi.Projecthub.Project.Metadata.new(
-          name: "organization",
-          id: project.id,
-          owner_id: project.creator_id,
-          org_id: project.organization_id,
-          description: "A repo for testing SemaphoreCI features"
-        )
+      project_metadata = %InternalApi.Projecthub.Project.Metadata{
+        name: "organization",
+        id: project.id,
+        owner_id: project.creator_id,
+        org_id: project.organization_id,
+        description: "A repo for testing SemaphoreCI features"
+      }
 
-      request =
-        InternalApi.Projecthub.UpdateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata: project_metadata,
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(
-                      url: "git@github.com:myorg/hello-world.git",
-                      run_on: [:BRANCHES, :FORKED_PULL_REQUESTS],
-                      forked_pull_requests:
-                        InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                          allowed_contributors: ["trusted-user"],
-                          allow_sem_approve_include_secrets: true,
-                          allow_sem_approve_enable_cache: true
-                        )
-                    ),
-                  schedulers: []
-                )
-            )
-        )
+      request = %InternalApi.Projecthub.UpdateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: project_metadata,
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "git@github.com:myorg/hello-world.git",
+              run_on: [:BRANCHES, :FORKED_PULL_REQUESTS],
+              forked_pull_requests: %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                allowed_contributors: ["trusted-user"],
+                allow_sem_approve_include_secrets: true,
+                allow_sem_approve_enable_cache: true
+              }
+            },
+            schedulers: []
+          }
+        }
+      }
 
       FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-        InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+        %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
             [
               feature: %{type: "sem_approve_options"},
-              availability: InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 1)
+              availability: %InternalApi.Feature.Availability{state: :ENABLED, quantity: 1}
             ]
           ]
-        )
+        }
       end)
 
       {:ok, response} = Stub.update(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+               %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
       assert response.project.spec.repository.forked_pull_requests.allow_sem_approve_include_secrets == true
       assert response.project.spec.repository.forked_pull_requests.allow_sem_approve_enable_cache == true
@@ -3197,52 +3000,46 @@ defmodule Projecthub.Api.GrpcServerTest do
           allow_sem_approve_enable_cache: true
         })
 
-      project_metadata =
-        InternalApi.Projecthub.Project.Metadata.new(
-          name: "organization",
-          id: project.id,
-          owner_id: project.creator_id,
-          org_id: project.organization_id,
-          description: "A repo for testing SemaphoreCI features"
-        )
+      project_metadata = %InternalApi.Projecthub.Project.Metadata{
+        name: "organization",
+        id: project.id,
+        owner_id: project.creator_id,
+        org_id: project.organization_id,
+        description: "A repo for testing SemaphoreCI features"
+      }
 
       build_request = fn include_secrets, enable_cache ->
-        InternalApi.Projecthub.UpdateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata: project_metadata,
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(
-                      url: "git@github.com:myorg/hello-world.git",
-                      run_on: [:BRANCHES, :FORKED_PULL_REQUESTS],
-                      forked_pull_requests:
-                        InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                          allowed_contributors: ["trusted-user"],
-                          allow_sem_approve_include_secrets: include_secrets,
-                          allow_sem_approve_enable_cache: enable_cache
-                        )
-                    ),
-                  schedulers: []
-                )
-            )
-        )
+        %InternalApi.Projecthub.UpdateRequest{
+          metadata: %InternalApi.Projecthub.RequestMeta{
+            api_version: "",
+            kind: "",
+            req_id: "",
+            org_id: project.organization_id,
+            user_id: "12345678-1234-5678-1234-567812345678"
+          },
+          project: %InternalApi.Projecthub.Project{
+            metadata: project_metadata,
+            spec: %InternalApi.Projecthub.Project.Spec{
+              repository: %InternalApi.Projecthub.Project.Spec.Repository{
+                url: "git@github.com:myorg/hello-world.git",
+                run_on: [:BRANCHES, :FORKED_PULL_REQUESTS],
+                forked_pull_requests: %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                  allowed_contributors: ["trusted-user"],
+                  allow_sem_approve_include_secrets: include_secrets,
+                  allow_sem_approve_enable_cache: enable_cache
+                }
+              },
+              schedulers: []
+            }
+          }
+        }
       end
 
       # Feature DISABLED (deliberate rollback or a transient feature-service
       # failure). The org's feature cache is cold, so this is what the update
       # observes.
       FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-        InternalApi.Feature.ListOrganizationFeaturesResponse.new(organization_features: [])
+        %InternalApi.Feature.ListOrganizationFeaturesResponse{organization_features: []}
       end)
 
       # An ordinary update that carries the options as false. With the feature
@@ -3275,43 +3072,36 @@ defmodule Projecthub.Api.GrpcServerTest do
             allow_sem_approve_enable_cache: true
           })
 
-        request =
-          InternalApi.Projecthub.UpdateRequest.new(
-            metadata:
-              InternalApi.Projecthub.RequestMeta.new(
-                org_id: project.organization_id,
-                user_id: "12345678-1234-5678-1234-567812345678"
-              ),
-            project:
-              InternalApi.Projecthub.Project.new(
-                metadata:
-                  InternalApi.Projecthub.Project.Metadata.new(
-                    name: "organization",
-                    id: project.id,
-                    owner_id: project.creator_id,
-                    org_id: project.organization_id,
-                    description: "A repo for testing SemaphoreCI features"
-                  ),
-                spec:
-                  InternalApi.Projecthub.Project.Spec.new(
-                    repository:
-                      InternalApi.Projecthub.Project.Spec.Repository.new(
-                        url: "git@github.com:myorg/hello-world.git",
-                        run_on: unquote(run_on),
-                        forked_pull_requests:
-                          InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                            allowed_contributors: unquote(contributors),
-                            allow_sem_approve_include_secrets: true,
-                            allow_sem_approve_enable_cache: true
-                          )
-                      ),
-                    schedulers: []
-                  )
-              )
-          )
+        request = %InternalApi.Projecthub.UpdateRequest{
+          metadata: %InternalApi.Projecthub.RequestMeta{
+            org_id: project.organization_id,
+            user_id: "12345678-1234-5678-1234-567812345678"
+          },
+          project: %InternalApi.Projecthub.Project{
+            metadata: %InternalApi.Projecthub.Project.Metadata{
+              name: "organization",
+              id: project.id,
+              owner_id: project.creator_id,
+              org_id: project.organization_id,
+              description: "A repo for testing SemaphoreCI features"
+            },
+            spec: %InternalApi.Projecthub.Project.Spec{
+              repository: %InternalApi.Projecthub.Project.Spec.Repository{
+                url: "git@github.com:myorg/hello-world.git",
+                run_on: unquote(run_on),
+                forked_pull_requests: %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                  allowed_contributors: unquote(contributors),
+                  allow_sem_approve_include_secrets: true,
+                  allow_sem_approve_enable_cache: true
+                }
+              },
+              schedulers: []
+            }
+          }
+        }
 
         FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-          InternalApi.Feature.ListOrganizationFeaturesResponse.new(organization_features: [])
+          %InternalApi.Feature.ListOrganizationFeaturesResponse{organization_features: []}
         end)
 
         {:ok, response} = Stub.update(channel, request)
@@ -3335,45 +3125,39 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       project_id = Ecto.UUID.generate()
 
-      request =
-        InternalApi.Projecthub.UpdateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: "12345678-1234-5678-1234-567812345678",
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata:
-                InternalApi.Projecthub.Project.Metadata.new(
-                  name: "organization",
-                  id: project_id,
-                  owner_id: "12345678-1234-5678-1234-567812345678",
-                  org_id: "12345678-1234-5678-1234-567812345678",
-                  description: "A repo for testing SemaphoreCI features"
-                ),
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(
-                      url: "repo_url",
-                      name: "repo_name",
-                      owner: "repo_owner"
-                    )
-                )
-            )
-        )
+      request = %InternalApi.Projecthub.UpdateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: "12345678-1234-5678-1234-567812345678",
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{
+            name: "organization",
+            id: project_id,
+            owner_id: "12345678-1234-5678-1234-567812345678",
+            org_id: "12345678-1234-5678-1234-567812345678",
+            description: "A repo for testing SemaphoreCI features"
+          },
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "repo_url",
+              name: "repo_name",
+              owner: "repo_owner"
+            }
+          }
+        }
+      }
 
       {:ok, response} = Stub.update(channel, request)
 
       assert response.metadata.status ==
-               InternalApi.Projecthub.ResponseMeta.Status.new(
+               %InternalApi.Projecthub.ResponseMeta.Status{
                  code: :NOT_FOUND,
                  message: "project #{project_id} not found"
-               )
+               }
     end
 
     test "when the project update fails because of invalid params => returns an error response" do
@@ -3388,41 +3172,35 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, project} = Support.Factories.Project.create()
 
-      project_metadata =
-        InternalApi.Projecthub.Project.Metadata.new(
-          name: "organization",
-          id: project.id,
-          owner_id: project.creator_id,
-          org_id: project.organization_id,
-          description: "A repo for testing SemaphoreCI features"
-        )
+      project_metadata = %InternalApi.Projecthub.Project.Metadata{
+        name: "organization",
+        id: project.id,
+        owner_id: project.creator_id,
+        org_id: project.organization_id,
+        description: "A repo for testing SemaphoreCI features"
+      }
 
-      request =
-        InternalApi.Projecthub.UpdateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata: project_metadata,
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(
-                      url: "repo_url",
-                      name: "repo_name",
-                      owner: "repo_owner",
-                      run_on: [:PULL_REQUESTS]
-                    ),
-                  schedulers: []
-                )
-            )
-        )
+      request = %InternalApi.Projecthub.UpdateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: project_metadata,
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "repo_url",
+              name: "repo_name",
+              owner: "repo_owner",
+              run_on: [:PULL_REQUESTS]
+            },
+            schedulers: []
+          }
+        }
+      }
 
       _project_params = %{
         allowed_secrets: "",
@@ -3442,10 +3220,10 @@ defmodule Projecthub.Api.GrpcServerTest do
         assert_called(ParamsChecker.run(request.project.spec, false, :_))
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(
+                 %InternalApi.Projecthub.ResponseMeta.Status{
                    code: :FAILED_PRECONDITION,
                    message: "message1, message2"
-                 )
+                 }
       end
     end
 
@@ -3461,43 +3239,37 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, project} = Support.Factories.Project.create()
 
-      project_metadata =
-        InternalApi.Projecthub.Project.Metadata.new(
-          name: "organization",
-          id: project.id,
-          owner_id: project.creator_id,
-          org_id: project.organization_id,
-          description: "A repo for testing SemaphoreCI features"
-        )
+      project_metadata = %InternalApi.Projecthub.Project.Metadata{
+        name: "organization",
+        id: project.id,
+        owner_id: project.creator_id,
+        org_id: project.organization_id,
+        description: "A repo for testing SemaphoreCI features"
+      }
 
-      request =
-        InternalApi.Projecthub.UpdateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata: project_metadata,
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(
-                      url: "repo_url",
-                      name: "repo_name",
-                      owner: "repo_owner",
-                      run_on: [
-                        InternalApi.Projecthub.Project.Spec.Repository.RunType.value(:PULL_REQUESTS)
-                      ]
-                    ),
-                  schedulers: []
-                )
-            )
-        )
+      request = %InternalApi.Projecthub.UpdateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: project_metadata,
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "repo_url",
+              name: "repo_name",
+              owner: "repo_owner",
+              run_on: [
+                InternalApi.Projecthub.Project.Spec.Repository.RunType.value(:PULL_REQUESTS)
+              ]
+            },
+            schedulers: []
+          }
+        }
+      }
 
       project_params = %{
         allowed_secrets: "",
@@ -3525,10 +3297,10 @@ defmodule Projecthub.Api.GrpcServerTest do
         )
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(
+                 %InternalApi.Projecthub.ResponseMeta.Status{
                    code: :FAILED_PRECONDITION,
                    message: "oops"
-                 )
+                 }
       end
     end
   end
@@ -3551,19 +3323,17 @@ defmodule Projecthub.Api.GrpcServerTest do
           organization_id: org_id
         })
 
-      request =
-        InternalApi.Projecthub.DestroyRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id,
-          name: ""
-        )
+      request = %InternalApi.Projecthub.DestroyRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id,
+        name: ""
+      }
 
       with_mock Project, [:passthrough], soft_destroy: fn _p, _u -> {:ok, nil} end do
         {:ok, response} = Stub.destroy(channel, request)
@@ -3597,19 +3367,17 @@ defmodule Projecthub.Api.GrpcServerTest do
           name: project.name
         })
 
-      request =
-        InternalApi.Projecthub.DestroyRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: "",
-          name: project.name
-        )
+      request = %InternalApi.Projecthub.DestroyRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: "",
+        name: project.name
+      }
 
       with_mock Project, [:passthrough], soft_destroy: fn _p, _u -> {:ok, nil} end do
         {:ok, response} = Stub.destroy(channel, request)
@@ -3633,19 +3401,17 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       org_id = Ecto.UUID.generate()
 
-      request =
-        InternalApi.Projecthub.DestroyRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: Ecto.UUID.generate(),
-          name: ""
-        )
+      request = %InternalApi.Projecthub.DestroyRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: Ecto.UUID.generate(),
+        name: ""
+      }
 
       {:ok, response} = Stub.destroy(channel, request)
 
@@ -3667,18 +3433,16 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, _} = Project.soft_destroy(project, %User{github_token: "token"})
 
-      request =
-        InternalApi.Projecthub.RestoreRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id
-        )
+      request = %InternalApi.Projecthub.RestoreRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id
+      }
 
       {:ok, response} = Stub.restore(channel, request)
 
@@ -3695,18 +3459,16 @@ defmodule Projecthub.Api.GrpcServerTest do
           organization_id: org_id
         })
 
-      request =
-        InternalApi.Projecthub.RestoreRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id
-        )
+      request = %InternalApi.Projecthub.RestoreRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id
+      }
 
       {:ok, response} = Stub.restore(channel, request)
 
@@ -3720,43 +3482,37 @@ defmodule Projecthub.Api.GrpcServerTest do
 
   describe ".fork_and_create validations" do
     def fork_and_create_request_with_invalid_sem_approve_options(org_id: org_id, request_id: request_id) do
-      InternalApi.Projecthub.ForkAndCreateRequest.new(
-        metadata:
-          InternalApi.Projecthub.RequestMeta.new(
-            api_version: "",
-            kind: "",
-            req_id: request_id,
+      %InternalApi.Projecthub.ForkAndCreateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: request_id,
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{
+            name: "organization",
+            id: "12345678-1234-5678-1234-567812345678",
+            owner_id: "12345678-1234-5678-1234-567812345678",
             org_id: org_id,
-            user_id: "12345678-1234-5678-1234-567812345678"
-          ),
-        project:
-          InternalApi.Projecthub.Project.new(
-            metadata:
-              InternalApi.Projecthub.Project.Metadata.new(
-                name: "organization",
-                id: "12345678-1234-5678-1234-567812345678",
-                owner_id: "12345678-1234-5678-1234-567812345678",
-                org_id: org_id,
-                description: "A repo for testing SemaphoreCI features"
-              ),
-            spec:
-              InternalApi.Projecthub.Project.Spec.new(
-                repository:
-                  InternalApi.Projecthub.Project.Spec.Repository.new(
-                    url: "repo_url",
-                    name: "repo_name",
-                    owner: "repo_owner",
-                    run_on: [:PULL_REQUESTS],
-                    forked_pull_requests:
-                      InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                        allowed_contributors: [],
-                        allow_sem_approve_include_secrets: true,
-                        allow_sem_approve_enable_cache: true
-                      )
-                  )
-              )
-          )
-      )
+            description: "A repo for testing SemaphoreCI features"
+          },
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "repo_url",
+              name: "repo_name",
+              owner: "repo_owner",
+              run_on: [:PULL_REQUESTS],
+              forked_pull_requests: %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                allowed_contributors: [],
+                allow_sem_approve_include_secrets: true,
+                allow_sem_approve_enable_cache: true
+              }
+            }
+          }
+        }
+      }
     end
 
     test "returns failed precondition for invalid sem-approve options before forking" do
@@ -3767,14 +3523,14 @@ defmodule Projecthub.Api.GrpcServerTest do
         )
 
       FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-        InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+        %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
             [
               feature: %{type: "sem_approve_options"},
-              availability: InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 1)
+              availability: %InternalApi.Feature.Availability{state: :ENABLED, quantity: 1}
             ]
           ]
-        )
+        }
       end)
 
       with_mock RepositoryHubClient, [:passthrough],
@@ -3809,49 +3565,41 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       org_id = Ecto.UUID.generate()
 
-      org_response =
-        InternalApi.Organization.DescribeResponse.new(
-          status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_username: "organization",
-              org_id: org_id
-            )
-        )
+      org_response = %InternalApi.Organization.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %InternalApi.Organization.Organization{
+          org_username: "organization",
+          org_id: org_id
+        }
+      }
 
       FunRegistry.set!(Support.FakeServices.OrganizationService, :describe, org_response)
 
-      request =
-        InternalApi.Projecthub.ForkAndCreateRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: org_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          project:
-            InternalApi.Projecthub.Project.new(
-              metadata:
-                InternalApi.Projecthub.Project.Metadata.new(
-                  name: "organization",
-                  id: "12345678-1234-5678-1234-567812345678",
-                  owner_id: "12345678-1234-5678-1234-567812345678",
-                  org_id: org_id,
-                  description: "A repo for testing SemaphoreCI features"
-                ),
-              spec:
-                InternalApi.Projecthub.Project.Spec.new(
-                  repository:
-                    InternalApi.Projecthub.Project.Spec.Repository.new(
-                      url: "repo_url",
-                      name: "repo_name",
-                      owner: "repo_owner"
-                    )
-                )
-            )
-        )
+      request = %InternalApi.Projecthub.ForkAndCreateRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: org_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        project: %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{
+            name: "organization",
+            id: "12345678-1234-5678-1234-567812345678",
+            owner_id: "12345678-1234-5678-1234-567812345678",
+            org_id: org_id,
+            description: "A repo for testing SemaphoreCI features"
+          },
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              url: "repo_url",
+              name: "repo_name",
+              owner: "repo_owner"
+            }
+          }
+        }
+      }
 
       repo = %{url: "repo_forked_url"}
       repo_details = %{private: true}
@@ -3886,7 +3634,7 @@ defmodule Projecthub.Api.GrpcServerTest do
         }
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+                 %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
         assert response.project
       end
@@ -3906,24 +3654,22 @@ defmodule Projecthub.Api.GrpcServerTest do
 
       {:ok, project} = Support.Factories.Project.create_with_repo()
 
-      req =
-        InternalApi.Projecthub.GithubAppSwitchRequest.new(
-          metadata:
-            InternalApi.Projecthub.RequestMeta.new(
-              api_version: "",
-              kind: "",
-              req_id: "",
-              org_id: project.organization_id,
-              user_id: "12345678-1234-5678-1234-567812345678"
-            ),
-          id: project.id
-        )
+      req = %InternalApi.Projecthub.GithubAppSwitchRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{
+          api_version: "",
+          kind: "",
+          req_id: "",
+          org_id: project.organization_id,
+          user_id: "12345678-1234-5678-1234-567812345678"
+        },
+        id: project.id
+      }
 
       with_mock Projecthub.RepositoryHubClient, [:passthrough], [] do
         {:ok, response} = Stub.github_app_switch(channel, req)
 
         assert response.metadata.status ==
-                 InternalApi.Projecthub.ResponseMeta.Status.new(code: :OK)
+                 %InternalApi.Projecthub.ResponseMeta.Status{code: :OK}
 
         [update_request] =
           for {_pid, {Projecthub.RepositoryHubClient, :update, [params | _]}, _result} <-
@@ -3954,37 +3700,35 @@ defmodule Projecthub.Api.GrpcServerTest do
         ]
       )
 
-    request =
-      InternalApi.Projecthub.DescribeRequest.new(
-        metadata:
-          InternalApi.Projecthub.RequestMeta.new(
-            api_version: "",
-            kind: "",
-            req_id: "",
-            org_id: project.organization_id,
-            user_id: "12345678-1234-5678-1234-567812345678"
-          ),
-        id: project.id,
-        name: project.name,
-        detailed: Keyword.fetch!(opts, :detailed)
-      )
+    request = %InternalApi.Projecthub.DescribeRequest{
+      metadata: %InternalApi.Projecthub.RequestMeta{
+        api_version: "",
+        kind: "",
+        req_id: "",
+        org_id: project.organization_id,
+        user_id: "12345678-1234-5678-1234-567812345678"
+      },
+      id: project.id,
+      name: project.name,
+      detailed: Keyword.fetch!(opts, :detailed)
+    }
 
     Stub.describe(channel, request)
   end
 
   defp enable_just_run_feature do
     FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-      availability = InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 10)
+      availability = %InternalApi.Feature.Availability{state: :ENABLED, quantity: 10}
 
-      InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+      %InternalApi.Feature.ListOrganizationFeaturesResponse{
         organization_features: [
           [feature: %{type: "max_projects_in_org"}, availability: availability],
           [
             feature: %{type: "just_run"},
-            availability: InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 1)
+            availability: %InternalApi.Feature.Availability{state: :ENABLED, quantity: 1}
           ]
         ]
-      )
+      }
     end)
   end
 end

@@ -4,12 +4,11 @@ defmodule Projecthub.Models.Scheduler do
   require Logger
 
   def list(project, metadata \\ nil) do
-    req =
-      InternalApi.PeriodicScheduler.ListRequest.new(
-        project_id: project.id,
-        page: 1,
-        page_size: 500
-      )
+    req = %InternalApi.PeriodicScheduler.ListRequest{
+      project_id: project.id,
+      page: 1,
+      page_size: 500
+    }
 
     case InternalApi.PeriodicScheduler.PeriodicService.Stub.list(channel(), req, options(metadata)) do
       {:ok, res} ->
@@ -29,11 +28,10 @@ defmodule Projecthub.Models.Scheduler do
   end
 
   def delete(scheduler, requester_id, metadata \\ nil) do
-    req =
-      InternalApi.PeriodicScheduler.DeleteRequest.new(
-        id: scheduler.id,
-        requester: requester_id
-      )
+    req = %InternalApi.PeriodicScheduler.DeleteRequest{
+      id: scheduler.id,
+      requester: requester_id
+    }
 
     {:ok, res} = InternalApi.PeriodicScheduler.PeriodicService.Stub.delete(channel(), req, options(metadata))
 

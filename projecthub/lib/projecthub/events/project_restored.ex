@@ -9,12 +9,11 @@ defmodule Projecthub.Events.ProjectRestored do
   def publish(project, _opts \\ []) do
     timestamp = DateTime.utc_now() |> DateTime.to_unix()
 
-    event =
-      InternalApi.Projecthub.ProjectRestored.new(
-        project_id: project.id,
-        org_id: project.organization_id,
-        timestamp: Google.Protobuf.Timestamp.new(seconds: timestamp)
-      )
+    event = %InternalApi.Projecthub.ProjectRestored{
+      project_id: project.id,
+      org_id: project.organization_id,
+      timestamp: %Google.Protobuf.Timestamp{seconds: timestamp}
+    }
 
     message = InternalApi.Projecthub.ProjectRestored.encode(event)
 

@@ -24,12 +24,11 @@ defmodule Projecthub.AnalysisTest do
   end
 
   def stub_repohub_api do
-    files_response =
-      InternalApi.Repository.GetFilesResponse.new(
-        files: [
-          InternalApi.Repository.File.new(path: "Gemfile", content: "")
-        ]
-      )
+    files_response = %InternalApi.Repository.GetFilesResponse{
+      files: [
+        %InternalApi.Repository.File{path: "Gemfile", content: ""}
+      ]
+    }
 
     FunRegistry.set!(Support.FakeServices.Repohub, :get_files, files_response)
   end

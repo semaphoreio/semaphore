@@ -31,7 +31,7 @@ defmodule Projecthub.GrpcClient do
 
       defp decorate(request, schema) when is_struct(request, schema), do: request
 
-      defp decorate(request, schema), do: schema.new(request)
+      defp decorate(request, schema), do: struct(schema, request)
 
       defp with_default_opts(current_opts) do
         [

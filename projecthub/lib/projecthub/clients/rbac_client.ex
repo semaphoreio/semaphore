@@ -15,16 +15,14 @@ defmodule Projecthub.RbacClient do
         Logger.error("[Rbac Client] Cant fetch role. Org_id #{inspect(org_id)} role_name #{inspect(role_name)}")
 
       role ->
-        req =
-          AssignRoleRequest.new(
-            role_assignment:
-              RoleAssignment.new(
-                role_id: role.id,
-                subject: Subject.new(subject_id: user_id),
-                org_id: org_id,
-                project_id: project_id
-              )
-          )
+        req = %AssignRoleRequest{
+          role_assignment: %RoleAssignment{
+            role_id: role.id,
+            subject: %Subject{subject_id: user_id},
+            org_id: org_id,
+            project_id: project_id
+          }
+        }
 
         case channel() |> InternalApi.RBAC.RBAC.Stub.assign_role(req, timeout: :timer.seconds(60)) do
           {:ok, _response} ->
@@ -38,11 +36,10 @@ defmodule Projecthub.RbacClient do
   end
 
   defp get_project_role(org_id, role_name) do
-    req =
-      ListRolesRequest.new(
-        org_id: org_id,
-        scope: Scope.value(:SCOPE_PROJECT)
-      )
+    req = %ListRolesRequest{
+      org_id: org_id,
+      scope: Scope.value(:SCOPE_PROJECT)
+    }
 
     case channel() |> InternalApi.RBAC.RBAC.Stub.list_roles(req) do
       {:ok, resp} ->

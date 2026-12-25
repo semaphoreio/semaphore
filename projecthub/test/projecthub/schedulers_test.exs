@@ -19,7 +19,7 @@ defmodule Projecthub.SchedulersTest do
       }
 
       FunRegistry.set!(PeriodicService, :list, fn _req, _stream ->
-        API.ListResponse.new(status: Status.new(), periodics: [])
+        %API.ListResponse{status: %Status{}, periodics: []}
       end)
 
       FunRegistry.set!(PeriodicService, :bulk_upsert_and_prune, fn req, _stream ->
@@ -35,11 +35,11 @@ defmodule Projecthub.SchedulersTest do
         assert definition.pipeline_file == scheduler.pipeline_file
         assert definition.recurring == true
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
-          upserted: [API.Periodic.new(id: scheduler.id)],
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
+          upserted: [%API.Periodic{id: scheduler.id}],
           deleted_ids: []
-        )
+        }
       end)
 
       assert {:ok, nil} = Schedulers.update(project, [scheduler], "requester_id")
@@ -57,16 +57,16 @@ defmodule Projecthub.SchedulersTest do
       }
 
       FunRegistry.set!(PeriodicService, :list, fn _req, _stream ->
-        API.ListResponse.new(
-          status: Status.new(),
+        %API.ListResponse{
+          status: %Status{},
           periodics: [
-            API.Periodic.new(
+            %API.Periodic{
               id: scheduler.id,
               skip_scheduled_run_notifications: true,
               skip_manual_run_notifications: false
-            )
+            }
           ]
-        )
+        }
       end)
 
       FunRegistry.set!(PeriodicService, :bulk_upsert_and_prune, fn req, _stream ->
@@ -74,11 +74,11 @@ defmodule Projecthub.SchedulersTest do
         assert definition.skip_scheduled_run_notifications == true
         assert definition.skip_manual_run_notifications == false
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
-          upserted: [API.Periodic.new(id: scheduler.id)],
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
+          upserted: [%API.Periodic{id: scheduler.id}],
           deleted_ids: []
-        )
+        }
       end)
 
       assert {:ok, nil} = Schedulers.update(project, [scheduler], "requester_id")
@@ -90,11 +90,11 @@ defmodule Projecthub.SchedulersTest do
       FunRegistry.set!(PeriodicService, :bulk_upsert_and_prune, fn req, _stream ->
         assert req.periodics == []
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
           upserted: [],
           deleted_ids: ["12345678-1234-5678-1234-567812345678"]
-        )
+        }
       end)
 
       assert {:ok, nil} = Schedulers.update(project, [], "requester_id")
@@ -114,12 +114,12 @@ defmodule Projecthub.SchedulersTest do
       test_pid = self()
 
       FunRegistry.set!(PeriodicService, :list, fn _req, _stream ->
-        API.ListResponse.new(status: Status.new(code: :INTERNAL, message: "scheduler down"))
+        %API.ListResponse{status: %Status{code: :INTERNAL, message: "scheduler down"}}
       end)
 
       FunRegistry.set!(PeriodicService, :bulk_upsert_and_prune, fn _req, _stream ->
         send(test_pid, :bulk_called)
-        API.BulkUpsertAndPruneResponse.new(status: Status.new())
+        %API.BulkUpsertAndPruneResponse{status: %Status{}}
       end)
 
       assert {:error, message} = Schedulers.update(project, [scheduler], "requester_id")
@@ -152,16 +152,16 @@ defmodule Projecthub.SchedulersTest do
 
       FunRegistry.set!(PeriodicService, :list, fn _req, _stream ->
         send(test_pid, :list_called)
-        API.ListResponse.new(status: Status.new(), periodics: [])
+        %API.ListResponse{status: %Status{}, periodics: []}
       end)
 
       FunRegistry.set!(PeriodicService, :delete, fn _req, _stream ->
         send(test_pid, :delete_called)
-        API.DeleteResponse.new(status: Status.new())
+        %API.DeleteResponse{status: %Status{}}
       end)
 
       FunRegistry.set!(PeriodicService, :bulk_upsert_and_prune, fn _req, _stream ->
-        API.BulkUpsertAndPruneResponse.new(status: Status.new(code: :INVALID_ARGUMENT, message: "Invalid cron"))
+        %API.BulkUpsertAndPruneResponse{status: %Status{code: :INVALID_ARGUMENT, message: "Invalid cron"}}
       end)
 
       assert {:error, %GRPC.RPCError{message: "Invalid cron"}} = Schedulers.update(project, [scheduler], "requester_id")
@@ -175,24 +175,23 @@ defmodule Projecthub.SchedulersTest do
     test "lists existing schedulers and deletes each one" do
       {:ok, project} = Support.Factories.Project.create()
 
-      list_response =
-        InternalApi.PeriodicScheduler.ListResponse.new(
-          status: Status.new(),
-          periodics: [
-            InternalApi.PeriodicScheduler.Periodic.new(
-              id: "12345678-1234-5678-1234-567812345678",
-              name: "cron",
-              project_id: project.id,
-              reference: "refs/heads/master",
-              at: "*",
-              pipeline_file: ".semaphore/cron.yml"
-            )
-          ],
-          page_size: 1,
-          page_number: 1,
-          total_entries: 1,
-          total_pages: 1
-        )
+      list_response = %InternalApi.PeriodicScheduler.ListResponse{
+        status: %Status{},
+        periodics: [
+          %InternalApi.PeriodicScheduler.Periodic{
+            id: "12345678-1234-5678-1234-567812345678",
+            name: "cron",
+            project_id: project.id,
+            reference: "refs/heads/master",
+            at: "*",
+            pipeline_file: ".semaphore/cron.yml"
+          }
+        ],
+        page_size: 1,
+        page_number: 1,
+        total_entries: 1,
+        total_pages: 1
+      }
 
       FunRegistry.set!(PeriodicService, :list, list_response)
 
@@ -200,7 +199,7 @@ defmodule Projecthub.SchedulersTest do
 
       FunRegistry.set!(PeriodicService, :delete, fn req, _stream ->
         send(test_pid, {:delete_called, req.id})
-        InternalApi.PeriodicScheduler.DeleteResponse.new(status: Status.new())
+        %InternalApi.PeriodicScheduler.DeleteResponse{status: %Status{}}
       end)
 
       assert {:ok, nil} = Schedulers.delete_all(project, "requester_id")
@@ -210,29 +209,28 @@ defmodule Projecthub.SchedulersTest do
     test "swallows individual delete errors and still returns ok" do
       {:ok, project} = Support.Factories.Project.create()
 
-      list_response =
-        InternalApi.PeriodicScheduler.ListResponse.new(
-          status: Status.new(),
-          periodics: [
-            InternalApi.PeriodicScheduler.Periodic.new(
-              id: "12345678-1234-5678-1234-567812345678",
-              name: "cron",
-              project_id: project.id,
-              reference: "refs/heads/master",
-              at: "*",
-              pipeline_file: ".semaphore/cron.yml"
-            )
-          ],
-          page_size: 1,
-          page_number: 1,
-          total_entries: 1,
-          total_pages: 1
-        )
+      list_response = %InternalApi.PeriodicScheduler.ListResponse{
+        status: %Status{},
+        periodics: [
+          %InternalApi.PeriodicScheduler.Periodic{
+            id: "12345678-1234-5678-1234-567812345678",
+            name: "cron",
+            project_id: project.id,
+            reference: "refs/heads/master",
+            at: "*",
+            pipeline_file: ".semaphore/cron.yml"
+          }
+        ],
+        page_size: 1,
+        page_number: 1,
+        total_entries: 1,
+        total_pages: 1
+      }
 
       FunRegistry.set!(PeriodicService, :list, list_response)
 
       FunRegistry.set!(PeriodicService, :delete, fn _req, _stream ->
-        InternalApi.PeriodicScheduler.DeleteResponse.new(status: Status.new(code: :INVALID_ARGUMENT, message: "boom"))
+        %InternalApi.PeriodicScheduler.DeleteResponse{status: %Status{code: :INVALID_ARGUMENT, message: "boom"}}
       end)
 
       assert {:ok, nil} = Schedulers.delete_all(project, "requester_id")

@@ -9,7 +9,7 @@ defmodule Projecthub.Models.PeriodicTask.GrpcTest do
   describe "list/1" do
     test "when request fails it returns an error" do
       FunRegistry.set!(PeriodicService, :list, fn _req, _stream ->
-        API.ListResponse.new(status: Status.new(code: :INVALID_ARGUMENT, message: "Invalid argument"))
+        %API.ListResponse{status: %Status{code: :INVALID_ARGUMENT, message: "Invalid argument"}}
       end)
 
       assert {:error, %GRPC.RPCError{message: "Invalid argument"}} =
@@ -18,7 +18,7 @@ defmodule Projecthub.Models.PeriodicTask.GrpcTest do
 
     test "when request succeeds with empty list it returns an empty list" do
       FunRegistry.set!(PeriodicService, :list, fn _req, _stream ->
-        API.ListResponse.new(status: Status.new(code: :OK), periodics: [])
+        %API.ListResponse{status: %Status{code: :OK}, periodics: []}
       end)
 
       assert {:ok, []} = PeriodicTask.GRPC.list("12345678-1234-5678-1234-567812345678")
@@ -28,7 +28,7 @@ defmodule Projecthub.Models.PeriodicTask.GrpcTest do
       periodic = grpc_periodic()
 
       FunRegistry.set!(PeriodicService, :list, fn _req, _stream ->
-        API.ListResponse.new(status: Status.new(code: :OK), periodics: [periodic])
+        %API.ListResponse{status: %Status{code: :OK}, periodics: [periodic]}
       end)
 
       assert {:ok, [^periodic]} = PeriodicTask.GRPC.list("12345678-1234-5678-1234-567812345678")
@@ -38,7 +38,7 @@ defmodule Projecthub.Models.PeriodicTask.GrpcTest do
   describe "upsert/3" do
     test "when request fails it returns an error" do
       FunRegistry.set!(PeriodicService, :apply, fn _req, _stream ->
-        API.ApplyResponse.new(status: Status.new(code: :FAILED_PRECONDITION, message: "Failed precondition"))
+        %API.ApplyResponse{status: %Status{code: :FAILED_PRECONDITION, message: "Failed precondition"}}
       end)
 
       assert {:error, %GRPC.RPCError{message: "Failed precondition"}} =
@@ -47,7 +47,7 @@ defmodule Projecthub.Models.PeriodicTask.GrpcTest do
 
     test "when request succeeds it retuns periodic ID" do
       FunRegistry.set!(PeriodicService, :apply, fn _req, _stream ->
-        API.ApplyResponse.new(status: Status.new(), id: "periodic_id")
+        %API.ApplyResponse{status: %Status{}, id: "periodic_id"}
       end)
 
       assert {:ok, "periodic_id"} = PeriodicTask.GRPC.upsert(yml_definition(), "organization_id", "requester_id")
@@ -57,7 +57,7 @@ defmodule Projecthub.Models.PeriodicTask.GrpcTest do
   describe "delete/2" do
     test "when request fails it returns an error" do
       FunRegistry.set!(PeriodicService, :delete, fn _req, _stream ->
-        API.ApplyResponse.new(status: Status.new(code: :FAILED_PRECONDITION, message: "Failed precondition"))
+        %API.ApplyResponse{status: %Status{code: :FAILED_PRECONDITION, message: "Failed precondition"}}
       end)
 
       assert {:error, %GRPC.RPCError{message: "Failed precondition"}} =
@@ -66,7 +66,7 @@ defmodule Projecthub.Models.PeriodicTask.GrpcTest do
 
     test "when request succeeds it retuns periodic ID" do
       FunRegistry.set!(PeriodicService, :delete, fn req, _stream ->
-        API.ApplyResponse.new(status: Status.new(), id: req.id)
+        %API.ApplyResponse{status: %Status{}, id: req.id}
       end)
 
       assert {:ok, "periodic_id"} = PeriodicTask.GRPC.delete("periodic_id", "requester_id")
@@ -74,7 +74,7 @@ defmodule Projecthub.Models.PeriodicTask.GrpcTest do
   end
 
   defp grpc_periodic do
-    API.Periodic.new(
+    %API.Periodic{
       id: "periodic_id",
       name: "cron",
       recurring: true,
@@ -83,15 +83,15 @@ defmodule Projecthub.Models.PeriodicTask.GrpcTest do
       at: "0 0 * * *",
       pipeline_file: ".semaphore/cron.yml",
       parameters: [
-        API.Periodic.Parameter.new(
+        %API.Periodic.Parameter{
           name: "foo",
           description: "description",
           required: true,
           default_value: "option",
           options: ["option1", "option2"]
-        )
+        }
       ]
-    )
+    }
   end
 
   defp yml_definition do

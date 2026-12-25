@@ -10,10 +10,9 @@ defmodule Projecthub.ArtifactTest do
 
       artifact_store_id = Ecto.UUID.generate()
 
-      response =
-        InternalApi.Artifacthub.CreateResponse.new(
-          artifact: InternalApi.Artifacthub.Artifact.new(id: artifact_store_id)
-        )
+      response = %InternalApi.Artifacthub.CreateResponse{
+        artifact: %InternalApi.Artifacthub.Artifact{id: artifact_store_id}
+      }
 
       FunRegistry.set!(Support.FakeServices.ArtifactService, :create, response)
 

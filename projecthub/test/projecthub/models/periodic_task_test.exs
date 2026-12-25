@@ -170,7 +170,7 @@ defmodule Projecthub.Models.PeriodicTaskTest do
   describe "list/1" do
     test "when project has no tasks then returns an empty list", _ctx do
       FunRegistry.set!(PeriodicService, :list, fn _req, _stream ->
-        API.ListResponse.new(status: Status.new(), periodics: [])
+        %API.ListResponse{status: %Status{}, periodics: []}
       end)
 
       assert {:ok, []} = PeriodicTask.list(%Project{id: "1", name: "project"})
@@ -178,10 +178,10 @@ defmodule Projecthub.Models.PeriodicTaskTest do
 
     test "when project has tasks then returns a list of them", ctx do
       FunRegistry.set!(PeriodicService, :list, fn _req, _stream ->
-        API.ListResponse.new(
-          status: Status.new(),
+        %API.ListResponse{
+          status: %Status{},
           periodics: [ctx.periodic1, ctx.periodic2, ctx.periodic3]
-        )
+        }
       end)
 
       assert {:ok, [%PeriodicTask{id: "1"}, %PeriodicTask{id: "2"}, %PeriodicTask{id: "3"}]} =
@@ -190,10 +190,10 @@ defmodule Projecthub.Models.PeriodicTaskTest do
 
     test "when error occurs then returns an error tuple", _ctx do
       FunRegistry.set!(PeriodicService, :list, fn _req, _stream ->
-        API.ListResponse.new(
-          status: Status.new(code: :INVALID_ARGUMENT, message: "Invalid project ID"),
+        %API.ListResponse{
+          status: %Status{code: :INVALID_ARGUMENT, message: "Invalid project ID"},
           periodics: []
-        )
+        }
       end)
 
       assert {:error, %GRPC.RPCError{message: "Invalid project ID"}} =
@@ -204,7 +204,7 @@ defmodule Projecthub.Models.PeriodicTaskTest do
   describe "upsert/3" do
     test "when task is successfully upserted then returns the periodic ID", ctx do
       FunRegistry.set!(PeriodicService, :apply, fn _req, _stream ->
-        API.ApplyResponse.new(status: Status.new(), id: "periodic_id")
+        %API.ApplyResponse{status: %Status{}, id: "periodic_id"}
       end)
 
       assert {:ok, "periodic_id"} = PeriodicTask.upsert(%PeriodicTask{}, ctx.project, "requester_id")
@@ -239,7 +239,7 @@ defmodule Projecthub.Models.PeriodicTaskTest do
         assert request.organization_id == "organization_id"
         assert request.requester_id == "requester_id"
 
-        API.ApplyResponse.new(status: Status.new(), id: "periodic_id")
+        %API.ApplyResponse{status: %Status{}, id: "periodic_id"}
       end)
 
       assert {:ok, "periodic_id"} = PeriodicTask.upsert(periodic_task(id: "periodic_id"), ctx.project, "requester_id")
@@ -247,7 +247,7 @@ defmodule Projecthub.Models.PeriodicTaskTest do
 
     test "when error occurs then returns an error tuple", ctx do
       FunRegistry.set!(PeriodicService, :apply, fn _req, _stream ->
-        API.ApplyResponse.new(status: Status.new(code: :INVALID_ARGUMENT, message: "Invalid argument"))
+        %API.ApplyResponse{status: %Status{code: :INVALID_ARGUMENT, message: "Invalid argument"}}
       end)
 
       assert {:error, %GRPC.RPCError{message: "Invalid argument"}} =
@@ -257,8 +257,8 @@ defmodule Projecthub.Models.PeriodicTaskTest do
 
   describe "delete/2" do
     test "when task is successfully deleted then returns the periodic ID" do
-      FunRegistry.set!(PeriodicService, :delete, fn request, _stream ->
-        API.DeleteResponse.new(status: Status.new(), id: request.id)
+      FunRegistry.set!(PeriodicService, :delete, fn _request, _stream ->
+        %API.DeleteResponse{status: %Status{}}
       end)
 
       assert {:ok, "periodic_id"} = PeriodicTask.delete(periodic_task(id: "periodic_id"), "requester_id")
@@ -266,7 +266,7 @@ defmodule Projecthub.Models.PeriodicTaskTest do
 
     test "when error occurs then returns an error tuple" do
       FunRegistry.set!(PeriodicService, :delete, fn _req, _stream ->
-        API.DeleteResponse.new(status: Status.new(code: :FAILED_PRECONDITION, message: "Failed precondition"))
+        %API.DeleteResponse{status: %Status{code: :FAILED_PRECONDITION, message: "Failed precondition"}}
       end)
 
       assert {:error, %GRPC.RPCError{message: "Failed precondition"}} =
@@ -282,14 +282,14 @@ defmodule Projecthub.Models.PeriodicTaskTest do
         assert req.requester_id == "requester_id"
         assert length(req.periodics) == 2
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
           upserted: [
-            API.Periodic.new(id: "1"),
-            API.Periodic.new(id: "4")
+            %API.Periodic{id: "1"},
+            %API.Periodic{id: "4"}
           ],
           deleted_ids: ["3", "2"]
-        )
+        }
       end)
 
       new_tasks = [PeriodicTask.construct(ctx.periodic1, "project_name"), periodic_task(id: "4")]
@@ -306,11 +306,11 @@ defmodule Projecthub.Models.PeriodicTaskTest do
         assert first.reference == "refs/heads/master"
         assert first.pipeline_file == "pipeline.yml"
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
-          upserted: [API.Periodic.new(id: first.id)],
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
+          upserted: [%API.Periodic{id: first.id}],
           deleted_ids: []
-        )
+        }
       end)
 
       assert {:ok, _} = PeriodicTask.update_all(ctx.project, [periodic_task(id: "1")], "requester_id")
@@ -322,11 +322,11 @@ defmodule Projecthub.Models.PeriodicTaskTest do
         assert first.skip_scheduled_run_notifications == true
         assert first.skip_manual_run_notifications == false
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
-          upserted: [API.Periodic.new(id: first.id)],
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
+          upserted: [%API.Periodic{id: first.id}],
           deleted_ids: []
-        )
+        }
       end)
 
       task =
@@ -347,11 +347,11 @@ defmodule Projecthub.Models.PeriodicTaskTest do
         assert param.regex_pattern == "^v[0-9]+$"
         assert param.validate_input_format == true
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
-          upserted: [API.Periodic.new(id: first.id)],
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
+          upserted: [%API.Periodic{id: first.id}],
           deleted_ids: []
-        )
+        }
       end)
 
       task =
@@ -376,11 +376,11 @@ defmodule Projecthub.Models.PeriodicTaskTest do
         [first | _] = req.periodics
         assert first.reference == "refs/heads/master"
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
-          upserted: [API.Periodic.new(id: first.id)],
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
+          upserted: [%API.Periodic{id: first.id}],
           deleted_ids: []
-        )
+        }
       end)
 
       assert {:ok, _} = PeriodicTask.update_all(ctx.project, [periodic_task(id: "1", branch: "")], "requester_id")
@@ -391,11 +391,11 @@ defmodule Projecthub.Models.PeriodicTaskTest do
         [first | _] = req.periodics
         assert first.reference == "refs/heads/master"
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
-          upserted: [API.Periodic.new(id: first.id)],
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
+          upserted: [%API.Periodic{id: first.id}],
           deleted_ids: []
-        )
+        }
       end)
 
       assert {:ok, _} = PeriodicTask.update_all(ctx.project, [periodic_task(id: "1", branch: nil)], "requester_id")
@@ -408,11 +408,11 @@ defmodule Projecthub.Models.PeriodicTaskTest do
         assert paused.state == :PAUSED
         assert unspecified.state == :UNCHANGED
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
-          upserted: Enum.map(req.periodics, &API.Periodic.new(id: &1.id)),
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
+          upserted: Enum.map(req.periodics, &%API.Periodic{id: &1.id}),
           deleted_ids: []
-        )
+        }
       end)
 
       tasks = [
@@ -428,11 +428,11 @@ defmodule Projecthub.Models.PeriodicTaskTest do
       FunRegistry.set!(PeriodicService, :bulk_upsert_and_prune, fn req, _stream ->
         assert req.periodics == []
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
           upserted: [],
           deleted_ids: ["3", "2", "1"]
-        )
+        }
       end)
 
       assert {:ok, upserted: [], deleted: ["3", "2", "1"]} = PeriodicTask.update_all(ctx.project, [], "requester_id")
@@ -448,16 +448,16 @@ defmodule Projecthub.Models.PeriodicTaskTest do
 
       FunRegistry.set!(PeriodicService, :list, fn _req, _stream ->
         send(test_pid, :list_called)
-        API.ListResponse.new(status: Status.new(), periodics: [])
+        %API.ListResponse{status: %Status{}, periodics: []}
       end)
 
       FunRegistry.set!(PeriodicService, :delete, fn _req, _stream ->
         send(test_pid, :delete_called)
-        API.DeleteResponse.new(status: Status.new())
+        %API.DeleteResponse{status: %Status{}}
       end)
 
       FunRegistry.set!(PeriodicService, :bulk_upsert_and_prune, fn _req, _stream ->
-        API.BulkUpsertAndPruneResponse.new(status: Status.new(code: :INVALID_ARGUMENT, message: "Invalid cron"))
+        %API.BulkUpsertAndPruneResponse{status: %Status{code: :INVALID_ARGUMENT, message: "Invalid cron"}}
       end)
 
       assert {:error, %GRPC.RPCError{message: "Invalid cron"}} =
@@ -474,11 +474,11 @@ defmodule Projecthub.Models.PeriodicTaskTest do
         assert req.periodics == []
         assert req.project_id == ctx.project.id
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: Status.new(),
+        %API.BulkUpsertAndPruneResponse{
+          status: %Status{},
           upserted: [],
           deleted_ids: ["3", "2", "1"]
-        )
+        }
       end)
 
       assert {:ok, ["3", "2", "1"]} = PeriodicTask.delete_all(ctx.project, "requester_id")
@@ -486,7 +486,7 @@ defmodule Projecthub.Models.PeriodicTaskTest do
 
     test "returns an error tuple when the bulk RPC fails", ctx do
       FunRegistry.set!(PeriodicService, :bulk_upsert_and_prune, fn _req, _stream ->
-        API.BulkUpsertAndPruneResponse.new(status: Status.new(code: :INVALID_ARGUMENT, message: "Invalid argument"))
+        %API.BulkUpsertAndPruneResponse{status: %Status{code: :INVALID_ARGUMENT, message: "Invalid argument"}}
       end)
 
       assert {:error, %GRPC.RPCError{message: "Invalid argument"}} =
@@ -496,12 +496,9 @@ defmodule Projecthub.Models.PeriodicTaskTest do
 
   defp periodic_from_grpc(params) do
     params = if is_map(params), do: params, else: params |> Enum.to_list() |> Enum.into(%{})
-    parameters = Enum.map(get_in(params, [:parameters]) || [], &API.Periodic.Parameter.new/1)
+    parameters = Enum.map(get_in(params, [:parameters]) || [], &struct(API.Periodic.Parameter, &1))
 
-    defaults()
-    |> Map.merge(params)
-    |> Map.put(:parameters, parameters)
-    |> API.Periodic.new()
+    struct(API.Periodic, defaults() |> Map.merge(params) |> Map.put(:parameters, parameters))
   end
 
   defp periodic_task(params \\ %{}) do

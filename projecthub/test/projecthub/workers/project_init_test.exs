@@ -176,25 +176,25 @@ defmodule Projecthub.Workers.ProjectInitTest do
       {:ok, github_app_project} = create_project_in_initializing_skip_state("github_app")
 
       FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-        availability = InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 10)
+        availability = %InternalApi.Feature.Availability{state: :ENABLED, quantity: 10}
 
-        InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+        %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
             [feature: %{type: "max_projects_in_org"}, availability: availability],
             [feature: %{type: "new_project_onboarding"}, availability: availability]
           ]
-        )
+        }
       end)
 
       on_exit(fn ->
         FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-          availability = InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 10)
+          availability = %InternalApi.Feature.Availability{state: :ENABLED, quantity: 10}
 
-          InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+          %InternalApi.Feature.ListOrganizationFeaturesResponse{
             organization_features: [
               [feature: %{type: "max_projects_in_org"}, availability: availability]
             ]
-          )
+          }
         end)
       end)
 
@@ -259,22 +259,20 @@ defmodule Projecthub.Workers.ProjectInitTest do
   end
 
   def stub_repohub_api do
-    files_response =
-      InternalApi.Repository.GetFilesResponse.new(
-        files: [
-          InternalApi.Repository.File.new(path: "Gemfile", content: "")
-        ]
-      )
+    files_response = %InternalApi.Repository.GetFilesResponse{
+      files: [
+        %InternalApi.Repository.File{path: "Gemfile", content: ""}
+      ]
+    }
 
     FunRegistry.set!(Support.FakeServices.Repohub, :get_files, files_response)
   end
 
   def stub_user_api do
-    user_response =
-      InternalApi.User.DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        github_token: "yourtokencomeshere"
-      )
+    user_response = %InternalApi.User.DescribeResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      github_token: "yourtokencomeshere"
+    }
 
     FunRegistry.set!(Support.FakeServices.UserService, :describe, user_response)
   end
@@ -282,20 +280,19 @@ defmodule Projecthub.Workers.ProjectInitTest do
   def stub_cache_api do
     cache_id = Ecto.UUID.generate()
 
-    cache_response =
-      InternalApi.Cache.CreateResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        cache_id: cache_id
-      )
+    cache_response = %InternalApi.Cache.CreateResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      cache_id: cache_id
+    }
 
     FunRegistry.set!(Support.FakeServices.CacheService, :create, cache_response)
   end
 
   def stub_artifact_api do
     artifact_id = Ecto.UUID.generate()
-    artifact = InternalApi.Artifacthub.Artifact.new(id: artifact_id)
+    artifact = %InternalApi.Artifacthub.Artifact{id: artifact_id}
 
-    res = InternalApi.Artifacthub.CreateResponse.new(artifact: artifact)
+    res = %InternalApi.Artifacthub.CreateResponse{artifact: artifact}
 
     FunRegistry.set!(Support.FakeServices.ArtifactService, :create, res)
   end
@@ -307,24 +304,23 @@ defmodule Projecthub.Workers.ProjectInitTest do
   end
 
   def stub_rbac_api do
-    list_resp =
-      InternalApi.RBAC.ListRolesResponse.new(
-        roles: [
-          InternalApi.RBAC.Role.new(
-            id: Ecto.UUID.generate(),
-            name: "Admin",
-            org_id: Ecto.UUID.generate(),
-            scope: InternalApi.RBAC.Scope.value(:SCOPE_PROJECT)
-          )
-        ]
-      )
+    list_resp = %InternalApi.RBAC.ListRolesResponse{
+      roles: [
+        %InternalApi.RBAC.Role{
+          id: Ecto.UUID.generate(),
+          name: "Admin",
+          org_id: Ecto.UUID.generate(),
+          scope: InternalApi.RBAC.Scope.value(:SCOPE_PROJECT)
+        }
+      ]
+    }
 
     FunRegistry.set!(Support.FakeServices.RbacService, :list_roles, list_resp)
-    FunRegistry.set!(Support.FakeServices.RbacService, :assign_role, InternalApi.RBAC.AssignRoleResponse.new())
+    FunRegistry.set!(Support.FakeServices.RbacService, :assign_role, %InternalApi.RBAC.AssignRoleResponse{})
   end
 
   def stub_token_api do
-    response = InternalApi.RepositoryIntegrator.GetTokenResponse.new(token: "foo")
+    response = %InternalApi.RepositoryIntegrator.GetTokenResponse{token: "foo"}
 
     FunRegistry.set!(Support.FakeServices.RepositoryIntegratorService, :get_token, response)
   end

@@ -68,34 +68,33 @@ defmodule Projecthub.Analysis do
     Watchman.benchmark("external.repohub.get_files.duration", fn ->
       selectors = [
         # Figure out if there are some YAML files already in this repo.
-        Selector.new(glob: ".semaphore/**/*"),
+        %Selector{glob: ".semaphore/**/*"},
 
         # Ruby projects
-        Selector.new(glob: "Gemfile"),
-        Selector.new(glob: "Gemfile.lock"),
+        %Selector{glob: "Gemfile"},
+        %Selector{glob: "Gemfile.lock"},
 
         # Node.js projects
-        Selector.new(glob: "package.json"),
+        %Selector{glob: "package.json"},
 
         # Go projects
-        Selector.new(glob: "go.mod"),
-        Selector.new(glob: "go.sum"),
+        %Selector{glob: "go.mod"},
+        %Selector{glob: "go.sum"},
 
         # Python projects
-        Selector.new(glob: "requirements.txt"),
+        %Selector{glob: "requirements.txt"},
 
         # Docker
-        Selector.new(glob: "Dockerfile"),
-        Selector.new(glob: "docker-compose.yml")
+        %Selector{glob: "Dockerfile"},
+        %Selector{glob: "docker-compose.yml"}
       ]
 
-      request =
-        InternalApi.Repository.GetFilesRequest.new(
-          repository_id: repository.id,
-          revision: InternalApi.Repository.Revision.new(reference: "master"),
-          include_content: false,
-          selectors: selectors
-        )
+      request = %InternalApi.Repository.GetFilesRequest{
+        repository_id: repository.id,
+        revision: %InternalApi.Repository.Revision{reference: "master"},
+        include_content: false,
+        selectors: selectors
+      }
 
       case Stub.get_files(channel(), request, timeout: 60_000) do
         {:ok, res} ->

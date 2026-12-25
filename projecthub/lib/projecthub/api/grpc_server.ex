@@ -44,23 +44,23 @@ defmodule Projecthub.Api.GrpcServer do
         {:ok, project} ->
           case serialize(project, request.detailed) do
             {:ok, serialized_project} ->
-              DescribeResponse.new(
+              %DescribeResponse{
                 metadata: status_ok(request),
                 project: serialized_project
-              )
+              }
 
             {:error, reason} ->
-              DescribeResponse.new(metadata: status_failed_precondition(request, serialize_error_message(reason)))
+              %DescribeResponse{metadata: status_failed_precondition(request, serialize_error_message(reason))}
 
             serialized_project ->
-              DescribeResponse.new(
+              %DescribeResponse{
                 metadata: status_ok(request),
                 project: serialized_project
-              )
+              }
           end
 
         _ ->
-          DescribeResponse.new(metadata: status_not_found(request))
+          %DescribeResponse{metadata: status_not_found(request)}
       end
     end)
   end
@@ -84,10 +84,10 @@ defmodule Projecthub.Api.GrpcServer do
           project
         end)
 
-      DescribeManyResponse.new(
+      %DescribeManyResponse{
         metadata: status_ok(req),
         projects: Enum.map(projects, fn p -> serialize(p, false) end)
-      )
+      }
     end)
   end
 
@@ -96,21 +96,20 @@ defmodule Projecthub.Api.GrpcServer do
       with {:ok, url} <- validate_repo_url(req.repo_url),
            projects <- list_projects(req, url) do
         Watchman.benchmark("projecthub_api.construct_list_response.duration", fn ->
-          ListResponse.new(
+          %ListResponse{
             metadata: status_ok(req),
-            pagination:
-              InternalApi.Projecthub.PaginationResponse.new(
-                page_number: projects.page_number,
-                page_size: projects.page_size,
-                total_entries: projects.total_entries,
-                total_pages: projects.total_pages
-              ),
+            pagination: %InternalApi.Projecthub.PaginationResponse{
+              page_number: projects.page_number,
+              page_size: projects.page_size,
+              total_entries: projects.total_entries,
+              total_pages: projects.total_pages
+            },
             projects: Enum.map(projects.entries, fn p -> serialize(p, false) end)
-          )
+          }
         end)
       else
         {:error, messages} ->
-          ListResponse.new(metadata: status_failed_precondition(req, messages))
+          %ListResponse{metadata: status_failed_precondition(req, messages)}
       end
     end)
   end
@@ -120,16 +119,16 @@ defmodule Projecthub.Api.GrpcServer do
       with {:ok, url} <- validate_repo_url(req.repo_url),
            projects <- paginated_list(req, url) do
         Watchman.benchmark("projecthub_api.construct_list_response.duration", fn ->
-          ListKeysetResponse.new(
+          %ListKeysetResponse{
             metadata: status_ok(req),
             projects: Enum.map(projects.entries, fn p -> serialize(p, false) end),
             next_page_token: projects.metadata.after,
             previous_page_token: projects.metadata.before
-          )
+          }
         end)
       else
         {:error, messages} ->
-          ListKeysetResponse.new(metadata: status_failed_precondition(req, messages))
+          %ListKeysetResponse{metadata: status_failed_precondition(req, messages)}
       end
     end)
   end
@@ -236,10 +235,10 @@ defmodule Projecthub.Api.GrpcServer do
 
         case serialize(project) do
           {:ok, serialized_project} ->
-            ForkAndCreateResponse.new(
+            %ForkAndCreateResponse{
               metadata: status_ok(req),
               project: serialized_project
-            )
+            }
 
           {:error, reason} ->
             error_fork_and_create_response(req, serialize_error_message(reason))
@@ -313,10 +312,10 @@ defmodule Projecthub.Api.GrpcServer do
 
         case serialize(project) do
           {:ok, serialized_project} ->
-            CreateResponse.new(
+            %CreateResponse{
               metadata: status_ok(req),
               project: serialized_project
-            )
+            }
 
           {:error, reason} ->
             error_create_response(req, serialize_error_message(reason))
@@ -338,11 +337,11 @@ defmodule Projecthub.Api.GrpcServer do
   end
 
   defp error_create_response(req, message) do
-    CreateResponse.new(metadata: status_failed_precondition(req, message))
+    %CreateResponse{metadata: status_failed_precondition(req, message)}
   end
 
   defp error_fork_and_create_response(req, message) do
-    ForkAndCreateResponse.new(metadata: status_failed_precondition(req, message))
+    %ForkAndCreateResponse{metadata: status_failed_precondition(req, message)}
   end
 
   defp require_owner_project(%User{service_account?: true}, org, repo, "github_app") do
@@ -382,22 +381,22 @@ defmodule Projecthub.Api.GrpcServer do
         attempt_update(project, project_metadata, project_spec, req)
       else
         {:error, :not_found} ->
-          UpdateResponse.new(metadata: status_not_found(req, project_id))
+          %UpdateResponse{metadata: status_not_found(req, project_id)}
 
         {:error, %{message: message}} ->
-          UpdateResponse.new(metadata: status_failed_precondition(req, message))
+          %UpdateResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, messages} ->
-          UpdateResponse.new(
+          %UpdateResponse{
             metadata:
               status_failed_precondition(
                 req,
                 Enum.join(messages, ", ")
               )
-          )
+          }
 
         _ ->
-          UpdateResponse.new(metadata: status_failed_precondition(req, ""))
+          %UpdateResponse{metadata: status_failed_precondition(req, "")}
       end
     end)
   end
@@ -410,13 +409,13 @@ defmodule Projecthub.Api.GrpcServer do
         case find_project(req) do
           {:ok, project} ->
             {:ok, _} = Project.soft_destroy(project, user)
-            DestroyResponse.new(metadata: status_ok(req))
+            %DestroyResponse{metadata: status_ok(req)}
 
           {:error, :not_found} ->
-            DestroyResponse.new(metadata: status_not_found(req))
+            %DestroyResponse{metadata: status_not_found(req)}
 
           {:error, %{message: message}} ->
-            DestroyResponse.new(metadata: status_failed_precondition(req, message))
+            %DestroyResponse{metadata: status_failed_precondition(req, message)}
         end
       end
     end)
@@ -429,13 +428,13 @@ defmodule Projecthub.Api.GrpcServer do
       case find_project(req, soft_deleted) do
         {:ok, project} ->
           {:ok, _} = Project.restore(project)
-          RestoreResponse.new(metadata: status_ok(req))
+          %RestoreResponse{metadata: status_ok(req)}
 
         {:error, :not_found} ->
-          RestoreResponse.new(metadata: status_not_found(req))
+          %RestoreResponse{metadata: status_not_found(req)}
 
         {:error, %{message: message}} ->
-          RestoreResponse.new(metadata: status_failed_precondition(req, message))
+          %RestoreResponse{metadata: status_failed_precondition(req, message)}
       end
     end)
   end
@@ -443,10 +442,10 @@ defmodule Projecthub.Api.GrpcServer do
   # DEPRECATED
   def users(req, _) do
     Watchman.benchmark("projecthub_api.users.duration", fn ->
-      UsersResponse.new(
+      %UsersResponse{
         metadata: status_ok(req),
         users: []
-      )
+      }
     end)
   end
 
@@ -454,30 +453,29 @@ defmodule Projecthub.Api.GrpcServer do
     Watchman.benchmark("projecthub_api.check_deploy_key.duration", fn ->
       with {:ok, project} <- find_project(req),
            {:ok, response} <- RepositoryHubClient.check_deploy_key(%{repository_id: project.repository.id}) do
-        RegenerateDeployKeyResponse.new(
+        %RegenerateDeployKeyResponse{
           metadata: status_ok(req),
-          deploy_key:
-            RegenerateDeployKeyResponse.DeployKey.new(
-              title: response.deploy_key.title,
-              fingerprint: response.deploy_key.fingerprint,
-              created_at: response.deploy_key.created_at,
-              public_key: response.deploy_key.public_key
-            )
-        )
+          deploy_key: %RegenerateDeployKeyResponse.DeployKey{
+            title: response.deploy_key.title,
+            fingerprint: response.deploy_key.fingerprint,
+            created_at: response.deploy_key.created_at,
+            public_key: response.deploy_key.public_key
+          }
+        }
       else
         {:error, :not_found} ->
-          CheckDeployKeyResponse.new(metadata: status_not_found(req, req.id))
+          %CheckDeployKeyResponse{metadata: status_not_found(req, req.id)}
 
         # not found
         {:error, %{status: 5}} ->
-          CheckDeployKeyResponse.new(metadata: status_not_found(req, req.id))
+          %CheckDeployKeyResponse{metadata: status_not_found(req, req.id)}
 
         {:error, :user_not_found} ->
           message = "Project Owner is no longer a member of a Semaphore."
-          CheckDeployKeyResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckDeployKeyResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, %{message: message}} ->
-          CheckDeployKeyResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckDeployKeyResponse{metadata: status_failed_precondition(req, message)}
       end
     end)
   end
@@ -501,51 +499,50 @@ defmodule Projecthub.Api.GrpcServer do
     Watchman.benchmark("projecthub_api.regenerate_deploy_key.duration", fn ->
       with {:ok, project} <- find_project(req),
            {:ok, response} <- RepositoryHubClient.regenerate_deploy_key(%{repository_id: project.repository.id}) do
-        RegenerateDeployKeyResponse.new(
+        %RegenerateDeployKeyResponse{
           metadata: status_ok(req),
-          deploy_key:
-            RegenerateDeployKeyResponse.DeployKey.new(
-              title: response.deploy_key.title,
-              fingerprint: response.deploy_key.fingerprint,
-              created_at: response.deploy_key.created_at
-            )
-        )
+          deploy_key: %RegenerateDeployKeyResponse.DeployKey{
+            title: response.deploy_key.title,
+            fingerprint: response.deploy_key.fingerprint,
+            created_at: response.deploy_key.created_at
+          }
+        }
       else
         {:error, :not_found} ->
-          RegenerateDeployKeyResponse.new(metadata: status_not_found(req, req.id))
+          %RegenerateDeployKeyResponse{metadata: status_not_found(req, req.id)}
 
         {:error, %{status: 5}} ->
-          RegenerateDeployKeyResponse.new(metadata: status_not_found(req, req.id))
+          %RegenerateDeployKeyResponse{metadata: status_not_found(req, req.id)}
 
         {:error, :user_not_found} ->
           message = "Project Owner is no longer a member of a Semaphore."
-          RegenerateDeployKeyResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateDeployKeyResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_not_an_admin} ->
           message = "OAuth API token owner is not an admin of GitHub repository."
-          RegenerateDeployKeyResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateDeployKeyResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_unauthorized} ->
           message = "OAuth API token owner has broken connection between Semaphore and GitHub."
-          RegenerateDeployKeyResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateDeployKeyResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_not_found} ->
           message = "OAuth API token owner has no access to GitHub repository."
-          RegenerateDeployKeyResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateDeployKeyResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_not_fetched} ->
           message = "There is a problem with connection to GitHub, please try again in a few minutes."
 
-          RegenerateDeployKeyResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateDeployKeyResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_saml_enforcement} ->
           message =
             "Resource protected by organization SAML enforcement. You must grant your OAuth token access to this organization."
 
-          RegenerateDeployKeyResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateDeployKeyResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, %{message: message}} ->
-          RegenerateDeployKeyResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateDeployKeyResponse{metadata: status_failed_precondition(req, message)}
       end
     end)
   end
@@ -554,59 +551,59 @@ defmodule Projecthub.Api.GrpcServer do
     Watchman.benchmark("projecthub_api.check_webhook.duration", fn ->
       with {:ok, project} <- find_project(req),
            {:ok, response} <- RepositoryHubClient.check_webhook(%{repository_id: project.repository.id}) do
-        CheckWebhookResponse.new(
+        %CheckWebhookResponse{
           metadata: status_ok(req),
-          webhook: Webhook.new(url: response.webhook.url)
-        )
+          webhook: %Webhook{url: response.webhook.url}
+        }
       else
         {:error, :not_found} ->
-          CheckWebhookResponse.new(metadata: status_not_found(req, req.id))
+          %CheckWebhookResponse{metadata: status_not_found(req, req.id)}
 
         {:error, :user_not_found} ->
           message = "Project Owner is no longer a member of a Semaphore."
-          CheckWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :github_unauthorized} ->
           message = "OAuth API token owner has broken connection between Semaphore and GitHub."
-          CheckWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :github_no_scope} ->
           message = "Semaphore couldn't fetch the webhook from GitHub."
-          CheckWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :github_not_found_private} ->
           message = "Webhook is not present, or OAuth API token owner has no access to the repository."
 
-          CheckWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :github_not_found_public} ->
           message =
             "Webhook is not present, OAuth API token owner has no access to the repository, or this is a private repository."
 
-          CheckWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :github_not_found_non} ->
           message = "OAuth API token owner has broken connection between Semaphore and GitHub."
-          CheckWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :webhook_not_active} ->
           message = "Webhook is not active on GitHub."
-          CheckWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :webhook_invalid_url} ->
           message = "Webhooks URL is invalid."
-          CheckWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :webhook_invalid_events} ->
           message = "Webhook is not triggered for proper events."
-          CheckWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :github_not_fetched} ->
           message = "Semaphore couldn't fetch the webhook from GitHub."
-          CheckWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, %{message: message}} ->
-          CheckWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %CheckWebhookResponse{metadata: status_failed_precondition(req, message)}
       end
     end)
   end
@@ -615,50 +612,50 @@ defmodule Projecthub.Api.GrpcServer do
     Watchman.benchmark("projecthub_api.regenerate_webhook.duration", fn ->
       with {:ok, project} <- find_project(req),
            {:ok, response} <- RepositoryHubClient.regenerate_webhook(%{repository_id: project.repository.id}) do
-        RegenerateWebhookResponse.new(
+        %RegenerateWebhookResponse{
           metadata: status_ok(req),
-          webhook: Webhook.new(url: response.webhook.url)
-        )
+          webhook: %Webhook{url: response.webhook.url}
+        }
       else
         {:error, :not_found} ->
-          RegenerateWebhookResponse.new(metadata: status_not_found(req, req.id))
+          %RegenerateWebhookResponse{metadata: status_not_found(req, req.id)}
 
         {:error, :user_not_found} ->
           message = "Project Owner is no longer a member of a Semaphore."
-          RegenerateWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_not_an_admin} ->
           message = "OAuth API token owner is not an admin of GitHub repository."
-          RegenerateWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_unauthorized} ->
           message = "OAuth API token owner has broken connection between Semaphore and GitHub."
-          RegenerateWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_not_found} ->
           message = "OAuth API token owner has no access to GitHub repository."
-          RegenerateWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_not_fetched} ->
           message = "There is a problem with connection to GitHub, please try again in a few minutes."
 
-          RegenerateWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_saml_enforcement} ->
           message =
             "Resource protected by organization SAML enforcement. You must grant your OAuth token access to this organization."
 
-          RegenerateWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :already_exists} ->
           message = "There is a problem with removing old webhook from GitHub."
-          RegenerateWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, %{message: message}} ->
-          RegenerateWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateWebhookResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, message} ->
-          RegenerateWebhookResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateWebhookResponse{metadata: status_failed_precondition(req, message)}
       end
     end)
   end
@@ -667,13 +664,13 @@ defmodule Projecthub.Api.GrpcServer do
     Watchman.benchmark("projecthub_api.regenerate_webhook_secret.duration", fn ->
       with {:ok, project} <- find_project(req),
            {:ok, response} <- RepositoryHubClient.regenerate_webhook_secret(%{repository_id: project.repository.id}) do
-        RegenerateWebhookSecretResponse.new(
+        %RegenerateWebhookSecretResponse{
           metadata: status_ok(req),
           secret: response.secret
-        )
+        }
       else
         {:error, message} ->
-          RegenerateWebhookSecretResponse.new(metadata: status_failed_precondition(req, message))
+          %RegenerateWebhookSecretResponse{metadata: status_failed_precondition(req, message)}
       end
     end)
   end
@@ -684,40 +681,40 @@ defmodule Projecthub.Api.GrpcServer do
            {:ok, _} <- check_user_permission(project, req.user_id),
            {:ok, _} <-
              Projecthub.Models.Project.update_record(project, %{creator_id: req.user_id}) do
-        ChangeProjectOwnerResponse.new(metadata: status_ok(req))
+        %ChangeProjectOwnerResponse{metadata: status_ok(req)}
       else
         {:error, :not_found} ->
-          ChangeProjectOwnerResponse.new(metadata: status_not_found(req, req.id))
+          %ChangeProjectOwnerResponse{metadata: status_not_found(req, req.id)}
 
         {:error, :user_not_found} ->
           message = "User is no longer a member of a Semaphore."
-          ChangeProjectOwnerResponse.new(metadata: status_failed_precondition(req, message))
+          %ChangeProjectOwnerResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_not_an_admin} ->
           message = "User is not an admin of GitHub repository."
-          ChangeProjectOwnerResponse.new(metadata: status_failed_precondition(req, message))
+          %ChangeProjectOwnerResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_unauthorized} ->
           message = "User has broken connection between Semaphore and GitHub."
-          ChangeProjectOwnerResponse.new(metadata: status_failed_precondition(req, message))
+          %ChangeProjectOwnerResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_not_found} ->
           message = "User has no access to GitHub repository."
-          ChangeProjectOwnerResponse.new(metadata: status_failed_precondition(req, message))
+          %ChangeProjectOwnerResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_not_fetched} ->
           message = "There is a problem with connection to GitHub, please try again in a few minutes."
 
-          ChangeProjectOwnerResponse.new(metadata: status_failed_precondition(req, message))
+          %ChangeProjectOwnerResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, :permissions_saml_enforcement} ->
           message =
             "Resource protected by organization SAML enforcement. You must grant your OAuth token access to this organization."
 
-          ChangeProjectOwnerResponse.new(metadata: status_failed_precondition(req, message))
+          %ChangeProjectOwnerResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, %{message: message}} ->
-          ChangeProjectOwnerResponse.new(metadata: status_failed_precondition(req, message))
+          %ChangeProjectOwnerResponse{metadata: status_failed_precondition(req, message)}
       end
     end)
   end
@@ -732,20 +729,20 @@ defmodule Projecthub.Api.GrpcServer do
                integration_type: InternalApi.RepositoryIntegrator.IntegrationType.value(:GITHUB_APP),
                user_id: req.metadata.user_id
              }) do
-        GithubAppSwitchResponse.new(metadata: status_ok(req))
+        %GithubAppSwitchResponse{metadata: status_ok(req)}
       else
         "github_app" ->
-          GithubAppSwitchResponse.new(metadata: status_ok(req))
+          %GithubAppSwitchResponse{metadata: status_ok(req)}
 
         {:error, :not_found} ->
-          GithubAppSwitchResponse.new(metadata: status_not_found(req, req.id))
+          %GithubAppSwitchResponse{metadata: status_not_found(req, req.id)}
 
         {:error, :user_not_found} ->
           message = "User is no longer a member of a Semaphore."
-          GithubAppSwitchResponse.new(metadata: status_failed_precondition(req, message))
+          %GithubAppSwitchResponse{metadata: status_failed_precondition(req, message)}
 
         {:error, %{message: message}} ->
-          GithubAppSwitchResponse.new(metadata: status_failed_precondition(req, message))
+          %GithubAppSwitchResponse{metadata: status_failed_precondition(req, message)}
       end
     end)
   end
@@ -757,13 +754,13 @@ defmodule Projecthub.Api.GrpcServer do
       with {:ok, project} <- find_project(req),
            "onboarding" <- project.state,
            {:ok, _} <- StateMachine.transition(project, StateMachine.ready()) do
-        FinishOnboardingResponse.new(metadata: status_ok(req))
+        %FinishOnboardingResponse{metadata: status_ok(req)}
       else
         "ready" ->
-          FinishOnboardingResponse.new(metadata: status_ok(req))
+          %FinishOnboardingResponse{metadata: status_ok(req)}
 
         {:error, :not_found} ->
-          GithubAppSwitchResponse.new(metadata: status_not_found(req, req.id))
+          %GithubAppSwitchResponse{metadata: status_not_found(req, req.id)}
       end
     end)
   end
@@ -833,8 +830,8 @@ defmodule Projecthub.Api.GrpcServer do
         repo_details =
           Map.merge(repo_details, %{
             pipeline_file: pipeline_file,
-            commit_status: status || default_commit_status(pipeline_file),
-            whitelist: whitelist || default_whitelist()
+            commit_status: status || %Repository.Status{},
+            whitelist: whitelist || %Repository.Whitelist{}
           })
 
         case Project.create(
@@ -880,14 +877,6 @@ defmodule Projecthub.Api.GrpcServer do
   defp pipeline_file_value(pipeline_file), do: pipeline_file
 
   defp default_pipeline_file, do: ".semaphore/semaphore.yml"
-
-  defp default_commit_status(pipeline_file) do
-    %{"pipeline_files" => [%{"path" => pipeline_file, "level" => "pipeline"}]}
-  end
-
-  defp default_whitelist do
-    %{"branches" => [], "tags" => []}
-  end
 
   defp attempt_update(project, project_metadata, project_spec, req) do
     repository = project_spec.repository
@@ -938,29 +927,29 @@ defmodule Projecthub.Api.GrpcServer do
       {:ok, updated_project} ->
         case serialize(updated_project) do
           {:ok, serialized_project} ->
-            UpdateResponse.new(
+            %UpdateResponse{
               metadata: status_ok(req),
               project: serialized_project
-            )
+            }
 
           {:error, reason} ->
-            UpdateResponse.new(metadata: status_failed_precondition(req, serialize_error_message(reason)))
+            %UpdateResponse{metadata: status_failed_precondition(req, serialize_error_message(reason))}
         end
 
       {:error, messages} when is_list(messages) ->
-        UpdateResponse.new(
+        %UpdateResponse{
           metadata:
             status_failed_precondition(
               req,
               Enum.join(messages, ", ")
             )
-        )
+        }
 
       {:error, %{message: message}} ->
-        UpdateResponse.new(metadata: status_failed_precondition(req, message))
+        %UpdateResponse{metadata: status_failed_precondition(req, message)}
 
       {:error, message} ->
-        UpdateResponse.new(metadata: status_failed_precondition(req, message))
+        %UpdateResponse{metadata: status_failed_precondition(req, message)}
     end
   end
 
@@ -1151,11 +1140,11 @@ defmodule Projecthub.Api.GrpcServer do
 
   @spec serialize(project :: any, detailed :: boolean) :: any
   defp serialize(project, false) do
-    InternalApi.Projecthub.Project.new(
+    %InternalApi.Projecthub.Project{
       metadata: project_metadata(project),
       spec: project_spec(project, [], []),
       status: project_status(project)
-    )
+    }
   end
 
   defp serialize(project, true) do
@@ -1168,11 +1157,11 @@ defmodule Projecthub.Api.GrpcServer do
     case Scheduler.list(project) do
       {:ok, schedulers} ->
         {:ok,
-         InternalApi.Projecthub.Project.new(
+         %InternalApi.Projecthub.Project{
            metadata: project_metadata(project),
            spec: project_spec(project, schedulers, []),
            status: project_status(project)
-         )}
+         }}
 
       {:error, reason} ->
         Logger.error("Failed to serialize project #{project.id} with schedulers: #{inspect(reason)}")
@@ -1184,11 +1173,11 @@ defmodule Projecthub.Api.GrpcServer do
     case PeriodicTask.list(project) do
       {:ok, tasks} ->
         {:ok,
-         InternalApi.Projecthub.Project.new(
+         %InternalApi.Projecthub.Project{
            metadata: project_metadata(project),
            spec: project_spec(project, [], tasks),
            status: project_status(project)
-         )}
+         }}
 
       {:error, reason} ->
         Logger.error("Failed to serialize project #{project.id} with tasks: #{inspect(reason)}")
@@ -1215,14 +1204,14 @@ defmodule Projecthub.Api.GrpcServer do
   defp error_reason_message(reason), do: inspect(reason)
 
   defp project_metadata(project) do
-    InternalApi.Projecthub.Project.Metadata.new(
+    %InternalApi.Projecthub.Project.Metadata{
       name: project.name,
       id: project.id,
       owner_id: project.creator_id,
       org_id: project.organization_id,
       description: project.description,
-      created_at: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(project.created_at))
-    )
+      created_at: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(project.created_at)}
+    }
   end
 
   defp project_status(project) do
@@ -1238,7 +1227,7 @@ defmodule Projecthub.Api.GrpcServer do
         project.state == StateMachine.onboarding() -> State.value(:ONBOARDING)
       end
 
-    InternalApi.Projecthub.Project.Status.new(
+    %InternalApi.Projecthub.Project.Status{
       state: state,
       state_reason: project.state_reason || "",
       cache: project_cache_status(project),
@@ -1246,7 +1235,7 @@ defmodule Projecthub.Api.GrpcServer do
       repository: repository_status(project.repository),
       permissions: permissions_status(project),
       analysis: project_analysis_status(project)
-    )
+    }
   end
 
   defp project_cache_status(project) do
@@ -1260,7 +1249,7 @@ defmodule Projecthub.Api.GrpcServer do
         true -> State.value(:READY)
       end
 
-    Cache.new(state: state)
+    %Cache{state: state}
   end
 
   defp project_artifact_store_status(project) do
@@ -1274,7 +1263,7 @@ defmodule Projecthub.Api.GrpcServer do
         true -> State.value(:READY)
       end
 
-    ArtifactStore.new(state: state)
+    %ArtifactStore{state: state}
   end
 
   defp repository_status(repository) do
@@ -1288,7 +1277,7 @@ defmodule Projecthub.Api.GrpcServer do
         true -> State.value(:READY)
       end
 
-    Repository.new(state: state)
+    %Repository{state: state}
   end
 
   defp permissions_status(project) do
@@ -1302,7 +1291,7 @@ defmodule Projecthub.Api.GrpcServer do
         true -> State.value(:READY)
       end
 
-    Permissions.new(state: state)
+    %Permissions{state: state}
   end
 
   defp project_analysis_status(project) do
@@ -1316,11 +1305,11 @@ defmodule Projecthub.Api.GrpcServer do
         State.value(:READY)
       end
 
-    Analysis.new(state: state)
+    %Analysis{state: state}
   end
 
   defp project_spec(project, schedulers, tasks) do
-    InternalApi.Projecthub.Project.Spec.new(
+    %InternalApi.Projecthub.Project.Spec{
       repository: project_repository(project),
       schedulers: project_schedulers(schedulers),
       tasks: project_tasks(tasks),
@@ -1333,20 +1322,16 @@ defmodule Projecthub.Api.GrpcServer do
       cache_id: safe_string(project.cache_id),
       artifact_store_id: safe_string(project.artifact_store_id),
       docker_registry_id: safe_string(project.docker_registry_id)
-    )
+    }
   end
 
   defp project_repository(project) do
-    run_on = project_run_on(project)
-    run = project_run(run_on)
-
-    InternalApi.Projecthub.Project.Spec.Repository.new(
+    %InternalApi.Projecthub.Project.Spec.Repository{
       id: project.repository.id,
       url: project.repository.url,
       name: project.repository.name,
       owner: project.repository.owner,
-      run: run,
-      run_on: run_on,
+      run_on: project_run_on(project),
       forked_pull_requests: forked_pull_requests(project),
       pipeline_file: project.repository.pipeline_file,
       status: project.repository.commit_status,
@@ -1355,7 +1340,7 @@ defmodule Projecthub.Api.GrpcServer do
       integration_type: project.repository.integration_type,
       default_branch: project.repository.default_branch,
       connected: project.repository.connected
-    )
+    }
   end
 
   defp project_visibility(true), do: Visibility.value(:PUBLIC)
@@ -1405,14 +1390,11 @@ defmodule Projecthub.Api.GrpcServer do
     |> Enum.map(fn e -> InternalApi.Projecthub.Project.Spec.Repository.RunType.value(e) end)
   end
 
-  defp project_run([]), do: false
-  defp project_run(_run_on), do: true
-
   defp forked_pull_requests(project) do
-    InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
+    %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
       allowed_secrets: String.split(project.allowed_secrets, ",", trim: true),
       allowed_contributors: String.split(project.allowed_contributors, ",", trim: true)
-    )
+    }
     |> put_forked_pr_option(:allow_sem_approve_include_secrets, project.allow_sem_approve_include_secrets)
     |> put_forked_pr_option(:allow_sem_approve_enable_cache, project.allow_sem_approve_enable_cache)
   end
@@ -1430,14 +1412,14 @@ defmodule Projecthub.Api.GrpcServer do
   defp project_schedulers(schedulers) do
     schedulers
     |> Enum.map(fn s ->
-      InternalApi.Projecthub.Project.Spec.Scheduler.new(
+      %InternalApi.Projecthub.Project.Spec.Scheduler{
         id: s.id,
         name: s.name,
         branch: s.branch,
         at: s.at,
         pipeline_file: s.pipeline_file,
         status: s.status
-      )
+      }
     end)
   end
 
@@ -1446,19 +1428,19 @@ defmodule Projecthub.Api.GrpcServer do
   defp project_task(task) do
     alias InternalApi.Projecthub.Project.Spec.Task
 
-    parameters = Enum.into(task.parameters, [], &Task.Parameter.new(&1))
-    task |> Map.from_struct() |> Map.put(:parameters, parameters) |> Task.new()
+    parameters = Enum.map(task.parameters, &struct(Task.Parameter, &1))
+    struct(Task, task |> Map.from_struct() |> Map.put(:parameters, parameters))
   end
 
   defp status_ok(req) do
-    InternalApi.Projecthub.ResponseMeta.new(
+    %InternalApi.Projecthub.ResponseMeta{
       api_version: req.metadata.api_version,
       kind: req.metadata.kind,
       req_id: req.metadata.req_id,
       org_id: req.metadata.org_id,
       user_id: req.metadata.user_id,
-      status: InternalApi.Projecthub.ResponseMeta.Status.new(code: InternalApi.Projecthub.ResponseMeta.Code.value(:OK))
-    )
+      status: %InternalApi.Projecthub.ResponseMeta.Status{code: InternalApi.Projecthub.ResponseMeta.Code.value(:OK)}
+    }
   end
 
   defp status_not_found(req, project_id \\ nil) do
@@ -1469,18 +1451,17 @@ defmodule Projecthub.Api.GrpcServer do
         if req.id != "", do: req.id, else: req.name
       end
 
-    InternalApi.Projecthub.ResponseMeta.new(
+    %InternalApi.Projecthub.ResponseMeta{
       api_version: req.metadata.api_version,
       kind: req.metadata.kind,
       req_id: req.metadata.req_id,
       org_id: req.metadata.org_id,
       user_id: req.metadata.user_id,
-      status:
-        InternalApi.Projecthub.ResponseMeta.Status.new(
-          code: InternalApi.Projecthub.ResponseMeta.Code.value(:NOT_FOUND),
-          message: "project #{identifier} not found"
-        )
-    )
+      status: %InternalApi.Projecthub.ResponseMeta.Status{
+        code: InternalApi.Projecthub.ResponseMeta.Code.value(:NOT_FOUND),
+        message: "project #{identifier} not found"
+      }
+    }
   end
 
   defp status_failed_precondition(req, messages)
@@ -1488,18 +1469,17 @@ defmodule Projecthub.Api.GrpcServer do
        do: status_failed_precondition(req, Enum.join(messages, ", "))
 
   defp status_failed_precondition(req, message) do
-    InternalApi.Projecthub.ResponseMeta.new(
+    %InternalApi.Projecthub.ResponseMeta{
       api_version: req.metadata.api_version,
       kind: req.metadata.kind,
       req_id: req.metadata.req_id,
       org_id: req.metadata.org_id,
       user_id: req.metadata.user_id,
-      status:
-        InternalApi.Projecthub.ResponseMeta.Status.new(
-          code: InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION),
-          message: message
-        )
-    )
+      status: %InternalApi.Projecthub.ResponseMeta.Status{
+        code: InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION),
+        message: message
+      }
+    }
   end
 
   def timestamp_to_datetime(%{nanos: 0, seconds: 0}), do: nil

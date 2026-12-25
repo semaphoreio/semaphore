@@ -10,11 +10,10 @@ defmodule Projecthub.CacheTest do
 
       cache_id = Ecto.UUID.generate()
 
-      response =
-        InternalApi.Cache.CreateResponse.new(
-          status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          cache_id: cache_id
-        )
+      response = %InternalApi.Cache.CreateResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        cache_id: cache_id
+      }
 
       FunRegistry.set!(Support.FakeServices.CacheService, :create, response)
 
@@ -28,10 +27,9 @@ defmodule Projecthub.CacheTest do
     test "when the response is not okay => doesn't update project" do
       {:ok, project} = Support.Factories.Project.create()
 
-      response =
-        InternalApi.Cache.CreateResponse.new(
-          status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM))
-        )
+      response = %InternalApi.Cache.CreateResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)}
+      }
 
       FunRegistry.set!(Support.FakeServices.CacheService, :create, response)
 

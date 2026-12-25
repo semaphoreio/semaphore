@@ -25,7 +25,7 @@ defmodule Projecthub.Artifact do
         ]
       )
 
-    req = ArtifactApi.CreateRequest.new(request_token: project_id)
+    req = %ArtifactApi.CreateRequest{request_token: project_id}
 
     Stub.create(channel, req, options(metadata))
     |> case do
@@ -58,7 +58,7 @@ defmodule Projecthub.Artifact do
         ]
       )
 
-    req = ArtifactApi.DestroyRequest.new(artifact_id: artifact_id)
+    req = %ArtifactApi.DestroyRequest{artifact_id: artifact_id}
 
     Stub.destroy(channel, req, options(metadata))
     |> case do

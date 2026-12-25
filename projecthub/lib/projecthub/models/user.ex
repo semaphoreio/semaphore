@@ -3,7 +3,7 @@ defmodule Projecthub.Models.User do
   defstruct [:id, :name, :github_token, :github_uid, :github_login, :avatar_url, service_account?: false]
 
   def find(user_id, metadata \\ nil) do
-    req = InternalApi.User.DescribeRequest.new(user_id: user_id)
+    req = %InternalApi.User.DescribeRequest{user_id: user_id}
     {:ok, res} = InternalApi.User.UserService.Stub.describe(channel(), req, options(metadata))
 
     if res.status.code == :OK do

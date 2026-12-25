@@ -5,12 +5,11 @@ defmodule Projecthub.Events.ProjectDeleted do
   def publish(project, opts \\ []) do
     timestamp = DateTime.utc_now() |> DateTime.to_unix()
 
-    event =
-      InternalApi.Projecthub.ProjectDeleted.new(
-        project_id: project.id,
-        org_id: project.organization_id,
-        timestamp: Google.Protobuf.Timestamp.new(seconds: timestamp)
-      )
+    event = %InternalApi.Projecthub.ProjectDeleted{
+      project_id: project.id,
+      org_id: project.organization_id,
+      timestamp: %Google.Protobuf.Timestamp{seconds: timestamp}
+    }
 
     message = InternalApi.Projecthub.ProjectDeleted.encode(event)
     routing_key = if opts[:soft_delete], do: @soft_deleted_routing_key, else: @deleted_routing_key

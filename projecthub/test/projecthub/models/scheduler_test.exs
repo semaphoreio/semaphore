@@ -7,11 +7,10 @@ defmodule Projecthub.Models.SchedulerTest do
     test "it lists schedulers with correct params" do
       {:ok, project} = Support.Factories.Project.create()
 
-      list_response =
-        InternalApi.PeriodicScheduler.ListResponse.new(
-          status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK)),
-          periodics: []
-        )
+      list_response = %InternalApi.PeriodicScheduler.ListResponse{
+        status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK)},
+        periodics: []
+      }
 
       FunRegistry.set!(Support.FakeServices.PeriodicSchedulerService, :list, fn req, _s ->
         assert req.project_id == project.id
@@ -25,25 +24,24 @@ defmodule Projecthub.Models.SchedulerTest do
     test "when the response is ok => constructs scheduler list" do
       {:ok, project} = Support.Factories.Project.create()
 
-      list_response =
-        InternalApi.PeriodicScheduler.ListResponse.new(
-          status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK)),
-          periodics: [
-            InternalApi.PeriodicScheduler.Periodic.new(
-              id: "12345678-1234-5678-1234-567812345678",
-              name: "cron",
-              project_id: "12345678-1234-5678-1234-567812345678",
-              reference: "refs/heads/master",
-              at: "*",
-              pipeline_file: ".semaphore/cron.yml",
-              paused: false
-            )
-          ],
-          page_size: 1,
-          page_number: 1,
-          total_entries: 1,
-          total_pages: 1
-        )
+      list_response = %InternalApi.PeriodicScheduler.ListResponse{
+        status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK)},
+        periodics: [
+          %InternalApi.PeriodicScheduler.Periodic{
+            id: "12345678-1234-5678-1234-567812345678",
+            name: "cron",
+            project_id: "12345678-1234-5678-1234-567812345678",
+            reference: "refs/heads/master",
+            at: "*",
+            pipeline_file: ".semaphore/cron.yml",
+            paused: false
+          }
+        ],
+        page_size: 1,
+        page_number: 1,
+        total_entries: 1,
+        total_pages: 1
+      }
 
       FunRegistry.set!(Support.FakeServices.PeriodicSchedulerService, :list, list_response)
 
@@ -64,14 +62,12 @@ defmodule Projecthub.Models.SchedulerTest do
     test "when the response is not ok => returns error" do
       {:ok, project} = Support.Factories.Project.create()
 
-      list_response =
-        InternalApi.PeriodicScheduler.ListResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
-              message: "Invalid argument"
-            )
-        )
+      list_response = %InternalApi.PeriodicScheduler.ListResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
+          message: "Invalid argument"
+        }
+      }
 
       FunRegistry.set!(Support.FakeServices.PeriodicSchedulerService, :list, list_response)
 
@@ -84,10 +80,9 @@ defmodule Projecthub.Models.SchedulerTest do
     test "it deletes scheduler with correct params and returns ok" do
       scheduler = %Scheduler{id: "12345678-1234-5678-1234-567812345678"}
 
-      delete_response =
-        InternalApi.PeriodicScheduler.DeleteResponse.new(
-          status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK))
-        )
+      delete_response = %InternalApi.PeriodicScheduler.DeleteResponse{
+        status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK)}
+      }
 
       FunRegistry.set!(Support.FakeServices.PeriodicSchedulerService, :delete, fn req, _s ->
         assert req.id == scheduler.id
@@ -102,14 +97,12 @@ defmodule Projecthub.Models.SchedulerTest do
     test "when the response is not ok => returns error" do
       scheduler = %Scheduler{id: "12345678-1234-5678-1234-567812345678"}
 
-      delete_response =
-        InternalApi.PeriodicScheduler.DeleteResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
-              message: "Internal error"
-            )
-        )
+      delete_response = %InternalApi.PeriodicScheduler.DeleteResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
+          message: "Internal error"
+        }
+      }
 
       FunRegistry.set!(Support.FakeServices.PeriodicSchedulerService, :delete, delete_response)
 
@@ -120,15 +113,14 @@ defmodule Projecthub.Models.SchedulerTest do
 
   describe "reference/tag support" do
     test "constructs scheduler with branch reference correctly" do
-      raw_scheduler =
-        InternalApi.PeriodicScheduler.Periodic.new(
-          id: "123",
-          name: "test",
-          reference: "refs/heads/main",
-          at: "*",
-          pipeline_file: "test.yml",
-          paused: false
-        )
+      raw_scheduler = %InternalApi.PeriodicScheduler.Periodic{
+        id: "123",
+        name: "test",
+        reference: "refs/heads/main",
+        at: "*",
+        pipeline_file: "test.yml",
+        paused: false
+      }
 
       scheduler = Projecthub.Models.Scheduler.construct_list([raw_scheduler]) |> List.first()
 
@@ -137,15 +129,14 @@ defmodule Projecthub.Models.SchedulerTest do
     end
 
     test "constructs scheduler with tag reference correctly" do
-      raw_scheduler =
-        InternalApi.PeriodicScheduler.Periodic.new(
-          id: "123",
-          name: "test",
-          reference: "refs/tags/v1.0.0",
-          at: "*",
-          pipeline_file: "test.yml",
-          paused: false
-        )
+      raw_scheduler = %InternalApi.PeriodicScheduler.Periodic{
+        id: "123",
+        name: "test",
+        reference: "refs/tags/v1.0.0",
+        at: "*",
+        pipeline_file: "test.yml",
+        paused: false
+      }
 
       scheduler = Projecthub.Models.Scheduler.construct_list([raw_scheduler]) |> List.first()
 
@@ -153,15 +144,14 @@ defmodule Projecthub.Models.SchedulerTest do
     end
 
     test "constructs scheduler with pull request reference correctly" do
-      raw_scheduler =
-        InternalApi.PeriodicScheduler.Periodic.new(
-          id: "123",
-          name: "test",
-          reference: "refs/pull/42/head",
-          at: "*",
-          pipeline_file: "test.yml",
-          paused: false
-        )
+      raw_scheduler = %InternalApi.PeriodicScheduler.Periodic{
+        id: "123",
+        name: "test",
+        reference: "refs/pull/42/head",
+        at: "*",
+        pipeline_file: "test.yml",
+        paused: false
+      }
 
       scheduler = Projecthub.Models.Scheduler.construct_list([raw_scheduler]) |> List.first()
 

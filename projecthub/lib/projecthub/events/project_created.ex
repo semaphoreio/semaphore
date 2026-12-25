@@ -3,12 +3,11 @@ defmodule Projecthub.Events.ProjectCreated do
   def publish(%{project_id: project_id, organization_id: organization_id}) do
     timestamp = DateTime.utc_now() |> DateTime.to_unix()
 
-    event =
-      InternalApi.Projecthub.ProjectCreated.new(
-        project_id: project_id,
-        org_id: organization_id,
-        timestamp: Google.Protobuf.Timestamp.new(seconds: timestamp)
-      )
+    event = %InternalApi.Projecthub.ProjectCreated{
+      project_id: project_id,
+      org_id: organization_id,
+      timestamp: %Google.Protobuf.Timestamp{seconds: timestamp}
+    }
 
     message = InternalApi.Projecthub.ProjectCreated.encode(event)
 

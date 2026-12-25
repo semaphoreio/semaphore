@@ -11,13 +11,11 @@ defmodule Projecthub.Models.PeriodicTask.GRPC do
   """
   @spec list(String.t()) :: {:ok, [API.Periodic.t()]} | {:error, any()}
   def list(project_id) do
-    send(
-      API.ListRequest.new(
-        project_id: project_id,
-        page: 1,
-        page_size: 500
-      )
-    )
+    send(%API.ListRequest{
+      project_id: project_id,
+      page: 1,
+      page_size: 500
+    })
   end
 
   @doc """
@@ -26,13 +24,11 @@ defmodule Projecthub.Models.PeriodicTask.GRPC do
   """
   @spec upsert(String.t(), String.t(), String.t()) :: {:ok, String.t()} | {:error, any()}
   def upsert(yml_definition, organization_id, requester_id) do
-    send(
-      API.ApplyRequest.new(
-        yml_definition: yml_definition,
-        organization_id: organization_id,
-        requester_id: requester_id
-      )
-    )
+    send(%API.ApplyRequest{
+      yml_definition: yml_definition,
+      organization_id: organization_id,
+      requester_id: requester_id
+    })
   end
 
   @doc """
@@ -40,12 +36,10 @@ defmodule Projecthub.Models.PeriodicTask.GRPC do
   """
   @spec delete(String.t(), String.t()) :: {:ok, String.t()} | {:error, any()}
   def delete(scheduler_id, requester_id) do
-    send(
-      API.DeleteRequest.new(
-        id: scheduler_id,
-        requester: requester_id
-      )
-    )
+    send(%API.DeleteRequest{
+      id: scheduler_id,
+      requester: requester_id
+    })
   end
 
   @doc """
@@ -58,18 +52,16 @@ defmodule Projecthub.Models.PeriodicTask.GRPC do
   @spec bulk_upsert_and_prune(String.t(), String.t(), String.t(), [map()]) ::
           {:ok, %{upserted: [String.t()], deleted: [String.t()]}} | {:error, any()}
   def bulk_upsert_and_prune(project_id, organization_id, requester_id, definitions) do
-    send(
-      API.BulkUpsertAndPruneRequest.new(
-        project_id: project_id,
-        organization_id: organization_id,
-        requester_id: requester_id,
-        periodics: Enum.map(definitions, &build_periodic_definition/1)
-      )
-    )
+    send(%API.BulkUpsertAndPruneRequest{
+      project_id: project_id,
+      organization_id: organization_id,
+      requester_id: requester_id,
+      periodics: Enum.map(definitions, &build_periodic_definition/1)
+    })
   end
 
   defp build_periodic_definition(definition) do
-    API.BulkUpsertAndPruneRequest.PeriodicDefinition.new(
+    %API.BulkUpsertAndPruneRequest.PeriodicDefinition{
       id: Map.get(definition, :id) || "",
       name: Map.get(definition, :name) || "",
       description: Map.get(definition, :description) || "",
@@ -81,11 +73,11 @@ defmodule Projecthub.Models.PeriodicTask.GRPC do
       state: Map.get(definition, :state, :UNCHANGED),
       skip_scheduled_run_notifications: Map.get(definition, :skip_scheduled_run_notifications) == true,
       skip_manual_run_notifications: Map.get(definition, :skip_manual_run_notifications) == true
-    )
+    }
   end
 
   defp build_parameter(parameter) do
-    API.Periodic.Parameter.new(
+    %API.Periodic.Parameter{
       name: Map.get(parameter, :name) || "",
       required: Map.get(parameter, :required, false),
       description: Map.get(parameter, :description) || "",
@@ -93,7 +85,7 @@ defmodule Projecthub.Models.PeriodicTask.GRPC do
       options: Map.get(parameter, :options) || [],
       regex_pattern: Map.get(parameter, :regex_pattern) || "",
       validate_input_format: Map.get(parameter, :validate_input_format, false)
-    )
+    }
   end
 
   @interceptors [

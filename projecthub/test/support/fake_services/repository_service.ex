@@ -14,7 +14,7 @@ defmodule Support.FakeServices.RepositoryService do
       end)
       |> Enum.map(& &1.repository)
 
-    Repository.ListResponse.new(repositories: repositories)
+    %Repository.ListResponse{repositories: repositories}
   end
 
   def fail(action, repository_id, error \\ nil) do
@@ -36,7 +36,7 @@ defmodule Support.FakeServices.RepositoryService do
         repository: repository
       })
 
-    Repository.CreateResponse.new(repository: record.repository)
+    %Repository.CreateResponse{repository: record.repository}
   end
 
   def describe(request, _stream) do
@@ -45,7 +45,7 @@ defmodule Support.FakeServices.RepositoryService do
         repository.project_id == request.project_id
       end)
 
-    Repository.CreateResponse.new(repository: record.repository)
+    %Repository.CreateResponse{repository: record.repository}
   end
 
   def regenerate_webhook(request, _stream) do
@@ -62,7 +62,7 @@ defmodule Support.FakeServices.RepositoryService do
             webhook: webhook
           })
 
-        Repository.CheckWebhookResponse.new(webhook: record.webhook)
+        %Repository.CheckWebhookResponse{webhook: record.webhook}
 
       %{error: nil} ->
         raise GRPC.RPCError, status: GRPC.Status.failed_precondition(), message: "Error"
@@ -78,7 +78,7 @@ defmodule Support.FakeServices.RepositoryService do
     end)
     |> case do
       %{webhook: webhook} ->
-        Repository.CheckWebhookResponse.new(webhook: webhook)
+        %Repository.CheckWebhookResponse{webhook: webhook}
 
       _ ->
         raise GRPC.RPCError, status: GRPC.Status.not_found(), message: "not found"
@@ -94,7 +94,7 @@ defmodule Support.FakeServices.RepositoryService do
         deploy_key: deploy_key
       })
 
-    Repository.CheckWebhookResponse.new(deploy_key: record.deploy_key)
+    %Repository.RegenerateDeployKeyResponse{deploy_key: record.deploy_key}
   end
 
   def check_deploy_key(request, _stream) do
@@ -103,7 +103,7 @@ defmodule Support.FakeServices.RepositoryService do
     end)
     |> case do
       %{deploy_key: deploy_key} ->
-        Repository.CheckDeployKeyResponse.new(deploy_key: deploy_key)
+        %Repository.CheckDeployKeyResponse{deploy_key: deploy_key}
 
       _ ->
         raise GRPC.RPCError, status: GRPC.Status.not_found(), message: "not found"
@@ -122,7 +122,7 @@ defmodule Support.FakeServices.RepositoryService do
       end)
       |> Enum.map(& &1.repository)
 
-    Repository.DescribeManyResponse.new(repositories: repositories)
+    %Repository.DescribeManyResponse{repositories: repositories}
   end
 
   def update(request, _stream) do
@@ -131,7 +131,7 @@ defmodule Support.FakeServices.RepositoryService do
         record.repository.id == request.repository_id
       end)
 
-    Repository.UpdateResponse.new(repository: record.repository)
+    %Repository.UpdateResponse{repository: record.repository}
   end
 
   def get_files(req, stream) do
@@ -142,7 +142,7 @@ defmodule Support.FakeServices.RepositoryService do
   defp new_repository(%Repository.CreateRequest{} = request) do
     id = Ecto.UUID.generate()
 
-    Repository.Repository.new(%{
+    %Repository.Repository{
       id: id,
       name: "project-#{id}",
       owner: "owner",
@@ -157,25 +157,25 @@ defmodule Support.FakeServices.RepositoryService do
       commit_status: request.commit_status,
       private: false,
       connected: true
-    })
+    }
   end
 
   defp new_deploy_key(request) do
-    Repository.DeployKey.new(%{
+    %Repository.DeployKey{
       title: "repository-#{request.repository_id}-key",
       fingerprint: "exaple_fingerprint",
       created_at: proto_now(),
       public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC3"
-    })
+    }
   end
 
   defp new_webhook(request) do
-    Repository.Webhook.new(%{
+    %Repository.Webhook{
       url: "https://example/project/repository-#{request.repository_id}-hook"
-    })
+    }
   end
 
   def proto_now do
-    Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now()))
+    %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(DateTime.utc_now())}
   end
 end

@@ -16,18 +16,18 @@ defmodule Projecthub.Models.ProjectTest do
   setup do
     cache_id = Ecto.UUID.generate()
 
-    cache_response =
-      InternalApi.Cache.CreateResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        cache_id: cache_id
-      )
+    cache_response = %InternalApi.Cache.CreateResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      cache_id: cache_id
+    }
 
     FunRegistry.set!(Support.FakeServices.CacheService, :create, cache_response)
 
     artifact_id = Ecto.UUID.generate()
 
-    artifact_response =
-      InternalApi.Artifacthub.CreateResponse.new(artifact: InternalApi.Artifacthub.Artifact.new(id: artifact_id))
+    artifact_response = %InternalApi.Artifacthub.CreateResponse{
+      artifact: %InternalApi.Artifacthub.Artifact{id: artifact_id}
+    }
 
     FunRegistry.set!(
       Support.FakeServices.ArtifactService,
@@ -38,31 +38,28 @@ defmodule Projecthub.Models.ProjectTest do
     FunRegistry.set!(
       Support.FakeServices.ArtifactService,
       :destroy,
-      InternalApi.Artifacthub.DestroyResponse.new()
+      %InternalApi.Artifacthub.DestroyResponse{}
     )
 
-    user_response =
-      InternalApi.User.DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        github_token: Support.FakeServices.github_token()
-      )
+    user_response = %InternalApi.User.DescribeResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      github_token: Support.FakeServices.github_token()
+    }
 
     FunRegistry.set!(Support.FakeServices.UserService, :describe, user_response)
 
-    list_response =
-      InternalApi.PeriodicScheduler.ListResponse.new(
-        status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK)),
-        periodics: []
-      )
+    list_response = %InternalApi.PeriodicScheduler.ListResponse{
+      status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK)},
+      periodics: []
+    }
 
     FunRegistry.set!(Support.FakeServices.PeriodicSchedulerService, :list, list_response)
 
-    bulk_upsert_response =
-      InternalApi.PeriodicScheduler.BulkUpsertAndPruneResponse.new(
-        status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK)),
-        upserted: [],
-        deleted_ids: []
-      )
+    bulk_upsert_response = %InternalApi.PeriodicScheduler.BulkUpsertAndPruneResponse{
+      status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK)},
+      upserted: [],
+      deleted_ids: []
+    }
 
     FunRegistry.set!(
       Support.FakeServices.PeriodicSchedulerService,
@@ -71,13 +68,13 @@ defmodule Projecthub.Models.ProjectTest do
     )
 
     FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-      availability = InternalApi.Feature.Availability.new(state: :HIDDEN, quantity: 0)
+      availability = %InternalApi.Feature.Availability{state: :HIDDEN, quantity: 0}
 
-      InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+      %InternalApi.Feature.ListOrganizationFeaturesResponse{
         organization_features: [
           [feature: %{type: "new_project_onboarding"}, availability: availability]
         ]
-      )
+      }
     end)
   end
 
@@ -232,13 +229,13 @@ defmodule Projecthub.Models.ProjectTest do
   describe ".create with feature" do
     setup do
       FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
-        availability = InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 1)
+        availability = %InternalApi.Feature.Availability{state: :ENABLED, quantity: 1}
 
-        InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+        %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
             [feature: %{type: "new_project_onboarding"}, availability: availability]
           ]
-        )
+        }
       end)
     end
 
@@ -390,25 +387,24 @@ defmodule Projecthub.Models.ProjectTest do
       FunRegistry.set!(PeriodicService, :bulk_upsert_and_prune, fn req, _stream ->
         send(test_pid, {:definitions, req.periodics})
 
-        API.BulkUpsertAndPruneResponse.new(
-          status: InternalApi.Status.new(),
-          upserted: [API.Periodic.new(id: task_id)],
+        %API.BulkUpsertAndPruneResponse{
+          status: %InternalApi.Status{},
+          upserted: [%API.Periodic{id: task_id}],
           deleted_ids: []
-        )
+        }
       end)
 
-      task =
-        InternalApi.Projecthub.Project.Spec.Task.new(
-          id: task_id,
-          name: "nightly",
-          branch: "master",
-          at: "0 3 * * *",
-          pipeline_file: ".semaphore/cron.yml",
-          status: :STATUS_ACTIVE,
-          recurring: true,
-          skip_scheduled_run_notifications: true,
-          skip_manual_run_notifications: false
-        )
+      task = %InternalApi.Projecthub.Project.Spec.Task{
+        id: task_id,
+        name: "nightly",
+        branch: "master",
+        at: "0 3 * * *",
+        pipeline_file: ".semaphore/cron.yml",
+        status: :STATUS_ACTIVE,
+        recurring: true,
+        skip_scheduled_run_notifications: true,
+        skip_manual_run_notifications: false
+      }
 
       project_params = %{
         name: project.name,

@@ -3,7 +3,7 @@ defmodule Projecthub.Models.Organization do
   require Logger
 
   def find(id, metadata \\ nil) do
-    req = InternalApi.Organization.DescribeRequest.new(org_id: id, include_quotas: true)
+    req = %InternalApi.Organization.DescribeRequest{org_id: id, include_quotas: true}
 
     {:ok, res} =
       InternalApi.Organization.OrganizationService.Stub.describe(

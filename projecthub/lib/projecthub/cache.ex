@@ -5,7 +5,7 @@ defmodule Projecthub.Cache do
   def create_for_project(project_id, metadata \\ nil) do
     Logger.info("Creating cache for project: #{project_id}")
 
-    req = InternalApi.Cache.CreateRequest.new()
+    req = %InternalApi.Cache.CreateRequest{}
 
     {:ok, res} =
       InternalApi.Cache.CacheService.Stub.create(
@@ -28,7 +28,7 @@ defmodule Projecthub.Cache do
   def destroy(cache_id, project_id, metadata \\ nil) do
     alias InternalApi.Cache.CacheService.Stub
 
-    with req <- InternalApi.Cache.DestroyRequest.new(cache_id: cache_id),
+    with req <- %InternalApi.Cache.DestroyRequest{cache_id: cache_id},
          {:ok, _} <- Stub.destroy(channel(), req, options(metadata)) do
       Watchman.increment("cachehub.destroy.succeeded")
 
