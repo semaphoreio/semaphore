@@ -77,7 +77,8 @@ HEALTHCHECK NONE
 
 RUN apk update && \
   apk add --no-cache \
-  "openssh-keygen>=10.2_p1-r2" openssl ncurses-libs libstdc++ ca-certificates
+  "openssh-keygen>=10.2_p1-r2" openssl ncurses-libs libstdc++ ca-certificates && \
+  apk add --no-cache --upgrade busybox busybox-binsh ssl_client
 
 WORKDIR "/app"
 RUN chown nobody /app
