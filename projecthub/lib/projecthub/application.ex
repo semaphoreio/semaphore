@@ -61,11 +61,16 @@ defmodule Projecthub.Application do
 
     opts = [strategy: :one_for_one, name: Projecthub.Supervisor, max_restarts: 1000]
 
-    if env == :prod do
-      {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
-    end
+    if env == :prod, do: report_errors()
 
     Supervisor.start_link(children, opts)
+  end
+
+  # The backend reports errors only, and for each warning it would print a notice of its own.
+  def report_errors do
+    {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
+    only_errors = {&:logger_filters.level/2, {:stop, :lt, :error}}
+    :ok = :logger.add_handler_filter(LoggerBackends, :only_errors, only_errors)
   end
 
   # The pool would close its connections one by one while the application stops. What still runs at
