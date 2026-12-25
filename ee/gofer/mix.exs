@@ -8,7 +8,7 @@ defmodule Gofer.Mixfile do
     [
       app: :gofer,
       version: "0.2.0",
-      elixir: "~> 1.13",
+      elixir: "~> 1.20",
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
       elixirc_paths: elixirc_paths(Mix.env()),
