@@ -44,11 +44,11 @@ defmodule PipelinesAPI.ArtifactHubClient.Test do
     assert {:error, {:internal, message}} = ArtifactHubClient.update_retention_policy(request)
     assert message == "Internal error"
 
-    System.put_env(@url_env_name, "localhost:#{@mock_server_port}")
+    System.put_env(@url_env_name, "127.0.0.1:#{@mock_server_port}")
   end
 
   test "when time-out occures in update_retention_policy call => error is returned" do
-    System.put_env(@url_env_name, "localhost:#{@mock_server_port}")
+    System.put_env(@url_env_name, "127.0.0.1:#{@mock_server_port}")
     request = %{"artifact_store_id" => "timeout"}
 
     assert {:error, {:internal, message}} = ArtifactHubClient.update_retention_policy(request)
@@ -56,7 +56,7 @@ defmodule PipelinesAPI.ArtifactHubClient.Test do
   end
 
   test "when client.update_retention_policy is called => gRPC server response is processed correctly" do
-    System.put_env(@url_env_name, "localhost:#{@mock_server_port}")
+    System.put_env(@url_env_name, "127.0.0.1:#{@mock_server_port}")
 
     # OK response
 
@@ -89,11 +89,11 @@ defmodule PipelinesAPI.ArtifactHubClient.Test do
     assert {:error, {:internal, message}} = ArtifactHubClient.describe_retention_policy(request)
     assert message == "Internal error"
 
-    System.put_env(@url_env_name, "localhost:#{@mock_server_port}")
+    System.put_env(@url_env_name, "127.0.0.1:#{@mock_server_port}")
   end
 
   test "when time-out occures in describe_retention_policy call => error is returned" do
-    System.put_env(@url_env_name, "localhost:#{@mock_server_port}")
+    System.put_env(@url_env_name, "127.0.0.1:#{@mock_server_port}")
     request = %{"artifact_store_id" => "timeout"}
 
     assert {:error, {:internal, message}} = ArtifactHubClient.describe_retention_policy(request)
@@ -102,7 +102,7 @@ defmodule PipelinesAPI.ArtifactHubClient.Test do
 
   test "when client.describe_retention_policy is called => gRPC server response is processed correctly",
        ctx do
-    System.put_env(@url_env_name, "localhost:#{@mock_server_port}")
+    System.put_env(@url_env_name, "127.0.0.1:#{@mock_server_port}")
 
     # OK response
 
