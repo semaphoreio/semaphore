@@ -15,4 +15,7 @@ import_config "_silent_lager.exs"
 
 config :notifications, ecto_repos: [Notifications.Repo]
 
+# A query that gets no connection fails after about a second. The default is twice that.
+config :notifications, Notifications.Repo, queue_interval: 1_000
+
 import_config "#{config_env()}.exs"

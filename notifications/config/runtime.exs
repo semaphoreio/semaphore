@@ -15,7 +15,8 @@ config :notifications, Notifications.Repo,
   hostname: System.get_env("POSTGRES_DB_HOST") || "127.0.0.1",
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
   parameters: [application_name: "notifications"],
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false
+  # What `ssl: true` meant before postgrex 0.18
+  ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 
 config :notifications, amqp_url: System.get_env("AMQP_URL") || "amqp://127.0.0.1:5672"
 
