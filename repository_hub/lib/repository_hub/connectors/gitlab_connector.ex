@@ -116,12 +116,14 @@ defmodule RepositoryHub.GitlabConnector do
   end
 
   def create_webhook(repository, git_repository, token, organization_name) do
-    params = %{
-      repo_owner: git_repository.owner,
-      repo_name: git_repository.repo,
-      url: GitlabClient.Webhook.url(organization_name, repository.id),
-      events: GitlabClient.Webhook.events()
-    }
+    # The client reads more keys than these. With Map.new that stays a check at runtime, as before.
+    params =
+      Map.new(
+        repo_owner: git_repository.owner,
+        repo_name: git_repository.repo,
+        url: GitlabClient.Webhook.url(organization_name, repository.id),
+        events: GitlabClient.Webhook.events()
+      )
 
     GitlabClient.find_webhook(params, token: token)
     |> unwrap_error(fn _ ->
@@ -182,21 +184,23 @@ defmodule RepositoryHub.GitlabConnector do
   end
 
   def remove_webhook(connector) do
-    params = %{
-      repo_owner: connector.git_repository.owner,
-      repo_name: connector.git_repository.repo
-    }
+    params =
+      Map.new(
+        repo_owner: connector.git_repository.owner,
+        repo_name: connector.git_repository.repo
+      )
 
     GitlabClient.remove_webhook(params, token: connector.token)
     |> wrap()
   end
 
   def remove_deploy_key(connector) do
-    params = %{
-      repo_owner: connector.git_repository.owner,
-      repo_name: connector.git_repository.repo,
-      title: "Semaphore CI"
-    }
+    params =
+      Map.new(
+        repo_owner: connector.git_repository.owner,
+        repo_name: connector.git_repository.repo,
+        title: "Semaphore CI"
+      )
 
     GitlabClient.remove_deploy_key(params, token: connector.token)
     |> wrap()

@@ -1,5 +1,4 @@
 defmodule RepositoryHub.BaseValidator do
-  require Logger
   alias RepositoryHub.Validator
   alias RepositoryHub.Toolkit
   import Toolkit

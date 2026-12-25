@@ -1,7 +1,6 @@
 defmodule RepositoryHub.Client.RequestIdInterceptor do
   @behaviour GRPC.ClientInterceptor
   alias RepositoryHub.Toolkit
-  require Logger
 
   def init(request_id) do
     request_id

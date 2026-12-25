@@ -1,6 +1,5 @@
 defmodule RepositoryHub.Client.MetricsInterceptor do
   @behaviour GRPC.ClientInterceptor
-  require Logger
 
   def init(options) do
     options

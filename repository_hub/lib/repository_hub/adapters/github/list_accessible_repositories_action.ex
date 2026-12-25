@@ -92,7 +92,7 @@ defimpl RepositoryHub.Server.ListAccessibleRepositoriesAction, for: RepositoryHu
         name: repository_name,
         description: "",
         url: "git://github.com/#{github_collaborator.r_name}.git",
-        full_name: github_collaborator.r_name || "",
+        full_name: github_collaborator.r_name,
         addable: true,
         reason: ""
       }

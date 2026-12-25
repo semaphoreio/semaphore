@@ -5,7 +5,9 @@ defmodule RepositoryHub.RemoteRepositoryChangedConsumer do
     url: Application.get_env(:repository_hub, :amqp_url),
     exchange: "repository_exchange",
     routing_key: "remote_repository_changed",
-    service: "repository.remote_repository_changed"
+    service: "repository.remote_repository_changed",
+    # With a literal here, the compiler warns about a condition that is always true
+    dead_letter_queue: Application.get_env(:repository_hub, :tackle_dead_letter_queue, true)
 
   def handle_message(message) do
     Watchman.benchmark("remote_repository_changed.duration", fn ->

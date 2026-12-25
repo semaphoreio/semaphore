@@ -139,7 +139,7 @@ defmodule RepositoryHub.Validator do
     iex> is_function(normalize({& &1 + &2, []}), 1)
     true
 
-    iex> normalize(:a)
+    iex> :a |> Function.identity() |> normalize()
     ** (RuntimeError) only atoms, one-argument and two-argument functions callbacks can be validators, got :a
   """
   def normalize(validator_tuple) do

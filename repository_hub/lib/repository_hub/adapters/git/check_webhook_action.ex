@@ -1,5 +1,4 @@
 defimpl RepositoryHub.Server.CheckWebhookAction, for: RepositoryHub.GitAdapter do
-  require Logger
   alias InternalApi.Repository.{CheckWebhookResponse, Webhook}
 
   alias RepositoryHub.{

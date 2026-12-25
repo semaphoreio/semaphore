@@ -23,6 +23,8 @@ defmodule RepositoryHub.FeatureProviderInvalidatorWorker do
       auto_delete: true,
       exclusive: true
     ],
+    # With a literal here, the compiler warns about a condition that is always true
+    dead_letter_queue: Application.get_env(:repository_hub, :tackle_dead_letter_queue, true),
     connection_id: RepositoryHub.FeatureProviderInvalidatorWorker
 
   def features_changed(_message) do

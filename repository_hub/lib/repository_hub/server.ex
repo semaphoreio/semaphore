@@ -1,6 +1,4 @@
 defmodule RepositoryHub.Server do
-  require Logger
-
   alias InternalApi.Repository.{
     RepositoryService,
     DescribeRequest,

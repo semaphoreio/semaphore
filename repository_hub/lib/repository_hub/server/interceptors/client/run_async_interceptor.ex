@@ -1,6 +1,5 @@
 defmodule RepositoryHub.Client.RunAsyncInterceptor do
   @behaviour GRPC.ClientInterceptor
-  require Logger
 
   def init(opts) do
     opts

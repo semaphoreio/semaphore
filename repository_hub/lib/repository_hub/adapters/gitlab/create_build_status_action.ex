@@ -1,5 +1,4 @@
 defimpl RepositoryHub.Server.CreateBuildStatusAction, for: RepositoryHub.GitlabAdapter do
-  require Logger
   alias RepositoryHub.Toolkit
   alias RepositoryHub.Validator
 

@@ -1,6 +1,5 @@
 defmodule RepositoryHub.Server.RequestIdInterceptor do
   @behaviour GRPC.ServerInterceptor
-  require Logger
 
   def init(options) do
     options

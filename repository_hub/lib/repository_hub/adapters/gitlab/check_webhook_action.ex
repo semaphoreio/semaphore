@@ -2,7 +2,6 @@ defimpl RepositoryHub.Server.CheckWebhookAction, for: RepositoryHub.GitlabAdapte
   @moduledoc """
   gitlab does not include info about secret token presence, so it's not checked
   """
-  require Logger
   alias RepositoryHub.Toolkit
   alias RepositoryHub.Validator
 

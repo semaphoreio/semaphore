@@ -1,5 +1,4 @@
 defimpl RepositoryHub.Server.CheckDeployKeyAction, for: RepositoryHub.GitlabAdapter do
-  require Logger
   alias RepositoryHub.Toolkit
   alias RepositoryHub.Validator
 
