@@ -23,12 +23,10 @@ defmodule Scheduler.Clients.RepositoryClient do
   end
 
   def do_describe_revision(repository_id, revision_args) do
-    grpc_call(
-      API.DescribeRevisionRequest.new(
-        repository_id: repository_id,
-        revision: API.Revision.new(revision_args)
-      )
-    )
+    grpc_call(%API.DescribeRevisionRequest{
+      repository_id: repository_id,
+      revision: struct(API.Revision, revision_args)
+    })
   end
 
   defp grpc_call(request) do

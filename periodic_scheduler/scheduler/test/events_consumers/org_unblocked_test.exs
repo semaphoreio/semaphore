@@ -10,7 +10,7 @@ defmodule Scheduler.EventsConsumers.OrgUnblocked.Test do
   alias Scheduler.EventsConsumers.OrgUnblocked
   alias Scheduler.Workers.QuantumScheduler
   alias Scheduler.Actions
-  alias Util.Proto
+  alias Scheduler.Utils.ProtoMessage
 
   @grpc_port 50_057
   @mocked_services [Test.MockFeatureService]
@@ -64,7 +64,7 @@ defmodule Scheduler.EventsConsumers.OrgUnblocked.Test do
       assert nil == id |> String.to_atom() |> QuantumScheduler.find_job()
     end)
 
-    event = Proto.deep_new!(OrganizationUnblocked, %{org_id: ctx.ids_1.org_id})
+    event = ProtoMessage.build!(%{org_id: ctx.ids_1.org_id}, OrganizationUnblocked)
     encoded = OrganizationUnblocked.encode(event)
 
     Tackle.publish(encoded, exchange_params())
@@ -83,7 +83,7 @@ defmodule Scheduler.EventsConsumers.OrgUnblocked.Test do
       invalidate_cron_expression(invalid_id)
       remove_cron_expression(nil_cron_id)
 
-      event = Proto.deep_new!(OrganizationUnblocked, %{org_id: ctx.ids_3.org_id})
+      event = ProtoMessage.build!(%{org_id: ctx.ids_3.org_id}, OrganizationUnblocked)
       encoded = OrganizationUnblocked.encode(event)
 
       Tackle.publish(encoded, exchange_params())

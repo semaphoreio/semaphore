@@ -4,7 +4,8 @@ defmodule Scheduler.Clients.RepoProxyClient do
   """
 
   alias LogTee, as: LT
-  alias Util.{Metrics, Proto, ToTuple}
+  alias Scheduler.Utils.ProtoMessage
+  alias Util.{Metrics, ToTuple}
 
   alias InternalApi.RepoProxy.{
     RepoProxyService,
@@ -38,7 +39,7 @@ defmodule Scheduler.Clients.RepoProxyClient do
 
   def create_hook(params) do
     Metrics.benchmark("PeriodicSch.RepoProxyClient.create", fn ->
-      request = Proto.deep_new!(CreateRequest, params)
+      request = ProtoMessage.build!(params, CreateRequest)
       {:ok, channel} = GRPC.Stub.connect(url())
 
       RepoProxyService.Stub.create(channel, request, @opts)

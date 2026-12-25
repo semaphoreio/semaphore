@@ -7,7 +7,7 @@ defmodule Test.MockRepoProxyService do
   use ExUnit.Case
 
   alias InternalApi.RepoProxy.CreateResponse
-  alias Util.Proto
+  alias Scheduler.Utils.ProtoMessage
 
   def create(%{triggered_by: :SCHEDULE}, _stream) do
     response_type = Application.get_env(:scheduler, :mock_repo_proxy_service_response)
@@ -16,7 +16,7 @@ defmodule Test.MockRepoProxyService do
 
   defp respond("ok") do
     %{workflow_id: UUID.uuid4(), pipeline_id: UUID.uuid4(), hook_id: UUID.uuid4()}
-    |> Proto.deep_new!(CreateResponse)
+    |> ProtoMessage.build!(CreateResponse)
   end
 
   defp respond("invalid_argument") do
@@ -26,6 +26,6 @@ defmodule Test.MockRepoProxyService do
 
   defp respond("timeout") do
     :timer.sleep(16_000)
-    Proto.deep_new!(%{}, CreateResponse)
+    ProtoMessage.build!(%{}, CreateResponse)
   end
 end

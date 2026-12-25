@@ -93,4 +93,6 @@ defmodule Test.Helpers do
 
     AMQP.Connection.close(connection)
   end
+
+  def connect, do: GRPC.Stub.connect("localhost:50050")
 end

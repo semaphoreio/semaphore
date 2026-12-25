@@ -5,6 +5,7 @@ defmodule Scheduler.Grpc.Server do
   require Logger
 
   alias Util.{Metrics, Proto}
+  alias Scheduler.Utils.ProtoMessage
   alias Scheduler.Actions
 
   alias InternalApi.PeriodicScheduler.{
@@ -32,11 +33,11 @@ defmodule Scheduler.Grpc.Server do
     Metrics.benchmark("PeriodicSch.apply", __MODULE__, fn ->
       with {:ok, params} <- Proto.to_map(request),
            {:ok, id} <- Actions.apply(params) do
-        %{id: id, status: %{code: :OK}} |> Proto.deep_new!(ApplyResponse)
+        %{id: id, status: %{code: :OK}} |> ProtoMessage.build!(ApplyResponse)
       else
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(ApplyResponse)
+          |> ProtoMessage.build!(ApplyResponse)
       end
     end)
   end
@@ -53,13 +54,13 @@ defmodule Scheduler.Grpc.Server do
       with {:ok, params} <- Proto.to_map(request),
            {:ok, periodic} <- Actions.persist(params) do
         %{periodic: periodic, status: %{code: :OK}}
-        |> Proto.deep_new!(PersistResponse,
+        |> ProtoMessage.build!(PersistResponse,
           transformations: %{Timestamp => {__MODULE__, :date_time_to_timestamps}}
         )
       else
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(PersistResponse)
+          |> ProtoMessage.build!(PersistResponse)
       end
     end)
   end
@@ -70,11 +71,11 @@ defmodule Scheduler.Grpc.Server do
     Metrics.benchmark("PeriodicSch.pause", __MODULE__, fn ->
       with {:ok, params} <- Proto.to_map(request),
            {:ok, msg} <- Actions.pause(params) do
-        %{status: %{code: :OK, message: msg}} |> Proto.deep_new!(PauseResponse)
+        %{status: %{code: :OK, message: msg}} |> ProtoMessage.build!(PauseResponse)
       else
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(PauseResponse)
+          |> ProtoMessage.build!(PauseResponse)
       end
     end)
   end
@@ -85,11 +86,11 @@ defmodule Scheduler.Grpc.Server do
     Metrics.benchmark("PeriodicSch.unpause", __MODULE__, fn ->
       with {:ok, params} <- Proto.to_map(request),
            {:ok, msg} <- Actions.unpause(params) do
-        %{status: %{code: :OK, message: msg}} |> Proto.deep_new!(UnpauseResponse)
+        %{status: %{code: :OK, message: msg}} |> ProtoMessage.build!(UnpauseResponse)
       else
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(UnpauseResponse)
+          |> ProtoMessage.build!(UnpauseResponse)
       end
     end)
   end
@@ -103,7 +104,7 @@ defmodule Scheduler.Grpc.Server do
              {:ok, desc} <- Actions.run_now(params) do
           desc
           |> Map.merge(%{status: %{code: :OK}})
-          |> Proto.deep_new!(
+          |> ProtoMessage.build!(
             RunNowResponse,
             transformations: %{Timestamp => {__MODULE__, :date_time_to_timestamps}}
           )
@@ -140,14 +141,14 @@ defmodule Scheduler.Grpc.Server do
            {:ok, desc} <- Actions.describe(params) do
         desc
         |> Map.merge(%{status: %{code: :OK}})
-        |> Proto.deep_new!(
+        |> ProtoMessage.build!(
           DescribeResponse,
           transformations: %{Timestamp => {__MODULE__, :date_time_to_timestamps}}
         )
       else
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(DescribeResponse)
+          |> ProtoMessage.build!(DescribeResponse)
       end
     end)
   end
@@ -160,7 +161,7 @@ defmodule Scheduler.Grpc.Server do
            {:ok, result} <- Actions.latest_triggers(params) do
         result
         |> Map.merge(%{"status" => %{"code" => :OK}})
-        |> Proto.deep_new!(
+        |> ProtoMessage.build!(
           LatestTriggersResponse,
           transformations: %{Timestamp => {__MODULE__, :date_time_to_timestamps}},
           string_keys_to_atoms: true
@@ -168,7 +169,7 @@ defmodule Scheduler.Grpc.Server do
       else
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(LatestTriggersResponse)
+          |> ProtoMessage.build!(LatestTriggersResponse)
       end
     end)
   end
@@ -186,7 +187,7 @@ defmodule Scheduler.Grpc.Server do
         {:ok, result} ->
           result
           |> Map.merge(%{"status" => %{"code" => :OK}})
-          |> Proto.deep_new!(
+          |> ProtoMessage.build!(
             HistoryResponse,
             transformations: %{Timestamp => {__MODULE__, :date_time_to_timestamps}},
             string_keys_to_atoms: true
@@ -194,7 +195,7 @@ defmodule Scheduler.Grpc.Server do
 
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(HistoryResponse)
+          |> ProtoMessage.build!(HistoryResponse)
       end
     end)
   end
@@ -209,14 +210,14 @@ defmodule Scheduler.Grpc.Server do
         {:ok, result} ->
           result
           |> Map.merge(%{status: %{code: :OK}})
-          |> Proto.deep_new!(
+          |> ProtoMessage.build!(
             ListResponse,
             transformations: %{Timestamp => {__MODULE__, :date_time_to_timestamps}}
           )
 
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(ListResponse)
+          |> ProtoMessage.build!(ListResponse)
       end
     end)
   end
@@ -231,14 +232,14 @@ defmodule Scheduler.Grpc.Server do
         {:ok, result} ->
           result
           |> Map.merge(%{status: %{code: :OK}})
-          |> Proto.deep_new!(
+          |> ProtoMessage.build!(
             ListKeysetResponse,
             transformations: %{Timestamp => {__MODULE__, :date_time_to_timestamps}}
           )
 
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(ListKeysetResponse)
+          |> ProtoMessage.build!(ListKeysetResponse)
       end
     end)
   end
@@ -249,11 +250,11 @@ defmodule Scheduler.Grpc.Server do
     Metrics.benchmark("PeriodicSch.delete", __MODULE__, fn ->
       with {:ok, params} <- Proto.to_map(request),
            {:ok, msg} <- Actions.delete(params) do
-        %{status: %{code: :OK, message: msg}} |> Proto.deep_new!(DeleteResponse)
+        %{status: %{code: :OK, message: msg}} |> ProtoMessage.build!(DeleteResponse)
       else
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(DeleteResponse)
+          |> ProtoMessage.build!(DeleteResponse)
       end
     end)
   end
@@ -265,11 +266,11 @@ defmodule Scheduler.Grpc.Server do
       with {:ok, params} <- Proto.to_map(request),
            {:ok, project_id} <- Actions.get_project_id(params) do
         %{project_id: project_id, status: %{code: :OK}}
-        |> Proto.deep_new!(GetProjectIdResponse)
+        |> ProtoMessage.build!(GetProjectIdResponse)
       else
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(GetProjectIdResponse)
+          |> ProtoMessage.build!(GetProjectIdResponse)
       end
     end)
   end
@@ -284,14 +285,14 @@ defmodule Scheduler.Grpc.Server do
            {:ok, result} <- Actions.bulk_upsert_and_prune(params) do
         result
         |> Map.merge(%{status: %{code: :OK}})
-        |> Proto.deep_new!(
+        |> ProtoMessage.build!(
           BulkUpsertAndPruneResponse,
           transformations: %{Timestamp => {__MODULE__, :date_time_to_timestamps}}
         )
       else
         {:error, {code, message}} ->
           %{status: %{code: code, message: to_str(message)}}
-          |> Proto.deep_new!(BulkUpsertAndPruneResponse)
+          |> ProtoMessage.build!(BulkUpsertAndPruneResponse)
       end
     end)
   end
@@ -309,7 +310,7 @@ defmodule Scheduler.Grpc.Server do
       |> elem(2)
       |> List.to_string()
 
-    VersionResponse.new(version: version)
+    %VersionResponse{version: version}
   end
 
   # Utility
@@ -337,7 +338,7 @@ defmodule Scheduler.Grpc.Server do
 
   defp run_now_error_response(code, message) do
     %{status: %{code: code, message: to_str(message)}}
-    |> Proto.deep_new!(RunNowResponse)
+    |> ProtoMessage.build!(RunNowResponse)
   end
 
   defp internal_run_now_error_message, do: "Internal error while starting workflow."

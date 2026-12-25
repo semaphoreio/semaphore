@@ -3,7 +3,8 @@ defmodule Scheduler.Clients.WorkflowClient do
    Module is used for communication with Plumber Workflows service over gRPC.
   """
 
-  alias Util.{Metrics, Proto, ToTuple}
+  alias Scheduler.Utils.ProtoMessage
+  alias Util.{Metrics, ToTuple}
   alias InternalApi.PlumberWF.{WorkflowService, ScheduleRequest}
   alias LogTee, as: LT
 
@@ -14,7 +15,7 @@ defmodule Scheduler.Clients.WorkflowClient do
   def schedule(params) do
     Metrics.benchmark("PeriodicSch.WorkflowClient", ["schedule"], fn ->
       params
-      |> Proto.deep_new(ScheduleRequest)
+      |> ProtoMessage.build(ScheduleRequest)
       |> schedule_grpc()
       |> process_schedule_response()
     end)

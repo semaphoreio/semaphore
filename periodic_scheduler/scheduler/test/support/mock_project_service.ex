@@ -6,6 +6,7 @@ defmodule Test.MockProjectService do
   use GRPC.Server, service: InternalApi.Projecthub.ProjectService.Service
 
   alias InternalApi.Projecthub, as: API
+  alias Scheduler.Utils.ProtoMessage
 
   def describe(request, _stream) do
     response_type = Application.get_env(:scheduler, :mock_project_service_response)
@@ -15,15 +16,18 @@ defmodule Test.MockProjectService do
   defp respond(request, "ok") do
     response_meta = request_meta_to_response_meta(request, code: :OK)
 
-    Util.Proto.deep_new!(API.DescribeResponse, %{
-      metadata: response_meta,
-      project: project_for_response()
-    })
+    ProtoMessage.build!(
+      %{
+        metadata: response_meta,
+        project: project_for_response()
+      },
+      API.DescribeResponse
+    )
   end
 
   defp respond(request, "not_found") do
     response_meta = request_meta_to_response_meta(request, code: :NOT_FOUND, message: "Not found")
-    Util.Proto.deep_new!(API.DescribeResponse, %{metadata: response_meta})
+    ProtoMessage.build!(%{metadata: response_meta}, API.DescribeResponse)
   end
 
   defp respond(request, "failed_precondition") do
@@ -33,7 +37,7 @@ defmodule Test.MockProjectService do
         message: "Failed precondition"
       )
 
-    Util.Proto.deep_new!(API.DescribeResponse, %{metadata: response_meta})
+    ProtoMessage.build!(%{metadata: response_meta}, API.DescribeResponse)
   end
 
   defp respond(request, "timeout") do
@@ -41,10 +45,13 @@ defmodule Test.MockProjectService do
 
     response_meta = request_meta_to_response_meta(request, code: :OK)
 
-    Util.Proto.deep_new!(API.DescribeResponse, %{
-      metadata: response_meta,
-      project: project_for_response()
-    })
+    ProtoMessage.build!(
+      %{
+        metadata: response_meta,
+        project: project_for_response()
+      },
+      API.DescribeResponse
+    )
   end
 
   defp request_meta_to_response_meta(request, status_args) do

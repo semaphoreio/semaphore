@@ -8,6 +8,6 @@ defmodule Scheduler.Grpc.HealthCheck.Server do
   alias Grpc.Health.V1.HealthCheckResponse
 
   def check(_req, _stream) do
-    HealthCheckResponse.new(status: HealthCheckResponse.ServingStatus.value(:SERVING))
+    %HealthCheckResponse{status: HealthCheckResponse.ServingStatus.value(:SERVING)}
   end
 end

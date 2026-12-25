@@ -16,7 +16,7 @@ defmodule Scheduler.FeatureHubProvider do
     alias InternalApi.Feature.FeatureService.Stub
 
     Watchman.benchmark("scheduler.feature_hub.list_organization_features.duration", fn ->
-      req = Request.new(org_id: org_id)
+      req = %Request{org_id: org_id}
 
       {:ok, ch} = GRPC.Stub.connect(url())
 

@@ -8,7 +8,7 @@ defmodule Scheduler.LivenessProbe do
 
   def run do
     {:ok, channel} = GRPC.Stub.connect("localhost:50050")
-    request = VersionRequest.new()
+    request = %VersionRequest{}
 
     {:ok, _response} =
       channel

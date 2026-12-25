@@ -6,7 +6,7 @@ defmodule Scheduler.EventsConsumers.OrgBlocked.Test do
   alias Scheduler.EventsConsumers.OrgBlocked
   alias Scheduler.Workers.QuantumScheduler
   alias Scheduler.Actions
-  alias Util.Proto
+  alias Scheduler.Utils.ProtoMessage
 
   setup do
     Test.Helpers.truncate_db()
@@ -41,7 +41,7 @@ defmodule Scheduler.EventsConsumers.OrgBlocked.Test do
       assert nil != id |> String.to_atom() |> QuantumScheduler.find_job()
     end)
 
-    event = Proto.deep_new!(OrganizationBlocked, %{org_id: ctx.ids_1.org_id})
+    event = ProtoMessage.build!(%{org_id: ctx.ids_1.org_id}, OrganizationBlocked)
     encoded = OrganizationBlocked.encode(event)
 
     assert {:ok, _pid} = OrgBlocked.start_link()

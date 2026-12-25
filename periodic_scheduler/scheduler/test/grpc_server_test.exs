@@ -25,7 +25,7 @@ defmodule Scheduler.GrpcServer.Test do
   alias Scheduler.Actions
   alias Crontab.CronExpression.Composer
   alias Test.MockWorkflowService
-  alias Util.Proto
+  alias Scheduler.Utils.ProtoMessage
 
   setup do
     Test.Helpers.truncate_db()
@@ -68,7 +68,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition_v_1_1_recurring_(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     ts_before = NaiveDateTime.utc_now()
 
@@ -115,7 +115,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition_v_1_1_non_recurring_(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     ts_before = NaiveDateTime.utc_now()
 
@@ -234,7 +234,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     ts_before = NaiveDateTime.utc_now()
 
@@ -270,7 +270,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{paused: true})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     ts_before = NaiveDateTime.utc_now()
 
@@ -365,7 +365,7 @@ defmodule Scheduler.GrpcServer.Test do
   end
 
   defp apply_grpc(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.apply(request)
 
     assert {:ok, apply_response} = response
@@ -382,7 +382,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _} = UUID.info(id)
@@ -417,7 +417,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _} = UUID.info(id)
@@ -455,12 +455,12 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _} = UUID.info(id)
 
-    pause_request = %{id: id, requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    pause_request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
     assert "Scheduler was paused successfully." == pause_grpc(pause_request, :OK)
     assert nil == id |> String.to_atom() |> QuantumScheduler.find_job()
     ts_before = NaiveDateTime.utc_now()
@@ -484,12 +484,12 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _} = UUID.info(id)
 
-    pause_request = %{id: id, requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    pause_request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
     assert "Scheduler was paused successfully." == pause_grpc(pause_request, :OK)
     assert nil == id |> String.to_atom() |> QuantumScheduler.find_job()
 
@@ -516,12 +516,12 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _} = UUID.info(id)
 
-    pause_request = %{id: id, requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    pause_request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
     assert "Scheduler was paused successfully." == pause_grpc(pause_request, :OK)
     assert nil == id |> String.to_atom() |> QuantumScheduler.find_job()
 
@@ -551,7 +551,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _} = UUID.info(id)
@@ -576,7 +576,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{project: "Non-existent"})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {"", msg} = apply_grpc(request, :FAILED_PRECONDITION)
     assert msg == "Project with name 'Non-existent' not found."
@@ -589,7 +589,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{reference: "dev"})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {"", msg} = apply_grpc(request, :FAILED_PRECONDITION)
 
@@ -604,7 +604,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{at: "not-cron-expr"})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {"", msg} = apply_grpc(request, :INVALID_ARGUMENT)
     assert String.starts_with?(msg, "Invalid cron expression in 'at' field:")
@@ -627,7 +627,7 @@ defmodule Scheduler.GrpcServer.Test do
           organization_id: ctx.ids.org_id,
           yml_definition: definition
         }
-        |> Proto.deep_new!(ApplyRequest)
+        |> ProtoMessage.build!(ApplyRequest)
 
       assert {"", msg} = apply_grpc(request, :INVALID_ARGUMENT)
       assert String.contains?(msg, "malformed")
@@ -645,7 +645,7 @@ defmodule Scheduler.GrpcServer.Test do
           organization_id: ctx.ids.org_id,
           yml_definition: definition
         }
-        |> Proto.deep_new!(ApplyRequest)
+        |> ProtoMessage.build!(ApplyRequest)
 
       assert {"", msg} = apply_grpc(request, :INVALID_ARGUMENT)
       assert msg == "The '#{field}' parameter can not be empty string."
@@ -655,7 +655,7 @@ defmodule Scheduler.GrpcServer.Test do
   # Persist
 
   defp persist_grpc(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.persist(request)
 
     assert {:ok, persist_response} = response
@@ -668,7 +668,7 @@ defmodule Scheduler.GrpcServer.Test do
 
   test "gRPC persist() with recurring = true creates new periodic and starts quantum job for it",
        ctx do
-    request = default_params(ctx) |> Proto.deep_new!(PersistRequest)
+    request = default_params(ctx) |> ProtoMessage.build!(PersistRequest)
     ts_before = NaiveDateTime.utc_now()
 
     assert {periodic, ""} = persist_grpc(request, :OK)
@@ -713,13 +713,13 @@ defmodule Scheduler.GrpcServer.Test do
         skip_scheduled_run_notifications: true,
         skip_manual_run_notifications: false
       })
-      |> Proto.deep_new!(PersistRequest)
+      |> ProtoMessage.build!(PersistRequest)
 
     assert {persisted, ""} = persist_grpc(request, :OK)
     assert persisted.skip_scheduled_run_notifications == true
     assert persisted.skip_manual_run_notifications == false
 
-    describe_request = %{id: persisted.id} |> Proto.deep_new!(DescribeRequest)
+    describe_request = %{id: persisted.id} |> ProtoMessage.build!(DescribeRequest)
 
     assert {:ok, described, _triggers} = describe_grpc(describe_request, :OK)
     assert described.skip_scheduled_run_notifications == true
@@ -731,7 +731,7 @@ defmodule Scheduler.GrpcServer.Test do
     request =
       default_params(ctx)
       |> Map.merge(%{recurring: false, at: ""})
-      |> Proto.deep_new!(PersistRequest)
+      |> ProtoMessage.build!(PersistRequest)
 
     ts_before = NaiveDateTime.utc_now()
 
@@ -769,7 +769,7 @@ defmodule Scheduler.GrpcServer.Test do
   test "gRPC persist() with state=paused creates new periodic and does not start quantum job for it",
        ctx do
     request =
-      default_params(ctx) |> Map.merge(%{state: :PAUSED}) |> Proto.deep_new!(PersistRequest)
+      default_params(ctx) |> Map.merge(%{state: :PAUSED}) |> ProtoMessage.build!(PersistRequest)
 
     ts_before = NaiveDateTime.utc_now()
 
@@ -814,7 +814,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _} = UUID.info(id)
@@ -824,7 +824,7 @@ defmodule Scheduler.GrpcServer.Test do
     request_2 =
       default_params(ctx)
       |> Map.merge(%{id: id, at: "1 1 * * * *"})
-      |> Proto.deep_new!(PersistRequest)
+      |> ProtoMessage.build!(PersistRequest)
 
     assert {periodic, ""} = persist_grpc(request_2, :OK)
     assert id == periodic.id
@@ -852,7 +852,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _} = UUID.info(id)
@@ -869,7 +869,7 @@ defmodule Scheduler.GrpcServer.Test do
     request_2 =
       default_params(ctx)
       |> Map.merge(%{id: id, at: "1 1 * * * *", state: :PAUSED})
-      |> Proto.deep_new!(PersistRequest)
+      |> ProtoMessage.build!(PersistRequest)
 
     assert {periodic, ""} = persist_grpc(request_2, :OK)
     assert id == periodic.id
@@ -893,12 +893,12 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _} = UUID.info(id)
 
-    pause_request = %{id: id, requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    pause_request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
     assert "Scheduler was paused successfully." == pause_grpc(pause_request, :OK)
     assert nil == id |> String.to_atom() |> QuantumScheduler.find_job()
     ts_before = NaiveDateTime.utc_now()
@@ -906,7 +906,7 @@ defmodule Scheduler.GrpcServer.Test do
     request_2 =
       default_params(ctx)
       |> Map.merge(%{id: id, at: "1 1 * * * *", state: :UNCHANGED})
-      |> Proto.deep_new!(PersistRequest)
+      |> ProtoMessage.build!(PersistRequest)
 
     assert {periodic, ""} = persist_grpc(request_2, :OK)
     assert id == periodic.id
@@ -925,12 +925,12 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _} = UUID.info(id)
 
-    pause_request = %{id: id, requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    pause_request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
     assert "Scheduler was paused successfully." == pause_grpc(pause_request, :OK)
     assert nil == id |> String.to_atom() |> QuantumScheduler.find_job()
 
@@ -939,7 +939,7 @@ defmodule Scheduler.GrpcServer.Test do
     request_2 =
       default_params(ctx)
       |> Map.merge(%{id: id, at: "1 1 * * * *", state: :ACTIVE})
-      |> Proto.deep_new!(PersistRequest)
+      |> ProtoMessage.build!(PersistRequest)
 
     assert {periodic, ""} = persist_grpc(request_2, :OK)
     assert id == periodic.id
@@ -963,7 +963,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _} = UUID.info(id)
@@ -976,7 +976,7 @@ defmodule Scheduler.GrpcServer.Test do
     request_2 =
       default_params(ctx)
       |> Map.merge(%{id: id, at: "1 1 * * * *", state: :ACTIVE})
-      |> Proto.deep_new!(PersistRequest)
+      |> ProtoMessage.build!(PersistRequest)
 
     assert {periodic, ""} = persist_grpc(request_2, :OK)
     assert id == periodic.id
@@ -990,14 +990,16 @@ defmodule Scheduler.GrpcServer.Test do
     request =
       default_params(ctx)
       |> Map.merge(%{project_id: non_existent_project_id})
-      |> Proto.deep_new!(PersistRequest)
+      |> ProtoMessage.build!(PersistRequest)
 
     assert {nil, msg} = persist_grpc(request, :FAILED_PRECONDITION)
     assert msg == "Project with ID '#{non_existent_project_id}' not found."
   end
 
   test "gRPC persist() returns INVALID_ARGUMENT when cron expression is invalid", ctx do
-    request = default_params(ctx) |> Map.merge(%{at: "asdf"}) |> Proto.deep_new!(PersistRequest)
+    request =
+      default_params(ctx) |> Map.merge(%{at: "asdf"}) |> ProtoMessage.build!(PersistRequest)
+
     assert {nil, msg} = persist_grpc(request, :INVALID_ARGUMENT)
     assert String.starts_with?(msg, "Invalid cron expression in 'at' field:")
   end
@@ -1005,7 +1007,7 @@ defmodule Scheduler.GrpcServer.Test do
   for arg <- ~w(name reference pipeline_file organization_id project_id)a do
     test "gRPC persist() returns INVALID_ARGUMENT when #{arg} is missing", ctx do
       request =
-        default_params(ctx) |> Map.put(unquote(arg), "") |> Proto.deep_new!(PersistRequest)
+        default_params(ctx) |> Map.put(unquote(arg), "") |> ProtoMessage.build!(PersistRequest)
 
       assert {nil, msg} = persist_grpc(request, :INVALID_ARGUMENT)
       assert String.contains?(msg, "empty")
@@ -1015,19 +1017,19 @@ defmodule Scheduler.GrpcServer.Test do
   # Pause
 
   test "gRPC pause() - returns INVALID_ARGUMENT when id or requester is empty string" do
-    request = %{id: "", requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    request = %{id: "", requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
 
     assert "The 'id' parameter can not be empty string." ==
              pause_grpc(request, :INVALID_ARGUMENT)
 
-    request = %{id: "id_1", requester: ""} |> Proto.deep_new!(PauseRequest)
+    request = %{id: "id_1", requester: ""} |> ProtoMessage.build!(PauseRequest)
 
     assert "The 'requester' parameter can not be empty string." ==
              pause_grpc(request, :INVALID_ARGUMENT)
   end
 
   test "gRPC pause() - returns NOT_FOUND when given id is not valid" do
-    request = %{id: "id_1", requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    request = %{id: "id_1", requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
 
     assert "Scheduler with id:'id_1' not found." == pause_grpc(request, :NOT_FOUND)
   end
@@ -1042,13 +1044,13 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
     assert %Quantum.Job{} = id |> String.to_atom() |> QuantumScheduler.find_job()
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
 
     assert "Scheduler was paused successfully." == pause_grpc(request, :OK)
 
@@ -1067,11 +1069,11 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
 
     assert "Scheduler was paused successfully." == pause_grpc(request, :OK)
 
@@ -1080,7 +1082,7 @@ defmodule Scheduler.GrpcServer.Test do
     assert periodic.pause_toggled_by == "user_1"
     assert :lt == DateTime.compare(periodic.pause_toggled_at, DateTime.utc_now())
 
-    request = %{id: id, requester: "user_2"} |> Proto.deep_new!(PauseRequest)
+    request = %{id: id, requester: "user_2"} |> ProtoMessage.build!(PauseRequest)
 
     assert "Scheduler was paused successfully." == pause_grpc(request, :OK)
 
@@ -1091,7 +1093,7 @@ defmodule Scheduler.GrpcServer.Test do
   end
 
   defp pause_grpc(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.pause(request)
 
     assert {:ok, pause_response} = response
@@ -1106,19 +1108,19 @@ defmodule Scheduler.GrpcServer.Test do
   # Unpause
 
   test "gRPC unpause() - returns INVALID_ARGUMENT when id or requester is empty string" do
-    request = %{id: "", requester: "user_1"} |> Proto.deep_new!(UnpauseRequest)
+    request = %{id: "", requester: "user_1"} |> ProtoMessage.build!(UnpauseRequest)
 
     assert "The 'id' parameter can not be empty string." ==
              unpause_grpc(request, :INVALID_ARGUMENT)
 
-    request = %{id: "id_1", requester: ""} |> Proto.deep_new!(UnpauseRequest)
+    request = %{id: "id_1", requester: ""} |> ProtoMessage.build!(UnpauseRequest)
 
     assert "The 'requester' parameter can not be empty string." ==
              unpause_grpc(request, :INVALID_ARGUMENT)
   end
 
   test "gRPC unpause() - returns NOT_FOUND when given id is not valid" do
-    request = %{id: "id_1", requester: "user_1"} |> Proto.deep_new!(UnpauseRequest)
+    request = %{id: "id_1", requester: "user_1"} |> ProtoMessage.build!(UnpauseRequest)
 
     assert "Scheduler with id:'id_1' not found." == unpause_grpc(request, :NOT_FOUND)
   end
@@ -1133,13 +1135,13 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{at: "0 0 30 2 * *"})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
     assert %Quantum.Job{} = id |> String.to_atom() |> QuantumScheduler.find_job()
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
 
     assert "Scheduler was paused successfully." == pause_grpc(request, :OK)
 
@@ -1150,7 +1152,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     assert nil == id |> String.to_atom() |> QuantumScheduler.find_job()
 
-    request = %{id: id, requester: "user_2"} |> Proto.deep_new!(UnpauseRequest)
+    request = %{id: id, requester: "user_2"} |> ProtoMessage.build!(UnpauseRequest)
 
     assert "The cron expression is invalid and must be corrected first." ==
              unpause_grpc(request, :FAILED_PRECONDITION)
@@ -1166,13 +1168,13 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
     assert %Quantum.Job{} = id |> String.to_atom() |> QuantumScheduler.find_job()
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
 
     assert "Scheduler was paused successfully." == pause_grpc(request, :OK)
 
@@ -1183,7 +1185,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     assert nil == id |> String.to_atom() |> QuantumScheduler.find_job()
 
-    request = %{id: id, requester: "user_2"} |> Proto.deep_new!(UnpauseRequest)
+    request = %{id: id, requester: "user_2"} |> ProtoMessage.build!(UnpauseRequest)
 
     assert "Scheduler was unpaused successfully." == unpause_grpc(request, :OK)
 
@@ -1202,11 +1204,11 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
 
     assert "Scheduler was paused successfully." == pause_grpc(request, :OK)
 
@@ -1215,7 +1217,7 @@ defmodule Scheduler.GrpcServer.Test do
     assert periodic.pause_toggled_by == "user_1"
     assert :lt == DateTime.compare(periodic.pause_toggled_at, DateTime.utc_now())
 
-    request = %{id: id, requester: "user_2"} |> Proto.deep_new!(UnpauseRequest)
+    request = %{id: id, requester: "user_2"} |> ProtoMessage.build!(UnpauseRequest)
 
     assert "Scheduler was unpaused successfully." == unpause_grpc(request, :OK)
 
@@ -1224,7 +1226,7 @@ defmodule Scheduler.GrpcServer.Test do
     assert periodic.pause_toggled_by == "user_2"
     assert :lt == DateTime.compare(periodic.pause_toggled_at, DateTime.utc_now())
 
-    request = %{id: id, requester: "user_3"} |> Proto.deep_new!(UnpauseRequest)
+    request = %{id: id, requester: "user_3"} |> ProtoMessage.build!(UnpauseRequest)
 
     assert "Scheduler was unpaused successfully." == unpause_grpc(request, :OK)
 
@@ -1235,7 +1237,7 @@ defmodule Scheduler.GrpcServer.Test do
   end
 
   defp unpause_grpc(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.unpause(request)
 
     assert {:ok, unpause_response} = response
@@ -1257,19 +1259,19 @@ defmodule Scheduler.GrpcServer.Test do
   end
 
   test "gRPC run_now() - returns INVALID_ARGUMENT when id or requester is empty string" do
-    request = %{id: "", requester: "user_1"} |> Proto.deep_new!(RunNowRequest)
+    request = %{id: "", requester: "user_1"} |> ProtoMessage.build!(RunNowRequest)
 
     message = "The 'id' parameter can not be empty string."
     assert {:ok, nil, []} == run_now_grpc(request, :INVALID_ARGUMENT, message)
 
-    request = %{id: "id_1", requester: ""} |> Proto.deep_new!(RunNowRequest)
+    request = %{id: "id_1", requester: ""} |> ProtoMessage.build!(RunNowRequest)
 
     message = "The 'requester' parameter can not be empty string."
     assert {:ok, nil, []} == run_now_grpc(request, :INVALID_ARGUMENT, message)
   end
 
   test "gRPC run_now() - returns NOT_FOUND when given id is not valid" do
-    request = %{id: "id_1", requester: "user_1"} |> Proto.deep_new!(RunNowRequest)
+    request = %{id: "id_1", requester: "user_1"} |> ProtoMessage.build!(RunNowRequest)
 
     message = "Scheduler with id:'id_1' not found."
     assert {:ok, nil, []} == run_now_grpc(request, :NOT_FOUND, message)
@@ -1282,14 +1284,14 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
     assert {:ok, periodic} = PeriodicsQueries.get_by_id(id)
     assert {:ok, _periodic} = PeriodicsQueries.suspend(periodic)
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(RunNowRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(RunNowRequest)
 
     message = "The organization is supended."
     assert {:ok, nil, []} == run_now_grpc(request, :FAILED_PRECONDITION, message)
@@ -1312,13 +1314,13 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
     assert {:ok, _periodic} = PeriodicsQueries.get_by_id(id)
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(RunNowRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(RunNowRequest)
 
     message = "Project assigned to periodic was not found."
     assert {:ok, nil, []} == run_now_grpc(request, :FAILED_PRECONDITION, message)
@@ -1342,13 +1344,13 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
     assert {:ok, _periodic} = PeriodicsQueries.get_by_id(id)
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(RunNowRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(RunNowRequest)
 
     message = "Cannot find git reference refs/heads/master."
     assert {:ok, nil, []} == run_now_grpc(request, :FAILED_PRECONDITION, message)
@@ -1374,11 +1376,11 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(RunNowRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(RunNowRequest)
 
     message = "Too many pipelines in the queue."
     assert {:ok, nil, []} == run_now_grpc(request, :RESOURCE_EXHAUSTED, message)
@@ -1403,13 +1405,13 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
     ts_before = DateTime.utc_now()
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(RunNowRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(RunNowRequest)
 
     assert {:ok, periodic_desc, [trigger_desc]} = run_now_grpc(request, :OK)
 
@@ -1470,13 +1472,13 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
     ts_before = DateTime.utc_now()
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(RunNowRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(RunNowRequest)
 
     assert {:ok, periodic_desc, [trigger_desc]} = run_now_grpc(request, :OK)
 
@@ -1522,7 +1524,7 @@ defmodule Scheduler.GrpcServer.Test do
   end
 
   defp run_now_grpc(request, expected_status, message \\ "") do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.run_now(request)
 
     assert {:ok, run_now_response} = response
@@ -1548,7 +1550,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
@@ -1559,7 +1561,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     assert {:ok, triggers} = PeriodicsTriggersQueries.get_n_by_periodic_id(id, 10)
 
-    request = %{id: id} |> Proto.deep_new!(DescribeRequest)
+    request = %{id: id} |> ProtoMessage.build!(DescribeRequest)
     assert {:ok, periodic_desc, triggers_desc} = describe_grpc(request, :OK)
 
     assert {:ok, periodic} = PeriodicsQueries.get_by_id(id)
@@ -1601,7 +1603,7 @@ defmodule Scheduler.GrpcServer.Test do
   end
 
   defp describe_grpc(request, expected_status, message \\ "") do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.describe(request)
 
     assert {:ok, desc_response} = response
@@ -1625,15 +1627,15 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
-    request = %{id: id, requester: "user_1"} |> Proto.deep_new!(PauseRequest)
+    request = %{id: id, requester: "user_1"} |> ProtoMessage.build!(PauseRequest)
 
     assert "Scheduler was paused successfully." == pause_grpc(request, :OK)
 
-    request = %{id: id} |> Proto.deep_new!(DescribeRequest)
+    request = %{id: id} |> ProtoMessage.build!(DescribeRequest)
     assert {:ok, periodic_desc, []} = describe_grpc(request, :OK)
 
     assert {:ok, periodic} = PeriodicsQueries.get_by_id(id)
@@ -1666,13 +1668,13 @@ defmodule Scheduler.GrpcServer.Test do
   test "gRPC describe() - NOT_FOUND error when periodic with given id is not found" do
     id = UUID.uuid4()
     msg = "Periodic with id: '#{id}' not found."
-    request = DescribeRequest.new(id: id)
+    request = %DescribeRequest{id: id}
     assert {:ok, nil, []} == describe_grpc(request, :NOT_FOUND, msg)
   end
 
   test "gRPC describe() - INVALID_ARGUMENT error when id is empty string " do
     msg = "All search parameters in request are empty strings."
-    assert {:ok, nil, []} == describe_grpc(DescribeRequest.new(), :INVALID_ARGUMENT, msg)
+    assert {:ok, nil, []} == describe_grpc(%DescribeRequest{}, :INVALID_ARGUMENT, msg)
   end
 
   # History
@@ -1687,7 +1689,7 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
@@ -1698,7 +1700,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     assert {:ok, triggers} = PeriodicsTriggersQueries.get_n_by_periodic_id(id, 10)
 
-    request = %{periodic_id: id} |> Proto.deep_new!(HistoryRequest)
+    request = %{periodic_id: id} |> ProtoMessage.build!(HistoryRequest)
     assert {:ok, triggers_history, cursor_before, cursor_after} = history_grpc(request, :OK)
 
     tr_keys =
@@ -1717,7 +1719,7 @@ defmodule Scheduler.GrpcServer.Test do
   end
 
   defp history_grpc(request, expected_status, message \\ "") do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.history(request)
 
     assert {:ok, history_response} = response
@@ -1738,13 +1740,13 @@ defmodule Scheduler.GrpcServer.Test do
   test "gRPC history() - NOT_FOUND error when periodic with given id is not found" do
     id = UUID.uuid4()
     msg = "Periodic '#{id}' not found."
-    request = HistoryRequest.new(periodic_id: id)
+    request = %HistoryRequest{periodic_id: id}
     assert {:ok, [], 0, 0} == history_grpc(request, :NOT_FOUND, msg)
   end
 
   test "gRPC history() - INVALID_ARGUMENT error when id is empty string " do
     msg = "Missing argument: periodic_id"
-    assert {:ok, [], 0, 0} == history_grpc(DescribeRequest.new(), :INVALID_ARGUMENT, msg)
+    assert {:ok, [], 0, 0} == history_grpc(%DescribeRequest{}, :INVALID_ARGUMENT, msg)
   end
 
   # LatestTriggers
@@ -1791,7 +1793,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     request =
       %{periodic_ids: [id_1, id_2, id_3]}
-      |> Proto.deep_new!(LatestTriggersRequest)
+      |> ProtoMessage.build!(LatestTriggersRequest)
 
     assert {:ok, triggers} = latest_triggers(request, :OK)
     assert length(triggers) == 2
@@ -1810,14 +1812,14 @@ defmodule Scheduler.GrpcServer.Test do
   test "gRPC latest_triggers() - empty list is returned if there are no periodic with given ids" do
     request =
       %{periodic_ids: [UUID.uuid4(), UUID.uuid4(), UUID.uuid4()]}
-      |> Proto.deep_new!(LatestTriggersRequest)
+      |> ProtoMessage.build!(LatestTriggersRequest)
 
     assert {:ok, []} == latest_triggers(request, :OK)
   end
 
   test "gRPC latest_triggers() - INVALID_ARGUMENT error when id list in request is empty" do
     msg = "Parameter 'periodic_ids' can not be an empty list."
-    assert {:ok, []} == latest_triggers(LatestTriggersRequest.new(), :INVALID_ARGUMENT, msg)
+    assert {:ok, []} == latest_triggers(%LatestTriggersRequest{}, :INVALID_ARGUMENT, msg)
   end
 
   test "gRPC latest_triggers() - Does not fail when triggererd_at is nil", ctx do
@@ -1837,14 +1839,14 @@ defmodule Scheduler.GrpcServer.Test do
 
     request =
       %{periodic_ids: [id_1]}
-      |> Proto.deep_new!(LatestTriggersRequest)
+      |> ProtoMessage.build!(LatestTriggersRequest)
 
     assert {:ok, triggers} = latest_triggers(request, :OK)
     assert length(triggers) == 1
   end
 
   defp latest_triggers(request, expected_status, message \\ "") do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.latest_triggers(request)
 
     assert {:ok, lt_response} = response
@@ -1865,7 +1867,9 @@ defmodule Scheduler.GrpcServer.Test do
 
     results = 1..3 |> Enum.map(fn ind -> create_periodic(ctx.ids, ind) end)
 
-    params = %{organization_id: ctx.ids.org_id, page: 1, page_size: 5} |> ListRequest.new()
+    params =
+      %{organization_id: ctx.ids.org_id, page: 1, page_size: 5} |> then(&struct!(ListRequest, &1))
+
     assert {:ok, %{periodics: periodics, total_entries: 3}} = list_grpc(params, :OK)
     assert list_result_contains?(periodics, results)
   end
@@ -1876,7 +1880,9 @@ defmodule Scheduler.GrpcServer.Test do
 
     results = 1..3 |> Enum.map(fn ind -> create_periodic(ctx.ids, ind) end)
 
-    params = %{project_id: ctx.ids.pr_id, page: 1, page_size: 5} |> ListRequest.new()
+    params =
+      %{project_id: ctx.ids.pr_id, page: 1, page_size: 5} |> then(&struct!(ListRequest, &1))
+
     assert {:ok, %{periodics: periodics, total_entries: 3}} = list_grpc(params, :OK)
     assert list_result_contains?(periodics, results)
   end
@@ -1889,7 +1895,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     params =
       %{organization_id: ctx.ids.org_id, requester_id: ctx.ids.usr_id, page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> then(&struct!(ListRequest, &1))
 
     assert {:ok, %{periodics: periodics, total_entries: 3}} = list_grpc(params, :OK)
     assert list_result_contains?(periodics, results)
@@ -1902,7 +1908,8 @@ defmodule Scheduler.GrpcServer.Test do
     results = 1..3 |> Enum.map(fn ind -> create_periodic(ctx.ids, ind) end)
 
     params =
-      %{organization_id: ctx.ids.org_id, query: "2", page: 1, page_size: 5} |> ListRequest.new()
+      %{organization_id: ctx.ids.org_id, query: "2", page: 1, page_size: 5}
+      |> then(&struct!(ListRequest, &1))
 
     assert {:ok, %{periodics: periodics, total_entries: 1}} = list_grpc(params, :OK)
     assert list_result_contains?(periodics, [results |> Enum.at(1)])
@@ -1916,7 +1923,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     params =
       %{organization_id: ctx.ids.org_id, page: 1, page_size: 5, order: :BY_CREATION_DATE_DESC}
-      |> ListRequest.new()
+      |> then(&struct!(ListRequest, &1))
 
     assert {:ok, %{periodics: periodics, total_entries: 3}} = list_grpc(params, :OK)
     assert list_result_contains?(periodics, results |> Enum.reverse())
@@ -1932,7 +1939,9 @@ defmodule Scheduler.GrpcServer.Test do
 
     results = 1..3 |> Enum.map(fn ind -> create_periodic_task(ctx.ids, ind) end)
 
-    params = %{project_id: ctx.ids.pr_id, page: 1, page_size: 5} |> ListRequest.new()
+    params =
+      %{project_id: ctx.ids.pr_id, page: 1, page_size: 5} |> then(&struct!(ListRequest, &1))
+
     assert {:ok, %{periodics: periodics, total_entries: 3}} = list_grpc(params, :OK)
     assert list_result_contains?(periodics, results)
     assert parameters_valid?(periodics)
@@ -1942,7 +1951,7 @@ defmodule Scheduler.GrpcServer.Test do
     msg = "Either 'organization_id' or 'project_id' parameters are required."
 
     assert {:ok, %{page_number: 0, page_size: 0, periodics: [], total_entries: 0, total_pages: 0}} =
-             list_grpc(ListRequest.new(), :INVALID_ARGUMENT, msg)
+             list_grpc(%ListRequest{}, :INVALID_ARGUMENT, msg)
   end
 
   # ListKeyset
@@ -1954,7 +1963,8 @@ defmodule Scheduler.GrpcServer.Test do
     results = 1..3 |> Enum.map(fn ind -> create_periodic(ctx.ids, ind) end)
 
     params =
-      %{organization_id: ctx.ids.org_id, page_token: "", page_size: 5} |> ListKeysetRequest.new()
+      %{organization_id: ctx.ids.org_id, page_token: "", page_size: 5}
+      |> then(&struct!(ListKeysetRequest, &1))
 
     assert {:ok, %{periodics: periodics, next_page_token: "", prev_page_token: "", page_size: 5}} =
              list_keyset_grpc(params, :OK)
@@ -1969,7 +1979,9 @@ defmodule Scheduler.GrpcServer.Test do
 
     results = 1..3 |> Enum.map(fn ind -> create_periodic(ctx.ids, ind) end)
 
-    params = %{project_id: ctx.ids.pr_id, page_token: "", page_size: 5} |> ListKeysetRequest.new()
+    params =
+      %{project_id: ctx.ids.pr_id, page_token: "", page_size: 5}
+      |> then(&struct!(ListKeysetRequest, &1))
 
     assert {:ok, %{periodics: periodics, next_page_token: "", prev_page_token: "", page_size: 5}} =
              list_keyset_grpc(params, :OK)
@@ -1991,7 +2003,7 @@ defmodule Scheduler.GrpcServer.Test do
         page_size: 5,
         order: :BY_CREATION_DATE_DESC
       }
-      |> ListKeysetRequest.new()
+      |> then(&struct!(ListKeysetRequest, &1))
 
     assert {:ok, %{periodics: periodics, next_page_token: "", prev_page_token: "", page_size: 5}} =
              list_keyset_grpc(params, :OK)
@@ -2007,7 +2019,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     params =
       %{organization_id: ctx.ids.org_id, query: "2", page_token: "", page_size: 5}
-      |> ListKeysetRequest.new()
+      |> then(&struct!(ListKeysetRequest, &1))
 
     assert {:ok, %{periodics: periodics, next_page_token: "", prev_page_token: "", page_size: 5}} =
              list_keyset_grpc(params, :OK)
@@ -2026,7 +2038,9 @@ defmodule Scheduler.GrpcServer.Test do
 
     results = 1..3 |> Enum.map(fn ind -> create_periodic_task(ctx.ids, ind) end)
 
-    params = %{project_id: ctx.ids.pr_id, page_token: "", page_size: 5} |> ListKeysetRequest.new()
+    params =
+      %{project_id: ctx.ids.pr_id, page_token: "", page_size: 5}
+      |> then(&struct!(ListKeysetRequest, &1))
 
     assert {:ok, %{periodics: periodics, next_page_token: "", prev_page_token: "", page_size: 5}} =
              list_keyset_grpc(params, :OK)
@@ -2041,7 +2055,9 @@ defmodule Scheduler.GrpcServer.Test do
 
     results = 0..9 |> Enum.map(fn ind -> create_periodic(ctx.ids, ind) end)
 
-    params = %{project_id: ctx.ids.pr_id, page_token: "", page_size: 5} |> ListKeysetRequest.new()
+    params =
+      %{project_id: ctx.ids.pr_id, page_token: "", page_size: 5}
+      |> then(&struct!(ListKeysetRequest, &1))
 
     assert {:ok, %{periodics: periodics, next_page_token: npt, prev_page_token: "", page_size: 5}} =
              list_keyset_grpc(params, :OK)
@@ -2051,7 +2067,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     params =
       %{project_id: ctx.ids.pr_id, page_token: npt, page_size: 5, direction: :NEXT}
-      |> ListKeysetRequest.new()
+      |> then(&struct!(ListKeysetRequest, &1))
 
     assert {:ok, %{periodics: periodics, next_page_token: "", prev_page_token: ppt, page_size: 5}} =
              list_keyset_grpc(params, :OK)
@@ -2060,7 +2076,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     params =
       %{project_id: ctx.ids.pr_id, page_token: ppt, page_size: 5, direction: :PREV}
-      |> ListKeysetRequest.new()
+      |> then(&struct!(ListKeysetRequest, &1))
 
     assert {:ok, %{periodics: periodics, next_page_token: npt, prev_page_token: "", page_size: 5}} =
              list_keyset_grpc(params, :OK)
@@ -2069,7 +2085,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     params =
       %{project_id: ctx.ids.pr_id, page_token: npt, page_size: 3, direction: :NEXT}
-      |> ListKeysetRequest.new()
+      |> then(&struct!(ListKeysetRequest, &1))
 
     assert {:ok,
             %{periodics: periodics, next_page_token: npt, prev_page_token: ppt, page_size: 3}} =
@@ -2083,7 +2099,7 @@ defmodule Scheduler.GrpcServer.Test do
     msg = "Either 'organization_id' or 'project_id' parameters are required."
 
     assert {:ok, %{next_page_token: "", prev_page_token: "", periodics: [], page_size: 0}} =
-             list_keyset_grpc(ListKeysetRequest.new(), :INVALID_ARGUMENT, msg)
+             list_keyset_grpc(%ListKeysetRequest{}, :INVALID_ARGUMENT, msg)
   end
 
   defp create_periodic(ids, ind) do
@@ -2091,7 +2107,7 @@ defmodule Scheduler.GrpcServer.Test do
 
     request =
       %{requester_id: ids.usr_id, organization_id: ids.org_id, yml_definition: yml}
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     id
@@ -2102,14 +2118,14 @@ defmodule Scheduler.GrpcServer.Test do
 
     request =
       %{requester_id: ids.usr_id, organization_id: ids.org_id, yml_definition: yml}
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     id
   end
 
   defp list_grpc(request, expected_status, message \\ "") do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.list(request)
 
     assert {:ok, list_response} = response
@@ -2123,7 +2139,7 @@ defmodule Scheduler.GrpcServer.Test do
   end
 
   defp list_keyset_grpc(request, expected_status, message \\ "") do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.list_keyset(request)
 
     assert {:ok, list_response} = response
@@ -2182,12 +2198,12 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, _pid} = Actions.start_schedule_task(id, DateTime.utc_now())
 
-    request = %{id: id, requester: "user1"} |> Proto.deep_new!(DeleteRequest)
+    request = %{id: id, requester: "user1"} |> ProtoMessage.build!(DeleteRequest)
     assert {:ok, msg} = delete_grpc(request, :OK)
     assert msg == "Periodic P1 with id #{id} was successfully deleted."
 
@@ -2198,18 +2214,18 @@ defmodule Scheduler.GrpcServer.Test do
 
   test "gRPC delete() - NOT_FOUND error when periodic with given id is not found" do
     id = UUID.uuid4()
-    request = DeleteRequest.new(id: id)
+    request = %DeleteRequest{id: id}
     assert {:ok, msg} = delete_grpc(request, :NOT_FOUND)
     assert msg == "Periodic with id: '#{id}' not found."
   end
 
   test "gRPC delete() - INVALID_ARGUMENT error when both id and org_id + name are empty strings" do
-    assert {:ok, msg} = delete_grpc(DeleteRequest.new(), :INVALID_ARGUMENT)
+    assert {:ok, msg} = delete_grpc(%DeleteRequest{}, :INVALID_ARGUMENT)
     assert msg == "All search parameters in request are empty strings."
   end
 
   defp delete_grpc(request, expected_status) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.delete(request)
 
     assert {:ok, del_response} = response
@@ -2233,11 +2249,11 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
 
-    request = GetProjectIdRequest.new(periodic_id: id)
+    request = %GetProjectIdRequest{periodic_id: id}
     assert {:ok, project_id} = get_project_id_grpc(request, :OK)
 
     assert {:ok, periodic} = PeriodicsQueries.get_by_id(id)
@@ -2254,14 +2270,14 @@ defmodule Scheduler.GrpcServer.Test do
         organization_id: ctx.ids.org_id,
         yml_definition: valid_yml_definition(ctx, %{})
       }
-      |> Proto.deep_new!(ApplyRequest)
+      |> ProtoMessage.build!(ApplyRequest)
 
     assert {id, ""} = apply_grpc(request, :OK)
     assert {:ok, periodic} = PeriodicsQueries.get_by_id(id)
 
     request =
       %{organization_id: periodic.organization_id, project_name: periodic.project_name}
-      |> GetProjectIdRequest.new()
+      |> then(&struct!(GetProjectIdRequest, &1))
 
     assert {:ok, project_id} = get_project_id_grpc(request, :OK)
 
@@ -2271,24 +2287,23 @@ defmodule Scheduler.GrpcServer.Test do
   test "gRPC get_project_id() - NOT_FOUND error when project_id for given params is not found" do
     random_string = UUID.uuid4()
 
-    request_1 =
-      GetProjectIdRequest.new(organization_id: UUID.uuid4(), project_name: random_string)
+    request_1 = %GetProjectIdRequest{organization_id: UUID.uuid4(), project_name: random_string}
 
     msg = "Project with name '#{random_string}' not found."
     assert {:ok, ""} = get_project_id_grpc(request_1, :NOT_FOUND, msg)
 
-    request_2 = GetProjectIdRequest.new(periodic_id: random_string)
+    request_2 = %GetProjectIdRequest{periodic_id: random_string}
     msg = "Periodic with id: '#{random_string}' not found."
     assert {:ok, ""} = get_project_id_grpc(request_2, :NOT_FOUND, msg)
   end
 
   test "gRPC get_project_id() - INVALID_ARGUMENT error when all identifiers are empty strings" do
     msg = "One of these is required: periodic_id or organization_id + project_name."
-    assert {:ok, ""} = get_project_id_grpc(GetProjectIdRequest.new(), :INVALID_ARGUMENT, msg)
+    assert {:ok, ""} = get_project_id_grpc(%GetProjectIdRequest{}, :INVALID_ARGUMENT, msg)
   end
 
   defp get_project_id_grpc(request, expected_status, message \\ "") do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     response = channel |> PeriodicService.Stub.get_project_id(request)
 
     assert {:ok, gpid_response} = response
@@ -2304,8 +2319,8 @@ defmodule Scheduler.GrpcServer.Test do
   # Version
 
   test "server availability by calling version() rpc" do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
-    request = VersionRequest.new()
+    {:ok, channel} = Test.Helpers.connect()
+    request = %VersionRequest{}
     response = channel |> PeriodicService.Stub.version(request)
     assert {:ok, version_response} = response
     assert Map.get(version_response, :version) == Mix.Project.config()[:version]
@@ -2363,27 +2378,26 @@ defmodule Scheduler.GrpcServer.Test do
     do: Application.put_env(:scheduler, :mock_repository_service_response, value)
 
   test "gRPC bulk_upsert_and_prune() handles state: :UNCHANGED without crashing", ctx do
-    request =
-      BulkUpsertAndPruneRequest.new(
-        organization_id: ctx.ids.org_id,
-        project_id: ctx.ids.pr_id,
-        requester_id: ctx.ids.usr_id,
-        periodics: [
-          BulkUpsertAndPruneRequest.PeriodicDefinition.new(
-            id: "",
-            name: "regression-state-atom",
-            description: "",
-            recurring: true,
-            reference: "refs/heads/master",
-            at: "0 0 * * *",
-            pipeline_file: ".semaphore/cron.yml",
-            parameters: [],
-            state: :UNCHANGED
-          )
-        ]
-      )
+    request = %BulkUpsertAndPruneRequest{
+      organization_id: ctx.ids.org_id,
+      project_id: ctx.ids.pr_id,
+      requester_id: ctx.ids.usr_id,
+      periodics: [
+        %BulkUpsertAndPruneRequest.PeriodicDefinition{
+          id: "",
+          name: "regression-state-atom",
+          description: "",
+          recurring: true,
+          reference: "refs/heads/master",
+          at: "0 0 * * *",
+          pipeline_file: ".semaphore/cron.yml",
+          parameters: [],
+          state: :UNCHANGED
+        }
+      ]
+    }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     assert {:ok, response} = PeriodicService.Stub.bulk_upsert_and_prune(channel, request)
     assert response.status.code == :OK
     assert length(response.upserted) == 1
@@ -2391,38 +2405,36 @@ defmodule Scheduler.GrpcServer.Test do
 
   test "gRPC bulk_upsert_and_prune() round-trips regex_pattern and validate_input_format",
        ctx do
-    parameter =
-      InternalApi.PeriodicScheduler.Periodic.Parameter.new(
-        name: "VERSION",
-        required: true,
-        description: "",
-        default_value: "v1",
-        options: [],
-        regex_pattern: "^v[0-9]+$",
-        validate_input_format: true
-      )
+    parameter = %InternalApi.PeriodicScheduler.Periodic.Parameter{
+      name: "VERSION",
+      required: true,
+      description: "",
+      default_value: "v1",
+      options: [],
+      regex_pattern: "^v[0-9]+$",
+      validate_input_format: true
+    }
 
-    request =
-      BulkUpsertAndPruneRequest.new(
-        organization_id: ctx.ids.org_id,
-        project_id: ctx.ids.pr_id,
-        requester_id: ctx.ids.usr_id,
-        periodics: [
-          BulkUpsertAndPruneRequest.PeriodicDefinition.new(
-            id: "",
-            name: "regression-regex-wire",
-            description: "",
-            recurring: true,
-            reference: "refs/heads/master",
-            at: "0 0 * * *",
-            pipeline_file: ".semaphore/cron.yml",
-            parameters: [parameter],
-            state: :UNCHANGED
-          )
-        ]
-      )
+    request = %BulkUpsertAndPruneRequest{
+      organization_id: ctx.ids.org_id,
+      project_id: ctx.ids.pr_id,
+      requester_id: ctx.ids.usr_id,
+      periodics: [
+        %BulkUpsertAndPruneRequest.PeriodicDefinition{
+          id: "",
+          name: "regression-regex-wire",
+          description: "",
+          recurring: true,
+          reference: "refs/heads/master",
+          at: "0 0 * * *",
+          pipeline_file: ".semaphore/cron.yml",
+          parameters: [parameter],
+          state: :UNCHANGED
+        }
+      ]
+    }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = Test.Helpers.connect()
     assert {:ok, response} = PeriodicService.Stub.bulk_upsert_and_prune(channel, request)
     assert response.status.code == :OK
     assert [periodic] = response.upserted

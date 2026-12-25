@@ -654,7 +654,7 @@ defmodule AssertPramsWorkflowService do
   use ExUnit.Case
 
   alias InternalApi.PlumberWF.ScheduleResponse
-  alias Util.Proto
+  alias Scheduler.Utils.ProtoMessage
 
   def schedule(request, _stream) do
     assert :GIT_HUB = request.service
@@ -693,17 +693,17 @@ defmodule AssertPramsWorkflowService do
   defp respond("ok") do
     %{status: %{code: :OK}}
     |> Map.merge(%{wf_id: "wf_id"})
-    |> Proto.deep_new!(ScheduleResponse)
+    |> ProtoMessage.build!(ScheduleResponse)
   end
 
   defp respond("invalid_argument") do
     %{status: %{code: :INVALID_ARGUMENT, message: "Error"}}
-    |> Proto.deep_new!(ScheduleResponse)
+    |> ProtoMessage.build!(ScheduleResponse)
   end
 
   defp respond("resource_exhausted") do
     %{status: %{code: :RESOURCE_EXHAUSTED, message: "Error"}}
-    |> Proto.deep_new!(ScheduleResponse)
+    |> ProtoMessage.build!(ScheduleResponse)
   end
 
   defp respond("too_long_error_msg") do
@@ -717,7 +717,7 @@ defmodule AssertPramsWorkflowService do
     assert String.length(msg) == 300
 
     %{status: %{code: :INVALID_ARGUMENT, message: msg}}
-    |> Proto.deep_new!(ScheduleResponse)
+    |> ProtoMessage.build!(ScheduleResponse)
   end
 end
 
@@ -726,7 +726,7 @@ defmodule AssertPramsRepoProxy do
   use ExUnit.Case
 
   alias InternalApi.RepoProxy.CreateResponse
-  alias Util.Proto
+  alias Scheduler.Utils.ProtoMessage
 
   def create(request, _stream) do
     assert {:ok, _} = request.requester_id |> UUID.info()
@@ -744,7 +744,7 @@ defmodule AssertPramsRepoProxy do
 
   defp respond("ok") do
     %{workflow_id: "repo_proxy_wf_id", pipeline_id: "ppl_id", hook_id: "hook_id"}
-    |> Proto.deep_new!(CreateResponse)
+    |> ProtoMessage.build!(CreateResponse)
   end
 
   defp respond("invalid_argument") do

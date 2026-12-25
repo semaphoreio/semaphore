@@ -24,12 +24,10 @@ defmodule Scheduler.Clients.ProjecthubClient do
   end
 
   def do_describe(project_id) do
-    grpc_call(
-      API.DescribeRequest.new(
-        metadata: API.RequestMeta.new(),
-        id: project_id
-      )
-    )
+    grpc_call(%API.DescribeRequest{
+      metadata: %API.RequestMeta{},
+      id: project_id
+    })
   end
 
   defp grpc_call(request) do
