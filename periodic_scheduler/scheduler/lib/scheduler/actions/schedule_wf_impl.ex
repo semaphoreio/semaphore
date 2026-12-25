@@ -6,8 +6,7 @@ defmodule Scheduler.Actions.ScheduleWfImpl do
 
   alias Scheduler.Periodics.Model.PeriodicsQueries
   alias Scheduler.PeriodicsTriggers.Model.PeriodicsTriggersQueries
-  alias Scheduler.FrontDB.Model.FrontDBQueries
-  alias Scheduler.Clients.{WorkflowClient, RepoProxyClient, ProjecthubClient, RepositoryClient}
+  alias Scheduler.Clients.{WorkflowClient, ProjecthubClient, RepositoryClient}
   alias Scheduler.Workers.ScheduleTaskManager
   alias Scheduler.Utils.GitReference
   alias Util.ToTuple

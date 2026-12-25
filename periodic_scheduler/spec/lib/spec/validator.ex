@@ -43,7 +43,7 @@ defmodule SemaphoreYamlSpec.Validator do
   @json_schema_dir :code.priv_dir(:spec)
 
   defp schema_name(version),
-    do: Path.join(@json_schema_dir, '#{version}.yml')
+    do: Path.join(@json_schema_dir, "#{version}.yml")
 
   defp write2file(content, file) do
     out_path = "test_output"

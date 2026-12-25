@@ -14,7 +14,8 @@ defmodule Scheduler.EventsConsumers.OrgBlocked do
     url: System.get_env("RABBITMQ_URL"),
     exchange: "organization_exchange",
     routing_key: "blocked",
-    service: "periodic-scheduler"
+    service: "periodic-scheduler",
+    dead_letter_queue: Application.get_env(:scheduler, :dead_letter_queue, true)
 
   def handle_message(message) do
     Metrics.benchmark("OrgEvenstConsumer.org_blocked_event", fn ->
@@ -70,11 +71,6 @@ defmodule Scheduler.EventsConsumers.OrgBlocked do
       {:error, error} ->
         error |> LT.warn("Error while trying to suspend periodic #{periodic.id} ")
         {:error, error}
-
-      error ->
-        error
-        |> LT.warn("Error while trying to suspend periodic #{periodic.id} ")
-        |> ToTuple.error()
     end
   end
 

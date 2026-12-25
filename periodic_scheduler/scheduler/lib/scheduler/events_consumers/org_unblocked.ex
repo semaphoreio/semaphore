@@ -14,7 +14,8 @@ defmodule Scheduler.EventsConsumers.OrgUnblocked do
     url: System.get_env("RABBITMQ_URL"),
     exchange: "organization_exchange",
     routing_key: "unblocked",
-    service: "periodic-scheduler"
+    service: "periodic-scheduler",
+    dead_letter_queue: Application.get_env(:scheduler, :dead_letter_queue, true)
 
   def handle_message(message) do
     Metrics.benchmark("OrgEvenstConsumer.org_unblocked_event", fn ->

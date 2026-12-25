@@ -26,7 +26,7 @@ defmodule Scheduler.Periodics.Model.PeriodicsQueries.Test do
     setup do
       params = insert_params("v1.1")
       insert_periodics(params, 1..15, 1)
-      insert_periodics(params, 20..1, 2)
+      insert_periodics(params, 20..1//-1, 2)
 
       default_params = %{
         order: :BY_NAME_ASC,
@@ -126,7 +126,7 @@ defmodule Scheduler.Periodics.Model.PeriodicsQueries.Test do
     setup do
       params = insert_params("v1.1")
       insert_periodics(params, 1..15, 1)
-      insert_periodics(params, 20..1, 2)
+      insert_periodics(params, 20..1//-1, 2)
 
       default_params = %{
         order: :BY_NAME_ASC,

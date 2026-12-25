@@ -13,7 +13,7 @@ defmodule Scheduler.FeatureHubProvider do
   defp url(), do: Application.get_env(:scheduler, :feature_api_grpc_endpoint)
 
   @impl FeatureProvider.Provider
-  def provide_features(org_id, opts) do
+  def provide_features(org_id, _opts) do
     alias InternalApi.Feature.ListOrganizationFeaturesRequest, as: Request
     alias InternalApi.Feature.FeatureService.Stub
 

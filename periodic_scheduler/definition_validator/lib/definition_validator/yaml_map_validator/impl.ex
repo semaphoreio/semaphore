@@ -21,7 +21,7 @@ defmodule DefinitionValidator.YamlMapValidator.Impl do
     version |> schema_file_name() |> schema_file_exists() |> parse_yml_file()
 
   defp schema_file_name(version),
-    do: {version, Path.join(json_schema_dir(), '#{version}.yml')}
+    do: {version, Path.join(json_schema_dir(), "#{version}.yml")}
 
   defp schema_file_exists({version, file_path}) do
     case File.stat(file_path) do

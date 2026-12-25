@@ -60,13 +60,6 @@ defmodule Scheduler.PeriodicsTriggers.Model.HistoryPage do
   defp latest_page?(page = %__MODULE__{current_cursor: {:AFTER, epoch}}),
     do: count_triggers_after(page.periodic_id, epoch) <= page.max_size + 1
 
-  defp latest_page?(page = %__MODULE__{current_cursor: :FIRST}) do
-    count_triggers_after(
-      page.periodic_id,
-      DateTime.utc_now() |> DateTime.to_unix(:microsecond)
-    ) <= page.max_size
-  end
-
   defp last_page?(page = %__MODULE__{current_cursor: :FIRST}) do
     count_triggers_before(
       page.periodic_id,

@@ -497,7 +497,6 @@ defmodule Scheduler.GrpcServer.Test do
 
     params = %{id: id, at: "1 1 * * * *", paused: nil}
     request_2 = request |> Map.put(:yml_definition, valid_yml_definition(ctx, params))
-    require Logger
     assert {id_2, ""} = apply_grpc(request_2, :OK)
     assert id == id_2
     assert {:ok, periodic} = PeriodicsQueries.get_by_id(id_2)

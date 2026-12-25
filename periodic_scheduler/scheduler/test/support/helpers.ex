@@ -53,7 +53,7 @@ defmodule Test.Helpers do
     }
 
     payload = %{head_commit: %{id: ""}, after: ids.commit_sha}
-    request = '{"payload": #{inspect(Jason.encode!(payload))}}'
+    request = ~c({"payload": #{inspect(Jason.encode!(payload))}})
 
     assert {:ok, _resp} =
              "INSERT INTO projects(id, name, organization_id, creator_id)

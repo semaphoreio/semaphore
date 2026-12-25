@@ -66,6 +66,8 @@ defmodule Scheduler.Periodics.Model.PeriodicsQueries do
     end
   end
 
+  defp process_response(error_response, _params), do: error_response
+
   defp extract_first_parameter_error(%{parameters: param_changesets})
        when is_list(param_changesets) do
     case Enum.find(param_changesets, &(not &1.valid?)) do
@@ -88,8 +90,6 @@ defmodule Scheduler.Periodics.Model.PeriodicsQueries do
         "Parameter #{label} is invalid."
     end
   end
-
-  defp process_response(error_response, _params), do: error_response
 
   @doc """
   Updates Periodic record with given params
