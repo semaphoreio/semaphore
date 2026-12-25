@@ -5,7 +5,7 @@
 .PHONY: create-deploy deploy k8s-shell console watch lint
 .PHONY: config-gen abort-on-uncommited-changes copy-mix.lock
 
-ELIXIR_DOCKER_IMAGE=elixir:1.18.4-otp-27
+ELIXIR_DOCKER_IMAGE=elixir:1.20.5-otp-28
 
 SEMAPHORE_EXECUTABLE_UUID?=""
 GIT_HASH=$(shell git log --format=format:'%h' -1)

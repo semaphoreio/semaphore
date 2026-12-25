@@ -1,6 +1,6 @@
 .PHONY: publish console test
 
-ELIXIR_DOCKER_IMAGE=elixir:1.18.4-otp-27
+ELIXIR_DOCKER_IMAGE=elixir:1.20.5-otp-28
 
 PREFIX=priv
 YMLs=$(wildcard $(PREFIX)/*.yml)
