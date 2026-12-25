@@ -108,6 +108,23 @@ defmodule PipelinesAPI.Grpc.ConnectionTest do
     assert ended?(socket)
   end
 
+  test "a closed connection doesn't keep its local port in use", ctx do
+    test = self()
+
+    spawn_link(fn ->
+      {:ok, socket} = :gen_tcp.accept(ctx.listener)
+      wait_for_close(socket)
+      :gen_tcp.close(socket)
+      send(test, :closed)
+    end)
+
+    assert {:ok, _channel} =
+             fn -> Connection.connect(ctx.endpoint) end |> Task.async() |> Task.await()
+
+    assert_receive :closed, 1_000
+    assert ports_in_time_wait(ctx.port) == []
+  end
+
   test "a caller that is stopped during a call leaves nothing behind", ctx do
     test = self()
 
@@ -167,5 +184,19 @@ defmodule PipelinesAPI.Grpc.ConnectionTest do
         Process.sleep(20)
         wait_for(condition, tries - 1)
     end
+  end
+
+  defp wait_for_close(socket) do
+    with {:ok, _data} <- :gen_tcp.recv(socket, 0), do: wait_for_close(socket)
+  end
+
+  # The local ports that a connection to this port held, and that can't be used for a minute.
+  defp ports_in_time_wait(port) do
+    remote_port = ":" <> (port |> Integer.to_string(16) |> String.pad_leading(4, "0"))
+
+    for line <- "/proc/net/tcp" |> File.read!() |> String.split("\n"),
+        [_number, local, remote, "06" | _rest] <- [String.split(line)],
+        String.ends_with?(remote, remote_port),
+        do: local
   end
 end

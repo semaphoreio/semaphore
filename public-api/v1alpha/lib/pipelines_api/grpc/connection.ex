@@ -17,6 +17,10 @@ defmodule PipelinesAPI.Grpc.Connection do
   @connect_timeout 5_100
   @retry_after 500
 
+  # Closing sends a reset, so the local port is free at once. After a normal close it can't be
+  # used for a minute, and there are only some 28,000 of them for the calls to one service.
+  @socket_options [linger: {true, 0}]
+
   @connection_lost {:error,
                     GRPC.RPCError.exception(
                       GRPC.Status.unavailable(),
@@ -119,7 +123,9 @@ defmodule PipelinesAPI.Grpc.Connection do
   # The adapter itself must not retry: it would also replace a connection that was dropped, and
   # the call that was sent in between would wait for its whole timeout.
   defp open(channel, deadline, monitor) do
-    case Adapter.connect(channel, transport_opts: [timeout: max(deadline - now(), 1)]) do
+    options = [{:timeout, max(deadline - now(), 1)} | @socket_options]
+
+    case Adapter.connect(channel, transport_opts: options) do
       {:ok, channel} ->
         {:ok, channel}
 
