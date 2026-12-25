@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.18.4
-ARG OTP_VERSION=25.3.2.21
-ARG ALPINE_VERSION=3.22.5
+ARG ELIXIR_VERSION=1.20.5
+ARG OTP_VERSION=28.5.0.11
+ARG ALPINE_VERSION=3.23.8
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-alpine-${ALPINE_VERSION}"
 ARG RUNNER_IMAGE="alpine:${ALPINE_VERSION}"
 
@@ -32,7 +32,7 @@ COPY repository_hub/config config
 COPY repository_hub/lib lib
 COPY repository_hub/priv priv
 COPY feature_provider ../feature_provider
-RUN mix do deps.get, deps.compile
+RUN mix do deps.get + deps.compile
 
 # Dev stage
 #
@@ -66,13 +66,16 @@ ENV APP_NAME=${APP_NAME}
 ENV MIX_ENV="prod"
 
 # install runtime dependencies
-RUN apk update && apk add --no-cache libstdc++ openssl ncurses-libs "openssh-keygen>=10.0_p1-r12"
+RUN apk update && apk add --no-cache libstdc++ openssl ncurses-libs ca-certificates "openssh-keygen>=10.2_p1-r2"
 
 WORKDIR /app
 
 # Create a non root user
 RUN adduser -D default -h /app
 USER default
+
+# Newer Erlang versions reserve room for four times as many processes, about 12 MB more.
+ENV ERL_AFLAGS="+P 262144"
 
 COPY --from=builder --chown=default /app/_build/prod/rel/repository_hub_service/ .
 COPY --from=builder --chown=default /app/priv/repo/migrations priv/repo/migrations
