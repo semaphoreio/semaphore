@@ -25,7 +25,8 @@ defmodule Secrethub.DeploymentTargets.Secret do
     timestamps()
   end
 
-  @fields ~w(name dt_id org_id content created_by updated_by)a
+  @fields ~w(name content created_by updated_by)a
+  @fields_with_blank ~w(dt_id org_id)a
   @required ~w(name dt_id org_id content created_by updated_by)a
 
   def changeset(secret, params) do
@@ -38,6 +39,7 @@ defmodule Secrethub.DeploymentTargets.Secret do
 
           secret
           |> Ecto.Changeset.cast(params, @fields)
+          |> Secrethub.Utils.cast_with_blank(params, @fields_with_blank)
           |> Ecto.Changeset.validate_required(@required)
           |> Ecto.Changeset.unique_constraint([:dt_id])
           |> Ecto.Changeset.unique_constraint([:name, :org_id])

@@ -23,4 +23,7 @@ config :secrethub,
 
 config :secrethub, ecto_repos: [Secrethub.Repo]
 
+# A query that gets no connection fails after about a second. The default is twice that.
+config :secrethub, Secrethub.Repo, queue_interval: 1_000
+
 import_config "#{config_env()}.exs"

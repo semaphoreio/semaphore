@@ -31,7 +31,8 @@ defmodule Secrethub.Application do
     FeatureProvider.init(provider)
 
     children = [
-      {Secrethub.Repo, []},
+      # A consumer that still works keeps its database connection until it is stopped itself
+      Supervisor.child_spec({Secrethub.Repo, []}, shutdown: :brutal_kill),
       {Secrethub.FeatureProviderInvalidatorWorker, []},
       %{id: :auth_cache, start: {Cachex, :start_link, [:auth_cache, []]}},
       %{id: :feature_cache, start: {Cachex, :start_link, [:feature_cache, []]}},

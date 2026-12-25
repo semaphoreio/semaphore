@@ -21,7 +21,6 @@ defmodule Secrethub.Model.Checkout do
   end
 
   def changeset(checkout, params) do
-    checkout
-    |> Ecto.Changeset.cast(params, @fields)
+    Secrethub.Utils.cast_with_blank(checkout, params, @fields)
   end
 end

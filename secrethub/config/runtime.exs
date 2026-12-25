@@ -19,7 +19,8 @@ config :secrethub, Secrethub.Repo,
     {Ecto.LogEntry, :log, [:debug]}
   ],
   migration_timestamps: [type: :naive_datetime_usec],
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false
+  # The connection is encrypted, and the certificate of the server is not checked
+  ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 
 config :secrethub,
   rbac_grpc_endpoint: System.fetch_env!("INTERNAL_API_URL_RBAC") || "127.0.0.1:50051",

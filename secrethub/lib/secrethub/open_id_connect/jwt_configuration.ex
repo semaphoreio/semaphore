@@ -22,7 +22,7 @@ defmodule Secrethub.OpenIDConnect.JWTConfiguration do
 
   def changeset(jwt_configuration, attrs) do
     jwt_configuration
-    |> cast(attrs, [:org_id, :project_id, :claims, :is_active])
+    |> Secrethub.Utils.cast_with_blank(attrs, [:org_id, :project_id, :claims, :is_active])
     |> validate_required([:org_id])
     |> filter_claim_fields()
     |> validate_claims_array()

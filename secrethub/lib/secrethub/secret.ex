@@ -312,9 +312,9 @@ defmodule Secrethub.Secret do
         params = Map.put(params, :content, validated_content)
 
         secret
-        |> cast(params, [
+        |> cast(params, [:name])
+        |> Secrethub.Utils.cast_with_blank(params, [
           :org_id,
-          :name,
           :description,
           :content,
           :content_encrypted,

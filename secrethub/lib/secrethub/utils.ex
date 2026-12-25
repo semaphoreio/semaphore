@@ -1,4 +1,12 @@
 defmodule Secrethub.Utils do
+  @doc """
+  Casts text that is stored as it came in: only text without any character counts as empty.
+  Required text is cast with `Ecto.Changeset.cast/3`, so that blank text is refused.
+  """
+  def cast_with_blank(changeset, params, fields) do
+    Ecto.Changeset.cast(changeset, params, fields, empty_values: [""])
+  end
+
   alias Semaphore.Secrets.V1beta.Secret, as: PublicApiSecret
   alias InternalApi.Secrethub.Secret, as: InternalApiSecret
 
