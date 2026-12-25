@@ -5,7 +5,7 @@ APP_ENV=prod
 
 INTERNAL_API_TMP_DIR ?= /tmp/internal_api
 INTERNAL_API_BRANCH ?= master
-PROTOC_IMAGE_TAG ?= 1.14.5-3.20.1-0.10.0
+PROTOC_IMAGE_TAG ?= 1.18.4-otp-27-3.20.3-0.17.1
 
 POSTGRES_DB_USER?="postgres"
 POSTGRES_DB_PASSWORD?="the-cake-is-a-lie"
