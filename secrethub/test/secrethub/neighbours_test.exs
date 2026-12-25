@@ -26,15 +26,13 @@ defmodule Secrethub.NeighboursTest do
   for neighbour <- [:refuses, :drops, :resets] do
     describe "a service that #{neighbour}" do
       setup do
-        # After a reset a call may take up to twice its own time limit
-        seconds = if unquote(neighbour) == :resets, do: 65, else: 12
-        {:ok, endpoint: endpoint(unquote(neighbour)), seconds: seconds}
+        {:ok, endpoint: endpoint(unquote(neighbour))}
       end
 
       test "with permissions gives an error that isn't remembered", ctx do
         with_setting(:rbac_grpc_endpoint, ctx.endpoint, fn ->
           assert {:error, reason} =
-                   in_time(fn -> Auth.can_manage?(@org_id, @user_id) end, ctx.seconds)
+                   in_time(fn -> Auth.can_manage?(@org_id, @user_id) end, 12)
 
           assert reason != :permission_denied
         end)
@@ -45,7 +43,7 @@ defmodule Secrethub.NeighboursTest do
       test "with permissions doesn't let a request through", ctx do
         with_setting(:rbac_grpc_endpoint, ctx.endpoint, fn ->
           assert {:error, 2, "Internal Server Error"} =
-                   in_time(fn -> SecretApis.create(:public, ctx, "n", ["1"]) end, ctx.seconds)
+                   in_time(fn -> SecretApis.create(:public, ctx, "n", ["1"]) end, 12)
         end)
 
         assert Repo.aggregate(Secrethub.Secret, :count) == 0
@@ -54,7 +52,7 @@ defmodule Secrethub.NeighboursTest do
       test "with projects gives an error", ctx do
         with_setting(:projecthub_grpc_endpoint, ctx.endpoint, fn ->
           find = fn -> ProjecthubClient.find_by_name("p", @org_id, @user_id) end
-          assert in_time(find, ctx.seconds) == {:error, :communication_error}
+          assert in_time(find, 12) == {:error, :communication_error}
         end)
 
         assert {:ok, %{id: @project_id}} = ProjecthubClient.find_by_name("p", @org_id, @user_id)
@@ -65,11 +63,8 @@ defmodule Secrethub.NeighboursTest do
           assert {:error, _} = in_time(fn -> Encryptor.encrypt("text", "name") end, 12)
           assert {:error, _} = in_time(fn -> Encryptor.decrypt("text", "name") end, 12)
 
-          # After a reset the caller's own time limit may be over first
-          assert {:error, code, _message} =
+          assert {:error, 2, "Internal Server Error"} =
                    in_time(fn -> SecretApis.create(:internal, ctx, "n", ["1"]) end, 12)
-
-          assert code in [2, 4]
         end)
 
         assert Repo.aggregate(Secrethub.Secret, :count) == 0

@@ -31,7 +31,7 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                    message: "Page size can't exceed 100"
                  }
                }
-             } = Actions.handle_list_keyset(API.ListKeysetRequest.new(page_size: 200))
+             } = Actions.handle_list_keyset(%API.ListKeysetRequest{page_size: 200})
     end
 
     test "handle_describe/1 when error occurs then returns error response" do
@@ -42,7 +42,7 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                    message: "Missing request metadata"
                  }
                }
-             } = Actions.handle_describe(API.DescribeRequest.new())
+             } = Actions.handle_describe(%API.DescribeRequest{})
     end
 
     test "handle_create_encrypted/1 when error occurs then returns error response" do
@@ -53,7 +53,7 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                    message: "secret must be provided"
                  }
                }
-             } = Actions.handle_create_encrypted(API.CreateEncryptedRequest.new())
+             } = Actions.handle_create_encrypted(%API.CreateEncryptedRequest{})
     end
 
     test "handle_update_encrypted/1 when error occurs then returns error response" do
@@ -64,7 +64,7 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                    message: "secret must be provided"
                  }
                }
-             } = Actions.handle_update_encrypted(API.UpdateEncryptedRequest.new())
+             } = Actions.handle_update_encrypted(%API.UpdateEncryptedRequest{})
     end
 
     test "handle_destroy/1 when error occurs then returns error response" do
@@ -75,7 +75,7 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                    message: "deployment_target_id must be provided"
                  }
                }
-             } = Actions.handle_destroy(API.DestroyRequest.new())
+             } = Actions.handle_destroy(%API.DestroyRequest{})
     end
 
     test "handle_describe/1 returns NOT_FOUND error response", ctx do
@@ -87,12 +87,10 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                  }
                }
              } =
-               Actions.handle_describe(
-                 API.DescribeRequest.new(
-                   metadata: ctx.request_meta,
-                   deployment_target_id: Ecto.UUID.generate()
-                 )
-               )
+               Actions.handle_describe(%API.DescribeRequest{
+                 metadata: ctx.request_meta,
+                 deployment_target_id: Ecto.UUID.generate()
+               })
     end
 
     test "handle_update_encrypted/1 returns NOT_FOUND error response", ctx do
@@ -104,23 +102,21 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                  }
                }
              } =
-               Actions.handle_update_encrypted(
-                 API.UpdateEncryptedRequest.new(
-                   secret: %{
-                     ctx.params
-                     | metadata: %{
-                         ctx.params.metadata
-                         | id: Ecto.UUID.generate(),
-                           name: "some random name"
-                       },
-                       dt_config: %{
-                         ctx.params.dt_config
-                         | deployment_target_id: Ecto.UUID.generate()
-                       }
-                   },
-                   encrypted_data: ctx.encrypted
-                 )
-               )
+               Actions.handle_update_encrypted(%API.UpdateEncryptedRequest{
+                 secret: %{
+                   ctx.params
+                   | metadata: %{
+                       ctx.params.metadata
+                       | id: Ecto.UUID.generate(),
+                         name: "some random name"
+                     },
+                     dt_config: %{
+                       ctx.params.dt_config
+                       | deployment_target_id: Ecto.UUID.generate()
+                     }
+                 },
+                 encrypted_data: ctx.encrypted
+               })
     end
 
     test "handle_destroy/1 returns NOT_FOUND error response" do
@@ -132,9 +128,9 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                  }
                }
              } =
-               Actions.handle_destroy(
-                 API.DestroyRequest.new(deployment_target_id: Ecto.UUID.generate())
-               )
+               Actions.handle_destroy(%API.DestroyRequest{
+                 deployment_target_id: Ecto.UUID.generate()
+               })
     end
   end
 
@@ -147,7 +143,7 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
 
     test "when page_size is above limit then raise error" do
       assert_raise GRPC.RPCError, "Page size can't exceed 100", fn ->
-        Actions.list_keyset(API.ListKeysetRequest.new(page_size: 200))
+        Actions.list_keyset(%API.ListKeysetRequest{page_size: 200})
       end
     end
 
@@ -157,7 +153,7 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                  status: %API.ResponseMeta.Status{code: :OK}
                },
                secrets: []
-             } = Actions.list_keyset(API.ListKeysetRequest.new(page_size: 0))
+             } = Actions.list_keyset(%API.ListKeysetRequest{page_size: 0})
     end
 
     test "when there is no DT secret then returns an empty list" do
@@ -167,23 +163,19 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                },
                secrets: []
              } =
-               Actions.list_keyset(
-                 API.ListKeysetRequest.new(
-                   page_size: 10,
-                   deployment_target_id: Ecto.UUID.generate()
-                 )
-               )
+               Actions.list_keyset(%API.ListKeysetRequest{
+                 page_size: 10,
+                 deployment_target_id: Ecto.UUID.generate()
+               })
     end
 
     test "when page_size is within bounds then returns a list of one secret",
          ctx = %{dt_id: dt_id} do
       response =
-        Actions.list_keyset(
-          API.ListKeysetRequest.new(
-            page_size: 1,
-            deployment_target_id: ctx.dt_id
-          )
-        )
+        Actions.list_keyset(%API.ListKeysetRequest{
+          page_size: 1,
+          deployment_target_id: ctx.dt_id
+        })
 
       assert %API.ListKeysetResponse{
                metadata: %API.ResponseMeta{
@@ -211,19 +203,19 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
 
     test "when no metadata is provided then raises error", _ctx do
       assert_raise GRPC.RPCError, "Missing request metadata", fn ->
-        Actions.describe(API.DescribeRequest.new())
+        Actions.describe(%API.DescribeRequest{})
       end
     end
 
     test "when metadata without organization ID is provided then raises error", ctx do
       assert_raise GRPC.RPCError, "Missing argument: metadata.org_id", fn ->
-        Actions.describe(API.DescribeRequest.new(metadata: %{ctx.request_meta | org_id: ""}))
+        Actions.describe(%API.DescribeRequest{metadata: %{ctx.request_meta | org_id: ""}})
       end
     end
 
     test "when no data is provided then raises error", ctx do
       assert_raise GRPC.RPCError, "Missing lookup argument", fn ->
-        Actions.describe(API.DescribeRequest.new(metadata: ctx.request_meta))
+        Actions.describe(%API.DescribeRequest{metadata: ctx.request_meta})
       end
     end
 
@@ -238,16 +230,18 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                  }
                }
              } =
-               Actions.describe(
-                 API.DescribeRequest.new(metadata: ctx.request_meta, id: ctx.secret.id)
-               )
+               Actions.describe(%API.DescribeRequest{
+                 metadata: ctx.request_meta,
+                 id: ctx.secret.id
+               })
     end
 
     test "when ID does not match then raises error", ctx do
       assert_raise GRPC.RPCError, "secret not found", fn ->
-        Actions.describe(
-          API.DescribeRequest.new(metadata: ctx.request_meta, id: Ecto.UUID.generate())
-        )
+        Actions.describe(%API.DescribeRequest{
+          metadata: ctx.request_meta,
+          id: Ecto.UUID.generate()
+        })
       end
     end
 
@@ -262,44 +256,36 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                  }
                }
              } =
-               Actions.describe(
-                 API.DescribeRequest.new(
-                   metadata: ctx.request_meta,
-                   name: ctx.secret.name,
-                   deployment_target_id: ctx.secret.dt_id
-                 )
-               )
+               Actions.describe(%API.DescribeRequest{
+                 metadata: ctx.request_meta,
+                 name: ctx.secret.name,
+                 deployment_target_id: ctx.secret.dt_id
+               })
     end
 
     test "when name does not match then raises error", ctx do
       assert_raise GRPC.RPCError, "secret not found", fn ->
-        Actions.describe(
-          API.DescribeRequest.new(
-            metadata: ctx.request_meta,
-            name: "random_name",
-            deployment_target_id: ctx.secret.dt_id
-          )
-        )
+        Actions.describe(%API.DescribeRequest{
+          metadata: ctx.request_meta,
+          name: "random_name",
+          deployment_target_id: ctx.secret.dt_id
+        })
       end
     end
 
     test "when name matches but no DT ID is given then raises error", ctx do
       assert_raise GRPC.RPCError, "secret not found", fn ->
-        Actions.describe(
-          API.DescribeRequest.new(metadata: ctx.request_meta, name: ctx.secret.name)
-        )
+        Actions.describe(%API.DescribeRequest{metadata: ctx.request_meta, name: ctx.secret.name})
       end
     end
 
     test "when name matches but DT ID does not then raises error", ctx do
       assert_raise GRPC.RPCError, "secret not found", fn ->
-        Actions.describe(
-          API.DescribeRequest.new(
-            metadata: ctx.request_meta,
-            name: ctx.secret.name,
-            deployment_target_id: Ecto.UUID.generate()
-          )
-        )
+        Actions.describe(%API.DescribeRequest{
+          metadata: ctx.request_meta,
+          name: ctx.secret.name,
+          deployment_target_id: Ecto.UUID.generate()
+        })
       end
     end
 
@@ -314,22 +300,18 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                  }
                }
              } =
-               Actions.describe(
-                 API.DescribeRequest.new(
-                   metadata: ctx.request_meta,
-                   deployment_target_id: ctx.secret.dt_id
-                 )
-               )
+               Actions.describe(%API.DescribeRequest{
+                 metadata: ctx.request_meta,
+                 deployment_target_id: ctx.secret.dt_id
+               })
     end
 
     test "when DT ID does not match then raises error", ctx do
       assert_raise GRPC.RPCError, "secret not found", fn ->
-        Actions.describe(
-          API.DescribeRequest.new(
-            metadata: ctx.request_meta,
-            deployment_target_id: Ecto.UUID.generate()
-          )
-        )
+        Actions.describe(%API.DescribeRequest{
+          metadata: ctx.request_meta,
+          deployment_target_id: Ecto.UUID.generate()
+        })
       end
     end
   end
@@ -339,7 +321,7 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
 
     test "when no data is provided then raises error" do
       assert_raise GRPC.RPCError, "DT secret API does not implement describe_many", fn ->
-        Actions.describe_many(API.DescribeManyRequest.new())
+        Actions.describe_many(%API.DescribeManyRequest{})
       end
     end
   end
@@ -355,45 +337,37 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
 
     test "when key_id is nil then raises error", ctx do
       assert_raise GRPC.RPCError, "Loading key failed: nil", fn ->
-        Actions.create_encrypted(
-          API.CreateEncryptedRequest.new(
-            secret: ctx.params,
-            encrypted_data: %{ctx.encrypted | key_id: nil}
-          )
-        )
+        Actions.create_encrypted(%API.CreateEncryptedRequest{
+          secret: ctx.params,
+          encrypted_data: %{ctx.encrypted | key_id: nil}
+        })
       end
     end
 
     test "when key_id is invalid then raises error", ctx do
       assert_raise GRPC.RPCError, "RSA decryption error: \"#{@invalid_key_id}\"", fn ->
-        Actions.create_encrypted(
-          API.CreateEncryptedRequest.new(
-            secret: ctx.params,
-            encrypted_data: %{ctx.encrypted | key_id: @invalid_key_id}
-          )
-        )
+        Actions.create_encrypted(%API.CreateEncryptedRequest{
+          secret: ctx.params,
+          encrypted_data: %{ctx.encrypted | key_id: @invalid_key_id}
+        })
       end
     end
 
     test "when encrypted payload is invalid then raises error", ctx do
       assert_raise GRPC.RPCError, "AES decryption error: \"#{@valid_key_id}\"", fn ->
-        Actions.create_encrypted(
-          API.CreateEncryptedRequest.new(
-            secret: ctx.params,
-            encrypted_data: %{ctx.encrypted | payload: Base.encode64("randompayload|")}
-          )
-        )
+        Actions.create_encrypted(%API.CreateEncryptedRequest{
+          secret: ctx.params,
+          encrypted_data: %{ctx.encrypted | payload: Base.encode64("randompayload|")}
+        })
       end
     end
 
     test "when payload is invalid then raises error", ctx do
       assert_raise GRPC.RPCError, "invalid data", fn ->
-        Actions.create_encrypted(
-          API.CreateEncryptedRequest.new(
-            secret: %{ctx.params | metadata: %{ctx.params.metadata | name: ""}},
-            encrypted_data: ctx.encrypted
-          )
-        )
+        Actions.create_encrypted(%API.CreateEncryptedRequest{
+          secret: %{ctx.params | metadata: %{ctx.params.metadata | name: ""}},
+          encrypted_data: ctx.encrypted
+        })
       end
     end
 
@@ -409,12 +383,10 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                },
                encrypted_data: encrypted_data = %API.EncryptedData{}
              } =
-               Actions.create_encrypted(
-                 API.CreateEncryptedRequest.new(
-                   secret: ctx.params,
-                   encrypted_data: ctx.encrypted
-                 )
-               )
+               Actions.create_encrypted(%API.CreateEncryptedRequest{
+                 secret: ctx.params,
+                 encrypted_data: ctx.encrypted
+               })
 
       assert {:ok, %Secret{}} = Secrethub.DeploymentTargets.Store.find_by_target(dt_id)
       assert {:ok, ^raw_data} = Secrethub.KeyVault.decrypt(encrypted_data)
@@ -433,95 +405,85 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
 
     test "when key_id is nil then raises error", ctx do
       assert_raise GRPC.RPCError, "Loading key failed: nil", fn ->
-        Actions.update_encrypted(
-          API.UpdateEncryptedRequest.new(
-            secret: %{
-              ctx.params
-              | metadata: %{
-                  ctx.params.metadata
-                  | id: ctx.secret.id,
-                    name: ctx.secret.name
-                }
-            },
-            encrypted_data: %{ctx.encrypted | key_id: nil}
-          )
-        )
+        Actions.update_encrypted(%API.UpdateEncryptedRequest{
+          secret: %{
+            ctx.params
+            | metadata: %{
+                ctx.params.metadata
+                | id: ctx.secret.id,
+                  name: ctx.secret.name
+              }
+          },
+          encrypted_data: %{ctx.encrypted | key_id: nil}
+        })
       end
     end
 
     test "when key_id is invalid then raises error", ctx do
       assert_raise GRPC.RPCError, "RSA decryption error: \"#{@invalid_key_id}\"", fn ->
-        Actions.update_encrypted(
-          API.UpdateEncryptedRequest.new(
-            secret: %{
-              ctx.params
-              | metadata: %{
-                  ctx.params.metadata
-                  | id: ctx.secret.id,
-                    name: ctx.secret.name
-                }
-            },
-            encrypted_data: %{ctx.encrypted | key_id: @invalid_key_id}
-          )
-        )
+        Actions.update_encrypted(%API.UpdateEncryptedRequest{
+          secret: %{
+            ctx.params
+            | metadata: %{
+                ctx.params.metadata
+                | id: ctx.secret.id,
+                  name: ctx.secret.name
+              }
+          },
+          encrypted_data: %{ctx.encrypted | key_id: @invalid_key_id}
+        })
       end
     end
 
     test "when encrypted payload is invalid then raises error", ctx do
       assert_raise GRPC.RPCError, "AES decryption error: \"#{@valid_key_id}\"", fn ->
-        Actions.update_encrypted(
-          API.UpdateEncryptedRequest.new(
-            secret: %{
-              ctx.params
-              | metadata: %{
-                  ctx.params.metadata
-                  | id: ctx.secret.id,
-                    name: ctx.secret.name
-                }
-            },
-            encrypted_data: %{ctx.encrypted | payload: Base.encode64("randompayload|")}
-          )
-        )
+        Actions.update_encrypted(%API.UpdateEncryptedRequest{
+          secret: %{
+            ctx.params
+            | metadata: %{
+                ctx.params.metadata
+                | id: ctx.secret.id,
+                  name: ctx.secret.name
+              }
+          },
+          encrypted_data: %{ctx.encrypted | payload: Base.encode64("randompayload|")}
+        })
       end
     end
 
     test "when payload is invalid then raises error", ctx do
       assert_raise GRPC.RPCError, "invalid data", fn ->
-        Actions.update_encrypted(
-          API.UpdateEncryptedRequest.new(
-            secret: %{
-              ctx.params
-              | metadata: %{
-                  ctx.params.metadata
-                  | id: ctx.secret.id,
-                    name: "TARGET!"
-                }
-            },
-            encrypted_data: ctx.encrypted
-          )
-        )
+        Actions.update_encrypted(%API.UpdateEncryptedRequest{
+          secret: %{
+            ctx.params
+            | metadata: %{
+                ctx.params.metadata
+                | id: ctx.secret.id,
+                  name: "TARGET!"
+              }
+          },
+          encrypted_data: ctx.encrypted
+        })
       end
     end
 
     test "when secret does not exist then raises error", ctx do
       assert_raise GRPC.RPCError, "secret not found", fn ->
-        Actions.update_encrypted(
-          API.UpdateEncryptedRequest.new(
-            secret: %{
-              ctx.params
-              | metadata: %{
-                  ctx.params.metadata
-                  | id: Ecto.UUID.generate(),
-                    name: "some random name"
-                },
-                dt_config: %{
-                  ctx.params.dt_config
-                  | deployment_target_id: Ecto.UUID.generate()
-                }
-            },
-            encrypted_data: ctx.encrypted
-          )
-        )
+        Actions.update_encrypted(%API.UpdateEncryptedRequest{
+          secret: %{
+            ctx.params
+            | metadata: %{
+                ctx.params.metadata
+                | id: Ecto.UUID.generate(),
+                  name: "some random name"
+              },
+              dt_config: %{
+                ctx.params.dt_config
+                | deployment_target_id: Ecto.UUID.generate()
+              }
+          },
+          encrypted_data: ctx.encrypted
+        })
       end
     end
 
@@ -542,19 +504,17 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                },
                encrypted_data: %API.EncryptedData{}
              } =
-               Actions.update_encrypted(
-                 API.UpdateEncryptedRequest.new(
-                   secret: %{
-                     ctx.params
-                     | metadata: %{
-                         ctx.params.metadata
-                         | id: secret_id,
-                           name: secret_name
-                       }
-                   },
-                   encrypted_data: ctx.encrypted
-                 )
-               )
+               Actions.update_encrypted(%API.UpdateEncryptedRequest{
+                 secret: %{
+                   ctx.params
+                   | metadata: %{
+                       ctx.params.metadata
+                       | id: secret_id,
+                         name: secret_name
+                     }
+                 },
+                 encrypted_data: ctx.encrypted
+               })
     end
   end
 
@@ -570,13 +530,13 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
 
     test "when payload is missing DT ID then returns error" do
       assert_raise GRPC.RPCError, "deployment_target_id must be provided", fn ->
-        Actions.destroy(API.DestroyRequest.new())
+        Actions.destroy(%API.DestroyRequest{})
       end
     end
 
     test "when DT secret is missing then returns error" do
       assert_raise GRPC.RPCError, "secret not found", fn ->
-        Actions.destroy(API.DestroyRequest.new(deployment_target_id: Ecto.UUID.generate()))
+        Actions.destroy(%API.DestroyRequest{deployment_target_id: Ecto.UUID.generate()})
       end
     end
 
@@ -585,7 +545,7 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
                metadata: %API.ResponseMeta{
                  status: %API.ResponseMeta.Status{code: :OK}
                }
-             } = Actions.destroy(API.DestroyRequest.new(deployment_target_id: ctx.dt_id))
+             } = Actions.destroy(%API.DestroyRequest{deployment_target_id: ctx.dt_id})
 
       assert {:error, :not_found} = Secrethub.DeploymentTargets.Store.find_by_target(ctx.dt_id)
     end
@@ -614,11 +574,10 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
     case Secrethub.Encryptor.encrypt(Poison.encode!(content), name) do
       {:ok, encrypted} ->
         {:ok,
-         request_meta:
-           API.RequestMeta.new(
-             org_id: ctx.org_id,
-             user_id: ctx.user_id
-           ),
+         request_meta: %API.RequestMeta{
+           org_id: ctx.org_id,
+           user_id: ctx.user_id
+         },
          secret:
            Repo.insert!(%Secret{
              name: "dt.#{ctx.dt_id}",
@@ -636,33 +595,30 @@ defmodule Secrethub.DeploymentTargets.ActionsTest do
 
   defp prepare_params(ctx) do
     {:ok,
-     params:
-       API.Secret.new(
-         metadata:
-           API.Secret.Metadata.new(
-             name: "dt.#{ctx.dt_id}",
-             org_id: ctx.org_id,
-             level: :DEPLOYMENT_TARGET,
-             created_by: ctx.user_id,
-             updated_by: Ecto.UUID.generate()
-           ),
-         dt_config: API.Secret.DTConfig.new(deployment_target_id: ctx.dt_id)
-       ),
-     raw_data:
-       API.Secret.Data.new(
-         env_vars: [
-           API.Secret.EnvVar.new(
-             name: "ENV_VAR",
-             value: "value"
-           )
-         ],
-         files: [
-           API.Secret.File.new(
-             path: "/home/path",
-             content: "content"
-           )
-         ]
-       )}
+     params: %API.Secret{
+       metadata: %API.Secret.Metadata{
+         name: "dt.#{ctx.dt_id}",
+         org_id: ctx.org_id,
+         level: :DEPLOYMENT_TARGET,
+         created_by: ctx.user_id,
+         updated_by: Ecto.UUID.generate()
+       },
+       dt_config: %API.Secret.DTConfig{deployment_target_id: ctx.dt_id}
+     },
+     raw_data: %API.Secret.Data{
+       env_vars: [
+         %API.Secret.EnvVar{
+           name: "ENV_VAR",
+           value: "value"
+         }
+       ],
+       files: [
+         %API.Secret.File{
+           path: "/home/path",
+           content: "content"
+         }
+       ]
+     }}
   end
 
   defp prepare_encrypted(ctx) do

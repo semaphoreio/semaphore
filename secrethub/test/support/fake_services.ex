@@ -13,7 +13,7 @@ defmodule Support.FakeServices do
 
   def stub_responses do
     FunRegistry.set!(Support.FakeServices.RbacService, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(permissions: @permissions)
+      %InternalApi.RBAC.ListUserPermissionsResponse{permissions: @permissions}
     end)
 
     enable_features()
@@ -25,13 +25,13 @@ defmodule Support.FakeServices do
     Cachex.clear(:auth_cache)
 
     FunRegistry.set!(Support.FakeServices.RbacService, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(permissions: permissions)
+      %InternalApi.RBAC.ListUserPermissionsResponse{permissions: permissions}
     end)
   end
 
   def stub_unauth_user do
     FunRegistry.set!(Support.FakeServices.RbacService, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(permissions: [])
+      %InternalApi.RBAC.ListUserPermissionsResponse{permissions: []}
     end)
   end
 
@@ -40,20 +40,19 @@ defmodule Support.FakeServices do
 
     FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req,
                                                                                           _ ->
-      IA.Feature.ListOrganizationFeaturesResponse.new(
+      %IA.Feature.ListOrganizationFeaturesResponse{
         organization_features:
           features
           |> Enum.map(fn feature ->
-            IA.Feature.OrganizationFeature.new(
-              feature: IA.Feature.Feature.new(type: feature),
-              availability:
-                IA.Feature.Availability.new(
-                  state: IA.Feature.Availability.State.value(:ENABLED),
-                  quantity: 1
-                )
-            )
+            %IA.Feature.OrganizationFeature{
+              feature: %IA.Feature.Feature{type: feature},
+              availability: %IA.Feature.Availability{
+                state: IA.Feature.Availability.State.value(:ENABLED),
+                quantity: 1
+              }
+            }
           end)
-      )
+      }
     end)
   end
 
@@ -61,35 +60,31 @@ defmodule Support.FakeServices do
     FunRegistry.set!(Support.FakeServices.ProjecthubService, :list, fn _req, _ ->
       alias InternalApi.Projecthub.ResponseMeta
       alias InternalApi.Projecthub.Project
-      meta = ResponseMeta.new(status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK)))
-      pagination = InternalApi.Projecthub.PaginationResponse.new(total_pages: 1)
+      meta = %ResponseMeta{status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}}
+      pagination = %InternalApi.Projecthub.PaginationResponse{total_pages: 1}
 
       projects =
         Enum.reduce(1..number_of_projects, [], fn _, acc ->
-          project =
-            Project.new(
-              metadata:
-                Project.Metadata.new(
-                  id: Ecto.UUID.generate(),
-                  name: "project.#{Ecto.UUID.generate()}"
-                ),
-              spec:
-                Project.Spec.new(
-                  repository:
-                    Project.Spec.Repository.new(
-                      url: "git@github.com:/renderedtext/project-einz.git"
-                    )
-                )
-            )
+          project = %Project{
+            metadata: %Project.Metadata{
+              id: Ecto.UUID.generate(),
+              name: "project.#{Ecto.UUID.generate()}"
+            },
+            spec: %Project.Spec{
+              repository: %Project.Spec.Repository{
+                url: "git@github.com:/renderedtext/project-einz.git"
+              }
+            }
+          }
 
           acc ++ [project]
         end)
 
-      InternalApi.Projecthub.ListResponse.new(
+      %InternalApi.Projecthub.ListResponse{
         metadata: meta,
         projects: projects,
         pagination: pagination
-      )
+      }
     end)
   end
 
@@ -99,23 +94,21 @@ defmodule Support.FakeServices do
     FunRegistry.set!(Support.FakeServices.ProjecthubService, :describe, fn _req, _ ->
       alias InternalApi.Projecthub.ResponseMeta
       alias InternalApi.Projecthub.Project
-      meta = ResponseMeta.new(status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK)))
+      meta = %ResponseMeta{status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}}
 
-      project =
-        Project.new(
-          metadata:
-            Project.Metadata.new(
-              id: project_id,
-              name: project_name
-            ),
-          spec:
-            Project.Spec.new(
-              repository:
-                Project.Spec.Repository.new(url: "git@github.com:/renderedtext/project-einz.git")
-            )
-        )
+      project = %Project{
+        metadata: %Project.Metadata{
+          id: project_id,
+          name: project_name
+        },
+        spec: %Project.Spec{
+          repository: %Project.Spec.Repository{
+            url: "git@github.com:/renderedtext/project-einz.git"
+          }
+        }
+      }
 
-      InternalApi.Projecthub.DescribeResponse.new(metadata: meta, project: project)
+      %InternalApi.Projecthub.DescribeResponse{metadata: meta, project: project}
     end)
 
     project_name

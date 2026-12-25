@@ -24,13 +24,13 @@ defmodule Secrethub.InternalGrpcApi.Test do
   def req_meta, do: req_meta(@org_id)
 
   def req_meta(org_id) do
-    InternalApi.Secrethub.RequestMeta.new(
+    %InternalApi.Secrethub.RequestMeta{
       api_version: "v1alpha",
       kind: "Secret",
       org_id: org_id,
       req_id: Ecto.UUID.generate(),
       user_id: Ecto.UUID.generate()
-    )
+    }
   end
 
   describe ".list" do
@@ -38,9 +38,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", @org_id)
       {:ok, s2} = Support.Factories.Secret.create("aws-2", @org_id)
 
-      req = ListRequest.new(metadata: req_meta(s1.org_id))
+      req = %ListRequest{metadata: req_meta(s1.org_id)}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.list(channel, req)
 
       assert Enum.count(response.secrets) == 2
@@ -58,9 +58,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
       {:ok, _s4, _} = Support.Factories.Secret.with_project("aws-4", s1.org_id, false, [])
 
       [project_id | _] = allowed1
-      req = ListRequest.new(metadata: req_meta(s1.org_id), project_id: project_id)
+      req = %ListRequest{metadata: req_meta(s1.org_id), project_id: project_id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.list(channel, req)
 
       assert Enum.count(response.secrets) == 2
@@ -73,9 +73,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", @org_id)
       {:ok, s2} = Support.Factories.Secret.create("aws-2", @org_id)
 
-      req = ListKeysetRequest.new(metadata: req_meta(s1.org_id), ignore_contents: true)
+      req = %ListKeysetRequest{metadata: req_meta(s1.org_id), ignore_contents: true}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.list_keyset(channel, req)
 
       assert Enum.count(response.secrets) == 2
@@ -88,9 +88,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
       {:ok, s1} = Support.Factories.Secret.create("aws-3", @org_id)
       {:ok, s2} = Support.Factories.Secret.create("aws-4", @org_id)
 
-      req = ListKeysetRequest.new(metadata: req_meta(s1.org_id))
+      req = %ListKeysetRequest{metadata: req_meta(s1.org_id)}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.list_keyset(channel, req)
 
       assert Enum.count(response.secrets) == 2
@@ -104,9 +104,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "when the secret exists => it returns status ok" do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", @org_id)
 
-      req = DescribeRequest.new(metadata: req_meta(s1.org_id), name: s1.name)
+      req = %DescribeRequest{metadata: req_meta(s1.org_id), name: s1.name}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe(channel, req)
 
       assert response.secret.metadata.name == s1.name
@@ -119,9 +119,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "when the secret exists (lookup by id) => it returns status ok" do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", @org_id)
 
-      req = DescribeRequest.new(metadata: req_meta(s1.org_id), id: s1.id)
+      req = %DescribeRequest{metadata: req_meta(s1.org_id), id: s1.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe(channel, req)
 
       assert response.secret.metadata.name == s1.name
@@ -132,9 +132,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
     end
 
     test "when the secret doesn't exists => it returns status not_found" do
-      req = DescribeRequest.new(metadata: req_meta(), name: "aws-secrets")
+      req = %DescribeRequest{metadata: req_meta(), name: "aws-secrets"}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe(channel, req)
 
       assert response.metadata.status.code == :NOT_FOUND
@@ -143,9 +143,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "allowed for none if allow list sent is empty" do
       {:ok, s1, _} = Support.Factories.Secret.with_project("aws-1", req_meta().org_id, false, [])
 
-      req = DescribeRequest.new(metadata: req_meta(), id: s1.id)
+      req = %DescribeRequest{metadata: req_meta(), id: s1.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe(channel, req)
 
       assert response.secret.metadata.name == s1.name
@@ -156,9 +156,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "allowed list saved" do
       {:ok, s1, allowed} = Support.Factories.Secret.with_project("aws-1", @org_id)
 
-      req = DescribeRequest.new(metadata: req_meta(s1.org_id), id: s1.id)
+      req = %DescribeRequest{metadata: req_meta(s1.org_id), id: s1.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe(channel, req)
 
       assert response.secret.metadata.name == s1.name
@@ -169,9 +169,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "default allowed for all" do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", @org_id)
 
-      req = DescribeRequest.new(metadata: req_meta(s1.org_id), id: s1.id)
+      req = %DescribeRequest{metadata: req_meta(s1.org_id), id: s1.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe(channel, req)
 
       assert response.secret.metadata.name == s1.name
@@ -186,9 +186,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
       {:ok, s2} = Support.Factories.Secret.create("aws-2", @org_id)
 
       random_id = Ecto.UUID.generate()
-      req = DescribeManyRequest.new(metadata: req_meta(), ids: [s1.id, s2.id, random_id])
+      req = %DescribeManyRequest{metadata: req_meta(), ids: [s1.id, s2.id, random_id]}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe_many(channel, req)
 
       assert Enum.count(response.secrets) == 2
@@ -204,13 +204,12 @@ defmodule Secrethub.InternalGrpcApi.Test do
 
       random_name = "borg"
 
-      req =
-        DescribeManyRequest.new(
-          metadata: meta,
-          names: [s1.name, s2.name, random_name, s1.name]
-        )
+      req = %DescribeManyRequest{
+        metadata: meta,
+        names: [s1.name, s2.name, random_name, s1.name]
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe_many(channel, req)
 
       assert Enum.count(response.secrets) == 3
@@ -239,14 +238,13 @@ defmodule Secrethub.InternalGrpcApi.Test do
 
       random_name = "borg"
 
-      req =
-        DescribeManyRequest.new(
-          metadata: meta,
-          names: [s1.name, dts.name, random_name, s1.name, dts.name],
-          deployment_target_id: dts.dt_id
-        )
+      req = %DescribeManyRequest{
+        metadata: meta,
+        names: [s1.name, dts.name, random_name, s1.name, dts.name],
+        deployment_target_id: dts.dt_id
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe_many(channel, req)
 
       assert Enum.count(response.secrets) == 3
@@ -264,9 +262,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", meta.org_id, [], [])
       {:ok, dts} = create_dt_secret(meta.org_id)
 
-      req = DescribeManyRequest.new(metadata: meta, names: [s1.name, dts.name])
+      req = %DescribeManyRequest{metadata: meta, names: [s1.name, dts.name]}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe_many(channel, req)
 
       assert Enum.map(response.secrets, fn s -> s.metadata.name end) == [s1.name]
@@ -278,14 +276,13 @@ defmodule Secrethub.InternalGrpcApi.Test do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", meta.org_id, [], [])
       {:ok, dts} = create_dt_secret(meta.org_id)
 
-      req =
-        DescribeManyRequest.new(
-          metadata: meta,
-          names: [s1.name, dts.name],
-          deployment_target_id: Ecto.UUID.generate()
-        )
+      req = %DescribeManyRequest{
+        metadata: meta,
+        names: [s1.name, dts.name],
+        deployment_target_id: Ecto.UUID.generate()
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe_many(channel, req)
 
       assert Enum.map(response.secrets, fn s -> s.metadata.name end) == [s1.name]
@@ -294,9 +291,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "empty request => empty response" do
       meta = req_meta()
 
-      req = DescribeManyRequest.new(metadata: meta, ids: [], names: [])
+      req = %DescribeManyRequest{metadata: meta, ids: [], names: []}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe_many(channel, req)
 
       assert response.secrets == []
@@ -321,16 +318,15 @@ defmodule Secrethub.InternalGrpcApi.Test do
 
       random_name = "borg"
 
-      req =
-        CheckoutManyRequest.new(
-          metadata: meta,
-          names: [s1.name, dts.name, random_name, s1.name, dts.name],
-          project_id: Ecto.UUID.generate(),
-          deployment_target_id: dts.dt_id,
-          checkout_metadata: CheckoutMetadata.new(job_id: Ecto.UUID.generate())
-        )
+      req = %CheckoutManyRequest{
+        metadata: meta,
+        names: [s1.name, dts.name, random_name, s1.name, dts.name],
+        project_id: Ecto.UUID.generate(),
+        deployment_target_id: dts.dt_id,
+        checkout_metadata: %CheckoutMetadata{job_id: Ecto.UUID.generate()}
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.checkout_many(channel, req)
 
       assert Enum.count(response.secrets) == 3
@@ -348,15 +344,14 @@ defmodule Secrethub.InternalGrpcApi.Test do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", meta.org_id, [], [])
       {:ok, dts} = create_dt_secret(meta.org_id)
 
-      req =
-        CheckoutManyRequest.new(
-          metadata: meta,
-          names: [s1.name, dts.name],
-          project_id: Ecto.UUID.generate(),
-          checkout_metadata: CheckoutMetadata.new(job_id: Ecto.UUID.generate())
-        )
+      req = %CheckoutManyRequest{
+        metadata: meta,
+        names: [s1.name, dts.name],
+        project_id: Ecto.UUID.generate(),
+        checkout_metadata: %CheckoutMetadata{job_id: Ecto.UUID.generate()}
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.checkout_many(channel, req)
 
       assert Enum.map(response.secrets, fn s -> s.metadata.name end) == [s1.name]
@@ -368,16 +363,15 @@ defmodule Secrethub.InternalGrpcApi.Test do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", meta.org_id, [], [])
       {:ok, dts} = create_dt_secret(meta.org_id)
 
-      req =
-        CheckoutManyRequest.new(
-          metadata: meta,
-          names: [s1.name, dts.name],
-          project_id: Ecto.UUID.generate(),
-          deployment_target_id: Ecto.UUID.generate(),
-          checkout_metadata: CheckoutMetadata.new(job_id: Ecto.UUID.generate())
-        )
+      req = %CheckoutManyRequest{
+        metadata: meta,
+        names: [s1.name, dts.name],
+        project_id: Ecto.UUID.generate(),
+        deployment_target_id: Ecto.UUID.generate(),
+        checkout_metadata: %CheckoutMetadata{job_id: Ecto.UUID.generate()}
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.checkout_many(channel, req)
 
       assert Enum.map(response.secrets, fn s -> s.metadata.name end) == [s1.name]
@@ -400,15 +394,14 @@ defmodule Secrethub.InternalGrpcApi.Test do
 
       random_name = "borg"
 
-      req =
-        CheckoutManyRequest.new(
-          metadata: meta,
-          names: [s1.name, ps.name, random_name, s1.name, ps.name],
-          project_id: ps.project_id,
-          checkout_metadata: CheckoutMetadata.new(job_id: Ecto.UUID.generate())
-        )
+      req = %CheckoutManyRequest{
+        metadata: meta,
+        names: [s1.name, ps.name, random_name, s1.name, ps.name],
+        project_id: ps.project_id,
+        checkout_metadata: %CheckoutMetadata{job_id: Ecto.UUID.generate()}
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.checkout_many(channel, req)
 
       assert Enum.count(response.secrets) == 3
@@ -449,15 +442,14 @@ defmodule Secrethub.InternalGrpcApi.Test do
 
       random_name = "borg"
 
-      req =
-        CheckoutManyRequest.new(
-          metadata: meta,
-          names: [ps1.name, random_name, s1.name, ps2.name, s2.name],
-          project_id: project_id,
-          checkout_metadata: CheckoutMetadata.new(job_id: Ecto.UUID.generate())
-        )
+      req = %CheckoutManyRequest{
+        metadata: meta,
+        names: [ps1.name, random_name, s1.name, ps2.name, s2.name],
+        project_id: project_id,
+        checkout_metadata: %CheckoutMetadata{job_id: Ecto.UUID.generate()}
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.checkout_many(channel, req)
 
       assert Enum.count(response.secrets) == 3
@@ -485,15 +477,14 @@ defmodule Secrethub.InternalGrpcApi.Test do
 
       random_name = "borg"
 
-      req =
-        CheckoutManyRequest.new(
-          metadata: meta,
-          names: [s1.name, s2.name, random_name, s1.name],
-          project_id: hd(project_ids),
-          checkout_metadata: CheckoutMetadata.new(job_id: Ecto.UUID.generate())
-        )
+      req = %CheckoutManyRequest{
+        metadata: meta,
+        names: [s1.name, s2.name, random_name, s1.name],
+        project_id: hd(project_ids),
+        checkout_metadata: %CheckoutMetadata{job_id: Ecto.UUID.generate()}
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.checkout_many(channel, req)
 
       assert Enum.count(response.secrets) == 3
@@ -513,15 +504,14 @@ defmodule Secrethub.InternalGrpcApi.Test do
 
       random_name = "borg"
 
-      req =
-        CheckoutManyRequest.new(
-          metadata: meta,
-          names: [s1.name, s2.name, random_name, s1.name],
-          project_id: Ecto.UUID.generate(),
-          checkout_metadata: CheckoutMetadata.new(job_id: Ecto.UUID.generate())
-        )
+      req = %CheckoutManyRequest{
+        metadata: meta,
+        names: [s1.name, s2.name, random_name, s1.name],
+        project_id: Ecto.UUID.generate(),
+        checkout_metadata: %CheckoutMetadata{job_id: Ecto.UUID.generate()}
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.checkout_many(channel, req)
 
       assert Enum.count(response.secrets) == 2
@@ -540,14 +530,13 @@ defmodule Secrethub.InternalGrpcApi.Test do
 
       random_name = "borg"
 
-      req =
-        CheckoutManyRequest.new(
-          metadata: meta,
-          names: [s1.name, s2.name, random_name, s1.name],
-          project_id: Ecto.UUID.generate()
-        )
+      req = %CheckoutManyRequest{
+        metadata: meta,
+        names: [s1.name, s2.name, random_name, s1.name],
+        project_id: Ecto.UUID.generate()
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.checkout_many(channel, req)
 
       assert Enum.empty?(response.secrets)
@@ -558,9 +547,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "empty request => empty response" do
       meta = req_meta()
 
-      req = DescribeManyRequest.new(metadata: meta, ids: [], names: [])
+      req = %DescribeManyRequest{metadata: meta, ids: [], names: []}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.describe_many(channel, req)
 
       assert response.secrets == []
@@ -571,13 +560,12 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "saves the secret to the store" do
       req_metadata = req_meta()
 
-      req =
-        InternalApi.Secrethub.CreateRequest.new(
-          metadata: req_metadata,
-          secret: Support.Factories.InternalApi.secret("aws-secrets")
-        )
+      req = %InternalApi.Secrethub.CreateRequest{
+        metadata: req_metadata,
+        secret: Support.Factories.InternalApi.secret("aws-secrets")
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.create(channel, req)
 
       assert response.metadata.status.code == :OK
@@ -591,13 +579,12 @@ defmodule Secrethub.InternalGrpcApi.Test do
     end
 
     test "when the name is not unique => it raises an error" do
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
-      req =
-        InternalApi.Secrethub.CreateRequest.new(
-          metadata: req_meta(),
-          secret: Support.Factories.InternalApi.secret("aws-secrets")
-        )
+      req = %InternalApi.Secrethub.CreateRequest{
+        metadata: req_meta(),
+        secret: Support.Factories.InternalApi.secret("aws-secrets")
+      }
 
       {:ok, response1} = SecretService.Stub.create(channel, req)
       {:ok, response2} = SecretService.Stub.create(channel, req)
@@ -610,24 +597,21 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "with empty fields => it raises an error" do
       req_metadata = req_meta()
 
-      req =
-        InternalApi.Secrethub.CreateRequest.new(
-          metadata: req_metadata,
-          secret:
-            InternalApi.Secrethub.Secret.new(
-              metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "test"),
-              data:
-                InternalApi.Secrethub.Secret.Data.new(
-                  env_vars: [
-                    InternalApi.Secrethub.Secret.EnvVar.new(name: "A", value: "test"),
-                    InternalApi.Secrethub.Secret.EnvVar.new(name: "B", value: ""),
-                    InternalApi.Secrethub.Secret.EnvVar.new(name: "", value: "C-test")
-                  ]
-                )
-            )
-        )
+      req = %InternalApi.Secrethub.CreateRequest{
+        metadata: req_metadata,
+        secret: %InternalApi.Secrethub.Secret{
+          metadata: %InternalApi.Secrethub.Secret.Metadata{name: "test"},
+          data: %InternalApi.Secrethub.Secret.Data{
+            env_vars: [
+              %InternalApi.Secrethub.Secret.EnvVar{name: "A", value: "test"},
+              %InternalApi.Secrethub.Secret.EnvVar{name: "B", value: ""},
+              %InternalApi.Secrethub.Secret.EnvVar{name: "", value: "C-test"}
+            ]
+          }
+        }
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.create(channel, req)
 
       assert response.metadata.status.code == :FAILED_PRECONDITION
@@ -637,24 +621,21 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "with invalid env_var name => it raises an error" do
       req_metadata = req_meta()
 
-      req =
-        InternalApi.Secrethub.CreateRequest.new(
-          metadata: req_metadata,
-          secret:
-            InternalApi.Secrethub.Secret.new(
-              metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "test"),
-              data:
-                InternalApi.Secrethub.Secret.Data.new(
-                  env_vars: [
-                    InternalApi.Secrethub.Secret.EnvVar.new(name: "", value: "test"),
-                    InternalApi.Secrethub.Secret.EnvVar.new(name: "C-test", value: "test"),
-                    InternalApi.Secrethub.Secret.EnvVar.new(name: "C_test", value: "test")
-                  ]
-                )
-            )
-        )
+      req = %InternalApi.Secrethub.CreateRequest{
+        metadata: req_metadata,
+        secret: %InternalApi.Secrethub.Secret{
+          metadata: %InternalApi.Secrethub.Secret.Metadata{name: "test"},
+          data: %InternalApi.Secrethub.Secret.Data{
+            env_vars: [
+              %InternalApi.Secrethub.Secret.EnvVar{name: "", value: "test"},
+              %InternalApi.Secrethub.Secret.EnvVar{name: "C-test", value: "test"},
+              %InternalApi.Secrethub.Secret.EnvVar{name: "C_test", value: "test"}
+            ]
+          }
+        }
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.create(channel, req, timeout: :infinity)
 
       assert response.metadata.status.code == :FAILED_PRECONDITION
@@ -664,33 +645,30 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "with content too big => it raises an error" do
       req_metadata = req_meta()
 
-      req =
-        InternalApi.Secrethub.CreateRequest.new(
-          metadata: req_metadata,
-          secret:
-            InternalApi.Secrethub.Secret.new(
-              metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "test"),
-              data:
-                InternalApi.Secrethub.Secret.Data.new(
-                  env_vars: [
-                    InternalApi.Secrethub.Secret.EnvVar.new(
-                      name: "A",
-                      value: String.duplicate("x", 1024 * 1024 * 3)
-                    ),
-                    InternalApi.Secrethub.Secret.EnvVar.new(
-                      name: "B",
-                      value: String.duplicate("x", 1024 * 1024 * 3)
-                    ),
-                    InternalApi.Secrethub.Secret.EnvVar.new(
-                      name: "C",
-                      value: String.duplicate("x", 1024 * 1024)
-                    )
-                  ]
-                )
-            )
-        )
+      req = %InternalApi.Secrethub.CreateRequest{
+        metadata: req_metadata,
+        secret: %InternalApi.Secrethub.Secret{
+          metadata: %InternalApi.Secrethub.Secret.Metadata{name: "test"},
+          data: %InternalApi.Secrethub.Secret.Data{
+            env_vars: [
+              %InternalApi.Secrethub.Secret.EnvVar{
+                name: "A",
+                value: String.duplicate("x", 1024 * 1024 * 3)
+              },
+              %InternalApi.Secrethub.Secret.EnvVar{
+                name: "B",
+                value: String.duplicate("x", 1024 * 1024 * 3)
+              },
+              %InternalApi.Secrethub.Secret.EnvVar{
+                name: "C",
+                value: String.duplicate("x", 1024 * 1024)
+              }
+            ]
+          }
+        }
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.create(channel, req, timeout: :infinity)
 
       assert response.metadata.status.code == :FAILED_PRECONDITION
@@ -700,16 +678,15 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "with project allow list" do
       req_metadata = req_meta()
 
-      req =
-        InternalApi.Secrethub.CreateRequest.new(
-          metadata: req_metadata,
-          secret:
-            Support.Factories.InternalApi.with_org_options(
-              Support.Factories.InternalApi.secret("aws-secrets")
-            )
-        )
+      req = %InternalApi.Secrethub.CreateRequest{
+        metadata: req_metadata,
+        secret:
+          Support.Factories.InternalApi.with_org_options(
+            Support.Factories.InternalApi.secret("aws-secrets")
+          )
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.create(channel, req)
 
       assert response.metadata.status.code == :OK
@@ -727,18 +704,17 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "with job debug and attach set to NO" do
       req_metadata = req_meta()
 
-      req =
-        InternalApi.Secrethub.CreateRequest.new(
-          metadata: req_metadata,
-          secret:
-            Support.Factories.InternalApi.with_org_options(
-              Support.Factories.InternalApi.secret("aws-secrets"),
-              debug_access: :JOB_DEBUG_NO,
-              attach_access: :JOB_ATTACH_YES
-            )
-        )
+      req = %InternalApi.Secrethub.CreateRequest{
+        metadata: req_metadata,
+        secret:
+          Support.Factories.InternalApi.with_org_options(
+            Support.Factories.InternalApi.secret("aws-secrets"),
+            debug_access: :JOB_DEBUG_NO,
+            attach_access: :JOB_ATTACH_YES
+          )
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.create(channel, req)
 
       assert response.metadata.status.code == :OK
@@ -760,16 +736,15 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "do not provide id in secret metadata" do
       {:ok, _} = Support.Factories.Secret.create("aws-1", @org_id)
 
-      req =
-        InternalApi.Secrethub.UpdateRequest.new(
-          metadata: req_meta(),
-          secret:
-            Support.Factories.InternalApi.with_org_options(
-              Support.Factories.InternalApi.secret("aws-secrets")
-            )
-        )
+      req = %InternalApi.Secrethub.UpdateRequest{
+        metadata: req_meta(),
+        secret:
+          Support.Factories.InternalApi.with_org_options(
+            Support.Factories.InternalApi.secret("aws-secrets")
+          )
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.update(channel, req)
 
       assert response.metadata.status.code == :FAILED_PRECONDITION
@@ -779,16 +754,15 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "secret that does not exist" do
       {:ok, _} = Support.Factories.Secret.create("aws-1", @org_id)
 
-      req =
-        InternalApi.Secrethub.UpdateRequest.new(
-          metadata: req_meta(),
-          secret:
-            Support.Factories.InternalApi.with_org_options(
-              Support.Factories.InternalApi.secret("aws-secrets", Ecto.UUID.generate())
-            )
-        )
+      req = %InternalApi.Secrethub.UpdateRequest{
+        metadata: req_meta(),
+        secret:
+          Support.Factories.InternalApi.with_org_options(
+            Support.Factories.InternalApi.secret("aws-secrets", Ecto.UUID.generate())
+          )
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.update(channel, req)
 
       assert response.metadata.status.code == :NOT_FOUND
@@ -798,13 +772,12 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "secret update without org_config does not update org_config" do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", @org_id)
 
-      req =
-        InternalApi.Secrethub.UpdateRequest.new(
-          metadata: req_meta(s1.org_id),
-          secret: Support.Factories.InternalApi.secret("aws-secrets", s1.id)
-        )
+      req = %InternalApi.Secrethub.UpdateRequest{
+        metadata: req_meta(s1.org_id),
+        secret: Support.Factories.InternalApi.secret("aws-secrets", s1.id)
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.update(channel, req)
 
       assert response.metadata.status.code == :OK
@@ -820,16 +793,15 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "secret update with org_config" do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", @org_id)
 
-      req =
-        InternalApi.Secrethub.UpdateRequest.new(
-          metadata: req_meta(s1.org_id),
-          secret:
-            Support.Factories.InternalApi.with_org_options(
-              Support.Factories.InternalApi.secret("aws-secrets", s1.id)
-            )
-        )
+      req = %InternalApi.Secrethub.UpdateRequest{
+        metadata: req_meta(s1.org_id),
+        secret:
+          Support.Factories.InternalApi.with_org_options(
+            Support.Factories.InternalApi.secret("aws-secrets", s1.id)
+          )
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.update(channel, req)
 
       assert response.metadata.status.code == :OK
@@ -851,9 +823,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "when the secret exists => it deletes the secret" do
       {:ok, s1} = Support.Factories.Secret.create("aws-1", @org_id)
 
-      req = DestroyRequest.new(metadata: req_meta(s1.org_id), name: "aws-1")
+      req = %DestroyRequest{metadata: req_meta(s1.org_id), name: "aws-1"}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.destroy(channel, req)
 
       assert response.metadata.status.code == :OK
@@ -862,9 +834,9 @@ defmodule Secrethub.InternalGrpcApi.Test do
     end
 
     test "when the secret doesn't exists => it returns not found" do
-      req = DestroyRequest.new(metadata: req_meta(), name: "aws-1")
+      req = %DestroyRequest{metadata: req_meta(), name: "aws-1"}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretService.Stub.destroy(channel, req)
 
       assert response.metadata.status.code == :NOT_FOUND
@@ -879,27 +851,25 @@ defmodule Secrethub.InternalGrpcApi.Test do
       ref_type = "branch"
       git_ref = "refs/heads/main"
 
-      req =
-        GenerateOpenIDConnectTokenRequest.new(
-          org_id: org_id,
-          org_username: "testera",
-          expire_in: 3600,
-          subject:
-            "org:testera:project:#{project_id}:repo:#{repo}:ref_type:#{ref_type}:ref:#{git_ref}",
-          project_id: project_id,
-          workflow_id: Ecto.UUID.generate(),
-          pipeline_id: Ecto.UUID.generate(),
-          job_id: Ecto.UUID.generate(),
-          repository_name: repo,
-          git_ref_type: ref_type,
-          git_ref: git_ref,
-          git_branch_name: "main",
-          repo_slug: "renderedtext/#{repo}",
-          job_type: "pipeline_job",
-          project_name: "my-project"
-        )
+      req = %GenerateOpenIDConnectTokenRequest{
+        org_id: org_id,
+        org_username: "testera",
+        subject:
+          "org:testera:project:#{project_id}:repo:#{repo}:ref_type:#{ref_type}:ref:#{git_ref}",
+        project_id: project_id,
+        workflow_id: Ecto.UUID.generate(),
+        pipeline_id: Ecto.UUID.generate(),
+        job_id: Ecto.UUID.generate(),
+        repository_name: repo,
+        git_ref_type: ref_type,
+        git_ref: git_ref,
+        git_branch_name: "main",
+        repo_slug: "renderedtext/#{repo}",
+        job_type: "pipeline_job",
+        project_name: "my-project"
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       assert {:ok, response} = SecretService.Stub.generate_open_id_connect_token(channel, req)
       assert {true, jwt, _} = Secrethub.OpenIDConnect.JWT.verify(response.token)
@@ -939,27 +909,25 @@ defmodule Secrethub.InternalGrpcApi.Test do
       ref_type = "branch"
       git_ref = "refs/heads/main"
 
-      req =
-        GenerateOpenIDConnectTokenRequest.new(
-          org_id: org_id,
-          org_username: "testera",
-          expire_in: 3600,
-          subject:
-            "org:testera:project:#{project_id}:repo:#{repo}:ref_type:#{ref_type}:ref:#{git_ref}",
-          project_id: project_id,
-          workflow_id: Ecto.UUID.generate(),
-          pipeline_id: Ecto.UUID.generate(),
-          job_id: Ecto.UUID.generate(),
-          git_branch_name: "main",
-          repository_name: repo,
-          git_ref_type: ref_type,
-          git_ref: git_ref,
-          job_type: "debug_job",
-          repo_slug: "renderedtext/front",
-          triggerer: "h:f,i:f"
-        )
+      req = %GenerateOpenIDConnectTokenRequest{
+        org_id: org_id,
+        org_username: "testera",
+        subject:
+          "org:testera:project:#{project_id}:repo:#{repo}:ref_type:#{ref_type}:ref:#{git_ref}",
+        project_id: project_id,
+        workflow_id: Ecto.UUID.generate(),
+        pipeline_id: Ecto.UUID.generate(),
+        job_id: Ecto.UUID.generate(),
+        git_branch_name: "main",
+        repository_name: repo,
+        git_ref_type: ref_type,
+        git_ref: git_ref,
+        job_type: "debug_job",
+        repo_slug: "renderedtext/front",
+        triggerer: "h:f,i:f"
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       assert {:ok, response} = SecretService.Stub.generate_open_id_connect_token(channel, req)
       assert {true, jwt, _} = Secrethub.OpenIDConnect.JWT.verify(response.token)
@@ -1019,27 +987,25 @@ defmodule Secrethub.InternalGrpcApi.Test do
       long_ref = "refs/" <> String.duplicate("feature/super-long:ref/", 12)
       project_id = Ecto.UUID.generate()
 
-      req =
-        GenerateOpenIDConnectTokenRequest.new(
-          org_id: Ecto.UUID.generate(),
-          org_username: long_org,
-          expire_in: 3600,
-          subject:
-            "org:#{long_org}:project:#{project_id}:repo:#{long_repo}:ref_type:branch:ref:#{long_ref}",
-          project_id: project_id,
-          workflow_id: Ecto.UUID.generate(),
-          pipeline_id: Ecto.UUID.generate(),
-          job_id: Ecto.UUID.generate(),
-          git_branch_name: "master",
-          repository_name: long_repo,
-          git_ref_type: "branch",
-          git_ref: long_ref,
-          job_type: "pipeline_job",
-          repo_slug: "renderedtext/front",
-          triggerer: "api"
-        )
+      req = %GenerateOpenIDConnectTokenRequest{
+        org_id: Ecto.UUID.generate(),
+        org_username: long_org,
+        subject:
+          "org:#{long_org}:project:#{project_id}:repo:#{long_repo}:ref_type:branch:ref:#{long_ref}",
+        project_id: project_id,
+        workflow_id: Ecto.UUID.generate(),
+        pipeline_id: Ecto.UUID.generate(),
+        job_id: Ecto.UUID.generate(),
+        git_branch_name: "master",
+        repository_name: long_repo,
+        git_ref_type: "branch",
+        git_ref: long_ref,
+        job_type: "pipeline_job",
+        repo_slug: "renderedtext/front",
+        triggerer: "api"
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       assert {:ok, response} = SecretService.Stub.generate_open_id_connect_token(channel, req)
       assert {true, jwt, _} = Secrethub.OpenIDConnect.JWT.verify(response.token)
@@ -1099,7 +1065,7 @@ defmodule Secrethub.InternalGrpcApi.Test do
       org_id = Ecto.UUID.generate()
       project_id = Ecto.UUID.generate()
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       for {ref_type, expected} <- [
             {"branch", "br"},
@@ -1109,21 +1075,19 @@ defmodule Secrethub.InternalGrpcApi.Test do
             {"custom", "cu"},
             {"", ""}
           ] do
-        req =
-          GenerateOpenIDConnectTokenRequest.new(
-            org_id: org_id,
-            org_username: "organization",
-            expire_in: 3600,
-            subject: "sub",
-            project_id: project_id,
-            workflow_id: Ecto.UUID.generate(),
-            pipeline_id: Ecto.UUID.generate(),
-            job_id: Ecto.UUID.generate(),
-            repository_name: "repository",
-            git_ref_type: ref_type,
-            git_ref: "feature/example",
-            job_type: "pipeline_job"
-          )
+        req = %GenerateOpenIDConnectTokenRequest{
+          org_id: org_id,
+          org_username: "organization",
+          subject: "sub",
+          project_id: project_id,
+          workflow_id: Ecto.UUID.generate(),
+          pipeline_id: Ecto.UUID.generate(),
+          job_id: Ecto.UUID.generate(),
+          repository_name: "repository",
+          git_ref_type: ref_type,
+          git_ref: "feature/example",
+          job_type: "pipeline_job"
+        }
 
         assert {:ok, response} = SecretService.Stub.generate_open_id_connect_token(channel, req)
         assert {true, jwt, _} = Secrethub.OpenIDConnect.JWT.verify(response.token)
@@ -1142,29 +1106,27 @@ defmodule Secrethub.InternalGrpcApi.Test do
       ref_type = "branch"
       git_ref = "refs/heads/master"
 
-      req =
-        GenerateOpenIDConnectTokenRequest.new(
-          org_id: org_id,
-          org_username: "testera",
-          expire_in: 3600,
-          subject:
-            "org:testera:project:#{project_id}:repo:#{repo}:ref_type:#{ref_type}:ref:#{git_ref}",
-          project_id: project_id,
-          workflow_id: Ecto.UUID.generate(),
-          pipeline_id: Ecto.UUID.generate(),
-          job_id: Ecto.UUID.generate(),
-          git_branch_name: "master",
-          repository_name: repo,
-          git_ref_type: ref_type,
-          git_ref: git_ref,
-          job_type: "debug_job",
-          repo_slug: "renderedtext/front",
-          triggerer: "h:f-i:f",
-          project_name: "front"
-        )
+      req = %GenerateOpenIDConnectTokenRequest{
+        org_id: org_id,
+        org_username: "testera",
+        subject:
+          "org:testera:project:#{project_id}:repo:#{repo}:ref_type:#{ref_type}:ref:#{git_ref}",
+        project_id: project_id,
+        workflow_id: Ecto.UUID.generate(),
+        pipeline_id: Ecto.UUID.generate(),
+        job_id: Ecto.UUID.generate(),
+        git_branch_name: "master",
+        repository_name: repo,
+        git_ref_type: ref_type,
+        git_ref: git_ref,
+        job_type: "debug_job",
+        repo_slug: "renderedtext/front",
+        triggerer: "h:f-i:f",
+        project_name: "front"
+      }
 
       with_mock Secrethub, on_prem?: fn -> true end do
-        {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+        {:ok, channel} = Support.Grpc.connect()
         assert {:ok, response} = SecretService.Stub.generate_open_id_connect_token(channel, req)
         assert {true, jwt, _} = Secrethub.OpenIDConnect.JWT.verify(response.token)
 
@@ -1217,19 +1179,17 @@ defmodule Secrethub.InternalGrpcApi.Test do
     test "it includes the kid in the header of the token" do
       org_id = Ecto.UUID.generate()
 
-      req =
-        GenerateOpenIDConnectTokenRequest.new(
-          org_id: org_id,
-          org_username: "testera",
-          expire_in: 3600,
-          subject: "project:front:pipeline:semaphore.yml",
-          project_id: Ecto.UUID.generate(),
-          workflow_id: Ecto.UUID.generate(),
-          pipeline_id: Ecto.UUID.generate(),
-          job_id: Ecto.UUID.generate()
-        )
+      req = %GenerateOpenIDConnectTokenRequest{
+        org_id: org_id,
+        org_username: "testera",
+        subject: "project:front:pipeline:semaphore.yml",
+        project_id: Ecto.UUID.generate(),
+        workflow_id: Ecto.UUID.generate(),
+        pipeline_id: Ecto.UUID.generate(),
+        job_id: Ecto.UUID.generate()
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       assert {:ok, response} = SecretService.Stub.generate_open_id_connect_token(channel, req)
 
@@ -1245,7 +1205,7 @@ defmodule Secrethub.InternalGrpcApi.Test do
     setup do
       org_id = Ecto.UUID.generate()
       project_id = Ecto.UUID.generate()
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       %{org_id: org_id, project_id: project_id, channel: channel}
     end
 
@@ -1254,23 +1214,21 @@ defmodule Secrethub.InternalGrpcApi.Test do
       project_id: project_id,
       channel: channel
     } do
-      claim_config =
-        ClaimConfig.new(
-          name: "custom_claim",
-          description: "Test custom claim",
-          is_active: true,
-          is_mandatory: true,
-          is_aws_tag: false,
-          is_system_claim: true
-        )
+      claim_config = %ClaimConfig{
+        name: "custom_claim",
+        description: "Test custom claim",
+        is_active: true,
+        is_mandatory: true,
+        is_aws_tag: false,
+        is_system_claim: true
+      }
 
-      req =
-        UpdateJWTConfigRequest.new(
-          org_id: org_id,
-          project_id: project_id,
-          claims: [claim_config],
-          is_active: true
-        )
+      req = %UpdateJWTConfigRequest{
+        org_id: org_id,
+        project_id: project_id,
+        claims: [claim_config],
+        is_active: true
+      }
 
       {:ok, response} = SecretService.Stub.update_jwt_config(channel, req)
       assert response.org_id == org_id
@@ -1278,23 +1236,21 @@ defmodule Secrethub.InternalGrpcApi.Test do
     end
 
     test "with empty org_id returns error", %{project_id: project_id, channel: channel} do
-      claim_config =
-        ClaimConfig.new(
-          name: "custom_claim",
-          description: "Test custom claim",
-          is_active: true,
-          is_mandatory: true,
-          is_aws_tag: false,
-          is_system_claim: true
-        )
+      claim_config = %ClaimConfig{
+        name: "custom_claim",
+        description: "Test custom claim",
+        is_active: true,
+        is_mandatory: true,
+        is_aws_tag: false,
+        is_system_claim: true
+      }
 
-      req =
-        UpdateJWTConfigRequest.new(
-          org_id: "",
-          project_id: project_id,
-          claims: [claim_config],
-          is_active: true
-        )
+      req = %UpdateJWTConfigRequest{
+        org_id: "",
+        project_id: project_id,
+        claims: [claim_config],
+        is_active: true
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -1310,23 +1266,21 @@ defmodule Secrethub.InternalGrpcApi.Test do
       channel: channel
     } do
       # First set up a valid config to ensure we're starting clean
-      valid_config =
-        ClaimConfig.new(
-          name: "test_claim",
-          description: "Test claim",
-          is_active: true,
-          is_mandatory: true,
-          is_aws_tag: false,
-          is_system_claim: true
-        )
+      valid_config = %ClaimConfig{
+        name: "test_claim",
+        description: "Test claim",
+        is_active: true,
+        is_mandatory: true,
+        is_aws_tag: false,
+        is_system_claim: true
+      }
 
-      valid_req =
-        UpdateJWTConfigRequest.new(
-          org_id: org_id,
-          project_id: project_id,
-          claims: [valid_config],
-          is_active: true
-        )
+      valid_req = %UpdateJWTConfigRequest{
+        org_id: org_id,
+        project_id: project_id,
+        claims: [valid_config],
+        is_active: true
+      }
 
       {:ok, _} = SecretService.Stub.update_jwt_config(channel, valid_req)
 
@@ -1335,26 +1289,25 @@ defmodule Secrethub.InternalGrpcApi.Test do
         {
           "Test empty name",
           [
-            ClaimConfig.new(
+            %ClaimConfig{
               name: "",
               description: "Test description",
               is_active: true,
               is_mandatory: true,
               is_aws_tag: false,
               is_system_claim: true
-            )
+            }
           ]
         }
       ]
 
       for {test_case, claims} <- invalid_configs do
-        req =
-          UpdateJWTConfigRequest.new(
-            org_id: org_id,
-            project_id: project_id,
-            claims: claims,
-            is_active: true
-          )
+        req = %UpdateJWTConfigRequest{
+          org_id: org_id,
+          project_id: project_id,
+          claims: claims,
+          is_active: true
+        }
 
         {:error, error} = SecretService.Stub.update_jwt_config(channel, req)
 
@@ -1364,11 +1317,10 @@ defmodule Secrethub.InternalGrpcApi.Test do
       end
 
       # Verify the original valid claim is still there and unchanged
-      get_req =
-        GetJWTConfigRequest.new(
-          org_id: org_id,
-          project_id: project_id
-        )
+      get_req = %GetJWTConfigRequest{
+        org_id: org_id,
+        project_id: project_id
+      }
 
       {:ok, response} = SecretService.Stub.get_jwt_config(channel, get_req)
 
@@ -1390,26 +1342,24 @@ defmodule Secrethub.InternalGrpcApi.Test do
     setup do
       org_id = Ecto.UUID.generate()
       project_id = Ecto.UUID.generate()
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       # Set up initial JWT configuration
-      claim_config =
-        ClaimConfig.new(
-          name: "custom_claim",
-          description: "Test custom claim",
-          is_active: true,
-          is_mandatory: true,
-          is_aws_tag: false,
-          is_system_claim: true
-        )
+      claim_config = %ClaimConfig{
+        name: "custom_claim",
+        description: "Test custom claim",
+        is_active: true,
+        is_mandatory: true,
+        is_aws_tag: false,
+        is_system_claim: true
+      }
 
-      update_req =
-        UpdateJWTConfigRequest.new(
-          org_id: org_id,
-          project_id: project_id,
-          claims: [claim_config],
-          is_active: true
-        )
+      update_req = %UpdateJWTConfigRequest{
+        org_id: org_id,
+        project_id: project_id,
+        claims: [claim_config],
+        is_active: true
+      }
 
       {:ok, _} = SecretService.Stub.update_jwt_config(channel, update_req)
 
@@ -1422,11 +1372,10 @@ defmodule Secrethub.InternalGrpcApi.Test do
       channel: channel,
       claim_config: expected_claim
     } do
-      req =
-        GetJWTConfigRequest.new(
-          org_id: org_id,
-          project_id: project_id
-        )
+      req = %GetJWTConfigRequest{
+        org_id: org_id,
+        project_id: project_id
+      }
 
       {:ok, response} = SecretService.Stub.get_jwt_config(channel, req)
 
@@ -1449,33 +1398,31 @@ defmodule Secrethub.InternalGrpcApi.Test do
 
     test "returns org config for non-existent project", %{org_id: org_id, channel: channel} do
       # First create organization configuration
-      org_req =
-        UpdateJWTConfigRequest.new(
-          org_id: org_id,
-          project_id: "",
-          claims: [
-            ClaimConfig.new(
-              name: "custom_claim",
-              description: "Test custom claim",
-              is_active: true,
-              is_mandatory: true,
-              is_aws_tag: false,
-              is_system_claim: true
-            )
-          ],
-          is_active: true
-        )
+      org_req = %UpdateJWTConfigRequest{
+        org_id: org_id,
+        project_id: "",
+        claims: [
+          %ClaimConfig{
+            name: "custom_claim",
+            description: "Test custom claim",
+            is_active: true,
+            is_mandatory: true,
+            is_aws_tag: false,
+            is_system_claim: true
+          }
+        ],
+        is_active: true
+      }
 
       {:ok, _} = SecretService.Stub.update_jwt_config(channel, org_req)
 
       # Now test non-existent project
       non_existent_project = Ecto.UUID.generate()
 
-      req =
-        GetJWTConfigRequest.new(
-          org_id: org_id,
-          project_id: non_existent_project
-        )
+      req = %GetJWTConfigRequest{
+        org_id: org_id,
+        project_id: non_existent_project
+      }
 
       # Since there's no project config, we should get back the org config
       {:ok, response} = SecretService.Stub.get_jwt_config(channel, req)
@@ -1497,14 +1444,13 @@ defmodule Secrethub.InternalGrpcApi.Test do
     end
 
     test ".get_jwt_config returns error for empty org_id" do
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       project_id = Ecto.UUID.generate()
 
-      req =
-        GetJWTConfigRequest.new(
-          org_id: "",
-          project_id: project_id
-        )
+      req = %GetJWTConfigRequest{
+        org_id: "",
+        project_id: project_id
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -1536,8 +1482,8 @@ defmodule Secrethub.InternalGrpcApi.Test do
 
     test "when everything is configured properly then returns the key" do
       copy_key(@valid_key_id)
-      assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
-      assert {:ok, response} = SecretService.Stub.get_key(channel, GetKeyRequest.new())
+      assert {:ok, channel} = Support.Grpc.connect()
+      assert {:ok, response} = SecretService.Stub.get_key(channel, %GetKeyRequest{})
 
       assert %GetKeyResponse{id: "1666780782", key: key} = response
       assert is_binary(key)
@@ -1545,10 +1491,10 @@ defmodule Secrethub.InternalGrpcApi.Test do
 
     test "when something goes wrong then returns the error" do
       copy_key(@invalid_key_id)
-      assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      assert {:ok, channel} = Support.Grpc.connect()
 
       assert {:error, %GRPC.RPCError{status: 13, message: "Cannot fetch key"}} =
-               SecretService.Stub.get_key(channel, GetKeyRequest.new())
+               SecretService.Stub.get_key(channel, %GetKeyRequest{})
     end
 
     defp copy_key(key_id) do

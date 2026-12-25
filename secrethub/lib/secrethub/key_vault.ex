@@ -156,10 +156,16 @@ defmodule Secrethub.KeyVault do
   defp decrypt_rsa(encrypted, private_key) do
     case ExPublicKey.decrypt_private(encrypted, private_key) do
       {:ok, result} -> {:ok, result}
-      {:error, reason} -> wrap_error(:decrypt_rsa, reason)
-      {:error, reason, _st} -> wrap_error(:decrypt_rsa, reason)
+      {:error, reason} -> wrap_error(:decrypt_rsa, decrypt_failed(reason))
+      {:error, reason, _st} -> wrap_error(:decrypt_rsa, decrypt_failed(reason))
     end
   end
+
+  # Newer Erlang versions answer with the place in the C code instead
+  defp decrypt_failed(%ErlangError{original: {:error, _place, _text}}),
+    do: %ErlangError{original: :decrypt_failed}
+
+  defp decrypt_failed(reason), do: reason
 
   def load_private_key(key_id), do: load_key(key_id, :private)
   def load_public_key(key_id), do: load_key(key_id, :public)

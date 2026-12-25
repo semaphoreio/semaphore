@@ -7,7 +7,7 @@ APP_NAME=secrethub
 TMP_REPO_DIR?=/tmp/internal_api
 INTERNAL_API_BRANCH ?= master
 PUBLIC_API_BRANCH ?= master
-PROTOC_TAG=1.12.1-3.17.3-0.7.1
+PROTOC_TAG=1.18.4-otp-27-3.20.3-0.17.1
 
 IN_DOCKER?="true"
 POSTGRES_DB_NAME?="guard"
@@ -69,10 +69,10 @@ db.gen.migration:
 test.ex.setup: export MIX_ENV=test
 test.ex.setup:
 ifeq ($(CI),)
-	docker compose $(DOCKER_COMPOSE_OPTS) run --rm app mix do ecto.create, ecto.migrate
+	docker compose $(DOCKER_COMPOSE_OPTS) run --rm app mix do ecto.create + ecto.migrate
 else
 	$(MAKE) encryptor.run
 	sem-service start postgres 9.6 --db=$(POSTGRES_DB_NAME) --user=$(POSTGRES_DB_USER) --password=$(POSTGRES_DB_PASSWORD)
 	sem-service start rabbitmq 3.8
-	docker run --network host -v $(PWD)/out:/app/out $(CONTAINER_ENV_VARS) $(IMAGE):$(IMAGE_TAG) mix do ecto.create, ecto.migrate
+	docker run --network host -v $(PWD)/out:/app/out $(CONTAINER_ENV_VARS) $(IMAGE):$(IMAGE_TAG) mix do ecto.create + ecto.migrate
 endif

@@ -5,6 +5,11 @@ defmodule Secrethub.Application do
   require Logger
   import Cachex.Spec
 
+  alias Secrethub.Grpc.{ErrorText, ExceptionLog, HealthCheck}
+
+  # The server refuses requests of more than 4 MB by default
+  @max_body_size 16 * 1024 * 1024
+
   def start_internal_grpc?, do: (System.get_env("START_INTERNAL_GRPC_API") || "true") == "true"
   def start_public_grpc?, do: (System.get_env("START_PUBLIC_GRPC_API") || "true") == "true"
 
@@ -25,7 +30,11 @@ defmodule Secrethub.Application do
   def start(_type, _args) do
     stub_external_grpc_apis()
 
-    {:ok, _} = Logger.add_backend(Sentry.LoggerBackend)
+    {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
+
+    # The client writes two lines per call at the debug level
+    Logger.put_application_level(:grpc, :info)
+    ExceptionLog.attach()
 
     provider = Application.fetch_env!(:secrethub, :feature_provider)
     FeatureProvider.init(provider)
@@ -98,7 +107,8 @@ defmodule Secrethub.Application do
         Plug.Cowboy.child_spec(
           scheme: :http,
           plug: Secrethub.OpenIDConnect.HTTPServer,
-          options: [port: port]
+          # The limits for the length of a request line and of a header depend on this buffer
+          options: [port: port, transport_options: [socket_opts: [buffer: 1460]]]
         )
       ]
     else
@@ -107,7 +117,7 @@ defmodule Secrethub.Application do
   end
 
   defp grpc_services do
-    services = [GrpcHealthCheck.Server]
+    services = [HealthCheck]
 
     services =
       services ++
@@ -142,7 +152,19 @@ defmodule Secrethub.Application do
 
       Logger.info("Starting GRPC APIs (#{inspect(services)}) on port #{grpc_port}")
 
-      [{GRPC.Server.Supervisor, {services, grpc_port}}]
+      options = [
+        servers: services,
+        port: grpc_port,
+        start_server: true,
+        max_body_size: @max_body_size,
+        adapter_opts: [
+          max_concurrent_streams: :infinity,
+          stream_handlers: [ErrorText, :grpc_stream_h]
+        ],
+        exception_log_filter: {ExceptionLog, :log_again?}
+      ]
+
+      [{GRPC.Server.Supervisor, options}]
     else
       []
     end

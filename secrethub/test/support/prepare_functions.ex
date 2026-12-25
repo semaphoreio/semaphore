@@ -44,30 +44,26 @@ defmodule Support.PrepareFunctions do
 
       defp prepare_params(ctx) do
         {:ok,
-         params:
-           API.Secret.new(
-             metadata:
-               API.Secret.Metadata.new(
-                 name: "dt.#{ctx.project_id}",
-                 org_id: ctx.org_id,
-                 project_id_or_name: ctx.project_id
-               )
-           ),
-         raw_data:
-           API.Secret.Data.new(
-             env_vars: [
-               API.Secret.EnvVar.new(
-                 name: "ENV_VAR",
-                 value: "value"
-               )
-             ],
-             files: [
-               API.Secret.File.new(
-                 path: "/home/path",
-                 content: "content"
-               )
-             ]
-           )}
+         params: %API.Secret{
+           metadata: %API.Secret.Metadata{
+             name: "dt.#{ctx.project_id}",
+             project_id_or_name: ctx.project_id
+           }
+         },
+         raw_data: %API.Secret.Data{
+           env_vars: [
+             %API.Secret.EnvVar{
+               name: "ENV_VAR",
+               value: "value"
+             }
+           ],
+           files: [
+             %API.Secret.File{
+               path: "/home/path",
+               content: "content"
+             }
+           ]
+         }}
       end
     end
   end

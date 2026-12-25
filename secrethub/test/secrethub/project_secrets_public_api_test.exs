@@ -39,7 +39,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
       assert {:error,
               %GRPC.RPCError{
                 message: "Project level secrets are not enabled for this organization"
-              }} = APIStub.list_secrets(chan(), ListSecretsRequest.new(), options(ctx))
+              }} = APIStub.list_secrets(chan(), %ListSecretsRequest{}, options(ctx))
     end
 
     test "feature enabled, user unauthorized => it returns an error", ctx do
@@ -49,7 +49,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
       assert {:error, %GRPC.RPCError{message: "User is not authorized to perform this operation"}} =
                APIStub.list_secrets(
                  chan(),
-                 ListSecretsRequest.new(project_id_or_name: ctx.project_id),
+                 %ListSecretsRequest{project_id_or_name: ctx.project_id},
                  options(ctx)
                )
     end
@@ -70,7 +70,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
               }} =
                APIStub.list_secrets(
                  chan(),
-                 ListSecretsRequest.new(project_id_or_name: project_id, page_size: 10),
+                 %ListSecretsRequest{project_id_or_name: project_id, page_size: 10},
                  options(ctx)
                )
     end
@@ -92,7 +92,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
               }} =
                APIStub.list_secrets(
                  chan(),
-                 ListSecretsRequest.new(project_id_or_name: ctx.project_name, page_size: 10),
+                 %ListSecretsRequest{project_id_or_name: ctx.project_name, page_size: 10},
                  options(ctx)
                )
     end
@@ -120,7 +120,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
               }} =
                APIStub.list_secrets(
                  chan(),
-                 ListSecretsRequest.new(project_id_or_name: project_id, page_size: 10),
+                 %ListSecretsRequest{project_id_or_name: project_id, page_size: 10},
                  options(ctx)
                )
     end
@@ -140,7 +140,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
       assert {:error,
               %GRPC.RPCError{
                 message: "Project level secrets are not enabled for this organization"
-              }} = APIStub.get_secret(chan(), GetSecretRequest.new(), options(ctx))
+              }} = APIStub.get_secret(chan(), %GetSecretRequest{}, options(ctx))
     end
 
     test "feature enabled, user unauthorized => it returns an error", ctx do
@@ -150,7 +150,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
       assert {:error, %GRPC.RPCError{message: "User is not authorized to perform this operation"}} =
                APIStub.get_secret(
                  chan(),
-                 GetSecretRequest.new(project_id_or_name: ctx.project_id),
+                 %GetSecretRequest{project_id_or_name: ctx.project_id},
                  options(ctx)
                )
     end
@@ -168,10 +168,10 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
               }} =
                APIStub.get_secret(
                  chan(),
-                 GetSecretRequest.new(
+                 %GetSecretRequest{
                    project_id_or_name: ctx.project_id,
                    secret_id_or_name: ctx.secret.name
-                 ),
+                 },
                  options(ctx)
                )
     end
@@ -189,10 +189,10 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
               }} =
                APIStub.get_secret(
                  chan(),
-                 GetSecretRequest.new(
+                 %GetSecretRequest{
                    project_id_or_name: ctx.project_id,
                    secret_id_or_name: ctx.secret.id
-                 ),
+                 },
                  options(ctx)
                )
     end
@@ -210,10 +210,10 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
               }} =
                APIStub.get_secret(
                  chan(),
-                 GetSecretRequest.new(
+                 %GetSecretRequest{
                    project_id_or_name: ctx.project_name,
                    secret_id_or_name: ctx.secret.id
-                 ),
+                 },
                  options(ctx)
                )
     end
@@ -238,10 +238,10 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
               }} =
                APIStub.get_secret(
                  chan(),
-                 GetSecretRequest.new(
+                 %GetSecretRequest{
                    project_id_or_name: ctx.project_id,
                    secret_id_or_name: ctx.secret.name
-                 ),
+                 },
                  options(ctx)
                )
     end
@@ -261,7 +261,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
       assert {:error,
               %GRPC.RPCError{
                 message: "Project level secrets are not enabled for this organization"
-              }} = APIStub.create_secret(chan(), Secret.new(), options(ctx))
+              }} = APIStub.create_secret(chan(), %Secret{}, options(ctx))
     end
 
     test "feature enabled, user unauthorized => it returns an error", ctx do
@@ -269,7 +269,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
       FakeServices.enable_features(["secrets_exposed_content", "project_level_secrets"])
 
       assert {:error, %GRPC.RPCError{message: "User is not authorized to perform this operation"}} =
-               APIStub.create_secret(chan(), Secret.new(), options(ctx))
+               APIStub.create_secret(chan(), %Secret{}, options(ctx))
     end
 
     test "feature enabled, user authorized, provide project name => creates the secret",
@@ -349,7 +349,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
       assert {:error,
               %GRPC.RPCError{
                 message: "Project level secrets are not enabled for this organization"
-              }} = APIStub.update_secret(chan(), UpdateSecretRequest.new(), options(ctx))
+              }} = APIStub.update_secret(chan(), %UpdateSecretRequest{}, options(ctx))
     end
 
     test "feature enabled, user unauthorized => it returns an error", ctx do
@@ -359,7 +359,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
       assert {:error, %GRPC.RPCError{message: "User is not authorized to perform this operation"}} =
                APIStub.update_secret(
                  chan(),
-                 UpdateSecretRequest.new(project_id_or_name: ctx.project_id),
+                 %UpdateSecretRequest{project_id_or_name: ctx.project_id},
                  options(ctx)
                )
     end
@@ -378,11 +378,11 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
               }} =
                APIStub.update_secret(
                  chan(),
-                 UpdateSecretRequest.new(
+                 %UpdateSecretRequest{
                    secret: %{ctx.params | data: ctx.raw_data},
                    project_id_or_name: ctx.project_id,
                    secret_id_or_name: ctx.secret.id
-                 ),
+                 },
                  options(ctx)
                )
     end
@@ -405,11 +405,11 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
               }} =
                APIStub.update_secret(
                  chan(),
-                 UpdateSecretRequest.new(
+                 %UpdateSecretRequest{
                    secret: %{ctx.params | data: ctx.raw_data},
                    project_id_or_name: ctx.project_name,
                    secret_id_or_name: ctx.secret.id
-                 ),
+                 },
                  options(ctx)
                )
     end
@@ -425,11 +425,11 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
               }} =
                APIStub.update_secret(
                  chan(),
-                 UpdateSecretRequest.new(
+                 %UpdateSecretRequest{
                    secret: %{ctx.params | data: ctx.raw_data},
                    project_id_or_name: ctx.project_id,
                    secret_id_or_name: ctx.secret.id
-                 ),
+                 },
                  options(ctx)
                )
     end
@@ -448,7 +448,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
       assert {:error,
               %GRPC.RPCError{
                 message: "Project level secrets are not enabled for this organization"
-              }} = APIStub.delete_secret(chan(), DeleteSecretRequest.new(), options(ctx))
+              }} = APIStub.delete_secret(chan(), %DeleteSecretRequest{}, options(ctx))
     end
 
     test "feature enabled, user unauthorized => it returns an error", ctx do
@@ -462,7 +462,7 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
       assert {:error, %GRPC.RPCError{message: "User is not authorized to perform this operation"}} =
                APIStub.delete_secret(
                  chan(),
-                 DeleteSecretRequest.new(project_id_or_name: ctx.project_id),
+                 %DeleteSecretRequest{project_id_or_name: ctx.project_id},
                  options(ctx)
                )
     end
@@ -478,17 +478,17 @@ defmodule Secrethub.ProjectSecretsPublicApi.Test do
       assert {:ok, %API.Empty{}} =
                APIStub.delete_secret(
                  chan(),
-                 DeleteSecretRequest.new(
+                 %DeleteSecretRequest{
                    project_id_or_name: ctx.project_id,
                    secret_id_or_name: ctx.secret.id
-                 ),
+                 },
                  options(ctx)
                )
     end
   end
 
   defp chan do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     channel
   end
 

@@ -14,7 +14,7 @@ defmodule Secrethub.Utils.Test do
     end
 
     test "without job_debug and job_attach in request" do
-      org_config = InternalApi.Secrethub.Secret.OrgConfig.new(projects_access: :ALL)
+      org_config = %InternalApi.Secrethub.Secret.OrgConfig{projects_access: :ALL}
 
       permissions = Utils.permissions_from_org_config(org_config)
 
@@ -41,7 +41,7 @@ defmodule Secrethub.Utils.Test do
       assert Keyword.get(params, :debug_access) == nil
       assert Keyword.get(params, :attach_access) == nil
 
-      org_cfg = InternalApi.Secrethub.Secret.OrgConfig.new(params)
+      org_cfg = struct!(InternalApi.Secrethub.Secret.OrgConfig, params)
       assert org_cfg.projects_access == :NONE
       assert org_cfg.project_ids == []
       assert org_cfg.debug_access == :JOB_DEBUG_YES
@@ -60,7 +60,7 @@ defmodule Secrethub.Utils.Test do
       assert Keyword.get(params, :debug_access) == :JOB_DEBUG_YES
       assert Keyword.get(params, :attach_access) == :JOB_ATTACH_YES
 
-      org_cfg = InternalApi.Secrethub.Secret.OrgConfig.new(params)
+      org_cfg = struct!(InternalApi.Secrethub.Secret.OrgConfig, params)
       assert org_cfg.projects_access == :NONE
       assert org_cfg.project_ids == []
       assert org_cfg.debug_access == :JOB_DEBUG_YES

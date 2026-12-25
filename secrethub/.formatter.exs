@@ -1,5 +1,5 @@
 [
-  import_deps: [:ecto, :ecto_sql],
+  import_deps: [:ecto, :ecto_sql, :grpc_server, :protobuf],
   inputs: [
     "lib/**/*.{ex,exs}",
     "test/**/*.{ex,exs}",

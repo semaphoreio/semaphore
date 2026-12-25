@@ -1,6 +1,7 @@
 defmodule Secrethub.Auth do
   alias InternalApi.RBAC.ListUserPermissionsRequest
   alias InternalApi.RBAC.RBAC.Stub
+  alias Secrethub.Grpc.Connection
 
   def can_manage?("", _), do: {:error, :permission_denied}
   def can_manage?(nil, _), do: {:error, :permission_denied}
@@ -32,11 +33,12 @@ defmodule Secrethub.Auth do
   end
 
   defp is_authorized?(org_id, user_id, project_id, permission) do
-    req = %ListUserPermissionsRequest{
-      user_id: user_id,
-      org_id: org_id,
-      project_id: project_id
-    }
+    req =
+      %ListUserPermissionsRequest{
+        user_id: user_id,
+        org_id: org_id,
+        project_id: project_id
+      }
 
     case Cachex.fetch(:auth_cache, request_id(req, permission), fn _id ->
            _is_authorized?(req, permission)
@@ -55,16 +57,15 @@ defmodule Secrethub.Auth do
   end
 
   defp _is_authorized?(req, permission) do
-    with {:ok, channel} <-
-           GRPC.Stub.connect(Application.fetch_env!(:secrethub, :rbac_grpc_endpoint)),
-         {:ok, res} <- Stub.list_user_permissions(channel, req, timeout: 30_000) do
+    endpoint = Application.fetch_env!(:secrethub, :rbac_grpc_endpoint)
+    call = fn channel -> Stub.list_user_permissions(channel, req, timeout: 30_000) end
+
+    with {:ok, res} <- Connection.with_channel(endpoint, call) do
       if Enum.member?(res.permissions, permission) do
         {:commit, {:ok, :authorized}}
       else
         {:commit, {:error, :permission_denied}}
       end
-    else
-      e -> e
     end
   end
 

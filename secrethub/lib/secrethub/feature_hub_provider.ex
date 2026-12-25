@@ -7,6 +7,8 @@ defmodule Secrethub.FeatureHubProvider do
     Availability
   }
 
+  alias Secrethub.Grpc.Connection
+
   @impl FeatureProvider.Provider
   def provide_features(org_id, _opts) do
     alias InternalApi.Feature.ListOrganizationFeaturesRequest, as: Request
@@ -17,11 +19,11 @@ defmodule Secrethub.FeatureHubProvider do
 
       {:ok, ep} = Application.fetch_env(:secrethub, :feature_api_endpoint)
 
-      {:ok, ch} = GRPC.Stub.connect(ep)
-
       Logger.debug("Listing features for org #{org_id} from GRPC endpoint #{inspect(ep)}")
 
-      Stub.list_organization_features(ch, req, timeout: 3_000)
+      # No connection raises. Only an answer that is an error counts as no features.
+      ep
+      |> Connection.with_channel!(&Stub.list_organization_features(&1, req, timeout: 3_000))
       |> tap(fn
         {:ok, _res} ->
           Watchman.increment("feature_hub.list_organization_features.success")

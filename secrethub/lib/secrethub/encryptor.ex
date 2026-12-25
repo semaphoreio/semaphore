@@ -13,6 +13,9 @@ defmodule Secrethub.Encryptor do
     DecryptRequest
   }
 
+  alias InternalApi.Encryptor.Encryptor.Stub
+  alias Secrethub.Grpc.Connection
+
   def encrypt_changeset(changeset, params, content_field) do
     if changeset.valid? do
       case Secrethub.Encryptor.encrypt(
@@ -33,16 +36,16 @@ defmodule Secrethub.Encryptor do
 
   def encrypt(raw, associated_data) do
     Watchman.benchmark("secrethub.encryption", fn ->
-      req = %EncryptRequest{
-        raw: raw,
-        associated_data: associated_data
-      }
+      req =
+        %EncryptRequest{
+          raw: raw,
+          associated_data: associated_data
+        }
 
-      with {:ok, channel} <- GRPC.Stub.connect(config!(:url)),
-           {:ok, response} <-
-             InternalApi.Encryptor.Encryptor.Stub.encrypt(channel, req, timeout: 5_000) do
-        {:ok, response.cypher}
-      else
+      case Connection.with_channel(config!(:url), &Stub.encrypt(&1, req, timeout: 5_000)) do
+        {:ok, response} ->
+          {:ok, response.cypher}
+
         e ->
           Watchman.increment("secrethub.encryption.failure")
           Logger.error("Failed to encrypt: #{inspect(e)}")
@@ -96,16 +99,16 @@ defmodule Secrethub.Encryptor do
 
   def decrypt(cypher, associated_data) do
     Watchman.benchmark("secrethub.decryption", fn ->
-      req = %DecryptRequest{
-        cypher: cypher,
-        associated_data: associated_data
-      }
+      req =
+        %DecryptRequest{
+          cypher: cypher,
+          associated_data: associated_data
+        }
 
-      with {:ok, channel} <- GRPC.Stub.connect(config!(:url)),
-           {:ok, response} <-
-             InternalApi.Encryptor.Encryptor.Stub.decrypt(channel, req, timeout: 5_000) do
-        {:ok, response.raw}
-      else
+      case Connection.with_channel(config!(:url), &Stub.decrypt(&1, req, timeout: 5_000)) do
+        {:ok, response} ->
+          {:ok, response.raw}
+
         e ->
           Watchman.increment("secrethub.decryption.failure")
           {:error, e}

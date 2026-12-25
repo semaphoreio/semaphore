@@ -1,3 +1,4 @@
 import Config
 
-config :logger, :console, level: :debug
+config :logger, level: :debug
+config :logger, :default_handler, level: :debug

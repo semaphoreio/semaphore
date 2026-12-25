@@ -1,6 +1,8 @@
 defmodule Secrethub.ProjecthubClient do
   require Logger
 
+  alias Secrethub.Grpc.Connection
+
   defmodule Project do
     defstruct [:id, :name, :org_id]
 
@@ -19,14 +21,15 @@ defmodule Secrethub.ProjecthubClient do
       alias InternalApi.Projecthub.RequestMeta
       alias InternalApi.Projecthub.ProjectService.Stub
 
-      req = %Request{
-        name: project_name,
-        metadata: %RequestMeta{org_id: org_id, user_id: user_id}
-      }
+      req =
+        %Request{
+          name: project_name,
+          metadata: %RequestMeta{org_id: org_id, user_id: user_id}
+        }
 
       with {:ok, endpoint} <- Application.fetch_env(:secrethub, :projecthub_grpc_endpoint),
-           {:ok, channel} <- GRPC.Stub.connect(endpoint),
-           {:ok, res} <- Stub.describe(channel, req, timeout: 30_000) do
+           {:ok, res} <-
+             Connection.with_channel(endpoint, &Stub.describe(&1, req, timeout: 30_000)) do
         if res.metadata.status.code == :OK do
           project = Project.from_api(res.project)
           {:ok, project}
@@ -57,20 +60,17 @@ defmodule Secrethub.ProjecthubClient do
     req = %RequestMeta{org_id: org_id}
     pagination = %PaginationRequest{page: page, page_size: 300}
 
-    list_request = %Request{
-      metadata: req,
-      pagination: pagination
-    }
+    list_request =
+      %Request{
+        metadata: req,
+        pagination: pagination
+      }
 
     with {:ok, endpoint} <- Application.fetch_env(:secrethub, :projecthub_grpc_endpoint),
-         {:ok, channel} <- GRPC.Stub.connect(endpoint) do
-      {:ok, res} =
-        Stub.list(
-          channel,
-          list_request,
-          timeout: 30_000
-        )
-
+         {:ok, res} <-
+           Connection.with_channel(endpoint, fn channel ->
+             {:ok, _} = Stub.list(channel, list_request, timeout: 30_000)
+           end) do
       more_projects = res.projects
 
       total_pages = res.pagination.total_pages

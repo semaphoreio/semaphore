@@ -20,7 +20,7 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
 
     test "when page_size is above limit then raise error" do
       assert_raise GRPC.RPCError, "Page size can't exceed 100", fn ->
-        Actions.list_secrets(API.ListSecretsRequest.new(page_size: 200), nil)
+        Actions.list_secrets(%API.ListSecretsRequest{page_size: 200}, nil)
       end
     end
 
@@ -29,10 +29,10 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                secrets: []
              } =
                Actions.list_secrets(
-                 API.ListSecretsRequest.new(
+                 %API.ListSecretsRequest{
                    page_size: 10,
                    project_id_or_name: Ecto.UUID.generate()
-                 ),
+                 },
                  get_meta(ctx)
                )
     end
@@ -49,10 +49,10 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                ]
              } =
                Actions.list_secrets(
-                 API.ListSecretsRequest.new(
+                 %API.ListSecretsRequest{
                    page_size: 1,
                    project_id_or_name: ctx.project_id
-                 ),
+                 },
                  get_meta(ctx)
                )
     end
@@ -80,10 +80,10 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                ]
              } =
                Actions.list_secrets(
-                 API.ListSecretsRequest.new(
+                 %API.ListSecretsRequest{
                    page_size: 1,
                    project_id_or_name: ctx.project_id
-                 ),
+                 },
                  get_meta(ctx, false)
                )
     end
@@ -98,14 +98,14 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
 
     test "when no data is provided then raises error", ctx do
       assert_raise GRPC.RPCError, "Missing lookup argument", fn ->
-        Actions.get_secret(API.GetSecretRequest.new(), get_meta(ctx))
+        Actions.get_secret(%API.GetSecretRequest{}, get_meta(ctx))
       end
     end
 
     test "when no secret data is provided then raises error", ctx do
       assert_raise GRPC.RPCError, "Missing lookup argument", fn ->
         Actions.get_secret(
-          API.GetSecretRequest.new(project_id_or_name: ctx.project_id),
+          %API.GetSecretRequest{project_id_or_name: ctx.project_id},
           get_meta(ctx)
         )
       end
@@ -114,10 +114,10 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
     test "when no project_id and name provided then raises error", ctx do
       assert_raise GRPC.RPCError, "Missing lookup argument", fn ->
         Actions.get_secret(
-          API.GetSecretRequest.new(
+          %API.GetSecretRequest{
             project_id_or_name: ctx.project_id,
             secret_id_or_name: ""
-          ),
+          },
           get_meta(ctx)
         )
       end
@@ -126,10 +126,10 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
     test "when no project name or id provided then raises error", ctx do
       assert_raise GRPC.RPCError, "Missing lookup argument", fn ->
         Actions.get_secret(
-          API.GetSecretRequest.new(
+          %API.GetSecretRequest{
             project_id_or_name: "",
             secret_id_or_name: ctx.secret.name
-          ),
+          },
           get_meta(ctx)
         )
       end
@@ -144,10 +144,10 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                }
              } =
                Actions.get_secret(
-                 API.GetSecretRequest.new(
+                 %API.GetSecretRequest{
                    secret_id_or_name: ctx.secret.id,
                    project_id_or_name: ctx.project_id
-                 ),
+                 },
                  get_meta(ctx)
                )
     end
@@ -155,10 +155,10 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
     test "when ID does not match then raises error", ctx do
       assert_raise GRPC.RPCError, "secret not found", fn ->
         Actions.get_secret(
-          API.GetSecretRequest.new(
+          %API.GetSecretRequest{
             secret_id_or_name: Ecto.UUID.generate(),
             project_id_or_name: ctx.project_id
-          ),
+          },
           get_meta(ctx)
         )
       end
@@ -167,10 +167,10 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
     test "when name does not match then raises error", ctx do
       assert_raise GRPC.RPCError, "secret not found", fn ->
         Actions.get_secret(
-          API.GetSecretRequest.new(
+          %API.GetSecretRequest{
             secret_id_or_name: "random_name",
             project_id_or_name: ctx.project_id
-          ),
+          },
           get_meta(ctx)
         )
       end
@@ -185,10 +185,10 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                }
              } =
                Actions.get_secret(
-                 API.GetSecretRequest.new(
+                 %API.GetSecretRequest{
                    project_id_or_name: ctx.secret.project_id,
                    secret_id_or_name: ctx.secret.name
-                 ),
+                 },
                  get_meta(ctx)
                )
     end
@@ -213,10 +213,10 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                }
              } =
                Actions.get_secret(
-                 API.GetSecretRequest.new(
+                 %API.GetSecretRequest{
                    secret_id_or_name: ctx.secret.id,
                    project_id_or_name: ctx.project_id
-                 ),
+                 },
                  get_meta(ctx, false)
                )
     end
@@ -232,7 +232,7 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
     test "when payload is invalid then raises error", ctx do
       assert_raise GRPC.RPCError, ~r/can't be blank/, fn ->
         Actions.create_secret(
-          API.Secret.new(%{ctx.params | metadata: %{ctx.params.metadata | name: ""}}),
+          %{ctx.params | metadata: %{ctx.params.metadata | name: ""}},
           get_meta(ctx)
         )
       end
@@ -245,7 +245,7 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                data: ^raw_data
              } =
                Actions.create_secret(
-                 API.Secret.new(%{ctx.params | data: raw_data}),
+                 %{ctx.params | data: raw_data},
                  get_meta(ctx)
                )
 
@@ -271,7 +271,7 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                data: ^return_data
              } =
                Actions.create_secret(
-                 API.Secret.new(%{ctx.params | data: raw_data}),
+                 %{ctx.params | data: raw_data},
                  get_meta(ctx, false)
                )
 
@@ -295,7 +295,7 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
     test "when payload is invalid then raises error", ctx do
       assert_raise GRPC.RPCError, "secret.secret_id_or_name must be provided", fn ->
         Actions.update_secret(
-          API.UpdateSecretRequest.new(
+          %API.UpdateSecretRequest{
             secret: %{
               ctx.params
               | metadata: %{
@@ -304,7 +304,7 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                     name: "SECRET!"
                 }
             }
-          ),
+          },
           get_meta(ctx)
         )
       end
@@ -313,7 +313,7 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
     test "when secret does not exist then raises error", ctx do
       assert_raise GRPC.RPCError, "secret not found", fn ->
         Actions.update_secret(
-          API.UpdateSecretRequest.new(
+          %API.UpdateSecretRequest{
             secret_id_or_name: Ecto.UUID.generate(),
             project_id_or_name: ctx.project_id,
             secret: %{
@@ -324,7 +324,7 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                     name: "some random name"
                 }
             }
-          ),
+          },
           get_meta(ctx)
         )
       end
@@ -342,7 +342,7 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                data: ^data
              } =
                Actions.update_secret(
-                 API.UpdateSecretRequest.new(
+                 %API.UpdateSecretRequest{
                    secret_id_or_name: secret_id,
                    project_id_or_name: project_id,
                    secret: %{
@@ -353,7 +353,7 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
                        },
                        data: ctx.raw_data
                    }
-                 ),
+                 },
                  get_meta(ctx)
                )
     end
@@ -369,17 +369,17 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
 
     test "when payload is missing project_id and name and id then returns error", ctx do
       assert_raise GRPC.RPCError, "Missing lookup argument", fn ->
-        Actions.delete_secret(API.DeleteSecretRequest.new(), get_meta(ctx))
+        Actions.delete_secret(%API.DeleteSecretRequest{}, get_meta(ctx))
       end
     end
 
     test "when secret is missing then returns error", ctx do
       assert_raise GRPC.RPCError, "secret not found", fn ->
         Actions.delete_secret(
-          API.DeleteSecretRequest.new(
+          %API.DeleteSecretRequest{
             project_id_or_name: Ecto.UUID.generate(),
             secret_id_or_name: "some name"
-          ),
+          },
           get_meta(ctx)
         )
       end
@@ -388,10 +388,10 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActionsTest do
     test "when payload is valid then returns the secret", ctx do
       assert %API.Empty{} =
                Actions.delete_secret(
-                 API.DeleteSecretRequest.new(
+                 %API.DeleteSecretRequest{
                    project_id_or_name: ctx.project_id,
                    secret_id_or_name: ctx.secret.name
-                 ),
+                 },
                  get_meta(ctx)
                )
 

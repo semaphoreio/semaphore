@@ -12,7 +12,7 @@ defmodule Secrethub.Workers.OwnerDeletedConsumer.Test do
 
     test "destroys the secret", ctx do
       message =
-        InternalApi.Projecthub.ProjectDeleted.new(project_id: ctx.project_id)
+        %InternalApi.Projecthub.ProjectDeleted{project_id: ctx.project_id}
         |> InternalApi.Projecthub.ProjectDeleted.encode()
 
       OwnerDeletedConsumer.deleted_project(message)
@@ -27,7 +27,7 @@ defmodule Secrethub.Workers.OwnerDeletedConsumer.Test do
 
     test "logs errors and re-raises", ctx do
       message =
-        InternalApi.Projecthub.ProjectDeleted.new(project_id: ctx.project_id)
+        %InternalApi.Projecthub.ProjectDeleted{project_id: ctx.project_id}
         |> InternalApi.Projecthub.ProjectDeleted.encode()
 
       with_mocks([
@@ -49,7 +49,7 @@ defmodule Secrethub.Workers.OwnerDeletedConsumer.Test do
 
     test "destroy all the secrets", ctx do
       message =
-        InternalApi.Organization.OrganizationDeleted.new(org_id: ctx.org_id)
+        %InternalApi.Organization.OrganizationDeleted{org_id: ctx.org_id}
         |> InternalApi.Organization.OrganizationDeleted.encode()
 
       OwnerDeletedConsumer.deleted_organization(message)
@@ -70,7 +70,7 @@ defmodule Secrethub.Workers.OwnerDeletedConsumer.Test do
         ])
 
       message =
-        InternalApi.Projecthub.ProjectDeleted.new(project_id: ctx.project_id, org_id: ctx.org_id)
+        %InternalApi.Projecthub.ProjectDeleted{project_id: ctx.project_id, org_id: ctx.org_id}
         |> InternalApi.Projecthub.ProjectDeleted.encode()
 
       OwnerDeletedConsumer.deleted_project(message)
@@ -93,7 +93,7 @@ defmodule Secrethub.Workers.OwnerDeletedConsumer.Test do
         ])
 
       message =
-        InternalApi.Organization.OrganizationDeleted.new(org_id: ctx.org_id)
+        %InternalApi.Organization.OrganizationDeleted{org_id: ctx.org_id}
         |> InternalApi.Organization.OrganizationDeleted.encode()
 
       OwnerDeletedConsumer.deleted_organization(message)

@@ -29,13 +29,14 @@ defmodule Secrethub.Mixfile do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:plug, "~> 1.13.6"},
-      {:plug_cowboy, "~> 2.5"},
-      {:grpc, "0.5.0-beta.1", override: true},
-      {:grpc_health_check, github: "renderedtext/grpc_health_check", branch: "protobuf_0.7.1"},
-      {:protobuf, "~> 0.7.1"},
-      {:cowboy, "~> 2.9.0", override: true},
-      {:cowlib, "~> 2.11.0", override: true},
+      {:plug, "~> 1.21.0"},
+      {:plug_cowboy, "~> 2.8.1"},
+      {:grpc, "~> 1.1.0"},
+      {:grpc_server, "~> 1.1.0"},
+      {:mint, "~> 1.12"},
+      {:protobuf, "~> 0.17.1"},
+      {:cowboy, "~> 2.21.0"},
+      {:cowlib, "~> 2.22.0"},
       {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1"},
       {:cachex, "~> 3.6.0"},
       {:poison, "~> 5.0"},
@@ -45,20 +46,24 @@ defmodule Secrethub.Mixfile do
       {:ecto_sql, "~> 3.12.1"},
       {:postgrex, "~> 0.20.0"},
       {:fun_registry, github: "renderedtext/fun-registry", ref: "1a00bee", only: [:dev, :test]},
-      {:paginator, "~> 1.1.0"},
+      {:paginator, "~> 1.2.0"},
+      # paginator asks for plug_crypto 1, but works with 2
+      {:plug_crypto, "~> 2.2.1", override: true},
       {:sentry, "~> 8.0.6"},
+      {:logger_backends, "~> 1.0"},
       {:hackney, "1.23.0"},
-      {:sentry_grpc, github: "renderedtext/sentry_grpc"},
+      {:sentry_grpc, github: "renderedtext/sentry_grpc", ref: "83181aa"},
       {:jason, "~> 1.4"},
       {:joken, "~> 2.6.2"},
+      {:jose, "~> 1.11.13"},
       {:junit_formatter, "~> 3.4", only: [:test]},
-      {:google_protos, "~> 0.1.0"},
       #### Audit Logs
-      {:tackle, github: "renderedtext/ex-tackle"},
-      {:amqp, "~> 1.3", override: true},
-      {:jsx, "~> 2.9", override: true},
+      # ex-tackle still asks for amqp 3
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
+      {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       ### linting
-      {:credo, "~> 1.6.5", only: [:dev, :test]},
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:mock, "~> 0.3.9", only: :test},
       {:feature_provider, path: "../feature_provider"},
       {:env_var_policy, path: "../env_var_policy"}

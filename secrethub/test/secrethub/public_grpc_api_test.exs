@@ -39,9 +39,9 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      req = ListSecretsRequest.new()
+      req = %ListSecretsRequest{}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.list_secrets(channel, req, @options)
 
       assert Enum.count(response.secrets) == 2
@@ -55,9 +55,9 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      req = ListSecretsRequest.new()
+      req = %ListSecretsRequest{}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.list_secrets(channel, req, @options)
 
       assert Enum.count(response.secrets) == 2
@@ -71,9 +71,9 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_unauth_user()
 
-      req = ListSecretsRequest.new()
+      req = %ListSecretsRequest{}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:error, response} = SecretsApi.Stub.list_secrets(channel, req, @options)
 
       assert response.message == "Can't list secrets in organization"
@@ -86,24 +86,22 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
-      req =
-        ListSecretsRequest.new(
-          page_size: 2,
-          order: ListSecretsRequest.Order.value(:BY_NAME_ASC)
-        )
+      req = %ListSecretsRequest{
+        page_size: 2,
+        order: ListSecretsRequest.Order.value(:BY_NAME_ASC)
+      }
 
       {:ok, response} = SecretsApi.Stub.list_secrets(channel, req, @options)
 
       assert Enum.map(response.secrets, fn s -> s.metadata.name end) == ["aws-A", "aws-B"]
 
-      req =
-        ListSecretsRequest.new(
-          page_size: 1,
-          order: ListSecretsRequest.Order.value(:BY_NAME_ASC),
-          page_token: response.next_page_token
-        )
+      req = %ListSecretsRequest{
+        page_size: 1,
+        order: ListSecretsRequest.Order.value(:BY_NAME_ASC),
+        page_token: response.next_page_token
+      }
 
       {:ok, response} = SecretsApi.Stub.list_secrets(channel, req, @options)
 
@@ -116,27 +114,25 @@ defmodule Secrethub.PublicGrpcApi.Test do
       {:ok, _} = Support.Factories.Secret.create("aws-A", @org_id)
       {:ok, _} = Support.Factories.Secret.create("aws-B", @org_id)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       FakeServices.stub_auth_user()
 
-      req =
-        ListSecretsRequest.new(
-          page_size: 2,
-          order: ListSecretsRequest.Order.value(:BY_CREATE_TIME_ASC)
-        )
+      req = %ListSecretsRequest{
+        page_size: 2,
+        order: ListSecretsRequest.Order.value(:BY_CREATE_TIME_ASC)
+      }
 
       {:ok, response} = SecretsApi.Stub.list_secrets(channel, req, @options)
 
       assert Enum.map(response.secrets, fn s -> s.metadata.name end) == ["aws-C", "aws-A"]
       assert response.next_page_token != ""
 
-      req =
-        ListSecretsRequest.new(
-          page_size: 2,
-          order: ListSecretsRequest.Order.value(:BY_CREATE_TIME_ASC),
-          page_token: response.next_page_token
-        )
+      req = %ListSecretsRequest{
+        page_size: 2,
+        order: ListSecretsRequest.Order.value(:BY_CREATE_TIME_ASC),
+        page_token: response.next_page_token
+      }
 
       {:ok, response} = SecretsApi.Stub.list_secrets(channel, req, @options)
 
@@ -151,22 +147,21 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      req =
-        ListSecretsRequest.new(
-          page_size: 2,
-          order: ListSecretsRequest.Order.value(:BY_CREATE_TIME_ASC)
-        )
+      req = %ListSecretsRequest{
+        page_size: 2,
+        order: ListSecretsRequest.Order.value(:BY_CREATE_TIME_ASC)
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.list_secrets(channel, req, @options)
 
       assert Enum.map(response.secrets, fn s -> s.metadata.name end) == ["aws-C", "aws-A"]
     end
 
     test "when page_size is not reasonable => raises error" do
-      req = ListSecretsRequest.new(page_size: 100_000)
+      req = %ListSecretsRequest{page_size: 100_000}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:error, response} = SecretsApi.Stub.list_secrets(channel, req, @options)
 
       assert response.message == "Page size can't exceed 100"
@@ -179,9 +174,9 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      req = GetSecretRequest.new(secret_id_or_name: "aws-1")
+      req = %GetSecretRequest{secret_id_or_name: "aws-1"}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.get_secret(channel, req, @options)
 
       assert response.metadata.name == "aws-1"
@@ -194,9 +189,9 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      req = GetSecretRequest.new(secret_id_or_name: s1.id)
+      req = %GetSecretRequest{secret_id_or_name: s1.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.get_secret(channel, req, @options)
 
       assert response.metadata.name == "aws-1"
@@ -211,9 +206,9 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      req = GetSecretRequest.new(secret_id_or_name: s1.id)
+      req = %GetSecretRequest{secret_id_or_name: s1.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.get_secret(channel, req, @options)
 
       assert response.metadata.name == "aws-1"
@@ -226,9 +221,9 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_unauth_user()
 
-      req = GetSecretRequest.new(secret_id_or_name: s1.id)
+      req = %GetSecretRequest{secret_id_or_name: s1.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:error, response} = SecretsApi.Stub.get_secret(channel, req, @options)
 
       assert response.message == "Secret #{s1.id} not found"
@@ -237,9 +232,9 @@ defmodule Secrethub.PublicGrpcApi.Test do
     test "when the secret doesn't exists => it returns status not_found" do
       FakeServices.stub_auth_user()
 
-      req = GetSecretRequest.new(secret_id_or_name: "aws-secrets")
+      req = %GetSecretRequest{secret_id_or_name: "aws-secrets"}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:error, response} = SecretsApi.Stub.get_secret(channel, req, @options)
 
       assert response.message == "Secret aws-secrets not found"
@@ -253,9 +248,9 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      req = GetSecretRequest.new(secret_id_or_name: "aws-1")
+      req = %GetSecretRequest{secret_id_or_name: "aws-1"}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.get_secret(channel, req, @options)
 
       assert response.metadata.name == "aws-1"
@@ -270,7 +265,7 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.create_secret(channel, req, @options)
 
       {:ok, secret} = Secrethub.Secret.find_by_name(@org_id, "aws-1")
@@ -285,7 +280,7 @@ defmodule Secrethub.PublicGrpcApi.Test do
       FakeServices.enable_features([])
       FakeServices.stub_auth_user()
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.create_secret(channel, req, @options)
 
       {:ok, secret} = Secrethub.Secret.find_by_name(@org_id, "aws-1")
@@ -301,7 +296,7 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       assert {:ok, _} = SecretsApi.Stub.create_secret(channel, req1, @options)
 
@@ -315,7 +310,7 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       {:error, error} = SecretsApi.Stub.create_secret(channel, req, @options)
 
@@ -327,7 +322,7 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       {:error, error} = SecretsApi.Stub.create_secret(channel, req, @options)
 
@@ -343,7 +338,7 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_unauth_user()
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       {:error, error} = SecretsApi.Stub.create_secret(channel, req, @options)
 
@@ -352,23 +347,21 @@ defmodule Secrethub.PublicGrpcApi.Test do
     end
 
     test "when there are empty values => raises error" do
-      req =
-        Semaphore.Secrets.V1beta.Secret.new(
-          metadata: Secret.Metadata.new(name: "aws-1"),
-          data:
-            Secret.Data.new(
-              env_vars: [
-                Secret.EnvVar.new(name: "A", value: "")
-              ],
-              files: [
-                Secret.File.new(path: "asd", content: "xyz")
-              ]
-            )
-        )
+      req = %Semaphore.Secrets.V1beta.Secret{
+        metadata: %Secret.Metadata{name: "aws-1"},
+        data: %Secret.Data{
+          env_vars: [
+            %Secret.EnvVar{name: "A", value: ""}
+          ],
+          files: [
+            %Secret.File{path: "asd", content: "xyz"}
+          ]
+        }
+      }
 
       FakeServices.stub_auth_user()
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       {:error, %GRPC.RPCError{message: message, status: status}} =
         SecretsApi.Stub.create_secret(channel, req, @options)
@@ -389,7 +382,7 @@ defmodule Secrethub.PublicGrpcApi.Test do
         "project_level_secrets"
       ])
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.create_secret(channel, req, @options)
 
       {:ok, secret} = Secrethub.Secret.find_by_name(@org_id, "aws-1")
@@ -413,7 +406,7 @@ defmodule Secrethub.PublicGrpcApi.Test do
         "project_level_secrets"
       ])
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.create_secret(channel, req, @options)
 
       {:ok, secret} = Secrethub.Secret.find_by_name(@org_id, "aws-1")
@@ -421,7 +414,7 @@ defmodule Secrethub.PublicGrpcApi.Test do
       assert response.metadata.name == secret.name
       assert response.metadata.id == secret.id
       assert response.data == req.data
-      assert response.org_config == Semaphore.Secrets.V1beta.Secret.OrgConfig.new()
+      assert response.org_config == %Semaphore.Secrets.V1beta.Secret.OrgConfig{}
       FakeServices.enable_features([])
     end
   end
@@ -432,22 +425,19 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_auth_user()
 
-      req =
-        UpdateSecretRequest.new(
-          secret_id_or_name: s1.name,
-          secret:
-            Secret.new(
-              metadata: Secret.Metadata.new(name: "new-name"),
-              data:
-                Secret.Data.new(
-                  env_vars: [
-                    Secret.EnvVar.new(name: "A", value: "B")
-                  ]
-                )
-            )
-        )
+      req = %UpdateSecretRequest{
+        secret_id_or_name: s1.name,
+        secret: %Secret{
+          metadata: %Secret.Metadata{name: "new-name"},
+          data: %Secret.Data{
+            env_vars: [
+              %Secret.EnvVar{name: "A", value: "B"}
+            ]
+          }
+        }
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.update_secret(channel, req, @options)
 
       {:ok, secret} = Secrethub.Secret.find_by_name(@org_id, req.secret.metadata.name)
@@ -466,39 +456,34 @@ defmodule Secrethub.PublicGrpcApi.Test do
       {:ok, secret} = Support.Factories.Secret.insert("a/b/c/d", @org_id)
       FakeServices.stub_auth_user()
 
-      req =
-        UpdateSecretRequest.new(
-          secret_id_or_name: secret.name,
-          secret:
-            Secret.new(
-              metadata: Secret.Metadata.new(name: "a/b/c/d"),
-              data: Secret.Data.new(env_vars: [])
-            )
-        )
+      req = %UpdateSecretRequest{
+        secret_id_or_name: secret.name,
+        secret: %Secret{
+          metadata: %Secret.Metadata{name: "a/b/c/d"},
+          data: %Secret.Data{env_vars: []}
+        }
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, _} = SecretsApi.Stub.update_secret(channel, req, @options)
     end
 
     test "when the secret is not found => returns not found" do
       FakeServices.stub_auth_user()
 
-      req =
-        UpdateSecretRequest.new(
-          secret_id_or_name: "AAA",
-          secret:
-            Secret.new(
-              metadata: Secret.Metadata.new(name: "AAA"),
-              data:
-                Secret.Data.new(
-                  env_vars: [
-                    Secret.EnvVar.new(name: "A", value: "B")
-                  ]
-                )
-            )
-        )
+      req = %UpdateSecretRequest{
+        secret_id_or_name: "AAA",
+        secret: %Secret{
+          metadata: %Secret.Metadata{name: "AAA"},
+          data: %Secret.Data{
+            env_vars: [
+              %Secret.EnvVar{name: "A", value: "B"}
+            ]
+          }
+        }
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:error, response} = SecretsApi.Stub.update_secret(channel, req, @options)
 
       assert response.message == "Secret AAA not found"
@@ -509,22 +494,19 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       FakeServices.stub_unauth_user()
 
-      req =
-        UpdateSecretRequest.new(
-          secret_id_or_name: "aws-1",
-          secret:
-            Secret.new(
-              metadata: Secret.Metadata.new(name: "AAA"),
-              data:
-                Secret.Data.new(
-                  env_vars: [
-                    Secret.EnvVar.new(name: "A", value: "B")
-                  ]
-                )
-            )
-        )
+      req = %UpdateSecretRequest{
+        secret_id_or_name: "aws-1",
+        secret: %Secret{
+          metadata: %Secret.Metadata{name: "AAA"},
+          data: %Secret.Data{
+            env_vars: [
+              %Secret.EnvVar{name: "A", value: "B"}
+            ]
+          }
+        }
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:error, response} = SecretsApi.Stub.update_secret(channel, req, @options)
 
       assert response.message == "Secret aws-1 not found"
@@ -541,29 +523,24 @@ defmodule Secrethub.PublicGrpcApi.Test do
         "project_level_secrets"
       ])
 
-      req =
-        UpdateSecretRequest.new(
-          secret_id_or_name: s1.name,
-          secret:
-            Secret.new(
-              metadata: Secret.Metadata.new(name: "new-name"),
-              data:
-                Secret.Data.new(
-                  env_vars: [
-                    Secret.EnvVar.new(name: "A", value: "B")
-                  ]
-                ),
-              org_config:
-                Secret.OrgConfig.new(
-                  projects_access: :ALLOWED,
-                  projects_ids: ["project-1", "project-2"],
-                  debug_access: :JOB_DEBUG_YES,
-                  attach_access: :JOB_ATTACH_YES
-                )
-            )
-        )
+      req = %UpdateSecretRequest{
+        secret_id_or_name: s1.name,
+        secret: %Secret{
+          metadata: %Secret.Metadata{name: "new-name"},
+          data: %Secret.Data{
+            env_vars: [
+              %Secret.EnvVar{name: "A", value: "B"}
+            ]
+          },
+          org_config: %Secret.OrgConfig{
+            projects_access: :ALLOWED,
+            debug_access: :JOB_DEBUG_YES,
+            attach_access: :JOB_ATTACH_YES
+          }
+        }
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, _} = SecretsApi.Stub.update_secret(channel, req, @options)
 
       {:ok, secret} = Secrethub.Secret.find_by_name(@org_id, req.secret.metadata.name)
@@ -587,29 +564,24 @@ defmodule Secrethub.PublicGrpcApi.Test do
         "project_level_secrets"
       ])
 
-      req =
-        UpdateSecretRequest.new(
-          secret_id_or_name: s1.name,
-          secret:
-            Secret.new(
-              metadata: Secret.Metadata.new(name: "new-name"),
-              data:
-                Secret.Data.new(
-                  env_vars: [
-                    Secret.EnvVar.new(name: "A", value: "B")
-                  ]
-                ),
-              org_config:
-                Secret.OrgConfig.new(
-                  projects_access: :ALLOWED,
-                  projects_ids: ["project-1", "project-2"],
-                  debug_access: :JOB_DEBUG_YES,
-                  attach_access: :JOB_ATTACH_YES
-                )
-            )
-        )
+      req = %UpdateSecretRequest{
+        secret_id_or_name: s1.name,
+        secret: %Secret{
+          metadata: %Secret.Metadata{name: "new-name"},
+          data: %Secret.Data{
+            env_vars: [
+              %Secret.EnvVar{name: "A", value: "B"}
+            ]
+          },
+          org_config: %Secret.OrgConfig{
+            projects_access: :ALLOWED,
+            debug_access: :JOB_DEBUG_YES,
+            attach_access: :JOB_ATTACH_YES
+          }
+        }
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, _} = SecretsApi.Stub.update_secret(channel, req, @options)
 
       {:ok, secret} = Secrethub.Secret.find_by_name(@org_id, req.secret.metadata.name)
@@ -627,29 +599,24 @@ defmodule Secrethub.PublicGrpcApi.Test do
       FakeServices.stub_auth_user([:ManageSecrets])
       FakeServices.enable_features([])
 
-      req =
-        UpdateSecretRequest.new(
-          secret_id_or_name: s1.name,
-          secret:
-            Secret.new(
-              metadata: Secret.Metadata.new(name: "new-name"),
-              data:
-                Secret.Data.new(
-                  env_vars: [
-                    Secret.EnvVar.new(name: "A", value: "B")
-                  ]
-                ),
-              org_config:
-                Secret.OrgConfig.new(
-                  projects_access: :ALLOWED,
-                  projects_ids: ["project-1", "project-2"],
-                  debug_access: :JOB_DEBUG_YES,
-                  attach_access: :JOB_ATTACH_YES
-                )
-            )
-        )
+      req = %UpdateSecretRequest{
+        secret_id_or_name: s1.name,
+        secret: %Secret{
+          metadata: %Secret.Metadata{name: "new-name"},
+          data: %Secret.Data{
+            env_vars: [
+              %Secret.EnvVar{name: "A", value: "B"}
+            ]
+          },
+          org_config: %Secret.OrgConfig{
+            projects_access: :ALLOWED,
+            debug_access: :JOB_DEBUG_YES,
+            attach_access: :JOB_ATTACH_YES
+          }
+        }
+      }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:error, response} = SecretsApi.Stub.update_secret(channel, req, @options)
 
       assert "Secret can not be updated with API" == response.message
@@ -664,21 +631,21 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       assert {:ok, _} = Secrethub.Secret.find_by_name(@org_id, "aws-1")
 
-      req = DeleteSecretRequest.new(secret_id_or_name: "aws-1")
+      req = %DeleteSecretRequest{secret_id_or_name: "aws-1"}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = SecretsApi.Stub.delete_secret(channel, req, @options)
 
-      assert response == Empty.new()
+      assert response == %Empty{}
       assert {:error, :not_found} = Secrethub.Secret.find_by_name(@org_id, "aws-1")
     end
 
     test "when secret doens't exists => it returns not found" do
       FakeServices.stub_auth_user()
 
-      req = DeleteSecretRequest.new(secret_id_or_name: "aws-1")
+      req = %DeleteSecretRequest{secret_id_or_name: "aws-1"}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:error, response} = SecretsApi.Stub.delete_secret(channel, req, @options)
 
       assert response.message == "Secret aws-1 not found"
@@ -691,9 +658,9 @@ defmodule Secrethub.PublicGrpcApi.Test do
 
       assert {:ok, _} = Secrethub.Secret.find_by_name(@org_id, "aws-1")
 
-      req = DeleteSecretRequest.new(secret_id_or_name: "aws-1")
+      req = %DeleteSecretRequest{secret_id_or_name: "aws-1"}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       {:error, response} = SecretsApi.Stub.delete_secret(channel, req, @options)
 
       assert response.message == "Secret aws-1 not found"

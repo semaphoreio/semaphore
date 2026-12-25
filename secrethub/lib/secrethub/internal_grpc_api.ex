@@ -593,17 +593,18 @@ defmodule Secrethub.InternalGrpcApi do
     org_config_params = Secrethub.Utils.to_org_config_params(secret)
 
     %Secret{
-      metadata: %Secret.Metadata{
-        id: secret.id,
-        name: secret.name,
-        description: secret.description,
-        org_id: secret.org_id,
-        created_at: timestamp(secret.inserted_at),
-        updated_at: timestamp(secret.updated_at),
-        checkout_at: timestamp(secret.used_at),
-        created_by: secret.created_by,
-        updated_by: secret.created_by
-      },
+      metadata:
+        %Secret.Metadata{
+          id: secret.id,
+          name: secret.name,
+          description: secret.description,
+          org_id: secret.org_id,
+          created_at: timestamp(secret.inserted_at),
+          updated_at: timestamp(secret.updated_at),
+          checkout_at: timestamp(secret.used_at),
+          created_by: secret.created_by,
+          updated_by: secret.created_by
+        },
       data: serialize_data(secret, ignore_contents?),
       org_config: struct!(Secret.OrgConfig, org_config_params)
     }
@@ -629,9 +630,10 @@ defmodule Secrethub.InternalGrpcApi do
   defp timestamp(nil), do: %Google.Protobuf.Timestamp{}
 
   defp timestamp(time),
-    do: %Google.Protobuf.Timestamp{
-      seconds: DateTime.from_naive!(time, "Etc/UTC") |> DateTime.to_unix()
-    }
+    do:
+      %Google.Protobuf.Timestamp{
+        seconds: DateTime.from_naive!(time, "Etc/UTC") |> DateTime.to_unix()
+      }
 
   defp observe(action_name, level, f) do
     Watchman.benchmark(observe_name(action_name, "duration", level), fn ->

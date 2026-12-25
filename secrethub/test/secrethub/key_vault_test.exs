@@ -155,10 +155,12 @@ defmodule Secrethub.KeyVaultTest do
   end
 
   defp prepare_data(_ctx) do
-    secret_data =
-      ModelFactory.prepare_content_params()
-      |> Map.to_list()
-      |> API.Secret.Data.new()
+    content = ModelFactory.prepare_content_params()
+
+    secret_data = %API.Secret.Data{
+      env_vars: Enum.map(content.env_vars, &struct!(API.Secret.EnvVar, &1)),
+      files: Enum.map(content.files, &struct!(API.Secret.File, &1))
+    }
 
     {:ok, raw_data: secret_data}
   end

@@ -100,7 +100,7 @@ defmodule Secrethub.DeploymentTargets.MapperTest do
              |> Mapper.decode()
              |> Map.has_key?(:dt_id)
 
-      refute %{ctx.params | dt_config: API.Secret.DTConfig.new()}
+      refute %{ctx.params | dt_config: %API.Secret.DTConfig{}}
              |> Mapper.decode()
              |> Map.has_key?(:dt_id)
     end
@@ -110,11 +110,11 @@ defmodule Secrethub.DeploymentTargets.MapperTest do
              |> Mapper.decode()
              |> Map.has_key?(:content)
 
-      assert %{ctx.params | data: API.Secret.Data.new()}
+      assert %{ctx.params | data: %API.Secret.Data{}}
              |> Mapper.decode()
              |> Map.has_key?(:content)
 
-      assert %{ctx.params | data: API.Secret.Data.new()}
+      assert %{ctx.params | data: %API.Secret.Data{}}
              |> Mapper.decode()
              |> Map.get(:content)
              |> Map.values()
@@ -184,45 +184,41 @@ defmodule Secrethub.DeploymentTargets.MapperTest do
 
   defp prepare_params(ctx) do
     {:ok,
-     params:
-       API.Secret.new(
-         metadata:
-           API.Secret.Metadata.new(
-             id: Ecto.UUID.generate(),
-             name: "dt.#{ctx.dt_id}",
-             org_id: ctx.org_id,
-             level: :DEPLOYMENT_TARGET,
-             created_by: ctx.user_id,
-             updated_by: Ecto.UUID.generate(),
-             last_checkout:
-               API.CheckoutMetadata.new(
-                 job_id: Ecto.UUID.generate(),
-                 pipeline_id: Ecto.UUID.generate(),
-                 workflow_id: Ecto.UUID.generate(),
-                 hook_id: Ecto.UUID.generate(),
-                 project_id: Ecto.UUID.generate(),
-                 user_id: Ecto.UUID.generate()
-               ),
-             created_at: Google.Protobuf.Timestamp.new(seconds: ctx.epoch),
-             updated_at: Google.Protobuf.Timestamp.new(seconds: ctx.epoch),
-             checkout_at: Google.Protobuf.Timestamp.new(seconds: ctx.epoch)
-           ),
-         data:
-           API.Secret.Data.new(
-             env_vars: [
-               API.Secret.EnvVar.new(
-                 name: "ENV_VAR",
-                 value: "value"
-               )
-             ],
-             files: [
-               API.Secret.File.new(
-                 path: "/home/path",
-                 content: "content"
-               )
-             ]
-           ),
-         dt_config: API.Secret.DTConfig.new(deployment_target_id: ctx.dt_id)
-       )}
+     params: %API.Secret{
+       metadata: %API.Secret.Metadata{
+         id: Ecto.UUID.generate(),
+         name: "dt.#{ctx.dt_id}",
+         org_id: ctx.org_id,
+         level: :DEPLOYMENT_TARGET,
+         created_by: ctx.user_id,
+         updated_by: Ecto.UUID.generate(),
+         last_checkout: %API.CheckoutMetadata{
+           job_id: Ecto.UUID.generate(),
+           pipeline_id: Ecto.UUID.generate(),
+           workflow_id: Ecto.UUID.generate(),
+           hook_id: Ecto.UUID.generate(),
+           project_id: Ecto.UUID.generate(),
+           user_id: Ecto.UUID.generate()
+         },
+         created_at: %Google.Protobuf.Timestamp{seconds: ctx.epoch},
+         updated_at: %Google.Protobuf.Timestamp{seconds: ctx.epoch},
+         checkout_at: %Google.Protobuf.Timestamp{seconds: ctx.epoch}
+       },
+       data: %API.Secret.Data{
+         env_vars: [
+           %API.Secret.EnvVar{
+             name: "ENV_VAR",
+             value: "value"
+           }
+         ],
+         files: [
+           %API.Secret.File{
+             path: "/home/path",
+             content: "content"
+           }
+         ]
+       },
+       dt_config: %API.Secret.DTConfig{deployment_target_id: ctx.dt_id}
+     }}
   end
 end
