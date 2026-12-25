@@ -125,6 +125,17 @@ defmodule Rbac.ServiceCallsTest do
       assert log =~ ~s(name: "Žar")
       refute log =~ "__protobuf__"
     end
+
+    test "the log of a refused change has the status and the text of the error" do
+      GrpcMock.stub(OrganizationMock, :update, fn _, _ ->
+        raise GRPC.RPCError, status: :invalid_argument, message: "no"
+      end)
+
+      organization = %Organization.Organization{org_id: "o"}
+      log = capture_log(fn -> Api.Organization.update(organization) end)
+
+      assert log =~ ~s(response: {:error, %GRPC.RPCError{status: 3, message: "no"}})
+    end
   end
 
   describe "projects" do
