@@ -95,6 +95,8 @@ The server dials internal gRPC services based on environment variables. Deployme
 | Audit event publishing toggle | `AUDIT_LOGGING` (default `true`) |
 | Dial timeout | `MCP_GRPC_DIAL_TIMEOUT` (default `5s`) |
 | Call timeout | `MCP_GRPC_CALL_TIMEOUT` (default `15s`) |
+| Parallel self-hosted log downloads per pod | `MCP_LOG_DOWNLOADS_PER_POD` (default `4`) |
+| Parallel self-hosted log downloads per user, in each pod | `MCP_LOG_DOWNLOADS_PER_USER` (default `2`) |
 
 Hosted jobs require `loghub` to be reachable. Self-hosted jobs require `loghub2`. Missing endpoints yield structured MCP errors from the relevant tools.
 
