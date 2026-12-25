@@ -14,10 +14,37 @@ endif
 
 APP_NAME=github_hooks
 
-# Pin the dependency-scan image to the app's Ruby line: the floating ruby:3
-# tag moved to 3.4, whose toolchain cannot compile the forked grpc gem's
-# native extension during the scan's bundle install.
-SECURITY_TOOLBOX_RUBY_IMAGE=registry.semaphoreci.com/ruby:3.3
+# Keep the scan image on the app's Ruby line: the scan reuses the compiled grpc gem.
+SECURITY_TOOLBOX_RUBY_IMAGE=registry.semaphoreci.com/ruby:4.0
+
+# On CI the compiled grpc gem is pulled from its own image instead of being
+# recompiled. The tag hashes the Dockerfile stages and the Gemfile that build it.
+GRPC_IMAGE_TAG=$(shell sed '/^FROM $${GRPC_GEM} AS grpc$$/,$$d' Dockerfile | cat - docker/grpc.Gemfile | git hash-object --stdin | cut -c 1-12)-$(shell uname -m)
+GRPC_IMAGE=$(REGISTRY_HOST)/$(APP_NAME)/grpc:$(GRPC_IMAGE_TAG)
+GRPC_BUNDLE_DIR?=/tmp/github-hooks-grpc-bundle
+
+# NO_BUILD_CACHE marks production and release builds: they compile grpc from
+# source and must never take a prebuilt binary from a registry.
+ifneq ($(CI),)
+ifneq ($(NO_BUILD_CACHE),true)
+DOCKER_BUILD_OPTS=--build-arg GRPC_GEM=$(GRPC_IMAGE)
+build: grpc.image
+endif
+endif
+
+.PHONY: grpc.image
+grpc.image:
+	docker pull $(GRPC_IMAGE) || $(MAKE) grpc.image.build
+
+# Pull again before pushing: if a parallel job published the tag first, use its image.
+.PHONY: grpc.image.build
+grpc.image.build:
+	docker build -f Dockerfile --target grpc-bundle --progress $(DOCKER_BUILD_PROGRESS) --build-arg APP_NAME=$(APP_NAME) -t $(GRPC_IMAGE) $(DOCKER_BUILD_PATH)
+	docker pull $(GRPC_IMAGE) || docker push $(GRPC_IMAGE) || echo "WARNING: could not push $(GRPC_IMAGE), later jobs will compile grpc again"
+
+.PHONY: test.grpc.image
+test.grpc.image:
+	./docker/grpc_image_test.sh
 
 POSTGRES_DB_NAME="front"
 POSTGRES_DB_USER?="postgres"
@@ -96,8 +123,16 @@ endif
 check.ruby.code:
 	$(MAKE) check.code LANGUAGE=ruby
 
+ifeq ($(CI),)
 check.ruby.deps:
 	$(MAKE) check.deps LANGUAGE=ruby CHECK_DEPS_OPTS="-w app,rt-watchman,grpc"
+else
+# The license check installs the whole bundle, so give it the compiled grpc gem.
+check.ruby.deps: grpc.image
+	docker build -f Dockerfile --target grpc --build-arg GRPC_GEM=$(GRPC_IMAGE) --output $(GRPC_BUNDLE_DIR) $(DOCKER_BUILD_PATH)
+	$(MAKE) check.deps LANGUAGE=ruby CHECK_DEPS_OPTS="-w app,rt-watchman,grpc" \
+		CHECK_DEPS_DOCKER_OPTS="-v $$(ls -d $(GRPC_BUNDLE_DIR)/app/vendor/bundle/ruby/*):/usr/local/bundle"
+endif
 
 pb.gen:
 	bash ./protobuffer/regenerate.sh
