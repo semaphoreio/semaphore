@@ -34,7 +34,7 @@ defmodule Audit.Application do
     ]
 
     children = [
-      {{Audit.Repo, []}, true},
+      {repo(), true},
       {Supervisor.child_spec({Cachex, :feature_provider_cache}, id: :feature_provider_cache),
        true},
       {provider, System.get_env("FEATURE_YAML_PATH") != nil},
@@ -49,6 +49,10 @@ defmodule Audit.Application do
     opts = [strategy: :one_for_one, name: Audit.Supervisor, max_restarts: 1000]
     Supervisor.start_link(children, opts)
   end
+
+  # The pool would close its connections one by one, after the cache has stopped. A message still in
+  # progress would then find no cache and be confirmed without being stored.
+  defp repo, do: Supervisor.child_spec({Audit.Repo, []}, shutdown: :brutal_kill)
 
   defp grpc_services(:test),
     do: [
