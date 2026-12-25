@@ -26,7 +26,7 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
 
     case DeploymentQueries.find_by_project_and_name(request.project_id, request.target_name) do
       {:ok, deployment = %Deployment{}} ->
-        API.DescribeResponse.new(target: target_from_model(deployment))
+        %API.DescribeResponse{target: target_from_model(deployment)}
 
       {:error, :not_found} ->
         raise GRPC.RPCError, status: GRPC.Status.not_found(), message: "Not found"
@@ -36,7 +36,7 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
   def describe(request = %API.DescribeRequest{}, _stream) do
     case DeploymentQueries.find_by_id(request.target_id) do
       {:ok, deployment = %Deployment{}} ->
-        API.DescribeResponse.new(target: target_from_model(deployment))
+        %API.DescribeResponse{target: target_from_model(deployment)}
 
       {:error, :not_found} ->
         raise GRPC.RPCError, status: GRPC.Status.not_found(), message: "Not found"
@@ -71,7 +71,7 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
         {:error, {reason, _metadata}} -> reason
       end
 
-    API.VerifyResponse.new(status: status)
+    %API.VerifyResponse{status: status}
   end
 
   def history(request = %API.HistoryRequest{}, _stream) do
@@ -94,11 +94,11 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
 
     extra = %{deployment: deployment, requester_id: request.requester_id}
 
-    API.HistoryResponse.new(
+    %API.HistoryResponse{
       deployments: Enum.into(history_page.results, [], &deployment_from_model(&1, extra)),
       cursor_before: history_page.cursor_before || 0,
       cursor_after: history_page.cursor_after || 0
-    )
+    }
   end
 
   def list(request = %API.ListRequest{}, _stream) do
@@ -112,7 +112,7 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
       role_assignments: fetch_role_assignments(targets, request.requester_id)
     }
 
-    API.ListResponse.new(targets: Enum.map(targets, &target_from_model(&1, extra)))
+    %API.ListResponse{targets: Enum.map(targets, &target_from_model(&1, extra))}
   end
 
   def cordon(request = %API.CordonRequest{target_id: target_id}, _stream) do
@@ -121,7 +121,7 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
 
     with {:ok, deployment} <- DeploymentQueries.find_by_id(target_id),
          {:ok, deployment} <- DeploymentQueries.cordon(deployment, request.cordoned) do
-      API.CordonResponse.new(target_id: deployment.id, cordoned: deployment.cordoned)
+      %API.CordonResponse{target_id: deployment.id, cordoned: deployment.cordoned}
     else
       {:error, :not_found} ->
         raise_error(:not_found, "Target not found: #{target_id}")
@@ -159,11 +159,11 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
              to_secret_params(request)
            ),
          {:ok, _pid} <- Supervisor.start_worker(deployment.id) do
-      API.CreateResponse.new(target: target_from_model(deployment))
+      %API.CreateResponse{target: target_from_model(deployment)}
     else
       {:error, {:already_done, deployment = %Deployment{}}} ->
         Supervisor.start_worker(deployment.id)
-        API.CreateResponse.new(target: target_from_model(deployment))
+        %API.CreateResponse{target: target_from_model(deployment)}
 
       {:error, changeset = %Ecto.Changeset{}} ->
         Logger.debug("Create deployment target failed",
@@ -201,11 +201,11 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
              to_secret_params(request)
            ),
          {:ok, _pid} <- Supervisor.start_worker(deployment.id) do
-      API.UpdateResponse.new(target: target_from_model(deployment))
+      %API.UpdateResponse{target: target_from_model(deployment)}
     else
       {:error, {:already_done, deployment = %Deployment{}}} ->
         Supervisor.start_worker(deployment.id)
-        API.UpdateResponse.new(target: target_from_model(deployment))
+        %API.UpdateResponse{target: target_from_model(deployment)}
 
       {:error, :not_found} ->
         target_id = if empty?(request.target.id), do: "empty target ID", else: request.target.id
@@ -248,14 +248,14 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
              unique_token: request.unique_token
            }),
          {:ok, _pid} <- Supervisor.start_worker(deployment.id) do
-      API.DeleteResponse.new(target_id: deployment.id)
+      %API.DeleteResponse{target_id: deployment.id}
     else
       {:error, {:already_done, deployment = %Deployment{}}} ->
         Supervisor.start_worker(deployment.id)
-        API.DeleteResponse.new(target_id: deployment.id)
+        %API.DeleteResponse{target_id: deployment.id}
 
       {:error, :not_found} ->
-        API.DeleteResponse.new(target_id: request.target_id)
+        %API.DeleteResponse{target_id: request.target_id}
 
       {:error, {:invalid_state, state}} ->
         raise_error(:failed_precondition, "Invalid state: #{state}")
@@ -321,16 +321,14 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
     deployment_target = target_from_model(row.deployment)
     last_deployment = deployment_from_model(row, extra)
 
-    Map.from_struct(deployment_target)
-    |> Map.put(:last_deployment, last_deployment)
-    |> API.DeploymentTarget.new()
+    %{deployment_target | last_deployment: last_deployment}
   end
 
   defp target_from_model(row = %{deployment: _, switch: _, last_trigger: _}),
     do: target_from_model(row, %{})
 
   defp target_from_model(deployment = %Deployment{}) do
-    API.DeploymentTarget.new(
+    %API.DeploymentTarget{
       id: deployment.id,
       name: deployment.name,
       description: deployment.description,
@@ -350,7 +348,7 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
       subject_rules: subject_rules_from_model(deployment),
       object_rules: object_rules_from_model(deployment),
       secret_name: deployment.secret_name
-    )
+    }
   end
 
   defp state_from_model(%Deployment{state: :SYNCING}), do: :SYNCING
@@ -372,18 +370,18 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
   end
 
   defp rule_from_model(rule = %Deployment.SubjectRule{}) do
-    API.SubjectRule.new(
+    %API.SubjectRule{
       type: rule.type,
       subject_id: rule.subject_id
-    )
+    }
   end
 
   defp rule_from_model(rule = %Deployment.ObjectRule{}) do
-    API.ObjectRule.new(
+    %API.ObjectRule{
       type: rule.type,
       match_mode: rule.match_mode,
       pattern: rule.pattern
-    )
+    }
   end
 
   defp deployment_from_model(row = %{deployment: _, switch: _, last_trigger: _}, extra) do
@@ -406,7 +404,7 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
           {:error, _reason} -> false
         end
 
-      API.Deployment.new(
+      %API.Deployment{
         id: trigger.id,
         target_id: trigger.deployment_id,
         prev_pipeline_id: switch.ppl_id,
@@ -419,7 +417,7 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
         target_name: trigger.target_name,
         env_vars: env_vars_from_deployment_model(trigger),
         can_requester_rerun: can_requester_rerun?
-      )
+      }
     end
   end
 
@@ -433,7 +431,7 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
   defp deployment_state_from_model(%Trigger{state: :DONE, result: "failed"}), do: :FAILED
 
   defp env_vars_from_deployment_model(%Trigger{switch_trigger_params: params, target_name: target}) do
-    mapper = &API.Deployment.EnvVar.new(name: &1["name"], value: &1["value"])
+    mapper = &%API.Deployment.EnvVar{name: &1["name"], value: &1["value"]}
     Enum.into(get_in(params, ["env_vars_for_target", target]), [], mapper)
   end
 
@@ -441,7 +439,7 @@ defmodule Gofer.Grpc.DeploymentTargets.Server do
     do: ndt |> DateTime.from_naive!("Etc/UTC") |> timestamp_from()
 
   defp timestamp_from(dt = %DateTime{}),
-    do: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(dt))
+    do: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(dt)}
 
   defp parse_filters(filters = %API.HistoryRequest.Filters{}) do
     filter_keys = ~w(git_ref_type git_ref_label triggered_by parameter1 parameter2 parameter3)a

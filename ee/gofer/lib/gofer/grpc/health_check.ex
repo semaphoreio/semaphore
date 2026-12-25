@@ -13,10 +13,10 @@ defmodule Gofer.Grpc.HealthCheck do
 
   def check(_request, _) do
     {:ok, channel} = GRPC.Stub.connect("localhost:50055")
-    request = VersionRequest.new()
+    request = %VersionRequest{}
 
     {:ok, _response} = Switch.Stub.version(channel, request)
 
-    HealthCheckResponse.new(status: ServingStatus.value(:SERVING))
+    %HealthCheckResponse{status: ServingStatus.value(:SERVING)}
   end
 end

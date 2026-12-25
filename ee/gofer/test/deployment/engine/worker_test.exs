@@ -233,15 +233,13 @@ defmodule Gofer.Deployment.Engine.WorkerTest do
     do: round(n_bytes) |> :crypto.strong_rand_bytes() |> Base.encode64()
 
   defp error_response do
-    InternalApi.Secrethub.CreateEncryptedResponse.new(
-      metadata:
-        InternalApi.Secrethub.ResponseMeta.new(
-          status:
-            InternalApi.Secrethub.ResponseMeta.Status.new(
-              code: :FAILED_PRECONDITION,
-              message: "error has occurred"
-            )
-        )
-    )
+    %InternalApi.Secrethub.CreateEncryptedResponse{
+      metadata: %InternalApi.Secrethub.ResponseMeta{
+        status: %InternalApi.Secrethub.ResponseMeta.Status{
+          code: :FAILED_PRECONDITION,
+          message: "error has occurred"
+        }
+      }
+    }
   end
 end

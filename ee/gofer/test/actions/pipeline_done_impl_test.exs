@@ -14,11 +14,11 @@ defmodule Gofer.Actions.PipelineDoneImpl.Test do
   alias Gofer.TargetTrigger.Engine.TargetTriggerSupervisor, as: TTSupervisor
   alias Test.Helpers
   alias Gofer.EctoRepo, as: Repo
-  alias Util.Proto
 
   alias InternalApi.Repository.{
     ListResponse,
-    GetChangedFilePathsResponse
+    GetChangedFilePathsResponse,
+    Repository
   }
 
   @grpc_port 50061
@@ -416,7 +416,7 @@ defmodule Gofer.Actions.PipelineDoneImpl.Test do
   defp setup_mock_repo_hub_responses() do
     RepoHubMock
     |> GrpcMock.expect(:list, fn _req, _ ->
-      %{repositories: [%{id: "r1"}]} |> Proto.deep_new!(ListResponse)
+      %ListResponse{repositories: [%Repository{id: "r1"}]}
     end)
     |> GrpcMock.expect(:get_changed_file_paths, fn request, _ ->
       %{base_rev: base, head_rev: head, comparison_type: comp_type} = request
@@ -426,7 +426,7 @@ defmodule Gofer.Actions.PipelineDoneImpl.Test do
 
       changes = ["test-dir/1.txt", "something/other"]
 
-      %{changed_file_paths: changes} |> Proto.deep_new!(GetChangedFilePathsResponse)
+      %GetChangedFilePathsResponse{changed_file_paths: changes}
     end)
   end
 

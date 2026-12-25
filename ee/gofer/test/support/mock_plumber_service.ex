@@ -18,58 +18,55 @@ defmodule Test.MockPlumberService do
   end
 
   defp describe_response("running") do
-    %{response_status: ResponseStatus.new(code: ResponseCode.value(:OK), message: "")}
-    |> Map.merge(%{pipeline: Pipeline.new(%{state: st_code("running"), result: code("passed")})})
-    |> DescribeResponse.new()
+    %DescribeResponse{
+      response_status: %ResponseStatus{code: ResponseCode.value(:OK), message: ""},
+      pipeline: %Pipeline{state: st_code("running"), result: code("passed")}
+    }
   end
 
   defp describe_response("passed") do
     now = DateTime.utc_now() |> DateTime.to_unix()
 
-    %{response_status: ResponseStatus.new(code: ResponseCode.value(:OK), message: "")}
-    |> Map.merge(%{
-      pipeline:
-        Pipeline.new(%{
-          state: st_code("done"),
-          result: code("passed"),
-          done_at: Timestamp.new(%{seconds: now})
-        })
-    })
-    |> DescribeResponse.new()
+    %DescribeResponse{
+      response_status: %ResponseStatus{code: ResponseCode.value(:OK), message: ""},
+      pipeline: %Pipeline{
+        state: st_code("done"),
+        result: code("passed"),
+        done_at: %Timestamp{seconds: now}
+      }
+    }
   end
 
   defp describe_response("failed") do
     now = DateTime.utc_now() |> DateTime.to_unix()
 
-    %{response_status: ResponseStatus.new(code: :OK, message: "")}
-    |> Map.merge(%{
-      pipeline:
-        Pipeline.new(%{
-          state: st_code("done"),
-          result: code("failed"),
-          done_at: Timestamp.new(%{seconds: now}),
-          result_reason: rr_code("test")
-        })
-    })
-    |> DescribeResponse.new()
+    %DescribeResponse{
+      response_status: %ResponseStatus{code: :OK, message: ""},
+      pipeline: %Pipeline{
+        state: st_code("done"),
+        result: code("failed"),
+        done_at: %Timestamp{seconds: now},
+        result_reason: rr_code("test")
+      }
+    }
   end
 
   defp describe_response("bad_param") do
-    %{response_status: ResponseStatus.new(code: :BAD_PARAM, message: "Error")}
-    |> DescribeResponse.new()
+    %DescribeResponse{response_status: %ResponseStatus{code: :BAD_PARAM, message: "Error"}}
   end
 
   defp describe_response("limit_exceeded") do
-    %{
-      response_status:
-        ResponseStatus.new(code: ResponseCode.value(:LIMIT_EXCEEDED), message: "Error")
+    %DescribeResponse{
+      response_status: %ResponseStatus{
+        code: ResponseCode.value(:LIMIT_EXCEEDED),
+        message: "Error"
+      }
     }
-    |> DescribeResponse.new()
   end
 
   defp describe_response("timeout") do
     :timer.sleep(5_000)
-    DescribeResponse.new()
+    %DescribeResponse{}
   end
 
   defp st_code(result) do
@@ -90,19 +87,21 @@ defmodule Test.MockPlumberService do
   end
 
   defp schedule_response("valid") do
-    %{response_status: ResponseStatus.new(code: ResponseCode.value(:OK), message: "")}
-    |> Map.merge(%{ppl_id: UUID.uuid4()})
-    |> ScheduleExtensionResponse.new()
+    %ScheduleExtensionResponse{
+      response_status: %ResponseStatus{code: ResponseCode.value(:OK), message: ""},
+      ppl_id: UUID.uuid4()
+    }
   end
 
   defp schedule_response("bad_param") do
-    %{response_status: ResponseStatus.new(code: ResponseCode.value(:BAD_PARAM), message: "Error")}
-    |> Map.merge(%{ppl_id: ""})
-    |> ScheduleExtensionResponse.new()
+    %ScheduleExtensionResponse{
+      response_status: %ResponseStatus{code: ResponseCode.value(:BAD_PARAM), message: "Error"},
+      ppl_id: ""
+    }
   end
 
   defp schedule_response("timeout") do
     :timer.sleep(5_000)
-    ScheduleExtensionResponse.new()
+    %ScheduleExtensionResponse{}
   end
 end

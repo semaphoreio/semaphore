@@ -31,9 +31,7 @@ defmodule Gofer.PlumberClient.RequestFormatter do
   # Describe
 
   def form_describe_request(pipeline_id) when is_binary(pipeline_id) do
-    %{ppl_id: pipeline_id, detailed: false}
-    |> DescribeRequest.new()
-    |> ToTuple.ok()
+    %DescribeRequest{ppl_id: pipeline_id, detailed: false} |> ToTuple.ok()
   end
 
   def form_describe_request(_error),

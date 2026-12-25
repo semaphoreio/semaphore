@@ -31,60 +31,62 @@ defmodule Gofer.SecrethubClient do
   defp form_request(:create, args) do
     args = Keyword.put(args, :created_by, args[:user_id])
 
-    API.CreateEncryptedRequest.new(
+    %API.CreateEncryptedRequest{
       metadata: metadata_from_args(args),
       secret: secret_from_args(args, ""),
       encrypted_data: data_from_args(args)
-    )
+    }
   end
 
   defp form_request(:update, args) do
-    API.UpdateEncryptedRequest.new(
+    %API.UpdateEncryptedRequest{
       metadata: metadata_from_args(args),
       secret: secret_from_args(args, from_args!(args, :secret_id)),
       encrypted_data: data_from_args(args)
-    )
+    }
   end
 
   defp form_request(:delete, args) do
-    API.DestroyRequest.new(
+    %API.DestroyRequest{
       metadata: metadata_from_args(args),
       id: from_args!(args, :secret_id),
       name: from_args!(args, :secret_name),
       secret_level: :DEPLOYMENT_TARGET,
       deployment_target_id: from_args!(args, :target_id)
-    )
+    }
   end
 
   defp metadata_from_args(args) do
-    API.RequestMeta.new(
+    %API.RequestMeta{
       api_version: "v1alpha",
       kind: "Secret",
       req_id: Access.get(args, :request_id, UUID.uuid4()),
       org_id: from_args!(args, :organization_id),
       user_id: from_args!(args, :user_id)
-    )
+    }
   end
 
   defp secret_from_args(args, secret_id) do
-    API.Secret.new(
-      metadata:
-        API.Secret.Metadata.new(
-          id: secret_id,
-          name: from_args!(args, :secret_name),
-          org_id: from_args!(args, :organization_id),
-          level: :DEPLOYMENT_TARGET,
-          created_by: from_args(args, :created_by),
-          updated_by: from_args!(args, :user_id)
-        ),
-      dt_config: API.Secret.DTConfig.new(deployment_target_id: from_args!(args, :target_id))
-    )
+    %API.Secret{
+      metadata: %API.Secret.Metadata{
+        id: secret_id,
+        name: from_args!(args, :secret_name),
+        org_id: from_args!(args, :organization_id),
+        level: :DEPLOYMENT_TARGET,
+        created_by: from_args(args, :created_by),
+        updated_by: from_args!(args, :user_id)
+      },
+      dt_config: %API.Secret.DTConfig{deployment_target_id: from_args!(args, :target_id)}
+    }
   end
 
   defp data_from_args(args) do
-    ~w(key_id aes256_key init_vector payload)a
-    |> Enum.into([], &{&1, from_args!(args, &1)})
-    |> API.EncryptedData.new()
+    %API.EncryptedData{
+      key_id: from_args!(args, :key_id),
+      aes256_key: from_args!(args, :aes256_key),
+      init_vector: from_args!(args, :init_vector),
+      payload: from_args!(args, :payload)
+    }
   end
 
   defp from_args(args, key), do: args[key] || ""

@@ -210,17 +210,17 @@ defmodule Gofer.SecrethubClient.Test do
     test "when secret does not exist then returns successfully",
          ctx = %{secret_id: id, secret_name: name} do
       GrpcMock.expect(SecrethubMock, :destroy, fn request, _stream ->
-        API.DestroyResponse.new(
+        %API.DestroyResponse{
           metadata:
             response_meta(request.metadata)
             |> Map.put(
               :status,
-              API.ResponseMeta.Status.new(
+              %API.ResponseMeta.Status{
                 code: :NOT_FOUND,
                 message: "secret not found"
-              )
+              }
             )
-        )
+        }
       end)
 
       args = ctx |> Map.take(ctx[:required_args]) |> Map.to_list()
@@ -265,7 +265,7 @@ defmodule Gofer.SecrethubClient.Test do
       payload: random_payload()
     ]
 
-    encrypted_content = InternalApi.Secrethub.EncryptedData.new(content)
+    encrypted_content = struct(InternalApi.Secrethub.EncryptedData, content)
 
     {:ok, Keyword.put(content, :content, encrypted_content)}
   end
@@ -281,11 +281,11 @@ defmodule Gofer.SecrethubClient.Test do
     GrpcMock.expect(SecrethubMock, :create_encrypted, times, fn request, _stream ->
       if wait, do: Process.sleep(3_000)
 
-      API.CreateEncryptedResponse.new(
+      %API.CreateEncryptedResponse{
         metadata: response_meta(request.metadata),
         secret: request.secret |> Map.update!(:metadata, &Map.put(&1, :id, secret_id)),
         encrypted_data: request.encrypted_data
-      )
+      }
     end)
 
     on_exit(fn ->
@@ -299,11 +299,11 @@ defmodule Gofer.SecrethubClient.Test do
     GrpcMock.expect(SecrethubMock, :update_encrypted, times, fn request, _stream ->
       if wait, do: Process.sleep(3_000)
 
-      API.UpdateEncryptedResponse.new(
+      %API.UpdateEncryptedResponse{
         metadata: response_meta(request.metadata),
         secret: request.secret,
         encrypted_data: request.encrypted_data
-      )
+      }
     end)
 
     on_exit(fn ->
@@ -315,7 +315,7 @@ defmodule Gofer.SecrethubClient.Test do
     GrpcMock.expect(SecrethubMock, :destroy, times, fn request, _stream ->
       if wait, do: Process.sleep(3_000)
 
-      API.DestroyResponse.new(metadata: response_meta(request.metadata))
+      %API.DestroyResponse{metadata: response_meta(request.metadata)}
     end)
 
     on_exit(fn ->
@@ -326,8 +326,8 @@ defmodule Gofer.SecrethubClient.Test do
   defp response_meta(metadata = %API.RequestMeta{}) do
     metadata
     |> Map.take(~w(api_version kind req_id org_id user_id)a)
-    |> Map.put(:status, API.ResponseMeta.Status.new(code: :OK))
+    |> Map.put(:status, %API.ResponseMeta.Status{code: :OK})
     |> Enum.to_list()
-    |> API.ResponseMeta.new()
+    |> then(&struct(API.ResponseMeta, &1))
   end
 end

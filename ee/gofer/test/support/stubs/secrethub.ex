@@ -54,11 +54,11 @@ defmodule Support.Stubs.Secrethub do
       {id, name} =
         create_secret(agent_for(request), name(request), content(request), request.metadata)
 
-      API.CreateEncryptedResponse.new(
+      %API.CreateEncryptedResponse{
         metadata: response_meta(request.metadata, ok_status()),
         secret: put_id_and_name(request.secret, id, name),
         encrypted_data: request.encrypted_data
-      )
+      }
     end
 
     def update(request = %API.UpdateEncryptedRequest{}, _stream) do
@@ -67,16 +67,16 @@ defmodule Support.Stubs.Secrethub do
 
       metadata = response_meta(request.metadata, ok_status())
 
-      API.UpdateEncryptedResponse.new(
+      %API.UpdateEncryptedResponse{
         metadata: metadata,
         secret: put_id_and_name(request.secret, id, name),
         encrypted_data: request.encrypted_data
-      )
+      }
     end
 
     def destroy(request = %API.DestroyRequest{}, _stream) do
       delete_secret(agent_for(request), request.id, request.name, request.metadata)
-      API.DestroyResponse.new(metadata: response_meta(request.metadata, ok_status()))
+      %API.DestroyResponse{metadata: response_meta(request.metadata, ok_status())}
     end
 
     defp create_secret(agent, name, content, metadata) do
@@ -94,7 +94,7 @@ defmodule Support.Stubs.Secrethub do
     end
 
     defp update_secret(agent, name, content, metadata) do
-      Agent.get_and_update(agent, fn state ->
+      Agent.get_and_update(agent, fn state = %Stub.State{} ->
         new_state = %Stub.State{
           state
           | name: name,
@@ -121,13 +121,13 @@ defmodule Support.Stubs.Secrethub do
     end
 
     defp agent_for(_request), do: Stub
-    defp ok_status, do: API.ResponseMeta.Status.new(code: :OK)
+    defp ok_status, do: %API.ResponseMeta.Status{code: :OK}
     defp name(request), do: request.secret.metadata.name
     defp content(request), do: request.encrypted_data
 
-    defp put_id_and_name(secret, id, name) do
-      metadata = %API.Secret.Metadata{secret.metadata | id: id, name: name}
-      %API.Secret{secret | metadata: metadata}
+    defp put_id_and_name(secret = %API.Secret{}, id, name) do
+      metadata = %API.Secret.Metadata{} = secret.metadata
+      %API.Secret{secret | metadata: %API.Secret.Metadata{metadata | id: id, name: name}}
     end
 
     defp response_meta(metadata = %API.RequestMeta{}, status),
@@ -136,6 +136,6 @@ defmodule Support.Stubs.Secrethub do
         |> Map.take(@metadata_fields)
         |> Map.put(:status, status)
         |> Enum.to_list()
-        |> API.ResponseMeta.new()
+        |> then(&struct(API.ResponseMeta, &1))
   end
 end

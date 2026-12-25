@@ -30,7 +30,7 @@ defmodule Gofer.RepoHubClient do
 
   def get_repo_id_(project_id) do
     Metrics.benchmark("Gofer.RepoHubClient.list", fn ->
-      request = ListRequest.new(project_id: project_id)
+      request = %ListRequest{project_id: project_id}
       {:ok, channel} = GRPC.Stub.connect(url())
 
       channel

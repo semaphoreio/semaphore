@@ -87,6 +87,6 @@ defmodule Gofer.Grpc.Server do
       |> elem(2)
       |> List.to_string()
 
-    VersionResponse.new(version: version)
+    %VersionResponse{version: version}
   end
 end

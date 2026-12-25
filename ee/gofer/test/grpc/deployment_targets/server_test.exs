@@ -8,9 +8,6 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
   alias Gofer.Deployment.Model.Deployment
   alias Gofer.Deployment.Engine
 
-  @host "localhost"
-  @port 50_055
-
   @grpc_unknown 2
   @grpc_invalid_argument 3
   @grpc_not_found 5
@@ -35,11 +32,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
               %GRPC.RPCError{
                 status: @grpc_invalid_argument,
                 message: "Missing arguments: target_id or (project_id, target_name)"
-              }} = send(API.DescribeRequest.new())
+              }} = send(%API.DescribeRequest{})
     end
 
     test "has project_id but no target_name => :INVALID_ARGUMENT", ctx do
-      request = API.DescribeRequest.new(project_id: ctx.project_id)
+      request = %API.DescribeRequest{project_id: ctx.project_id}
 
       assert {:error,
               %GRPC.RPCError{
@@ -49,7 +46,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has target_name but no project_id => :INVALID_ARGUMENT", ctx do
-      request = API.DescribeRequest.new(target_name: ctx.target_name)
+      request = %API.DescribeRequest{target_name: ctx.target_name}
 
       assert {:error,
               %GRPC.RPCError{
@@ -59,21 +56,21 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "deployment target does not exist by project/target => :NOT_FOUND", ctx do
-      request = API.DescribeRequest.new(project_id: UUID.uuid4(), target_name: ctx.target_name)
+      request = %API.DescribeRequest{project_id: UUID.uuid4(), target_name: ctx.target_name}
 
       assert {:error, %GRPC.RPCError{status: @grpc_not_found, message: "Not found"}} =
                send(request)
     end
 
     test "deployment target does not exist by ID => :NOT_FOUND", _ctx do
-      request = API.DescribeRequest.new(target_id: UUID.uuid4())
+      request = %API.DescribeRequest{target_id: UUID.uuid4()}
 
       assert {:error, %GRPC.RPCError{status: @grpc_not_found, message: "Not found"}} =
                send(request)
     end
 
     test "deployment target exists by ID => :OK", ctx do
-      request = API.DescribeRequest.new(target_id: ctx.staging.id)
+      request = %API.DescribeRequest{target_id: ctx.staging.id}
       subject_id = ctx.user_id
 
       assert {:ok,
@@ -115,21 +112,19 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
                   state_message: ""
                 }
               }} =
-               send(
-                 API.DescribeRequest.new(project_id: ctx.project_id, target_name: ctx.prod.name)
-               )
+               send(%API.DescribeRequest{project_id: ctx.project_id, target_name: ctx.prod.name})
     end
 
     test "sends metrics via watchman", ctx do
       mock_watchman()
 
       assert {:ok, %API.DescribeResponse{}} =
-               send(API.DescribeRequest.new(target_id: ctx.staging.id))
+               send(%API.DescribeRequest{target_id: ctx.staging.id})
 
       assert_watched?({"Gofer.grpc.deployment-targets.describe", ["OK"]}, :gauge)
       assert_watched?("Gofer.grpc.deployment-targets.describe", :timing)
 
-      assert {:error, %GRPC.RPCError{}} = send(API.DescribeRequest.new(target_id: UUID.uuid4()))
+      assert {:error, %GRPC.RPCError{}} = send(%API.DescribeRequest{target_id: UUID.uuid4()})
 
       assert_watched?({"Gofer.grpc.deployment-targets.describe", ["NotFound"]}, :gauge)
       assert_watched?("Gofer.grpc.deployment-targets.describe", :timing)
@@ -142,31 +137,29 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
               %GRPC.RPCError{
                 status: @grpc_invalid_argument,
                 message: "Missing argument: target_id"
-              }} = send(API.VerifyRequest.new())
+              }} = send(%API.VerifyRequest{})
 
       assert {:error,
               %GRPC.RPCError{
                 status: @grpc_invalid_argument,
                 message: "Missing argument: triggerer"
-              }} = send(API.VerifyRequest.new(target_id: "target_id"))
+              }} = send(%API.VerifyRequest{target_id: "target_id"})
 
       assert {:error,
               %GRPC.RPCError{
                 status: @grpc_invalid_argument,
                 message: "Missing argument: git_ref_label"
-              }} = send(API.VerifyRequest.new(target_id: "target_id", triggerer: "triggerer"))
+              }} = send(%API.VerifyRequest{target_id: "target_id", triggerer: "triggerer"})
     end
 
     test "deployment target does not exist => :NOT_FOUND", ctx do
       assert {:error, %GRPC.RPCError{status: @grpc_not_found, message: message}} =
-               send(
-                 API.VerifyRequest.new(
-                   target_id: UUID.uuid4(),
-                   triggerer: ctx.user_id,
-                   git_ref_type: :BRANCH,
-                   git_ref_label: "master"
-                 )
-               )
+               send(%API.VerifyRequest{
+                 target_id: UUID.uuid4(),
+                 triggerer: ctx.user_id,
+                 git_ref_type: :BRANCH,
+                 git_ref_label: "master"
+               })
 
       assert String.starts_with?(message, "Target")
       assert String.ends_with?(message, "not found")
@@ -174,50 +167,42 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
 
     test "deployment target is corrupted => :CORRUPTED_TARGET", ctx do
       assert {:ok, %API.VerifyResponse{status: :CORRUPTED_TARGET}} =
-               send(
-                 API.VerifyRequest.new(
-                   target_id: ctx.staging.id,
-                   triggerer: ctx.user_id,
-                   git_ref_type: :BRANCH,
-                   git_ref_label: "master"
-                 )
-               )
+               send(%API.VerifyRequest{
+                 target_id: ctx.staging.id,
+                 triggerer: ctx.user_id,
+                 git_ref_type: :BRANCH,
+                 git_ref_label: "master"
+               })
     end
 
     test "deployment target is synced and unavailable to user => :BANNED_SUBJECT", ctx do
       assert {:ok, %API.VerifyResponse{status: :BANNED_SUBJECT}} =
-               send(
-                 API.VerifyRequest.new(
-                   target_id: ctx.prod.id,
-                   triggerer: UUID.uuid4(),
-                   git_ref_type: :BRANCH,
-                   git_ref_label: "master"
-                 )
-               )
+               send(%API.VerifyRequest{
+                 target_id: ctx.prod.id,
+                 triggerer: UUID.uuid4(),
+                 git_ref_type: :BRANCH,
+                 git_ref_label: "master"
+               })
     end
 
     test "deployment target is synced and unavailable for branch => :BANNED_OBJECT", ctx do
       assert {:ok, %API.VerifyResponse{status: :BANNED_OBJECT}} =
-               send(
-                 API.VerifyRequest.new(
-                   target_id: ctx.prod.id,
-                   triggerer: ctx.user_id,
-                   git_ref_type: :BRANCH,
-                   git_ref_label: "develop"
-                 )
-               )
+               send(%API.VerifyRequest{
+                 target_id: ctx.prod.id,
+                 triggerer: ctx.user_id,
+                 git_ref_type: :BRANCH,
+                 git_ref_label: "develop"
+               })
     end
 
     test "deployment target is synced and available => :ACCESS_GRANTED", ctx do
       assert {:ok, %API.VerifyResponse{status: :ACCESS_GRANTED}} =
-               send(
-                 API.VerifyRequest.new(
-                   target_id: ctx.prod.id,
-                   triggerer: ctx.user_id,
-                   git_ref_type: :BRANCH,
-                   git_ref_label: "master"
-                 )
-               )
+               send(%API.VerifyRequest{
+                 target_id: ctx.prod.id,
+                 triggerer: ctx.user_id,
+                 git_ref_type: :BRANCH,
+                 git_ref_label: "master"
+               })
     end
   end
 
@@ -227,12 +212,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
               %GRPC.RPCError{
                 status: @grpc_invalid_argument,
                 message: "Missing argument: target_id"
-              }} = send(API.HistoryRequest.new())
+              }} = send(%API.HistoryRequest{})
     end
 
     test "deployment target does not exist => :NOT_FOUND", _ctx do
       assert {:error, %GRPC.RPCError{status: @grpc_not_found, message: message}} =
-               send(API.HistoryRequest.new(target_id: UUID.uuid4()))
+               send(%API.HistoryRequest{target_id: UUID.uuid4()})
 
       assert String.starts_with?(message, "Target")
       assert String.ends_with?(message, "not found")
@@ -242,12 +227,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       EctoRepo.delete(ctx.staging_trigger)
 
       assert {:ok, %API.HistoryResponse{deployments: [], cursor_before: 0, cursor_after: 0}} =
-               send(API.HistoryRequest.new(target_id: ctx.staging.id))
+               send(%API.HistoryRequest{target_id: ctx.staging.id})
     end
 
     test "deployment target exists and has deployments => list of n latest", ctx do
       assert {:ok, response = %API.HistoryResponse{deployments: deployments}} =
-               send(API.HistoryRequest.new(target_id: ctx.prod.id, requester_id: ctx.user_id))
+               send(%API.HistoryRequest{target_id: ctx.prod.id, requester_id: ctx.user_id})
 
       assert [first_deployment, second_deployment] = deployments
       assert Enum.all?(deployments, &UUID.info!(&1.id))
@@ -258,7 +243,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       assert Enum.all?(deployments, &(&1.target_name == "Production"))
       assert Enum.all?(deployments, &match?(%Google.Protobuf.Timestamp{}, &1.triggered_at))
       assert Enum.all?(deployments, &Enum.member?(~w(STARTED FAILED PENDING)a, &1.state))
-      assert env_vars = MapSet.new([API.Deployment.EnvVar.new(name: "varname", value: "foobar")])
+      assert env_vars = MapSet.new([%API.Deployment.EnvVar{name: "varname", value: "foobar"}])
       assert Enum.all?(deployments, &(&1.env_vars |> MapSet.new() |> MapSet.equal?(env_vars)))
       assert Enum.all?(deployments, & &1.can_requester_rerun)
 
@@ -278,17 +263,15 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       end
 
       assert {:ok, response = %API.HistoryResponse{deployments: deployments}} =
-               send(
-                 API.HistoryRequest.new(
-                   target_id: ctx.prod.id,
-                   requester_id: ctx.user_id,
-                   cursor_type: :BEFORE,
-                   cursor_value:
-                     DateTime.utc_now()
-                     |> DateTime.add(-3000)
-                     |> DateTime.to_unix(:microsecond)
-                 )
-               )
+               send(%API.HistoryRequest{
+                 target_id: ctx.prod.id,
+                 requester_id: ctx.user_id,
+                 cursor_type: :BEFORE,
+                 cursor_value:
+                   DateTime.utc_now()
+                   |> DateTime.add(-3000)
+                   |> DateTime.to_unix(:microsecond)
+               })
 
       assert Enum.count(deployments) == 10
       assert Enum.all?(deployments, &UUID.info!(&1.id))
@@ -316,12 +299,10 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
 
     test "deployment target has many deployments and filters are passed => list page", ctx do
       send_with_filters = fn filters ->
-        send(
-          API.HistoryRequest.new(
-            target_id: ctx.prod.id,
-            filters: API.HistoryRequest.Filters.new(filters)
-          )
-        )
+        send(%API.HistoryRequest{
+          target_id: ctx.prod.id,
+          filters: struct(API.HistoryRequest.Filters, filters)
+        })
       end
 
       assert {:ok, %API.HistoryResponse{deployments: [_first, _second]}} =
@@ -344,13 +325,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     test "sends metrics via watchman", ctx do
       mock_watchman()
 
-      assert {:ok, %API.HistoryResponse{}} =
-               send(API.HistoryRequest.new(target_id: ctx.staging.id))
+      assert {:ok, %API.HistoryResponse{}} = send(%API.HistoryRequest{target_id: ctx.staging.id})
 
       assert_watched?({"Gofer.grpc.deployment-targets.history", ["OK"]}, :gauge)
       assert_watched?("Gofer.grpc.deployment-targets.history", :timing)
 
-      assert {:error, %GRPC.RPCError{}} = send(API.HistoryRequest.new(target_id: UUID.uuid4()))
+      assert {:error, %GRPC.RPCError{}} = send(%API.HistoryRequest{target_id: UUID.uuid4()})
 
       assert_watched?({"Gofer.grpc.deployment-targets.history", ["NotFound"]}, :gauge)
       assert_watched?("Gofer.grpc.deployment-targets.history", :timing)
@@ -363,26 +343,26 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
               %GRPC.RPCError{
                 status: @grpc_invalid_argument,
                 message: "Missing argument: project_id"
-              }} = send(API.ListRequest.new())
+              }} = send(%API.ListRequest{})
     end
 
     test "has no targets  => :OK with empty list", _ctx do
       assert {:ok, %API.ListResponse{targets: []}} =
-               send(API.ListRequest.new(project_id: UUID.uuid4()))
+               send(%API.ListRequest{project_id: UUID.uuid4()})
     end
 
     test "has some targets  => :OK with non-empty list", ctx do
       target_names = MapSet.new(["Production", "Staging"])
 
       assert {:ok, %API.ListResponse{targets: targets}} =
-               send(API.ListRequest.new(project_id: ctx.project_id))
+               send(%API.ListRequest{project_id: ctx.project_id})
 
       assert targets |> MapSet.new(& &1.name) |> MapSet.equal?(target_names)
     end
 
     test "targets have deployments => :OK with non-empty list", ctx do
       assert {:ok, %API.ListResponse{targets: targets}} =
-               send(API.ListRequest.new(project_id: ctx.project_id, requester_id: ctx.user_id))
+               send(%API.ListRequest{project_id: ctx.project_id, requester_id: ctx.user_id})
 
       assert targets |> Enum.find(&(&1.id == ctx.prod.id)) |> Map.get(:last_deployment) ==
                %API.Deployment{
@@ -391,10 +371,9 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
                  prev_pipeline_id: ctx.switch.ppl_id,
                  pipeline_id: ctx.prod_trigger.pipeline_id,
                  triggered_by: ctx.prod_trigger.triggered_by,
-                 triggered_at:
-                   Google.Protobuf.Timestamp.new(
-                     seconds: DateTime.to_unix(ctx.prod_trigger.triggered_at)
-                   ),
+                 triggered_at: %Google.Protobuf.Timestamp{
+                   seconds: DateTime.to_unix(ctx.prod_trigger.triggered_at)
+                 },
                  state: :STARTED,
                  state_message: "",
                  switch_id: ctx.switch.id,
@@ -410,10 +389,9 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
                  prev_pipeline_id: ctx.switch.ppl_id,
                  pipeline_id: "",
                  triggered_by: ctx.staging_trigger.triggered_by,
-                 triggered_at:
-                   Google.Protobuf.Timestamp.new(
-                     seconds: DateTime.to_unix(ctx.staging_trigger.triggered_at)
-                   ),
+                 triggered_at: %Google.Protobuf.Timestamp{
+                   seconds: DateTime.to_unix(ctx.staging_trigger.triggered_at)
+                 },
                  state: :PENDING,
                  state_message: "",
                  switch_id: ctx.switch.id,
@@ -427,7 +405,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       Support.Stubs.RBAC.setdown()
 
       assert {:ok, %API.ListResponse{targets: targets}} =
-               send(API.ListRequest.new(project_id: ctx.project_id, requester_id: ctx.user_id))
+               send(%API.ListRequest{project_id: ctx.project_id, requester_id: ctx.user_id})
 
       assert length(targets) > 0
     end
@@ -443,7 +421,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       count_rbac_calls(&Support.Stubs.RBAC.Grpc.subjects_have_roles/2)
 
       assert {:ok, %API.ListResponse{targets: targets}} =
-               send(API.ListRequest.new(project_id: ctx.project_id, requester_id: requester_id))
+               send(%API.ListRequest{project_id: ctx.project_id, requester_id: requester_id})
 
       assert rbac_calls() == 1
 
@@ -460,7 +438,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       end)
 
       assert {:ok, %API.ListResponse{targets: targets}} =
-               send(API.ListRequest.new(project_id: ctx.project_id, requester_id: UUID.uuid4()))
+               send(%API.ListRequest{project_id: ctx.project_id, requester_id: UUID.uuid4()})
 
       assert rbac_calls() == 1
 
@@ -472,7 +450,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     test "sends metrics via watchman", ctx do
       mock_watchman()
 
-      assert {:ok, %API.ListResponse{}} = send(API.ListRequest.new(project_id: ctx.project_id))
+      assert {:ok, %API.ListResponse{}} = send(%API.ListRequest{project_id: ctx.project_id})
 
       assert_watched?({"Gofer.grpc.deployment-targets.list", ["OK"]}, :gauge)
       assert_watched?("Gofer.grpc.deployment-targets.list", :timing)
@@ -485,12 +463,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
               %GRPC.RPCError{
                 status: @grpc_invalid_argument,
                 message: "Missing argument: target_id"
-              }} = send(API.CordonRequest.new())
+              }} = send(%API.CordonRequest{})
     end
 
     test "deployment target does not exist => :NOT_FOUND", _ctx do
       assert {:error, %GRPC.RPCError{status: @grpc_not_found, message: "Target not found:" <> _}} =
-               send(API.CordonRequest.new(target_id: UUID.uuid4()))
+               send(%API.CordonRequest{target_id: UUID.uuid4()})
     end
 
     test "deployment is syncing => :FAILED_PRECONDITION", ctx do
@@ -502,22 +480,22 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
               %GRPC.RPCError{
                 status: @grpc_failed_precondition,
                 message: "Invalid state: SYNCING"
-              }} = send(API.CordonRequest.new(target_id: ctx.staging.id))
+              }} = send(%API.CordonRequest{target_id: ctx.staging.id})
     end
 
     test "deployment is not cordoned => :OK", ctx do
       assert %Deployment{cordoned: false} = EctoRepo.get(Deployment, ctx.staging.id)
 
       assert {:ok, %API.CordonResponse{cordoned: true}} =
-               send(API.CordonRequest.new(target_id: ctx.staging.id, cordoned: true))
+               send(%API.CordonRequest{target_id: ctx.staging.id, cordoned: true})
 
       assert {:ok, %API.DescribeResponse{target: %API.DeploymentTarget{state: :CORDONED}}} =
-               send(API.DescribeRequest.new(target_id: ctx.staging.id))
+               send(%API.DescribeRequest{target_id: ctx.staging.id})
 
       assert %Deployment{cordoned: true} = EctoRepo.get(Deployment, ctx.staging.id)
 
       assert {:ok, %API.CordonResponse{cordoned: true}} =
-               send(API.CordonRequest.new(target_id: ctx.staging.id, cordoned: true))
+               send(%API.CordonRequest{target_id: ctx.staging.id, cordoned: true})
 
       assert %Deployment{cordoned: true} = EctoRepo.get(Deployment, ctx.staging.id)
     end
@@ -530,12 +508,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       assert %Deployment{cordoned: true} = EctoRepo.get(Deployment, ctx.staging.id)
 
       assert {:ok, %API.CordonResponse{cordoned: false}} =
-               send(API.CordonRequest.new(target_id: ctx.staging.id, cordoned: false))
+               send(%API.CordonRequest{target_id: ctx.staging.id, cordoned: false})
 
       assert %Deployment{cordoned: false} = EctoRepo.get(Deployment, ctx.staging.id)
 
       assert {:ok, %API.CordonResponse{cordoned: false}} =
-               send(API.CordonRequest.new(target_id: ctx.staging.id, cordoned: false))
+               send(%API.CordonRequest{target_id: ctx.staging.id, cordoned: false})
 
       assert %Deployment{cordoned: false} = EctoRepo.get(Deployment, ctx.staging.id)
     end
@@ -543,12 +521,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     test "sends metrics via watchman", ctx do
       mock_watchman()
 
-      assert {:ok, %API.CordonResponse{}} = send(API.CordonRequest.new(target_id: ctx.staging.id))
+      assert {:ok, %API.CordonResponse{}} = send(%API.CordonRequest{target_id: ctx.staging.id})
 
       assert_watched?({"Gofer.grpc.deployment-targets.cordon", ["OK"]}, :gauge)
       assert_watched?("Gofer.grpc.deployment-targets.cordon", :timing)
 
-      assert {:error, %GRPC.RPCError{}} = send(API.CordonRequest.new(target_id: UUID.uuid4()))
+      assert {:error, %GRPC.RPCError{}} = send(%API.CordonRequest{target_id: UUID.uuid4()})
 
       assert_watched?({"Gofer.grpc.deployment-targets.cordon", ["NotFound"]}, :gauge)
       assert_watched?("Gofer.grpc.deployment-targets.cordon", :timing)
@@ -562,23 +540,20 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
                 status: @grpc_invalid_argument,
                 message: "Missing argument: target"
               }} =
-               send(
-                 API.CreateRequest.new(
-                   secret: ctx.secret_request,
-                   requester_id: ctx.user_id,
-                   unique_token: UUID.uuid4()
-                 )
-               )
+               send(%API.CreateRequest{
+                 secret: ctx.secret_request,
+                 requester_id: ctx.user_id,
+                 unique_token: UUID.uuid4()
+               })
     end
 
     test "has name missing => :INVALID_ARGUMENT", ctx do
-      request =
-        API.CreateRequest.new(
-          target: %{ctx.canary | name: ""},
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.CreateRequest{
+        target: %{ctx.canary | name: ""},
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -590,7 +565,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     test "has missing branch pattern => :INVALID_ARGUMENT", ctx do
       target = %{
         ctx.canary
-        | object_rules: [API.ObjectRule.new(type: :BRANCH, match_mode: :EXACT)]
+        | object_rules: [%API.ObjectRule{type: :BRANCH, match_mode: :EXACT}]
       }
 
       assert {:error,
@@ -598,23 +573,20 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
                 status: @grpc_invalid_argument,
                 message: "Changeset error"
               }} =
-               send(
-                 API.CreateRequest.new(
-                   target: target,
-                   secret: ctx.secret_request,
-                   requester_id: ctx.user_id,
-                   unique_token: UUID.uuid4()
-                 )
-               )
+               send(%API.CreateRequest{
+                 target: target,
+                 secret: ctx.secret_request,
+                 requester_id: ctx.user_id,
+                 unique_token: UUID.uuid4()
+               })
     end
 
     test "has requester_id missing => :INVALID_ARGUMENT", ctx do
-      request =
-        API.CreateRequest.new(
-          target: ctx.canary,
-          secret: ctx.secret_request,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.CreateRequest{
+        target: ctx.canary,
+        secret: ctx.secret_request,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -624,12 +596,10 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has unique_token missing => :INVALID_ARGUMENT", ctx do
-      request =
-        API.CreateRequest.new(
-          target: ctx.canary,
-          secret: ctx.secret_request,
-          user_id: ctx.user_id
-        )
+      request = %API.CreateRequest{
+        target: ctx.canary,
+        secret: ctx.secret_request
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -641,13 +611,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     test "worker cannot be started => :UNKNOWN", ctx do
       set_engine_response({:error, :max_children})
 
-      request =
-        API.CreateRequest.new(
-          target: ctx.canary,
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.CreateRequest{
+        target: ctx.canary,
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -657,12 +626,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has no secret request => :OK", ctx do
-      request =
-        API.CreateRequest.new(
-          target: ctx.canary,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.CreateRequest{
+        target: ctx.canary,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       subject_rules = ctx.canary.subject_rules
       object_rules = ctx.canary.object_rules
@@ -681,13 +649,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has proper payload => :OK", ctx do
-      request =
-        API.CreateRequest.new(
-          target: ctx.canary,
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.CreateRequest{
+        target: ctx.canary,
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       subject_rules = ctx.canary.subject_rules
       object_rules = ctx.canary.object_rules
@@ -710,13 +677,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "call is idempotent", ctx do
-      request =
-        API.CreateRequest.new(
-          target: ctx.canary,
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.CreateRequest{
+        target: ctx.canary,
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:ok,
               %API.CreateResponse{
@@ -735,14 +701,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       mock_watchman()
 
       assert {:ok, %API.CreateResponse{}} =
-               send(
-                 API.CreateRequest.new(
-                   target: ctx.canary,
-                   secret: ctx.secret_request,
-                   requester_id: ctx.user_id,
-                   unique_token: UUID.uuid4()
-                 )
-               )
+               send(%API.CreateRequest{
+                 target: ctx.canary,
+                 secret: ctx.secret_request,
+                 requester_id: ctx.user_id,
+                 unique_token: UUID.uuid4()
+               })
 
       assert_watched?({"Gofer.grpc.deployment-targets.create", ["OK"]}, :gauge)
       assert_watched?("Gofer.grpc.deployment-targets.create", :timing)
@@ -751,12 +715,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
 
   describe "rpc Update(UpdateRequest) returns (UpdateResponse)" do
     test "has no target  => :INVALID_ARGUMENT", ctx do
-      request =
-        API.UpdateRequest.new(
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.UpdateRequest{
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -766,13 +729,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has id missing => :NOT_FOUND", ctx do
-      request =
-        API.UpdateRequest.new(
-          target: %{ctx.canary | id: ""},
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.UpdateRequest{
+        target: %{ctx.canary | id: ""},
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -784,13 +746,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     test "has random id => :NOT_FOUND", ctx do
       target_id = UUID.uuid4()
 
-      request =
-        API.UpdateRequest.new(
-          target: %{ctx.canary | id: target_id},
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.UpdateRequest{
+        target: %{ctx.canary | id: target_id},
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       message = "Target not found: #{target_id}"
 
@@ -802,13 +763,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has name missing => :INVALID_ARGUMENT", ctx do
-      request =
-        API.UpdateRequest.new(
-          target: %{ctx.canary | id: ctx.staging.id, name: ""},
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.UpdateRequest{
+        target: %{ctx.canary | id: ctx.staging.id, name: ""},
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -821,16 +781,15 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       target = %{
         ctx.canary
         | id: ctx.staging.id,
-          object_rules: [API.ObjectRule.new(type: :BRANCH, match_mode: :EXACT)]
+          object_rules: [%API.ObjectRule{type: :BRANCH, match_mode: :EXACT}]
       }
 
-      request =
-        API.UpdateRequest.new(
-          target: target,
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.UpdateRequest{
+        target: target,
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -840,12 +799,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has request without requester_id => :INVALID_ARGUMENT", ctx do
-      request =
-        API.UpdateRequest.new(
-          target: %{ctx.canary | id: ctx.staging.id},
-          secret: ctx.secret_request,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.UpdateRequest{
+        target: %{ctx.canary | id: ctx.staging.id},
+        secret: ctx.secret_request,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -855,12 +813,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has request without unique_token => :INVALID_ARGUMENT", ctx do
-      request =
-        API.UpdateRequest.new(
-          target: %{ctx.canary | id: ctx.staging.id},
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id
-        )
+      request = %API.UpdateRequest{
+        target: %{ctx.canary | id: ctx.staging.id},
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -874,13 +831,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       |> Ecto.Changeset.change(%{state: :SYNCING})
       |> Gofer.EctoRepo.update!()
 
-      request =
-        API.UpdateRequest.new(
-          target: %{ctx.canary | id: ctx.staging.id},
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.UpdateRequest{
+        target: %{ctx.canary | id: ctx.staging.id},
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -892,13 +848,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     test "worker cannot be started => :UNKNOWN", ctx do
       set_engine_response({:error, :max_children})
 
-      request =
-        API.UpdateRequest.new(
-          target: %{ctx.canary | id: ctx.staging.id},
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.UpdateRequest{
+        target: %{ctx.canary | id: ctx.staging.id},
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -908,12 +863,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has no secret request => :OK", ctx do
-      request =
-        API.UpdateRequest.new(
-          target: %{ctx.canary | id: ctx.staging.id},
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.UpdateRequest{
+        target: %{ctx.canary | id: ctx.staging.id},
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       subject_rules = ctx.canary.subject_rules
       object_rules = ctx.canary.object_rules
@@ -941,13 +895,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
 
       assert %Deployment{cordoned: true} = EctoRepo.get(Deployment, ctx.staging.id)
 
-      request =
-        API.UpdateRequest.new(
-          target: %{ctx.canary | id: ctx.staging.id},
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.UpdateRequest{
+        target: %{ctx.canary | id: ctx.staging.id},
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       subject_rules = ctx.canary.subject_rules
       object_rules = ctx.canary.object_rules
@@ -973,13 +926,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     test "call is idempotent", ctx do
       deployment_id = ctx.staging.id
 
-      request =
-        API.UpdateRequest.new(
-          target: %{ctx.canary | id: ctx.staging.id},
-          secret: ctx.secret_request,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.UpdateRequest{
+        target: %{ctx.canary | id: ctx.staging.id},
+        secret: ctx.secret_request,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:ok,
               %API.UpdateResponse{
@@ -998,14 +950,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       mock_watchman()
 
       assert {:ok, %API.UpdateResponse{}} =
-               send(
-                 API.UpdateRequest.new(
-                   target: %{ctx.canary | id: ctx.staging.id},
-                   secret: ctx.secret_request,
-                   requester_id: ctx.user_id,
-                   unique_token: UUID.uuid4()
-                 )
-               )
+               send(%API.UpdateRequest{
+                 target: %{ctx.canary | id: ctx.staging.id},
+                 secret: ctx.secret_request,
+                 requester_id: ctx.user_id,
+                 unique_token: UUID.uuid4()
+               })
 
       assert_watched?({"Gofer.grpc.deployment-targets.update", ["OK"]}, :gauge)
       assert_watched?("Gofer.grpc.deployment-targets.update", :timing)
@@ -1014,7 +964,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
 
   describe "rpc Delete(DeleteRequest) returns (DeleteResponse)" do
     test "has no target_id  => :INVALID_ARGUMENT", ctx do
-      request = API.DeleteRequest.new(requester_id: ctx.user_id, unique_token: UUID.uuid4())
+      request = %API.DeleteRequest{requester_id: ctx.user_id, unique_token: UUID.uuid4()}
 
       assert {:error,
               %GRPC.RPCError{
@@ -1024,7 +974,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has no requester_id  => :INVALID_ARGUMENT", ctx do
-      request = API.DeleteRequest.new(target_id: ctx.prod.id, unique_token: UUID.uuid4())
+      request = %API.DeleteRequest{target_id: ctx.prod.id, unique_token: UUID.uuid4()}
 
       assert {:error,
               %GRPC.RPCError{
@@ -1034,7 +984,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has no unique_token  => :INVALID_ARGUMENT", ctx do
-      request = API.DeleteRequest.new(target_id: ctx.prod.id, requester_id: ctx.user_id)
+      request = %API.DeleteRequest{target_id: ctx.prod.id, requester_id: ctx.user_id}
 
       assert {:error,
               %GRPC.RPCError{
@@ -1046,12 +996,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     test "has random id => :NOT_FOUND", ctx do
       target_id = UUID.uuid4()
 
-      request =
-        API.DeleteRequest.new(
-          target_id: target_id,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.DeleteRequest{
+        target_id: target_id,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:ok,
               %API.DeleteResponse{
@@ -1064,12 +1013,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       |> Ecto.Changeset.change(%{state: :SYNCING})
       |> Gofer.EctoRepo.update!()
 
-      request =
-        API.DeleteRequest.new(
-          target_id: ctx.prod.id,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.DeleteRequest{
+        target_id: ctx.prod.id,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -1081,12 +1029,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     test "worker cannot be started => :UNKNOWN", ctx do
       set_engine_response({:error, :max_children})
 
-      request =
-        API.DeleteRequest.new(
-          target_id: ctx.prod.id,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.DeleteRequest{
+        target_id: ctx.prod.id,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       assert {:error,
               %GRPC.RPCError{
@@ -1096,12 +1043,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "has proper payload => :OK", ctx do
-      request =
-        API.DeleteRequest.new(
-          target_id: ctx.prod.id,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.DeleteRequest{
+        target_id: ctx.prod.id,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       deployment_id = ctx.prod.id
 
@@ -1114,12 +1060,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
     end
 
     test "call is idempotent", ctx do
-      request =
-        API.DeleteRequest.new(
-          target_id: ctx.prod.id,
-          requester_id: ctx.user_id,
-          unique_token: UUID.uuid4()
-        )
+      request = %API.DeleteRequest{
+        target_id: ctx.prod.id,
+        requester_id: ctx.user_id,
+        unique_token: UUID.uuid4()
+      }
 
       deployment_id = ctx.prod.id
 
@@ -1133,13 +1078,11 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
       mock_watchman()
 
       assert {:ok, %API.DeleteResponse{}} =
-               send(
-                 API.DeleteRequest.new(
-                   target_id: ctx.prod.id,
-                   requester_id: ctx.user_id,
-                   unique_token: UUID.uuid4()
-                 )
-               )
+               send(%API.DeleteRequest{
+                 target_id: ctx.prod.id,
+                 requester_id: ctx.user_id,
+                 unique_token: UUID.uuid4()
+               })
 
       assert_watched?({"Gofer.grpc.deployment-targets.delete", ["OK"]}, :gauge)
       assert_watched?("Gofer.grpc.deployment-targets.delete", :timing)
@@ -1219,13 +1162,12 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
 
   defp prepare_encrypted_secret_data(_context) do
     {:ok,
-     secret_request:
-       API.EncryptedSecretData.new(
-         key_id: DateTime.utc_now() |> DateTime.to_unix() |> to_string(),
-         aes256_key: random_payload(256),
-         init_vector: random_payload(256),
-         payload: random_payload()
-       )}
+     secret_request: %API.EncryptedSecretData{
+       key_id: DateTime.utc_now() |> DateTime.to_unix() |> to_string(),
+       aes256_key: random_payload(256),
+       init_vector: random_payload(256),
+       payload: random_payload()
+     }}
   end
 
   defp mock_watchman do
@@ -1288,33 +1230,32 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
 
   defp setup_canary_example(context) do
     {:ok,
-     canary:
-       API.DeploymentTarget.new(
-         name: "Canary",
-         description: "Canary environment",
-         url: "https://canary.rtx.com/",
-         bookmark_parameter1: "environment",
-         organization_id: context[:organization_id],
-         project_id: context[:project_id],
-         subject_rules: [
-           API.SubjectRule.new(
-             type: :USER,
-             subject_id: context[:user_id]
-           )
-         ],
-         object_rules: [
-           API.ObjectRule.new(
-             type: :TAG,
-             match_mode: :REGEX,
-             pattern: "v1.0.*"
-           ),
-           API.ObjectRule.new(
-             type: :PR,
-             match_mode: :ALL,
-             pattern: ""
-           )
-         ]
-       )}
+     canary: %API.DeploymentTarget{
+       name: "Canary",
+       description: "Canary environment",
+       url: "https://canary.rtx.com/",
+       bookmark_parameter1: "environment",
+       organization_id: context[:organization_id],
+       project_id: context[:project_id],
+       subject_rules: [
+         %API.SubjectRule{
+           type: :USER,
+           subject_id: context[:user_id]
+         }
+       ],
+       object_rules: [
+         %API.ObjectRule{
+           type: :TAG,
+           match_mode: :REGEX,
+           pattern: "v1.0.*"
+         },
+         %API.ObjectRule{
+           type: :PR,
+           match_mode: :ALL,
+           pattern: ""
+         }
+       ]
+     }}
   end
 
   defp setup_production_example(context) do

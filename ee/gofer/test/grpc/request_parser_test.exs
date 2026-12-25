@@ -17,34 +17,28 @@ defmodule Gofer.Grpc.RequestParser.Test do
   setup do
     assert {:ok, _} = Ecto.Adapters.SQL.query(Gofer.EctoRepo, "truncate table switches cascade;")
 
-    target_1 =
-      %{
-        name: "staging",
-        pipeline_path: "./staging.yml",
-        deployment_target: "production",
-        auto_trigger_on: [AutoTriggerCond.new(result: "passed", branch: ["mast.", "xyz"])]
-      }
-      |> Target.new()
+    target_1 = %Target{
+      name: "staging",
+      pipeline_path: "./staging.yml",
+      deployment_target: "production",
+      auto_trigger_on: [%AutoTriggerCond{result: "passed", branch: ["mast.", "xyz"]}]
+    }
 
     p_e_v = [
-      ParamEnvVar.new(%{
+      %ParamEnvVar{
         name: "Test",
         options: ["1", "2"],
         required: true,
         default_value: "7",
         description: "Lorem ipsum"
-      })
+      }
     ]
 
-    target_2 =
-      %{name: "prod", pipeline_path: "./prod.yml", parameter_env_vars: p_e_v}
-      |> Target.new()
+    target_2 = %Target{name: "prod", pipeline_path: "./prod.yml", parameter_env_vars: p_e_v}
 
     targets = [target_1, target_2]
 
-    create_request =
-      %{pipeline_id: UUID.uuid4(), targets: targets}
-      |> CreateRequest.new()
+    create_request = %CreateRequest{pipeline_id: UUID.uuid4(), targets: targets}
 
     {:ok, %{create_request: create_request}}
   end
@@ -95,8 +89,7 @@ defmodule Gofer.Grpc.RequestParser.Test do
   test "valid PipelineDone request is correctly parsed" do
     id = UUID.uuid4()
 
-    request =
-      %{switch_id: id, result: "failed", result_reason: "test"} |> PipelineDoneRequest.new()
+    request = %PipelineDoneRequest{switch_id: id, result: "failed", result_reason: "test"}
 
     assert {:ok, switch_id, result, result_reason} = RequestParser.parse(request)
     assert switch_id == id
@@ -105,15 +98,13 @@ defmodule Gofer.Grpc.RequestParser.Test do
   end
 
   test "valid TriggerRequest request is correctly parsed" do
-    request =
-      %{
-        switch_id: UUID.uuid4(),
-        target_name: "prod",
-        triggered_by: "user1",
-        override: false,
-        request_token: UUID.uuid4()
-      }
-      |> TriggerRequest.new()
+    request = %TriggerRequest{
+      switch_id: UUID.uuid4(),
+      target_name: "prod",
+      triggered_by: "user1",
+      override: false,
+      request_token: UUID.uuid4()
+    }
 
     assert {:ok, request_map} = RequestParser.parse(request)
     assert request_map.switch_id == request.switch_id
@@ -124,15 +115,13 @@ defmodule Gofer.Grpc.RequestParser.Test do
   end
 
   test "error is returned when TriggerRequest has empty string in triggered_by field" do
-    request =
-      %{
-        switch_id: UUID.uuid4(),
-        target_name: "prod",
-        triggered_by: "",
-        override: false,
-        request_token: UUID.uuid4()
-      }
-      |> TriggerRequest.new()
+    request = %TriggerRequest{
+      switch_id: UUID.uuid4(),
+      target_name: "prod",
+      triggered_by: "",
+      override: false,
+      request_token: UUID.uuid4()
+    }
 
     assert {:error, message} = RequestParser.parse(request)
     assert message == "Field triggered_by can not be empty."
@@ -141,9 +130,7 @@ defmodule Gofer.Grpc.RequestParser.Test do
   test "valid ListTriggerEvents request is correctly parsed" do
     id = UUID.uuid4()
 
-    request =
-      %{switch_id: id, target_name: "prod", page: 1, page_size: 5}
-      |> ListTriggerEventsRequest.new()
+    request = %ListTriggerEventsRequest{switch_id: id, target_name: "prod", page: 1, page_size: 5}
 
     assert {:ok, switch_id, target_name, page, page_size} = RequestParser.parse(request)
     assert switch_id == id
@@ -155,9 +142,12 @@ defmodule Gofer.Grpc.RequestParser.Test do
   test "error is returned when ListTriggerEvents request has invalid page" do
     id = UUID.uuid4()
 
-    request =
-      %{switch_id: id, target_name: "prod", page: -5, page_size: 5}
-      |> ListTriggerEventsRequest.new()
+    request = %ListTriggerEventsRequest{
+      switch_id: id,
+      target_name: "prod",
+      page: -5,
+      page_size: 5
+    }
 
     assert {:error, message} = RequestParser.parse(request)
     assert message == "Page parameter must be integer greater or equal to 1."
@@ -166,9 +156,12 @@ defmodule Gofer.Grpc.RequestParser.Test do
   test "error is returned when ListTriggerEvents request has invalid page_size" do
     id = UUID.uuid4()
 
-    request =
-      %{switch_id: id, target_name: "prod", page: 1, page_size: -10}
-      |> ListTriggerEventsRequest.new()
+    request = %ListTriggerEventsRequest{
+      switch_id: id,
+      target_name: "prod",
+      page: 1,
+      page_size: -10
+    }
 
     assert {:error, message} = RequestParser.parse(request)
 
@@ -180,8 +173,7 @@ defmodule Gofer.Grpc.RequestParser.Test do
     id = UUID.uuid4()
     user_id = UUID.uuid4()
 
-    request =
-      %{switch_id: id, events_per_target: 5, requester_id: user_id} |> DescribeRequest.new()
+    request = %DescribeRequest{switch_id: id, events_per_target: 5, requester_id: user_id}
 
     assert {:ok, switch_id, targets_no, requester_id} = RequestParser.parse(request)
     assert switch_id == id
@@ -191,7 +183,7 @@ defmodule Gofer.Grpc.RequestParser.Test do
 
   test "error is returned when Describe request has invalid events_per_target" do
     id = UUID.uuid4()
-    request = %{switch_id: id, events_per_target: -7, requester_id: ""} |> DescribeRequest.new()
+    request = %DescribeRequest{switch_id: id, events_per_target: -7, requester_id: ""}
 
     assert {:error, message} = RequestParser.parse(request)
 

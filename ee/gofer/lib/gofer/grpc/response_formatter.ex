@@ -22,52 +22,41 @@ defmodule Gofer.Grpc.ResponseFormatter do
   # Create
 
   def form_response({:ok, switch_id}, :create) do
-    %{response_status: ok_status()}
-    |> Map.merge(%{switch_id: switch_id})
-    |> CreateResponse.new()
+    %CreateResponse{response_status: ok_status(), switch_id: switch_id}
   end
 
   def form_response({:error, {:MALFORMED, message}}, :create) do
-    %{response_status: status(:MALFORMED, message)}
-    |> Map.merge(%{switch_id: ""})
-    |> CreateResponse.new()
+    %CreateResponse{response_status: status(:MALFORMED, message), switch_id: ""}
   end
 
   def form_response({:error, message}, :create) do
-    %{response_status: error_status(message)}
-    |> Map.merge(%{switch_id: ""})
-    |> CreateResponse.new()
+    %CreateResponse{response_status: error_status(message), switch_id: ""}
   end
 
   # Pipeline Done
 
   def form_response({:ok, {resp_code, message}}, :pipeline_done) do
-    %{response_status: status(resp_code, message)}
-    |> PipelineDoneResponse.new()
+    %PipelineDoneResponse{response_status: status(resp_code, message)}
   end
 
   def form_response({:error, message}, :pipeline_done) do
-    %{response_status: error_status(message)}
-    |> PipelineDoneResponse.new()
+    %PipelineDoneResponse{response_status: error_status(message)}
   end
 
   # Trigger
 
   def form_response({:ok, {resp_code, message}}, :trigger) do
-    %{response_status: status(resp_code, message)}
-    |> TriggerResponse.new()
+    %TriggerResponse{response_status: status(resp_code, message)}
   end
 
   def form_response({:error, message}, :trigger) do
-    %{response_status: error_status(message)}
-    |> TriggerResponse.new()
+    %TriggerResponse{response_status: error_status(message)}
   end
 
   # ListTriggerEvents
 
   def form_response({:ok, {:NOT_FOUND, message}}, :list_triggers) do
-    %{response_status: status(:NOT_FOUND, message)}
-    |> ListTriggerEventsResponse.new()
+    %ListTriggerEventsResponse{response_status: status(:NOT_FOUND, message)}
   end
 
   def form_response({:ok, page}, :list_triggers) do
@@ -77,15 +66,13 @@ defmodule Gofer.Grpc.ResponseFormatter do
   end
 
   def form_response({:error, message}, :list_triggers) do
-    %{response_status: error_status(message)}
-    |> ListTriggerEventsResponse.new()
+    %ListTriggerEventsResponse{response_status: error_status(message)}
   end
 
   # Describe
 
   def form_response({:ok, {:NOT_FOUND, message}}, :describe) do
-    %{response_status: status(:NOT_FOUND, message)}
-    |> DescribeResponse.new()
+    %DescribeResponse{response_status: status(:NOT_FOUND, message)}
   end
 
   def form_response({:ok, description}, :describe) do
@@ -95,8 +82,7 @@ defmodule Gofer.Grpc.ResponseFormatter do
   end
 
   def form_response({:error, message}, :describe) do
-    %{response_status: error_status(message)}
-    |> DescribeResponse.new()
+    %DescribeResponse{response_status: error_status(message)}
   end
 
   # DescribeMany
@@ -108,13 +94,11 @@ defmodule Gofer.Grpc.ResponseFormatter do
   end
 
   def form_response({:error, {:NOT_FOUND, message}}, :describe_many) do
-    %{response_status: status(:NOT_FOUND, message)}
-    |> DescribeManyResponse.new()
+    %DescribeManyResponse{response_status: status(:NOT_FOUND, message)}
   end
 
   def form_response({:error, message}, :describe_many) do
-    %{response_status: error_status(message)}
-    |> DescribeManyResponse.new()
+    %DescribeManyResponse{response_status: error_status(message)}
   end
 
   defp form_response_proto(description, module) do
@@ -166,7 +150,7 @@ defmodule Gofer.Grpc.ResponseFormatter do
   # Utility
 
   defp status(resp_code, message),
-    do: ResponseStatus.new(code: resp_code, message: message)
+    do: %ResponseStatus{code: resp_code, message: message}
 
   defp ok_status(message \\ ""), do: status(:OK, message)
 

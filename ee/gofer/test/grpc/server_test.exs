@@ -34,7 +34,6 @@ defmodule Gofer.Grpc.Server.Test do
 
   alias Test.Helpers
   alias Google.Protobuf.Timestamp
-  alias Util.Proto
 
   @grpc_port 50054
 
@@ -120,7 +119,7 @@ defmodule Gofer.Grpc.Server.Test do
 
   test "server availability by calling version() rpc" do
     {:ok, channel} = Test.Helpers.connect_to_api()
-    request = VersionRequest.new()
+    request = %VersionRequest{}
     response = channel |> Switch.Stub.version(request)
     assert {:ok, version_response} = response
     assert Map.get(version_response, :version) == Mix.Project.config()[:version]
@@ -128,34 +127,26 @@ defmodule Gofer.Grpc.Server.Test do
 
   test "create API retruns {:ok, switch_id} for valid params", ctx do
     a_t_o = [
-      AutoTriggerCond.new(result: "passed", branch: ["mast.", "xyz"]),
-      AutoTriggerCond.new(result: "failed", result_reason: "test", branch: ["123"])
+      %AutoTriggerCond{result: "passed", branch: ["mast.", "xyz"]},
+      %AutoTriggerCond{result: "failed", result_reason: "test", branch: ["123"]}
     ]
 
-    target_1 =
-      %{name: "staging", pipeline_path: "./staging.yml", auto_trigger_on: a_t_o}
-      |> Target.new()
+    target_1 = %Target{name: "staging", pipeline_path: "./staging.yml", auto_trigger_on: a_t_o}
 
-    p_e_v = [ParamEnvVar.new(%{name: "Test", options: ["1", "2"], required: true})]
+    p_e_v = [%ParamEnvVar{name: "Test", options: ["1", "2"], required: true}]
 
-    target_2 =
-      %{name: "prod", pipeline_path: "./prod.yml", parameter_env_vars: p_e_v}
-      |> Target.new()
+    target_2 = %Target{name: "prod", pipeline_path: "./prod.yml", parameter_env_vars: p_e_v}
 
-    target_3 =
-      %{name: "canary", pipeline_path: "./canary.yml", deployment_target: "canary"}
-      |> Target.new()
+    target_3 = %Target{name: "canary", pipeline_path: "./canary.yml", deployment_target: "canary"}
 
     targets = [target_1, target_2, target_3]
 
-    create_request =
-      %{
-        pipeline_id: UUID.uuid4(),
-        targets: targets,
-        project_id: ctx.project_id,
-        branch_name: "master"
-      }
-      |> CreateRequest.new()
+    create_request = %CreateRequest{
+      pipeline_id: UUID.uuid4(),
+      targets: targets,
+      project_id: ctx.project_id,
+      branch_name: "master"
+    }
 
     assert {:ok, channel} = Test.Helpers.connect_to_api()
     assert {:ok, create_response} = channel |> Switch.Stub.create(create_request)
@@ -208,7 +199,7 @@ defmodule Gofer.Grpc.Server.Test do
   test "PipelineDone API retruns {:ok, message} for valid params", ctx do
     assert {:ok, switch} = SwitchQueries.insert(ctx.switch_def)
 
-    request = %{switch_id: switch.id, result: "passed"} |> PipelineDoneRequest.new()
+    request = %PipelineDoneRequest{switch_id: switch.id, result: "passed"}
     assert {:ok, channel} = Test.Helpers.connect_to_api()
     assert {:ok, ppl_done_response} = channel |> Switch.Stub.pipeline_done(request)
 
@@ -227,16 +218,14 @@ defmodule Gofer.Grpc.Server.Test do
 
     request_token = UUID.uuid4()
 
-    request =
-      %{
-        switch_id: switch.id,
-        target_name: "prod",
-        triggered_by: "user1",
-        override: true,
-        request_token: request_token,
-        env_variables: [EnvVariable.new(name: "ENV_VAR", value: "123")]
-      }
-      |> TriggerRequest.new()
+    request = %TriggerRequest{
+      switch_id: switch.id,
+      target_name: "prod",
+      triggered_by: "user1",
+      override: true,
+      request_token: request_token,
+      env_variables: [%EnvVariable{name: "ENV_VAR", value: "123"}]
+    }
 
     assert {:ok, channel} = Test.Helpers.connect_to_api()
     assert {:ok, trigger_response} = channel |> Switch.Stub.trigger(request)
@@ -270,9 +259,12 @@ defmodule Gofer.Grpc.Server.Test do
 
     "12345" |> String.codepoints() |> Enum.map(fn ind -> trigger_targets(switch.id, ind) end)
 
-    request =
-      %{switch_id: switch.id, target_name: "prod", page: 2, page_size: 2}
-      |> ListTriggerEventsRequest.new()
+    request = %ListTriggerEventsRequest{
+      switch_id: switch.id,
+      target_name: "prod",
+      page: 2,
+      page_size: 2
+    }
 
     assert {:ok, channel} = Test.Helpers.connect_to_api()
     assert {:ok, list_response} = channel |> Switch.Stub.list_trigger_events(request)
@@ -300,7 +292,7 @@ defmodule Gofer.Grpc.Server.Test do
 
     trigger_targets(switch.id, "1")
 
-    request = %{switch_id: switch.id, events_per_target: 5} |> DescribeRequest.new()
+    request = %DescribeRequest{switch_id: switch.id, events_per_target: 5}
     assert {:ok, channel} = Test.Helpers.connect_to_api()
     assert {:ok, describe_response} = channel |> Switch.Stub.describe(request)
 
@@ -375,13 +367,8 @@ defmodule Gofer.Grpc.Server.Test do
         target.name == "prod" ->
           assert target.auto_trigger_on == []
 
-          p_e_v_1 =
-            %{name: "TEST", options: ["1", "2"], default_value: "3"}
-            |> Proto.deep_new!(ParamEnvVar)
-
-          p_e_v_2 =
-            %{name: "ENV_VAR", description: "asdf", required: true}
-            |> Proto.deep_new!(ParamEnvVar)
+          p_e_v_1 = %ParamEnvVar{name: "TEST", options: ["1", "2"], default_value: "3"}
+          p_e_v_2 = %ParamEnvVar{name: "ENV_VAR", description: "asdf", required: true}
 
           assert target.parameter_env_vars |> Enum.member?(p_e_v_1)
           assert target.parameter_env_vars |> Enum.member?(p_e_v_2)

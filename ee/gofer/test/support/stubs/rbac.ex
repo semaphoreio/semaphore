@@ -59,13 +59,13 @@ defmodule Support.Stubs.RBAC do
     def subjects_have_roles(request = %API.SubjectsHaveRolesRequest{}, _stream) do
       has_roles =
         for role_assignment <- request.role_assignments do
-          API.SubjectsHaveRolesResponse.HasRole.new(
+          %API.SubjectsHaveRolesResponse.HasRole{
             has_role: exists?(role_assignment),
             role_assignment: role_assignment
-          )
+          }
         end
 
-      API.SubjectsHaveRolesResponse.new(has_roles: has_roles)
+      %API.SubjectsHaveRolesResponse{has_roles: has_roles}
     end
 
     defp exists?(role), do: length(:ets.match(Support.Stubs.RBAC, to_ets_record(role))) > 0
@@ -98,10 +98,7 @@ defmodule Support.Stubs.RBAC do
       GrpcMock.expect(RBACMock, :subjects_have_roles, fn _, _ ->
         Process.sleep(3_000)
 
-        InternalApi.RBAC.SubjectsHaveRolesResponse.new(
-          status: InternalApi.ResponseStatus.new(),
-          has_roles: []
-        )
+        %InternalApi.RBAC.SubjectsHaveRolesResponse{has_roles: []}
       end)
 
       on_exit(fn ->

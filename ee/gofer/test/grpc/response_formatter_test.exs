@@ -19,7 +19,6 @@ defmodule Gofer.Grpc.ResponseFormatter.Test do
   }
 
   alias Google.Protobuf.Timestamp
-  alias Util.Proto
 
   setup do
     assert {:ok, _} = Ecto.Adapters.SQL.query(Gofer.EctoRepo, "truncate table switches cascade;")
@@ -253,10 +252,7 @@ defmodule Gofer.Grpc.ResponseFormatter.Test do
                  ]
 
         assert target.parameter_env_vars ==
-                 [
-                   %{name: "TEST", options: ["1", "2"], default_value: "3"}
-                   |> Proto.deep_new!(ParamEnvVar)
-                 ]
+                 [%ParamEnvVar{name: "TEST", options: ["1", "2"], default_value: "3"}]
       else
         assert target.auto_trigger_on == []
         assert target.parameter_env_vars == []

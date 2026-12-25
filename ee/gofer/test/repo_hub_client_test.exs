@@ -1,12 +1,12 @@
 defmodule Gofer.RepoHubClient.Test do
   use ExUnit.Case
 
-  alias Util.Proto
   alias Gofer.RepoHubClient
 
   alias InternalApi.Repository.{
     ListResponse,
-    GetChangedFilePathsResponse
+    GetChangedFilePathsResponse,
+    Repository
   }
 
   @url_env_name "REPOHUB_GRPC_URL"
@@ -38,7 +38,7 @@ defmodule Gofer.RepoHubClient.Test do
     RepoHubMock
     |> GrpcMock.expect(:list, fn _req, _ ->
       :timer.sleep(5_000)
-      ListResponse.new()
+      %ListResponse{}
     end)
 
     assert {:error, message} = RepoHubClient.get_repo_id("project_id_1")
@@ -52,8 +52,7 @@ defmodule Gofer.RepoHubClient.Test do
 
     RepoHubMock
     |> GrpcMock.expect(:list, fn req, _ ->
-      %{repositories: [%{id: req.project_id}]}
-      |> Proto.deep_new!(ListResponse)
+      %ListResponse{repositories: [%Repository{id: req.project_id}]}
     end)
     |> GrpcMock.expect(:list, fn req, _ ->
       raise GRPC.RPCError,
@@ -85,7 +84,7 @@ defmodule Gofer.RepoHubClient.Test do
     RepoHubMock
     |> GrpcMock.expect(:get_changed_file_paths, fn _req, _ ->
       :timer.sleep(10_000)
-      GetChangedFilePathsResponse.new()
+      %GetChangedFilePathsResponse{}
     end)
 
     assert {:error, message} = RepoHubClient.get_changes(%{})
@@ -99,8 +98,9 @@ defmodule Gofer.RepoHubClient.Test do
 
     RepoHubMock
     |> GrpcMock.expect(:get_changed_file_paths, fn req, _ ->
-      %{changed_file_paths: ["#{req.head_rev.reference}", "#{req.comparison_type}"]}
-      |> Proto.deep_new!(GetChangedFilePathsResponse)
+      %GetChangedFilePathsResponse{
+        changed_file_paths: ["#{req.head_rev.reference}", "#{req.comparison_type}"]
+      }
     end)
     |> GrpcMock.expect(:get_changed_file_paths, fn req, _ ->
       raise GRPC.RPCError,

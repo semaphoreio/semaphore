@@ -40,7 +40,7 @@ defmodule Gofer.RBAC.Client do
   end
 
   def do_check_roles(subject = %Subject{}, role_ids) do
-    request = Request.new(role_assignments: to_assignments(subject, role_ids))
+    request = %Request{role_assignments: to_assignments(subject, role_ids)}
     func = &RBAC.RBAC.Stub.subjects_have_roles/2
 
     with {:ok, channel} <- GRPC.Stub.connect(config()[:endpoint]),
@@ -60,16 +60,15 @@ defmodule Gofer.RBAC.Client do
 
   defp to_assignments(subject, role_ids) do
     Enum.map(role_ids, fn role_id ->
-      RBAC.RoleAssignment.new(
+      %RBAC.RoleAssignment{
         org_id: subject.organization_id,
         project_id: subject.project_id,
         role_id: role_id,
-        subject:
-          RBAC.Subject.new(
-            subject_type: :USER,
-            subject_id: subject.triggerer
-          )
-      )
+        subject: %RBAC.Subject{
+          subject_type: :USER,
+          subject_id: subject.triggerer
+        }
+      }
     end)
   end
 
