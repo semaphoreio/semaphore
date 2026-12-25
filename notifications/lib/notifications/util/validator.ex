@@ -1,6 +1,6 @@
 defmodule Notifications.Util.Validator do
   alias Notifications.Models.Pattern
-  alias Notifications.Util.Endpoint
+  alias Notifications.Util.{Endpoint, RegexSyntax}
 
   def validate(notification, user_id) do
     with {:ok, :valid} <- validate_regex_patterns(notification),
@@ -91,7 +91,7 @@ defmodule Notifications.Util.Validator do
     invalid_regex_patterns =
       Enum.filter(patterns, fn p ->
         if Pattern.regex?(p) do
-          case Regex.compile(String.slice(p, 1..-2//1)) do
+          case RegexSyntax.compile(String.slice(p, 1..-2//1)) do
             {:ok, _} -> false
             _e -> true
           end

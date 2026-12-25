@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.18.4
-ARG OTP_VERSION=27.3.4.11
-ARG ALPINE_VERSION=3.22.4
+ARG ELIXIR_VERSION=1.20.5
+ARG OTP_VERSION=28.5.0.11
+ARG ALPINE_VERSION=3.23.8
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-alpine-${ALPINE_VERSION}"
 ARG RUNNER_IMAGE="alpine:${ALPINE_VERSION}"
 
@@ -60,7 +60,7 @@ HEALTHCHECK NONE
 RUN apk update && \
     apk upgrade --no-cache && \
     apk add --no-cache \
-    "openssh-keygen>=10.0_p1-r12" openssl ncurses-libs libstdc++ ca-certificates
+    "openssh-keygen>=10.2_p1-r2" openssl ncurses-libs libstdc++ ca-certificates
 
 WORKDIR /app
 
@@ -74,6 +74,9 @@ COPY --from=dev --chown="${USER}":"${USER}" /app/_build/"${MIX_ENV}"/rel/notific
 
 # copy migrations
 COPY priv priv
+
+# Newer Erlang versions reserve room for four times as many processes, about 12 MB more.
+ENV ERL_AFLAGS="+P 262144"
 
 ENTRYPOINT ["bin/notifications"]
 
