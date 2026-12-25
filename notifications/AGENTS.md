@@ -7,8 +7,8 @@
 - Branching/release conventions: Unknown / verify (no guidance in `README.md` or `docs/*`).
 
 ## Supported platforms / runtime versions
-- Elixir ~> 1.12 (see `mix.exs`).
-- Docker defaults: Elixir 1.12.3, OTP 24.3.4.17, Alpine 3.22.4 (see `Dockerfile`).
+- Elixir ~> 1.20 (see `mix.exs`).
+- Docker defaults: Elixir 1.20.5, OTP 28.5.0.11, Alpine 3.23.8 (see `Dockerfile`).
 - Local dependencies via docker compose: Postgres 9.6 and RabbitMQ 3-management (see `docker-compose.yml`).
 
 ## Golden Rules (Must Follow)
