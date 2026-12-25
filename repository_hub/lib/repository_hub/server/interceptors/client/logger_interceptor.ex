@@ -9,7 +9,8 @@ defmodule RepositoryHub.Client.LoggerInterceptor do
 
   def call(stream, request, next, opts) do
     start = System.monotonic_time()
-    action = to_string(elem(stream.rpc, 0))
+    # "Describe" or "describe", depending on the version of the library
+    action = stream.rpc |> elem(0) |> to_string() |> Macro.underscore()
 
     skip_logs_for = Keyword.get(opts, :skip_logs_for, [])
     should_log? = action not in skip_logs_for
