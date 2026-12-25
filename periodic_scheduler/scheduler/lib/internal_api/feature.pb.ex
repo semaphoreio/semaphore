@@ -1,6 +1,11 @@
 defmodule InternalApi.Feature.Machine.Platform do
   @moduledoc false
-  use Protobuf, enum: true, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Feature.Machine.Platform",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :LINUX, 0
   field :MAC, 1
@@ -8,7 +13,12 @@ end
 
 defmodule InternalApi.Feature.Availability.State do
   @moduledoc false
-  use Protobuf, enum: true, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Feature.Availability.State",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :HIDDEN, 0
   field :ZERO_STATE, 1
@@ -17,14 +27,22 @@ end
 
 defmodule InternalApi.Feature.ListOrganizationFeaturesRequest do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.ListOrganizationFeaturesRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :org_id, 1, type: :string, json_name: "orgId"
 end
 
 defmodule InternalApi.Feature.ListOrganizationFeaturesResponse do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.ListOrganizationFeaturesResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :organization_features, 1,
     repeated: true,
@@ -34,7 +52,11 @@ end
 
 defmodule InternalApi.Feature.OrganizationFeature do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.OrganizationFeature",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :feature, 1, type: InternalApi.Feature.Feature
   field :availability, 2, type: InternalApi.Feature.Availability
@@ -46,19 +68,31 @@ end
 
 defmodule InternalApi.Feature.ListFeaturesRequest do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.ListFeaturesRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Feature.ListFeaturesResponse do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.ListFeaturesResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :features, 1, repeated: true, type: InternalApi.Feature.Feature
 end
 
 defmodule InternalApi.Feature.Feature do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.Feature",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :type, 1, type: :string
   field :availability, 2, type: InternalApi.Feature.Availability
@@ -68,14 +102,22 @@ end
 
 defmodule InternalApi.Feature.ListOrganizationMachinesRequest do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.ListOrganizationMachinesRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :org_id, 1, type: :string, json_name: "orgId"
 end
 
 defmodule InternalApi.Feature.ListOrganizationMachinesResponse do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.ListOrganizationMachinesResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :organization_machines, 1,
     repeated: true,
@@ -87,7 +129,11 @@ end
 
 defmodule InternalApi.Feature.OrganizationMachine do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.OrganizationMachine",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :machine, 1, type: InternalApi.Feature.Machine
   field :availability, 2, type: InternalApi.Feature.Availability
@@ -98,19 +144,31 @@ end
 
 defmodule InternalApi.Feature.ListMachinesRequest do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.ListMachinesRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Feature.ListMachinesResponse do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.ListMachinesResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :machines, 1, repeated: true, type: InternalApi.Feature.Machine
 end
 
 defmodule InternalApi.Feature.Machine do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.Machine",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :type, 1, type: :string
   field :availability, 2, type: InternalApi.Feature.Availability
@@ -124,7 +182,11 @@ end
 
 defmodule InternalApi.Feature.Availability do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.Availability",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :state, 1, type: InternalApi.Feature.Availability.State, enum: true
   field :quantity, 2, type: :uint32
@@ -132,33 +194,50 @@ end
 
 defmodule InternalApi.Feature.MachinesChanged do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.MachinesChanged",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Feature.OrganizationMachinesChanged do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.OrganizationMachinesChanged",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :org_id, 1, type: :string, json_name: "orgId"
 end
 
 defmodule InternalApi.Feature.FeaturesChanged do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.FeaturesChanged",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Feature.OrganizationFeaturesChanged do
   @moduledoc false
-  use Protobuf, protoc_gen_elixir_version: "0.11.0", syntax: :proto3
+
+  use Protobuf,
+    full_name: "InternalApi.Feature.OrganizationFeaturesChanged",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :org_id, 1, type: :string, json_name: "orgId"
 end
 
 defmodule InternalApi.Feature.FeatureService.Service do
   @moduledoc false
+
   use GRPC.Service,
     name: "InternalApi.Feature.FeatureService",
-    protoc_gen_elixir_version: "0.11.0"
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc :ListOrganizationFeatures,
       InternalApi.Feature.ListOrganizationFeaturesRequest,
@@ -179,5 +258,6 @@ end
 
 defmodule InternalApi.Feature.FeatureService.Stub do
   @moduledoc false
+
   use GRPC.Stub, service: InternalApi.Feature.FeatureService.Service
 end
