@@ -4,6 +4,7 @@ defmodule Scheduler.Clients.RepositoryClient do
   """
 
   alias InternalApi.Repository, as: API
+  alias Scheduler.Grpc.Connection
 
   def describe_revision(repository_id, revision_args) do
     result =
@@ -32,19 +33,12 @@ defmodule Scheduler.Clients.RepositoryClient do
   defp grpc_call(request) do
     stub_func = grpc_for_request(request)
 
-    with {:ok, channel} <- GRPC.Stub.connect(endpoint()),
-         {:ok, response} <- grpc_send(channel, stub_func, request) do
+    with {:ok, response} <- Connection.with_channel(endpoint(), &stub_func.(&1, request)) do
       parse_response(response)
-    else
-      {:error, _reason} = error -> error
     end
   end
 
   defp endpoint, do: Application.get_env(:scheduler, :repositoryhub_grpc_endpoint)
-
-  defp grpc_send(channel, func, request),
-    do: func.(channel, request),
-    after: GRPC.Stub.disconnect(channel)
 
   defp grpc_for_request(%API.DescribeRevisionRequest{}),
     do: &API.RepositoryService.Stub.describe_revision/2

@@ -5,7 +5,7 @@ defmodule Scheduler.Mixfile do
     [
       app: :scheduler,
       version: "0.3.0",
-      elixir: "~> 1.14",
+      elixir: "~> 1.18",
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
       elixirc_paths: elixirc_paths(Mix.env()),
@@ -20,7 +20,7 @@ defmodule Scheduler.Mixfile do
   def application do
     # Specify extra applications you'll use from Erlang/Elixir
     [
-      extra_applications: [:lager, :logger, :runtime_tools],
+      extra_applications: [:logger, :runtime_tools],
       env: [mix_env: Mix.env()],
       mod: {Scheduler.Application, []}
     ]
@@ -44,19 +44,27 @@ defmodule Scheduler.Mixfile do
       {:paginator, "~> 1.2.0"},
       {:uuid, "~> 1.1"},
       {:jason, "~> 1.4.5"},
-      {:grpc, "~> 0.5"},
+      {:grpc, "~> 1.1.0"},
+      {:grpc_server, "~> 1.1.0"},
+      {:mint, "~> 1.9"},
+      {:protobuf, "~> 0.17.1"},
+      {:cowboy, "~> 2.21.0"},
+      {:cowlib, "~> 2.22.0"},
       {:quantum, "~> 3.5.0"},
-      {:timex, "~> 3.7"},
+      {:timex, "~> 3.7.13"},
+      {:tzdata, "~> 1.2"},
       {:vmstats, "~> 2.4"},
       {:cachex, "~> 3.6.0"},
-      {:amqp, "~> 1.6", override: true},
+      # ex-tackle still asks for amqp 3
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
       # internal dependencies
       {:definition_validator, path: "../definition_validator"},
       # renderedtext dependencies
       {:util, github: "renderedtext/elixir-util"},
       {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1", override: true},
       {:log_tee, github: "renderedtext/log-tee"},
-      {:tackle, github: "renderedtext/ex-tackle"},
+      {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:feature_provider, path: "../../feature_provider"},
       # development dependencies
       {:ex_doc, "~> 0.19", only: :dev, runtime: false},

@@ -7,7 +7,7 @@ defmodule Scheduler.LivenessProbe do
   alias InternalApi.PeriodicScheduler.{PeriodicService, VersionRequest}
 
   def run do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50050")
+    {:ok, channel} = GRPC.Stub.connect("localhost:50050", adapter: GRPC.Client.Adapters.Mint)
     request = %VersionRequest{}
 
     {:ok, _response} =

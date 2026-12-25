@@ -1435,7 +1435,8 @@ defmodule Scheduler.GrpcServer.Test do
              :organization_id,
              :pause_toggled_at,
              :__struct__,
-             :__unknown_fields__
+             :__unknown_fields__,
+             :__protobuf__
            ]) ==
              periodic |> Map.from_struct() |> Map.drop(keys)
 
@@ -1449,7 +1450,8 @@ defmodule Scheduler.GrpcServer.Test do
     assert DateTime.compare(trigger.scheduled_at, ts_before) == :gt
 
     tr_keys = ~w(inserted_at updated_at __meta__ id scheduled_at triggered_at recurring attempts
-                 periodic_id periodics error_description __struct__ __unknown_fields__)a
+                 periodic_id periodics error_description __struct__ __unknown_fields__
+                 __protobuf__)a
 
     assert trigger_desc |> Map.drop(tr_keys) ==
              trigger |> Map.from_struct() |> Map.drop(tr_keys)
@@ -1500,7 +1502,8 @@ defmodule Scheduler.GrpcServer.Test do
              :updated_at,
              :pause_toggled_at,
              :__struct__,
-             :__unknown_fields__
+             :__unknown_fields__,
+             :__protobuf__
            ]) ==
              periodic |> Map.from_struct() |> Map.drop(keys)
 
@@ -1515,7 +1518,8 @@ defmodule Scheduler.GrpcServer.Test do
     assert DateTime.compare(trigger.scheduled_at, ts_before) == :gt
 
     tr_keys = ~w(inserted_at updated_at __meta__ id scheduled_at triggered_at recurring attempts
-                 periodic_id periodics error_description __struct__ __unknown_fields__)a
+                 periodic_id periodics error_description __struct__ __unknown_fields__
+                 __protobuf__)a
 
     assert trigger_desc |> Map.drop(tr_keys) ==
              trigger |> Map.from_struct() |> Map.drop(tr_keys)
@@ -1584,7 +1588,8 @@ defmodule Scheduler.GrpcServer.Test do
              :organization_id,
              :pause_toggled_at,
              :__struct__,
-             :__unknown_fields__
+             :__unknown_fields__,
+             :__protobuf__
            ]) ==
              periodic |> Map.from_struct() |> Map.drop(keys)
 
@@ -1658,7 +1663,8 @@ defmodule Scheduler.GrpcServer.Test do
              :pause_toggled_at,
              :organization_id,
              :__struct__,
-             :__unknown_fields__
+             :__unknown_fields__,
+             :__protobuf__
            ]) ==
              periodic |> Map.from_struct() |> Map.drop(keys)
 

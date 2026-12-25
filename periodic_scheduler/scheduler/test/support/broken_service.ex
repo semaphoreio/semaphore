@@ -12,6 +12,24 @@ defmodule Test.BrokenService do
     listen(fn socket -> spawn_link(fn -> read_until_closed(socket) end) end)
   end
 
+  @doc "Returns an address that says nothing for some time and then passes everything on to a port."
+  def start_slow(port, milliseconds) do
+    listen(fn client -> spawn_link(fn -> relay(client, port, milliseconds) end) end)
+  end
+
+  defp relay(client, port, milliseconds) do
+    Process.sleep(milliseconds)
+    {:ok, service} = :gen_tcp.connect(~c"localhost", port, [:binary, active: false])
+    spawn_link(fn -> pass_on(service, client) end)
+    pass_on(client, service)
+  end
+
+  defp pass_on(from, to) do
+    with {:ok, data} <- :gen_tcp.recv(from, 0), :ok <- :gen_tcp.send(to, data) do
+      pass_on(from, to)
+    end
+  end
+
   defp read_until_closed(socket) do
     case :gen_tcp.recv(socket, 0) do
       {:ok, _data} -> read_until_closed(socket)

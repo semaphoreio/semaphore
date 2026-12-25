@@ -1,4 +1,4 @@
-import Mix.Config
+import Config
 
 # Configure your database
 #
@@ -39,7 +39,7 @@ config :junit_formatter,
   include_file_line?: true
 
 # Print only warnings and errors during test
-config :logger, level: :warn
+config :logger, level: :warning
 
 config :scheduler,
   feature_provider: {Scheduler.FeatureHubProvider, []}

@@ -43,7 +43,7 @@ defmodule Scheduler.Actions.ScheduleWfImpl do
     Watchman.benchmark("PeriodicSch.schedule_just_run", fn ->
       with {:ok, repository} <- fetch_project_repository(trigger.project_id),
            {:ok, params} <- form_just_run_schedule_params(periodic, trigger, repository),
-           {:ok, _commit} <- fetch_branch_revision(repository.id, Map.to_list(params.git)),
+           {:ok, _commit} <- fetch_branch_revision(repository.id, revision_args(params.git)),
            {:ok, wf_id} <- WorkflowClient.schedule(params) do
         params = %{
           scheduled_workflow_id: wf_id,
@@ -62,6 +62,9 @@ defmodule Scheduler.Actions.ScheduleWfImpl do
       end
     end)
   end
+
+  # A failed run saves them as text, so they need a fixed order
+  defp revision_args(git), do: [commit_sha: git.commit_sha, reference: git.reference]
 
   def fetch_project_repository(project_id) do
     case ProjecthubClient.describe(project_id) do
@@ -153,7 +156,8 @@ defmodule Scheduler.Actions.ScheduleWfImpl do
   end
 
   def to_str(val) when is_binary(val), do: val
-  def to_str(val), do: "#{inspect(val)}"
+  # The keys of a map have no fixed order since Erlang 26
+  def to_str(val), do: inspect(val, custom_options: [sort_maps: true])
 
   # Legacy branch_name format required by Plumber
   defp legacy_branch_name(reference) do

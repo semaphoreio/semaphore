@@ -344,5 +344,6 @@ defmodule Scheduler.Grpc.Server do
   defp internal_run_now_error_message, do: "Internal error while starting workflow."
 
   defp to_str(val) when is_binary(val), do: val
-  defp to_str(val), do: "#{inspect(val)}"
+  # The keys of a map have no fixed order since Erlang 26
+  defp to_str(val), do: inspect(val, custom_options: [sort_maps: true])
 end

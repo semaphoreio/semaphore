@@ -1,6 +1,6 @@
 # This file is responsible for configuring your application
 # and its dependencies with the aid of the Mix.Config module.
-import Mix.Config
+import Config
 
 config :watchman,
   host: "localhost",
@@ -20,8 +20,6 @@ config :scheduler, Scheduler.PeriodicsRepo,
 
 config :scheduler, Scheduler.FrontRepo, pool_size: 2
 
-config :grpc, start_server: true
-
 config :scheduler, Scheduler.Workers.QuantumScheduler, timeout: 16_000
 
 # disable logging of ecto queries
@@ -29,7 +27,7 @@ config :logger, level: :info
 # for debugging queries
 # config :logger, level: :debug
 
-config :logger, :console,
+config :logger, :default_formatter,
   metadata: [
     :event,
     :periodic_id,
@@ -38,4 +36,7 @@ config :logger, :console,
     :source
   ]
 
-import_config "#{Mix.env()}.exs"
+# Without this, lines after the first 500 in a second are dropped silently.
+config :logger, :default_handler, config: [burst_limit_enable: false]
+
+import_config "#{config_env()}.exs"

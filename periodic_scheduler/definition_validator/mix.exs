@@ -7,7 +7,7 @@ defmodule DefinitionValidator.Mixfile do
   def project do
     [app: :definition_validator,
      version: "0.1.0",
-     elixir: "~> 1.14",
+     elixir: "~> 1.18",
      build_embedded: Mix.env == :prod,
      start_permanent: Mix.env == :prod,
      deps: deps()]
@@ -25,8 +25,8 @@ defmodule DefinitionValidator.Mixfile do
   defp deps do
     [
       {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
-      {:mix_test_watch, "~> 1.0", only: :dev, runtime: false},
-      {:yaml_elixir, "~> 2.9"},
+      {:mix_test_watch, "~> 1.4", only: :dev, runtime: false},
+      {:yaml_elixir, "~> 2.13.1"},
       {:spec, path: "../spec"},
     ]
   end

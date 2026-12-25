@@ -37,6 +37,23 @@ defmodule Scheduler.Clients.RepositoryClient.Test do
     assert status == {:timeout, 10_000}
   end
 
+  # The limit of the call decides, also about the first word on a connection
+  test "waits for a service that says nothing for more than five seconds" do
+    Application.put_env(
+      :scheduler,
+      :repositoryhub_grpc_endpoint,
+      Test.BrokenService.start_slow(@grpc_port, 6_000)
+    )
+
+    mock_repository_service_response("ok")
+
+    assert {:ok, %InternalApi.Repository.Commit{sha: "1234566"}} =
+             RepositoryClient.describe_revision("repository_id", %{
+               revision: "refs/heads/master",
+               commit_sha: ""
+             })
+  end
+
   test "returns {:error, status} when workflow service responds with anything but OK" do
     use_mock_repository_service()
     mock_repository_service_response("failed_precondition")

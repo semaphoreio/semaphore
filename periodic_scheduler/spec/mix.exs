@@ -4,7 +4,7 @@ defmodule Spec.Mixfile do
   def project do
     [app: :spec,
      version: "0.0.1",
-     elixir: "~> 1.14",
+     elixir: "~> 1.18",
      build_embedded: Mix.env == :prod,
      start_permanent: Mix.env == :prod,
      deps: deps()]
@@ -17,7 +17,7 @@ defmodule Spec.Mixfile do
 
   defp deps do
     [
-      {:yaml_elixir, "~> 2.9"},
+      {:yaml_elixir, "~> 2.13.1"},
       # {:jesse, "~> 1.4.0"},
       {:ex_json_schema, ">= 0.9.2 and < 0.12.0"},
     ]

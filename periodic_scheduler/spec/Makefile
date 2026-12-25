@@ -1,6 +1,6 @@
 .PHONY: publish console test
 
-ELIXIR_DOCKER_IMAGE=elixir:1.14
+ELIXIR_DOCKER_IMAGE=elixir:1.18.4-otp-27
 
 PREFIX=priv
 YMLs=$(wildcard $(PREFIX)/*.yml)
@@ -36,4 +36,4 @@ console:
 
 test:
 	docker run --user=$(USER) $(INTERACTIVE_SESSION) \
-          mix do local.hex --force, local.rebar --force, deps.get, test
+          mix do local.hex --force + local.rebar --force + deps.get + test

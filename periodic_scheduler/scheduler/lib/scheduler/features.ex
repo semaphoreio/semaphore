@@ -3,6 +3,8 @@ defmodule Scheduler.FeatureHubProvider do
   use FeatureProvider.Provider
   require Logger
 
+  alias Scheduler.Grpc.Connection
+
   alias InternalApi.Feature.{
     OrganizationFeature,
     Availability
@@ -18,9 +20,8 @@ defmodule Scheduler.FeatureHubProvider do
     Watchman.benchmark("scheduler.feature_hub.list_organization_features.duration", fn ->
       req = %Request{org_id: org_id}
 
-      {:ok, ch} = GRPC.Stub.connect(url())
-
-      Stub.list_organization_features(ch, req, timeout: 3_000)
+      url()
+      |> Connection.with_channel!(&Stub.list_organization_features(&1, req, timeout: 3_000))
       |> case do
         ret = {:ok, _res} ->
           Watchman.increment({"scheduler.feature_hub.list_organization_features.success", []})

@@ -5,7 +5,7 @@
 .PHONY: create-deploy deploy k8s-shell console watch lint
 .PHONY: config-gen abort-on-uncommited-changes copy-mix.lock
 
-ELIXIR_DOCKER_IMAGE=elixir:1.14
+ELIXIR_DOCKER_IMAGE=elixir:1.18.4-otp-27
 
 SEMAPHORE_EXECUTABLE_UUID?=""
 GIT_HASH=$(shell git log --format=format:'%h' -1)
@@ -48,7 +48,7 @@ image.test: image.build
 
 unit.test:
 	$(MAKE) console USER="root" MIX_ENV=test \
-          CMD="mix do local.hex --force, local.rebar --force, deps.get, test"
+          CMD="mix do local.hex --force + local.rebar --force + deps.get + test"
 
 create-deploy: abort-on-uncommited-changes image.push config-gen
 	kubectl create -f deploy.yml
@@ -63,13 +63,13 @@ k8s-shell:
 	kubectl exec -it $(pod_name) -- /bin/bash
 
 watch:
-	docker run --network=host $(INTERACTIVE_SESSION)  mix do deps.get, test.watch
+	docker run --network=host $(INTERACTIVE_SESSION)  mix do deps.get + test.watch
 
 lint:
 	$(MAKE) console CMD="mix do credo"
 
 lint-root:
-	$(MAKE) console USER=root CMD="mix do local.hex --force, local.rebar --force, deps.get, credo"
+	$(MAKE) console USER=root CMD="mix do local.hex --force + local.rebar --force + deps.get + credo"
 
 postgres.run:
 	docker run -d --rm --name db --network=host postgres:9.6

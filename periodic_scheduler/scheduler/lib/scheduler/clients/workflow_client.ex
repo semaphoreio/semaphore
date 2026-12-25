@@ -3,6 +3,7 @@ defmodule Scheduler.Clients.WorkflowClient do
    Module is used for communication with Plumber Workflows service over gRPC.
   """
 
+  alias Scheduler.Grpc.Connection
   alias Scheduler.Utils.ProtoMessage
   alias Util.{Metrics, ToTuple}
   alias InternalApi.PlumberWF.{WorkflowService, ScheduleRequest}
@@ -38,10 +39,8 @@ defmodule Scheduler.Clients.WorkflowClient do
   def schedule_grpc(error), do: error
 
   def schedule_grpc_(schedule_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
-
-    channel
-    |> WorkflowService.Stub.schedule(schedule_request)
+    url()
+    |> Connection.with_channel!(&WorkflowService.Stub.schedule(&1, schedule_request))
     |> ok?("schedule")
   end
 
