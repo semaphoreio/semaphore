@@ -37,7 +37,7 @@ defmodule Notifications.Application do
   defp grpc_services do
     services = public_grpc_api() ++ internal_grpc_api()
 
-    if length(services) > 0 do
+    if services != [] do
       [{GRPC.Server.Supervisor, {services, @grpc_port}}]
     else
       []

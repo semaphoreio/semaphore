@@ -82,21 +82,7 @@ defmodule Notifications.Util.Endpoint do
     with :ok <- validate_url(url),
          true <- Application.get_env(:notifications, :block_internal_endpoints, true) do
       host = URI.parse(url).host
-      charlist = String.to_charlist(host)
-
-      addresses =
-        case :inet.parse_address(charlist) do
-          {:ok, address} ->
-            [address]
-
-          {:error, _} ->
-            Enum.flat_map([:inet, :inet6], fn family ->
-              case :inet.getaddrs(charlist, family) do
-                {:ok, addresses} -> addresses
-                {:error, _} -> []
-              end
-            end)
-        end
+      addresses = host |> String.to_charlist() |> addresses()
 
       cond do
         addresses == [] ->
@@ -111,6 +97,20 @@ defmodule Notifications.Util.Endpoint do
     else
       {:error, _} = error -> error
       _guard_off -> :ok
+    end
+  end
+
+  defp addresses(host) do
+    case :inet.parse_address(host) do
+      {:ok, address} -> [address]
+      {:error, _} -> Enum.flat_map([:inet, :inet6], &lookup(host, &1))
+    end
+  end
+
+  defp lookup(host, family) do
+    case :inet.getaddrs(host, family) do
+      {:ok, addresses} -> addresses
+      {:error, _} -> []
     end
   end
 
