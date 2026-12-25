@@ -7,7 +7,7 @@ defmodule Gofer.Changeset do
   alias Ecto.Changeset
 
   def cast(data, params, fields) do
-    Changeset.cast(data, params, fields, empty_values: [""])
+    Changeset.cast(data, params, fields, trim_values: fn _type, value -> value end)
   end
 
   def validate_required(changeset, fields) do
