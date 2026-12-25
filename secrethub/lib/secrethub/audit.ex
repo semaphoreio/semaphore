@@ -60,9 +60,9 @@ defmodule Secrethub.Audit do
       audit
       |> Keyword.merge(
         metadata: Poison.encode!(metadata),
-        timestamp: Google.Protobuf.Timestamp.new(seconds: :os.system_time(:seconds))
+        timestamp: %Google.Protobuf.Timestamp{seconds: :os.system_time(:seconds)}
       )
-      |> InternalApi.Audit.Event.new()
+      |> then(&struct!(InternalApi.Audit.Event, &1))
       |> InternalApi.Audit.Event.encode()
 
     url = Application.get_env(:secrethub, :amqp_url)

@@ -2,9 +2,22 @@ defmodule Secrethub.Utils do
   alias Semaphore.Secrets.V1beta.Secret, as: PublicApiSecret
   alias InternalApi.Secrethub.Secret, as: InternalApiSecret
 
+  # Fields that the protobuf library adds to each message
+  @protobuf_fields [:__protobuf__, :__unknown_fields__]
+
   def to_map_with_string_keys(map) do
-    map |> Poison.encode!() |> Poison.decode!()
+    map |> to_plain_map() |> Poison.encode!() |> Poison.decode!()
   end
+
+  @doc "A message, and all messages in it, as maps that have only the fields of the message."
+  def to_plain_map(message) when is_struct(message),
+    do: message |> Map.from_struct() |> Map.drop(@protobuf_fields) |> to_plain_map()
+
+  def to_plain_map(map) when is_map(map),
+    do: Map.new(map, fn {key, value} -> {key, to_plain_map(value)} end)
+
+  def to_plain_map(list) when is_list(list), do: Enum.map(list, &to_plain_map/1)
+  def to_plain_map(value), do: value
 
   def consolidate_org_configs(new_config, old_secret) do
     case new_config do

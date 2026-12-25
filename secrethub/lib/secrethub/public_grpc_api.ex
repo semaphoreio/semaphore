@@ -23,10 +23,10 @@ defmodule Secrethub.PublicGrpcApi do
          {:ok, :authorized} <- Auth.can_manage?(org_id, user_id),
          {:ok, secrets, next_page_token} <-
            LS.query(org_id, "", page_size, req.order, req.page_token, false) do
-      ListSecretsResponse.new(
+      %ListSecretsResponse{
         secrets: Enum.map(secrets, &serialize(&1, org_id)),
         next_page_token: next_page_token
-      )
+      }
     else
       {:error, :permission_denied} ->
         raise GRPC.RPCError,
@@ -180,7 +180,7 @@ defmodule Secrethub.PublicGrpcApi do
       |> Audit.add(:resource_id, secret.id)
       |> Audit.log()
 
-      Empty.new()
+      %Empty{}
     else
       {:error, :failed_precondition, message} ->
         raise GRPC.RPCError, status: :invalid_argument, message: message
@@ -211,41 +211,40 @@ defmodule Secrethub.PublicGrpcApi do
     render_content = FeatureProvider.feature_enabled?(:secrets_exposed_content, param: org_id)
     content = secret.content
 
-    Secret.new(
-      metadata:
-        Secret.Metadata.new(
-          id: secret.id,
-          name: secret.name,
-          create_time: unix_timestamp(secret.inserted_at),
-          update_time: unix_timestamp(secret.updated_at),
-          checkout_at: unix_timestamp(secret.used_at),
-          content_included: render_content
-        ),
+    %Secret{
+      metadata: %Secret.Metadata{
+        id: secret.id,
+        name: secret.name,
+        create_time: unix_timestamp(secret.inserted_at),
+        update_time: unix_timestamp(secret.updated_at),
+        checkout_at: unix_timestamp(secret.used_at),
+        content_included: render_content
+      },
       data: serialize_data(content, render_content),
       org_config: org_config
-    )
+    }
   end
 
   defp serialize_data(%{env_vars: env_vars, files: files}, render_content) do
     render = _serialize_data_content_render(render_content)
     alias Semaphore.Secrets.V1beta.Secret
 
-    Secret.Data.new(
+    %Secret.Data{
       env_vars:
         Enum.map(env_vars || [], fn e ->
-          Secret.EnvVar.new(
+          %Secret.EnvVar{
             name: e.name || "",
             value: render.(e.value)
-          )
+          }
         end),
       files:
         Enum.map(files || [], fn f ->
-          Secret.File.new(
+          %Secret.File{
             path: f.path || "",
             content: render.(f.content)
-          )
+          }
         end)
-    )
+    }
   end
 
   defp _serialize_data_content_render(true), do: fn content -> content || "" end
@@ -266,7 +265,7 @@ defmodule Secrethub.PublicGrpcApi do
     secret
     |> Map.take(~w(all_projects project_ids job_debug job_attach)a)
     |> Secrethub.Utils.to_org_config_params()
-    |> Secret.OrgConfig.new()
+    |> then(&struct!(Secret.OrgConfig, &1))
   end
 
   defp filter_on_feature_flag(nil, _org_id), do: nil

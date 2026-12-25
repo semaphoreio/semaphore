@@ -36,7 +36,7 @@ defmodule Secrethub.ProjectSecrets.Actions do
   end
 
   def list_keyset(request = %API.ListKeysetRequest{page_size: 0}) do
-    API.ListKeysetResponse.new(metadata: response_meta(request.metadata))
+    %API.ListKeysetResponse{metadata: response_meta(request.metadata), secrets: []}
   end
 
   def list_keyset(request = %API.ListKeysetRequest{}) do
@@ -48,16 +48,16 @@ defmodule Secrethub.ProjectSecrets.Actions do
 
     case Store.list_by_project_id(request.project_id, request.ignore_contents) do
       {:ok, secrets} ->
-        API.ListKeysetResponse.new(
+        %API.ListKeysetResponse{
           metadata: response_meta(request.metadata),
           secrets: Mapper.encode(secrets)
-        )
+        }
 
       {:error, :not_found} ->
-        API.ListKeysetResponse.new(
+        %API.ListKeysetResponse{
           metadata: response_meta(request.metadata),
           secrets: []
-        )
+        }
     end
   end
 
@@ -82,10 +82,10 @@ defmodule Secrethub.ProjectSecrets.Actions do
 
     case result do
       {:ok, secret = %Secret{}} ->
-        API.DescribeResponse.new(
+        %API.DescribeResponse{
           metadata: response_meta(req_meta),
           secret: Mapper.encode(secret)
-        )
+        }
 
       {:error, reason} ->
         raise_error(reason)
@@ -101,10 +101,10 @@ defmodule Secrethub.ProjectSecrets.Actions do
   def create(request = %API.CreateRequest{}) do
     case Store.create(Mapper.decode(request.secret)) do
       {:ok, secret} ->
-        API.CreateResponse.new(
+        %API.CreateResponse{
           metadata: response_meta(request.metadata),
           secret: Mapper.encode(secret)
-        )
+        }
 
       {:error, reason} ->
         raise_error(reason)
@@ -132,10 +132,10 @@ defmodule Secrethub.ProjectSecrets.Actions do
              request.secret.metadata.id
            ),
          {:ok, secret} <- Store.update(secret, Mapper.decode(request.secret)) do
-      API.UpdateResponse.new(
+      %API.UpdateResponse{
         metadata: response_meta(request.metadata),
         secret: Mapper.encode(secret)
-      )
+      }
     else
       {:error, reason} ->
         raise_error(reason)
@@ -163,7 +163,7 @@ defmodule Secrethub.ProjectSecrets.Actions do
 
     with {:ok, secret} <- secret_lookup,
          {:ok, _secret} <- Store.delete(secret) do
-      API.DestroyResponse.new(metadata: response_meta(request.metadata), id: secret.id)
+      %API.DestroyResponse{metadata: response_meta(request.metadata), id: secret.id}
     else
       {:error, reason} -> raise_error(reason, project_id: request.project_id)
     end
@@ -187,17 +187,21 @@ defmodule Secrethub.ProjectSecrets.Actions do
     handle_fun.(request)
   rescue
     error in GRPC.RPCError ->
-      response_module.new(metadata: response_meta(request.metadata, error))
+      struct!(response_module, metadata: response_meta(request.metadata, error))
   end
 
   defp response_meta(nil),
-    do: API.ResponseMeta.new(status: ok_status())
+    do: %API.ResponseMeta{status: ok_status()}
 
   defp response_meta(req_meta = %API.RequestMeta{}) do
-    req_meta
-    |> Map.from_struct()
-    |> Map.put(:status, ok_status())
-    |> API.ResponseMeta.new()
+    %API.ResponseMeta{
+      api_version: req_meta.api_version,
+      kind: req_meta.kind,
+      req_id: req_meta.req_id,
+      org_id: req_meta.org_id,
+      user_id: req_meta.user_id,
+      status: ok_status()
+    }
   end
 
   defp response_meta(req_meta, error = %GRPC.RPCError{}) do
@@ -207,13 +211,13 @@ defmodule Secrethub.ProjectSecrets.Actions do
   end
 
   defp ok_status,
-    do: API.ResponseMeta.Status.new(code: :OK)
+    do: %API.ResponseMeta.Status{code: :OK}
 
   defp error_status(%GRPC.RPCError{status: 5, message: message}),
-    do: API.ResponseMeta.Status.new(code: :NOT_FOUND, message: message)
+    do: %API.ResponseMeta.Status{code: :NOT_FOUND, message: message}
 
   defp error_status(%GRPC.RPCError{message: message}),
-    do: API.ResponseMeta.Status.new(code: :FAILED_PRECONDITION, message: message)
+    do: %API.ResponseMeta.Status{code: :FAILED_PRECONDITION, message: message}
 
   defp raise_error(reason, extra \\ [])
 

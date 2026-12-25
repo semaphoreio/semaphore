@@ -54,12 +54,12 @@ defmodule Secrethub.KeyVault do
          {:ok, encrypted_aes256_key} <- encrypt_rsa(aes256_key, public_key),
          {:ok, encrypted_init_vector} <- encrypt_rsa(init_vector, public_key) do
       {:ok,
-       API.EncryptedData.new(
+       %API.EncryptedData{
          key_id: to_string(key_id),
          aes256_key: to_string(encrypted_aes256_key),
          init_vector: to_string(encrypted_init_vector),
          payload: Base.encode64(encrypted_payload)
-       )}
+       }}
     else
       {:error, error = %KeyVaultError{}} ->
         error = %KeyVaultError{error | key_id: key_id}

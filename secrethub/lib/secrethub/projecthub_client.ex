@@ -19,11 +19,10 @@ defmodule Secrethub.ProjecthubClient do
       alias InternalApi.Projecthub.RequestMeta
       alias InternalApi.Projecthub.ProjectService.Stub
 
-      req =
-        Request.new(
-          name: project_name,
-          metadata: RequestMeta.new(org_id: org_id, user_id: user_id)
-        )
+      req = %Request{
+        name: project_name,
+        metadata: %RequestMeta{org_id: org_id, user_id: user_id}
+      }
 
       with {:ok, endpoint} <- Application.fetch_env(:secrethub, :projecthub_grpc_endpoint),
            {:ok, channel} <- GRPC.Stub.connect(endpoint),
@@ -55,14 +54,13 @@ defmodule Secrethub.ProjecthubClient do
     alias InternalApi.Projecthub.PaginationRequest
     alias InternalApi.Projecthub.ProjectService.Stub
 
-    req = RequestMeta.new(org_id: org_id)
-    pagination = PaginationRequest.new(page: page, page_size: 300)
+    req = %RequestMeta{org_id: org_id}
+    pagination = %PaginationRequest{page: page, page_size: 300}
 
-    list_request =
-      Request.new(
-        metadata: req,
-        pagination: pagination
-      )
+    list_request = %Request{
+      metadata: req,
+      pagination: pagination
+    }
 
     with {:ok, endpoint} <- Application.fetch_env(:secrethub, :projecthub_grpc_endpoint),
          {:ok, channel} <- GRPC.Stub.connect(endpoint) do

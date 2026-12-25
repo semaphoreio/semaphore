@@ -28,13 +28,13 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActions do
     with {:ok, page_size} <- Secrethub.PublicGrpcApi.ListSecrets.extract_page_size(request),
          {:ok, secrets, next_page_token} <-
            Store.paginate_by_project_id(project_id, page_size, request.page_token) do
-      API.ListSecretsResponse.new(
+      %API.ListSecretsResponse{
         next_page_token: next_page_token,
         secrets: Mapper.encode(secrets, ctx.render_content)
-      )
+      }
     else
       {:error, :not_found} ->
-        API.ListSecretsResponse.new(secrets: [])
+        %API.ListSecretsResponse{secrets: []}
     end
   end
 
@@ -103,7 +103,7 @@ defmodule Secrethub.ProjectSecrets.PublicAPIActions do
     with {:ok, secret} <-
            secret_lookup(request.project_id_or_name, request.secret_id_or_name, params),
          {:ok, _secret} <- Store.delete(secret) do
-      API.Empty.new()
+      %API.Empty{}
     else
       {:error, reason} -> raise_error(reason, project_id: request.project_id_or_name)
     end

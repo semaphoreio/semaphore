@@ -21,11 +21,11 @@ defmodule Secrethub.LevelGen.Mapper do
     level_config_code =
       if level_config == :project_config do
         quote do
-          [project_config: API.Secret.ProjectConfig.new(project_id: secret.project_id)]
+          [project_config: %API.Secret.ProjectConfig{project_id: secret.project_id}]
         end
       else
         quote do
-          [dt_config: API.Secret.DTConfig.new(deployment_target_id: secret.dt_id)]
+          [dt_config: %API.Secret.DTConfig{deployment_target_id: secret.dt_id}]
         end
       end
 
@@ -60,22 +60,22 @@ defmodule Secrethub.LevelGen.Mapper do
       def encode(secrets) when is_list(secrets), do: Enum.map(secrets, &encode/1)
 
       def encode(secret = %Secret{}) do
-        API.Secret.new(
+        struct!(
+          API.Secret,
           [
-            metadata:
-              API.Secret.Metadata.new(
-                id: secret.id,
-                name: secret.name,
-                description: unquote(encode_description_code),
-                org_id: secret.org_id,
-                level: unquote(level),
-                created_by: secret.created_by,
-                updated_by: secret.updated_by,
-                last_checkout: secret.used_by && encode(secret.used_by),
-                created_at: secret.inserted_at && encode(secret.inserted_at),
-                updated_at: secret.updated_at && encode(secret.updated_at),
-                checkout_at: secret.used_at && encode(secret.used_at)
-              ),
+            metadata: %API.Secret.Metadata{
+              id: secret.id,
+              name: secret.name,
+              description: unquote(encode_description_code),
+              org_id: secret.org_id,
+              level: unquote(level),
+              created_by: secret.created_by,
+              updated_by: secret.updated_by,
+              last_checkout: secret.used_by && encode(secret.used_by),
+              created_at: secret.inserted_at && encode(secret.inserted_at),
+              updated_at: secret.updated_at && encode(secret.updated_at),
+              checkout_at: secret.used_at && encode(secret.used_at)
+            },
             data: secret.content && encode(secret.content)
           ] ++
             unquote(level_config_code)
@@ -83,27 +83,27 @@ defmodule Secrethub.LevelGen.Mapper do
       end
 
       def encode(checkout = %Model.Checkout{}) do
-        checkout |> Map.from_struct() |> API.CheckoutMetadata.new()
+        struct!(API.CheckoutMetadata, Map.from_struct(checkout))
       end
 
       def encode(content = %Model.Content{}) do
-        API.Secret.Data.new(
+        %API.Secret.Data{
           env_vars: Enum.into(content.env_vars, [], &encode/1),
           files: Enum.into(content.files, [], &encode/1)
-        )
+        }
       end
 
       def encode(env_var = %Model.EnvVar{}),
-        do: API.Secret.EnvVar.new(name: env_var.name, value: env_var.value)
+        do: %API.Secret.EnvVar{name: env_var.name, value: env_var.value}
 
       def encode(file = %Model.File{}),
-        do: API.Secret.File.new(path: file.path, content: file.content)
+        do: %API.Secret.File{path: file.path, content: file.content}
 
       def encode(naive_datetime = %NaiveDateTime{}),
         do: naive_datetime |> DateTime.from_naive!("Etc/UTC") |> encode()
 
       def encode(datetime = %DateTime{}),
-        do: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(datetime))
+        do: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(datetime)}
 
       # decoders
 
@@ -148,7 +148,7 @@ defmodule Secrethub.LevelGen.Mapper do
       def decode(value, _opts) when is_boolean(value), do: value
 
       defp to_plain_map(protobuf_struct),
-        do: protobuf_struct |> Map.drop([:__struct__, :__unknown_fields])
+        do: protobuf_struct |> Map.drop([:__struct__, :__protobuf__, :__unknown_fields__])
 
       defp empty_field?({_field, value}) when is_binary(value),
         do: value |> String.trim() |> String.equivalent?("")

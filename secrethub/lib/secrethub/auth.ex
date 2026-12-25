@@ -32,12 +32,11 @@ defmodule Secrethub.Auth do
   end
 
   defp is_authorized?(org_id, user_id, project_id, permission) do
-    req =
-      ListUserPermissionsRequest.new(
-        user_id: user_id,
-        org_id: org_id,
-        project_id: project_id
-      )
+    req = %ListUserPermissionsRequest{
+      user_id: user_id,
+      org_id: org_id,
+      project_id: project_id
+    }
 
     case Cachex.fetch(:auth_cache, request_id(req, permission), fn _id ->
            _is_authorized?(req, permission)

@@ -33,11 +33,10 @@ defmodule Secrethub.Encryptor do
 
   def encrypt(raw, associated_data) do
     Watchman.benchmark("secrethub.encryption", fn ->
-      req =
-        EncryptRequest.new(
-          raw: raw,
-          associated_data: associated_data
-        )
+      req = %EncryptRequest{
+        raw: raw,
+        associated_data: associated_data
+      }
 
       with {:ok, channel} <- GRPC.Stub.connect(config!(:url)),
            {:ok, response} <-
@@ -97,11 +96,10 @@ defmodule Secrethub.Encryptor do
 
   def decrypt(cypher, associated_data) do
     Watchman.benchmark("secrethub.decryption", fn ->
-      req =
-        DecryptRequest.new(
-          cypher: cypher,
-          associated_data: associated_data
-        )
+      req = %DecryptRequest{
+        cypher: cypher,
+        associated_data: associated_data
+      }
 
       with {:ok, channel} <- GRPC.Stub.connect(config!(:url)),
            {:ok, response} <-

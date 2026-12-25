@@ -37,7 +37,7 @@ defmodule Secrethub.DeploymentTargets.Actions do
   end
 
   def list_keyset(request = %API.ListKeysetRequest{page_size: 0}) do
-    API.ListKeysetResponse.new(metadata: response_meta(request.metadata))
+    %API.ListKeysetResponse{metadata: response_meta(request.metadata), secrets: []}
   end
 
   def list_keyset(request = %API.ListKeysetRequest{}) do
@@ -49,16 +49,16 @@ defmodule Secrethub.DeploymentTargets.Actions do
 
     case Store.find_by_target(request.deployment_target_id) do
       {:ok, secret = %Secret{}} ->
-        API.ListKeysetResponse.new(
+        %API.ListKeysetResponse{
           metadata: response_meta(request.metadata),
           secrets: [Mapper.encode(secret)]
-        )
+        }
 
       {:error, :not_found} ->
-        API.ListKeysetResponse.new(
+        %API.ListKeysetResponse{
           metadata: response_meta(request.metadata),
           secrets: []
-        )
+        }
     end
   end
 
@@ -98,10 +98,10 @@ defmodule Secrethub.DeploymentTargets.Actions do
 
     case result do
       {:ok, secret = %Secret{}} ->
-        API.DescribeResponse.new(
+        %API.DescribeResponse{
           metadata: response_meta(req_meta),
           secret: Mapper.encode(secret)
-        )
+        }
 
       {:error, reason} ->
         raise_error(reason)
@@ -126,11 +126,11 @@ defmodule Secrethub.DeploymentTargets.Actions do
     with {:ok, decrypted_data} <- KeyVault.decrypt(request.encrypted_data),
          {:ok, secret} <- Store.create(to_params(request.secret, decrypted_data)),
          {:ok, encrypted_data} <- encrypt_data(secret, key_id) do
-      API.CreateEncryptedResponse.new(
+      %API.CreateEncryptedResponse{
         metadata: response_meta(request.metadata),
         secret: from_model(secret),
         encrypted_data: encrypted_data
-      )
+      }
     else
       {:error, reason} ->
         raise_error(reason)
@@ -156,11 +156,11 @@ defmodule Secrethub.DeploymentTargets.Actions do
          {:ok, decrypted_data} <- KeyVault.decrypt(request.encrypted_data),
          {:ok, secret} <- Store.update(secret, to_params(request.secret, decrypted_data)),
          {:ok, encrypted_data} <- encrypt_data(secret, key_id) do
-      API.UpdateEncryptedResponse.new(
+      %API.UpdateEncryptedResponse{
         metadata: response_meta(request.metadata),
         secret: from_model(secret),
         encrypted_data: encrypted_data
-      )
+      }
     else
       {:error, reason} ->
         raise_error(reason)
@@ -178,7 +178,7 @@ defmodule Secrethub.DeploymentTargets.Actions do
 
     with {:ok, secret} <- Store.find_by_target(dt_id),
          {:ok, _secret} <- Store.delete(secret) do
-      API.DestroyResponse.new(metadata: response_meta(request.metadata), id: secret.id)
+      %API.DestroyResponse{metadata: response_meta(request.metadata), id: secret.id}
     else
       {:error, reason} -> raise_error(reason, dt_id: dt_id)
     end
@@ -204,17 +204,21 @@ defmodule Secrethub.DeploymentTargets.Actions do
     handle_fun.(request)
   rescue
     error in GRPC.RPCError ->
-      response_module.new(metadata: response_meta(request.metadata, error))
+      struct!(response_module, metadata: response_meta(request.metadata, error))
   end
 
   defp response_meta(nil),
-    do: API.ResponseMeta.new(status: ok_status())
+    do: %API.ResponseMeta{status: ok_status()}
 
   defp response_meta(req_meta = %API.RequestMeta{}) do
-    req_meta
-    |> Map.from_struct()
-    |> Map.put(:status, ok_status())
-    |> API.ResponseMeta.new()
+    %API.ResponseMeta{
+      api_version: req_meta.api_version,
+      kind: req_meta.kind,
+      req_id: req_meta.req_id,
+      org_id: req_meta.org_id,
+      user_id: req_meta.user_id,
+      status: ok_status()
+    }
   end
 
   defp response_meta(req_meta, error = %GRPC.RPCError{}) do
@@ -224,13 +228,13 @@ defmodule Secrethub.DeploymentTargets.Actions do
   end
 
   defp ok_status,
-    do: API.ResponseMeta.Status.new(code: :OK)
+    do: %API.ResponseMeta.Status{code: :OK}
 
   defp error_status(%GRPC.RPCError{status: 5, message: message}),
-    do: API.ResponseMeta.Status.new(code: :NOT_FOUND, message: message)
+    do: %API.ResponseMeta.Status{code: :NOT_FOUND, message: message}
 
   defp error_status(%GRPC.RPCError{message: message}),
-    do: API.ResponseMeta.Status.new(code: :FAILED_PRECONDITION, message: message)
+    do: %API.ResponseMeta.Status{code: :FAILED_PRECONDITION, message: message}
 
   defp raise_error(reason, extra \\ [])
 

@@ -43,7 +43,7 @@ defmodule Secrethub.InternalGrpcApi do
       end)
       |> Enum.map(fn s -> serialize(s, false) end)
 
-    ListResponse.new(metadata: status_ok(req), secrets: secrets)
+    %ListResponse{metadata: status_ok(req), secrets: secrets}
   end
 
   def list_keyset(req, _),
@@ -66,14 +66,14 @@ defmodule Secrethub.InternalGrpcApi do
     with {:ok, page_size} <- LS.extract_page_size(req),
          {:ok, secrets, next_page_token} <-
            LS.query(org_id, project_id, page_size, req.order, req.page_token, req.ignore_contents) do
-      ListKeysetResponse.new(
+      %ListKeysetResponse{
         metadata: status_ok(req),
         secrets: Enum.map(secrets, fn s -> serialize(s, req.ignore_contents) end),
         next_page_token: next_page_token
-      )
+      }
     else
       {:error, :precondition_failed, message} ->
-        ListKeysetResponse.new(metadata: status_not_ok(req, :FAILED_PRECONDITION, message))
+        %ListKeysetResponse{metadata: status_not_ok(req, :FAILED_PRECONDITION, message)}
     end
   end
 
@@ -90,10 +90,10 @@ defmodule Secrethub.InternalGrpcApi do
   defp describe(req) do
     case find_secret(req) do
       {:ok, secret} ->
-        DescribeResponse.new(metadata: status_ok(req), secret: serialize(secret, false))
+        %DescribeResponse{metadata: status_ok(req), secret: serialize(secret, false)}
 
       {:error, :not_found} ->
-        DescribeResponse.new(metadata: status_not_ok(req, :NOT_FOUND))
+        %DescribeResponse{metadata: status_not_ok(req, :NOT_FOUND)}
     end
   end
 
@@ -118,7 +118,7 @@ defmodule Secrethub.InternalGrpcApi do
 
     all_secrets = merge_checkout_secrets(project_secrets, org_secrets)
 
-    DescribeManyResponse.new(metadata: status_ok(req), secrets: all_secrets)
+    %DescribeManyResponse{metadata: status_ok(req), secrets: all_secrets}
   end
 
   def create(req, _), do: observe("create", req.secret.metadata.level, fn -> create(req) end)
@@ -138,7 +138,12 @@ defmodule Secrethub.InternalGrpcApi do
     description = req.secret.metadata.description
     content = Utils.to_map_with_string_keys(req.secret)
 
-    default_org_config = InternalApi.Secrethub.Secret.OrgConfig.new()
+    default_org_config = %InternalApi.Secrethub.Secret.OrgConfig{
+      projects_access: :ALL,
+      project_ids: [],
+      debug_access: :JOB_DEBUG_YES,
+      attach_access: :JOB_ATTACH_YES
+    }
 
     permissions =
       case req.secret.org_config do
@@ -158,10 +163,10 @@ defmodule Secrethub.InternalGrpcApi do
 
     case res do
       {:ok, secret} ->
-        CreateResponse.new(metadata: status_ok(req), secret: serialize(secret, false))
+        %CreateResponse{metadata: status_ok(req), secret: serialize(secret, false)}
 
       {:error, :failed_precondition, message} ->
-        CreateResponse.new(metadata: status_not_ok(req, :FAILED_PRECONDITION, message))
+        %CreateResponse{metadata: status_not_ok(req, :FAILED_PRECONDITION, message)}
     end
   end
 
@@ -203,20 +208,20 @@ defmodule Secrethub.InternalGrpcApi do
                consolidated_org_config
              )
            ) do
-      UpdateResponse.new(metadata: status_ok(req), secret: serialize(new_secret, false))
+      %UpdateResponse{metadata: status_ok(req), secret: serialize(new_secret, false)}
     else
       {:error, :failed_precondition, message} ->
-        UpdateResponse.new(metadata: status_not_ok(req, :FAILED_PRECONDITION, message))
+        %UpdateResponse{metadata: status_not_ok(req, :FAILED_PRECONDITION, message)}
 
       {:error, :not_found} ->
-        UpdateResponse.new(
+        %UpdateResponse{
           metadata: status_not_ok(req, :NOT_FOUND, "Secret #{req.secret.metadata.name} not found")
-        )
+        }
 
       false ->
-        UpdateResponse.new(
+        %UpdateResponse{
           metadata: status_not_ok(req, :FAILED_PRECONDITION, "secret id not provided")
-        )
+        }
 
       {:error, :unknown, message} ->
         raise GRPC.RPCError, status: :unknown, message: message
@@ -236,7 +241,7 @@ defmodule Secrethub.InternalGrpcApi do
   end
 
   defp handle_checkout_result({:ok, secret}, req),
-    do: CheckoutResponse.new(metadata: status_ok(req), secret: secret)
+    do: %CheckoutResponse{metadata: status_ok(req), secret: secret}
 
   defp handle_checkout_result({:error, :not_found}, req), do: req
 
@@ -257,16 +262,16 @@ defmodule Secrethub.InternalGrpcApi do
       end
 
     if req.checkout_metadata do
-      params = Map.from_struct(req.checkout_metadata)
+      params = checkout_fields(req.checkout_metadata)
 
       with {:ok, secret} <- find_dt_secret_fun.(),
            {:ok, secret} <- DTStore.checkout(secret, params) do
         {:ok, DTMapper.encode(secret)}
       end
     else
-      CheckoutManyResponse.new(
+      %CheckoutManyResponse{
         metadata: status_not_ok(req, :FAILED_PRECONDITION, "checkout_metadata is required")
-      )
+      }
     end
   end
 
@@ -289,16 +294,16 @@ defmodule Secrethub.InternalGrpcApi do
       end
 
     if req.checkout_metadata do
-      params = Map.from_struct(req.checkout_metadata)
+      params = checkout_fields(req.checkout_metadata)
 
       with {:ok, secret} <- find_project_secret_fun.(),
            {:ok, secret} <- ProjectSecretStore.checkout(secret, params) do
         {:ok, ProjectSecretMapper.encode(secret)}
       end
     else
-      CheckoutManyResponse.new(
+      %CheckoutManyResponse{
         metadata: status_not_ok(req, :FAILED_PRECONDITION, "checkout_metadata is required")
-      )
+      }
     end
   end
 
@@ -306,25 +311,25 @@ defmodule Secrethub.InternalGrpcApi do
 
   defp checkout(req) do
     if req.checkout_metadata do
-      usage_data = Map.from_struct(req.checkout_metadata)
+      usage_data = checkout_fields(req.checkout_metadata)
 
       with {:ok, secret} <- find_secret(req),
            {:ok, secret} <- Secrethub.Secret.update_usage(secret, usage_data) do
-        CheckoutResponse.new(metadata: status_ok(req), secret: serialize(secret, false))
+        %CheckoutResponse{metadata: status_ok(req), secret: serialize(secret, false)}
       else
         {:error, :not_found} ->
-          CheckoutResponse.new(metadata: status_not_ok(req, :NOT_FOUND))
+          %CheckoutResponse{metadata: status_not_ok(req, :NOT_FOUND)}
 
         {:error, :failed_precondition, message} ->
-          CheckoutResponse.new(metadata: status_not_ok(req, :FAILED_PRECONDITION, message))
+          %CheckoutResponse{metadata: status_not_ok(req, :FAILED_PRECONDITION, message)}
 
         {:error, :unknown, message} ->
           raise GRPC.RPCError, status: :unknown, message: message
       end
     else
-      CheckoutManyResponse.new(
+      %CheckoutManyResponse{
         metadata: status_not_ok(req, :FAILED_PRECONDITION, "checkout_metadata is required")
-      )
+      }
     end
   end
 
@@ -333,7 +338,7 @@ defmodule Secrethub.InternalGrpcApi do
 
   defp checkout_many(req) do
     if req.checkout_metadata do
-      usage_data = Map.from_struct(req.checkout_metadata)
+      usage_data = checkout_fields(req.checkout_metadata)
 
       {:ok, entries} = Secrethub.Secret.load(req)
 
@@ -350,11 +355,11 @@ defmodule Secrethub.InternalGrpcApi do
 
       all_secrets = merge_checkout_secrets(project_secrets, org_secrets)
 
-      CheckoutManyResponse.new(metadata: status_ok(req), secrets: all_secrets)
+      %CheckoutManyResponse{metadata: status_ok(req), secrets: all_secrets}
     else
-      CheckoutManyResponse.new(
+      %CheckoutManyResponse{
         metadata: status_not_ok(req, :FAILED_PRECONDITION, "checkout_metadata is required")
-      )
+      }
     end
   end
 
@@ -365,7 +370,7 @@ defmodule Secrethub.InternalGrpcApi do
     names = Map.get(req, :names, [])
     secrets = DTStore.list_by_names(req.metadata.org_id, req.deployment_target_id, names)
 
-    checkout_params = Map.from_struct(req.checkout_metadata)
+    checkout_params = checkout_fields(req.checkout_metadata)
     secrets = DTStore.checkout_many(secrets, checkout_params)
     secrets |> List.wrap() |> Enum.into([], &DTMapper.encode/1)
   end
@@ -377,9 +382,14 @@ defmodule Secrethub.InternalGrpcApi do
     names = Map.get(req, :names, [])
     secrets = ProjectSecretStore.list_by_names(req.metadata.org_id, req.project_id, names)
 
-    checkout_params = Map.from_struct(req.checkout_metadata)
+    checkout_params = checkout_fields(req.checkout_metadata)
     secrets = ProjectSecretStore.checkout_many(secrets, checkout_params)
     secrets |> List.wrap() |> Enum.into([], &ProjectSecretMapper.encode/1)
+  end
+
+  # The stored value has these fields by name, whatever else a message carries
+  defp checkout_fields(metadata) do
+    Map.take(metadata, [:job_id, :pipeline_id, :workflow_id, :hook_id, :project_id, :user_id])
   end
 
   defp merge_checkout_secrets(project_secrets, org_secrets) do
@@ -426,13 +436,13 @@ defmodule Secrethub.InternalGrpcApi do
   defp destroy(req) do
     with {:ok, secret} <- find_secret(Map.put(req, :project_id, "")),
          {:ok, _} <- Secrethub.Secret.delete(secret) do
-      DestroyResponse.new(metadata: status_ok(req), id: secret.id)
+      %DestroyResponse{metadata: status_ok(req), id: secret.id}
     else
       {:error, :not_found} ->
-        DestroyResponse.new(metadata: status_not_ok(req, :NOT_FOUND))
+        %DestroyResponse{metadata: status_not_ok(req, :NOT_FOUND)}
 
       {:error, :failed_precondition, message} ->
-        DestroyResponse.new(metadata: status_not_ok(req, :FAILED_PRECONDITION, message))
+        %DestroyResponse{metadata: status_not_ok(req, :FAILED_PRECONDITION, message)}
     end
   end
 
@@ -444,7 +454,7 @@ defmodule Secrethub.InternalGrpcApi do
     case Secrethub.OpenIDConnect.JWT.generate_and_sign(req) do
       {:ok, token} ->
         Secrethub.OpenIDConnect.Utilization.add_token_generated(req.org_username)
-        GenerateOpenIDConnectTokenResponse.new(token: token)
+        %GenerateOpenIDConnectTokenResponse{token: token}
 
       e ->
         Logger.error("Failed to generate a signed JWT token")
@@ -485,7 +495,7 @@ defmodule Secrethub.InternalGrpcApi do
   def get_key(_, _) do
     case Secrethub.KeyVault.current_key() do
       {:ok, {key_id, public_key}} ->
-        API.GetKeyResponse.new(id: key_id, key: public_key)
+        %API.GetKeyResponse{id: key_id, key: public_key}
 
       {:error, %Secrethub.KeyVault.Error{reason: reason}} ->
         Logger.error("GetKey failed: #{inspect(reason)}")
@@ -506,12 +516,12 @@ defmodule Secrethub.InternalGrpcApi do
       {:ok, config} ->
         claims = convert_claims_to_proto(config.claims)
 
-        GetJWTConfigResponse.new(
+        %GetJWTConfigResponse{
           org_id: config.org_id,
           project_id: config.project_id,
           claims: claims,
           is_active: config.is_active
-        )
+        }
 
       {:error, :org_id_required} ->
         raise GRPC.RPCError, status: :invalid_argument, message: "Organization ID is required"
@@ -546,10 +556,10 @@ defmodule Secrethub.InternalGrpcApi do
 
     case result do
       {:ok, config} ->
-        UpdateJWTConfigResponse.new(
+        %UpdateJWTConfigResponse{
           org_id: config.org_id,
           project_id: config.project_id
-        )
+        }
 
       {:error, :org_id_required} ->
         raise GRPC.RPCError, status: :invalid_argument, message: "Organization ID is required"
@@ -582,23 +592,21 @@ defmodule Secrethub.InternalGrpcApi do
 
     org_config_params = Secrethub.Utils.to_org_config_params(secret)
 
-    Secret.new(
-      metadata:
-        Secret.Metadata.new(
-          id: secret.id,
-          name: secret.name,
-          description: secret.description,
-          org_id: secret.org_id,
-          created_at: timestamp(secret.inserted_at),
-          updated_at: timestamp(secret.updated_at),
-          checkout_at: timestamp(secret.used_at),
-          created_by: secret.created_by,
-          updated_by: secret.created_by,
-          checkout_by: to_checkout_by(secret.used_by)
-        ),
+    %Secret{
+      metadata: %Secret.Metadata{
+        id: secret.id,
+        name: secret.name,
+        description: secret.description,
+        org_id: secret.org_id,
+        created_at: timestamp(secret.inserted_at),
+        updated_at: timestamp(secret.updated_at),
+        checkout_at: timestamp(secret.used_at),
+        created_by: secret.created_by,
+        updated_by: secret.created_by
+      },
       data: serialize_data(secret, ignore_contents?),
-      org_config: Secret.OrgConfig.new(org_config_params)
-    )
+      org_config: struct!(Secret.OrgConfig, org_config_params)
+    }
   end
 
   defp serialize_data(_data, _ignore_contents? = true), do: nil
@@ -606,34 +614,24 @@ defmodule Secrethub.InternalGrpcApi do
   defp serialize_data(secret, _ignore_contents? = false) do
     alias InternalApi.Secrethub.Secret
 
-    Secret.Data.new(
+    %Secret.Data{
       env_vars:
         Enum.map(secret.content.env_vars || [], fn e ->
-          Secret.EnvVar.new(name: e.name, value: e.value)
+          %Secret.EnvVar{name: e.name, value: e.value}
         end),
       files:
         Enum.map(secret.content.files || [], fn e ->
-          Secret.File.new(path: e.path, content: e.content)
+          %Secret.File{path: e.path, content: e.content}
         end)
-    )
+    }
   end
 
-  defp to_checkout_by(nil), do: InternalApi.Secrethub.CheckoutMetadata.new()
-
-  defp to_checkout_by(used_by) do
-    alias InternalApi.Secrethub.CheckoutMetadata
-
-    Enum.map(used_by, fn {key, value} -> {String.to_existing_atom(key), value} end)
-    |> CheckoutMetadata.new()
-  end
-
-  defp timestamp(nil), do: Google.Protobuf.Timestamp.new()
+  defp timestamp(nil), do: %Google.Protobuf.Timestamp{}
 
   defp timestamp(time),
-    do:
-      Google.Protobuf.Timestamp.new(
-        seconds: DateTime.from_naive!(time, "Etc/UTC") |> DateTime.to_unix()
-      )
+    do: %Google.Protobuf.Timestamp{
+      seconds: DateTime.from_naive!(time, "Etc/UTC") |> DateTime.to_unix()
+    }
 
   defp observe(action_name, level, f) do
     Watchman.benchmark(observe_name(action_name, "duration", level), fn ->
@@ -673,25 +671,25 @@ defmodule Secrethub.InternalGrpcApi do
   defp level_tag(:ORGANIZATION), do: "organization"
 
   defp status_ok(req) do
-    ResponseMeta.new(
+    %ResponseMeta{
       api_version: req.metadata.api_version,
       kind: req.metadata.kind,
       req_id: req.metadata.req_id,
       org_id: req.metadata.org_id,
       user_id: req.metadata.user_id,
-      status: ResponseMeta.Status.new(code: :OK)
-    )
+      status: %ResponseMeta.Status{code: :OK}
+    }
   end
 
   defp status_not_ok(req, code, message \\ "") do
-    ResponseMeta.new(
+    %ResponseMeta{
       api_version: req.metadata.api_version,
       kind: req.metadata.kind,
       req_id: req.metadata.req_id,
       org_id: req.metadata.org_id,
       user_id: req.metadata.user_id,
-      status: ResponseMeta.Status.new(code: code, message: message)
-    )
+      status: %ResponseMeta.Status{code: code, message: message}
+    }
   end
 
   defp convert_claims_to_proto(claims_config) when is_list(claims_config) do
