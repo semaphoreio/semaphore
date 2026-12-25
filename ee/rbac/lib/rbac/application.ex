@@ -59,8 +59,14 @@ defmodule Rbac.Application do
   end
 
   defp add_grpc_service(services) do
+    Rbac.GrpcServers.ExceptionLog.attach()
+
     grpc_supervisor =
-      {GRPC.Server.Supervisor, servers: grpc_services(), port: 50_051, start_server: true}
+      {GRPC.Server.Supervisor,
+       servers: grpc_services(),
+       port: 50_051,
+       start_server: true,
+       exception_log_filter: {Rbac.GrpcServers.ExceptionLog, :log_again?}}
 
     [grpc_supervisor | services]
   end
