@@ -137,7 +137,7 @@ defmodule Support.Stubs.RBAC do
 
       Enum.each(for_removal, fn srb -> DB.delete(:subject_role_bindings, srb.id) end)
 
-      InternalApi.RBAC.RetractRoleResponse.new()
+      %InternalApi.RBAC.RetractRoleResponse{}
     end
 
     def list_members(
@@ -156,7 +156,7 @@ defmodule Support.Stubs.RBAC do
 
       Logger.info("bindings: #{inspect(org_subject_role_bindings)}")
 
-      InternalApi.RBAC.ListMembersResponse.new(
+      %InternalApi.RBAC.ListMembersResponse{
         members:
           Enum.map(org_subject_role_bindings, fn binding ->
             user = DB.find_by(:rbac_users, :id, binding.subject_id)
@@ -164,29 +164,27 @@ defmodule Support.Stubs.RBAC do
 
             if member_name_contains == "" ||
                  String.downcase(user.name) =~ String.downcase(member_name_contains) do
-              InternalApi.RBAC.ListMembersResponse.Member.new(
-                subject:
-                  InternalApi.RBAC.Subject.new(
-                    subject_type: InternalApi.RBAC.SubjectType.value(:USER),
-                    subject_id: user.id,
-                    display_name: user.name
-                  ),
+              %InternalApi.RBAC.ListMembersResponse.Member{
+                subject: %InternalApi.RBAC.Subject{
+                  subject_type: InternalApi.RBAC.SubjectType.value(:USER),
+                  subject_id: user.id,
+                  display_name: user.name
+                },
                 subject_role_bindings: [
-                  InternalApi.RBAC.SubjectRoleBinding.new(
-                    role:
-                      InternalApi.RBAC.Role.new(
-                        id: role.id,
-                        name: role.name
-                      )
-                  )
+                  %InternalApi.RBAC.SubjectRoleBinding{
+                    role: %InternalApi.RBAC.Role{
+                      id: role.id,
+                      name: role.name
+                    }
+                  }
                 ]
-              )
+              }
             else
               nil
             end
           end)
           |> Enum.filter(fn user -> user != nil end)
-      )
+      }
     end
 
     def list_roles(req, _) do
@@ -209,7 +207,7 @@ defmodule Support.Stubs.RBAC do
         end
 
       grpc_roles = generate_internal_api_roles(roles)
-      InternalApi.RBAC.ListRolesResponse.new(roles: grpc_roles)
+      %InternalApi.RBAC.ListRolesResponse{roles: grpc_roles}
     end
 
     def assign_role(req, _) do
@@ -227,7 +225,7 @@ defmodule Support.Stubs.RBAC do
           role_id: req.role_assignment.role_id
         })
 
-        InternalApi.RBAC.AssignRoleResponse.new()
+        %InternalApi.RBAC.AssignRoleResponse{}
       end
     end
 
@@ -239,7 +237,7 @@ defmodule Support.Stubs.RBAC do
       Enum.map(roles, fn role ->
         scope_of_role = DB.find(:scopes, role.scope_id)
 
-        InternalApi.RBAC.Role.new(
+        %InternalApi.RBAC.Role{
           id: role.id,
           name: role.name,
           org_id: role.org_id,
@@ -249,7 +247,7 @@ defmodule Support.Stubs.RBAC do
               "project_scope" -> InternalApi.RBAC.Scope.value(:SCOPE_PROJECT)
               _ -> InternalApi.RBAC.Scope.value(:SCOPE_UNSPECIFIED)
             end
-        )
+        }
       end)
     end
   end

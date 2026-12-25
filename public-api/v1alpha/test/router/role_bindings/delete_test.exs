@@ -69,9 +69,9 @@ defmodule Router.RoleBindings.Delete.Test do
 
     test "when user_id is not authorized then returns 401", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("organization.people.manage")
-        )
+        }
       end)
 
       {:ok, resp} = create_delete_request(%{user_id: UUID.uuid4()}, ctx)

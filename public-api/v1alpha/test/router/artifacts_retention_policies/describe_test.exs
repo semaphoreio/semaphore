@@ -52,9 +52,9 @@ defmodule PipelinesAPI.ArtifactsRetentionPolicy.DescribeTest do
 
     test "returns error when user is unauthorized", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.general_settings.view")
-        )
+        }
       end)
 
       project_id = ctx.project.id

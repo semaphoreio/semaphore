@@ -17,15 +17,14 @@ defmodule Support.Stubs.PreFlightChecks do
       level: params[:level] || :ORGANIZATION,
       organization_id: org_id,
       project_id: "",
-      model:
-        API.OrganizationPFC.new(
-          commands: params[:commands] || [],
-          secrets: params[:secrets] || [],
-          agent: agent(params[:agent]),
-          requester_id: params[:requester_id] || "",
-          created_at: Google.Protobuf.Timestamp.new(seconds: @timestamp),
-          updated_at: Google.Protobuf.Timestamp.new(seconds: @timestamp)
-        )
+      model: %API.OrganizationPFC{
+        commands: params[:commands] || [],
+        secrets: params[:secrets] || [],
+        agent: agent(params[:agent]),
+        requester_id: params[:requester_id] || "",
+        created_at: %Google.Protobuf.Timestamp{seconds: @timestamp},
+        updated_at: %Google.Protobuf.Timestamp{seconds: @timestamp}
+      }
     })
   end
 
@@ -35,15 +34,14 @@ defmodule Support.Stubs.PreFlightChecks do
       level: params[:level] || :PROJECT,
       organization_id: org_id,
       project_id: project_id,
-      model:
-        API.ProjectPFC.new(
-          commands: params[:commands] || [],
-          secrets: params[:secrets] || [],
-          agent: agent(params[:agent]),
-          requester_id: params[:requester_id] || "",
-          created_at: Google.Protobuf.Timestamp.new(seconds: @timestamp),
-          updated_at: Google.Protobuf.Timestamp.new(seconds: @timestamp)
-        )
+      model: %API.ProjectPFC{
+        commands: params[:commands] || [],
+        secrets: params[:secrets] || [],
+        agent: agent(params[:agent]),
+        requester_id: params[:requester_id] || "",
+        created_at: %Google.Protobuf.Timestamp{seconds: @timestamp},
+        updated_at: %Google.Protobuf.Timestamp{seconds: @timestamp}
+      }
     })
   end
 
@@ -56,7 +54,7 @@ defmodule Support.Stubs.PreFlightChecks do
   defp agent(agent = %API.Agent{}), do: agent
 
   defp agent(agent),
-    do: API.Agent.new(machine_type: agent[:machine_type] || "", os_image: agent[:os_image] || "")
+    do: %API.Agent{machine_type: agent[:machine_type] || "", os_image: agent[:os_image] || ""}
 
   defmodule Grpc do
     alias Support.Stubs.PreFlightChecks, as: PFC
@@ -70,26 +68,26 @@ defmodule Support.Stubs.PreFlightChecks do
     def describe(%{project_id: project_id}, _) when project_id != "" do
       case PFC.find_for_project(project_id) do
         nil ->
-          API.DescribeResponse.new(status: status(:NOT_FOUND, "Pre-flight checks not found"))
+          %API.DescribeResponse{status: status(:NOT_FOUND, "Pre-flight checks not found")}
 
         record ->
-          API.DescribeResponse.new(
+          %API.DescribeResponse{
             status: status(:OK),
-            pre_flight_checks: API.PreFlightChecks.new(project_pfc: record.model)
-          )
+            pre_flight_checks: %API.PreFlightChecks{project_pfc: record.model}
+          }
       end
     end
 
     def describe(req, _) do
       case PFC.find_for_organization(req.organization_id) do
         nil ->
-          API.DescribeResponse.new(status: status(:NOT_FOUND, "Pre-flight checks not found"))
+          %API.DescribeResponse{status: status(:NOT_FOUND, "Pre-flight checks not found")}
 
         record ->
-          API.DescribeResponse.new(
+          %API.DescribeResponse{
             status: status(:OK),
-            pre_flight_checks: API.PreFlightChecks.new(organization_pfc: record.model)
-          )
+            pre_flight_checks: %API.PreFlightChecks{organization_pfc: record.model}
+          }
       end
     end
 
@@ -105,13 +103,13 @@ defmodule Support.Stubs.PreFlightChecks do
               requester_id: req.requester_id
             )
 
-          API.ApplyResponse.new(
+          %API.ApplyResponse{
             status: status(:OK),
-            pre_flight_checks: API.PreFlightChecks.new(project_pfc: record.model)
-          )
+            pre_flight_checks: %API.PreFlightChecks{project_pfc: record.model}
+          }
 
         _ ->
-          API.ApplyResponse.new(status: status(:INVALID_ARGUMENT, "Commands cannot be empty"))
+          %API.ApplyResponse{status: status(:INVALID_ARGUMENT, "Commands cannot be empty")}
       end
     end
 
@@ -127,24 +125,24 @@ defmodule Support.Stubs.PreFlightChecks do
               requester_id: req.requester_id
             )
 
-          API.ApplyResponse.new(
+          %API.ApplyResponse{
             status: status(:OK),
-            pre_flight_checks: API.PreFlightChecks.new(organization_pfc: record.model)
-          )
+            pre_flight_checks: %API.PreFlightChecks{organization_pfc: record.model}
+          }
 
         _ ->
-          API.ApplyResponse.new(status: status(:INVALID_ARGUMENT, "Commands cannot be empty"))
+          %API.ApplyResponse{status: status(:INVALID_ARGUMENT, "Commands cannot be empty")}
       end
     end
 
     def destroy(%{project_id: project_id}, _) when project_id != "" do
       DB.delete(:pre_flight_checks, {:project, project_id})
-      API.DestroyResponse.new(status: status(:OK))
+      %API.DestroyResponse{status: status(:OK)}
     end
 
     def destroy(req, _) do
       DB.delete(:pre_flight_checks, {:organization, req.organization_id})
-      API.DestroyResponse.new(status: status(:OK))
+      %API.DestroyResponse{status: status(:OK)}
     end
 
     defp level(%{level: level}) when is_atom(level), do: level
@@ -152,10 +150,10 @@ defmodule Support.Stubs.PreFlightChecks do
     defp level(%{level: level}), do: API.PFCLevel.key(level)
 
     defp status(code, message \\ "") do
-      InternalApi.Status.new(
+      %InternalApi.Status{
         code: Google.Rpc.Code.value(code),
         message: message
-      )
+      }
     end
   end
 end

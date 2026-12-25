@@ -69,9 +69,9 @@ defmodule PipelinesAPI.Logs.Get.Test do
   describe "GET /logs/:job_id" do
     test "unauthorized user", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.view")
-        )
+        }
       end)
 
       assert {401, _, _} = get_logs(ctx.cloud_job.id, ctx.user_id, false)
@@ -334,9 +334,9 @@ defmodule PipelinesAPI.Logs.Get.Test do
       GrpcMock.stub(ArtifacthubMock, :get_signed_url, fn req, _ ->
         send(parent, {:signed_path, req.path})
 
-        InternalApi.Artifacthub.GetSignedURLResponse.new(
+        %InternalApi.Artifacthub.GetSignedURLResponse{
           url: "https://localhost:9000/" <> req.path
-        )
+        }
       end)
 
       with_broken_audit_channel(fn ->
@@ -390,9 +390,9 @@ defmodule PipelinesAPI.Logs.Get.Test do
       GrpcMock.stub(ArtifacthubMock, :get_signed_url, fn req, _ ->
         send(parent, {:signed_path, req.path})
 
-        InternalApi.Artifacthub.GetSignedURLResponse.new(
+        %InternalApi.Artifacthub.GetSignedURLResponse{
           url: "https://localhost:9000/" <> req.path
-        )
+        }
       end)
 
       log =
@@ -447,9 +447,9 @@ defmodule PipelinesAPI.Logs.Get.Test do
       GrpcMock.stub(ArtifacthubMock, :get_signed_url, fn req, _ ->
         send(parent, {:signed_path, req.path})
 
-        InternalApi.Artifacthub.GetSignedURLResponse.new(
+        %InternalApi.Artifacthub.GetSignedURLResponse{
           url: "https://localhost:9000/" <> req.path
-        )
+        }
       end)
 
       assert {302, headers, _response} =
@@ -472,9 +472,9 @@ defmodule PipelinesAPI.Logs.Get.Test do
 
     test "returns 401 when artifact job logs are requested without artifact permission", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.artifacts.view")
-        )
+        }
       end)
 
       assert {401, _, _} =
@@ -484,9 +484,9 @@ defmodule PipelinesAPI.Logs.Get.Test do
     test "returns 401 when artifact job logs are requested for self-hosted job without artifact permission",
          ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.artifacts.view")
-        )
+        }
       end)
 
       assert {401, _, _} =
@@ -498,9 +498,9 @@ defmodule PipelinesAPI.Logs.Get.Test do
     test "returns 401 when artifact job logs are requested without project.view permission",
          ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.view")
-        )
+        }
       end)
 
       assert {401, _, _} =
@@ -510,9 +510,9 @@ defmodule PipelinesAPI.Logs.Get.Test do
     test "returns 401 when artifact job logs are requested for self-hosted job without project.view permission",
          ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.view")
-        )
+        }
       end)
 
       assert {401, _, _} =

@@ -60,9 +60,9 @@ defmodule Router.Trobleshoot.Pipeline.Test do
 
     test "unauthorized user", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.view")
-        )
+        }
       end)
 
       assert {404, _} = troubleshoot_pipeline(ctx.ppl.ppl_id, ctx.user_id, false)

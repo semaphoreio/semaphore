@@ -113,9 +113,9 @@ defmodule Router.Deployments.CordonTest do
     test "when params are valid but user is not authorized then returns error",
          ctx = %{target_id: target_id} do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.deployment_targets.manage")
-        )
+        }
       end)
 
       params = %{

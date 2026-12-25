@@ -30,9 +30,9 @@ defmodule Router.PartialRebuildTest do
 
   test "POST /pipelines/:pipeline_id/partial_rebuild - 403 when user does not have permission" do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(
+      %InternalApi.RBAC.ListUserPermissionsResponse{
         permissions: Support.Stubs.all_permissions_except("project.job.rerun")
-      )
+      }
     end)
 
     org = Support.Stubs.Organization.create_default()

@@ -17,14 +17,13 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
   end
 
   defp ok_status,
-    do: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+    do: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
 
   defp bad_status(message),
-    do:
-      InternalApi.ResponseStatus.new(
-        code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM),
-        message: message
-      )
+    do: %InternalApi.ResponseStatus{
+      code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM),
+      message: message
+    }
 
   describe "is_valid/3" do
     test "valid organization -> :ok, passing name/username/owner through" do
@@ -32,7 +31,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
 
       GrpcMock.stub(OrganizationMock, :is_valid, fn req, _ ->
         send(test_pid, {:is_valid_request, req})
-        IsValidResponse.new(is_valid: true)
+        %IsValidResponse{is_valid: true}
       end)
 
       assert :ok = OrganizationsClient.is_valid("Acme Org", "acme", @owner_id)
@@ -45,7 +44,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
 
     test "taken username -> customer-friendly user error" do
       GrpcMock.stub(OrganizationMock, :is_valid, fn _, _ ->
-        IsValidResponse.new(is_valid: false, errors: "Already taken: acme")
+        %IsValidResponse{is_valid: false, errors: "Already taken: acme"}
       end)
 
       assert {:error, {:user, "Organization name is already taken"}} =
@@ -54,7 +53,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
 
     test "other validation failures surface the service's message" do
       GrpcMock.stub(OrganizationMock, :is_valid, fn _, _ ->
-        IsValidResponse.new(is_valid: false, errors: "Username is too short")
+        %IsValidResponse{is_valid: false, errors: "Username is too short"}
       end)
 
       assert {:error, {:user, "Username is too short"}} =
@@ -68,7 +67,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
 
       GrpcMock.stub(BillingMock, :can_setup_organization, fn req, _ ->
         send(test_pid, {:billing_request, req})
-        CanSetupOrganizationResponse.new(allowed: true)
+        %CanSetupOrganizationResponse{allowed: true}
       end)
 
       assert :ok = OrganizationsClient.can_setup_organization(@owner_id)
@@ -81,10 +80,10 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
 
     test "billing denies with reasons -> user error joining them" do
       GrpcMock.stub(BillingMock, :can_setup_organization, fn _, _ ->
-        CanSetupOrganizationResponse.new(
+        %CanSetupOrganizationResponse{
           allowed: false,
           errors: ["Payment method missing", "Trial expired"]
-        )
+        }
       end)
 
       assert {:error, {:user, "Payment method missing, Trial expired"}} =
@@ -94,7 +93,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
     test "a reserving check slower than the default 5s capture still completes" do
       GrpcMock.stub(BillingMock, :can_setup_organization, fn _, _ ->
         Process.sleep(6_000)
-        CanSetupOrganizationResponse.new(allowed: true)
+        %CanSetupOrganizationResponse{allowed: true}
       end)
 
       assert :ok = OrganizationsClient.can_setup_organization(@owner_id)
@@ -112,7 +111,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
 
       GrpcMock.stub(BillingMock, :can_setup_organization, fn _, _ ->
         Process.sleep(2_000)
-        CanSetupOrganizationResponse.new(allowed: true)
+        %CanSetupOrganizationResponse{allowed: true}
       end)
 
       refute OrganizationsClient.can_setup_organization(@owner_id) == :ok
@@ -120,7 +119,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
 
     test "billing denies without reasons -> fallback user error" do
       GrpcMock.stub(BillingMock, :can_setup_organization, fn _, _ ->
-        CanSetupOrganizationResponse.new(allowed: false, errors: [])
+        %CanSetupOrganizationResponse{allowed: false, errors: []}
       end)
 
       assert {:error, {:user, "Account check failed"}} =
@@ -135,15 +134,14 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
       GrpcMock.stub(OrganizationMock, :create, fn req, _ ->
         send(test_pid, {:create_request, req})
 
-        CreateResponse.new(
+        %CreateResponse{
           status: ok_status(),
-          organization:
-            Organization.new(
-              org_id: "92be62c2-9cf4-4dad-b168-d6efa6aa5e21",
-              name: "Acme Org",
-              org_username: "acme"
-            )
-        )
+          organization: %Organization{
+            org_id: "92be62c2-9cf4-4dad-b168-d6efa6aa5e21",
+            name: "Acme Org",
+            org_username: "acme"
+          }
+        }
       end)
 
       assert {:ok, org} = OrganizationsClient.create(@owner_id, "Acme Org", "acme")
@@ -159,7 +157,7 @@ defmodule PipelinesAPI.OrganizationsClient.Test do
 
     test "non-OK status -> user error with the customer-friendly mapping" do
       GrpcMock.stub(OrganizationMock, :create, fn _, _ ->
-        CreateResponse.new(status: bad_status("Already taken: acme"))
+        %CreateResponse{status: bad_status("Already taken: acme")}
       end)
 
       assert {:error, {:user, "Organization name is already taken"}} =

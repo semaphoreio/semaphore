@@ -40,7 +40,7 @@ defmodule Support.Stubs.Scheduler do
       inserted_at: Time.now()
     ]
 
-    defaults |> Keyword.merge(params) |> Periodic.new()
+    defaults |> Keyword.merge(params) |> then(&struct(Periodic, &1))
   end
 
   def create_trigger(periodic, workflow_id, user_id, params \\ []) do
@@ -72,7 +72,7 @@ defmodule Support.Stubs.Scheduler do
       periodic_id: periodic.id
     ]
 
-    defaults |> Keyword.merge(params) |> Trigger.new()
+    defaults |> Keyword.merge(params) |> then(&struct(Trigger, &1))
   end
 
   defmodule Grpc do
@@ -95,7 +95,7 @@ defmodule Support.Stubs.Scheduler do
     def delete(req, _) do
       DB.delete(:schedulers, req.id)
       DB.delete(:triggers, fn t -> t.periodic_id == req.id end)
-      InternalApi.PeriodicScheduler.DeleteResponse.new(status: status(:OK))
+      %InternalApi.PeriodicScheduler.DeleteResponse{status: status(:OK)}
     end
 
     # Same lookup order as the scheduler.
@@ -105,33 +105,32 @@ defmodule Support.Stubs.Scheduler do
       cond do
         req.organization_id != "" and req.project_name != "" ->
           case DB.filter(:projects, org_id: req.organization_id, name: req.project_name) do
-            [] -> GetProjectIdResponse.new(status: status(:NOT_FOUND, "Project not found"))
-            [project | _] -> GetProjectIdResponse.new(status: status(:OK), project_id: project.id)
+            [] -> %GetProjectIdResponse{status: status(:NOT_FOUND, "Project not found")}
+            [project | _] -> %GetProjectIdResponse{status: status(:OK), project_id: project.id}
           end
 
         req.periodic_id != "" ->
           case DB.find(:schedulers, req.periodic_id) do
             nil ->
-              GetProjectIdResponse.new(status: status(:NOT_FOUND, "Periodic not found"))
+              %GetProjectIdResponse{status: status(:NOT_FOUND, "Periodic not found")}
 
             scheduler ->
-              GetProjectIdResponse.new(status: status(:OK), project_id: scheduler.project_id)
+              %GetProjectIdResponse{status: status(:OK), project_id: scheduler.project_id}
           end
 
         true ->
-          GetProjectIdResponse.new(status: status(:INVALID_ARGUMENT, "Missing parameters"))
+          %GetProjectIdResponse{status: status(:INVALID_ARGUMENT, "Missing parameters")}
       end
     end
 
     def run_now(req, _) do
       if req.reference == "refs/heads/RESOURCE_EXHAUSTED" do
-        InternalApi.PeriodicScheduler.RunNowResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:RESOURCE_EXHAUSTED),
-              message: "RESOURCE_EXHAUSTED message from server"
-            )
-        )
+        %InternalApi.PeriodicScheduler.RunNowResponse{
+          status: %InternalApi.Status{
+            code: Google.Rpc.Code.value(:RESOURCE_EXHAUSTED),
+            message: "RESOURCE_EXHAUSTED message from server"
+          }
+        }
       else
         run_now_(req)
       end
@@ -140,9 +139,9 @@ defmodule Support.Stubs.Scheduler do
     def run_now_(req) do
       case DB.find(:schedulers, req.id) do
         nil ->
-          InternalApi.PeriodicScheduler.RunNowResponse.new(
+          %InternalApi.PeriodicScheduler.RunNowResponse{
             status: status(:NOT_FOUND, "Periodic not found")
-          )
+          }
 
         scheduler ->
           trigger =
@@ -159,12 +158,12 @@ defmodule Support.Stubs.Scheduler do
             DB.find_all_by(:triggers, :periodic_id, req.id)
             |> Enum.map(fn trigger -> trigger.api_model end)
 
-          InternalApi.PeriodicScheduler.RunNowResponse.new(
+          %InternalApi.PeriodicScheduler.RunNowResponse{
             status: status(:OK),
             periodic: scheduler.api_model,
             triggers: triggers,
             trigger: trigger
-          )
+          }
       end
     end
 
@@ -178,10 +177,10 @@ defmodule Support.Stubs.Scheduler do
           api_model: periodic
         })
 
-        InternalApi.PeriodicScheduler.ApplyResponse.new(
+        %InternalApi.PeriodicScheduler.ApplyResponse{
           status: status(:OK),
           id: periodic.id
-        )
+        }
       else
         periodic_id = UUID.uuid4()
 
@@ -191,10 +190,10 @@ defmodule Support.Stubs.Scheduler do
           api_model: periodic
         })
 
-        InternalApi.PeriodicScheduler.ApplyResponse.new(
+        %InternalApi.PeriodicScheduler.ApplyResponse{
           status: status(:OK),
           id: periodic_id
-        )
+        }
       end
     end
 
@@ -205,12 +204,12 @@ defmodule Support.Stubs.Scheduler do
         DB.find_all_by(:triggers, :periodic_id, req.id)
         |> Enum.map(fn trigger -> trigger.api_model end)
 
-      DescribeResponse.new(status: status(:OK), periodic: scheduler.api_model, triggers: triggers)
+      %DescribeResponse{status: status(:OK), periodic: scheduler.api_model, triggers: triggers}
     rescue
       e ->
         Logger.error(inspect(e))
 
-        DescribeResponse.new(status: status(:NOT_FOUND))
+        %DescribeResponse{status: status(:NOT_FOUND)}
     end
 
     def list(req, _) do
@@ -219,21 +218,21 @@ defmodule Support.Stubs.Scheduler do
         |> Enum.filter(fn o -> o.api_model.project_id == req.project_id end)
         |> Enum.map(fn o -> o.api_model end)
 
-      ListResponse.new(
+      %ListResponse{
         status: status(:OK),
         periodics: schedulers,
         page_number: 1,
         page_size: 30,
         total_entries: Enum.count(schedulers),
         total_pages: 1
-      )
+      }
     end
 
     defp status(code, message \\ "") do
-      InternalApi.Status.new(
+      %InternalApi.Status{
         code: Google.Rpc.Code.value(code),
         message: message
-      )
+      }
     end
 
     defp extract_yaml(req) do
@@ -243,7 +242,7 @@ defmodule Support.Stubs.Scheduler do
 
       reference = if data["apiVersion"] == "v1.2", do: spec["reference"], else: spec["branch"]
 
-      InternalApi.PeriodicScheduler.Periodic.new(
+      %InternalApi.PeriodicScheduler.Periodic{
         id: metadata["id"],
         name: metadata["name"],
         project_id: "",
@@ -252,7 +251,7 @@ defmodule Support.Stubs.Scheduler do
         pipeline_file: spec["pipeline_file"],
         requester_id: req.requester_id,
         updated_at: Time.now()
-      )
+      }
     end
   end
 end

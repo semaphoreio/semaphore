@@ -17,13 +17,12 @@ defmodule PipelinesAPI.WorkflowClient.Test do
 
   test "workflow client schedule - limit exceeded" do
     GrpcMock.stub(WorkflowMock, :schedule, fn _, _stream ->
-      InternalApi.PlumberWF.ScheduleResponse.new(
-        status:
-          InternalApi.Status.new(
-            code: Google.Rpc.Code.value(:RESOURCE_EXHAUSTED),
-            message: "No more workflows for you."
-          )
-      )
+      %InternalApi.PlumberWF.ScheduleResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:RESOURCE_EXHAUSTED),
+          message: "No more workflows for you."
+        }
+      }
     end)
 
     response = WorkflowClient.schedule(schedule_params())
@@ -33,13 +32,12 @@ defmodule PipelinesAPI.WorkflowClient.Test do
 
   test "workflow client schedule - refused if project deletion was requested" do
     GrpcMock.stub(WorkflowMock, :schedule, fn _, _stream ->
-      InternalApi.PlumberWF.ScheduleResponse.new(
-        status:
-          InternalApi.Status.new(
-            code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
-            message: "Project was deleted."
-          )
-      )
+      %InternalApi.PlumberWF.ScheduleResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
+          message: "Project was deleted."
+        }
+      }
     end)
 
     assert {:error, {:user, message}} = WorkflowClient.schedule(schedule_params())

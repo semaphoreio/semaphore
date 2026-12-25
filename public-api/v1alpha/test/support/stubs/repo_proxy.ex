@@ -22,11 +22,11 @@ defmodule Support.Stubs.RepoProxy do
           raise GRPC.RPCError, status: GRPC.Status.aborted(), message: "Aborted"
 
         _ ->
-          CreateResponse.new(
+          %CreateResponse{
             hook_id: UUID.uuid4(),
             workflow_id: UUID.uuid4(),
             pipeline_id: UUID.uuid4()
-          )
+          }
       end
     end
   end

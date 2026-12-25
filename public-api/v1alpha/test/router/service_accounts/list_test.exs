@@ -8,9 +8,9 @@ defmodule Router.ServiceAccounts.List.Test do
     Support.Stubs.build_shared_factories()
 
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(
+      %InternalApi.RBAC.ListUserPermissionsResponse{
         permissions: ["organization.service_accounts.view"]
-      )
+      }
     end)
 
     org = Support.Stubs.Organization.create_default()

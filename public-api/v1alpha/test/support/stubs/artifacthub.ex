@@ -34,10 +34,10 @@ defmodule Support.Stubs.Artifacthub do
     |> Enum.with_index()
     |> Enum.map(fn
       {path, 0} ->
-        InternalApi.Artifacthub.ListItem.new(%{name: path, is_directory: false})
+        %InternalApi.Artifacthub.ListItem{name: path, is_directory: false}
 
       {path, _} ->
-        InternalApi.Artifacthub.ListItem.new(%{name: path, is_directory: true})
+        %InternalApi.Artifacthub.ListItem{name: path, is_directory: true}
     end)
   end
 
@@ -109,17 +109,16 @@ defmodule Support.Stubs.Artifacthub do
     def describe_ok(req) do
       case DB.find_by(:artifacts_retention_policies, :id, req.artifact_id) do
         nil ->
-          retention_policy =
-            InternalApi.Artifacthub.RetentionPolicy.new(
-              project_level_retention_policies: [],
-              workflow_level_retention_policies: [],
-              job_level_retention_policies: []
-            )
+          retention_policy = %InternalApi.Artifacthub.RetentionPolicy{
+            project_level_retention_policies: [],
+            workflow_level_retention_policies: [],
+            job_level_retention_policies: []
+          }
 
-          InternalApi.Artifacthub.DescribeResponse.new(retention_policy: retention_policy)
+          %InternalApi.Artifacthub.DescribeResponse{retention_policy: retention_policy}
 
         entry ->
-          InternalApi.Artifacthub.DescribeResponse.new(retention_policy: entry.api_model)
+          %InternalApi.Artifacthub.DescribeResponse{retention_policy: entry.api_model}
       end
     end
 
@@ -144,7 +143,7 @@ defmodule Support.Stubs.Artifacthub do
             |> Enum.uniq()
         end
 
-      Api.ListPathResponse.new(items: items)
+      %Api.ListPathResponse{items: items}
     end
 
     def get_signed_url(req, _) do
@@ -176,7 +175,7 @@ defmodule Support.Stubs.Artifacthub do
           raise GRPC.RPCError, status: :not_found, message: "artifact path not found"
 
         _ ->
-          Api.GetSignedURLResponse.new(url: url)
+          %Api.GetSignedURLResponse{url: url}
       end
     end
 
@@ -194,15 +193,15 @@ defmodule Support.Stubs.Artifacthub do
           api_model: policy
         })
 
-        InternalApi.Artifacthub.UpdateRetentionPolicyResponse.new(retention_policy: policy)
+        %InternalApi.Artifacthub.UpdateRetentionPolicyResponse{retention_policy: policy}
       else
         :timer.sleep(5_000)
-        InternalApi.Artifacthub.UpdateRetentionPolicyResponse.new()
+        %InternalApi.Artifacthub.UpdateRetentionPolicyResponse{}
       end
     end
 
     def delete_path(_, _) do
-      InternalApi.Artifacthub.DeletePathResponse.new()
+      %InternalApi.Artifacthub.DeletePathResponse{}
     end
 
     defp split_path(path) do

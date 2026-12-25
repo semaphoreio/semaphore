@@ -18,7 +18,7 @@ defmodule Support.Stubs.Branch do
       display_name: "master"
     ]
 
-    api_model = defaults |> Keyword.merge(params) |> Branch.new()
+    api_model = defaults |> Keyword.merge(params) |> then(&struct(Branch, &1))
 
     DB.insert(:branches, %{
       id: api_model.id,
@@ -39,50 +39,49 @@ defmodule Support.Stubs.Branch do
     def describe(req, _) do
       case DB.all(:branches) |> filter(req) do
         [] ->
-          InternalApi.Branch.DescribeResponse.new(
+          %InternalApi.Branch.DescribeResponse{
             status: status(:BAD_PARAM, "Branch with id #{req.branch_id} not found")
-          )
+          }
 
         [branch | _] ->
-          InternalApi.Branch.DescribeResponse.new(
+          %InternalApi.Branch.DescribeResponse{
             status: status(:OK),
             branch_id: branch.id,
             branch_name: branch.name,
             project_id: branch.project_id,
             display_name: branch.api_model.display_name,
             type: branch.api_model.type
-          )
+          }
       end
     end
 
     def list(req, _) do
       branches = DB.all(:branches) |> filter(req) |> map_list()
 
-      InternalApi.Branch.ListResponse.new(
+      %InternalApi.Branch.ListResponse{
         status: status(:OK),
         branches: branches,
         page_number: 1,
         page_size: Enum.count(branches),
         total_entries: Enum.count(branches),
         total_pages: 1
-      )
+      }
     end
 
     def status(code, message \\ "") do
-      InternalApi.ResponseStatus.new(
+      %InternalApi.ResponseStatus{
         code: InternalApi.ResponseStatus.Code.value(code),
         message: message
-      )
+      }
     end
 
     defp map_list(branches) do
       Enum.map(branches, fn branch ->
-        InternalApi.Branch.Branch.new(
+        %InternalApi.Branch.Branch{
           id: branch.id,
           name: branch.name,
-          project: branch.project_id,
           display_name: branch.name
-        )
+        }
       end)
     end
 

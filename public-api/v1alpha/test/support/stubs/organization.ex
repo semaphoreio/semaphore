@@ -34,13 +34,13 @@ defmodule Support.Stubs.Organization do
       name: "RT1",
       org_username: "rt1",
       avatar_url: "https://www.gravatar.com/avatar/3b3be63a4c2a439b013787725dfce802?d=identicon",
-      created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
+      created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543},
       open_source: false,
       restricted: true,
       ip_allow_list: []
     ]
 
-    api_model = default |> Keyword.merge(params) |> Organization.new()
+    api_model = default |> Keyword.merge(params) |> then(&struct(Organization, &1))
 
     DB.insert(:organizations, %{
       id: api_model.org_id,
@@ -54,10 +54,10 @@ defmodule Support.Stubs.Organization do
       origin: "Automatic/Billing",
       description: "Trial expired",
       reason: Suspension.Reason.value(:INSUFFICIENT_FUNDS),
-      created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543)
+      created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543}
     ]
 
-    api_model = default |> Keyword.merge(params) |> Suspension.new()
+    api_model = default |> Keyword.merge(params) |> then(&struct(Suspension, &1))
 
     DB.insert(:suspensions, %{
       id: Ecto.UUID.generate(),
@@ -97,30 +97,28 @@ defmodule Support.Stubs.Organization do
     end
 
     def destroy(_, _) do
-      Google.Protobuf.Empty.new()
+      %Google.Protobuf.Empty{}
     end
 
     def describe(req, _) do
       org = DB.find(:organizations, req.org_id)
 
       if req.include_quotas do
-        DescribeResponse.new(
+        %DescribeResponse{
           status: ok(),
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_username: org.api_model.org_username,
-              name: org.api_model.name,
-              org_id: org.api_model.org_id,
-              created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
-              quotas: []
-            )
-        )
+          organization: %InternalApi.Organization.Organization{
+            org_username: org.api_model.org_username,
+            name: org.api_model.name,
+            org_id: org.api_model.org_id,
+            created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543}
+          }
+        }
       else
-        DescribeResponse.new(status: ok(), organization: org.api_model)
+        %DescribeResponse{status: ok(), organization: org.api_model}
       end
     rescue
       _ ->
-        DescribeResponse.new(status: bad_param())
+        %DescribeResponse{status: bad_param()}
     end
 
     def update(req, _) do
@@ -140,13 +138,13 @@ defmodule Support.Stubs.Organization do
           api_model: new_org
         })
 
-      UpdateResponse.new(
+      %UpdateResponse{
         status: %Google.Rpc.Status{code: 0, message: "Success"},
         organization: updated.api_model
-      )
+      }
     rescue
       _ ->
-        UpdateResponse.new(status: %Google.Rpc.Status{code: 123, message: "Error"})
+        %UpdateResponse{status: %Google.Rpc.Status{code: 123, message: "Error"}}
     end
 
     def list(_req, _) do
@@ -154,16 +152,16 @@ defmodule Support.Stubs.Organization do
         DB.all(:organizations)
         |> Enum.map(fn o -> o.api_model end)
 
-      ListResponse.new(status: ok(), organizations: orgs)
+      %ListResponse{status: ok(), organizations: orgs}
     end
 
     def list_suspensions(req, _) do
       suspensions = DB.find_all_by(:suspensions, :organization_id, req.org_id)
 
-      ListSuspensionsResponse.new(
-        status: Google.Rpc.Status.new(code: Google.Rpc.Code.value(:OK)),
+      %ListSuspensionsResponse{
+        status: %Google.Rpc.Status{code: Google.Rpc.Code.value(:OK)},
         suspensions: Enum.map(suspensions, fn s -> s.api_model end)
-      )
+      }
     end
 
     def members(req, _) do
@@ -180,55 +178,53 @@ defmodule Support.Stubs.Organization do
           end
         end)
 
-      MembersResponse.new(
+      %MembersResponse{
         status: ok(),
         members:
           Enum.map(users, fn user ->
-            InternalApi.Organization.Member.new(
+            %InternalApi.Organization.Member{
               screen_name: user.api_model.name,
               avatar_url: user.api_model.avatar_url,
               user_id: user.api_model.user_id,
               github_username: user.api_model.github_login,
               membership_id: Ecto.UUID.generate()
-            )
+            }
           end),
         not_logged_in_members: []
-      )
+      }
     end
 
     def delete_member(_req, _) do
-      DeleteMemberResponse.new(status: Google.Rpc.Status.new(code: Google.Rpc.Code.value(:OK)))
+      %DeleteMemberResponse{status: %Google.Rpc.Status{code: Google.Rpc.Code.value(:OK)}}
     end
 
     def add_members(_req, _) do
-      AddMembersResponse.new(
-        member: [InternalApi.Organization.Member.new(screen_name: "example_screen_name")]
-      )
+      %AddMembersResponse{}
     end
 
     def add_member(_req, _) do
-      AddMemberResponse.new(
-        member: InternalApi.Organization.Member.new(screen_name: "example_screen_name"),
-        status: Google.Rpc.Status.new(code: Google.Rpc.Code.value(:OK))
-      )
+      %AddMemberResponse{
+        member: %InternalApi.Organization.Member{screen_name: "example_screen_name"},
+        status: %Google.Rpc.Status{code: Google.Rpc.Code.value(:OK)}
+      }
     end
 
     def repository_integrators(_req, _) do
       available = [2, 1, 0]
 
-      RepositoryIntegratorsResponse.new(
+      %RepositoryIntegratorsResponse{
         primary: available |> List.first(),
         enabled: available,
         available: available
-      )
+      }
     end
 
     defp ok do
-      InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+      %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
     end
 
     defp bad_param do
-      InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM))
+      %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)}
     end
   end
 end

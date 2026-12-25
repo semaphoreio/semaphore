@@ -38,9 +38,9 @@ defmodule Router.Trobleshoot.Workflow.Test do
 
     test "unauthorized user", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.view")
-        )
+        }
       end)
 
       assert {404, _} = troubleshoot_workflow(ctx.wf.wf_id, ctx.user_id, false)

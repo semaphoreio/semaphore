@@ -114,8 +114,9 @@ defmodule PipelinesAPI.PipelinesClient.Test do
       pipeline =
         Support.Stubs.Pipeline.create_initial(workflow,
           branch_name: "non-default-branch",
-          created_at:
-            Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now()) + n)
+          created_at: %Google.Protobuf.Timestamp{
+            seconds: DateTime.to_unix(DateTime.utc_now()) + n
+          }
         )
 
       pipeline.id

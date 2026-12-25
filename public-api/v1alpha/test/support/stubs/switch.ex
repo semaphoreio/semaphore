@@ -44,11 +44,11 @@ defmodule Support.Stubs.Switch do
 
     defaults = [
       target_name: target.name,
-      triggered_at: Google.Protobuf.Timestamp.new(seconds: now),
+      triggered_at: %Google.Protobuf.Timestamp{seconds: now},
       processed: false
     ]
 
-    api_model = defaults |> Keyword.merge(params) |> TriggerEvent.new()
+    api_model = defaults |> Keyword.merge(params) |> then(&struct(TriggerEvent, &1))
 
     trigger_event = %{
       id: UUID.uuid4(),
@@ -68,11 +68,11 @@ defmodule Support.Stubs.Switch do
     def trigger(req, _) do
       case find_target(req.switch_id, req.target_name) do
         nil ->
-          InternalApi.Gofer.TriggerResponse.new(response_status: status_not_found())
+          %InternalApi.Gofer.TriggerResponse{response_status: status_not_found()}
 
         target ->
           Support.Stubs.Switch.add_trigger_event(target)
-          InternalApi.Gofer.TriggerResponse.new(response_status: status_ok())
+          %InternalApi.Gofer.TriggerResponse{response_status: status_ok()}
       end
     end
 
@@ -88,14 +88,14 @@ defmodule Support.Stubs.Switch do
 
       Logger.info("Found trigger events: #{inspect(trigger_events)}")
 
-      InternalApi.Gofer.ListTriggerEventsResponse.new(
+      %InternalApi.Gofer.ListTriggerEventsResponse{
         response_status: status_ok(),
         trigger_events: trigger_events,
         page_number: 1,
         page_size: 10,
         total_entries: Enum.count(trigger_events),
         total_pages: 1
-      )
+      }
     end
 
     defp find_target(switch_id, target_name) do
@@ -107,15 +107,15 @@ defmodule Support.Stubs.Switch do
     end
 
     defp status_not_found do
-      InternalApi.Gofer.ResponseStatus.new(
+      %InternalApi.Gofer.ResponseStatus{
         code: InternalApi.Gofer.ResponseStatus.ResponseCode.value(:NOT_FOUND)
-      )
+      }
     end
 
     defp status_ok do
-      InternalApi.Gofer.ResponseStatus.new(
+      %InternalApi.Gofer.ResponseStatus{
         code: InternalApi.Gofer.ResponseStatus.ResponseCode.value(:OK)
-      )
+      }
     end
   end
 end

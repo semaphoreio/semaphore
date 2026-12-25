@@ -40,9 +40,9 @@ defmodule Router.Trobleshoot.Job.Test do
   describe "GET /troubleshoot/job/:job_id" do
     test "unauthorized user", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.view")
-        )
+        }
       end)
 
       assert {401, _} = troubleshoot_job(ctx.job.id, ctx.user_id, false)

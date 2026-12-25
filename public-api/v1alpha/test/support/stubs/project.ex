@@ -107,73 +107,67 @@ defmodule Support.Stubs.Project do
 
     params = defaults |> Keyword.merge(params)
 
-    meta =
-      Metadata.new(
-        id: params[:id],
-        name: params[:name],
-        owner_id: owner.id,
-        org_id: org.id,
-        description: params[:description],
-        created_at: Time.now()
-      )
+    meta = %Metadata{
+      id: params[:id],
+      name: params[:name],
+      owner_id: owner.id,
+      org_id: org.id,
+      description: params[:description],
+      created_at: Time.now()
+    }
 
-    spec =
-      Spec.new(
-        artifact_store_id: UUID.gen(),
-        visibility: map_visibility(params[:visibility]),
-        repository:
-          Spec.Repository.new(
-            id: params[:repo_id],
-            default_branch: params[:repo_default_branch],
-            url: "git@github.com:test/test.git",
-            name: "zebra",
-            owner: "renderedtext",
-            pipeline_file: ".semaphore/semaphore.yml",
-            status:
-              Spec.Repository.Status.new(
-                pipeline_files: [
-                  Spec.Repository.Status.PipelineFile.new(
-                    path: ".semaphore/semaphore.yml",
-                    level: Spec.Repository.Status.PipelineFile.Level.value(:BLOCK)
-                  ),
-                  Spec.Repository.Status.PipelineFile.new(
-                    path: ".semaphore/promotion.yml",
-                    level: Spec.Repository.Status.PipelineFile.Level.value(:PIPELINE)
-                  )
-                ]
-              ),
-            whitelist:
-              Spec.Repository.Whitelist.new(
-                branches: params[:whitelist_branches] || [],
-                tags: params[:whitelist_tags] || []
-              ),
-            run_on:
-              Enum.map(params[:run_on] || [], fn type ->
-                type
-                |> String.upcase()
-                |> String.to_atom()
-                |> RunType.value()
-              end),
-            public: map_repo_visibility(params[:repo_visibility]),
-            integration_type:
-              params[:integration_type]
-              |> String.upcase()
-              |> String.to_atom()
-              |> IntegrationType.value()
-          )
-      )
+    spec = %Spec{
+      artifact_store_id: UUID.gen(),
+      visibility: map_visibility(params[:visibility]),
+      repository: %Spec.Repository{
+        id: params[:repo_id],
+        default_branch: params[:repo_default_branch],
+        url: "git@github.com:test/test.git",
+        name: "zebra",
+        owner: "renderedtext",
+        pipeline_file: ".semaphore/semaphore.yml",
+        status: %Spec.Repository.Status{
+          pipeline_files: [
+            %Spec.Repository.Status.PipelineFile{
+              path: ".semaphore/semaphore.yml",
+              level: Spec.Repository.Status.PipelineFile.Level.value(:BLOCK)
+            },
+            %Spec.Repository.Status.PipelineFile{
+              path: ".semaphore/promotion.yml",
+              level: Spec.Repository.Status.PipelineFile.Level.value(:PIPELINE)
+            }
+          ]
+        },
+        whitelist: %Spec.Repository.Whitelist{
+          branches: params[:whitelist_branches] || [],
+          tags: params[:whitelist_tags] || []
+        },
+        run_on:
+          Enum.map(params[:run_on] || [], fn type ->
+            type
+            |> String.upcase()
+            |> String.to_atom()
+            |> RunType.value()
+          end),
+        public: map_repo_visibility(params[:repo_visibility]),
+        integration_type:
+          params[:integration_type]
+          |> String.upcase()
+          |> String.to_atom()
+          |> IntegrationType.value()
+      }
+    }
 
-    status =
-      Status.new(
-        state: params[:state] || Status.State.value(:READY),
-        state_reason: params[:state_reason] || "",
-        cache: Status.Cache.new(state: Status.State.value(:READY)),
-        artifact_store: Status.ArtifactStore.new(state: Status.State.value(:READY)),
-        repository: Status.Repository.new(state: Status.State.value(:READY)),
-        analysis: Status.Analysis.new(state: Status.State.value(:READY))
-      )
+    status = %Status{
+      state: params[:state] || Status.State.value(:READY),
+      state_reason: params[:state_reason] || "",
+      cache: %Status.Cache{state: Status.State.value(:READY)},
+      artifact_store: %Status.ArtifactStore{state: Status.State.value(:READY)},
+      repository: %Status.Repository{state: Status.State.value(:READY)},
+      analysis: %Status.Analysis{state: Status.State.value(:READY)}
+    }
 
-    Project.new(metadata: meta, spec: spec, status: status)
+    %Project{metadata: meta, spec: spec, status: status}
   end
 
   alias InternalApi.Projecthub.Project.Spec.Visibility
@@ -209,49 +203,48 @@ defmodule Support.Stubs.Project do
     end
 
     def create(_req, _) do
-      status = ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK))
-      meta = ResponseMeta.new(status: status)
+      status = %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}
+      meta = %ResponseMeta{status: status}
 
       project = DB.first(:projects)
 
-      InternalApi.Projecthub.CreateResponse.new(
+      %InternalApi.Projecthub.CreateResponse{
         metadata: meta,
         project: project.api_model
-      )
+      }
     end
 
     def describe(req, _) do
       case find(req) do
         {:ok, project} ->
-          status = ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK))
-          meta = ResponseMeta.new(status: status)
+          status = %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}
+          meta = %ResponseMeta{status: status}
 
-          DescribeResponse.new(metadata: meta, project: project.api_model)
+          %DescribeResponse{metadata: meta, project: project.api_model}
 
         {:error, nil} ->
-          status =
-            ResponseMeta.Status.new(
-              code: ResponseMeta.Code.value(:NOT_FOUND),
-              message: "project #{req.id} not found"
-            )
+          status = %ResponseMeta.Status{
+            code: ResponseMeta.Code.value(:NOT_FOUND),
+            message: "project #{req.id} not found"
+          }
 
-          meta = ResponseMeta.new(status: status)
+          meta = %ResponseMeta{status: status}
 
-          DescribeResponse.new(metadata: meta)
+          %DescribeResponse{metadata: meta}
       end
     end
 
     def describe_many(req, _) do
       case find_all(req.ids) do
         {:ok, projects} ->
-          status = ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK))
-          meta = ResponseMeta.new(status: status)
+          status = %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}
+          meta = %ResponseMeta{status: status}
 
           projects =
             projects
             |> Enum.map(& &1.api_model)
 
-          DescribeManyResponse.new(metadata: meta, projects: projects)
+          %DescribeManyResponse{metadata: meta, projects: projects}
       end
     end
 
@@ -282,59 +275,57 @@ defmodule Support.Stubs.Project do
 
       projects = DB.all(:projects) |> filter(req) |> DB.extract(:api_model)
 
-      status = ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK))
-      meta = ResponseMeta.new(status: status)
+      status = %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}
+      meta = %ResponseMeta{status: status}
 
-      pagination = PaginationResponse.new(total_pages: 1, total_entries: length(projects))
+      pagination = %PaginationResponse{total_pages: 1, total_entries: length(projects)}
 
-      ListResponse.new(metadata: meta, projects: projects, pagination: pagination)
+      %ListResponse{metadata: meta, projects: projects, pagination: pagination}
     end
 
     def check_deploy_key(_req, _) do
-      InternalApi.Projecthub.CheckDeployKeyResponse.new(
+      %InternalApi.Projecthub.CheckDeployKeyResponse{
         metadata: meta(code: :OK),
-        deploy_key:
-          InternalApi.Projecthub.CheckDeployKeyResponse.DeployKey.new(
-            title: "semaphore-renderedtext-guard",
-            fingerprint: "SHA256:OpCrpdiCJsjelCRPNnb0oo9EXEGbluYP9c1bUVMBUo0",
-            created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543)
-          )
-      )
+        deploy_key: %InternalApi.Projecthub.CheckDeployKeyResponse.DeployKey{
+          title: "semaphore-renderedtext-guard",
+          fingerprint: "SHA256:OpCrpdiCJsjelCRPNnb0oo9EXEGbluYP9c1bUVMBUo0",
+          created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543}
+        }
+      }
     end
 
     def check_webhook(_req, _) do
-      InternalApi.Projecthub.CheckWebhookResponse.new(
+      %InternalApi.Projecthub.CheckWebhookResponse{
         metadata: meta(code: :OK),
-        webhook:
-          InternalApi.Projecthub.Webhook.new(
-            url: "https://semaphoreci.com/f7dbf4bd-91f0-47ab-93ee-b27d5994dcf2"
-          )
-      )
+        webhook: %InternalApi.Projecthub.Webhook{
+          url: "https://semaphoreci.com/f7dbf4bd-91f0-47ab-93ee-b27d5994dcf2"
+        }
+      }
     end
 
     def update(req, _) do
       cond do
         !String.contains?(req.project.spec.repository.url, "github.com") ->
-          InternalApi.Projecthub.UpdateResponse.new(
+          %InternalApi.Projecthub.UpdateResponse{
             metadata:
               meta(code: :FAILED_PRECONDITION, message: "Repository host must be GitHub.com")
-          )
+          }
 
         req.project.metadata.name == "RaiseError" ->
-          InternalApi.Projecthub.UpdateResponse.new(
+          %InternalApi.Projecthub.UpdateResponse{
             metadata: meta(code: :FAILED_PRECONDITION, message: "Failed to update.")
-          )
+          }
 
         true ->
-          InternalApi.Projecthub.UpdateResponse.new(
+          %InternalApi.Projecthub.UpdateResponse{
             metadata: meta(code: :OK),
             project: req.project
-          )
+          }
       end
     end
 
     def github_app_switch(_req, _) do
-      InternalApi.Projecthub.GithubAppSwitchResponse.new(metadata: meta(code: :OK))
+      %InternalApi.Projecthub.GithubAppSwitchResponse{metadata: meta(code: :OK)}
     end
 
     def change_project_owner(req, _) do
@@ -344,22 +335,21 @@ defmodule Support.Stubs.Project do
             id: project.id,
             name: project.name,
             org_id: project.org_id,
-            api_model:
-              InternalApi.Projecthub.Project.new(
-                metadata: Map.merge(project.api_model.metadata, %{owner_id: req.user_id}),
-                spec: project.api_model.spec,
-                status: project.api_model.status
-              )
+            api_model: %InternalApi.Projecthub.Project{
+              metadata: Map.merge(project.api_model.metadata, %{owner_id: req.user_id}),
+              spec: project.api_model.spec,
+              status: project.api_model.status
+            }
           }
 
           DB.update(:projects, new_project)
 
-          InternalApi.Projecthub.ChangeProjectOwnerResponse.new(metadata: meta(code: :OK))
+          %InternalApi.Projecthub.ChangeProjectOwnerResponse{metadata: meta(code: :OK)}
 
         {:error, nil} ->
-          InternalApi.Projecthub.ChangeProjectOwnerResponse.new(
+          %InternalApi.Projecthub.ChangeProjectOwnerResponse{
             metadata: meta(code: :FAILED_PRECONDITION, message: "Project not found.")
-          )
+          }
       end
     end
 
@@ -368,12 +358,12 @@ defmodule Support.Stubs.Project do
         {:ok, project} ->
           DB.delete(:projects, project.id)
 
-          InternalApi.Projecthub.DestroyResponse.new(metadata: meta(code: :OK))
+          %InternalApi.Projecthub.DestroyResponse{metadata: meta(code: :OK)}
 
         {:error, nil} ->
-          InternalApi.Projecthub.DestroyResponse.new(
+          %InternalApi.Projecthub.DestroyResponse{
             metadata: meta(code: :FAILED_PRECONDITION, message: "Project not found.")
-          )
+          }
       end
     end
 
@@ -386,10 +376,10 @@ defmodule Support.Stubs.Project do
         DB.find_many(:users, user_ids)
         |> Enum.map(fn u -> Support.Stubs.User.Grpc.describe_to_user(u.api_model) end)
 
-      InternalApi.Projecthub.UsersResponse.new(
+      %InternalApi.Projecthub.UsersResponse{
         metadata: meta(code: :OK),
         users: users
-      )
+      }
     end
 
     defp find(%{id: "timeout"}) do
@@ -435,13 +425,12 @@ defmodule Support.Stubs.Project do
 
       options = Keyword.merge(defaults, options)
 
-      ResponseMeta.new(
-        status:
-          ResponseMeta.Status.new(
-            code: ResponseMeta.Code.value(options[:code]),
-            message: options[:message]
-          )
-      )
+      %ResponseMeta{
+        status: %ResponseMeta.Status{
+          code: ResponseMeta.Code.value(options[:code]),
+          message: options[:message]
+        }
+      }
     end
   end
 end

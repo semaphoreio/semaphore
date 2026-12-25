@@ -19,9 +19,9 @@ defmodule Router.WfListTest do
 
   test "GET /workflows/ - no permission" do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(
+      %InternalApi.RBAC.ListUserPermissionsResponse{
         permissions: Support.Stubs.all_permissions_except("project.view")
-      )
+      }
     end)
 
     org = Support.Stubs.Organization.create_default()

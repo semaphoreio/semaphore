@@ -91,9 +91,9 @@ defmodule PipelinesAPI.Artifacts.GetSignedURLTest do
         GrpcMock.stub(ArtifacthubMock, :get_signed_url, fn _req, _ ->
           send(parent, :artifacthub_signed_url_called)
 
-          InternalApi.Artifacthub.GetSignedURLResponse.new(
+          %InternalApi.Artifacthub.GetSignedURLResponse{
             url: artifact_url("jobs", ctx.job.id, "agent/job_logs.txt.gz")
-          )
+          }
         end)
 
         assert {500, body} =
@@ -216,9 +216,9 @@ defmodule PipelinesAPI.Artifacts.GetSignedURLTest do
         assert req.path == "artifacts/jobs/#{ctx.job.id}/agent/job_logs.txt.gz"
         assert req.method == "GET"
 
-        InternalApi.Artifacthub.GetSignedURLResponse.new(
+        %InternalApi.Artifacthub.GetSignedURLResponse{
           url: artifact_url("jobs", ctx.job.id, "agent/job_logs.txt.gz")
-        )
+        }
       end)
 
       assert {200, response} =
@@ -240,9 +240,9 @@ defmodule PipelinesAPI.Artifacts.GetSignedURLTest do
 
     test "returns 500 when backend URL does not contain expected artifact marker", ctx do
       GrpcMock.stub(ArtifacthubMock, :get_signed_url, fn req, _ ->
-        InternalApi.Artifacthub.GetSignedURLResponse.new(
+        %InternalApi.Artifacthub.GetSignedURLResponse{
           url: "https://localhost:9000/" <> Path.basename(req.path)
-        )
+        }
       end)
 
       assert {500, "Internal error"} =
@@ -264,9 +264,9 @@ defmodule PipelinesAPI.Artifacts.GetSignedURLTest do
       )
 
       GrpcMock.stub(ArtifacthubMock, :get_signed_url, fn req, _ ->
-        InternalApi.Artifacthub.GetSignedURLResponse.new(
+        %InternalApi.Artifacthub.GetSignedURLResponse{
           url: "https://localhost:9000/" <> Path.basename(req.path)
-        )
+        }
       end)
 
       assert {500, "Internal error"} =
@@ -282,9 +282,9 @@ defmodule PipelinesAPI.Artifacts.GetSignedURLTest do
 
     test "returns 404 when backend signed URL path resolves to scope root", ctx do
       GrpcMock.stub(ArtifacthubMock, :get_signed_url, fn _req, _ ->
-        InternalApi.Artifacthub.GetSignedURLResponse.new(
+        %InternalApi.Artifacthub.GetSignedURLResponse{
           url: "https://localhost:9000/artifacts/jobs/#{ctx.job.id}/"
-        )
+        }
       end)
 
       assert {404, "Artifact not found"} =
@@ -303,9 +303,9 @@ defmodule PipelinesAPI.Artifacts.GetSignedURLTest do
         assert req.path == "artifacts/jobs/#{ctx.job.id}/agent/job_logs.txt.gz"
         assert req.method == "HEAD"
 
-        InternalApi.Artifacthub.GetSignedURLResponse.new(
+        %InternalApi.Artifacthub.GetSignedURLResponse{
           url: artifact_url("jobs", ctx.job.id, "agent/job_logs.txt.gz")
-        )
+        }
       end)
 
       assert {200, response} =
@@ -539,9 +539,9 @@ defmodule PipelinesAPI.Artifacts.GetSignedURLTest do
 
     test "returns 401 when user has no artifact permission", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.artifacts.view")
-        )
+        }
       end)
 
       assert {401, "Permission denied"} =
@@ -558,9 +558,9 @@ defmodule PipelinesAPI.Artifacts.GetSignedURLTest do
 
     test "returns 401 when user has no project.view permission", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.view")
-        )
+        }
       end)
 
       assert {401, "Permission denied"} =

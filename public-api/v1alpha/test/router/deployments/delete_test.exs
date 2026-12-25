@@ -167,9 +167,9 @@ defmodule Router.Deployments.DeleteTest do
 
     test "when params are valid but user is not authorized then returns error", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.deployment_targets.manage")
-        )
+        }
       end)
 
       target_id = UUID.uuid4()

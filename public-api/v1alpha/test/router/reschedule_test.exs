@@ -25,9 +25,9 @@ defmodule Router.RescheduleTest do
 
   test "POST /workflows/:wf_id/reschedule - no permission" do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(
+      %InternalApi.RBAC.ListUserPermissionsResponse{
         permissions: Support.Stubs.all_permissions_except("project.job.rerun")
-      )
+      }
     end)
 
     org = Support.Stubs.Organization.create(name: "RT2", org_username: "rt2-#{UUID.uuid4()}")
@@ -93,13 +93,12 @@ defmodule Router.RescheduleTest do
     _ = Support.Stubs.Pipeline.create_initial(workflow)
 
     GrpcMock.stub(WorkflowMock, :reschedule, fn _req, _stream ->
-      InternalApi.PlumberWF.ScheduleResponse.new(
-        status:
-          InternalApi.Status.new(
-            code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
-            message: "Failed precondition"
-          )
-      )
+      %InternalApi.PlumberWF.ScheduleResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
+          message: "Failed precondition"
+        }
+      }
     end)
 
     on_exit(fn ->

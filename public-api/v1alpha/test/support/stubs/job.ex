@@ -97,17 +97,16 @@ defmodule Support.Stubs.Job do
 
       case find(req) do
         {:ok, job} ->
-          DescribeResponse.new(status: InternalApi.ResponseStatus.new(), job: job.api_model)
+          %DescribeResponse{status: %InternalApi.ResponseStatus{}, job: job.api_model}
 
         {:error, nil} ->
-          DescribeResponse.new(
-            status:
-              InternalApi.ResponseStatus.new(
-                code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM),
-                message: "Not found."
-              ),
+          %DescribeResponse{
+            status: %InternalApi.ResponseStatus{
+              code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM),
+              message: "Not found."
+            },
             job: nil
-          )
+          }
       end
     end
 

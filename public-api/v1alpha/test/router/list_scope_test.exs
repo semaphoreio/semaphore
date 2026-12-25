@@ -21,7 +21,7 @@ defmodule Router.ListScopeTest do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn req, _ ->
       send(test_pid, {:rbac_project, req.project_id})
       permissions = if req.project_id == project.id, do: ["project.view"], else: []
-      ListUserPermissionsResponse.new(permissions: permissions)
+      %ListUserPermissionsResponse{permissions: permissions}
     end)
 
     GrpcMock.stub(PipelineMock, :list, fn req, stream ->

@@ -9,47 +9,47 @@ defmodule Support.Factories do
   end
 
   def status_ok do
-    InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+    %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
   end
 
   def organizations do
     [
-      Organization.new(
+      %Organization{
         org_id: "1",
         name: "RT1",
         org_username: "rt1",
         avatar_url: "avatar.com",
-        created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
+        created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543},
         open_source: false,
         owner_id: "1"
-      ),
-      Organization.new(
+      },
+      %Organization{
         org_id: "2",
         name: "RT2",
         org_username: "rt2",
         avatar_url: "avatar.com",
-        created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
+        created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543},
         open_source: false,
         owner_id: "2"
-      ),
-      Organization.new(
+      },
+      %Organization{
         org_id: "3",
         name: "RT3",
         org_username: "rt3",
         avatar_url: "avatar.com",
-        created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
+        created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543},
         open_source: false,
         owner_id: "3"
-      ),
-      Organization.new(
+      },
+      %Organization{
         org_id: "92be62c2-9cf4-4dad-b168-d6efa6aa5e21",
         name: "Semaphore",
         org_username: "semaphore",
         avatar_url: "avatar.com",
-        created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
+        created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543},
         open_source: false,
         owner_id: "4"
-      )
+      }
     ]
   end
 
@@ -57,14 +57,14 @@ defmodule Support.Factories do
     defaults = [
       name: "Rendered Text",
       org_username: "renderedtext",
-      created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
+      created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543},
       avatar_url: "https://gravatar.com/avatar/7c1f2250f5f193cd60d4bc3b569be862.png",
       org_id: "78114608-be8a-465a-b9cd-81970fb802c7",
       owner_id: "78114608-be8a-465a-b9cd-81970fb802c7",
       open_source: false
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.Organization.Organization.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Organization.Organization, &1))
   end
 
   def user(params \\ []) do
@@ -78,6 +78,6 @@ defmodule Support.Factories do
       github_login: "milica-nerlovic"
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.User.User.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.User.User, &1))
   end
 end

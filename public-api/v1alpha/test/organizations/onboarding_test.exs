@@ -26,26 +26,25 @@ defmodule PipelinesAPI.Organizations.Onboarding.Test do
     # Innocuous defaults; individual tests re-stub what they exercise. Billing
     # and create both announce being called so tests can assert they were NOT.
     GrpcMock.stub(OrganizationMock, :is_valid, fn _, _ ->
-      IsValidResponse.new(is_valid: true)
+      %IsValidResponse{is_valid: true}
     end)
 
     GrpcMock.stub(BillingMock, :can_setup_organization, fn _, _ ->
       send(test_pid, :billing_called)
-      CanSetupOrganizationResponse.new(allowed: true)
+      %CanSetupOrganizationResponse{allowed: true}
     end)
 
     GrpcMock.stub(OrganizationMock, :create, fn _, _ ->
       send(test_pid, :create_called)
 
-      CreateResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        organization:
-          Organization.new(
-            org_id: "92be62c2-9cf4-4dad-b168-d6efa6aa5e21",
-            name: "Acme Org",
-            org_username: "acme"
-          )
-      )
+      %CreateResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %Organization{
+          org_id: "92be62c2-9cf4-4dad-b168-d6efa6aa5e21",
+          name: "Acme Org",
+          org_username: "acme"
+        }
+      }
     end)
 
     :ok
@@ -67,7 +66,7 @@ defmodule PipelinesAPI.Organizations.Onboarding.Test do
 
     test "billing denied -> user error and the org is never created" do
       GrpcMock.stub(BillingMock, :can_setup_organization, fn _, _ ->
-        CanSetupOrganizationResponse.new(allowed: false, errors: ["Payment method missing"])
+        %CanSetupOrganizationResponse{allowed: false, errors: ["Payment method missing"]}
       end)
 
       assert {:error, {:user, "Payment method missing"}} =
@@ -78,7 +77,7 @@ defmodule PipelinesAPI.Organizations.Onboarding.Test do
 
     test "invalid name/username -> user error before billing or creation" do
       GrpcMock.stub(OrganizationMock, :is_valid, fn _, _ ->
-        IsValidResponse.new(is_valid: false, errors: "Username is too short")
+        %IsValidResponse{is_valid: false, errors: "Username is too short"}
       end)
 
       assert {:error, {:user, "Username is too short"}} =
@@ -101,7 +100,7 @@ defmodule PipelinesAPI.Organizations.Onboarding.Test do
 
       GrpcMock.stub(BillingMock, :can_setup_organization, fn _, _ ->
         send(test_pid, :billing_called)
-        CanSetupOrganizationResponse.new(allowed: false, errors: ["should not be consulted"])
+        %CanSetupOrganizationResponse{allowed: false, errors: ["should not be consulted"]}
       end)
 
       assert {:ok, org} = Onboarding.create_organization("Acme Org", "acme", @owner_id)
@@ -113,7 +112,7 @@ defmodule PipelinesAPI.Organizations.Onboarding.Test do
 
     test "validation still applies on-prem" do
       GrpcMock.stub(OrganizationMock, :is_valid, fn _, _ ->
-        IsValidResponse.new(is_valid: false, errors: "Already taken: acme")
+        %IsValidResponse{is_valid: false, errors: "Already taken: acme"}
       end)
 
       assert {:error, {:user, "Organization name is already taken"}} =

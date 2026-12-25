@@ -26,9 +26,9 @@ defmodule PipelinesAPI.Schedules.RunNow.Test do
 
   test "POST /schedules/:id/run_now - no permission" do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(
+      %InternalApi.RBAC.ListUserPermissionsResponse{
         permissions: Support.Stubs.all_permissions_except("project.scheduler.run_manually")
-      )
+      }
     end)
 
     org = Support.Stubs.Organization.create_default()

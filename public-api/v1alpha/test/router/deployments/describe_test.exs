@@ -147,9 +147,9 @@ defmodule Router.Deployments.DescribeTest do
 
     test "secrets need the manage permission, viewing the target does not", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.deployment_targets.manage")
-        )
+        }
       end)
 
       [target | _] =
@@ -166,9 +166,9 @@ defmodule Router.Deployments.DescribeTest do
 
     test "when params are valid but user is not authorized then returns error", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.deployment_targets.view")
-        )
+        }
       end)
 
       target_name = "target1"

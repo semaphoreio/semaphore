@@ -23,9 +23,9 @@ defmodule PipelinesAPI.Schedules.Apply.Test do
 
   test "POST /schedules - no permission" do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(
+      %InternalApi.RBAC.ListUserPermissionsResponse{
         permissions: Support.Stubs.all_permissions_except("project.scheduler.manage")
-      )
+      }
     end)
 
     org = Support.Stubs.Organization.create_default()

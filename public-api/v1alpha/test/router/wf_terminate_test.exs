@@ -22,9 +22,9 @@ defmodule Router.WfTerminateTest do
 
   test "POST workflows/:wf_id/terminate - no permission" do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(
+      %InternalApi.RBAC.ListUserPermissionsResponse{
         permissions: Support.Stubs.all_permissions_except("project.job.stop")
-      )
+      }
     end)
 
     org = Support.Stubs.Organization.create_default()

@@ -36,7 +36,7 @@ defmodule Support.Stubs.Pipeline do
       running_at: Time.now(),
       stopping_at: Time.now(),
       done_at: Time.now(),
-      queue: Queue.new(queue_id: UUID.uuid4(), name: "prod", scope: "project"),
+      queue: %Queue{queue_id: UUID.uuid4(), name: "prod", scope: "project"},
       switch_id: "",
       error_description: "",
       terminated_by: "",
@@ -47,9 +47,10 @@ defmodule Support.Stubs.Pipeline do
       yaml_file_name: ""
     ]
 
-    api_model = defaults |> Keyword.merge(params) |> InternalApi.Plumber.Pipeline.new()
+    api_model =
+      defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Plumber.Pipeline, &1))
 
-    after_pipeline = InternalApi.Plumber.DescribeTopologyResponse.AfterPipeline.new()
+    after_pipeline = %InternalApi.Plumber.DescribeTopologyResponse.AfterPipeline{}
 
     DB.insert(:pipelines, %{
       id: api_model.ppl_id,
@@ -92,21 +93,19 @@ defmodule Support.Stubs.Pipeline do
     result = Map.get(params, :state, :PASSED)
     job_names = Map.get(params, :job_names, ["job 1", "job 2", "job 3"])
 
-    block =
-      Block.new(
-        block_id: Map.get(params, :block_id) || UUID.uuid4(),
-        name: name,
-        build_req_id: Map.get(params, :build_req_id) || UUID.uuid4(),
-        state: Block.State.value(state),
-        result: Block.Result.value(result)
-      )
+    block = %Block{
+      block_id: Map.get(params, :block_id) || UUID.uuid4(),
+      name: name,
+      build_req_id: Map.get(params, :build_req_id) || UUID.uuid4(),
+      state: Block.State.value(state),
+      result: Block.Result.value(result)
+    }
 
-    topology =
-      DescribeTopologyResponse.Block.new(
-        name: name,
-        jobs: job_names,
-        dependencies: params[:dependencies] || []
-      )
+    topology = %DescribeTopologyResponse.Block{
+      name: name,
+      jobs: job_names,
+      dependencies: params[:dependencies] || []
+    }
 
     DB.insert(:blocks, %{
       id: block.block_id,
@@ -254,7 +253,7 @@ defmodule Support.Stubs.Pipeline do
     def partial_rebuild(req, _) do
       case DB.find(:pipelines, req.ppl_id) do
         nil ->
-          PartialRebuildResponse.new(response_status: bad_param(""))
+          %PartialRebuildResponse{response_status: bad_param("")}
 
         ppl ->
           partial_rebuild_(ppl, req)
@@ -264,61 +263,61 @@ defmodule Support.Stubs.Pipeline do
     defp partial_rebuild_(ppl, req) do
       cond do
         req.request_token == "" ->
-          PartialRebuildResponse.new(
+          %PartialRebuildResponse{
             response_status: bad_param("Missing required post parameter request_token.")
-          )
+          }
 
         ppl.api_model.state == InternalApi.Plumber.Pipeline.State.value(:RUNNING) ->
-          PartialRebuildResponse.new(
+          %PartialRebuildResponse{
             response_status:
               bad_param("Only pipelines which are in done state can be partial rebuilt.")
-          )
+          }
 
         ppl.api_model.result == InternalApi.Plumber.Pipeline.Result.value(:PASSED) ->
-          PartialRebuildResponse.new(
+          %PartialRebuildResponse{
             response_status: bad_param("Pipelines which passed can not be partial rebuilt.")
-          )
+          }
 
         true ->
-          PartialRebuildResponse.new(response_status: ok(""), ppl_id: UUID.uuid4())
+          %PartialRebuildResponse{response_status: ok(""), ppl_id: UUID.uuid4()}
       end
     end
 
     def validate_yaml(req, _) do
       with {:ok, data} <- YamlElixir.read_from_string(req.yaml_definition),
            true <- is_map(data) do
-        ValidateYamlResponse.new(
+        %ValidateYamlResponse{
           response_status: ok("YAML definition is valid."),
           ppl_id: req.ppl_id
-        )
+        }
       else
         _ ->
-          ValidateYamlResponse.new(
+          %ValidateYamlResponse{
             response_status:
               bad_param("{:malformed, {:expected_map, \"#{req.yaml_definition}\"}}"),
             ppl_id: req.ppl_id
-          )
+          }
       end
     end
 
     def version(_, _) do
-      VersionResponse.new(version: "0.1.0")
+      %VersionResponse{version: "0.1.0"}
     end
 
     def get_project_id(req, _) do
       case DB.find(:pipelines, req.ppl_id) do
         nil ->
-          GetProjectIdResponse.new(response_status: bad_param(""))
+          %GetProjectIdResponse{response_status: bad_param("")}
 
         ppl ->
-          GetProjectIdResponse.new(response_status: ok(""), project_id: ppl.api_model.project_id)
+          %GetProjectIdResponse{response_status: ok(""), project_id: ppl.api_model.project_id}
       end
     end
 
     def terminate(req, _) do
       case DB.find(:pipelines, req.ppl_id) do
         nil ->
-          InternalApi.Plumber.TerminateResponse.new(response_status: bad_param(""))
+          %InternalApi.Plumber.TerminateResponse{response_status: bad_param("")}
 
         ppl ->
           new_ppl = Map.merge(ppl.api_model, %{terminated_by: req.requester_id})
@@ -332,20 +331,20 @@ defmodule Support.Stubs.Pipeline do
 
           Support.Stubs.Pipeline.change_state(ppl.id, :stopped)
 
-          InternalApi.Plumber.TerminateResponse.new(
+          %InternalApi.Plumber.TerminateResponse{
             response_status: ok("Pipeline termination started.")
-          )
+          }
       end
     end
 
     def describe(req, _) do
       case DB.find(:pipelines, req.ppl_id) do
         nil ->
-          DescribeResponse.new(response_status: bad_param(""))
+          %DescribeResponse{response_status: bad_param("")}
 
         ppl ->
           blocks = DB.find_all_by(:blocks, :ppl_id, req.ppl_id) |> DB.extract(:api_model)
-          DescribeResponse.new(response_status: ok(""), pipeline: ppl.api_model, blocks: blocks)
+          %DescribeResponse{response_status: ok(""), pipeline: ppl.api_model, blocks: blocks}
       end
     end
 
@@ -362,14 +361,14 @@ defmodule Support.Stubs.Pipeline do
 
       page = pages |> Enum.at(req.page - 1, [])
 
-      ListResponse.new(
+      %ListResponse{
         response_status: ok(""),
         pipelines: page,
         page_number: req.page,
         page_size: req.page_size,
         total_entries: Enum.count(page),
         total_pages: Enum.count(pages)
-      )
+      }
     end
 
     def describe_topology(req, _) do
@@ -377,26 +376,26 @@ defmodule Support.Stubs.Pipeline do
       after_pipeline = pipeline.after_pipeline
 
       if Support.Stubs.Pipeline.initializing?(pipeline) do
-        DescribeTopologyResponse.new(status: ok(""), blocks: [], after_pipeline: after_pipeline)
+        %DescribeTopologyResponse{status: ok(""), blocks: [], after_pipeline: after_pipeline}
       else
         topology = DB.find_all_by(:blocks, :ppl_id, req.ppl_id) |> DB.extract(:topology)
 
-        DescribeTopologyResponse.new(
+        %DescribeTopologyResponse{
           status: ok(""),
           blocks: topology,
           after_pipeline: after_pipeline
-        )
+        }
       end
     end
 
     defp ok(message) do
       code = InternalApi.Plumber.ResponseStatus.ResponseCode.value(:OK)
-      InternalApi.Plumber.ResponseStatus.new(code: code, message: message)
+      %InternalApi.Plumber.ResponseStatus{code: code, message: message}
     end
 
     defp bad_param(message) do
       code = InternalApi.Plumber.ResponseStatus.ResponseCode.value(:BAD_PARAM)
-      InternalApi.Plumber.ResponseStatus.new(code: code, message: message)
+      %InternalApi.Plumber.ResponseStatus{code: code, message: message}
     end
 
     defp filter(pipelines, req) do

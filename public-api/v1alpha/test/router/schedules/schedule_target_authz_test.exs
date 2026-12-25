@@ -24,7 +24,7 @@ defmodule Router.Schedules.ScheduleTargetAuthzTest do
 
     GrpcMock.stub(RBACMock, :list_user_permissions, fn req, _ ->
       permissions = if req.project_id == own_project.id, do: @permissions, else: []
-      ListUserPermissionsResponse.new(permissions: permissions)
+      %ListUserPermissionsResponse{permissions: permissions}
     end)
 
     GrpcMock.stub(SchedulerMock, :apply, fn req, stream ->

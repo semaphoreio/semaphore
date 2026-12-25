@@ -13,9 +13,9 @@ defmodule Router.Members.Create.Test do
     Support.Stubs.build_shared_factories()
 
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(
+      %InternalApi.RBAC.ListUserPermissionsResponse{
         permissions: ["organization.people.manage"]
-      )
+      }
     end)
 
     org = Support.Stubs.Organization.create_default()
@@ -116,21 +116,21 @@ defmodule Router.Members.Create.Test do
 
   defp stub_invite(handle) do
     GrpcMock.stub(GuardMock, :invite_collaborators, fn _, _ ->
-      InviteCollaboratorsResponse.new(
+      %InviteCollaboratorsResponse{
         invitees: [
-          Invitee.new(
+          %Invitee{
             email: "",
             name: "",
-            provider: RepositoryProvider.new(type: @github, login: handle, uid: "")
-          )
+            provider: %RepositoryProvider{type: @github, login: handle, uid: ""}
+          }
         ]
-      )
+      }
     end)
   end
 
   defp stub_resolved_user(user_id) do
     GrpcMock.stub(UserMock, :describe_by_repository_provider, fn _, _ ->
-      InternalApi.User.User.new(id: user_id)
+      %InternalApi.User.User{id: user_id}
     end)
   end
 
@@ -142,7 +142,7 @@ defmodule Router.Members.Create.Test do
 
   defp stub_assign_role_ok do
     GrpcMock.stub(RBACMock, :assign_role, fn _, _ ->
-      InternalApi.RBAC.AssignRoleResponse.new()
+      %InternalApi.RBAC.AssignRoleResponse{}
     end)
   end
 

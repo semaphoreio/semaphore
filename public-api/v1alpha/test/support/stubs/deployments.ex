@@ -197,7 +197,7 @@ defmodule Support.Stubs.Deployments do
         |> DB.find_all_by(:project_id, project_id)
         |> Enum.map(& &1.api_model)
 
-      API.ListResponse.new(targets: targets)
+      %API.ListResponse{targets: targets}
     end
 
     defp describe(%{target_id: "", project_id: "", target_name: ""}) do
@@ -209,21 +209,21 @@ defmodule Support.Stubs.Deployments do
     defp describe(%{target_id: target_id, project_id: "", target_name: ""}) do
       case DB.find(:deployment_targets, target_id) do
         nil -> raise GRPC.RPCError, status: :not_found, message: "Target not found"
-        target -> API.DescribeResponse.new(target: target.api_model)
+        target -> %API.DescribeResponse{target: target.api_model}
       end
     end
 
     defp describe(%{target_id: target_id, project_id: project_id, target_name: ""}) do
       case DB.filter(:deployment_targets, project_id: project_id, id: target_id) do
         [] -> raise GRPC.RPCError, status: :not_found, message: "Target not found"
-        [target] -> API.DescribeResponse.new(target: target.api_model)
+        [target] -> %API.DescribeResponse{target: target.api_model}
       end
     end
 
     defp describe(%{target_id: "", project_id: project_id, target_name: target_name}) do
       case DB.filter(:deployment_targets, project_id: project_id, name: target_name) do
         [] -> raise GRPC.RPCError, status: :not_found, message: "Target not found"
-        [target] -> API.DescribeResponse.new(target: target.api_model)
+        [target] -> %API.DescribeResponse{target: target.api_model}
       end
     end
 
@@ -236,7 +236,7 @@ defmodule Support.Stubs.Deployments do
     defp history(%{target_id: target_id}) do
       case DB.find(:deployment_targets, target_id) do
         nil -> raise GRPC.RPCError, status: :not_found, message: "Target not found"
-        target -> API.HistoryResponse.new(deployments: target.history)
+        target -> %API.HistoryResponse{deployments: target.history}
       end
     end
 
@@ -256,7 +256,7 @@ defmodule Support.Stubs.Deployments do
           api_model = %{target.api_model | state: state, cordoned: cordoned}
           target = %{target | api_model: api_model}
           Support.Stubs.DB.upsert(:deployment_targets, target)
-          API.CordonResponse.new(target_id: target_id, cordoned: cordoned)
+          %API.CordonResponse{target_id: target_id, cordoned: cordoned}
       end
     end
 
@@ -273,7 +273,7 @@ defmodule Support.Stubs.Deployments do
     end
 
     defp create(request = %{target: target_params, secret: secret_params}) do
-      target = API.DeploymentTarget.new()
+      target = %API.DeploymentTarget{}
 
       if not valid?(target, target_params, secret_params) do
         raise GRPC.RPCError, status: :invalid_argument, message: "Changeset error"
@@ -282,7 +282,7 @@ defmodule Support.Stubs.Deployments do
       secret_id = UUID.gen()
       target_id = UUID.gen()
       target = upsert_target(request, target_id, secret_id)
-      API.CreateResponse.new(target: target.api_model)
+      %API.CreateResponse{target: target.api_model}
     end
 
     defp update(%{unique_token: ""}) do
@@ -315,7 +315,7 @@ defmodule Support.Stubs.Deployments do
 
       request = %{request | target: target_params}
       target = upsert_target(request, target.id, secret && secret.id, target.history)
-      API.UpdateResponse.new(target: target.api_model)
+      %API.UpdateResponse{target: target.api_model}
     end
 
     defp delete(%{target_id: ""}) do
@@ -340,7 +340,7 @@ defmodule Support.Stubs.Deployments do
       DB.delete(:deployment_targets, fn target -> target.id == target_id end)
       DB.delete(:deployment_secrets, fn secret -> secret.dt_id == target_id end)
 
-      API.DeleteResponse.new(target_id: target_id)
+      %API.DeleteResponse{target_id: target_id}
     end
 
     defp upsert_target(request, target_id, secret_id, history \\ []) do
@@ -424,7 +424,7 @@ defmodule Support.Stubs.Deployments do
     end
 
     defp validate_subject_rule(params) do
-      {API.SubjectRule.new(), %{type: :integer, subject_id: :string}}
+      {%API.SubjectRule{}, %{type: :integer, subject_id: :string}}
       |> Ecto.Changeset.cast(params, [:type, :subject_id])
       |> Ecto.Changeset.validate_inclusion(:type, [0, 1, 3, 4])
       |> validate_subject_id()
@@ -438,7 +438,7 @@ defmodule Support.Stubs.Deployments do
     end
 
     defp validate_object_rule(params) do
-      {API.ObjectRule.new(), %{type: :integer, match_mode: :integer, pattern: :string}}
+      {%API.ObjectRule{}, %{type: :integer, match_mode: :integer, pattern: :string}}
       |> Ecto.Changeset.cast(params, [:type, :match_mode, :pattern])
       |> Ecto.Changeset.validate_inclusion(:type, 0..2)
       |> Ecto.Changeset.validate_inclusion(:match_mode, 0..2)

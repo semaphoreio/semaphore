@@ -67,7 +67,7 @@ defmodule Support.Stubs do
 
   def grant_all_permissions do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(permissions: all_permissions())
+      %InternalApi.RBAC.ListUserPermissionsResponse{permissions: all_permissions()}
     end)
   end
 

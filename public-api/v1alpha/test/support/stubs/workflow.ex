@@ -30,7 +30,7 @@ defmodule Support.Stubs.Workflow do
 
     params = defaults |> Keyword.merge(params)
 
-    InternalApi.PlumberWF.WorkflowDetails.new(
+    %InternalApi.PlumberWF.WorkflowDetails{
       wf_id: params[:wf_id],
       initial_ppl_id: params[:initial_ppl_id],
       organization_id: params[:organization_id],
@@ -40,10 +40,10 @@ defmodule Support.Stubs.Workflow do
       branch_id: hook.branch_id,
       branch_name: params[:branch_name],
       commit_sha: UUID.uuid4(),
-      created_at: Google.Protobuf.Timestamp.new(seconds: params[:created_at]),
+      created_at: %Google.Protobuf.Timestamp{seconds: params[:created_at]},
       triggered_by: params[:triggered_by] || 0,
       rerun_of: ""
-    )
+    }
   end
 
   defmodule Grpc do
@@ -62,13 +62,12 @@ defmodule Support.Stubs.Workflow do
 
       Logger.info("Found #{ppl_count} pipelines.")
 
-      InternalApi.PlumberWF.TerminateResponse.new(
-        status:
-          InternalApi.Status.new(
-            code: Google.Rpc.Code.value(:OK),
-            message: "Termination started for " <> Integer.to_string(ppl_count) <> " pipelines."
-          )
-      )
+      %InternalApi.PlumberWF.TerminateResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: "Termination started for " <> Integer.to_string(ppl_count) <> " pipelines."
+        }
+      }
     end
 
     def list(req, _) do
@@ -87,13 +86,13 @@ defmodule Support.Stubs.Workflow do
 
       page = pages |> Enum.at(req.page - 1)
 
-      Response.new(
+      %Response{
         workflows: page,
         page_number: req.page,
         page_size: req.page_size,
         total_entries: Enum.count(wfs),
         total_pages: Enum.count(pages)
-      )
+      }
     end
 
     defp filter(workflows, req) do
@@ -110,44 +109,41 @@ defmodule Support.Stubs.Workflow do
 
       case find(req) do
         {:ok, workflow} ->
-          DescribeResponse.new(status: InternalApi.Status.new(), workflow: workflow.api_model)
+          %DescribeResponse{status: %InternalApi.Status{}, workflow: workflow.api_model}
 
         {:error, nil} ->
-          DescribeResponse.new(
-            status: InternalApi.Status.new(code: Google.Rpc.Code.value(:FAILED_PRECONDITION)),
+          %DescribeResponse{
+            status: %InternalApi.Status{code: Google.Rpc.Code.value(:FAILED_PRECONDITION)},
             workflow: nil
-          )
+          }
       end
     end
 
     def schedule(req, _) do
       case req.project_id do
         "invalid_arg" ->
-          InternalApi.PlumberWF.ScheduleResponse.new(
-            status:
-              InternalApi.Status.new(
-                code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
-                message: "Invalid argument"
-              )
-          )
+          %InternalApi.PlumberWF.ScheduleResponse{
+            status: %InternalApi.Status{
+              code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
+              message: "Invalid argument"
+            }
+          }
 
         "project_deleted" ->
-          InternalApi.PlumberWF.ScheduleResponse.new(
-            status:
-              InternalApi.Status.new(
-                code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
-                message: "Failed precondition"
-              )
-          )
+          %InternalApi.PlumberWF.ScheduleResponse{
+            status: %InternalApi.Status{
+              code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
+              message: "Failed precondition"
+            }
+          }
 
         "resource_exhausted" ->
-          InternalApi.PlumberWF.ScheduleResponse.new(
-            status:
-              InternalApi.Status.new(
-                code: Google.Rpc.Code.value(:RESOURCE_EXHAUSTED),
-                message: "Resource exhausted"
-              )
-          )
+          %InternalApi.PlumberWF.ScheduleResponse{
+            status: %InternalApi.Status{
+              code: Google.Rpc.Code.value(:RESOURCE_EXHAUSTED),
+              message: "Resource exhausted"
+            }
+          }
 
         "internal_error" ->
           raise GRPC.RPCError, status: GRPC.Status.internal(), message: "Internal error"
@@ -159,11 +155,11 @@ defmodule Support.Stubs.Workflow do
           new_workflow = Support.Stubs.Workflow.create(hook, user_id)
           new_pipeline = Support.Stubs.Pipeline.create(new_workflow)
 
-          InternalApi.PlumberWF.ScheduleResponse.new(
+          %InternalApi.PlumberWF.ScheduleResponse{
             wf_id: new_workflow.id,
             ppl_id: new_pipeline.id,
             status: ok()
-          )
+          }
       end
     end
 
@@ -179,11 +175,11 @@ defmodule Support.Stubs.Workflow do
 
       new_workflow = Support.Stubs.Workflow.create(hook, user_id)
 
-      InternalApi.PlumberWF.ScheduleResponse.new(
+      %InternalApi.PlumberWF.ScheduleResponse{
         wf_id: new_workflow.id,
         ppl_id: UUID.uuid4(),
         status: ok()
-      )
+      }
     end
 
     defp find(req) do
@@ -197,7 +193,7 @@ defmodule Support.Stubs.Workflow do
     end
 
     def ok do
-      InternalApi.Status.new(code: Google.Rpc.Code.value(:OK), message: "")
+      %InternalApi.Status{code: Google.Rpc.Code.value(:OK), message: ""}
     end
   end
 end

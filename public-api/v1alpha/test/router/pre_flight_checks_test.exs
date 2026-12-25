@@ -46,9 +46,9 @@ defmodule Router.PreFlightChecksTest do
 
     test "returns 401 when the user lacks organization.pre_flight_checks.view" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("organization.pre_flight_checks.view")
-        )
+        }
       end)
 
       assert {401, "Permission denied"} = describe_pfc(%{}, @user_id, false)
@@ -87,9 +87,9 @@ defmodule Router.PreFlightChecksTest do
 
     test "returns 401 when the user lacks project.pre_flight_checks.view", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.pre_flight_checks.view")
-        )
+        }
       end)
 
       assert {401, "Permission denied"} =
@@ -145,10 +145,10 @@ defmodule Router.PreFlightChecksTest do
 
     test "returns 401 when the user lacks organization.pre_flight_checks.manage" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions:
             Support.Stubs.all_permissions_except("organization.pre_flight_checks.manage")
-        )
+        }
       end)
 
       assert {401, "Permission denied"} =
@@ -171,9 +171,9 @@ defmodule Router.PreFlightChecksTest do
 
     test "returns 401 when the user lacks project.pre_flight_checks.manage", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.pre_flight_checks.manage")
-        )
+        }
       end)
 
       params = %{"project_id" => ctx.project.id, "commands" => ["checkout"]}
@@ -199,10 +199,10 @@ defmodule Router.PreFlightChecksTest do
 
     test "returns 401 when the user lacks organization.pre_flight_checks.manage" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions:
             Support.Stubs.all_permissions_except("organization.pre_flight_checks.manage")
-        )
+        }
       end)
 
       assert {401, "Permission denied"} = delete_pfc(%{}, @user_id, false)
@@ -210,9 +210,9 @@ defmodule Router.PreFlightChecksTest do
 
     test "returns 401 when the user lacks project.pre_flight_checks.manage", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.pre_flight_checks.manage")
-        )
+        }
       end)
 
       assert {401, "Permission denied"} =

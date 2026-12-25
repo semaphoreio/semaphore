@@ -27,15 +27,15 @@ defmodule Router.WorkflowTargetAuthzTest do
           do: ["project.view", "project.job.stop", "project.job.rerun"],
           else: []
 
-      ListUserPermissionsResponse.new(permissions: permissions)
+      %ListUserPermissionsResponse{permissions: permissions}
     end)
 
     GrpcMock.stub(WorkflowMock, :terminate, fn req, _ ->
       send(test_pid, {:terminated, req.wf_id})
 
-      InternalApi.PlumberWF.TerminateResponse.new(
-        status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK), message: "ok")
-      )
+      %InternalApi.PlumberWF.TerminateResponse{
+        status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK), message: "ok"}
+      }
     end)
 
     GrpcMock.stub(WorkflowMock, :reschedule, fn req, stream ->

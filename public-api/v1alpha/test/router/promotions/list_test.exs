@@ -36,9 +36,9 @@ defmodule Router.Promotions.ListTest do
 
   test "GET /promotions/ (only ppl_id) - no permission", ctx do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(
+      %InternalApi.RBAC.ListUserPermissionsResponse{
         permissions: Support.Stubs.all_permissions_except("project.view")
-      )
+      }
     end)
 
     1..3 |> Enum.map(fn _ -> promote_pipeline(ctx.ppl_id) end)

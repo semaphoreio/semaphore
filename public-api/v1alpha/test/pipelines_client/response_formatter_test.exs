@@ -57,8 +57,8 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
   end
 
   defp describe_response(code, message, detailed, state \\ 3) do
-    %{
-      pipeline: %{
+    %DescribeResponse{
+      pipeline: %Pipeline{
         ppl_id: "ppl_id1",
         branch_name: "master",
         commit_sha: "sha1",
@@ -80,7 +80,6 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
       blocks: blocks_desc(detailed),
       response_status: response_status(code, message)
     }
-    |> DescribeResponse.new()
   end
 
   defp expected_description(detailed, state) do
@@ -111,7 +110,7 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
       result_reason: "stuck"
     }
 
-    pipeline = Map.merge(Pipeline.new(), fields)
+    pipeline = Map.merge(%Pipeline{}, fields)
 
     if state == "done" do
       pipeline
@@ -155,8 +154,7 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
   end
 
   defp terminate_response(code, message) do
-    %{response_status: response_status(code, message)}
-    |> TerminateResponse.new()
+    %TerminateResponse{response_status: response_status(code, message)}
   end
 
   # List
@@ -192,21 +190,19 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
   end
 
   defp listed_pipeline(id) do
-    [ppl_id: id]
-    |> Pipeline.new()
+    %Pipeline{ppl_id: id}
     |> Map.from_struct()
     |> Map.drop([:__unknown_fields__, :result, :result_reason])
   end
 
   defp list_response(code, message) do
-    %{
+    %ListResponse{
       pipelines: [
-        %{ppl_id: "1"},
-        %{ppl_id: "2"}
+        %Pipeline{ppl_id: "1"},
+        %Pipeline{ppl_id: "2"}
       ],
       response_status: response_status(code, message)
     }
-    |> ListResponse.new()
   end
 
   # Get Project Id
@@ -237,11 +233,10 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
   end
 
   defp get_project_id_response(code, message) do
-    %{
+    %GetProjectIdResponse{
       response_status: response_status(code, message),
       project_id: UUID.uuid4()
     }
-    |> GetProjectIdResponse.new()
   end
 
   # Describe Topology
@@ -272,11 +267,10 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
   end
 
   defp describe_topology_response(code, message) do
-    %{
+    %DescribeTopologyResponse{
       status: response_status(code, message),
       blocks: []
     }
-    |> DescribeTopologyResponse.new()
   end
 
   # Validate YAML
@@ -312,17 +306,16 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
   end
 
   defp validate_response(code, message, ppl_id) do
-    %{
+    %ValidateYamlResponse{
       ppl_id: ppl_id,
       response_status: response_status(code, message)
     }
-    |> ValidateYamlResponse.new()
   end
 
   # Version
 
   test "process_version_response() returns {:ok, version} when given valid params" do
-    response = version_response(:OK, "") |> ToTuple.ok()
+    response = version_response() |> ToTuple.ok()
 
     assert {:ok, version} = ResponseFormatter.process_version_response(response)
     assert version == "1.2.3"
@@ -342,11 +335,8 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
     assert message == "Error message"
   end
 
-  defp version_response(code, message) do
-    %{version: "1.2.3", response_status: response_status(code, message)}
-    |> VersionResponse.new()
-  end
+  defp version_response, do: %VersionResponse{version: "1.2.3"}
 
   defp response_status(code, message),
-    do: ResponseStatus.new(code: ResponseCode.value(code), message: message)
+    do: %ResponseStatus{code: ResponseCode.value(code), message: message}
 end

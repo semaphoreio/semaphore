@@ -60,11 +60,10 @@ defmodule Support.Stubs.User do
 
   def build(params \\ []) do
     defaults = [
-      status:
-        InternalApi.ResponseStatus.new(
-          code: InternalApi.ResponseStatus.Code.value(:OK),
-          message: ""
-        ),
+      status: %InternalApi.ResponseStatus{
+        code: InternalApi.ResponseStatus.Code.value(:OK),
+        message: ""
+      },
       user_id: params[:user_id],
       name: "Milica",
       email: params[:email],
@@ -75,23 +74,23 @@ defmodule Support.Stubs.User do
       github_login: "milica-nerlovic",
       company: "RenderedText",
       repository_providers: [
-        RepositoryProvider.new(
+        %RepositoryProvider{
           type: RepositoryProvider.Type.value(:GITHUB),
           scope: map_repository_provider_scope(params[:github_repositry_scope]),
           login: "milica-nerlovic",
           uid: "21684087"
-        ),
-        RepositoryProvider.new(
+        },
+        %RepositoryProvider{
           type: RepositoryProvider.Type.value(:BITBUCKET),
           scope: map_repository_provider_scope(params[:bitbucket_repositry_scope]),
           login: "radwo",
           uid: "sdasd"
-        )
+        }
       ],
       user: build_user()
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.User.DescribeResponse.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.User.DescribeResponse, &1))
   end
 
   def build_user(params \\ []) do
@@ -105,7 +104,7 @@ defmodule Support.Stubs.User do
       single_org_user: false
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.User.User.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.User.User, &1))
   end
 
   def delete(user_id) do
@@ -137,7 +136,7 @@ defmodule Support.Stubs.User do
       if user do
         user.api_model
       else
-        InternalApi.User.DescribeResponse.new(status: internal_status(:BAD_PARAM))
+        %InternalApi.User.DescribeResponse{status: internal_status(:BAD_PARAM)}
       end
     end
 
@@ -149,7 +148,7 @@ defmodule Support.Stubs.User do
         |> Enum.filter(fn u -> Enum.member?(req.user_ids, u.id) end)
         |> DB.extract(:api_model)
         |> Enum.map(fn u ->
-          InternalApi.User.User.new(
+          %InternalApi.User.User{
             id: u.user_id,
             avatar_url: u.avatar_url,
             github_uid: u.github_uid,
@@ -157,10 +156,10 @@ defmodule Support.Stubs.User do
             company: u.company,
             email: u.email,
             repository_providers: u.repository_providers
-          )
+          }
         end)
 
-      Response.new(status: internal_status(:OK), users: users)
+      %Response{status: internal_status(:OK), users: users}
     end
 
     def describe_by_email(req, _) do
@@ -173,7 +172,7 @@ defmodule Support.Stubs.User do
       if user do
         user_model = DB.extract(user, :api_model)
 
-        Response.new(
+        %Response{
           id: user_model.user_id,
           avatar_url: user_model.avatar_url,
           github_uid: user_model.github_uid,
@@ -181,7 +180,7 @@ defmodule Support.Stubs.User do
           company: user_model.company,
           email: user_model.email,
           repository_providers: user_model.repository_providers
-        )
+        }
       else
         raise(GRPC.RPCError,
           message: "User with email #{req.email} not found",
@@ -199,20 +198,20 @@ defmodule Support.Stubs.User do
           api_model: user_to_describe(req.user)
         })
 
-        InternalApi.User.UpdateResponse.new(
+        %InternalApi.User.UpdateResponse{
           status: google_status(:OK),
           user: req.user
-        )
+        }
       else
-        InternalApi.User.UpdateResponse.new(status: google_status(:INVALID_ARGUMENT, "Oops"))
+        %InternalApi.User.UpdateResponse{status: google_status(:INVALID_ARGUMENT, "Oops")}
       end
     end
 
     def regenerate_token(_, _) do
-      InternalApi.User.UpdateResponse.new(
+      %InternalApi.User.UpdateResponse{
         status: google_status(:OK),
         user: Support.Factories.user(api_token: "token")
-      )
+      }
     end
 
     def list_favorites(req, _) do
@@ -222,15 +221,15 @@ defmodule Support.Stubs.User do
           req.user_id == f.user_id && req.organization_id == f.organization_id
         end)
         |> Enum.map(fn f ->
-          InternalApi.User.Favorite.new(
+          %InternalApi.User.Favorite{
             user_id: f.user_id,
             organization_id: f.organization_id,
             favorite_id: f.favorite_id,
             kind: InternalApi.User.Favorite.Kind.value(f.kind)
-          )
+          }
         end)
 
-      InternalApi.User.ListFavoritesResponse.new(favorites: favorites)
+      %InternalApi.User.ListFavoritesResponse{favorites: favorites}
     end
 
     def create_favorite(favorite, _) do
@@ -251,11 +250,11 @@ defmodule Support.Stubs.User do
     end
 
     def check_github_token(_req, _) do
-      InternalApi.User.CheckGithubTokenResponse.new(
+      %InternalApi.User.CheckGithubTokenResponse{
         revoked: false,
         repo: true,
         public_repo: true
-      )
+      }
     end
 
     def refresh_repository_provider(req, _) do
@@ -265,56 +264,53 @@ defmodule Support.Stubs.User do
         user.api_model.repository_providers
         |> Enum.find(fn rp -> rp.type == req.type end)
 
-      InternalApi.User.RefreshRepositoryProviderResponse.new(
+      %InternalApi.User.RefreshRepositoryProviderResponse{
         user_id: user.id,
         repository_provider: provider
-      )
+      }
     end
 
     defp internal_status(code, message \\ "") do
-      InternalApi.ResponseStatus.new(
+      %InternalApi.ResponseStatus{
         code: InternalApi.ResponseStatus.Code.value(code),
         message: message
-      )
+      }
     end
 
     defp google_status(code, message \\ "") do
-      Google.Rpc.Status.new(
+      %Google.Rpc.Status{
         code: Google.Rpc.Code.value(code),
         message: message
-      )
+      }
     end
 
     defp user_to_describe(user) do
       alias InternalApi.User.RepositoryScopes, as: RS
 
-      InternalApi.User.DescribeResponse.new(
+      %InternalApi.User.DescribeResponse{
         status: internal_status(:OK),
         user_id: user.id,
         name: user.name,
         email: user.email,
         avatar_url: user.avatar_url,
         company: user.company,
-        repository_scopes:
-          RS.new(
-            github:
-              RS.RepositoryScope.new(
-                scope: RS.RepositoryScope.Scope.value(:PUBLIC),
-                login: user.github_login,
-                uid: user.github_uid
-              ),
-            bitbucket:
-              RS.RepositoryScope.new(
-                scope: RS.RepositoryScope.Scope.value(:NONE),
-                login: "",
-                uid: ""
-              )
-          )
-      )
+        repository_scopes: %RS{
+          github: %RS.RepositoryScope{
+            scope: RS.RepositoryScope.Scope.value(:PUBLIC),
+            login: user.github_login,
+            uid: user.github_uid
+          },
+          bitbucket: %RS.RepositoryScope{
+            scope: RS.RepositoryScope.Scope.value(:NONE),
+            login: "",
+            uid: ""
+          }
+        }
+      }
     end
 
     def describe_to_user(user) do
-      InternalApi.User.User.new(
+      %InternalApi.User.User{
         id: user.user_id,
         avatar_url: user.avatar_url,
         github_uid: user.repository_scopes.github.uid,
@@ -323,7 +319,7 @@ defmodule Support.Stubs.User do
         company: user.company,
         email: user.email,
         blocked_at: nil
-      )
+      }
     end
   end
 end

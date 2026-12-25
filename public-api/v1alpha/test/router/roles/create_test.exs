@@ -25,9 +25,9 @@ defmodule Router.Roles.Create.Test do
   describe "POST /roles - permission escalation guard" do
     test "rejects an org role with a permission the requester does not hold", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: ["organization.custom_roles.manage", "organization.people.manage"]
-        )
+        }
       end)
 
       body = %{name: "danger", scope: "org", permissions: ["organization.delete"]}

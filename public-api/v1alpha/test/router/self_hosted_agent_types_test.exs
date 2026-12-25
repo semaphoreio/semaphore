@@ -15,10 +15,10 @@ defmodule Router.SelfHostedAgentTypesTest do
   describe "POST /self_hosted_agent_types" do
     test "unauthorized user" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions:
             Support.Stubs.all_permissions_except("organization.self_hosted_agents.manage")
-        )
+        }
       end)
 
       params = %{"metadata" => %{"name" => "s1-sh-router-test-create-1"}}
@@ -48,10 +48,10 @@ defmodule Router.SelfHostedAgentTypesTest do
   describe "PATCH /self_hosted_agent_types/:name" do
     test "unauthorized user" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions:
             Support.Stubs.all_permissions_except("organization.self_hosted_agents.manage")
-        )
+        }
       end)
 
       params = %{"metadata" => %{"name" => "s1-sh-router-test-update-1"}}
@@ -100,10 +100,10 @@ defmodule Router.SelfHostedAgentTypesTest do
   describe "GET /self_hosted_agent_types" do
     test "unauthorized user" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions:
             Support.Stubs.all_permissions_except("organization.self_hosted_agents.view")
-        )
+        }
       end)
 
       assert {401, _} = list_agent_types(@user_id, false)
@@ -175,10 +175,10 @@ defmodule Router.SelfHostedAgentTypesTest do
   describe "GET /self_hosted_agent_types/:name" do
     test "unauthorized user" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions:
             Support.Stubs.all_permissions_except("organization.self_hosted_agents.view")
-        )
+        }
       end)
 
       assert {401, _} = describe_agent_type("s1-sh-router-test-describe-1", @user_id, false)
@@ -215,10 +215,10 @@ defmodule Router.SelfHostedAgentTypesTest do
   describe "DELETE /self_hosted_agent_types/:name" do
     test "unauthorized user" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions:
             Support.Stubs.all_permissions_except("organization.self_hosted_agents.manage")
-        )
+        }
       end)
 
       delete_agent_type("s1-sh-router-test-delete-1", @user_id, 401, false)
@@ -242,10 +242,10 @@ defmodule Router.SelfHostedAgentTypesTest do
   describe "POST /self_hosted_agent_types/:name/disable_all" do
     test "unauthorized user" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions:
             Support.Stubs.all_permissions_except("organization.self_hosted_agents.manage")
-        )
+        }
       end)
 
       delete_agent_type("s1-sh-router-test-disable-all-1", @user_id, 401, false)

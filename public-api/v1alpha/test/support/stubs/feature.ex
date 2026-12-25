@@ -39,13 +39,12 @@ defmodule Support.Stubs.Feature do
     description = opts[:description] || "Description of #{name} feature"
     availability = availability_from_opts(opts)
 
-    feature =
-      API.Feature.new(%{
-        type: feature_type,
-        name: name,
-        description: description,
-        availability: availability
-      })
+    feature = %API.Feature{
+      type: feature_type,
+      name: name,
+      description: description,
+      availability: availability
+    }
 
     DB.upsert(:features, %{
       id: feature_type,
@@ -72,17 +71,16 @@ defmodule Support.Stubs.Feature do
     {platform, os_images, os_default_image} = platform_from_opts(opts)
     {vcpu, ram, disk} = specs_from_opts(opts)
 
-    machine =
-      API.Machine.new(%{
-        type: machine_type,
-        availability: availability,
-        platform: platform,
-        os_images: os_images,
-        default_os_image: os_default_image,
-        vcpu: vcpu,
-        ram: ram,
-        disk: disk
-      })
+    machine = %API.Machine{
+      type: machine_type,
+      availability: availability,
+      platform: platform,
+      os_images: os_images,
+      default_os_image: os_default_image,
+      vcpu: vcpu,
+      ram: ram,
+      disk: disk
+    }
 
     DB.upsert(:machines, %{
       id: machine_type,
@@ -155,12 +153,10 @@ defmodule Support.Stubs.Feature do
 
     availability = availability_from_opts(opts, feature.availability)
 
-    organization_feature =
-      API.OrganizationFeature.new(%{
-        org_id: org_id,
-        feature: feature,
-        availability: availability
-      })
+    organization_feature = %API.OrganizationFeature{
+      feature: feature,
+      availability: availability
+    }
 
     DB.upsert(:organization_features, %{
       id: {org_id, feature_type},
@@ -185,11 +181,10 @@ defmodule Support.Stubs.Feature do
 
     availability = availability_from_opts(opts, machine.availability)
 
-    organization_machine =
-      API.OrganizationMachine.new(%{
-        machine: machine,
-        availability: availability
-      })
+    organization_machine = %API.OrganizationMachine{
+      machine: machine,
+      availability: availability
+    }
 
     DB.upsert(:organization_machines, %{
       id: {org_id, machine_type},
@@ -230,7 +225,7 @@ defmodule Support.Stubs.Feature do
     availability =
       default_availability
       |> case do
-        nil -> API.Availability.new(%{})
+        nil -> %API.Availability{}
         %API.Availability{} -> default_availability
       end
 
@@ -385,7 +380,7 @@ defmodule Support.Stubs.Feature do
         _ -> false
       end)
       |> Enum.map(& &1.model)
-      |> then(&API.ListOrganizationFeaturesResponse.new(organization_features: &1))
+      |> then(&%API.ListOrganizationFeaturesResponse{organization_features: &1})
     end
 
     def list_organization_machines(request, _) do
@@ -396,19 +391,19 @@ defmodule Support.Stubs.Feature do
         _ -> false
       end)
       |> Enum.map(& &1.model)
-      |> then(&API.ListOrganizationMachinesResponse.new(organization_machines: &1))
+      |> then(&%API.ListOrganizationMachinesResponse{organization_machines: &1})
     end
 
     def list_machines(_request, _) do
       DB.all(:machines)
       |> Enum.map(& &1.model)
-      |> then(&API.ListMachinesResponse.new(machines: &1))
+      |> then(&%API.ListMachinesResponse{machines: &1})
     end
 
     def list_features(_request, _) do
       DB.all(:features)
       |> Enum.map(& &1.model)
-      |> then(&API.ListFeaturesResponse.new(features: &1))
+      |> then(&%API.ListFeaturesResponse{features: &1})
     end
   end
 end

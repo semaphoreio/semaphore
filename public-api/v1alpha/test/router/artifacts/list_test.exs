@@ -115,15 +115,15 @@ defmodule PipelinesAPI.Artifacts.ListTest do
 
     test "returns 200 and nested listing for a specific path", ctx do
       GrpcMock.stub(ArtifacthubMock, :list_path, fn _req, _ ->
-        InternalApi.Artifacthub.ListPathResponse.new(
+        %InternalApi.Artifacthub.ListPathResponse{
           items: [
-            InternalApi.Artifacthub.ListItem.new(
+            %InternalApi.Artifacthub.ListItem{
               name: "artifacts/jobs/#{ctx.job.id}/agent/job_logs.txt.gz",
               is_directory: false,
               size: 2048
-            )
+            }
           ]
-        )
+        }
       end)
 
       assert {200, response} =
@@ -223,25 +223,25 @@ defmodule PipelinesAPI.Artifacts.ListTest do
 
     test "preserves backend artifact order", ctx do
       GrpcMock.stub(ArtifacthubMock, :list_path, fn _req, _ ->
-        InternalApi.Artifacthub.ListPathResponse.new(
+        %InternalApi.Artifacthub.ListPathResponse{
           items: [
-            InternalApi.Artifacthub.ListItem.new(
+            %InternalApi.Artifacthub.ListItem{
               name: "artifacts/jobs/#{ctx.job.id}/agent/z.log",
               is_directory: false,
               size: 128
-            ),
-            InternalApi.Artifacthub.ListItem.new(
+            },
+            %InternalApi.Artifacthub.ListItem{
               name: "artifacts/jobs/#{ctx.job.id}/agent/a.log",
               is_directory: false,
               size: 256
-            ),
-            InternalApi.Artifacthub.ListItem.new(
+            },
+            %InternalApi.Artifacthub.ListItem{
               name: "artifacts/jobs/#{ctx.job.id}/agent/job_logs.txt.gz",
               is_directory: false,
               size: 1024
-            )
+            }
           ]
-        )
+        }
       end)
 
       assert {200, response} =
@@ -278,15 +278,15 @@ defmodule PipelinesAPI.Artifacts.ListTest do
 
     test "normalizes directory path with trailing slash from backend", ctx do
       GrpcMock.stub(ArtifacthubMock, :list_path, fn _req, _ ->
-        InternalApi.Artifacthub.ListPathResponse.new(
+        %InternalApi.Artifacthub.ListPathResponse{
           items: [
-            InternalApi.Artifacthub.ListItem.new(
+            %InternalApi.Artifacthub.ListItem{
               name: "artifacts/jobs/#{ctx.job.id}/agent/",
               is_directory: true,
               size: 0
-            )
+            }
           ]
-        )
+        }
       end)
 
       assert {200, response} =
@@ -311,15 +311,15 @@ defmodule PipelinesAPI.Artifacts.ListTest do
       GrpcMock.stub(ArtifacthubMock, :list_path, fn req, _ ->
         assert req.unwrap_directories == false
 
-        InternalApi.Artifacthub.ListPathResponse.new(
+        %InternalApi.Artifacthub.ListPathResponse{
           items: [
-            InternalApi.Artifacthub.ListItem.new(
+            %InternalApi.Artifacthub.ListItem{
               name: "artifacts/jobs/#{ctx.job.id}/agent/",
               is_directory: true,
               size: 0
-            )
+            }
           ]
-        )
+        }
       end)
 
       assert {200, response} =
@@ -342,15 +342,15 @@ defmodule PipelinesAPI.Artifacts.ListTest do
 
     test "returns 404 when backend list contains out-of-scope path", ctx do
       GrpcMock.stub(ArtifacthubMock, :list_path, fn _req, _ ->
-        InternalApi.Artifacthub.ListPathResponse.new(
+        %InternalApi.Artifacthub.ListPathResponse{
           items: [
-            InternalApi.Artifacthub.ListItem.new(
+            %InternalApi.Artifacthub.ListItem{
               name: "artifacts/workflows/some-other-id/secret.txt",
               is_directory: false,
               size: 123
-            )
+            }
           ]
-        )
+        }
       end)
 
       assert {404, "Artifact path not found"} =
@@ -365,15 +365,15 @@ defmodule PipelinesAPI.Artifacts.ListTest do
 
     test "returns 404 when backend list contains traversal segments under valid scope", ctx do
       GrpcMock.stub(ArtifacthubMock, :list_path, fn _req, _ ->
-        InternalApi.Artifacthub.ListPathResponse.new(
+        %InternalApi.Artifacthub.ListPathResponse{
           items: [
-            InternalApi.Artifacthub.ListItem.new(
+            %InternalApi.Artifacthub.ListItem{
               name: "artifacts/jobs/#{ctx.job.id}/agent/../secret.txt",
               is_directory: false,
               size: 123
-            )
+            }
           ]
-        )
+        }
       end)
 
       assert {404, "Artifact path not found"} =
@@ -559,9 +559,9 @@ defmodule PipelinesAPI.Artifacts.ListTest do
 
     test "returns 401 when user has no project.view permission", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.view")
-        )
+        }
       end)
 
       assert {401, "Permission denied"} =
@@ -577,9 +577,9 @@ defmodule PipelinesAPI.Artifacts.ListTest do
 
     test "returns 401 when user has no project.artifacts.view permission", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.artifacts.view")
-        )
+        }
       end)
 
       assert {401, "Permission denied"} =

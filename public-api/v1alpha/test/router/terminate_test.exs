@@ -45,9 +45,9 @@ defmodule Router.TerminateTest do
 
   test "PATCH /pipelines/:ppl_id - no permission" do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(
+      %InternalApi.RBAC.ListUserPermissionsResponse{
         permissions: Support.Stubs.all_permissions_except("project.job.stop")
-      )
+      }
     end)
 
     org = Support.Stubs.Organization.create_default()

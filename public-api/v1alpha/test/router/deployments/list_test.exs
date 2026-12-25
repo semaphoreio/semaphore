@@ -46,9 +46,9 @@ defmodule Router.Deployments.ListTest do
 
     test "when params are valid but user is not authorized then returns error", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.deployment_targets.view")
-        )
+        }
       end)
 
       {status_code, _headers, message} = list_deployments(ctx)
@@ -100,9 +100,9 @@ defmodule Router.Deployments.ListTest do
 
     test "when params are valid but user is not authorized then returns error", ctx do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: Support.Stubs.all_permissions_except("project.deployment_targets.view")
-        )
+        }
       end)
 
       targetName = "fakeName"

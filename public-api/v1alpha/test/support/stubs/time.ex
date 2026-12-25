@@ -4,7 +4,7 @@ defmodule Support.Stubs.Time do
   end
 
   def now do
-    Google.Protobuf.Timestamp.new(seconds: current())
+    %Google.Protobuf.Timestamp{seconds: current()}
   end
 
   def travel_back(time, callback) do

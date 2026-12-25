@@ -81,7 +81,7 @@ defmodule PipelinesAPI.AuthorizeTest do
 
   test "no permissions needed when yaml payload has no pipeline_id" do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(permissions: [])
+      %InternalApi.RBAC.ListUserPermissionsResponse{permissions: []}
     end)
 
     conn =
@@ -96,7 +96,7 @@ defmodule PipelinesAPI.AuthorizeTest do
 
   test "halts when user has no access to resource" do
     GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(permissions: [])
+      %InternalApi.RBAC.ListUserPermissionsResponse{permissions: []}
     end)
 
     conn =

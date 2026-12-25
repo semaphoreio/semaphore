@@ -22,23 +22,22 @@ defmodule PipelinesAPI.Organizations.Create.Test do
     on_exit(fn -> Application.put_env(:pipelines_api, :on_prem?, on_prem?) end)
 
     GrpcMock.stub(OrganizationMock, :is_valid, fn _, _ ->
-      IsValidResponse.new(is_valid: true)
+      %IsValidResponse{is_valid: true}
     end)
 
     GrpcMock.stub(BillingMock, :can_setup_organization, fn _, _ ->
-      CanSetupOrganizationResponse.new(allowed: true)
+      %CanSetupOrganizationResponse{allowed: true}
     end)
 
     GrpcMock.stub(OrganizationMock, :create, fn req, _ ->
-      CreateResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        organization:
-          Organization.new(
-            org_id: @org_id,
-            name: req.organization_name,
-            org_username: req.organization_username
-          )
-      )
+      %CreateResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %Organization{
+          org_id: @org_id,
+          name: req.organization_name,
+          org_username: req.organization_username
+        }
+      }
     end)
 
     :ok
@@ -81,11 +80,10 @@ defmodule PipelinesAPI.Organizations.Create.Test do
       GrpcMock.stub(OrganizationMock, :create, fn req, _ ->
         send(test_pid, {:create_request, req})
 
-        CreateResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization: Organization.new(org_id: @org_id, name: req.organization_name)
-        )
+        %CreateResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          organization: %Organization{org_id: @org_id, name: req.organization_name}
+        }
       end)
 
       assert call_create(%{"username" => "acme"}).status == 200
@@ -101,7 +99,7 @@ defmodule PipelinesAPI.Organizations.Create.Test do
 
       GrpcMock.stub(OrganizationMock, :is_valid, fn _, _ ->
         send(test_pid, :is_valid_called)
-        IsValidResponse.new(is_valid: true)
+        %IsValidResponse{is_valid: true}
       end)
 
       conn = call_create(%{})
@@ -128,7 +126,7 @@ defmodule PipelinesAPI.Organizations.Create.Test do
 
     test "billing denial -> 400 with the billing reason" do
       GrpcMock.stub(BillingMock, :can_setup_organization, fn _, _ ->
-        CanSetupOrganizationResponse.new(allowed: false, errors: ["Payment method missing"])
+        %CanSetupOrganizationResponse{allowed: false, errors: ["Payment method missing"]}
       end)
 
       conn = call_create(%{"username" => "acme"})
@@ -139,7 +137,7 @@ defmodule PipelinesAPI.Organizations.Create.Test do
 
     test "taken username -> 400 with the friendly message" do
       GrpcMock.stub(OrganizationMock, :is_valid, fn _, _ ->
-        IsValidResponse.new(is_valid: false, errors: "Already taken: acme")
+        %IsValidResponse{is_valid: false, errors: "Already taken: acme"}
       end)
 
       conn = call_create(%{"username" => "acme"})
@@ -162,22 +160,21 @@ defmodule PipelinesAPI.Organizations.Create.Test do
 
       GrpcMock.stub(OrganizationMock, :is_valid, fn _, _ ->
         send(test_pid, :is_valid_called)
-        IsValidResponse.new(is_valid: true)
+        %IsValidResponse{is_valid: true}
       end)
 
       GrpcMock.stub(BillingMock, :can_setup_organization, fn _, _ ->
         send(test_pid, :billing_called)
-        CanSetupOrganizationResponse.new(allowed: true)
+        %CanSetupOrganizationResponse{allowed: true}
       end)
 
       GrpcMock.stub(OrganizationMock, :create, fn _, _ ->
         send(test_pid, :create_called)
 
-        CreateResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization: Organization.new(org_id: @org_id, name: "acme")
-        )
+        %CreateResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          organization: %Organization{org_id: @org_id, name: "acme"}
+        }
       end)
 
       conn = call_create(%{"username" => "acme"})
