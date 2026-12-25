@@ -4,6 +4,8 @@ defmodule Projecthub.Clients.NeighboursTest do
   """
   use Projecthub.DataCase
 
+  import ExUnit.CaptureLog
+
   alias InternalApi.Repository.{DescribeManyResponse, Repository}
   alias Projecthub.Models.{Organization, PeriodicTask, Scheduler, User}
   alias Projecthub.{Analysis, Artifact, Cache, FeatureHubClient, RbacClient, RepositoryHubClient}
@@ -68,11 +70,17 @@ defmodule Projecthub.Clients.NeighboursTest do
       "127.0.0.1:" <> port = address = RawService.closed_address()
       use_everywhere(address)
 
-      call = Task.async(fn -> RepositoryHubClient.describe_many(%{project_ids: ["p"]}) end)
-      Process.sleep(1_500)
-      RawService.start(fn "DescribeMany", _request -> {:ok, repositories(["r"])} end, String.to_integer(port))
+      log =
+        capture_log(fn ->
+          call = Task.async(fn -> RepositoryHubClient.describe_many(%{project_ids: ["p"]}) end)
+          Process.sleep(1_500)
+          RawService.start(fn "DescribeMany", _request -> {:ok, repositories(["r"])} end, String.to_integer(port))
 
-      assert {:ok, %{repositories: [%{id: "r"}]}} = Task.await(call, 10_000)
+          assert {:ok, %{repositories: [%{id: "r"}]}} = Task.await(call, 10_000)
+        end)
+
+      refute log =~ "[error]"
+      refute log =~ "error["
     end
   end
 

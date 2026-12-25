@@ -1,7 +1,5 @@
 import Config
 
-import_config "_silent_lager.exs"
-
 config :watchman,
   host: "0.0.0.0",
   port: 8125,

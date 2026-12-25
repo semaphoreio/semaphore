@@ -19,6 +19,10 @@ defmodule Projecthub.Application do
 
     # The gRPC client writes debug lines for every call, also for the ones that succeed
     Logger.put_application_level(:grpc, :info)
+    # It writes an error for each attempt to connect, and the RabbitMQ client a line for each event.
+    # What fails in the end is logged by the caller.
+    Logger.put_module_level(GRPC.Client.Adapters.Mint.ConnectionProcess, :none)
+    Logger.put_module_level(Tackle.Exchange, :warning)
 
     # Disables too verbose logging from amqp supervisors
     :logger.add_primary_filter(

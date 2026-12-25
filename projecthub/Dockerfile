@@ -42,7 +42,7 @@ RUN mkdir config
 # copy compile-time config files before we compile dependencies
 # to ensure any relevant config change will trigger the dependencies
 # to be re-compiled.
-COPY projecthub/config/config.exs projecthub/config/${MIX_ENV}.exs projecthub/config/_silent_lager.exs config/
+COPY projecthub/config/config.exs projecthub/config/${MIX_ENV}.exs config/
 COPY feature_provider ../feature_provider
 RUN mix deps.compile
 # copy the rest of the config files
