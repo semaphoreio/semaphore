@@ -39,16 +39,20 @@ defmodule Notifications.Mixfile do
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:watchman, github: "renderedtext/ex-watchman", ref: "9a13fb1", override: true},
       {:poison, "~> 5.0.0"},
+      # poison asks for decimal 2, but works with 3
+      {:decimal, "~> 3.2", override: true},
       {:httpoison, "~> 1.8.2"},
       # Newer versions of hackney 1 give a whole answer the time that a part of it had before
       {:hackney, "1.18.1"},
       {:parse_trans, "~> 3.4.1", override: true},
       # The last one with the certificates that many servers of users still have
       {:certifi, "~> 2.14.0", override: true},
-      {:ecto, "~> 3.12.0"},
-      {:ecto_sql, "~> 3.12.0"},
-      {:postgrex, "~> 0.20.0"},
-      {:paginator, "~> 1.1.0"},
+      {:ecto, "~> 3.14.3"},
+      {:ecto_sql, "~> 3.14.0"},
+      {:postgrex, "~> 0.23.1"},
+      {:paginator, "~> 1.2.0"},
+      # paginator asks for plug_crypto 1, but works with 2
+      {:plug_crypto, "~> 2.2.1", override: true},
       {:util,
        github: "renderedtext/elixir-util", ref: "d45b317c405e38229187e07e19532e726bd7c095"},
       {:sentry, "~> 8.0.6"},
