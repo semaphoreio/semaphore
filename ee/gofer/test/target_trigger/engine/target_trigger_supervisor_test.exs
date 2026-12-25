@@ -11,7 +11,7 @@ defmodule Gofer.TargetTrigger.Engine.TargetTriggerSupervisor.Test do
 
     processes =
       children_number
-      |> Range.new(1)
+      |> Range.new(1, -1)
       |> Enum.map(fn ind ->
         100 |> :rand.uniform() |> :timer.sleep()
         target_name = "target-" <> to_string(ind)
