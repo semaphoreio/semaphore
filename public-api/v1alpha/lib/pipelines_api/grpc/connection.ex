@@ -35,6 +35,7 @@ defmodule PipelinesAPI.Grpc.Connection do
 
     channel = %GRPC.Channel{
       adapter: Adapter,
+      codec: Messages,
       scheme: "http",
       host: host,
       port: String.to_integer(port)
@@ -46,7 +47,7 @@ defmodule PipelinesAPI.Grpc.Connection do
     receive do
       {^owner, {:ok, channel}} ->
         Process.demonitor(monitor, [:flush])
-        {:ok, %{channel | interceptors: [{__MODULE__, owner}, {Messages, []}]}}
+        {:ok, %{channel | interceptors: [{__MODULE__, owner}]}}
 
       {^owner, error} ->
         Process.demonitor(monitor, [:flush])
@@ -60,7 +61,6 @@ defmodule PipelinesAPI.Grpc.Connection do
   @impl true
   def init(owner), do: owner
 
-  # The innermost interceptor: what it runs is the call itself.
   @impl true
   def call(stream, request, next, owner) do
     caller = self()

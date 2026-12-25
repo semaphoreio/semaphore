@@ -1,7 +1,8 @@
 defmodule Router.RequestValuesTest do
   @moduledoc """
   A value of the wrong type, or null where the message needs one, fails the request before it
-  is sent. Otherwise the service would see an empty field and act on it.
+  is sent. Otherwise the service would see an empty field and act on it. A number that is too
+  large for its field is sent without its upper bits.
   """
 
   use ExUnit.Case
@@ -54,6 +55,21 @@ defmodule Router.RequestValuesTest do
     assert_received :called
   end
 
+  test "GET /workflows with a number that is too large", ctx do
+    test = self()
+
+    GrpcMock.stub(WorkflowMock, :list, fn request, _ ->
+      send(test, {request.page_size, request.created_before.seconds})
+      build(PlumberWF.ListResponse, status: build(InternalApi.Status), page_number: 1)
+    end)
+
+    number = "99999999999999999999"
+    query = "project_id=#{ctx.project.id}&page_size=#{number}&created_before=#{number}"
+
+    assert {200, _body} = get("/workflows?" <> query, ctx)
+    assert_received {1_661_992_959, 7_766_279_631_452_241_919}
+  end
+
   test "POST /roles", ctx do
     count(RBACMock, :modify_role, RBAC.ModifyRoleResponse)
 
@@ -90,14 +106,19 @@ defmodule Router.RequestValuesTest do
     end)
   end
 
+  defp get(path, ctx), do: "localhost:4004#{path}" |> HTTPoison.get(headers(ctx)) |> answer()
+
   defp post(path, body, ctx) do
-    headers = [
+    "localhost:4004#{path}" |> HTTPoison.post(Poison.encode!(body), headers(ctx)) |> answer()
+  end
+
+  defp answer({:ok, response}), do: {response.status_code, response.body}
+
+  defp headers(ctx) do
+    [
       {"Content-type", "application/json"},
       {"x-semaphore-user-id", ctx.user.id},
       {"x-semaphore-org-id", ctx.org.id}
     ]
-
-    {:ok, response} = HTTPoison.post("localhost:4004" <> path, Poison.encode!(body), headers)
-    {response.status_code, response.body}
   end
 end

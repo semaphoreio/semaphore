@@ -1,6 +1,6 @@
 defmodule PipelinesAPI.Grpc.Messages do
   @moduledoc """
-  What the API relies on in the protobuf messages that it sends and receives.
+  The codec for the calls to other services, with what the API relies on in protobuf messages.
 
   A request with a value of the wrong type, or with none, is refused. The protobuf library
   leaves such a field out, so the receiver can't tell it from an empty one. A number that is too
@@ -9,13 +9,18 @@ defmodule PipelinesAPI.Grpc.Messages do
   The enums of a reply are numbers, also the ones that have a name.
   """
 
+  @behaviour GRPC.Codec
+
   @bits %{int32: 32, uint32: 32, int64: 64, uint64: 64}
 
-  def init(opts), do: opts
+  @impl true
+  defdelegate name, to: GRPC.Codec.Proto
 
-  def call(stream, request, next, _opts) do
-    with {:ok, reply} <- next.(stream, check!(request)), do: {:ok, enums_to_numbers(reply)}
-  end
+  @impl true
+  def encode(message, opts \\ []), do: message |> check!() |> GRPC.Codec.Proto.encode(opts)
+
+  @impl true
+  def decode(binary, module), do: binary |> GRPC.Codec.Proto.decode(module) |> enums_to_numbers()
 
   @doc "Returns the message to send, or raises if a field has a value that its type doesn't allow."
   def check!(message) do
