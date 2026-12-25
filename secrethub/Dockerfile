@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.18.4
-ARG OTP_VERSION=27.3.4.11
-ARG ALPINE_VERSION=3.22.4
+ARG ELIXIR_VERSION=1.20.5
+ARG OTP_VERSION=28.5.0.11
+ARG ALPINE_VERSION=3.23.8
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-alpine-${ALPINE_VERSION}"
 ARG RUNNER_IMAGE="alpine:${ALPINE_VERSION}"
 
@@ -62,6 +62,9 @@ WORKDIR /app
 # Create  unprivileged user to run the release
 ENV USER="semaphore"
 RUN addgroup -S "${USER}" && adduser -D -S "${USER}" -G "${USER}" && chown -R ${USER}:${USER} /app
+
+# After the user is created: the update adds a system user, which would take its number
+RUN apk add --no-cache --upgrade busybox busybox-binsh ssl_client
 
 # run as user
 USER "${USER}"
