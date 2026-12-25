@@ -217,7 +217,7 @@ defmodule Secrethub.OpenIDConnect.JWT do
 
   defp cap(value, key) do
     limit = Map.fetch!(@truncate_rules, key)
-    String.slice(value, 0, limit) || ""
+    String.slice(value, 0, limit)
   end
 
   defp short_ref_type("branch"), do: "br"

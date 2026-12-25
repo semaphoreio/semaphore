@@ -1,5 +1,4 @@
 defmodule Secrethub.OpenIDConnect.HTTPServer do
-  require Logger
   use Plug.Router
 
   use Sentry.PlugCapture

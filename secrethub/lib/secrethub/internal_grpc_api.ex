@@ -451,15 +451,9 @@ defmodule Secrethub.InternalGrpcApi do
       observe("generate_open_id_connect_token", nil, fn -> generate_open_id_connect_token(req) end)
 
   defp generate_open_id_connect_token(req) do
-    case Secrethub.OpenIDConnect.JWT.generate_and_sign(req) do
-      {:ok, token} ->
-        Secrethub.OpenIDConnect.Utilization.add_token_generated(req.org_username)
-        %GenerateOpenIDConnectTokenResponse{token: token}
-
-      e ->
-        Logger.error("Failed to generate a signed JWT token")
-        raise GRPC.RPCError, status: :internal, message: inspect(e)
-    end
+    {:ok, token} = Secrethub.OpenIDConnect.JWT.generate_and_sign(req)
+    Secrethub.OpenIDConnect.Utilization.add_token_generated(req.org_username)
+    %GenerateOpenIDConnectTokenResponse{token: token}
   end
 
   def create_encrypted(request, _stream),

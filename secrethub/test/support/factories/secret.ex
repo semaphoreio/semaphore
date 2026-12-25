@@ -1,8 +1,6 @@
 defmodule Support.Factories.Secret do
   @org_id Ecto.UUID.generate()
 
-  require Logger
-
   @env_vars [
     %{name: "aws_id", value: "21"},
     %{name: "aws_token", value: "42is2times21"}

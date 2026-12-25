@@ -122,7 +122,7 @@ defmodule Secrethub.OpenIDConnect.JWTConfigurationTest do
       assert config.org_id == org_id
       assert is_nil(config.project_id)
       assert config.is_active == true
-      assert Enum.count(config.claims) > 0
+      refute Enum.empty?(config.claims)
     end
 
     test "get_project_config returns org config when no project config exists" do

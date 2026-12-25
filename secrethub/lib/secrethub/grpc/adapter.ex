@@ -41,7 +41,7 @@ defmodule Secrethub.Grpc.Adapter do
   defdelegate cancel(stream), to: Mint
 
   @impl GRPC.Client.Adapter
-  def send_request(%{channel: channel} = stream, message, opts) do
+  def send_request(stream = %{channel: channel}, message, opts) do
     {:ok, data, _length} = GRPC.Message.to_data(message, opts)
     headers = HTTP2.client_headers_without_reserved(stream, opts)
 

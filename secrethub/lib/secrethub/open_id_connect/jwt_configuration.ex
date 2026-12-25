@@ -99,9 +99,6 @@ defmodule Secrethub.OpenIDConnect.JWTConfiguration do
     end
   end
 
-  def create_or_update_project_config(_org_id, _project_id, _claims),
-    do: {:error, :invalid_request}
-
   def get_org_config(org_id) when not is_binary(org_id), do: {:error, :org_id_required}
   def get_org_config(""), do: {:error, :org_id_required}
 

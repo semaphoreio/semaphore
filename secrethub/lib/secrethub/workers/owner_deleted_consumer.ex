@@ -4,6 +4,8 @@ defmodule Secrethub.Workers.OwnerDeletedConsumer do
   use Tackle.Multiconsumer,
     url: Application.get_env(:secrethub, :amqp_url),
     service: "secrethub.secret_destroyer",
+    # A plain true gives a compiler warning, because the library compares it
+    dead_letter_queue: Application.get_env(:secrethub, :tackle_dead_letter_queue, true),
     routes: [
       {"project_exchange", "deleted", :deleted_project},
       {"organization_exchange", "deleted", :deleted_organization}

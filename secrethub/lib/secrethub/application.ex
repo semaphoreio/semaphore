@@ -2,8 +2,11 @@ defmodule Secrethub.Application do
   @moduledoc false
 
   use Application
+  require Cachex.Spec
   require Logger
-  import Cachex.Spec
+
+  # Only the dev and test builds have these modules, and only they start them.
+  @compile {:no_warn_undefined, [FunRegistry, Support.FakeServices]}
 
   alias Secrethub.Grpc.{ErrorText, ExceptionLog, HealthCheck}
 
@@ -147,27 +150,23 @@ defmodule Secrethub.Application do
           []
         end
 
-    if length(services) > 0 do
-      grpc_port = Application.get_env(:secrethub, :grpc_port)
+    grpc_port = Application.get_env(:secrethub, :grpc_port)
 
-      Logger.info("Starting GRPC APIs (#{inspect(services)}) on port #{grpc_port}")
+    Logger.info("Starting GRPC APIs (#{inspect(services)}) on port #{grpc_port}")
 
-      options = [
-        servers: services,
-        port: grpc_port,
-        start_server: true,
-        max_body_size: @max_body_size,
-        adapter_opts: [
-          max_concurrent_streams: :infinity,
-          stream_handlers: [ErrorText, :grpc_stream_h]
-        ],
-        exception_log_filter: {ExceptionLog, :log_again?}
-      ]
+    options = [
+      servers: services,
+      port: grpc_port,
+      start_server: true,
+      max_body_size: @max_body_size,
+      adapter_opts: [
+        max_concurrent_streams: :infinity,
+        stream_handlers: [ErrorText, :grpc_stream_h]
+      ],
+      exception_log_filter: {ExceptionLog, :log_again?}
+    ]
 
-      [{GRPC.Server.Supervisor, options}]
-    else
-      []
-    end
+    [{GRPC.Server.Supervisor, options}]
   end
 
   def feature_provider(provider) do

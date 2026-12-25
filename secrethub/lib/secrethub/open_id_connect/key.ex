@@ -46,10 +46,8 @@ defmodule Secrethub.OpenIDConnect.Key do
     }
   end
 
-  @doc """
-    Takes a JOSE key pair, and extracts the public key
-    part from it.
-  """
+  # Takes a JOSE key pair, and extracts the public key
+  # part from it.
   @spec extract_public_key(Map.t()) :: Map.t()
   defp extract_public_key(key) do
     key
@@ -59,12 +57,10 @@ defmodule Secrethub.OpenIDConnect.Key do
     |> elem(1)
   end
 
-  @doc """
-    Takes an input file path like 1660038999.pem
-    and extracts the unix timestamp from it.
-
-    Returns 1660038999 as integer.
-  """
+  # Takes an input file path like 1660038999.pem
+  # and extracts the unix timestamp from it.
+  #
+  # Returns 1660038999 as integer.
   @spec parse_timestamp_from_file_name(String.t()) :: Integer.t()
   defp parse_timestamp_from_file_name(pem_file_name) do
     {timestamp, _} = Integer.parse(pem_file_name, 10)
@@ -72,16 +68,14 @@ defmodule Secrethub.OpenIDConnect.Key do
     timestamp
   end
 
-  @doc """
-    Takes the public key and generates a key id for it.
-
-    Key IDs are necessary for a proper answer in the .well-knonw/jwks
-    response. The key can be anything, and it is used mostly for debugging
-    purposes. The nice quality it must have is to uniquely identify a given
-    pair set.
-
-    Stack Overflow suggested using MD5 of the public key.
-  """
+  # Takes the public key and generates a key id for it.
+  #
+  # Key IDs are necessary for a proper answer in the .well-knonw/jwks
+  # response. The key can be anything, and it is used mostly for debugging
+  # purposes. The nice quality it must have is to uniquely identify a given
+  # pair set.
+  #
+  # Stack Overflow suggested using MD5 of the public key.
   @spec generate_key_id(Map.t()) :: String.t()
   defp generate_key_id(public_key) do
     key_value = Map.get(public_key, "n")

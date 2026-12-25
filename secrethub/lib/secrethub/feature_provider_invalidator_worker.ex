@@ -9,6 +9,8 @@ defmodule Secrethub.FeatureProviderInvalidatorWorker do
   use Tackle.Multiconsumer,
     url: Application.get_env(:secrethub, :amqp_url),
     service: "secrethub",
+    # A plain true gives a compiler warning, because the library compares it
+    dead_letter_queue: Application.get_env(:secrethub, :tackle_dead_letter_queue, true),
     routes: [
       {"feature_exchange", "features_changed", :features_changed},
       {"feature_exchange", "organization_features_changed", :organization_features_changed}

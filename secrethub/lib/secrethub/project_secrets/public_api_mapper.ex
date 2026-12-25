@@ -87,7 +87,6 @@ defmodule Secrethub.ProjectSecrets.PublicAPIMapper do
   def decode(value, _opts) when is_binary(value), do: value
   def decode(value, _opts) when is_number(value), do: value
   def decode(value, _opts) when is_atom(value), do: value
-  def decode(value, _opts) when is_boolean(value), do: value
 
   defp to_plain_map(protobuf_struct),
     do: protobuf_struct |> Map.drop([:__struct__, :__protobuf__, :__unknown_fields__])

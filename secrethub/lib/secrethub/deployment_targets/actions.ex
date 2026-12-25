@@ -190,10 +190,10 @@ defmodule Secrethub.DeploymentTargets.Actions do
     do: secret.content |> Mapper.encode() |> KeyVault.encrypt(key_id)
 
   defp from_model(secret),
-    do: %API.Secret{Mapper.encode(secret) | data: nil}
+    do: Map.put(Mapper.encode(secret), :data, nil)
 
-  defp to_params(secret, decrypted_data),
-    do: Mapper.decode(%API.Secret{secret | data: decrypted_data})
+  defp to_params(secret = %API.Secret{}, decrypted_data),
+    do: Mapper.decode(%{secret | data: decrypted_data})
 
   defp empty?(string) when is_binary(string),
     do: string |> String.trim() |> String.equivalent?("")

@@ -115,7 +115,7 @@ defmodule Secrethub.KeyVaultTest do
 
     test "when key is missing then returns error", ctx do
       assert {:error, %KeyVaultError{kind: :loading, reason: %ExCrypto.Error{reason: :enoent}}} =
-               KeyVault.decrypt(%API.EncryptedData{
+               KeyVault.decrypt(%{
                  ctx.encrypted
                  | key_id: DateTime.utc_now() |> DateTime.to_unix()
                })
@@ -126,7 +126,7 @@ defmodule Secrethub.KeyVaultTest do
               %KeyVaultError{
                 kind: :decrypt_rsa,
                 reason: %ErlangError{original: :decrypt_failed}
-              }} = KeyVault.decrypt(%API.EncryptedData{ctx.encrypted | key_id: @invalid_key_id})
+              }} = KeyVault.decrypt(%{ctx.encrypted | key_id: @invalid_key_id})
     end
 
     test "when key is valid then returns decrypted value", ctx = %{raw_data: data} do

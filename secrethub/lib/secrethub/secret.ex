@@ -304,7 +304,7 @@ defmodule Secrethub.Secret do
 
   defp time_now, do: DateTime.truncate(DateTime.utc_now(), :second)
 
-  def changeset(secret, params \\ %{}, validate_name? \\ true) do
+  def changeset(secret, params, validate_name? \\ true) do
     content = Map.get(params.content, "data", %{})
 
     case apply_action(Content.changeset(%Content{}, content), :update) do

@@ -85,16 +85,13 @@ defmodule Secrethub.Model.Content do
     |> Enum.map_join(
       ", ",
       fn {key, messages} ->
-        messages
-        |> Enum.map_join(", ", fn message ->
-          m =
-            if is_map(message),
-              do: message |> Enum.sort() |> Enum.map(fn {k, v} -> "#{k} #{Enum.join(v, " ")}" end),
-              else: message
-
-          "#{key} #{m}"
-        end)
+        Enum.map_join(messages, ", ", fn message -> "#{key} #{message_text(message)}" end)
       end
     )
   end
+
+  defp message_text(message) when is_map(message),
+    do: message |> Enum.sort() |> Enum.map(fn {k, v} -> "#{k} #{Enum.join(v, " ")}" end)
+
+  defp message_text(message), do: message
 end

@@ -9,7 +9,7 @@ defmodule Secrethub.Auth do
   def can_manage?(_, nil), do: {:error, :permission_denied}
 
   def can_manage?(org_id, user_id) do
-    is_authorized?(org_id, user_id, "", "organization.secrets.manage")
+    authorized?(org_id, user_id, "", "organization.secrets.manage")
   end
 
   def can_manage?("", _, _), do: {:error, :permission_denied}
@@ -20,7 +20,7 @@ defmodule Secrethub.Auth do
   def can_manage?(_, _, nil), do: {:error, :permission_denied}
 
   def can_manage?(org_id, user_id, project_id) do
-    is_authorized?(org_id, user_id, project_id, "project.secrets.manage")
+    authorized?(org_id, user_id, project_id, "project.secrets.manage")
   end
 
   def can_manage_settings?("", _), do: {:error, :permission_denied}
@@ -29,10 +29,10 @@ defmodule Secrethub.Auth do
   def can_manage_settings?(_, nil), do: {:error, :permission_denied}
 
   def can_manage_settings?(org_id, user_id) do
-    is_authorized?(org_id, user_id, "", "organization.secrets_policy_settings.manage")
+    authorized?(org_id, user_id, "", "organization.secrets_policy_settings.manage")
   end
 
-  defp is_authorized?(org_id, user_id, project_id, permission) do
+  defp authorized?(org_id, user_id, project_id, permission) do
     req =
       %ListUserPermissionsRequest{
         user_id: user_id,
@@ -41,7 +41,7 @@ defmodule Secrethub.Auth do
       }
 
     case Cachex.fetch(:auth_cache, request_id(req, permission), fn _id ->
-           _is_authorized?(req, permission)
+           granted?(req, permission)
          end) do
       {:ok, value} ->
         value
@@ -56,7 +56,7 @@ defmodule Secrethub.Auth do
     end
   end
 
-  defp _is_authorized?(req, permission) do
+  defp granted?(req, permission) do
     endpoint = Application.fetch_env!(:secrethub, :rbac_grpc_endpoint)
     call = fn channel -> Stub.list_user_permissions(channel, req, timeout: 30_000) end
 
