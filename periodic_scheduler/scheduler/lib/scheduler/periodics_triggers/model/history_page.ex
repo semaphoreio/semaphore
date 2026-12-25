@@ -40,44 +40,44 @@ defmodule Scheduler.PeriodicsTriggers.Model.HistoryPage do
 
   def load(page = %__MODULE__{}) do
     load_page(
-      if is_latest_page?(page),
+      if latest_page?(page),
         do: %__MODULE__{page | current_cursor: :FIRST},
         else: page
     )
   end
 
   defp load_page(page = %__MODULE__{}) do
-    {triggers, is_last?} = {list_page_triggers(page), is_last_page?(page)}
+    {triggers, is_last?} = {list_page_triggers(page), last_page?(page)}
     {results, {prev, next}} = form_page_result(page, triggers, is_last?)
     %__MODULE__{page | cursor_before: prev, cursor_after: next, results: results}
   end
 
   # constructing page
 
-  defp is_latest_page?(page = %__MODULE__{current_cursor: {:BEFORE, epoch}}),
+  defp latest_page?(page = %__MODULE__{current_cursor: {:BEFORE, epoch}}),
     do: count_triggers_after(page.periodic_id, epoch) == 0
 
-  defp is_latest_page?(page = %__MODULE__{current_cursor: {:AFTER, epoch}}),
+  defp latest_page?(page = %__MODULE__{current_cursor: {:AFTER, epoch}}),
     do: count_triggers_after(page.periodic_id, epoch) <= page.max_size + 1
 
-  defp is_latest_page?(page = %__MODULE__{current_cursor: :FIRST}) do
+  defp latest_page?(page = %__MODULE__{current_cursor: :FIRST}) do
     count_triggers_after(
       page.periodic_id,
       DateTime.utc_now() |> DateTime.to_unix(:microsecond)
     ) <= page.max_size
   end
 
-  defp is_last_page?(page = %__MODULE__{current_cursor: :FIRST}) do
+  defp last_page?(page = %__MODULE__{current_cursor: :FIRST}) do
     count_triggers_before(
       page.periodic_id,
       DateTime.utc_now() |> DateTime.to_unix(:microsecond)
     ) <= page.max_size
   end
 
-  defp is_last_page?(page = %__MODULE__{current_cursor: {:BEFORE, epoch}}),
+  defp last_page?(page = %__MODULE__{current_cursor: {:BEFORE, epoch}}),
     do: count_triggers_before(page.periodic_id, epoch) <= page.max_size + 1
 
-  defp is_last_page?(page = %__MODULE__{current_cursor: {:AFTER, epoch}}),
+  defp last_page?(page = %__MODULE__{current_cursor: {:AFTER, epoch}}),
     do: count_triggers_before(page.periodic_id, epoch) <= 0
 
   defp form_page_result(page = %__MODULE__{current_cursor: :FIRST}, triggers, _is_last?) do

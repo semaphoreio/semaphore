@@ -38,12 +38,12 @@ defmodule Scheduler.EventsConsumers.OrgUnblocked do
 
   defp unsuspend_batch(org_id, batch_no, has_failures \\ false) do
     with {:ok, periodics} <- PeriodicsQueries.get_all_from_org(org_id, batch_no),
-         {:periodics_found, true} <- {:periodics_found, length(periodics) > 0},
+         {:periodics_found, true} <- {:periodics_found, periodics != []},
          {:ok, %{failed: failed, ignored: ignored}} <- unsuspend_periodics(periodics) do
       log_failures(failed, org_id)
       log_ignored(ignored, org_id)
 
-      unsuspend_batch(org_id, batch_no + 1, has_failures || length(failed) > 0)
+      unsuspend_batch(org_id, batch_no + 1, has_failures || failed != [])
     else
       {:periodics_found, false} ->
         finalize_result(has_failures, org_id)

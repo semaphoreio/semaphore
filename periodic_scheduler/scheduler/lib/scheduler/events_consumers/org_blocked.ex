@@ -38,7 +38,7 @@ defmodule Scheduler.EventsConsumers.OrgBlocked do
 
   defp suspend_batch(org_id, batch_no) do
     with {:ok, periodics} <- PeriodicsQueries.get_all_from_org(org_id, batch_no),
-         {:periodics_found, true} <- {:periodics_found, length(periodics) > 0},
+         {:periodics_found, true} <- {:periodics_found, periodics != []},
          {:ok, _periodics} <- suspend_periodics(periodics) do
       suspend_batch(org_id, batch_no + 1)
     else

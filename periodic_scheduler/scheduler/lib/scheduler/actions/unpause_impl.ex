@@ -13,7 +13,7 @@ defmodule Scheduler.Actions.UnpauseImpl do
   def unpause(params) do
     with {:ok, periodic} <- get_periodic(params),
          false <- suspended?(periodic),
-         true <- is_paused?(periodic),
+         true <- paused?(periodic),
          true <- cron_valid?(periodic) do
       unpause_periodic(periodic, params.requester)
     end
@@ -21,7 +21,7 @@ defmodule Scheduler.Actions.UnpauseImpl do
 
   defp unpause_periodic(periodic, requester) do
     with {:ok, periodic} <- PeriodicsQueries.unpause(periodic, requester),
-         {:recurring, true} <- is_recurring?(periodic),
+         {:recurring, true} <- recurring?(periodic),
          {:ok, _job} <- QuantumScheduler.start_periodic_job(periodic) do
       {:ok, "Scheduler was unpaused successfully."}
     else
@@ -39,11 +39,11 @@ defmodule Scheduler.Actions.UnpauseImpl do
 
   defp suspended?(_periodic), do: false
 
-  defp is_paused?(%{paused: true}), do: true
-  defp is_paused?(_false), do: {:ok, "Scheduler was unpaused successfully."}
+  defp paused?(%{paused: true}), do: true
+  defp paused?(_false), do: {:ok, "Scheduler was unpaused successfully."}
 
-  defp is_recurring?(%{recurring: true}), do: {:recurring, true}
-  defp is_recurring?(_false), do: {:recurring, false}
+  defp recurring?(%{recurring: true}), do: {:recurring, true}
+  defp recurring?(_false), do: {:recurring, false}
 
   defp cron_valid?(%{recurring: false}), do: true
 

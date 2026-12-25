@@ -4,7 +4,6 @@ defmodule Test.MockRepoProxyService do
   """
 
   use GRPC.Server, service: InternalApi.RepoProxy.RepoProxyService.Service
-  use ExUnit.Case
 
   alias InternalApi.RepoProxy.CreateResponse
   alias Scheduler.Utils.ProtoMessage

@@ -3,7 +3,8 @@ defmodule Test.Helpers do
     Helper functions for tests.
   """
 
-  use ExUnit.Case
+  import ExUnit.Assertions
+  import ExUnit.Callbacks
 
   alias Scheduler.Workers.ScheduleTaskManager
 

@@ -24,7 +24,7 @@ defmodule Scheduler.Workers.Initializer do
 
   defp scann_batch(timestamp, batch_no, state) do
     with {:ok, periodics} <- PeriodicsQueries.get_older_then(timestamp, batch_no),
-         {:periodics_found, true} <- {:periodics_found, length(periodics) > 0},
+         {:periodics_found, true} <- {:periodics_found, periodics != []},
          {:ok, _jobs} <- start_quantum_jobs(periodics) do
       scann_batch(timestamp, batch_no + 1, state)
     else

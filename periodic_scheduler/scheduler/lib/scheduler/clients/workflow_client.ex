@@ -42,7 +42,7 @@ defmodule Scheduler.Clients.WorkflowClient do
 
     channel
     |> WorkflowService.Stub.schedule(schedule_request)
-    |> is_ok?("schedule")
+    |> ok?("schedule")
   end
 
   def process_schedule_response({:ok, schedule_response}) do
@@ -68,9 +68,9 @@ defmodule Scheduler.Clients.WorkflowClient do
 
   # Utility
 
-  defp is_ok?(response = {:ok, _rsp}, _method), do: response
+  defp ok?(response = {:ok, _rsp}, _method), do: response
 
-  defp is_ok?({:error, error}, rpc_method) do
+  defp ok?({:error, error}, rpc_method) do
     error |> LT.warn("WorkflowPB service responded to #{rpc_method} request with: ")
     {:error, {:grpc_error, error}}
   end
