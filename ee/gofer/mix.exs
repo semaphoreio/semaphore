@@ -54,7 +54,7 @@ defmodule Gofer.Mixfile do
       # util asks for it without a version
       {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
-      {:tackle, github: "renderedtext/ex-tackle"},
+      {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:junit_formatter, "~> 3.1", only: [:test]},
       {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:mix_test_watch, "~> 1.4", only: [:dev], runtime: false},
