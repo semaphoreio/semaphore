@@ -6,16 +6,16 @@ defmodule RepositoryHub.TentacatFactory do
 
   def mocks do
     [
-      # Two `get:` entries at different arities: the first (arity 2) handles
-      # rate_limit checks, the second (arity 4) handles tag dereference calls.
+      # `get:` entries at different arities: arity 2 handles rate_limit checks,
+      # arity 3 lists collaborators, arity 4 handles tag dereference calls.
       {Tentacat, [],
        [
          get: fn "rate_limit", _ -> {200, %{"rate" => %{"remaining" => 15_000}}, nil} end,
+         get: &list_collaborators_mock/3,
          get: &tentacat_get_mock/4
        ]},
       {Tentacat.Repositories, [], repo_get: &repo_get_mock/3, list_mine: &list_mine_mock/2},
       {Tentacat.Repositories.Statuses, [], create: &create_build_status_mock/5},
-      {Tentacat.Repositories.Collaborators, [], list: &list_mock/4},
       {Tentacat.Contents, [], find_in: &find_in_mock/5},
       {Tentacat.Hooks, [],
        [
@@ -88,7 +88,7 @@ defmodule RepositoryHub.TentacatFactory do
     {201, %{}, response}
   end
 
-  def list_mock(_path, _client, _params, _opts) do
+  def list_collaborators_mock(_path, _client, _params) do
     response = %HTTPoison.Response{
       status_code: 200,
       body: "{}",
