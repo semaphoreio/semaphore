@@ -5,7 +5,7 @@ defmodule Scheduler.Mixfile do
     [
       app: :scheduler,
       version: "0.3.0",
-      elixir: "~> 1.18",
+      elixir: "~> 1.20",
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
       test_ignore_filters: [&String.starts_with?(&1, "test/fixtures/")],
