@@ -3,6 +3,8 @@ defmodule PipelinesAPI.Grpc.MessagesTest do
 
   alias InternalApi.Artifacthub.ListBucketsResponse
   alias InternalApi.Feature.{Availability, Machine, OrganizationMachine}
+  alias InternalApi.Gofer.DeploymentTargets.HistoryRequest
+  alias InternalApi.PlumberWF.ListRequest
   alias InternalApi.Projecthub.Project.Spec.Repository
   alias PipelinesAPI.Grpc.Messages
 
@@ -54,6 +56,27 @@ defmodule PipelinesAPI.Grpc.MessagesTest do
         Messages.check!(%Repository{run_present: {:run, "true"}})
       end
     end
+  end
+
+  test "a number that is too large for its type is sent without its upper bits" do
+    for {large, sent} <- [
+          {2_147_483_647, 2_147_483_647},
+          {2_147_483_648, -2_147_483_648},
+          {5_000_000_000, 705_032_704},
+          {-2_147_483_649, 2_147_483_647}
+        ] do
+      message = Messages.check!(%ListRequest{page_size: large, project_ids: ["a"]})
+
+      assert message == %ListRequest{page_size: sent, project_ids: ["a"]}
+      assert message |> ListRequest.encode() |> ListRequest.decode() == message
+    end
+
+    seconds = %Google.Protobuf.Timestamp{seconds: 99_999_999_999_999_999_999}
+    message = Messages.check!(%ListRequest{created_before: seconds})
+    assert message.created_before.seconds == 7_766_279_631_452_241_919
+
+    assert %{cursor_value: 1} = Messages.check!(%HistoryRequest{cursor_value: 2 ** 64 + 1})
+    assert %{quantity: 0} = Messages.check!(%Availability{quantity: 2 ** 32})
   end
 
   describe "enums_to_numbers" do

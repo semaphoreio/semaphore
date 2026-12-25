@@ -3,10 +3,13 @@ defmodule PipelinesAPI.Grpc.Messages do
   What the API relies on in the protobuf messages that it sends and receives.
 
   A request with a value of the wrong type, or with none, is refused. The protobuf library
-  leaves such a field out, so the receiver can't tell it from an empty one.
+  leaves such a field out, so the receiver can't tell it from an empty one. A number that is too
+  large for its type is sent without its upper bits. The library raises for it.
 
   The enums of a reply are numbers, also the ones that have a name.
   """
+
+  @bits %{int32: 32, uint32: 32, int64: 64, uint64: 64}
 
   def init(opts), do: opts
 
@@ -14,8 +17,13 @@ defmodule PipelinesAPI.Grpc.Messages do
     with {:ok, reply} <- next.(stream, check!(request)), do: {:ok, enums_to_numbers(reply)}
   end
 
-  @doc "Returns the message, or raises if a field has a value that its type doesn't allow."
-  def check!(message = %module{}) do
+  @doc "Returns the message to send, or raises if a field has a value that its type doesn't allow."
+  def check!(message) do
+    validate!(message)
+    convert(message, &is_map_key(@bits, &1), &fit/2)
+  end
+
+  defp validate!(message = %module{}) do
     props = module.__message_props__()
 
     for {_number, field} <- props.field_props,
@@ -30,8 +38,6 @@ defmodule PipelinesAPI.Grpc.Messages do
         raise Protobuf.InvalidError, message: ":#{name} of :#{oneof} is invalid"
       end
     end
-
-    message
   end
 
   defp valid_field?(%{map?: true, type: type}, map) when is_map(map) do
@@ -65,41 +71,64 @@ defmodule PipelinesAPI.Grpc.Messages do
     do: is_integer(value) or (is_atom(value) and is_map_key(enum.mapping(), value))
 
   defp valid?(module, value) when is_struct(value, module) do
-    check!(value)
+    validate!(value)
     true
   end
 
   defp valid?(_module, _value), do: false
 
+  defp fit(type, value) when type in [:int32, :int64] do
+    bits = @bits[type]
+    <<number::signed-size(^bits)>> = <<value::size(bits)>>
+    number
+  end
+
+  defp fit(type, value) do
+    bits = @bits[type]
+    <<number::size(^bits)>> = <<value::size(bits)>>
+    number
+  end
+
   @doc "Returns the message with the number of every enum value, instead of its name."
-  def enums_to_numbers(message = %module{}) do
+  def enums_to_numbers(message), do: convert(message, &match?({:enum, _enum}, &1), &number/2)
+
+  defp number({:enum, enum}, value) when is_atom(value), do: enum.value(value)
+  defp number(_type, value), do: value
+
+  # Applies the function to all values of the chosen types, also in lists and in messages in the
+  # message.
+  defp convert(message = %module{}, type?, fun) do
     props = module.__message_props__()
 
     fields =
       for {_number, %{name_atom: name} = field} <- props.field_props,
-          has_enums?(field) and is_map_key(message, name),
-          do: {name, field_numbers(field, Map.get(message, name))}
+          type?.(field.type) or field.embedded? or field.map?,
+          is_map_key(message, name),
+          do: {name, convert_field(field, Map.get(message, name), type?, fun)}
 
     oneofs =
       for {oneof, _index} <- props.oneof,
           {name, value} <- List.wrap(Map.get(message, oneof)),
-          do: {oneof, {name, numbers(props.field_props[props.field_tags[name]].type, value)}}
+          type = props.field_props[props.field_tags[name]].type,
+          do: {oneof, {name, convert_value(type, value, type?, fun)}}
 
     struct(message, fields ++ oneofs)
   end
 
-  defp has_enums?(%{type: {:enum, _enum}}), do: true
-  defp has_enums?(field), do: field.embedded? or field.map?
-
-  defp field_numbers(%{map?: true, type: type}, map) do
+  defp convert_field(%{map?: true, type: type}, map, type?, fun) do
     value_type = type.__message_props__().field_props[2].type
-    Map.new(map, fn {key, value} -> {key, numbers(value_type, value)} end)
+    Map.new(map, fn {key, value} -> {key, convert_value(value_type, value, type?, fun)} end)
   end
 
-  defp field_numbers(%{type: type}, value), do: numbers(type, value)
+  defp convert_field(%{type: type}, value, type?, fun),
+    do: convert_value(type, value, type?, fun)
 
-  defp numbers(type, values) when is_list(values), do: Enum.map(values, &numbers(type, &1))
-  defp numbers({:enum, enum}, value) when is_atom(value), do: enum.value(value)
-  defp numbers(_type, value) when is_struct(value), do: enums_to_numbers(value)
-  defp numbers(_type, value), do: value
+  defp convert_value(type, values, type?, fun) when is_list(values),
+    do: Enum.map(values, &convert_value(type, &1, type?, fun))
+
+  defp convert_value(_type, value, type?, fun) when is_struct(value),
+    do: convert(value, type?, fun)
+
+  defp convert_value(type, value, type?, fun),
+    do: if(value != nil and type?.(type), do: fun.(type, value), else: value)
 end
