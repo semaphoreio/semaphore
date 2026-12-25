@@ -5,7 +5,13 @@ defmodule Test.Helpers do
 
   use ExUnit.Case
 
+  alias Scheduler.Workers.ScheduleTaskManager
+
   def truncate_db do
+    # Runs that the test before left behind would count in this one
+    for {_, pid, _, _} <- ScheduleTaskManager.children(),
+        do: ScheduleTaskManager.finish_schedule_task(pid)
+
     assert {:ok, _} =
              Ecto.Adapters.SQL.query(Scheduler.PeriodicsRepo, "truncate table periodics cascade;")
 
@@ -24,6 +30,13 @@ defmodule Test.Helpers do
                Scheduler.FrontRepo,
                "truncate table repo_host_accounts cascade;"
              )
+  end
+
+  @doc "Changes settings of the service until the end of the test"
+  def put_settings(settings) do
+    before = for {key, _value} <- settings, do: {key, Application.get_env(:scheduler, key)}
+    on_exit(fn -> Application.put_all_env(scheduler: before) end)
+    Application.put_all_env(scheduler: settings)
   end
 
   def seed_front_db() do
