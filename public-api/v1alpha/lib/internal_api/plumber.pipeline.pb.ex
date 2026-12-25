@@ -333,7 +333,10 @@ defmodule InternalApi.Plumber.ScheduleResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:response_status, 1, type: InternalApi.Plumber.ResponseStatus, json_name: "responseStatus")
+  field(:response_status, 1,
+    type: InternalApi.Plumber.ResponseStatus,
+    json_name: "responseStatus"
+  )
 
   field(:ppl_id, 2, type: :string, json_name: "pplId")
 end
@@ -358,7 +361,10 @@ defmodule InternalApi.Plumber.DescribeResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:response_status, 1, type: InternalApi.Plumber.ResponseStatus, json_name: "responseStatus")
+  field(:response_status, 1,
+    type: InternalApi.Plumber.ResponseStatus,
+    json_name: "responseStatus"
+  )
 
   field(:pipeline, 3, type: InternalApi.Plumber.Pipeline)
   field(:blocks, 4, repeated: true, type: InternalApi.Plumber.Block)
@@ -422,7 +428,10 @@ defmodule InternalApi.Plumber.DescribeManyResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:response_status, 1, type: InternalApi.Plumber.ResponseStatus, json_name: "responseStatus")
+  field(:response_status, 1,
+    type: InternalApi.Plumber.ResponseStatus,
+    json_name: "responseStatus"
+  )
 
   field(:pipelines, 2, repeated: true, type: InternalApi.Plumber.Pipeline)
 end
@@ -499,7 +508,10 @@ defmodule InternalApi.Plumber.TerminateResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:response_status, 1, type: InternalApi.Plumber.ResponseStatus, json_name: "responseStatus")
+  field(:response_status, 1,
+    type: InternalApi.Plumber.ResponseStatus,
+    json_name: "responseStatus"
+  )
 end
 
 defmodule InternalApi.Plumber.ListQueuesRequest do
@@ -531,7 +543,10 @@ defmodule InternalApi.Plumber.ListQueuesResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:response_status, 1, type: InternalApi.Plumber.ResponseStatus, json_name: "responseStatus")
+  field(:response_status, 1,
+    type: InternalApi.Plumber.ResponseStatus,
+    json_name: "responseStatus"
+  )
 
   field(:queues, 2, repeated: true, type: InternalApi.Plumber.Queue)
   field(:page_number, 3, type: :int32, json_name: "pageNumber")
@@ -569,7 +584,10 @@ defmodule InternalApi.Plumber.ListGroupedResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:response_status, 1, type: InternalApi.Plumber.ResponseStatus, json_name: "responseStatus")
+  field(:response_status, 1,
+    type: InternalApi.Plumber.ResponseStatus,
+    json_name: "responseStatus"
+  )
 
   field(:pipelines, 2, repeated: true, type: InternalApi.Plumber.Pipeline)
   field(:page_number, 3, type: :int32, json_name: "pageNumber")
@@ -664,7 +682,10 @@ defmodule InternalApi.Plumber.ListResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:response_status, 1, type: InternalApi.Plumber.ResponseStatus, json_name: "responseStatus")
+  field(:response_status, 1,
+    type: InternalApi.Plumber.ResponseStatus,
+    json_name: "responseStatus"
+  )
 
   field(:pipelines, 2, repeated: true, type: InternalApi.Plumber.Pipeline)
   field(:page_number, 3, type: :int32, json_name: "pageNumber")
@@ -737,7 +758,11 @@ defmodule InternalApi.Plumber.Pipeline do
   field(:after_task_id, 32, type: :string, json_name: "afterTaskId")
   field(:repository_id, 33, type: :string, json_name: "repositoryId")
 
-  field(:env_vars, 34, repeated: true, type: InternalApi.Plumber.EnvVariable, json_name: "envVars")
+  field(:env_vars, 34,
+    repeated: true,
+    type: InternalApi.Plumber.EnvVariable,
+    json_name: "envVars"
+  )
 
   field(:triggerer, 35, type: InternalApi.Plumber.Triggerer)
   field(:organization_id, 36, type: :string, json_name: "organizationId")
@@ -982,7 +1007,10 @@ defmodule InternalApi.Plumber.GetProjectIdResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:response_status, 1, type: InternalApi.Plumber.ResponseStatus, json_name: "responseStatus")
+  field(:response_status, 1,
+    type: InternalApi.Plumber.ResponseStatus,
+    json_name: "responseStatus"
+  )
 
   field(:project_id, 2, type: :string, json_name: "projectId")
 end
@@ -1007,7 +1035,10 @@ defmodule InternalApi.Plumber.ValidateYamlResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:response_status, 1, type: InternalApi.Plumber.ResponseStatus, json_name: "responseStatus")
+  field(:response_status, 1,
+    type: InternalApi.Plumber.ResponseStatus,
+    json_name: "responseStatus"
+  )
 
   field(:ppl_id, 2, type: :string, json_name: "pplId")
 end
@@ -1057,7 +1088,10 @@ defmodule InternalApi.Plumber.ScheduleExtensionResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:response_status, 1, type: InternalApi.Plumber.ResponseStatus, json_name: "responseStatus")
+  field(:response_status, 1,
+    type: InternalApi.Plumber.ResponseStatus,
+    json_name: "responseStatus"
+  )
 
   field(:ppl_id, 2, type: :string, json_name: "pplId")
 end
@@ -1106,7 +1140,10 @@ defmodule InternalApi.Plumber.PartialRebuildResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:response_status, 1, type: InternalApi.Plumber.ResponseStatus, json_name: "responseStatus")
+  field(:response_status, 1,
+    type: InternalApi.Plumber.ResponseStatus,
+    json_name: "responseStatus"
+  )
 
   field(:ppl_id, 2, type: :string, json_name: "pplId")
 end

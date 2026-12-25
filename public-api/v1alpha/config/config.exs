@@ -4,11 +4,6 @@ import Config
 
 config :pipelines_api, :enviroment, config_env()
 
-# Solves dropping of log messages
-config :lager, error_logger_hwm: 200
-config :lager, async_threshold: 500
-config :lager, async_threshold_window: 250
-
 config :pipelines_api, grpc_timeout: 30_000
 config :pipelines_api, wormhole_timeout: 30_500
 

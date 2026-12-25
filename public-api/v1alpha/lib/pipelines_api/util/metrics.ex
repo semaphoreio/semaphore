@@ -41,5 +41,5 @@ defmodule PipelinesAPI.Util.Metrics do
     :ok
   end
 
-  @typep fun0 :: (() -> any())
+  @typep fun0 :: (-> any())
 end

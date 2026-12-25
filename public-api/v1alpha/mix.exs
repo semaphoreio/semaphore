@@ -42,19 +42,17 @@ defmodule PipelinesAPI.Mixfile do
     [
       {:grpc, "~> 0.9.0"},
       {:plug_cowboy, "~> 2.8.1"},
-      {:plug, "~> 1.15.4", override: true},
+      {:plug, "~> 1.21"},
       {:protobuf, "~> 0.11.0"},
-      {:cowboy, "~> 2.15.0", override: true},
-      {:cowlib, "~> 2.16.1", override: true},
-      {:ranch, "~> 1.8", override: true},
+      {:cowboy, "~> 2.21.0"},
+      {:cowlib, "~> 2.22.0"},
       {:poison, "~> 3.1"},
       {:httpoison, "~> 1.8.2"},
       {:hackney, "~> 1.23.0", override: true},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:log_tee, github: "renderedtext/log-tee"},
       {:uuid, "~> 1.1"},
-      {:watchman, github: "renderedtext/ex-watchman"},
-      {:lager, "~> 3.6"},
+      {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c"},
       {:scrivener_headers, "~> 3.2"},
       {:scrivener, "~> 2.7"},
       {:wormhole, "~> 2.3", override: true},
@@ -68,8 +66,10 @@ defmodule PipelinesAPI.Mixfile do
       {:dialyxir, "~> 1.1", only: [:dev], runtime: false},
       {:junit_formatter, "~> 3.4", only: [:test]},
       {:cachex, "~> 3.2"},
-      {:amqp_client, "~> 3.9.27"},
-      {:tackle, github: "renderedtext/ex-tackle", tag: "v0.2.3"},
+      # ex-tackle still asks for amqp 3
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
+      {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:feature_provider, path: "../../feature_provider"}
     ]
   end

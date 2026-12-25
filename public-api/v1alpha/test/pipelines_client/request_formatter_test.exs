@@ -180,7 +180,9 @@ defmodule PipelinesAPI.PipelinesClient.RequestFormatter.Test do
     params = %{"pipeline_id" => "123", "yaml_definition" => "definition"}
 
     [{"yaml_definition", :required}, {"pipeline_id", :optional}]
-    |> Enum.map(fn {field_name, mode} -> test_post_param_is_required(params, field_name, mode) end)
+    |> Enum.map(fn {field_name, mode} ->
+      test_post_param_is_required(params, field_name, mode)
+    end)
   end
 
   defp test_post_param_is_required(params, field_name, mode) do

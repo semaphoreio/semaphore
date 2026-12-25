@@ -430,7 +430,11 @@ defmodule InternalApi.RBAC.Subject do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:subject_type, 1, type: InternalApi.RBAC.SubjectType, json_name: "subjectType", enum: true)
+  field(:subject_type, 1,
+    type: InternalApi.RBAC.SubjectType,
+    json_name: "subjectType",
+    enum: true
+  )
 
   field(:subject_id, 2, type: :string, json_name: "subjectId")
   field(:display_name, 3, type: :string, json_name: "displayName")

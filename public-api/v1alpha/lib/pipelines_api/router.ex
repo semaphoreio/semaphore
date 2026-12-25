@@ -87,8 +87,8 @@ defmodule PipelinesAPI.Router do
   plug(Plug.Parsers,
     parsers: [
       {:urlencoded, length: 8_000_000},
-      {:multipart, length: 150_000_000},
-      :json
+      {:multipart, length: 150_000_000, file_length: 150_000_000},
+      {:json, length: 8_000_000}
     ],
     pass: ["*/*"],
     json_decoder: Poison
