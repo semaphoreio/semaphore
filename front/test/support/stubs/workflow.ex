@@ -114,7 +114,7 @@ defmodule Support.Stubs.Workflow do
         |> Enum.filter(fn w -> w.api_model.project_id == req.project_id end)
         |> DB.extract(:api_model)
 
-      Response.new(workflows: wfs)
+      Response.new(status: ok(), workflows: wfs)
     end
 
     def describe(req, _) do
