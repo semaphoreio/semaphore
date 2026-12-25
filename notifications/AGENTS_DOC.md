@@ -124,6 +124,7 @@ See: `docs/arch.md`, `lib/notifications/application.ex`, `lib/notifications/work
 
 ## Observability
 - Logging: Logger format/metadata are defined in config, and log level comes from `LOG_LEVEL`. See: `config/config.exs`, `config/runtime.exs`.
+- Endpoint URLs in logs: Slack and webhook URLs carry secrets, so workers log `Endpoint.redact/1` (scheme, host and port only) and the endpoint-bearing schema fields are `redact: true`. See: `lib/notifications/util/endpoint.ex`, `lib/notifications/workers/slack.ex`, `lib/notifications/workers/webhook.ex`, `lib/notifications/models/rule.ex`.
 - Metrics: Watchman/StatsD is configured with a `notifications.<namespace>` prefix and used in workers. See: `config/runtime.exs`, `lib/notifications/workers/coordinator.ex`, `lib/notifications/workers/webhook.ex`, `lib/notifications/workers/slack.ex`.
 - Error tracking: Sentry is configured in runtime and enabled via Logger backend outside dev/test; gRPC handlers use `Sentry.Grpc`. See: `config/runtime.exs`, `lib/notifications/application.ex`, `lib/notifications/api/public_api.ex`, `lib/notifications/api/internal_api.ex`.
 - AMQP logging noise reduction: Lager error_logger_redirect is disabled. See: `config/_silent_lager.exs`.

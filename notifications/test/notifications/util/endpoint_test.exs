@@ -164,5 +164,34 @@ defmodule Notifications.Util.EndpointTest do
       assert Endpoint.check_destination("http://10.0.0.1/") == :ok
       assert {:error, _} = Endpoint.check_destination("http://10.0.0.1/?a=1\r\nX: y")
     end
+
+    test "does not include the full URL in errors" do
+      url = "https://hooks.slack.com/services/T000/B000/secret-token\n"
+
+      assert {:error, message} = Endpoint.check_destination(url)
+      assert message =~ "https://hooks.slack.com/[redacted]"
+      refute message =~ "secret-token"
+    end
+  end
+
+  describe ".redact" do
+    test "keeps only the scheme, host and port" do
+      assert Endpoint.redact("https://hooks.slack.com/services/T000/B000/secret") ==
+               "https://hooks.slack.com/[redacted]"
+
+      assert Endpoint.redact("https://user:pass@example.com:8443/hook?token=secret") ==
+               "https://example.com:8443/[redacted]"
+
+      assert Endpoint.redact("http://example.com:80/hook") == "http://example.com/[redacted]"
+
+      assert Endpoint.redact("http://[2001:db8::1]:8080/hook") ==
+               "http://[2001:db8::1]:8080/[redacted]"
+    end
+
+    test "hides values that are not usable http(s) URLs" do
+      for url <- ["ftp://example.com/secret", "secret", "https://exämple.com/secret", nil, 123] do
+        assert Endpoint.redact(url) == "[redacted]"
+      end
+    end
   end
 end
