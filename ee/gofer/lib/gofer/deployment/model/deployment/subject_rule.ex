@@ -12,8 +12,8 @@ defmodule Gofer.Deployment.Model.Deployment.SubjectRule do
 
   def changeset(rule, params) do
     rule
-    |> Ecto.Changeset.cast(params, ~w(type subject_id)a)
-    |> Ecto.Changeset.validate_required([:type])
+    |> Gofer.Changeset.cast(params, ~w(type subject_id)a)
+    |> Gofer.Changeset.validate_required([:type])
     |> maybe_validate_subject_id()
   end
 
@@ -30,11 +30,11 @@ defmodule Gofer.Deployment.Model.Deployment.SubjectRule do
   defp validate_subject_id(:AUTO, changeset = %Ecto.Changeset{}), do: changeset
 
   defp validate_subject_id(:USER, changeset = %Ecto.Changeset{}),
-    do: Ecto.Changeset.validate_required(changeset, [:subject_id])
+    do: Gofer.Changeset.validate_required(changeset, [:subject_id])
 
   defp validate_subject_id(:ROLE, changeset = %Ecto.Changeset{}) do
     changeset
-    |> Ecto.Changeset.validate_required([:subject_id])
+    |> Gofer.Changeset.validate_required([:subject_id])
     |> Ecto.Changeset.validate_change(:subject_id, fn :subject_id, value ->
       case Ecto.UUID.cast(value) do
         {:ok, _} -> []
@@ -44,5 +44,5 @@ defmodule Gofer.Deployment.Model.Deployment.SubjectRule do
   end
 
   defp validate_subject_id(:GROUP, changeset = %Ecto.Changeset{}),
-    do: Ecto.Changeset.validate_required(changeset, [:subject_id])
+    do: Gofer.Changeset.validate_required(changeset, [:subject_id])
 end

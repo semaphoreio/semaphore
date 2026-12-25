@@ -18,7 +18,8 @@ if config_env() == :prod do
     password: get_env!.("DB_PASSWORD"),
     database: "gofer_repo",
     parameters: [application_name: "gofer"],
-    ssl: System.get_env("POSTGRES_DB_SSL") == "true"
+    # The connection is encrypted, but the certificate of the server isn't verified
+    ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 
   config :watchman,
     host: "localhost",

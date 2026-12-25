@@ -60,10 +60,10 @@ defmodule Gofer.Deployment.Model.Deployment do
 
   def changeset(deployment, params) do
     deployment
-    |> Ecto.Changeset.cast(params, @params)
+    |> Gofer.Changeset.cast(params, @params)
     |> Ecto.Changeset.cast_embed(:subject_rules)
     |> Ecto.Changeset.cast_embed(:object_rules)
-    |> Ecto.Changeset.validate_required(@required)
+    |> Gofer.Changeset.validate_required(@required)
     |> Ecto.Changeset.validate_length(:name, max: 255)
     |> Ecto.Changeset.validate_format(:name, ~r/^[A-Za-z0-9_\.\-]+$/,
       message: "must contain only alphanumericals, dashes, underscores or dots"
@@ -84,13 +84,13 @@ defmodule Gofer.Deployment.Model.Deployment do
     deployment
     |> Ecto.Changeset.cast(%{result: result}, [:result])
     |> Ecto.Changeset.put_change(:state, :FINISHED)
-    |> Ecto.Changeset.validate_required([:state, :result])
+    |> Gofer.Changeset.validate_required([:state, :result])
   end
 
   def put_secret(deployment, secret_params) do
     deployment
-    |> Ecto.Changeset.cast(secret_params, [:secret_id, :secret_name])
-    |> Ecto.Changeset.validate_required([:secret_id, :secret_name])
+    |> Gofer.Changeset.cast(secret_params, [:secret_id, :secret_name])
+    |> Gofer.Changeset.validate_required([:secret_id, :secret_name])
   end
 
   def put_encrypted_secret(deployment, secret = %EncryptedSecret{}) do

@@ -40,8 +40,9 @@ defmodule Gofer.Mixfile do
   # Type "mix help deps" for more examples and options
   defp deps do
     [
-      {:ecto_sql, "~> 3.8"},
-      {:postgrex, "~> 0.13"},
+      {:ecto, "~> 3.12.0"},
+      {:ecto_sql, "~> 3.12.0"},
+      {:postgrex, "~> 0.20.0"},
       {:uuid, "~> 1.1"},
       {:wormhole, "~> 2.0"},
       {:scrivener_ecto, "~> 2.7"},

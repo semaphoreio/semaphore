@@ -11,12 +11,21 @@ defmodule Gofer.Application do
   ]
 
   def start(_type, _args) do
-    Supervisor.start_link(Enum.filter(@children, &start_child?/1),
+    children = for module <- @children, start_child?(module), do: child(module)
+
+    Supervisor.start_link(children,
       strategy: :one_for_one,
       name: Gofer.Supervisor,
       max_restarts: 1000
     )
   end
+
+  # A stop cuts off the work that still runs, so that its message is delivered again. A pool that
+  # closes slowly answers it with errors.
+  defp child(Gofer.EctoRepo),
+    do: Supervisor.child_spec(Gofer.EctoRepo, shutdown: :brutal_kill)
+
+  defp child(module), do: module
 
   defp start_child?(Gofer.EctoRepo), do: true
   defp start_child?(module), do: Application.fetch_env!(:gofer, to_config_key(module))

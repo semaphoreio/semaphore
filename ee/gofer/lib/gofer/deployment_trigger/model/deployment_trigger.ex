@@ -60,8 +60,8 @@ defmodule Gofer.DeploymentTrigger.Model.DeploymentTrigger do
 
   def changeset(trigger, params) do
     trigger
-    |> Ecto.Changeset.cast(params, @all_fields)
-    |> Ecto.Changeset.validate_required(@required_fields)
+    |> Gofer.Changeset.cast(params, @all_fields)
+    |> Gofer.Changeset.validate_required(@required_fields)
     |> Ecto.Changeset.foreign_key_constraint(:deployment_id)
     |> Ecto.Changeset.foreign_key_constraint(:switch_id)
     |> Ecto.Changeset.unique_constraint(:request_token,

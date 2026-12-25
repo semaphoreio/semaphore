@@ -43,8 +43,8 @@ defmodule Gofer.Deployment.Model.Deployment.EncryptedSecret do
 
   def changeset(metadata, params) do
     metadata
-    |> Ecto.Changeset.cast(params, @all_fields)
-    |> Ecto.Changeset.validate_required(@required_fields)
+    |> Gofer.Changeset.cast(params, @all_fields)
+    |> Gofer.Changeset.validate_required(@required_fields)
     |> validate_payload()
   end
 
@@ -55,10 +55,10 @@ defmodule Gofer.Deployment.Model.Deployment.EncryptedSecret do
   defp validate_payload(changeset = %Ecto.Changeset{valid?: false}), do: changeset
 
   defp validate_payload(changeset, :create),
-    do: Ecto.Changeset.validate_required(changeset, @encrypted_secret_fields)
+    do: Gofer.Changeset.validate_required(changeset, @encrypted_secret_fields)
 
   defp validate_payload(changeset, :update),
-    do: Ecto.Changeset.validate_required(changeset, @encrypted_secret_fields)
+    do: Gofer.Changeset.validate_required(changeset, @encrypted_secret_fields)
 
   defp validate_payload(changeset, :delete),
     do: changeset

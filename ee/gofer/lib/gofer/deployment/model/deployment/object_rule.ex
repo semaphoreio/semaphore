@@ -13,8 +13,8 @@ defmodule Gofer.Deployment.Model.Deployment.ObjectRule do
 
   def changeset(rule, params) do
     rule
-    |> Ecto.Changeset.cast(params, ~w(type match_mode pattern)a)
-    |> Ecto.Changeset.validate_required(~w(type match_mode)a)
+    |> Gofer.Changeset.cast(params, ~w(type match_mode pattern)a)
+    |> Gofer.Changeset.validate_required(~w(type match_mode)a)
     |> validate_pattern()
   end
 
@@ -32,11 +32,11 @@ defmodule Gofer.Deployment.Model.Deployment.ObjectRule do
   end
 
   defp validate_plain_pattern(changeset = %Ecto.Changeset{}),
-    do: Ecto.Changeset.validate_required(changeset, [:pattern])
+    do: Gofer.Changeset.validate_required(changeset, [:pattern])
 
   defp validate_regex_pattern(changeset = %Ecto.Changeset{}) do
     changeset
-    |> Ecto.Changeset.validate_required([:pattern])
+    |> Gofer.Changeset.validate_required([:pattern])
     |> Ecto.Changeset.validate_change(:pattern, &validate_regex/2)
   end
 

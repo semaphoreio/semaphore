@@ -7,7 +7,8 @@ defmodule Gofer.SwitchTrigger.Model.SwitchTrigger do
 
   use Ecto.Schema
 
-  import Ecto.Changeset
+  import Ecto.Changeset, except: [cast: 3, validate_required: 2]
+  import Gofer.Changeset
   alias Gofer.Switch.Model.Switch
 
   @primary_key {:id, :binary_id, autogenerate: false}

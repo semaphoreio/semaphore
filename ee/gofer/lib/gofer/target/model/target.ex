@@ -8,7 +8,8 @@ defmodule Gofer.Target.Model.Target do
 
   use Ecto.Schema
 
-  import Ecto.Changeset
+  import Ecto.Changeset, except: [cast: 3, validate_required: 2]
+  import Gofer.Changeset
   alias Gofer.Switch.Model.Switch
 
   @timestamps_opts type: :naive_datetime_usec

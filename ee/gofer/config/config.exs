@@ -7,7 +7,9 @@ config :grpc,
 
 config :gofer, ecto_repos: [Gofer.EctoRepo]
 
+# queue_interval: milliseconds until a call without a free connection fails
 config :gofer, Gofer.EctoRepo,
+  queue_interval: 1_000,
   migration_timestamps: [type: :naive_datetime_usec],
   loggers: [
     # {Ecto.LogEntry, :log, [:debug]}
