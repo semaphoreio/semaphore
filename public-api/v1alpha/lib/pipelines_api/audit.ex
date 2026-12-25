@@ -44,7 +44,7 @@ defmodule PipelinesAPI.Audit do
       returned_count: returned_count
     }
 
-    Logger.info(payload)
+    log_line(payload)
   end
 
   def log_workflow_rebuild(conn, workflow) when is_map(workflow) do
@@ -113,7 +113,7 @@ defmodule PipelinesAPI.Audit do
   end
 
   defp push_audit_log(event) do
-    Logger.info(stdout_log_payload(event))
+    event |> stdout_log_payload() |> log_line()
 
     if audit_publish_enabled?(event) do
       message = event |> Messages.check!() |> InternalApi.Audit.Event.encode()
@@ -176,6 +176,9 @@ defmodule PipelinesAPI.Audit do
   defp audit_publish_fun_override do
     Application.get_env(:pipelines_api, :audit_publish_fun)
   end
+
+  # sorted, because newer Erlang versions keep the atoms in a map in no fixed order
+  defp log_line(payload), do: payload |> Enum.sort() |> Logger.info()
 
   defp stdout_log_payload(event) do
     resource = enum_value_name(InternalApi.Audit.Event.Resource, event.resource)

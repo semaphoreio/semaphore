@@ -59,6 +59,9 @@ defmodule PipelinesAPI.AuditTest do
     assert log =~ user_id
     assert log =~ org_id
     assert log =~ expected_resource_name
+
+    assert log =~
+             ~s([event: "artifact_operation", medium: "CLI", operation: "Download", operation_id: "", org_id: "#{org_id}", )
   end
 
   test "logs workflow rebuild with front-compatible metadata" do
