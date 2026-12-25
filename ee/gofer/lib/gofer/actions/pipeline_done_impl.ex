@@ -36,11 +36,6 @@ defmodule Gofer.Actions.PipelineDoneImpl do
 
       {:error, message} ->
         {:error, message} |> LT.error("Switch #{switch_id} - Pipeline Done request failure")
-
-      error ->
-        error
-        |> ToTuple.error()
-        |> LT.error("Switch #{switch_id} - Pipeline Done request failure")
     end
   end
 

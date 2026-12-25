@@ -16,7 +16,6 @@ defmodule Gofer.Actions.ListTriggersImpl do
     else
       {:error, msg = "Switch with id " <> _rest} -> {:ok, {:NOT_FOUND, msg}}
       resp = {:error, _e} -> resp
-      error -> {:error, error}
     end
   end
 

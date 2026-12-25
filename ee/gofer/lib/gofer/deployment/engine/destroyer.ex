@@ -11,7 +11,8 @@ defmodule Gofer.Deployment.Engine.Destroyer do
     url: Application.get_env(:gofer, :amqp_url),
     service: "gofer.dt.destroyer",
     exchange: "project_exchange",
-    routing_key: "deleted"
+    routing_key: "deleted",
+    dead_letter_queue: Application.get_env(:gofer, :destroyer_dead_letter_queue, true)
 
   @metric_name "dt.destroyer.duration"
   @log_prefix "[dt_destroyer] "

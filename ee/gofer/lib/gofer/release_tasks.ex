@@ -33,7 +33,7 @@ defmodule Gofer.ReleaseTasks do
 
   defp create_repos do
     IO.puts("Creating repos..")
-    Enum.each(@repos, fn repo -> repo.__adapter__.storage_up(repo.config) end)
+    Enum.each(@repos, fn repo -> repo.__adapter__().storage_up(repo.config()) end)
   end
 
   defp start_repos do
@@ -51,14 +51,14 @@ defmodule Gofer.ReleaseTasks do
   end
 
   defp run_migrations_for(repo) do
-    app = Keyword.get(repo.config, :otp_app)
+    app = Keyword.get(repo.config(), :otp_app)
     IO.puts("Running migrations for #{app}")
     migrations_path = priv_path_for(repo, "migrations")
     Ecto.Migrator.run(repo, migrations_path, :up, all: true)
   end
 
   defp priv_path_for(repo, filename) do
-    app = Keyword.get(repo.config, :otp_app)
+    app = Keyword.get(repo.config(), :otp_app)
 
     repo_underscore =
       repo

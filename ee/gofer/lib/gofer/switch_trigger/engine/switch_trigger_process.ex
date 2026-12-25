@@ -24,7 +24,6 @@ defmodule Gofer.SwitchTrigger.Engine.SwitchTriggerProcess do
       {:error, {:switch_trigger_id_exists, _e}} -> schedule_job_and_respond_ok(id)
       # something went wrong
       {:error, e} -> {:stop, e}
-      error -> {:stop, error}
     end
   end
 

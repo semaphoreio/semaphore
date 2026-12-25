@@ -151,7 +151,6 @@ defmodule Gofer.Actions.CreateImpl do
       {:ok, switch} -> {:ok, switch}
       {:error, {:switch_id_exists, id}} -> SwitchQueries.get_by_id(id)
       {:error, e} -> {:error, e}
-      error -> {:error, error}
     end
   end
 
@@ -161,7 +160,6 @@ defmodule Gofer.Actions.CreateImpl do
         {:ok, _target} -> {:cont, {:ok, "Target insert successfull"}}
         {:error, {:target_exists, _e}} -> {:cont, {:ok, "Target insert successfull"}}
         {:error, e} -> {:halt, {:error, e}}
-        error -> {:halt, {:error, error}}
       end
     end)
   end

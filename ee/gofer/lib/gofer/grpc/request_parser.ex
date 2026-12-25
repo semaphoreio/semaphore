@@ -49,7 +49,6 @@ defmodule Gofer.Grpc.RequestParser do
       {:ok, request_map}
     else
       {:triggered_by_set, false} -> {:error, "Field triggered_by can not be empty."}
-      e -> {:error, e}
     end
   end
 
@@ -70,9 +69,6 @@ defmodule Gofer.Grpc.RequestParser do
       {:page_size_valid, false} ->
         {:error,
          "Page_size parameter must be integer greater or equal to 1 and lesser than #{@max_resp_elements}."}
-
-      e ->
-        {:error, e}
     end
   end
 

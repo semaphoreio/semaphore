@@ -37,11 +37,7 @@ defmodule Gofer.Actions.DescribeImpl do
         target_desc = maybe_enrich_with_deployment(target_desc, dt_descriptions)
         {:cont, {:ok, results ++ [target_desc]}}
       else
-        {:error, e} ->
-          {:halt, {:error, e}}
-
-        error ->
-          {:halt, {:error, error}}
+        {:error, e} -> {:halt, {:error, e}}
       end
     end)
   end
@@ -60,9 +56,6 @@ defmodule Gofer.Actions.DescribeImpl do
            TTQueries.get_last_n_triggers_for_target(switch_id, target.name, triggers_no),
          target_desc <- Map.put(target, :trigger_events, target_triggers) do
       {:ok, target_desc}
-    else
-      resp = {:error, _e} -> resp
-      error -> {:error, error}
     end
   end
 

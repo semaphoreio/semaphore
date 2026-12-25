@@ -44,17 +44,17 @@ defmodule Gofer.Deployment.Engine.Worker do
         {:stop, :normal, state}
 
       {:error, reason = :already_synced} ->
-        Logger.warn("deployment secret already synced")
+        Logger.warning("deployment secret already synced")
 
         {:stop, {:shutdown, reason}, state}
 
       {:error, reason = :not_found} ->
-        Logger.warn("deployment not found")
+        Logger.warning("deployment not found")
 
         {:stop, {:shutdown, reason}, state}
 
       {:error, reason = :ttl_exceeded} ->
-        Logger.warn("deployment secret sync TTL exceeded")
+        Logger.warning("deployment secret sync TTL exceeded")
         Watchman.increment("Gofer.deployments.engine.unsynced")
 
         {:stop, {:shutdown, reason}, state}

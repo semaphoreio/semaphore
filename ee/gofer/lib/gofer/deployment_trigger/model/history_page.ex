@@ -280,8 +280,6 @@ defmodule Gofer.DeploymentTrigger.Model.HistoryPage do
     end
   end
 
-  defp regex_compilable?(_), do: false
-
   defp regex_safe?(string) do
     not Regex.match?(@unsafe_regex_patterns, string)
   end

@@ -52,10 +52,7 @@ defmodule Gofer.Deployment.Guardian do
     metadata = metadata_from(deployment, switch, triggerer)
 
     cond do
-      is_nil(triggerer) or triggerer == "" -> {:error, {:BANNED_SUBJECT, metadata}}
       deployment.cordoned -> {:error, {:CORDONED_TARGET, metadata}}
-      deployment.state == :SYNCING -> {:error, {:SYNCING_TARGET, metadata}}
-      deployment.result == :FAILURE -> {:error, {:CORRUPTED_TARGET, metadata}}
       not object_rules_apply?(obj_rules, switch, opts) -> {:error, {:BANNED_OBJECT, metadata}}
       not subject_rules_apply?(sub_rules, subject, opts) -> {:error, {:BANNED_SUBJECT, metadata}}
       true -> {:ok, metadata}
