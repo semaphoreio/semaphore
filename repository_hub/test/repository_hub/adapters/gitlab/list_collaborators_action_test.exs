@@ -27,7 +27,7 @@ defmodule RepositoryHub.Server.GitLab.ListCollaboratorsActionTest do
 
       assert {:ok, %ListCollaboratorsResponse{} = response} = ListCollaboratorsAction.execute(adapter, request, nil)
 
-      assert length(response.collaborators) > 0
+      assert response.collaborators != []
       collaborator = hd(response.collaborators)
       assert collaborator.login != nil
       assert collaborator.permission != nil

@@ -27,7 +27,7 @@ defmodule RepositoryHub.Server.GitLab.ListAccessibleRepositoriesActionTest do
       assert {:ok, %ListAccessibleRepositoriesResponse{} = response} =
                ListAccessibleRepositoriesAction.execute(adapter, request)
 
-      assert length(response.repositories) > 0
+      assert response.repositories != []
       repository = hd(response.repositories)
       assert repository.name != nil
       assert repository.url != nil

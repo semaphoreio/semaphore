@@ -37,7 +37,7 @@ defmodule RepositoryHub.MixProject do
   defp deps do
     [
       {:ecto_sql, "~> 3.0"},
-      {:credo, "~> 1.5", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:postgrex, ">= 0.0.0"},
       {:grpc, "0.9.0", github: "elixir-grpc/grpc"},
       {:cowlib, "~> 2.16.1", override: true},
@@ -51,7 +51,7 @@ defmodule RepositoryHub.MixProject do
       {:mock, "~> 0.3.7", only: [:test]},
       {:junit_formatter, "~> 3.1", only: [:test]},
       {:tentacat, github: "radwo/tentacat", branch: "rw/etag"},
-      {:mix_test_watch, "~> 1.0", only: [:dev, :test], runtime: false},
+      {:mix_test_watch, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ex_unit_notifier, "~> 1.2", only: :test},
       {:dialyxir, "~> 1.0", only: [:dev, :test], runtime: false},
       {:scrivener_ecto, "~> 2.0"},
