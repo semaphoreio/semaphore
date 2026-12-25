@@ -24,13 +24,10 @@ defmodule DefinitionValidator.Mixfile do
 
   defp deps do
     [
-      {:poison, "~> 5.0"},
-      {:httpoison, "~> 2.0"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:mix_test_watch, "~> 1.0", only: :dev, runtime: false},
       {:yaml_elixir, "~> 2.9"},
       {:spec, path: "../spec"},
-      {:util, github: "renderedtext/elixir-util"},
     ]
   end
 end
