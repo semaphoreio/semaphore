@@ -185,6 +185,25 @@ defmodule Rbac.Okta.Saml.SignedResponsesTest do
       end
     end
 
+    test "a document type in a file, also when the signature is good" do
+      signed = SignedResponse.xml()
+
+      for id <- [
+            ~s(SYSTEM "none.dtd"),
+            ~s(SYSTEM "/none/none.dtd"),
+            ~s(SYSTEM "file:///none/none.dtd"),
+            ~s(SYSTEM "https://localhost/none.dtd"),
+            ~s(PUBLIC "none" "none.dtd")
+          ] do
+        assert {id, refused?("<!DOCTYPE Response #{id}>" <> signed)} == {id, true}
+      end
+
+      # a web address and an empty one are ignored
+      for id <- [~s(SYSTEM "http://localhost:1/none.dtd"), ~s(SYSTEM "")] do
+        assert {id, refused?("<!DOCTYPE Response #{id}>" <> signed)} == {id, false}
+      end
+    end
+
     test "entities, and text that isn't XML" do
       signed = SignedResponse.xml()
 

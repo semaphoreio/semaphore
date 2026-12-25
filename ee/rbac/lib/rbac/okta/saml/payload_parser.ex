@@ -29,7 +29,18 @@ defmodule Rbac.Okta.Saml.PayloadParser do
   end
 
   defp decode_payload(payload) do
-    xml = :esaml_binding.decode_response("", payload)
+    options = [
+      namespace_conformant: true,
+      fetch_external_DTD: true,
+      fetch_fun: &refuse_external_file/2
+    ]
+
+    {xml, _rest} =
+      payload
+      |> :base64.decode()
+      |> unzip()
+      |> :binary.bin_to_list()
+      |> :xmerl_scan.string(options)
 
     {:ok, xml}
   rescue
@@ -40,6 +51,24 @@ defmodule Rbac.Okta.Saml.PayloadParser do
 
     :exit, e ->
       {:error, :invalid_xml, e}
+  end
+
+  defp unzip(data) do
+    :zlib.unzip(data)
+  rescue
+    _ -> data
+  end
+
+  # A response whose document type is in a file is refused, and the file is never opened.
+  # By default the parser would ignore the document type and accept the response.
+  defp refuse_external_file(id, state) do
+    uri = elem(id, tuple_size(id) - 1)
+
+    case :filename.split(uri) do
+      [] -> {:ok, :not_fetched, state}
+      [~c"http:" | _] -> {:ok, :not_fetched, state}
+      _ -> exit({:fatal, {:external_document_type, uri}})
+    end
   end
 
   defp construct_attributes_map(attributes) do
