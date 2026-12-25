@@ -17,12 +17,6 @@ defmodule PipelinesAPI.Application do
 
     children =
       [
-        # The web server checks the length of a header and of the request line only when one
-        # read doesn't bring all of it, so the size of a read decides what is refused.
-        {Plug.Cowboy,
-         scheme: :http,
-         plug: PipelinesAPI.Router,
-         options: [port: 4004, transport_options: [socket_opts: [buffer: 1460]]]},
         %{
           id: :feature_provider_cache,
           start: {Cachex, :start_link, [:feature_provider_cache, []]}
@@ -31,12 +25,25 @@ defmodule PipelinesAPI.Application do
           id: :project_api_cache,
           start: {Cachex, :start_link, [:project_api_cache, []]}
         }
-      ] ++ maybe_feature_provider_invalidator() ++ if on_prem?, do: [provider], else: []
+      ] ++
+        maybe_feature_provider_invalidator() ++
+        if(on_prem?, do: [provider], else: []) ++
+        [web_server()]
 
     # See http://elixir-lang.org/docs/stable/elixir/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: PipelinesAPI.Supervisor]
     Supervisor.start_link(children, opts)
+  end
+
+  # Starts last, so it stops first. A request that comes in without the caches is refused.
+  # The server checks the length of a header and of the request line only when one read doesn't
+  # bring all of it, so the size of a read decides what is refused.
+  defp web_server do
+    {Plug.Cowboy,
+     scheme: :http,
+     plug: PipelinesAPI.Router,
+     options: [port: 4004, transport_options: [socket_opts: [buffer: 1460]]]}
   end
 
   # They write lines for each connection and call. A connection that fails is an error of the
