@@ -63,20 +63,19 @@ defmodule Secrethub.LevelGen.Mapper do
         struct!(
           API.Secret,
           [
-            metadata:
-              %API.Secret.Metadata{
-                id: secret.id,
-                name: secret.name,
-                description: unquote(encode_description_code),
-                org_id: secret.org_id,
-                level: unquote(level),
-                created_by: secret.created_by,
-                updated_by: secret.updated_by,
-                last_checkout: secret.used_by && encode(secret.used_by),
-                created_at: secret.inserted_at && encode(secret.inserted_at),
-                updated_at: secret.updated_at && encode(secret.updated_at),
-                checkout_at: secret.used_at && encode(secret.used_at)
-              },
+            metadata: %API.Secret.Metadata{
+              id: secret.id,
+              name: secret.name,
+              description: unquote(encode_description_code),
+              org_id: secret.org_id,
+              level: unquote(level),
+              created_by: secret.created_by,
+              updated_by: secret.updated_by,
+              last_checkout: secret.used_by && encode(secret.used_by),
+              created_at: secret.inserted_at && encode(secret.inserted_at),
+              updated_at: secret.updated_at && encode(secret.updated_at),
+              checkout_at: secret.used_at && encode(secret.used_at)
+            },
             data: secret.content && encode(secret.content)
           ] ++
             unquote(level_config_code)

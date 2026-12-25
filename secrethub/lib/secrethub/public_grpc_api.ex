@@ -212,15 +212,14 @@ defmodule Secrethub.PublicGrpcApi do
     content = secret.content
 
     %Secret{
-      metadata:
-        %Secret.Metadata{
-          id: secret.id,
-          name: secret.name,
-          create_time: unix_timestamp(secret.inserted_at),
-          update_time: unix_timestamp(secret.updated_at),
-          checkout_at: unix_timestamp(secret.used_at),
-          content_included: render_content
-        },
+      metadata: %Secret.Metadata{
+        id: secret.id,
+        name: secret.name,
+        create_time: unix_timestamp(secret.inserted_at),
+        update_time: unix_timestamp(secret.updated_at),
+        checkout_at: unix_timestamp(secret.used_at),
+        content_included: render_content
+      },
       data: serialize_data(content, render_content),
       org_config: org_config
     }

@@ -10,16 +10,15 @@ defmodule Secrethub.ProjectSecrets.PublicAPIMapper do
 
   def encode(secret = %Secret{}, render_content) do
     %API.Secret{
-      metadata:
-        %API.Secret.Metadata{
-          id: secret.id,
-          name: secret.name,
-          create_time: secret.inserted_at && encode(secret.inserted_at),
-          update_time: secret.updated_at && encode(secret.updated_at),
-          checkout_at: secret.used_at && encode(secret.used_at),
-          project_id_or_name: secret.project_id,
-          content_included: render_content
-        },
+      metadata: %API.Secret.Metadata{
+        id: secret.id,
+        name: secret.name,
+        create_time: secret.inserted_at && encode(secret.inserted_at),
+        update_time: secret.updated_at && encode(secret.updated_at),
+        checkout_at: secret.used_at && encode(secret.used_at),
+        project_id_or_name: secret.project_id,
+        content_included: render_content
+      },
       data: secret.content && encode(secret.content, render_content)
     }
   end
