@@ -49,6 +49,20 @@ defmodule PipelinesAPI.LoghubClient.Test do
       assert {:error, {:not_found, "Logs not found"}} = LoghubClient.get_log_events(@job_id)
     end
 
+    # 20 MB arrive in 1200 pieces, which must not be copied again for each new one.
+    test "a large log arrives whole and in a few seconds" do
+      events = List.duplicate(String.duplicate("log line ", 100), 22_000)
+
+      GrpcMock.stub(LoghubMock, :get_log_events, fn _, _ ->
+        %InternalApi.Loghub.GetLogEventsResponse{status: ok(), events: events, final: true}
+      end)
+
+      {time, result} = :timer.tc(fn -> LoghubClient.get_log_events(@job_id) end)
+
+      assert {:ok, ^events} = result
+      assert time < 10_000_000
+    end
+
     test "when loghub throws" do
       GrpcMock.stub(LoghubMock, :get_log_events, fn _, _ ->
         raise "oops"

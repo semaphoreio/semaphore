@@ -10,8 +10,7 @@ defmodule PipelinesAPI.Grpc.Connection do
 
   @behaviour GRPC.Client.Interceptor
 
-  alias GRPC.Client.Adapters.Mint
-  alias PipelinesAPI.Grpc.Messages
+  alias PipelinesAPI.Grpc.{Adapter, Messages}
 
   # A service that doesn't accept connections is tried again until this time is over. It is
   # longer than the 5 seconds after which a call without a limit of its own is stopped.
@@ -31,7 +30,7 @@ defmodule PipelinesAPI.Grpc.Connection do
     [host, port] = String.split(endpoint, ":")
 
     channel = %GRPC.Channel{
-      adapter: Mint,
+      adapter: Adapter,
       scheme: "http",
       host: host,
       port: String.to_integer(port)
@@ -100,7 +99,7 @@ defmodule PipelinesAPI.Grpc.Connection do
       {:ok, channel} ->
         send(caller, {self(), {:ok, channel}})
         wait_for_end(monitor)
-        Mint.disconnect(channel)
+        Adapter.disconnect(channel)
 
       error ->
         send(caller, {self(), error})
@@ -120,7 +119,7 @@ defmodule PipelinesAPI.Grpc.Connection do
   # The adapter itself must not retry: it would also replace a connection that was dropped, and
   # the call that was sent in between would wait for its whole timeout.
   defp open(channel, deadline, monitor) do
-    case Mint.connect(channel, transport_opts: [timeout: max(deadline - now(), 1)]) do
+    case Adapter.connect(channel, transport_opts: [timeout: max(deadline - now(), 1)]) do
       {:ok, channel} ->
         {:ok, channel}
 
