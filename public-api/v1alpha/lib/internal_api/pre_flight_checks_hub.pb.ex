@@ -36,10 +36,10 @@ defmodule InternalApi.PreFlightChecksHub.OrganizationPFC do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:commands, 1, repeated: true, type: :string)
-  field(:secrets, 2, repeated: true, type: :string)
+  field(:commands, 1, repeated: true, type: :bytes)
+  field(:secrets, 2, repeated: true, type: :bytes)
   field(:agent, 3, type: InternalApi.PreFlightChecksHub.Agent)
-  field(:requester_id, 4, type: :string, json_name: "requesterId")
+  field(:requester_id, 4, type: :bytes, json_name: "requesterId")
   field(:created_at, 5, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:updated_at, 6, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
 end
@@ -52,9 +52,9 @@ defmodule InternalApi.PreFlightChecksHub.ProjectPFC do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:commands, 1, repeated: true, type: :string)
-  field(:secrets, 2, repeated: true, type: :string)
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
+  field(:commands, 1, repeated: true, type: :bytes)
+  field(:secrets, 2, repeated: true, type: :bytes)
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
   field(:created_at, 4, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:updated_at, 5, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
   field(:agent, 6, type: InternalApi.PreFlightChecksHub.Agent)
@@ -68,8 +68,8 @@ defmodule InternalApi.PreFlightChecksHub.Agent do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:machine_type, 1, type: :string, json_name: "machineType")
-  field(:os_image, 2, type: :string, json_name: "osImage")
+  field(:machine_type, 1, type: :bytes, json_name: "machineType")
+  field(:os_image, 2, type: :bytes, json_name: "osImage")
 end
 
 defmodule InternalApi.PreFlightChecksHub.DescribeRequest do
@@ -81,8 +81,8 @@ defmodule InternalApi.PreFlightChecksHub.DescribeRequest do
     syntax: :proto3
 
   field(:level, 1, type: InternalApi.PreFlightChecksHub.PFCLevel, enum: true)
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
-  field(:project_id, 3, type: :string, json_name: "projectId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.PreFlightChecksHub.DescribeResponse do
@@ -110,9 +110,9 @@ defmodule InternalApi.PreFlightChecksHub.ApplyRequest do
     syntax: :proto3
 
   field(:level, 1, type: InternalApi.PreFlightChecksHub.PFCLevel, enum: true)
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
-  field(:project_id, 3, type: :string, json_name: "projectId")
-  field(:requester_id, 4, type: :string, json_name: "requesterId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+  field(:requester_id, 4, type: :bytes, json_name: "requesterId")
 
   field(:pre_flight_checks, 5,
     type: InternalApi.PreFlightChecksHub.PreFlightChecks,
@@ -145,9 +145,9 @@ defmodule InternalApi.PreFlightChecksHub.DestroyRequest do
     syntax: :proto3
 
   field(:level, 1, type: InternalApi.PreFlightChecksHub.PFCLevel, enum: true)
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
-  field(:project_id, 3, type: :string, json_name: "projectId")
-  field(:requester_id, 4, type: :string, json_name: "requesterId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+  field(:requester_id, 4, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.PreFlightChecksHub.DestroyResponse do

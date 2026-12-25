@@ -5,9 +5,12 @@ defmodule PipelinesAPI.Application do
 
   use Application
 
+  require Logger
+
   alias PipelinesAPI.Util.Config
 
   def start(_type, _args) do
+    quiet_libraries()
     "K8S_NAMESPACE" |> Config.set_watchman_prefix("ppl-api") |> Config.restart_app()
 
     provider = Application.fetch_env!(:pipelines_api, :feature_provider)
@@ -31,6 +34,13 @@ defmodule PipelinesAPI.Application do
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: PipelinesAPI.Supervisor]
     Supervisor.start_link(children, opts)
+  end
+
+  # They write lines for each connection and call. A connection that fails is an error of the
+  # call, and logged there.
+  defp quiet_libraries do
+    Logger.put_application_level(:grpc, :info)
+    Logger.put_module_level(GRPC.Client.Adapters.Mint.ConnectionProcess, :none)
   end
 
   defp maybe_feature_provider_invalidator do

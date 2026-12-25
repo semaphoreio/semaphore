@@ -20,5 +20,5 @@ defmodule InternalApi.ResponseStatus do
     syntax: :proto3
 
   field(:code, 1, type: InternalApi.ResponseStatus.Code, enum: true)
-  field(:message, 2, type: :string)
+  field(:message, 2, type: :bytes)
 end

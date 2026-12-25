@@ -287,10 +287,10 @@ defmodule InternalApi.Plumber.ScheduleRequest.Repo do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:owner, 1, type: :string)
-  field(:repo_name, 2, type: :string, json_name: "repoName")
-  field(:branch_name, 4, type: :string, json_name: "branchName")
-  field(:commit_sha, 5, type: :string, json_name: "commitSha")
+  field(:owner, 1, type: :bytes)
+  field(:repo_name, 2, type: :bytes, json_name: "repoName")
+  field(:branch_name, 4, type: :bytes, json_name: "branchName")
+  field(:commit_sha, 5, type: :bytes, json_name: "commitSha")
 end
 
 defmodule InternalApi.Plumber.ScheduleRequest.Auth do
@@ -301,9 +301,9 @@ defmodule InternalApi.Plumber.ScheduleRequest.Auth do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:client_id, 1, type: :string, json_name: "clientId")
-  field(:client_secret, 2, type: :string, json_name: "clientSecret")
-  field(:access_token, 3, type: :string, json_name: "accessToken")
+  field(:client_id, 1, type: :bytes, json_name: "clientId")
+  field(:client_secret, 2, type: :bytes, json_name: "clientSecret")
+  field(:access_token, 3, type: :bytes, json_name: "accessToken")
 end
 
 defmodule InternalApi.Plumber.ScheduleRequest do
@@ -317,12 +317,12 @@ defmodule InternalApi.Plumber.ScheduleRequest do
   field(:service, 2, type: InternalApi.Plumber.ScheduleRequest.ServiceType, enum: true)
   field(:repo, 3, type: InternalApi.Plumber.ScheduleRequest.Repo)
   field(:auth, 4, type: InternalApi.Plumber.ScheduleRequest.Auth)
-  field(:project_id, 6, type: :string, json_name: "projectId")
-  field(:branch_id, 7, type: :string, json_name: "branchId")
-  field(:hook_id, 8, type: :string, json_name: "hookId")
-  field(:request_token, 9, type: :string, json_name: "requestToken")
-  field(:snapshot_id, 10, type: :string, json_name: "snapshotId")
-  field(:definition_file, 11, type: :string, json_name: "definitionFile")
+  field(:project_id, 6, type: :bytes, json_name: "projectId")
+  field(:branch_id, 7, type: :bytes, json_name: "branchId")
+  field(:hook_id, 8, type: :bytes, json_name: "hookId")
+  field(:request_token, 9, type: :bytes, json_name: "requestToken")
+  field(:snapshot_id, 10, type: :bytes, json_name: "snapshotId")
+  field(:definition_file, 11, type: :bytes, json_name: "definitionFile")
 end
 
 defmodule InternalApi.Plumber.ScheduleResponse do
@@ -338,7 +338,7 @@ defmodule InternalApi.Plumber.ScheduleResponse do
     json_name: "responseStatus"
   )
 
-  field(:ppl_id, 2, type: :string, json_name: "pplId")
+  field(:ppl_id, 2, type: :bytes, json_name: "pplId")
 end
 
 defmodule InternalApi.Plumber.DescribeRequest do
@@ -349,7 +349,7 @@ defmodule InternalApi.Plumber.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:ppl_id, 1, type: :string, json_name: "pplId")
+  field(:ppl_id, 1, type: :bytes, json_name: "pplId")
   field(:detailed, 2, type: :bool)
 end
 
@@ -378,11 +378,11 @@ defmodule InternalApi.Plumber.Block.Job do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
+  field(:name, 1, type: :bytes)
   field(:index, 2, type: :uint32)
-  field(:job_id, 3, type: :string, json_name: "jobId")
-  field(:status, 4, type: :string)
-  field(:result, 5, type: :string)
+  field(:job_id, 3, type: :bytes, json_name: "jobId")
+  field(:status, 4, type: :bytes)
+  field(:result, 5, type: :bytes)
 end
 
 defmodule InternalApi.Plumber.Block do
@@ -393,9 +393,9 @@ defmodule InternalApi.Plumber.Block do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:block_id, 1, type: :string, json_name: "blockId")
-  field(:name, 2, type: :string)
-  field(:build_req_id, 3, type: :string, json_name: "buildReqId")
+  field(:block_id, 1, type: :bytes, json_name: "blockId")
+  field(:name, 2, type: :bytes)
+  field(:build_req_id, 3, type: :bytes, json_name: "buildReqId")
   field(:state, 4, type: InternalApi.Plumber.Block.State, enum: true)
   field(:result, 5, type: InternalApi.Plumber.Block.Result, enum: true)
 
@@ -405,7 +405,7 @@ defmodule InternalApi.Plumber.Block do
     enum: true
   )
 
-  field(:error_description, 7, type: :string, json_name: "errorDescription")
+  field(:error_description, 7, type: :bytes, json_name: "errorDescription")
   field(:jobs, 8, repeated: true, type: InternalApi.Plumber.Block.Job)
 end
 
@@ -417,7 +417,7 @@ defmodule InternalApi.Plumber.DescribeManyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:ppl_ids, 1, repeated: true, type: :string, json_name: "pplIds")
+  field(:ppl_ids, 1, repeated: true, type: :bytes, json_name: "pplIds")
 end
 
 defmodule InternalApi.Plumber.DescribeManyResponse do
@@ -444,7 +444,7 @@ defmodule InternalApi.Plumber.DescribeTopologyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:ppl_id, 1, type: :string, json_name: "pplId")
+  field(:ppl_id, 1, type: :bytes, json_name: "pplId")
 end
 
 defmodule InternalApi.Plumber.DescribeTopologyResponse.Block do
@@ -455,9 +455,9 @@ defmodule InternalApi.Plumber.DescribeTopologyResponse.Block do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:jobs, 2, repeated: true, type: :string)
-  field(:dependencies, 3, repeated: true, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:jobs, 2, repeated: true, type: :bytes)
+  field(:dependencies, 3, repeated: true, type: :bytes)
 end
 
 defmodule InternalApi.Plumber.DescribeTopologyResponse.AfterPipeline do
@@ -468,7 +468,7 @@ defmodule InternalApi.Plumber.DescribeTopologyResponse.AfterPipeline do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:jobs, 1, repeated: true, type: :string)
+  field(:jobs, 1, repeated: true, type: :bytes)
 end
 
 defmodule InternalApi.Plumber.DescribeTopologyResponse do
@@ -496,8 +496,8 @@ defmodule InternalApi.Plumber.TerminateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:ppl_id, 1, type: :string, json_name: "pplId")
-  field(:requester_id, 2, type: :string, json_name: "requesterId")
+  field(:ppl_id, 1, type: :bytes, json_name: "pplId")
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.Plumber.TerminateResponse do
@@ -524,8 +524,8 @@ defmodule InternalApi.Plumber.ListQueuesRequest do
 
   field(:page, 1, type: :int32)
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:project_id, 3, type: :string, json_name: "projectId")
-  field(:organization_id, 4, type: :string, json_name: "organizationId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+  field(:organization_id, 4, type: :bytes, json_name: "organizationId")
 
   field(:queue_types, 5,
     repeated: true,
@@ -565,8 +565,8 @@ defmodule InternalApi.Plumber.ListGroupedRequest do
 
   field(:page, 1, type: :int32)
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:project_id, 3, type: :string, json_name: "projectId")
-  field(:organization_id, 4, type: :string, json_name: "organizationId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+  field(:organization_id, 4, type: :bytes, json_name: "organizationId")
 
   field(:queue_type, 5,
     repeated: true,
@@ -605,17 +605,17 @@ defmodule InternalApi.Plumber.ListKeysetRequest do
     syntax: :proto3
 
   field(:page_size, 1, type: :int32, json_name: "pageSize")
-  field(:page_token, 2, type: :string, json_name: "pageToken")
+  field(:page_token, 2, type: :bytes, json_name: "pageToken")
   field(:order, 3, type: InternalApi.Plumber.ListKeysetRequest.Order, enum: true)
   field(:direction, 4, type: InternalApi.Plumber.ListKeysetRequest.Direction, enum: true)
-  field(:project_id, 5, type: :string, json_name: "projectId")
-  field(:yml_file_path, 6, type: :string, json_name: "ymlFilePath")
-  field(:wf_id, 7, type: :string, json_name: "wfId")
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
+  field(:yml_file_path, 6, type: :bytes, json_name: "ymlFilePath")
+  field(:wf_id, 7, type: :bytes, json_name: "wfId")
   field(:created_before, 8, type: Google.Protobuf.Timestamp, json_name: "createdBefore")
   field(:created_after, 9, type: Google.Protobuf.Timestamp, json_name: "createdAfter")
   field(:done_before, 10, type: Google.Protobuf.Timestamp, json_name: "doneBefore")
   field(:done_after, 11, type: Google.Protobuf.Timestamp, json_name: "doneAfter")
-  field(:label, 12, type: :string)
+  field(:label, 12, type: :bytes)
 
   field(:git_ref_types, 13,
     repeated: true,
@@ -624,9 +624,9 @@ defmodule InternalApi.Plumber.ListKeysetRequest do
     enum: true
   )
 
-  field(:queue_id, 14, type: :string, json_name: "queueId")
-  field(:pr_head_branch, 15, type: :string, json_name: "prHeadBranch")
-  field(:pr_target_branch, 16, type: :string, json_name: "prTargetBranch")
+  field(:queue_id, 14, type: :bytes, json_name: "queueId")
+  field(:pr_head_branch, 15, type: :bytes, json_name: "prHeadBranch")
+  field(:pr_target_branch, 16, type: :bytes, json_name: "prTargetBranch")
 end
 
 defmodule InternalApi.Plumber.ListKeysetResponse do
@@ -638,8 +638,8 @@ defmodule InternalApi.Plumber.ListKeysetResponse do
     syntax: :proto3
 
   field(:pipelines, 1, repeated: true, type: InternalApi.Plumber.Pipeline)
-  field(:next_page_token, 2, type: :string, json_name: "nextPageToken")
-  field(:previous_page_token, 3, type: :string, json_name: "previousPageToken")
+  field(:next_page_token, 2, type: :bytes, json_name: "nextPageToken")
+  field(:previous_page_token, 3, type: :bytes, json_name: "previousPageToken")
 end
 
 defmodule InternalApi.Plumber.ListRequest do
@@ -650,17 +650,17 @@ defmodule InternalApi.Plumber.ListRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:branch_name, 2, type: :string, json_name: "branchName")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:branch_name, 2, type: :bytes, json_name: "branchName")
   field(:page, 3, type: :int32)
   field(:page_size, 4, type: :int32, json_name: "pageSize")
-  field(:yml_file_path, 5, type: :string, json_name: "ymlFilePath")
-  field(:wf_id, 6, type: :string, json_name: "wfId")
+  field(:yml_file_path, 5, type: :bytes, json_name: "ymlFilePath")
+  field(:wf_id, 6, type: :bytes, json_name: "wfId")
   field(:created_before, 7, type: Google.Protobuf.Timestamp, json_name: "createdBefore")
   field(:created_after, 8, type: Google.Protobuf.Timestamp, json_name: "createdAfter")
   field(:done_before, 9, type: Google.Protobuf.Timestamp, json_name: "doneBefore")
   field(:done_after, 10, type: Google.Protobuf.Timestamp, json_name: "doneAfter")
-  field(:label, 11, type: :string)
+  field(:label, 11, type: :bytes)
 
   field(:git_ref_types, 12,
     repeated: true,
@@ -669,9 +669,9 @@ defmodule InternalApi.Plumber.ListRequest do
     enum: true
   )
 
-  field(:queue_id, 13, type: :string, json_name: "queueId")
-  field(:pr_head_branch, 14, type: :string, json_name: "prHeadBranch")
-  field(:pr_target_branch, 15, type: :string, json_name: "prTargetBranch")
+  field(:queue_id, 13, type: :bytes, json_name: "queueId")
+  field(:pr_head_branch, 14, type: :bytes, json_name: "prHeadBranch")
+  field(:pr_target_branch, 15, type: :bytes, json_name: "prTargetBranch")
 end
 
 defmodule InternalApi.Plumber.ListResponse do
@@ -702,11 +702,11 @@ defmodule InternalApi.Plumber.Queue do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:queue_id, 1, type: :string, json_name: "queueId")
-  field(:name, 2, type: :string)
-  field(:scope, 3, type: :string)
-  field(:project_id, 4, type: :string, json_name: "projectId")
-  field(:organization_id, 5, type: :string, json_name: "organizationId")
+  field(:queue_id, 1, type: :bytes, json_name: "queueId")
+  field(:name, 2, type: :bytes)
+  field(:scope, 3, type: :bytes)
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:organization_id, 5, type: :bytes, json_name: "organizationId")
   field(:type, 6, type: InternalApi.Plumber.QueueType, enum: true)
 end
 
@@ -718,11 +718,11 @@ defmodule InternalApi.Plumber.Pipeline do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:ppl_id, 1, type: :string, json_name: "pplId")
-  field(:name, 2, type: :string)
-  field(:project_id, 3, type: :string, json_name: "projectId")
-  field(:branch_name, 4, type: :string, json_name: "branchName")
-  field(:commit_sha, 5, type: :string, json_name: "commitSha")
+  field(:ppl_id, 1, type: :bytes, json_name: "pplId")
+  field(:name, 2, type: :bytes)
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+  field(:branch_name, 4, type: :bytes, json_name: "branchName")
+  field(:commit_sha, 5, type: :bytes, json_name: "commitSha")
   field(:created_at, 6, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:pending_at, 7, type: Google.Protobuf.Timestamp, json_name: "pendingAt")
   field(:queuing_at, 8, type: Google.Protobuf.Timestamp, json_name: "queuingAt")
@@ -738,25 +738,25 @@ defmodule InternalApi.Plumber.Pipeline do
     enum: true
   )
 
-  field(:terminate_request, 15, type: :string, json_name: "terminateRequest")
-  field(:hook_id, 16, type: :string, json_name: "hookId")
-  field(:branch_id, 17, type: :string, json_name: "branchId")
-  field(:error_description, 18, type: :string, json_name: "errorDescription")
-  field(:switch_id, 19, type: :string, json_name: "switchId")
-  field(:working_directory, 20, type: :string, json_name: "workingDirectory")
-  field(:yaml_file_name, 21, type: :string, json_name: "yamlFileName")
-  field(:terminated_by, 22, type: :string, json_name: "terminatedBy")
-  field(:wf_id, 23, type: :string, json_name: "wfId")
-  field(:snapshot_id, 24, type: :string, json_name: "snapshotId")
+  field(:terminate_request, 15, type: :bytes, json_name: "terminateRequest")
+  field(:hook_id, 16, type: :bytes, json_name: "hookId")
+  field(:branch_id, 17, type: :bytes, json_name: "branchId")
+  field(:error_description, 18, type: :bytes, json_name: "errorDescription")
+  field(:switch_id, 19, type: :bytes, json_name: "switchId")
+  field(:working_directory, 20, type: :bytes, json_name: "workingDirectory")
+  field(:yaml_file_name, 21, type: :bytes, json_name: "yamlFileName")
+  field(:terminated_by, 22, type: :bytes, json_name: "terminatedBy")
+  field(:wf_id, 23, type: :bytes, json_name: "wfId")
+  field(:snapshot_id, 24, type: :bytes, json_name: "snapshotId")
   field(:queue, 25, type: InternalApi.Plumber.Queue)
-  field(:promotion_of, 26, type: :string, json_name: "promotionOf")
-  field(:partial_rerun_of, 27, type: :string, json_name: "partialRerunOf")
-  field(:commit_message, 28, type: :string, json_name: "commitMessage")
-  field(:partially_rerun_by, 29, type: :string, json_name: "partiallyRerunBy")
-  field(:compile_task_id, 30, type: :string, json_name: "compileTaskId")
+  field(:promotion_of, 26, type: :bytes, json_name: "promotionOf")
+  field(:partial_rerun_of, 27, type: :bytes, json_name: "partialRerunOf")
+  field(:commit_message, 28, type: :bytes, json_name: "commitMessage")
+  field(:partially_rerun_by, 29, type: :bytes, json_name: "partiallyRerunBy")
+  field(:compile_task_id, 30, type: :bytes, json_name: "compileTaskId")
   field(:with_after_task, 31, type: :bool, json_name: "withAfterTask")
-  field(:after_task_id, 32, type: :string, json_name: "afterTaskId")
-  field(:repository_id, 33, type: :string, json_name: "repositoryId")
+  field(:after_task_id, 32, type: :bytes, json_name: "afterTaskId")
+  field(:repository_id, 33, type: :bytes, json_name: "repositoryId")
 
   field(:env_vars, 34,
     repeated: true,
@@ -765,7 +765,7 @@ defmodule InternalApi.Plumber.Pipeline do
   )
 
   field(:triggerer, 35, type: InternalApi.Plumber.Triggerer)
-  field(:organization_id, 36, type: :string, json_name: "organizationId")
+  field(:organization_id, 36, type: :bytes, json_name: "organizationId")
 end
 
 defmodule InternalApi.Plumber.Triggerer do
@@ -782,11 +782,11 @@ defmodule InternalApi.Plumber.Triggerer do
     enum: true
   )
 
-  field(:wf_triggerer_id, 2, type: :string, json_name: "wfTriggererId")
-  field(:wf_triggerer_user_id, 3, type: :string, json_name: "wfTriggererUserId")
-  field(:wf_triggerer_provider_login, 4, type: :string, json_name: "wfTriggererProviderLogin")
-  field(:wf_triggerer_provider_uid, 5, type: :string, json_name: "wfTriggererProviderUid")
-  field(:wf_triggerer_provider_avatar, 6, type: :string, json_name: "wfTriggererProviderAvatar")
+  field(:wf_triggerer_id, 2, type: :bytes, json_name: "wfTriggererId")
+  field(:wf_triggerer_user_id, 3, type: :bytes, json_name: "wfTriggererUserId")
+  field(:wf_triggerer_provider_login, 4, type: :bytes, json_name: "wfTriggererProviderLogin")
+  field(:wf_triggerer_provider_uid, 5, type: :bytes, json_name: "wfTriggererProviderUid")
+  field(:wf_triggerer_provider_avatar, 6, type: :bytes, json_name: "wfTriggererProviderAvatar")
 
   field(:ppl_triggered_by, 7,
     type: InternalApi.Plumber.TriggeredBy,
@@ -794,9 +794,9 @@ defmodule InternalApi.Plumber.Triggerer do
     enum: true
   )
 
-  field(:ppl_triggerer_id, 8, type: :string, json_name: "pplTriggererId")
-  field(:ppl_triggerer_user_id, 9, type: :string, json_name: "pplTriggererUserId")
-  field(:workflow_rerun_of, 10, type: :string, json_name: "workflowRerunOf")
+  field(:ppl_triggerer_id, 8, type: :bytes, json_name: "pplTriggererId")
+  field(:ppl_triggerer_user_id, 9, type: :bytes, json_name: "pplTriggererUserId")
+  field(:workflow_rerun_of, 10, type: :bytes, json_name: "workflowRerunOf")
 end
 
 defmodule InternalApi.Plumber.ListActivityRequest do
@@ -808,9 +808,9 @@ defmodule InternalApi.Plumber.ListActivityRequest do
     syntax: :proto3
 
   field(:page_size, 1, type: :int32, json_name: "pageSize")
-  field(:page_token, 2, type: :string, json_name: "pageToken")
+  field(:page_token, 2, type: :bytes, json_name: "pageToken")
   field(:order, 3, type: InternalApi.Plumber.ListActivityRequest.Order, enum: true)
-  field(:organization_id, 4, type: :string, json_name: "organizationId")
+  field(:organization_id, 4, type: :bytes, json_name: "organizationId")
   field(:direction, 5, type: InternalApi.Plumber.ListActivityRequest.Direction, enum: true)
 end
 
@@ -822,8 +822,8 @@ defmodule InternalApi.Plumber.ListActivityResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:next_page_token, 1, type: :string, json_name: "nextPageToken")
-  field(:previous_page_token, 2, type: :string, json_name: "previousPageToken")
+  field(:next_page_token, 1, type: :bytes, json_name: "nextPageToken")
+  field(:previous_page_token, 2, type: :bytes, json_name: "previousPageToken")
   field(:pipelines, 3, repeated: true, type: InternalApi.Plumber.ActivePipeline)
 end
 
@@ -835,8 +835,8 @@ defmodule InternalApi.Plumber.ListRequestersRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:page_token, 2, type: :string, json_name: "pageToken")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:page_token, 2, type: :bytes, json_name: "pageToken")
   field(:page_size, 3, type: :int32, json_name: "pageSize")
   field(:requested_at_gt, 4, type: Google.Protobuf.Timestamp, json_name: "requestedAtGt")
   field(:requested_at_lte, 5, type: Google.Protobuf.Timestamp, json_name: "requestedAtLte")
@@ -851,7 +851,7 @@ defmodule InternalApi.Plumber.ListRequestersResponse do
     syntax: :proto3
 
   field(:requesters, 1, repeated: true, type: InternalApi.Plumber.Requester)
-  field(:next_page_token, 2, type: :string, json_name: "nextPageToken")
+  field(:next_page_token, 2, type: :bytes, json_name: "nextPageToken")
 end
 
 defmodule InternalApi.Plumber.Requester do
@@ -862,12 +862,12 @@ defmodule InternalApi.Plumber.Requester do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:ppl_id, 3, type: :string, json_name: "pplId")
-  field(:user_id, 4, type: :string, json_name: "userId")
-  field(:provider_login, 5, type: :string, json_name: "providerLogin")
-  field(:provider_uid, 6, type: :string, json_name: "providerUid")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:ppl_id, 3, type: :bytes, json_name: "pplId")
+  field(:user_id, 4, type: :bytes, json_name: "userId")
+  field(:provider_login, 5, type: :bytes, json_name: "providerLogin")
+  field(:provider_uid, 6, type: :bytes, json_name: "providerUid")
   field(:provider, 7, type: InternalApi.User.RepositoryProvider.Type, enum: true)
   field(:triggerer, 8, type: InternalApi.PlumberWF.TriggeredBy, enum: true)
   field(:requested_at, 9, type: Google.Protobuf.Timestamp, json_name: "requestedAt")
@@ -881,15 +881,15 @@ defmodule InternalApi.Plumber.ActivePipeline do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:wf_id, 3, type: :string, json_name: "wfId")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:wf_id, 3, type: :bytes, json_name: "wfId")
   field(:wf_number, 4, type: :uint32, json_name: "wfNumber")
-  field(:name, 5, type: :string)
-  field(:ppl_id, 6, type: :string, json_name: "pplId")
-  field(:hook_id, 7, type: :string, json_name: "hookId")
-  field(:switch_id, 8, type: :string, json_name: "switchId")
-  field(:definition_file, 9, type: :string, json_name: "definitionFile")
+  field(:name, 5, type: :bytes)
+  field(:ppl_id, 6, type: :bytes, json_name: "pplId")
+  field(:hook_id, 7, type: :bytes, json_name: "hookId")
+  field(:switch_id, 8, type: :bytes, json_name: "switchId")
+  field(:definition_file, 9, type: :bytes, json_name: "definitionFile")
   field(:priority, 10, type: :uint32)
 
   field(:wf_triggered_by, 11,
@@ -898,14 +898,14 @@ defmodule InternalApi.Plumber.ActivePipeline do
     enum: true
   )
 
-  field(:requester_id, 12, type: :string, json_name: "requesterId")
-  field(:partial_rerun_of, 13, type: :string, json_name: "partialRerunOf")
-  field(:promotion_of, 14, type: :string, json_name: "promotionOf")
-  field(:promoter_id, 15, type: :string, json_name: "promoterId")
+  field(:requester_id, 12, type: :bytes, json_name: "requesterId")
+  field(:partial_rerun_of, 13, type: :bytes, json_name: "partialRerunOf")
+  field(:promotion_of, 14, type: :bytes, json_name: "promotionOf")
+  field(:promoter_id, 15, type: :bytes, json_name: "promoterId")
   field(:auto_promoted, 16, type: :bool, json_name: "autoPromoted")
-  field(:git_ref, 17, type: :string, json_name: "gitRef")
-  field(:commit_sha, 18, type: :string, json_name: "commitSha")
-  field(:branch_id, 19, type: :string, json_name: "branchId")
+  field(:git_ref, 17, type: :bytes, json_name: "gitRef")
+  field(:commit_sha, 18, type: :bytes, json_name: "commitSha")
+  field(:branch_id, 19, type: :bytes, json_name: "branchId")
   field(:created_at, 20, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:pending_at, 21, type: Google.Protobuf.Timestamp, json_name: "pendingAt")
   field(:queuing_at, 22, type: Google.Protobuf.Timestamp, json_name: "queuingAt")
@@ -920,9 +920,9 @@ defmodule InternalApi.Plumber.ActivePipeline do
     enum: true
   )
 
-  field(:commit_message, 28, type: :string, json_name: "commitMessage")
-  field(:commiter_username, 29, type: :string, json_name: "commiterUsername")
-  field(:commiter_avatar_url, 30, type: :string, json_name: "commiterAvatarUrl")
+  field(:commit_message, 28, type: :bytes, json_name: "commitMessage")
+  field(:commiter_username, 29, type: :bytes, json_name: "commiterUsername")
+  field(:commiter_avatar_url, 30, type: :bytes, json_name: "commiterAvatarUrl")
   field(:triggerer, 31, type: InternalApi.Plumber.Triggerer)
 end
 
@@ -934,9 +934,9 @@ defmodule InternalApi.Plumber.BlockDetails.JobDetails do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
+  field(:name, 1, type: :bytes)
   field(:index, 2, type: :uint32)
-  field(:status, 3, type: :string)
+  field(:status, 3, type: :bytes)
 end
 
 defmodule InternalApi.Plumber.BlockDetails do
@@ -947,10 +947,10 @@ defmodule InternalApi.Plumber.BlockDetails do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:block_id, 1, type: :string, json_name: "blockId")
-  field(:name, 2, type: :string)
+  field(:block_id, 1, type: :bytes, json_name: "blockId")
+  field(:name, 2, type: :bytes)
   field(:priority, 3, type: :uint32)
-  field(:dependencies, 4, repeated: true, type: :string)
+  field(:dependencies, 4, repeated: true, type: :bytes)
   field(:state, 5, type: InternalApi.Plumber.Block.State, enum: true)
   field(:result, 6, type: InternalApi.Plumber.Block.Result, enum: true)
 
@@ -960,7 +960,7 @@ defmodule InternalApi.Plumber.BlockDetails do
     enum: true
   )
 
-  field(:error_description, 8, type: :string, json_name: "errorDescription")
+  field(:error_description, 8, type: :bytes, json_name: "errorDescription")
   field(:jobs, 9, repeated: true, type: InternalApi.Plumber.BlockDetails.JobDetails)
 end
 
@@ -972,11 +972,11 @@ defmodule InternalApi.Plumber.RunNowRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:requester_id, 1, type: :string, json_name: "requesterId")
+  field(:requester_id, 1, type: :bytes, json_name: "requesterId")
   field(:type, 2, type: InternalApi.Plumber.RunNowRequest.Type, enum: true)
-  field(:ppl_id, 3, type: :string, json_name: "pplId")
-  field(:block_id, 4, type: :string, json_name: "blockId")
-  field(:job_id, 5, type: :string, json_name: "jobId")
+  field(:ppl_id, 3, type: :bytes, json_name: "pplId")
+  field(:block_id, 4, type: :bytes, json_name: "blockId")
+  field(:job_id, 5, type: :bytes, json_name: "jobId")
 end
 
 defmodule InternalApi.Plumber.RunNowResponse do
@@ -996,7 +996,7 @@ defmodule InternalApi.Plumber.GetProjectIdRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:ppl_id, 1, type: :string, json_name: "pplId")
+  field(:ppl_id, 1, type: :bytes, json_name: "pplId")
 end
 
 defmodule InternalApi.Plumber.GetProjectIdResponse do
@@ -1012,7 +1012,7 @@ defmodule InternalApi.Plumber.GetProjectIdResponse do
     json_name: "responseStatus"
   )
 
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Plumber.ValidateYamlRequest do
@@ -1023,8 +1023,8 @@ defmodule InternalApi.Plumber.ValidateYamlRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:yaml_definition, 1, type: :string, json_name: "yamlDefinition")
-  field(:ppl_id, 2, type: :string, json_name: "pplId")
+  field(:yaml_definition, 1, type: :bytes, json_name: "yamlDefinition")
+  field(:ppl_id, 2, type: :bytes, json_name: "pplId")
 end
 
 defmodule InternalApi.Plumber.ValidateYamlResponse do
@@ -1040,7 +1040,7 @@ defmodule InternalApi.Plumber.ValidateYamlResponse do
     json_name: "responseStatus"
   )
 
-  field(:ppl_id, 2, type: :string, json_name: "pplId")
+  field(:ppl_id, 2, type: :bytes, json_name: "pplId")
 end
 
 defmodule InternalApi.Plumber.ScheduleExtensionRequest do
@@ -1051,9 +1051,9 @@ defmodule InternalApi.Plumber.ScheduleExtensionRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:file_path, 1, type: :string, json_name: "filePath")
-  field(:ppl_id, 2, type: :string, json_name: "pplId")
-  field(:request_token, 3, type: :string, json_name: "requestToken")
+  field(:file_path, 1, type: :bytes, json_name: "filePath")
+  field(:ppl_id, 2, type: :bytes, json_name: "pplId")
+  field(:request_token, 3, type: :bytes, json_name: "requestToken")
 
   field(:env_variables, 4,
     repeated: true,
@@ -1061,11 +1061,11 @@ defmodule InternalApi.Plumber.ScheduleExtensionRequest do
     json_name: "envVariables"
   )
 
-  field(:prev_ppl_artefact_ids, 6, repeated: true, type: :string, json_name: "prevPplArtefactIds")
-  field(:promoted_by, 7, type: :string, json_name: "promotedBy")
+  field(:prev_ppl_artefact_ids, 6, repeated: true, type: :bytes, json_name: "prevPplArtefactIds")
+  field(:promoted_by, 7, type: :bytes, json_name: "promotedBy")
   field(:auto_promoted, 8, type: :bool, json_name: "autoPromoted")
-  field(:secret_names, 9, repeated: true, type: :string, json_name: "secretNames")
-  field(:deployment_target_id, 10, type: :string, json_name: "deploymentTargetId")
+  field(:secret_names, 9, repeated: true, type: :bytes, json_name: "secretNames")
+  field(:deployment_target_id, 10, type: :bytes, json_name: "deploymentTargetId")
 end
 
 defmodule InternalApi.Plumber.EnvVariable do
@@ -1076,8 +1076,8 @@ defmodule InternalApi.Plumber.EnvVariable do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:value, 2, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:value, 2, type: :bytes)
 end
 
 defmodule InternalApi.Plumber.ScheduleExtensionResponse do
@@ -1093,7 +1093,7 @@ defmodule InternalApi.Plumber.ScheduleExtensionResponse do
     json_name: "responseStatus"
   )
 
-  field(:ppl_id, 2, type: :string, json_name: "pplId")
+  field(:ppl_id, 2, type: :bytes, json_name: "pplId")
 end
 
 defmodule InternalApi.Plumber.DeleteRequest do
@@ -1104,8 +1104,8 @@ defmodule InternalApi.Plumber.DeleteRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:requester, 3, type: :string)
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:requester, 3, type: :bytes)
 end
 
 defmodule InternalApi.Plumber.DeleteResponse do
@@ -1127,9 +1127,9 @@ defmodule InternalApi.Plumber.PartialRebuildRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:ppl_id, 1, type: :string, json_name: "pplId")
-  field(:request_token, 2, type: :string, json_name: "requestToken")
-  field(:user_id, 3, type: :string, json_name: "userId")
+  field(:ppl_id, 1, type: :bytes, json_name: "pplId")
+  field(:request_token, 2, type: :bytes, json_name: "requestToken")
+  field(:user_id, 3, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.Plumber.PartialRebuildResponse do
@@ -1145,7 +1145,7 @@ defmodule InternalApi.Plumber.PartialRebuildResponse do
     json_name: "responseStatus"
   )
 
-  field(:ppl_id, 2, type: :string, json_name: "pplId")
+  field(:ppl_id, 2, type: :bytes, json_name: "pplId")
 end
 
 defmodule InternalApi.Plumber.VersionRequest do
@@ -1165,7 +1165,7 @@ defmodule InternalApi.Plumber.VersionResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:version, 1, type: :string)
+  field(:version, 1, type: :bytes)
 end
 
 defmodule InternalApi.Plumber.ResponseStatus do
@@ -1177,7 +1177,7 @@ defmodule InternalApi.Plumber.ResponseStatus do
     syntax: :proto3
 
   field(:code, 1, type: InternalApi.Plumber.ResponseStatus.ResponseCode, enum: true)
-  field(:message, 2, type: :string)
+  field(:message, 2, type: :bytes)
 end
 
 defmodule InternalApi.Plumber.PipelineEvent do
@@ -1188,7 +1188,7 @@ defmodule InternalApi.Plumber.PipelineEvent do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:pipeline_id, 1, type: :string, json_name: "pipelineId")
+  field(:pipeline_id, 1, type: :bytes, json_name: "pipelineId")
   field(:state, 2, type: InternalApi.Plumber.Pipeline.State, enum: true)
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
 end
@@ -1201,8 +1201,8 @@ defmodule InternalApi.Plumber.PipelineBlockEvent do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:pipeline_id, 1, type: :string, json_name: "pipelineId")
-  field(:block_id, 2, type: :string, json_name: "blockId")
+  field(:pipeline_id, 1, type: :bytes, json_name: "pipelineId")
+  field(:block_id, 2, type: :bytes, json_name: "blockId")
   field(:state, 3, type: InternalApi.Plumber.Block.State, enum: true)
   field(:timestamp, 4, type: Google.Protobuf.Timestamp)
 end
@@ -1215,7 +1215,7 @@ defmodule InternalApi.Plumber.AfterPipeline do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:pipeline_id, 1, type: :string, json_name: "pipelineId")
+  field(:pipeline_id, 1, type: :bytes, json_name: "pipelineId")
   field(:state, 2, type: InternalApi.Plumber.AfterPipeline.State, enum: true)
   field(:result, 3, type: InternalApi.Plumber.AfterPipeline.Result, enum: true)
 
@@ -1236,7 +1236,7 @@ defmodule InternalApi.Plumber.AfterPipelineEvent do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:pipeline_id, 1, type: :string, json_name: "pipelineId")
+  field(:pipeline_id, 1, type: :bytes, json_name: "pipelineId")
   field(:state, 2, type: InternalApi.Plumber.AfterPipeline.State, enum: true)
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
 end
@@ -1249,11 +1249,11 @@ defmodule InternalApi.Plumber.PipelineDeleted do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:pipeline_id, 1, type: :string, json_name: "pipelineId")
-  field(:workflow_id, 2, type: :string, json_name: "workflowId")
-  field(:organization_id, 3, type: :string, json_name: "organizationId")
-  field(:project_id, 4, type: :string, json_name: "projectId")
-  field(:artifact_store_id, 5, type: :string, json_name: "artifactStoreId")
+  field(:pipeline_id, 1, type: :bytes, json_name: "pipelineId")
+  field(:workflow_id, 2, type: :bytes, json_name: "workflowId")
+  field(:organization_id, 3, type: :bytes, json_name: "organizationId")
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:artifact_store_id, 5, type: :bytes, json_name: "artifactStoreId")
   field(:deleted_at, 6, type: Google.Protobuf.Timestamp, json_name: "deletedAt")
 end
 

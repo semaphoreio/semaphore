@@ -40,10 +40,13 @@ defmodule PipelinesAPI.Mixfile do
   # Type "mix help deps" for more examples and options
   defp deps do
     [
-      {:grpc, "~> 0.9.0"},
+      # grpc_mock asks for grpc 0.x, but works with 1.1
+      {:grpc, "~> 1.1.0", override: true},
+      {:grpc_server, "~> 1.1.0", only: [:dev, :test]},
+      {:mint, "~> 1.9"},
       {:plug_cowboy, "~> 2.8.1"},
       {:plug, "~> 1.21"},
-      {:protobuf, "~> 0.11.0"},
+      {:protobuf, "~> 0.17.1"},
       {:cowboy, "~> 2.21.0"},
       {:cowlib, "~> 2.22.0"},
       {:poison, "~> 3.1"},

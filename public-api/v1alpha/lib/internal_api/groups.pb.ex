@@ -18,8 +18,8 @@ defmodule InternalApi.Groups.ListGroupsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:group_id, 2, type: :string, json_name: "groupId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:group_id, 2, type: :bytes, json_name: "groupId")
   field(:page, 3, type: InternalApi.Groups.ListGroupsRequest.Page)
 end
 
@@ -44,8 +44,8 @@ defmodule InternalApi.Groups.CreateGroupRequest do
     syntax: :proto3
 
   field(:group, 1, type: InternalApi.Groups.Group)
-  field(:org_id, 2, type: :string, json_name: "orgId")
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.Groups.CreateGroupResponse do
@@ -67,8 +67,8 @@ defmodule InternalApi.Groups.DestroyGroupRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:group_id, 1, type: :string, json_name: "groupId")
-  field(:requester_id, 2, type: :string, json_name: "requesterId")
+  field(:group_id, 1, type: :bytes, json_name: "groupId")
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.Groups.DestroyGroupResponse do
@@ -89,10 +89,10 @@ defmodule InternalApi.Groups.ModifyGroupRequest do
     syntax: :proto3
 
   field(:group, 1, type: InternalApi.Groups.Group)
-  field(:org_id, 2, type: :string, json_name: "orgId")
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
-  field(:members_to_add, 4, repeated: true, type: :string, json_name: "membersToAdd")
-  field(:members_to_remove, 5, repeated: true, type: :string, json_name: "membersToRemove")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
+  field(:members_to_add, 4, repeated: true, type: :bytes, json_name: "membersToAdd")
+  field(:members_to_remove, 5, repeated: true, type: :bytes, json_name: "membersToRemove")
 end
 
 defmodule InternalApi.Groups.ModifyGroupResponse do
@@ -114,10 +114,10 @@ defmodule InternalApi.Groups.Group do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:description, 3, type: :string)
-  field(:member_ids, 4, repeated: true, type: :string, json_name: "memberIds")
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
+  field(:member_ids, 4, repeated: true, type: :bytes, json_name: "memberIds")
 end
 
 defmodule InternalApi.Groups.Groups.Service do

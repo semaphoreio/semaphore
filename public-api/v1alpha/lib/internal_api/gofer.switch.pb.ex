@@ -70,19 +70,19 @@ defmodule InternalApi.Gofer.CreateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:pipeline_id, 1, type: :string, json_name: "pipelineId")
+  field(:pipeline_id, 1, type: :bytes, json_name: "pipelineId")
   field(:targets, 2, repeated: true, type: InternalApi.Gofer.Target)
-  field(:branch_name, 4, type: :string, json_name: "branchName")
-  field(:prev_ppl_artefact_ids, 5, repeated: true, type: :string, json_name: "prevPplArtefactIds")
-  field(:label, 6, type: :string)
+  field(:branch_name, 4, type: :bytes, json_name: "branchName")
+  field(:prev_ppl_artefact_ids, 5, repeated: true, type: :bytes, json_name: "prevPplArtefactIds")
+  field(:label, 6, type: :bytes)
   field(:git_ref_type, 7, type: InternalApi.Gofer.GitRefType, json_name: "gitRefType", enum: true)
-  field(:project_id, 8, type: :string, json_name: "projectId")
-  field(:commit_sha, 9, type: :string, json_name: "commitSha")
-  field(:working_dir, 10, type: :string, json_name: "workingDir")
-  field(:commit_range, 11, type: :string, json_name: "commitRange")
-  field(:yml_file_name, 12, type: :string, json_name: "ymlFileName")
-  field(:pr_base, 13, type: :string, json_name: "prBase")
-  field(:pr_sha, 14, type: :string, json_name: "prSha")
+  field(:project_id, 8, type: :bytes, json_name: "projectId")
+  field(:commit_sha, 9, type: :bytes, json_name: "commitSha")
+  field(:working_dir, 10, type: :bytes, json_name: "workingDir")
+  field(:commit_range, 11, type: :bytes, json_name: "commitRange")
+  field(:yml_file_name, 12, type: :bytes, json_name: "ymlFileName")
+  field(:pr_base, 13, type: :bytes, json_name: "prBase")
+  field(:pr_sha, 14, type: :bytes, json_name: "prSha")
 end
 
 defmodule InternalApi.Gofer.Target do
@@ -93,8 +93,8 @@ defmodule InternalApi.Gofer.Target do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:pipeline_path, 2, type: :string, json_name: "pipelinePath")
+  field(:name, 1, type: :bytes)
+  field(:pipeline_path, 2, type: :bytes, json_name: "pipelinePath")
 
   field(:auto_trigger_on, 5,
     repeated: true,
@@ -108,8 +108,8 @@ defmodule InternalApi.Gofer.Target do
     json_name: "parameterEnvVars"
   )
 
-  field(:auto_promote_when, 7, type: :string, json_name: "autoPromoteWhen")
-  field(:deployment_target, 8, type: :string, json_name: "deploymentTarget")
+  field(:auto_promote_when, 7, type: :bytes, json_name: "autoPromoteWhen")
+  field(:deployment_target, 8, type: :bytes, json_name: "deploymentTarget")
 end
 
 defmodule InternalApi.Gofer.ParamEnvVar do
@@ -120,11 +120,11 @@ defmodule InternalApi.Gofer.ParamEnvVar do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:options, 2, repeated: true, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:options, 2, repeated: true, type: :bytes)
   field(:required, 3, type: :bool)
-  field(:default_value, 4, type: :string, json_name: "defaultValue")
-  field(:description, 5, type: :string)
+  field(:default_value, 4, type: :bytes, json_name: "defaultValue")
+  field(:description, 5, type: :bytes)
 end
 
 defmodule InternalApi.Gofer.AutoTriggerCond do
@@ -135,11 +135,11 @@ defmodule InternalApi.Gofer.AutoTriggerCond do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:result, 1, type: :string)
-  field(:branch, 2, repeated: true, type: :string)
-  field(:result_reason, 3, type: :string, json_name: "resultReason")
-  field(:labels, 4, repeated: true, type: :string)
-  field(:label_patterns, 5, repeated: true, type: :string, json_name: "labelPatterns")
+  field(:result, 1, type: :bytes)
+  field(:branch, 2, repeated: true, type: :bytes)
+  field(:result_reason, 3, type: :bytes, json_name: "resultReason")
+  field(:labels, 4, repeated: true, type: :bytes)
+  field(:label_patterns, 5, repeated: true, type: :bytes, json_name: "labelPatterns")
 end
 
 defmodule InternalApi.Gofer.CreateResponse do
@@ -151,7 +151,7 @@ defmodule InternalApi.Gofer.CreateResponse do
     syntax: :proto3
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus, json_name: "responseStatus")
-  field(:switch_id, 2, type: :string, json_name: "switchId")
+  field(:switch_id, 2, type: :bytes, json_name: "switchId")
 end
 
 defmodule InternalApi.Gofer.DescribeRequest do
@@ -162,9 +162,9 @@ defmodule InternalApi.Gofer.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:switch_id, 1, type: :string, json_name: "switchId")
+  field(:switch_id, 1, type: :bytes, json_name: "switchId")
   field(:events_per_target, 2, type: :int32, json_name: "eventsPerTarget")
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.Gofer.DescribeResponse do
@@ -176,12 +176,12 @@ defmodule InternalApi.Gofer.DescribeResponse do
     syntax: :proto3
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus, json_name: "responseStatus")
-  field(:switch_id, 2, type: :string, json_name: "switchId")
-  field(:ppl_id, 3, type: :string, json_name: "pplId")
+  field(:switch_id, 2, type: :bytes, json_name: "switchId")
+  field(:ppl_id, 3, type: :bytes, json_name: "pplId")
   field(:pipeline_done, 4, type: :bool, json_name: "pipelineDone")
-  field(:pipeline_result, 5, type: :string, json_name: "pipelineResult")
+  field(:pipeline_result, 5, type: :bytes, json_name: "pipelineResult")
   field(:targets, 6, repeated: true, type: InternalApi.Gofer.TargetDescription)
-  field(:pipeline_result_reason, 7, type: :string, json_name: "pipelineResultReason")
+  field(:pipeline_result_reason, 7, type: :bytes, json_name: "pipelineResultReason")
 end
 
 defmodule InternalApi.Gofer.TargetDescription do
@@ -192,8 +192,8 @@ defmodule InternalApi.Gofer.TargetDescription do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:pipeline_path, 2, type: :string, json_name: "pipelinePath")
+  field(:name, 1, type: :bytes)
+  field(:pipeline_path, 2, type: :bytes, json_name: "pipelinePath")
 
   field(:trigger_events, 4,
     repeated: true,
@@ -229,7 +229,7 @@ defmodule InternalApi.Gofer.DeploymentTargetDescription.Access do
 
   field(:allowed, 1, type: :bool)
   field(:reason, 2, type: InternalApi.Gofer.DeploymentTargetDescription.Access.Reason, enum: true)
-  field(:message, 3, type: :string)
+  field(:message, 3, type: :bytes)
 end
 
 defmodule InternalApi.Gofer.DeploymentTargetDescription do
@@ -240,8 +240,8 @@ defmodule InternalApi.Gofer.DeploymentTargetDescription do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:target_id, 1, type: :string, json_name: "targetId")
-  field(:target_name, 2, type: :string, json_name: "targetName")
+  field(:target_id, 1, type: :bytes, json_name: "targetId")
+  field(:target_name, 2, type: :bytes, json_name: "targetName")
   field(:access, 3, type: InternalApi.Gofer.DeploymentTargetDescription.Access)
 end
 
@@ -253,10 +253,10 @@ defmodule InternalApi.Gofer.TriggerEvent do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:target_name, 1, type: :string, json_name: "targetName")
+  field(:target_name, 1, type: :bytes, json_name: "targetName")
   field(:triggered_at, 2, type: Google.Protobuf.Timestamp, json_name: "triggeredAt")
   field(:auto_triggered, 3, type: :bool, json_name: "autoTriggered")
-  field(:triggered_by, 4, type: :string, json_name: "triggeredBy")
+  field(:triggered_by, 4, type: :bytes, json_name: "triggeredBy")
   field(:override, 5, type: :bool)
   field(:processed, 6, type: :bool)
 
@@ -267,8 +267,8 @@ defmodule InternalApi.Gofer.TriggerEvent do
   )
 
   field(:scheduled_at, 8, type: Google.Protobuf.Timestamp, json_name: "scheduledAt")
-  field(:scheduled_pipeline_id, 9, type: :string, json_name: "scheduledPipelineId")
-  field(:error_response, 10, type: :string, json_name: "errorResponse")
+  field(:scheduled_pipeline_id, 9, type: :bytes, json_name: "scheduledPipelineId")
+  field(:error_response, 10, type: :bytes, json_name: "errorResponse")
 
   field(:env_variables, 11,
     repeated: true,
@@ -285,9 +285,9 @@ defmodule InternalApi.Gofer.DescribeManyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:switch_ids, 1, repeated: true, type: :string, json_name: "switchIds")
+  field(:switch_ids, 1, repeated: true, type: :bytes, json_name: "switchIds")
   field(:events_per_target, 2, type: :int32, json_name: "eventsPerTarget")
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.Gofer.DescribeManyResponse do
@@ -310,11 +310,11 @@ defmodule InternalApi.Gofer.SwitchDetails do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:switch_id, 1, type: :string, json_name: "switchId")
-  field(:ppl_id, 2, type: :string, json_name: "pplId")
+  field(:switch_id, 1, type: :bytes, json_name: "switchId")
+  field(:ppl_id, 2, type: :bytes, json_name: "pplId")
   field(:pipeline_done, 3, type: :bool, json_name: "pipelineDone")
-  field(:pipeline_result, 4, type: :string, json_name: "pipelineResult")
-  field(:pipeline_result_reason, 5, type: :string, json_name: "pipelineResultReason")
+  field(:pipeline_result, 4, type: :bytes, json_name: "pipelineResult")
+  field(:pipeline_result_reason, 5, type: :bytes, json_name: "pipelineResultReason")
   field(:targets, 6, repeated: true, type: InternalApi.Gofer.TargetDescription)
 end
 
@@ -326,8 +326,8 @@ defmodule InternalApi.Gofer.ListTriggerEventsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:switch_id, 1, type: :string, json_name: "switchId")
-  field(:target_name, 2, type: :string, json_name: "targetName")
+  field(:switch_id, 1, type: :bytes, json_name: "switchId")
+  field(:target_name, 2, type: :bytes, json_name: "targetName")
   field(:page, 3, type: :int32)
   field(:page_size, 4, type: :int32, json_name: "pageSize")
 end
@@ -362,9 +362,9 @@ defmodule InternalApi.Gofer.PipelineDoneRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:switch_id, 1, type: :string, json_name: "switchId")
-  field(:result, 2, type: :string)
-  field(:result_reason, 3, type: :string, json_name: "resultReason")
+  field(:switch_id, 1, type: :bytes, json_name: "switchId")
+  field(:result, 2, type: :bytes)
+  field(:result_reason, 3, type: :bytes, json_name: "resultReason")
 end
 
 defmodule InternalApi.Gofer.PipelineDoneResponse do
@@ -386,11 +386,11 @@ defmodule InternalApi.Gofer.TriggerRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:switch_id, 1, type: :string, json_name: "switchId")
-  field(:target_name, 2, type: :string, json_name: "targetName")
-  field(:triggered_by, 3, type: :string, json_name: "triggeredBy")
+  field(:switch_id, 1, type: :bytes, json_name: "switchId")
+  field(:target_name, 2, type: :bytes, json_name: "targetName")
+  field(:triggered_by, 3, type: :bytes, json_name: "triggeredBy")
   field(:override, 4, type: :bool)
-  field(:request_token, 5, type: :string, json_name: "requestToken")
+  field(:request_token, 5, type: :bytes, json_name: "requestToken")
 
   field(:env_variables, 6,
     repeated: true,
@@ -407,8 +407,8 @@ defmodule InternalApi.Gofer.EnvVariable do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:value, 2, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:value, 2, type: :bytes)
 end
 
 defmodule InternalApi.Gofer.TriggerResponse do
@@ -439,7 +439,7 @@ defmodule InternalApi.Gofer.VersionResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:version, 1, type: :string)
+  field(:version, 1, type: :bytes)
 end
 
 defmodule InternalApi.Gofer.ResponseStatus do
@@ -451,7 +451,7 @@ defmodule InternalApi.Gofer.ResponseStatus do
     syntax: :proto3
 
   field(:code, 1, type: InternalApi.Gofer.ResponseStatus.ResponseCode, enum: true)
-  field(:message, 2, type: :string)
+  field(:message, 2, type: :bytes)
 end
 
 defmodule InternalApi.Gofer.Switch.Service do

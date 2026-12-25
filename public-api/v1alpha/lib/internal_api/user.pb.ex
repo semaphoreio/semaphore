@@ -91,8 +91,8 @@ defmodule InternalApi.User.ListFavoritesRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
 end
 
 defmodule InternalApi.User.ListFavoritesResponse do
@@ -114,9 +114,9 @@ defmodule InternalApi.User.Favorite do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
-  field(:favorite_id, 3, type: :string, json_name: "favoriteId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
+  field(:favorite_id, 3, type: :bytes, json_name: "favoriteId")
   field(:kind, 4, type: InternalApi.User.Favorite.Kind, enum: true)
 end
 
@@ -128,7 +128,7 @@ defmodule InternalApi.User.DescribeManyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_ids, 1, repeated: true, type: :string, json_name: "userIds")
+  field(:user_ids, 1, repeated: true, type: :bytes, json_name: "userIds")
 end
 
 defmodule InternalApi.User.DescribeManyResponse do
@@ -151,7 +151,7 @@ defmodule InternalApi.User.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 2, type: :string, json_name: "userId")
+  field(:user_id, 2, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.User.DescribeResponse do
@@ -163,11 +163,11 @@ defmodule InternalApi.User.DescribeResponse do
     syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
-  field(:email, 3, type: :string)
+  field(:email, 3, type: :bytes)
   field(:created_at, 4, type: Google.Protobuf.Timestamp, json_name: "createdAt")
-  field(:avatar_url, 5, type: :string, json_name: "avatarUrl")
-  field(:user_id, 6, type: :string, json_name: "userId")
-  field(:github_token, 7, type: :string, json_name: "githubToken")
+  field(:avatar_url, 5, type: :bytes, json_name: "avatarUrl")
+  field(:user_id, 6, type: :bytes, json_name: "userId")
+  field(:github_token, 7, type: :bytes, json_name: "githubToken")
 
   field(:github_scope, 12,
     type: InternalApi.User.DescribeResponse.RepoScope,
@@ -175,10 +175,10 @@ defmodule InternalApi.User.DescribeResponse do
     enum: true
   )
 
-  field(:github_uid, 8, type: :string, json_name: "githubUid")
-  field(:name, 10, type: :string)
-  field(:github_login, 11, type: :string, json_name: "githubLogin")
-  field(:company, 13, type: :string)
+  field(:github_uid, 8, type: :bytes, json_name: "githubUid")
+  field(:name, 10, type: :bytes)
+  field(:github_login, 11, type: :bytes, json_name: "githubLogin")
+  field(:company, 13, type: :bytes)
   field(:blocked_at, 14, type: Google.Protobuf.Timestamp, json_name: "blockedAt")
 
   field(:repository_scopes, 15,
@@ -205,8 +205,8 @@ defmodule InternalApi.User.RepositoryProvider do
 
   field(:type, 1, type: InternalApi.User.RepositoryProvider.Type, enum: true)
   field(:scope, 2, type: InternalApi.User.RepositoryProvider.Scope, enum: true)
-  field(:login, 3, type: :string)
-  field(:uid, 4, type: :string)
+  field(:login, 3, type: :bytes)
+  field(:uid, 4, type: :bytes)
 end
 
 defmodule InternalApi.User.RepositoryScopes.RepositoryScope do
@@ -218,8 +218,8 @@ defmodule InternalApi.User.RepositoryScopes.RepositoryScope do
     syntax: :proto3
 
   field(:scope, 2, type: InternalApi.User.RepositoryScopes.RepositoryScope.Scope, enum: true)
-  field(:login, 3, type: :string)
-  field(:uid, 4, type: :string)
+  field(:login, 3, type: :bytes)
+  field(:uid, 4, type: :bytes)
 end
 
 defmodule InternalApi.User.RepositoryScopes do
@@ -265,7 +265,7 @@ defmodule InternalApi.User.SearchUsersRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:query, 1, type: :string)
+  field(:query, 1, type: :bytes)
   field(:limit, 2, type: :int32)
 end
 
@@ -288,7 +288,7 @@ defmodule InternalApi.User.DeleteWithOwnedOrgsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.User.RegenerateTokenRequest do
@@ -299,7 +299,7 @@ defmodule InternalApi.User.RegenerateTokenRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.User.RegenerateTokenResponse do
@@ -311,7 +311,7 @@ defmodule InternalApi.User.RegenerateTokenResponse do
     syntax: :proto3
 
   field(:status, 1, type: Google.Rpc.Status)
-  field(:api_token, 3, type: :string, json_name: "apiToken")
+  field(:api_token, 3, type: :bytes, json_name: "apiToken")
 end
 
 defmodule InternalApi.User.CheckGithubTokenRequest do
@@ -322,7 +322,7 @@ defmodule InternalApi.User.CheckGithubTokenRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.User.CheckGithubTokenResponse do
@@ -346,7 +346,7 @@ defmodule InternalApi.User.BlockAccountRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.User.UnblockAccountRequest do
@@ -357,7 +357,7 @@ defmodule InternalApi.User.UnblockAccountRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.User.GetRepositoryTokenRequest do
@@ -368,7 +368,7 @@ defmodule InternalApi.User.GetRepositoryTokenRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
 
   field(:integration_type, 2,
     type: InternalApi.RepositoryIntegrator.IntegrationType,
@@ -385,7 +385,7 @@ defmodule InternalApi.User.GetRepositoryTokenResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:token, 1, type: :string)
+  field(:token, 1, type: :bytes)
   field(:expires_at, 2, type: Google.Protobuf.Timestamp, json_name: "expiresAt")
 end
 
@@ -408,7 +408,7 @@ defmodule InternalApi.User.DescribeByEmailRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:email, 1, type: :string)
+  field(:email, 1, type: :bytes)
 end
 
 defmodule InternalApi.User.RefreshRepositoryProviderRequest do
@@ -419,7 +419,7 @@ defmodule InternalApi.User.RefreshRepositoryProviderRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
   field(:type, 2, type: InternalApi.User.RepositoryProvider.Type, enum: true)
 end
 
@@ -431,7 +431,7 @@ defmodule InternalApi.User.RefreshRepositoryProviderResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
 
   field(:repository_provider, 2,
     type: InternalApi.User.RepositoryProvider,
@@ -447,9 +447,9 @@ defmodule InternalApi.User.CreateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:email, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:password, 3, type: :string)
+  field(:email, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:password, 3, type: :bytes)
 
   field(:repository_providers, 4,
     repeated: true,
@@ -468,13 +468,13 @@ defmodule InternalApi.User.User do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:avatar_url, 3, type: :string, json_name: "avatarUrl")
-  field(:github_uid, 4, type: :string, json_name: "githubUid")
-  field(:name, 5, type: :string)
-  field(:github_login, 7, type: :string, json_name: "githubLogin")
-  field(:company, 8, type: :string)
-  field(:email, 9, type: :string)
+  field(:id, 1, type: :bytes)
+  field(:avatar_url, 3, type: :bytes, json_name: "avatarUrl")
+  field(:github_uid, 4, type: :bytes, json_name: "githubUid")
+  field(:name, 5, type: :bytes)
+  field(:github_login, 7, type: :bytes, json_name: "githubLogin")
+  field(:company, 8, type: :bytes)
+  field(:email, 9, type: :bytes)
   field(:blocked_at, 10, type: Google.Protobuf.Timestamp, json_name: "blockedAt")
   field(:created_at, 11, type: Google.Protobuf.Timestamp, json_name: "createdAt")
 
@@ -486,7 +486,7 @@ defmodule InternalApi.User.User do
 
   field(:visited_at, 13, type: Google.Protobuf.Timestamp, json_name: "visitedAt")
   field(:single_org_user, 14, type: :bool, json_name: "singleOrgUser")
-  field(:org_id, 15, type: :string, json_name: "orgId")
+  field(:org_id, 15, type: :bytes, json_name: "orgId")
 
   field(:creation_source, 16,
     type: InternalApi.User.User.CreationSource,
@@ -505,7 +505,7 @@ defmodule InternalApi.User.UserCreated do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
   field(:invited, 3, type: :bool)
 end
@@ -518,7 +518,7 @@ defmodule InternalApi.User.UserDeleted do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
 end
 
@@ -530,7 +530,7 @@ defmodule InternalApi.User.UserUpdated do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
 end
 
@@ -542,8 +542,8 @@ defmodule InternalApi.User.UserJoinedOrganization do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
 end
 
@@ -555,8 +555,8 @@ defmodule InternalApi.User.UserLeftOrganization do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
 end
 
@@ -568,8 +568,8 @@ defmodule InternalApi.User.MemberInvited do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:github_username, 1, type: :string, json_name: "githubUsername")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:github_username, 1, type: :bytes, json_name: "githubUsername")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
 end
 
@@ -581,7 +581,7 @@ defmodule InternalApi.User.ActiveOwner do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
 end
 
@@ -593,7 +593,7 @@ defmodule InternalApi.User.InactiveOwner do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
 end
 
@@ -605,10 +605,10 @@ defmodule InternalApi.User.WorkEmailAdded do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:old_email, 3, type: :string, json_name: "oldEmail")
-  field(:new_email, 4, type: :string, json_name: "newEmail")
+  field(:old_email, 3, type: :bytes, json_name: "oldEmail")
+  field(:new_email, 4, type: :bytes, json_name: "newEmail")
 end
 
 defmodule InternalApi.User.FavoriteCreated do

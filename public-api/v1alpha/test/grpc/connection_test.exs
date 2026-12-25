@@ -1,0 +1,147 @@
+defmodule PipelinesAPI.Grpc.ConnectionTest do
+  use ExUnit.Case, async: true
+
+  alias InternalApi.User.{DescribeRequest, UserService}
+  alias PipelinesAPI.Grpc.Connection
+
+  @no_connection {:error, "Error when opening connection: :timeout"}
+
+  setup do
+    {:ok, listener} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
+    {:ok, port} = :inet.port(listener)
+    %{listener: listener, port: port, endpoint: "127.0.0.1:#{port}"}
+  end
+
+  test "a service that doesn't accept connections is an error after 5 seconds", ctx do
+    :gen_tcp.close(ctx.listener)
+
+    {time, result} = :timer.tc(fn -> Connection.connect(ctx.endpoint) end)
+
+    assert result == @no_connection
+    assert_in_delta time, 5_100_000, 500_000
+    refute_receive _
+  end
+
+  test "a service that accepts connections and says nothing is an error too", ctx do
+    {time, result} = :timer.tc(fn -> Connection.connect(ctx.endpoint) end)
+
+    # The connection is there, so it is the call that ends.
+    assert {:ok, channel} = result
+    assert time < 1_000_000
+
+    assert {:error, %GRPC.RPCError{status: 4}} = describe_user(channel, timeout: 300)
+  end
+
+  test "a service that accepts connections again after a while gets the call", ctx do
+    :gen_tcp.close(ctx.listener)
+    test = self()
+
+    spawn_link(fn ->
+      Process.sleep(1_000)
+      {:ok, _listener} = :gen_tcp.listen(ctx.port, [:binary, active: false, reuseaddr: true])
+      send(test, :listening)
+      Process.sleep(:infinity)
+    end)
+
+    assert {:ok, %GRPC.Channel{}} = Connection.connect(ctx.endpoint)
+    assert_received :listening
+  end
+
+  test "a call on a connection that the service closes is an error", ctx do
+    spawn_link(fn ->
+      {:ok, socket} = :gen_tcp.accept(ctx.listener)
+      {:ok, _request} = :gen_tcp.recv(socket, 0)
+      Process.sleep(200)
+      :gen_tcp.close(socket)
+      Process.sleep(:infinity)
+    end)
+
+    {:ok, channel} = Connection.connect(ctx.endpoint)
+
+    assert {:error, %GRPC.RPCError{status: 14, message: "the connection is closed"}} =
+             describe_user(channel, timeout: 5_000)
+
+    assert {:error, %GRPC.RPCError{status: 14}} = describe_user(channel, timeout: 5_000)
+  end
+
+  test "the caller has no new links and handles exits as before", ctx do
+    before = Process.info(self(), [:links, :trap_exit, :monitors])
+
+    {:ok, channel} = Connection.connect(ctx.endpoint)
+    describe_user(channel, timeout: 100)
+
+    assert Process.info(self(), [:links, :trap_exit, :monitors]) == before
+    refute_receive _
+  end
+
+  test "the connection ends with the caller", ctx do
+    {caller, monitor} =
+      spawn_monitor(fn -> {:ok, _channel} = Connection.connect(ctx.endpoint) end)
+
+    {:ok, socket} = :gen_tcp.accept(ctx.listener)
+    assert_receive {:DOWN, ^monitor, :process, ^caller, :normal}, 1_000
+
+    assert ended?(socket)
+  end
+
+  test "a caller that is stopped during a call leaves nothing behind", ctx do
+    test = self()
+
+    caller =
+      spawn(fn ->
+        {:ok, channel} = Connection.connect(ctx.endpoint)
+        send(test, {:owner, channel.interceptors[Connection]})
+        describe_user(channel, timeout: 60_000)
+      end)
+
+    assert_receive {:owner, owner}, 1_000
+    {:ok, socket} = :gen_tcp.accept(ctx.listener)
+    # the call and the connection
+    assert wait_for(fn -> length(links(owner)) == 2 end)
+    processes = [owner | links(owner)]
+
+    Process.exit(caller, :shutdown)
+
+    assert ended?(socket)
+    assert wait_for(fn -> not Enum.any?(processes, &Process.alive?/1) end)
+  end
+
+  test "a request that can't be sent raises in the caller", ctx do
+    {:ok, channel} = Connection.connect(ctx.endpoint)
+
+    assert_raise Protobuf.InvalidError, fn ->
+      UserService.Stub.describe(channel, %DescribeRequest{user_id: nil})
+    end
+  end
+
+  defp describe_user(channel, opts),
+    do: UserService.Stub.describe(channel, %DescribeRequest{user_id: "1"}, opts)
+
+  defp links(pid) do
+    case Process.info(pid, :links) do
+      {:links, links} -> links
+      nil -> []
+    end
+  end
+
+  defp ended?(socket) do
+    case :gen_tcp.recv(socket, 0, 2_000) do
+      {:ok, _data} -> ended?(socket)
+      {:error, reason} -> reason in [:closed, :econnreset]
+    end
+  end
+
+  defp wait_for(condition, tries \\ 100) do
+    cond do
+      condition.() ->
+        true
+
+      tries == 0 ->
+        false
+
+      true ->
+        Process.sleep(20)
+        wait_for(condition, tries - 1)
+    end
+  end
+end

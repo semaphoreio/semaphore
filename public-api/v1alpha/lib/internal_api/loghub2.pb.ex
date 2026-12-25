@@ -19,7 +19,7 @@ defmodule InternalApi.Loghub2.GenerateTokenRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_id, 1, type: :string, json_name: "jobId")
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
   field(:type, 2, type: InternalApi.Loghub2.TokenType, enum: true)
   field(:duration, 3, type: :uint32)
 end
@@ -32,7 +32,7 @@ defmodule InternalApi.Loghub2.GenerateTokenResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:token, 1, type: :string)
+  field(:token, 1, type: :bytes)
   field(:type, 2, type: InternalApi.Loghub2.TokenType, enum: true)
 end
 

@@ -87,11 +87,11 @@ defmodule InternalApi.Secrethub.RequestMeta do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:api_version, 1, type: :string, json_name: "apiVersion")
-  field(:kind, 2, type: :string)
-  field(:req_id, 3, type: :string, json_name: "reqId")
-  field(:org_id, 4, type: :string, json_name: "orgId")
-  field(:user_id, 5, type: :string, json_name: "userId")
+  field(:api_version, 1, type: :bytes, json_name: "apiVersion")
+  field(:kind, 2, type: :bytes)
+  field(:req_id, 3, type: :bytes, json_name: "reqId")
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:user_id, 5, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.Secrethub.ResponseMeta.Status do
@@ -103,7 +103,7 @@ defmodule InternalApi.Secrethub.ResponseMeta.Status do
     syntax: :proto3
 
   field(:code, 1, type: InternalApi.Secrethub.ResponseMeta.Code, enum: true)
-  field(:message, 2, type: :string)
+  field(:message, 2, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.ResponseMeta do
@@ -114,11 +114,11 @@ defmodule InternalApi.Secrethub.ResponseMeta do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:api_version, 1, type: :string, json_name: "apiVersion")
-  field(:kind, 2, type: :string)
-  field(:req_id, 3, type: :string, json_name: "reqId")
-  field(:org_id, 4, type: :string, json_name: "orgId")
-  field(:user_id, 5, type: :string, json_name: "userId")
+  field(:api_version, 1, type: :bytes, json_name: "apiVersion")
+  field(:kind, 2, type: :bytes)
+  field(:req_id, 3, type: :bytes, json_name: "reqId")
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:user_id, 5, type: :bytes, json_name: "userId")
   field(:status, 6, type: InternalApi.Secrethub.ResponseMeta.Status)
 end
 
@@ -156,12 +156,12 @@ defmodule InternalApi.Secrethub.Secret.Metadata do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:id, 2, type: :string)
-  field(:org_id, 3, type: :string, json_name: "orgId")
+  field(:name, 1, type: :bytes)
+  field(:id, 2, type: :bytes)
+  field(:org_id, 3, type: :bytes, json_name: "orgId")
   field(:level, 4, type: InternalApi.Secrethub.Secret.SecretLevel, enum: true)
-  field(:created_by, 5, type: :string, json_name: "createdBy")
-  field(:updated_by, 6, type: :string, json_name: "updatedBy")
+  field(:created_by, 5, type: :bytes, json_name: "createdBy")
+  field(:updated_by, 6, type: :bytes, json_name: "updatedBy")
 
   field(:last_checkout, 7,
     type: InternalApi.Secrethub.CheckoutMetadata,
@@ -171,7 +171,7 @@ defmodule InternalApi.Secrethub.Secret.Metadata do
   field(:created_at, 8, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:updated_at, 9, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
   field(:checkout_at, 10, type: Google.Protobuf.Timestamp, json_name: "checkoutAt")
-  field(:description, 11, type: :string)
+  field(:description, 11, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.Secret.EnvVar do
@@ -182,8 +182,8 @@ defmodule InternalApi.Secrethub.Secret.EnvVar do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:value, 2, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:value, 2, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.Secret.File do
@@ -194,8 +194,8 @@ defmodule InternalApi.Secrethub.Secret.File do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:path, 1, type: :string)
-  field(:content, 2, type: :string)
+  field(:path, 1, type: :bytes)
+  field(:content, 2, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.Secret.Data do
@@ -229,7 +229,7 @@ defmodule InternalApi.Secrethub.Secret.OrgConfig do
     enum: true
   )
 
-  field(:project_ids, 2, repeated: true, type: :string, json_name: "projectIds")
+  field(:project_ids, 2, repeated: true, type: :bytes, json_name: "projectIds")
 
   field(:debug_access, 3,
     type: InternalApi.Secrethub.Secret.OrgConfig.JobDebugAccess,
@@ -252,7 +252,7 @@ defmodule InternalApi.Secrethub.Secret.ProjectConfig do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Secrethub.Secret.DTConfig do
@@ -263,7 +263,7 @@ defmodule InternalApi.Secrethub.Secret.DTConfig do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:deployment_target_id, 1, type: :string, json_name: "deploymentTargetId")
+  field(:deployment_target_id, 1, type: :bytes, json_name: "deploymentTargetId")
 end
 
 defmodule InternalApi.Secrethub.Secret do
@@ -294,10 +294,10 @@ defmodule InternalApi.Secrethub.EncryptedData do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:key_id, 1, type: :string, json_name: "keyId")
-  field(:aes256_key, 2, type: :string, json_name: "aes256Key")
-  field(:init_vector, 3, type: :string, json_name: "initVector")
-  field(:payload, 4, type: :string)
+  field(:key_id, 1, type: :bytes, json_name: "keyId")
+  field(:aes256_key, 2, type: :bytes, json_name: "aes256Key")
+  field(:init_vector, 3, type: :bytes, json_name: "initVector")
+  field(:payload, 4, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.ListRequest do
@@ -310,7 +310,7 @@ defmodule InternalApi.Secrethub.ListRequest do
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:pagination, 2, type: InternalApi.Secrethub.PaginationRequest)
-  field(:project_id, 3, type: :string, json_name: "projectId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
 
   field(:secret_level, 4,
     type: InternalApi.Secrethub.Secret.SecretLevel,
@@ -342,7 +342,7 @@ defmodule InternalApi.Secrethub.ListKeysetRequest do
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:page_token, 3, type: :string, json_name: "pageToken")
+  field(:page_token, 3, type: :bytes, json_name: "pageToken")
   field(:order, 4, type: InternalApi.Secrethub.ListKeysetRequest.Order, enum: true)
 
   field(:secret_level, 5,
@@ -351,8 +351,8 @@ defmodule InternalApi.Secrethub.ListKeysetRequest do
     enum: true
   )
 
-  field(:project_id, 6, type: :string, json_name: "projectId")
-  field(:deployment_target_id, 7, type: :string, json_name: "deploymentTargetId")
+  field(:project_id, 6, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 7, type: :bytes, json_name: "deploymentTargetId")
   field(:ignore_contents, 8, type: :bool, json_name: "ignoreContents")
 end
 
@@ -366,7 +366,7 @@ defmodule InternalApi.Secrethub.ListKeysetResponse do
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secrets, 2, repeated: true, type: InternalApi.Secrethub.Secret)
-  field(:next_page_token, 3, type: :string, json_name: "nextPageToken")
+  field(:next_page_token, 3, type: :bytes, json_name: "nextPageToken")
 end
 
 defmodule InternalApi.Secrethub.DescribeRequest do
@@ -378,8 +378,8 @@ defmodule InternalApi.Secrethub.DescribeRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
-  field(:id, 2, type: :string)
-  field(:name, 3, type: :string)
+  field(:id, 2, type: :bytes)
+  field(:name, 3, type: :bytes)
 
   field(:secret_level, 4,
     type: InternalApi.Secrethub.Secret.SecretLevel,
@@ -387,8 +387,8 @@ defmodule InternalApi.Secrethub.DescribeRequest do
     enum: true
   )
 
-  field(:project_id, 5, type: :string, json_name: "projectId")
-  field(:deployment_target_id, 6, type: :string, json_name: "deploymentTargetId")
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 6, type: :bytes, json_name: "deploymentTargetId")
 end
 
 defmodule InternalApi.Secrethub.DescribeResponse do
@@ -411,12 +411,12 @@ defmodule InternalApi.Secrethub.CheckoutMetadata do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_id, 1, type: :string, json_name: "jobId")
-  field(:pipeline_id, 2, type: :string, json_name: "pipelineId")
-  field(:workflow_id, 3, type: :string, json_name: "workflowId")
-  field(:hook_id, 4, type: :string, json_name: "hookId")
-  field(:project_id, 5, type: :string, json_name: "projectId")
-  field(:user_id, 6, type: :string, json_name: "userId")
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
+  field(:pipeline_id, 2, type: :bytes, json_name: "pipelineId")
+  field(:workflow_id, 3, type: :bytes, json_name: "workflowId")
+  field(:hook_id, 4, type: :bytes, json_name: "hookId")
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
+  field(:user_id, 6, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.Secrethub.CheckoutRequest do
@@ -434,9 +434,9 @@ defmodule InternalApi.Secrethub.CheckoutRequest do
     json_name: "checkoutMetadata"
   )
 
-  field(:name, 3, type: :string)
-  field(:project_id, 4, type: :string, json_name: "projectId")
-  field(:deployment_target_id, 5, type: :string, json_name: "deploymentTargetId")
+  field(:name, 3, type: :bytes)
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 5, type: :bytes, json_name: "deploymentTargetId")
 end
 
 defmodule InternalApi.Secrethub.CheckoutResponse do
@@ -466,9 +466,9 @@ defmodule InternalApi.Secrethub.CheckoutManyRequest do
     json_name: "checkoutMetadata"
   )
 
-  field(:names, 3, repeated: true, type: :string)
-  field(:project_id, 4, type: :string, json_name: "projectId")
-  field(:deployment_target_id, 5, type: :string, json_name: "deploymentTargetId")
+  field(:names, 3, repeated: true, type: :bytes)
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 5, type: :bytes, json_name: "deploymentTargetId")
 end
 
 defmodule InternalApi.Secrethub.CheckoutManyResponse do
@@ -492,10 +492,10 @@ defmodule InternalApi.Secrethub.DescribeManyRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
-  field(:ids, 2, repeated: true, type: :string)
-  field(:names, 3, repeated: true, type: :string)
-  field(:project_id, 4, type: :string, json_name: "projectId")
-  field(:deployment_target_id, 5, type: :string, json_name: "deploymentTargetId")
+  field(:ids, 2, repeated: true, type: :bytes)
+  field(:names, 3, repeated: true, type: :bytes)
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 5, type: :bytes, json_name: "deploymentTargetId")
 
   field(:secret_level, 6,
     type: InternalApi.Secrethub.Secret.SecretLevel,
@@ -573,8 +573,8 @@ defmodule InternalApi.Secrethub.DestroyRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
-  field(:id, 2, type: :string)
-  field(:name, 3, type: :string)
+  field(:id, 2, type: :bytes)
+  field(:name, 3, type: :bytes)
 
   field(:secret_level, 4,
     type: InternalApi.Secrethub.Secret.SecretLevel,
@@ -582,8 +582,8 @@ defmodule InternalApi.Secrethub.DestroyRequest do
     enum: true
   )
 
-  field(:project_id, 5, type: :string, json_name: "projectId")
-  field(:deployment_target_id, 6, type: :string, json_name: "deploymentTargetId")
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 6, type: :bytes, json_name: "deploymentTargetId")
 end
 
 defmodule InternalApi.Secrethub.DestroyResponse do
@@ -595,7 +595,7 @@ defmodule InternalApi.Secrethub.DestroyResponse do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
-  field(:id, 2, type: :string)
+  field(:id, 2, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.GenerateOpenIDConnectTokenRequest do
@@ -606,26 +606,26 @@ defmodule InternalApi.Secrethub.GenerateOpenIDConnectTokenRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:expires_in, 2, type: :int64, json_name: "expiresIn")
-  field(:subject, 3, type: :string)
-  field(:project_id, 4, type: :string, json_name: "projectId")
-  field(:workflow_id, 5, type: :string, json_name: "workflowId")
-  field(:pipeline_id, 6, type: :string, json_name: "pipelineId")
-  field(:job_id, 7, type: :string, json_name: "jobId")
-  field(:repository_name, 8, type: :string, json_name: "repositoryName")
-  field(:user_id, 9, type: :string, json_name: "userId")
-  field(:git_tag, 10, type: :string, json_name: "gitTag")
-  field(:git_ref, 11, type: :string, json_name: "gitRef")
-  field(:git_ref_type, 12, type: :string, json_name: "gitRefType")
-  field(:git_branch_name, 13, type: :string, json_name: "gitBranchName")
-  field(:git_pull_request_number, 14, type: :string, json_name: "gitPullRequestNumber")
-  field(:org_username, 15, type: :string, json_name: "orgUsername")
-  field(:job_type, 16, type: :string, json_name: "jobType")
-  field(:git_pull_request_branch, 17, type: :string, json_name: "gitPullRequestBranch")
-  field(:repo_slug, 18, type: :string, json_name: "repoSlug")
-  field(:triggerer, 19, type: :string)
-  field(:project_name, 20, type: :string, json_name: "projectName")
+  field(:subject, 3, type: :bytes)
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:workflow_id, 5, type: :bytes, json_name: "workflowId")
+  field(:pipeline_id, 6, type: :bytes, json_name: "pipelineId")
+  field(:job_id, 7, type: :bytes, json_name: "jobId")
+  field(:repository_name, 8, type: :bytes, json_name: "repositoryName")
+  field(:user_id, 9, type: :bytes, json_name: "userId")
+  field(:git_tag, 10, type: :bytes, json_name: "gitTag")
+  field(:git_ref, 11, type: :bytes, json_name: "gitRef")
+  field(:git_ref_type, 12, type: :bytes, json_name: "gitRefType")
+  field(:git_branch_name, 13, type: :bytes, json_name: "gitBranchName")
+  field(:git_pull_request_number, 14, type: :bytes, json_name: "gitPullRequestNumber")
+  field(:org_username, 15, type: :bytes, json_name: "orgUsername")
+  field(:job_type, 16, type: :bytes, json_name: "jobType")
+  field(:git_pull_request_branch, 17, type: :bytes, json_name: "gitPullRequestBranch")
+  field(:repo_slug, 18, type: :bytes, json_name: "repoSlug")
+  field(:triggerer, 19, type: :bytes)
+  field(:project_name, 20, type: :bytes, json_name: "projectName")
 end
 
 defmodule InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse do
@@ -636,7 +636,7 @@ defmodule InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:token, 1, type: :string)
+  field(:token, 1, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.GetKeyRequest do
@@ -656,8 +656,8 @@ defmodule InternalApi.Secrethub.GetKeyResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:key, 2, type: :string)
+  field(:id, 1, type: :bytes)
+  field(:key, 2, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.CreateEncryptedRequest do
@@ -720,8 +720,8 @@ defmodule InternalApi.Secrethub.GetJWTConfigRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Secrethub.GetJWTConfigResponse do
@@ -732,8 +732,8 @@ defmodule InternalApi.Secrethub.GetJWTConfigResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
   field(:claims, 3, repeated: true, type: InternalApi.Secrethub.ClaimConfig)
   field(:is_active, 4, type: :bool, json_name: "isActive")
 end
@@ -746,8 +746,8 @@ defmodule InternalApi.Secrethub.UpdateJWTConfigRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
   field(:claims, 3, repeated: true, type: InternalApi.Secrethub.ClaimConfig)
   field(:is_active, 4, type: :bool, json_name: "isActive")
 end
@@ -760,8 +760,8 @@ defmodule InternalApi.Secrethub.UpdateJWTConfigResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Secrethub.ClaimConfig do
@@ -772,8 +772,8 @@ defmodule InternalApi.Secrethub.ClaimConfig do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:description, 2, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:description, 2, type: :bytes)
   field(:is_active, 3, type: :bool, json_name: "isActive")
   field(:is_mandatory, 4, type: :bool, json_name: "isMandatory")
   field(:is_aws_tag, 5, type: :bool, json_name: "isAwsTag")

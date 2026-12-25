@@ -7,6 +7,7 @@ defmodule PipelinesAPI.Deployments.Common do
   use Plug.Builder
 
   alias PipelinesAPI.DeploymentsClient
+  alias PipelinesAPI.Grpc.Messages
   alias PipelinesAPI.Pipelines.Common
   alias PipelinesAPI.Util.ToTuple
   alias Plug.Conn
@@ -51,7 +52,8 @@ defmodule PipelinesAPI.Deployments.Common do
          {:ok, secret_data_grpc} <-
            secret_data_filtered
            |> PipelinesAPI.Util.Proto.deep_new(InternalApi.Secrethub.Secret.Data),
-         encoded_payload <- secret_data_grpc |> InternalApi.Secrethub.Secret.Data.encode(),
+         encoded_payload <-
+           secret_data_grpc |> Messages.check!() |> InternalApi.Secrethub.Secret.Data.encode(),
          {key_id, public_key} <- key,
          {:ok, aes256_key} <-
            ExCrypto.generate_aes_key(:aes_256, :bytes),

@@ -20,7 +20,7 @@ defmodule InternalApi.RepoProxy.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:hook_id, 1, type: :string, json_name: "hookId")
+  field(:hook_id, 1, type: :bytes, json_name: "hookId")
 end
 
 defmodule InternalApi.RepoProxy.DescribeResponse do
@@ -43,20 +43,20 @@ defmodule InternalApi.RepoProxy.Hook do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:hook_id, 1, type: :string, json_name: "hookId")
-  field(:head_commit_sha, 2, type: :string, json_name: "headCommitSha")
-  field(:commit_message, 3, type: :string, json_name: "commitMessage")
-  field(:commit_range, 21, type: :string, json_name: "commitRange")
-  field(:commit_author, 24, type: :string, json_name: "commitAuthor")
-  field(:repo_host_url, 4, type: :string, json_name: "repoHostUrl")
-  field(:repo_host_username, 7, type: :string, json_name: "repoHostUsername")
-  field(:repo_host_email, 8, type: :string, json_name: "repoHostEmail")
-  field(:repo_host_avatar_url, 10, type: :string, json_name: "repoHostAvatarUrl")
-  field(:repo_host_uid, 25, type: :string, json_name: "repoHostUid")
-  field(:user_id, 9, type: :string, json_name: "userId")
-  field(:semaphore_email, 6, type: :string, json_name: "semaphoreEmail")
-  field(:repo_slug, 17, type: :string, json_name: "repoSlug")
-  field(:git_ref, 20, type: :string, json_name: "gitRef")
+  field(:hook_id, 1, type: :bytes, json_name: "hookId")
+  field(:head_commit_sha, 2, type: :bytes, json_name: "headCommitSha")
+  field(:commit_message, 3, type: :bytes, json_name: "commitMessage")
+  field(:commit_range, 21, type: :bytes, json_name: "commitRange")
+  field(:commit_author, 24, type: :bytes, json_name: "commitAuthor")
+  field(:repo_host_url, 4, type: :bytes, json_name: "repoHostUrl")
+  field(:repo_host_username, 7, type: :bytes, json_name: "repoHostUsername")
+  field(:repo_host_email, 8, type: :bytes, json_name: "repoHostEmail")
+  field(:repo_host_avatar_url, 10, type: :bytes, json_name: "repoHostAvatarUrl")
+  field(:repo_host_uid, 25, type: :bytes, json_name: "repoHostUid")
+  field(:user_id, 9, type: :bytes, json_name: "userId")
+  field(:semaphore_email, 6, type: :bytes, json_name: "semaphoreEmail")
+  field(:repo_slug, 17, type: :bytes, json_name: "repoSlug")
+  field(:git_ref, 20, type: :bytes, json_name: "gitRef")
 
   field(:git_ref_type, 15,
     type: InternalApi.RepoProxy.Hook.Type,
@@ -64,14 +64,14 @@ defmodule InternalApi.RepoProxy.Hook do
     enum: true
   )
 
-  field(:pr_slug, 18, type: :string, json_name: "prSlug")
-  field(:pr_name, 12, type: :string, json_name: "prName")
-  field(:pr_number, 13, type: :string, json_name: "prNumber")
-  field(:pr_sha, 19, type: :string, json_name: "prSha")
+  field(:pr_slug, 18, type: :bytes, json_name: "prSlug")
+  field(:pr_name, 12, type: :bytes, json_name: "prName")
+  field(:pr_number, 13, type: :bytes, json_name: "prNumber")
+  field(:pr_sha, 19, type: :bytes, json_name: "prSha")
   field(:pr_mergeable, 22, type: :bool, json_name: "prMergeable")
-  field(:pr_branch_name, 23, type: :string, json_name: "prBranchName")
-  field(:tag_name, 14, type: :string, json_name: "tagName")
-  field(:branch_name, 16, type: :string, json_name: "branchName")
+  field(:pr_branch_name, 23, type: :bytes, json_name: "prBranchName")
+  field(:tag_name, 14, type: :bytes, json_name: "tagName")
+  field(:branch_name, 16, type: :bytes, json_name: "branchName")
 end
 
 defmodule InternalApi.RepoProxy.DescribeManyRequest do
@@ -82,7 +82,7 @@ defmodule InternalApi.RepoProxy.DescribeManyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:hook_ids, 1, repeated: true, type: :string, json_name: "hookIds")
+  field(:hook_ids, 1, repeated: true, type: :bytes, json_name: "hookIds")
 end
 
 defmodule InternalApi.RepoProxy.DescribeManyResponse do
@@ -105,8 +105,8 @@ defmodule InternalApi.RepoProxy.ListBlockedHooksRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:git_ref, 2, type: :string, json_name: "gitRef")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:git_ref, 2, type: :bytes, json_name: "gitRef")
 end
 
 defmodule InternalApi.RepoProxy.ListBlockedHooksResponse do
@@ -129,8 +129,8 @@ defmodule InternalApi.RepoProxy.ScheduleBlockedHookRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:hook_id, 1, type: :string, json_name: "hookId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:hook_id, 1, type: :bytes, json_name: "hookId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.RepoProxy.ScheduleBlockedHookResponse do
@@ -142,8 +142,8 @@ defmodule InternalApi.RepoProxy.ScheduleBlockedHookResponse do
     syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
-  field(:wf_id, 2, type: :string, json_name: "wfId")
-  field(:ppl_id, 3, type: :string, json_name: "pplId")
+  field(:wf_id, 2, type: :bytes, json_name: "wfId")
+  field(:ppl_id, 3, type: :bytes, json_name: "pplId")
 end
 
 defmodule InternalApi.RepoProxy.CreateRequest.Git do
@@ -154,8 +154,8 @@ defmodule InternalApi.RepoProxy.CreateRequest.Git do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:reference, 1, type: :string)
-  field(:commit_sha, 2, type: :string, json_name: "commitSha")
+  field(:reference, 1, type: :bytes)
+  field(:commit_sha, 2, type: :bytes, json_name: "commitSha")
 end
 
 defmodule InternalApi.RepoProxy.CreateRequest do
@@ -166,10 +166,10 @@ defmodule InternalApi.RepoProxy.CreateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:request_token, 1, type: :string, json_name: "requestToken")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
-  field(:definition_file, 4, type: :string, json_name: "definitionFile")
+  field(:request_token, 1, type: :bytes, json_name: "requestToken")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
+  field(:definition_file, 4, type: :bytes, json_name: "definitionFile")
 
   field(:triggered_by, 5,
     type: InternalApi.PlumberWF.TriggeredBy,
@@ -188,9 +188,9 @@ defmodule InternalApi.RepoProxy.CreateResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:hook_id, 1, type: :string, json_name: "hookId")
-  field(:workflow_id, 2, type: :string, json_name: "workflowId")
-  field(:pipeline_id, 3, type: :string, json_name: "pipelineId")
+  field(:hook_id, 1, type: :bytes, json_name: "hookId")
+  field(:workflow_id, 2, type: :bytes, json_name: "workflowId")
+  field(:pipeline_id, 3, type: :bytes, json_name: "pipelineId")
 end
 
 defmodule InternalApi.RepoProxy.CreateBlankRequest.Git do
@@ -201,8 +201,8 @@ defmodule InternalApi.RepoProxy.CreateBlankRequest.Git do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:reference, 1, type: :string)
-  field(:commit_sha, 2, type: :string, json_name: "commitSha")
+  field(:reference, 1, type: :bytes)
+  field(:commit_sha, 2, type: :bytes, json_name: "commitSha")
 end
 
 defmodule InternalApi.RepoProxy.CreateBlankRequest do
@@ -213,12 +213,12 @@ defmodule InternalApi.RepoProxy.CreateBlankRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:request_token, 1, type: :string, json_name: "requestToken")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
-  field(:definition_file, 4, type: :string, json_name: "definitionFile")
-  field(:pipeline_id, 5, type: :string, json_name: "pipelineId")
-  field(:wf_id, 6, type: :string, json_name: "wfId")
+  field(:request_token, 1, type: :bytes, json_name: "requestToken")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
+  field(:definition_file, 4, type: :bytes, json_name: "definitionFile")
+  field(:pipeline_id, 5, type: :bytes, json_name: "pipelineId")
+  field(:wf_id, 6, type: :bytes, json_name: "wfId")
 
   field(:triggered_by, 7,
     type: InternalApi.PlumberWF.TriggeredBy,
@@ -237,11 +237,11 @@ defmodule InternalApi.RepoProxy.CreateBlankResponse.Repo do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:owner, 1, type: :string)
-  field(:repo_name, 2, type: :string, json_name: "repoName")
-  field(:branch_name, 3, type: :string, json_name: "branchName")
-  field(:commit_sha, 4, type: :string, json_name: "commitSha")
-  field(:repository_id, 5, type: :string, json_name: "repositoryId")
+  field(:owner, 1, type: :bytes)
+  field(:repo_name, 2, type: :bytes, json_name: "repoName")
+  field(:branch_name, 3, type: :bytes, json_name: "branchName")
+  field(:commit_sha, 4, type: :bytes, json_name: "commitSha")
+  field(:repository_id, 5, type: :bytes, json_name: "repositoryId")
 end
 
 defmodule InternalApi.RepoProxy.CreateBlankResponse do
@@ -252,10 +252,10 @@ defmodule InternalApi.RepoProxy.CreateBlankResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:hook_id, 1, type: :string, json_name: "hookId")
-  field(:wf_id, 2, type: :string, json_name: "wfId")
-  field(:pipeline_id, 3, type: :string, json_name: "pipelineId")
-  field(:branch_id, 4, type: :string, json_name: "branchId")
+  field(:hook_id, 1, type: :bytes, json_name: "hookId")
+  field(:wf_id, 2, type: :bytes, json_name: "wfId")
+  field(:pipeline_id, 3, type: :bytes, json_name: "pipelineId")
+  field(:branch_id, 4, type: :bytes, json_name: "branchId")
   field(:repo, 5, type: InternalApi.RepoProxy.CreateBlankResponse.Repo)
 end
 
@@ -267,8 +267,8 @@ defmodule InternalApi.RepoProxy.PullRequestUnmergeable do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:branch_name, 2, type: :string, json_name: "branchName")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:branch_name, 2, type: :bytes, json_name: "branchName")
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
 end
 

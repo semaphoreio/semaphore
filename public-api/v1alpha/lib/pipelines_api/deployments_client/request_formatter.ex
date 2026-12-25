@@ -4,6 +4,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
   messages suitable for gRPC communication with Gofer/DeploymentTarget service.
   """
 
+  alias PipelinesAPI.Grpc.Messages
   alias PipelinesAPI.UserApiClient
   alias PipelinesAPI.RBACClient
   alias PipelinesAPI.Secrets
@@ -393,6 +394,7 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter do
         files: params[:files] || []
       }
       |> PipelinesAPI.Util.Proto.deep_new!(Secret.Data, string_keys_to_atoms: true)
+      |> Messages.check!()
       |> Secret.Data.encode()
 
     with {:ok, {key_id, public_key}} <- Secrets.Key.process_key(params[:key]),

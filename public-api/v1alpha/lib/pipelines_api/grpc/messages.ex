@@ -49,7 +49,7 @@ defmodule PipelinesAPI.Grpc.Messages do
   defp valid_field?(%{oneof: oneof}, nil) when is_integer(oneof), do: true
   defp valid_field?(%{type: type}, value), do: valid?(type, value)
 
-  defp valid?(type, value) when type in [:string, :bytes], do: is_binary(value)
+  defp valid?(:bytes, value), do: is_binary(value)
   defp valid?(:bool, value), do: is_boolean(value)
   defp valid?(type, value) when type in [:float, :double], do: is_number(value)
 

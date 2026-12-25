@@ -124,8 +124,8 @@ defmodule InternalApi.Gofer.DeploymentTargets.ListRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:requester_id, 2, type: :string, json_name: "requesterId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.ListResponse do
@@ -147,9 +147,9 @@ defmodule InternalApi.Gofer.DeploymentTargets.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:target_name, 2, type: :string, json_name: "targetName")
-  field(:target_id, 3, type: :string, json_name: "targetId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:target_name, 2, type: :bytes, json_name: "targetName")
+  field(:target_id, 3, type: :bytes, json_name: "targetId")
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.DescribeResponse do
@@ -171,8 +171,8 @@ defmodule InternalApi.Gofer.DeploymentTargets.VerifyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:target_id, 1, type: :string, json_name: "targetId")
-  field(:triggerer, 2, type: :string)
+  field(:target_id, 1, type: :bytes, json_name: "targetId")
+  field(:triggerer, 2, type: :bytes)
 
   field(:git_ref_type, 3,
     type: InternalApi.Gofer.DeploymentTargets.VerifyRequest.GitRefType,
@@ -180,7 +180,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.VerifyRequest do
     enum: true
   )
 
-  field(:git_ref_label, 4, type: :string, json_name: "gitRefLabel")
+  field(:git_ref_label, 4, type: :bytes, json_name: "gitRefLabel")
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.VerifyResponse do
@@ -202,12 +202,12 @@ defmodule InternalApi.Gofer.DeploymentTargets.HistoryRequest.Filters do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:git_ref_type, 1, type: :string, json_name: "gitRefType")
-  field(:git_ref_label, 2, type: :string, json_name: "gitRefLabel")
-  field(:triggered_by, 3, type: :string, json_name: "triggeredBy")
-  field(:parameter1, 4, type: :string)
-  field(:parameter2, 5, type: :string)
-  field(:parameter3, 6, type: :string)
+  field(:git_ref_type, 1, type: :bytes, json_name: "gitRefType")
+  field(:git_ref_label, 2, type: :bytes, json_name: "gitRefLabel")
+  field(:triggered_by, 3, type: :bytes, json_name: "triggeredBy")
+  field(:parameter1, 4, type: :bytes)
+  field(:parameter2, 5, type: :bytes)
+  field(:parameter3, 6, type: :bytes)
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.HistoryRequest do
@@ -218,7 +218,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.HistoryRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:target_id, 1, type: :string, json_name: "targetId")
+  field(:target_id, 1, type: :bytes, json_name: "targetId")
 
   field(:cursor_type, 2,
     type: InternalApi.Gofer.DeploymentTargets.HistoryRequest.CursorType,
@@ -228,7 +228,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.HistoryRequest do
 
   field(:cursor_value, 3, type: :uint64, json_name: "cursorValue")
   field(:filters, 4, type: InternalApi.Gofer.DeploymentTargets.HistoryRequest.Filters)
-  field(:requester_id, 5, type: :string, json_name: "requesterId")
+  field(:requester_id, 5, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.HistoryResponse do
@@ -252,7 +252,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.CordonRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:target_id, 1, type: :string, json_name: "targetId")
+  field(:target_id, 1, type: :bytes, json_name: "targetId")
   field(:cordoned, 2, type: :bool)
 end
 
@@ -264,7 +264,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.CordonResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:target_id, 1, type: :string, json_name: "targetId")
+  field(:target_id, 1, type: :bytes, json_name: "targetId")
   field(:cordoned, 2, type: :bool)
 end
 
@@ -278,8 +278,8 @@ defmodule InternalApi.Gofer.DeploymentTargets.CreateRequest do
 
   field(:target, 1, type: InternalApi.Gofer.DeploymentTargets.DeploymentTarget)
   field(:secret, 2, type: InternalApi.Gofer.DeploymentTargets.EncryptedSecretData)
-  field(:unique_token, 3, type: :string, json_name: "uniqueToken")
-  field(:requester_id, 4, type: :string, json_name: "requesterId")
+  field(:unique_token, 3, type: :bytes, json_name: "uniqueToken")
+  field(:requester_id, 4, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.CreateResponse do
@@ -303,8 +303,8 @@ defmodule InternalApi.Gofer.DeploymentTargets.UpdateRequest do
 
   field(:target, 1, type: InternalApi.Gofer.DeploymentTargets.DeploymentTarget)
   field(:secret, 2, type: InternalApi.Gofer.DeploymentTargets.EncryptedSecretData)
-  field(:unique_token, 3, type: :string, json_name: "uniqueToken")
-  field(:requester_id, 4, type: :string, json_name: "requesterId")
+  field(:unique_token, 3, type: :bytes, json_name: "uniqueToken")
+  field(:requester_id, 4, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.UpdateResponse do
@@ -326,9 +326,9 @@ defmodule InternalApi.Gofer.DeploymentTargets.DeleteRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:target_id, 1, type: :string, json_name: "targetId")
-  field(:requester_id, 2, type: :string, json_name: "requesterId")
-  field(:unique_token, 3, type: :string, json_name: "uniqueToken")
+  field(:target_id, 1, type: :bytes, json_name: "targetId")
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
+  field(:unique_token, 3, type: :bytes, json_name: "uniqueToken")
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.DeleteResponse do
@@ -339,7 +339,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.DeleteResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:target_id, 1, type: :string, json_name: "targetId")
+  field(:target_id, 1, type: :bytes, json_name: "targetId")
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.DeploymentTarget do
@@ -350,18 +350,18 @@ defmodule InternalApi.Gofer.DeploymentTargets.DeploymentTarget do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:description, 3, type: :string)
-  field(:url, 4, type: :string)
-  field(:organization_id, 5, type: :string, json_name: "organizationId")
-  field(:project_id, 6, type: :string, json_name: "projectId")
-  field(:created_by, 7, type: :string, json_name: "createdBy")
-  field(:updated_by, 8, type: :string, json_name: "updatedBy")
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
+  field(:url, 4, type: :bytes)
+  field(:organization_id, 5, type: :bytes, json_name: "organizationId")
+  field(:project_id, 6, type: :bytes, json_name: "projectId")
+  field(:created_by, 7, type: :bytes, json_name: "createdBy")
+  field(:updated_by, 8, type: :bytes, json_name: "updatedBy")
   field(:created_at, 9, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:updated_at, 10, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
   field(:state, 11, type: InternalApi.Gofer.DeploymentTargets.DeploymentTarget.State, enum: true)
-  field(:state_message, 12, type: :string, json_name: "stateMessage")
+  field(:state_message, 12, type: :bytes, json_name: "stateMessage")
 
   field(:subject_rules, 13,
     repeated: true,
@@ -381,10 +381,10 @@ defmodule InternalApi.Gofer.DeploymentTargets.DeploymentTarget do
   )
 
   field(:cordoned, 16, type: :bool)
-  field(:bookmark_parameter1, 17, type: :string, json_name: "bookmarkParameter1")
-  field(:bookmark_parameter2, 18, type: :string, json_name: "bookmarkParameter2")
-  field(:bookmark_parameter3, 19, type: :string, json_name: "bookmarkParameter3")
-  field(:secret_name, 20, type: :string, json_name: "secretName")
+  field(:bookmark_parameter1, 17, type: :bytes, json_name: "bookmarkParameter1")
+  field(:bookmark_parameter2, 18, type: :bytes, json_name: "bookmarkParameter2")
+  field(:bookmark_parameter3, 19, type: :bytes, json_name: "bookmarkParameter3")
+  field(:secret_name, 20, type: :bytes, json_name: "secretName")
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.Deployment.EnvVar do
@@ -395,8 +395,8 @@ defmodule InternalApi.Gofer.DeploymentTargets.Deployment.EnvVar do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:value, 2, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:value, 2, type: :bytes)
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.Deployment do
@@ -407,16 +407,16 @@ defmodule InternalApi.Gofer.DeploymentTargets.Deployment do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:target_id, 2, type: :string, json_name: "targetId")
-  field(:prev_pipeline_id, 3, type: :string, json_name: "prevPipelineId")
-  field(:pipeline_id, 4, type: :string, json_name: "pipelineId")
-  field(:triggered_by, 5, type: :string, json_name: "triggeredBy")
+  field(:id, 1, type: :bytes)
+  field(:target_id, 2, type: :bytes, json_name: "targetId")
+  field(:prev_pipeline_id, 3, type: :bytes, json_name: "prevPipelineId")
+  field(:pipeline_id, 4, type: :bytes, json_name: "pipelineId")
+  field(:triggered_by, 5, type: :bytes, json_name: "triggeredBy")
   field(:triggered_at, 6, type: Google.Protobuf.Timestamp, json_name: "triggeredAt")
   field(:state, 7, type: InternalApi.Gofer.DeploymentTargets.Deployment.State, enum: true)
-  field(:state_message, 8, type: :string, json_name: "stateMessage")
-  field(:switch_id, 9, type: :string, json_name: "switchId")
-  field(:target_name, 10, type: :string, json_name: "targetName")
+  field(:state_message, 8, type: :bytes, json_name: "stateMessage")
+  field(:switch_id, 9, type: :bytes, json_name: "switchId")
+  field(:target_name, 10, type: :bytes, json_name: "targetName")
 
   field(:env_vars, 11,
     repeated: true,
@@ -436,7 +436,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.SubjectRule do
     syntax: :proto3
 
   field(:type, 1, type: InternalApi.Gofer.DeploymentTargets.SubjectRule.Type, enum: true)
-  field(:subject_id, 2, type: :string, json_name: "subjectId")
+  field(:subject_id, 2, type: :bytes, json_name: "subjectId")
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.ObjectRule do
@@ -455,7 +455,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.ObjectRule do
     enum: true
   )
 
-  field(:pattern, 3, type: :string)
+  field(:pattern, 3, type: :bytes)
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.EncryptedSecretData do
@@ -466,10 +466,10 @@ defmodule InternalApi.Gofer.DeploymentTargets.EncryptedSecretData do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:key_id, 2, type: :string, json_name: "keyId")
-  field(:aes256_key, 3, type: :string, json_name: "aes256Key")
-  field(:init_vector, 4, type: :string, json_name: "initVector")
-  field(:payload, 5, type: :string)
+  field(:key_id, 2, type: :bytes, json_name: "keyId")
+  field(:aes256_key, 3, type: :bytes, json_name: "aes256Key")
+  field(:init_vector, 4, type: :bytes, json_name: "initVector")
+  field(:payload, 5, type: :bytes)
 end
 
 defmodule InternalApi.Gofer.DeploymentTargets.DeploymentTargets.Service do

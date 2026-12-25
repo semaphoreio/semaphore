@@ -38,7 +38,7 @@ defmodule InternalApi.Artifacthub.RetentionPolicy.RetentionPolicyRule do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:selector, 1, type: :string)
+  field(:selector, 1, type: :bytes)
   field(:age, 2, type: :int64)
 end
 
@@ -84,7 +84,7 @@ defmodule InternalApi.Artifacthub.UpdateRetentionPolicyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:artifact_id, 1, type: :string, json_name: "artifactId")
+  field(:artifact_id, 1, type: :bytes, json_name: "artifactId")
 
   field(:retention_policy, 2,
     type: InternalApi.Artifacthub.RetentionPolicy,
@@ -114,7 +114,7 @@ defmodule InternalApi.Artifacthub.CreateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:request_token, 1, type: :string, json_name: "requestToken")
+  field(:request_token, 1, type: :bytes, json_name: "requestToken")
 
   field(:retention_policy, 2,
     type: InternalApi.Artifacthub.RetentionPolicy,
@@ -141,7 +141,7 @@ defmodule InternalApi.Artifacthub.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:artifact_id, 1, type: :string, json_name: "artifactId")
+  field(:artifact_id, 1, type: :bytes, json_name: "artifactId")
   field(:include_retention_policy, 2, type: :bool, json_name: "includeRetentionPolicy")
 end
 
@@ -169,7 +169,7 @@ defmodule InternalApi.Artifacthub.DestroyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:artifact_id, 1, type: :string, json_name: "artifactId")
+  field(:artifact_id, 1, type: :bytes, json_name: "artifactId")
 end
 
 defmodule InternalApi.Artifacthub.DestroyResponse do
@@ -189,8 +189,8 @@ defmodule InternalApi.Artifacthub.ListPathRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:artifact_id, 1, type: :string, json_name: "artifactId")
-  field(:path, 2, type: :string)
+  field(:artifact_id, 1, type: :bytes, json_name: "artifactId")
+  field(:path, 2, type: :bytes)
   field(:unwrap_directories, 3, type: :bool, json_name: "unwrapDirectories")
 end
 
@@ -213,8 +213,8 @@ defmodule InternalApi.Artifacthub.DeletePathRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:artifact_id, 1, type: :string, json_name: "artifactId")
-  field(:path, 2, type: :string)
+  field(:artifact_id, 1, type: :bytes, json_name: "artifactId")
+  field(:path, 2, type: :bytes)
 end
 
 defmodule InternalApi.Artifacthub.DeletePathResponse do
@@ -252,9 +252,9 @@ defmodule InternalApi.Artifacthub.GetSignedURLRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:artifact_id, 1, type: :string, json_name: "artifactId")
-  field(:path, 2, type: :string)
-  field(:method, 3, type: :string)
+  field(:artifact_id, 1, type: :bytes, json_name: "artifactId")
+  field(:path, 2, type: :bytes)
+  field(:method, 3, type: :bytes)
 end
 
 defmodule InternalApi.Artifacthub.GetSignedURLResponse do
@@ -265,7 +265,7 @@ defmodule InternalApi.Artifacthub.GetSignedURLResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:url, 1, type: :string)
+  field(:url, 1, type: :bytes)
 end
 
 defmodule InternalApi.Artifacthub.ListBucketsRequest do
@@ -276,7 +276,7 @@ defmodule InternalApi.Artifacthub.ListBucketsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:ids, 1, repeated: true, type: :string)
+  field(:ids, 1, repeated: true, type: :bytes)
 end
 
 defmodule InternalApi.Artifacthub.ListBucketsResponse.BucketNamesForIdsEntry do
@@ -288,8 +288,8 @@ defmodule InternalApi.Artifacthub.ListBucketsResponse.BucketNamesForIdsEntry do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:key, 1, type: :string)
-  field(:value, 2, type: :string)
+  field(:key, 1, type: :bytes)
+  field(:value, 2, type: :bytes)
 end
 
 defmodule InternalApi.Artifacthub.ListBucketsResponse do
@@ -317,8 +317,8 @@ defmodule InternalApi.Artifacthub.CountArtifactsRequest do
     syntax: :proto3
 
   field(:category, 1, type: InternalApi.Artifacthub.CountArtifactsRequest.Category, enum: true)
-  field(:category_id, 2, type: :string, json_name: "categoryId")
-  field(:artifact_id, 3, type: :string, json_name: "artifactId")
+  field(:category_id, 2, type: :bytes, json_name: "categoryId")
+  field(:artifact_id, 3, type: :bytes, json_name: "artifactId")
 end
 
 defmodule InternalApi.Artifacthub.CountArtifactsResponse do
@@ -360,7 +360,7 @@ defmodule InternalApi.Artifacthub.UpdateCORSRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:bucket_name, 1, type: :string, json_name: "bucketName")
+  field(:bucket_name, 1, type: :bytes, json_name: "bucketName")
 end
 
 defmodule InternalApi.Artifacthub.UpdateCORSResponse do
@@ -371,7 +371,7 @@ defmodule InternalApi.Artifacthub.UpdateCORSResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:next_bucket_name, 1, type: :string, json_name: "nextBucketName")
+  field(:next_bucket_name, 1, type: :bytes, json_name: "nextBucketName")
 end
 
 defmodule InternalApi.Artifacthub.ListItem do
@@ -382,7 +382,7 @@ defmodule InternalApi.Artifacthub.ListItem do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
+  field(:name, 1, type: :bytes)
   field(:is_directory, 2, type: :bool, json_name: "isDirectory")
   field(:size, 3, type: :int64)
 end
@@ -395,9 +395,9 @@ defmodule InternalApi.Artifacthub.Artifact do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:bucket_name, 2, type: :string, json_name: "bucketName")
-  field(:artifact_token, 4, type: :string, json_name: "artifactToken")
+  field(:id, 1, type: :bytes)
+  field(:bucket_name, 2, type: :bytes, json_name: "bucketName")
+  field(:artifact_token, 4, type: :bytes, json_name: "artifactToken")
 end
 
 defmodule InternalApi.Artifacthub.GenerateTokenRequest do
@@ -408,10 +408,10 @@ defmodule InternalApi.Artifacthub.GenerateTokenRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:artifact_id, 1, type: :string, json_name: "artifactId")
-  field(:job_id, 2, type: :string, json_name: "jobId")
-  field(:workflow_id, 3, type: :string, json_name: "workflowId")
-  field(:project_id, 4, type: :string, json_name: "projectId")
+  field(:artifact_id, 1, type: :bytes, json_name: "artifactId")
+  field(:job_id, 2, type: :bytes, json_name: "jobId")
+  field(:workflow_id, 3, type: :bytes, json_name: "workflowId")
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
   field(:duration, 5, type: :uint32)
 end
 
@@ -423,7 +423,7 @@ defmodule InternalApi.Artifacthub.GenerateTokenResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:token, 1, type: :string)
+  field(:token, 1, type: :bytes)
 end
 
 defmodule InternalApi.Artifacthub.ArtifactService.Service do

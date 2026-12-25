@@ -32,7 +32,7 @@ defmodule InternalApi.Superjerry.Sort do
     syntax: :proto3
 
   field(:dir, 1, type: InternalApi.Superjerry.Sort.Direction, enum: true)
-  field(:name, 2, type: :string)
+  field(:name, 2, type: :bytes)
 end
 
 defmodule InternalApi.Superjerry.Flaky do
@@ -43,15 +43,15 @@ defmodule InternalApi.Superjerry.Flaky do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:test_id, 2, type: :string, json_name: "testId")
-  field(:test_name, 3, type: :string, json_name: "testName")
-  field(:test_group, 4, type: :string, json_name: "testGroup")
-  field(:test_runner, 5, type: :string, json_name: "testRunner")
-  field(:test_file, 6, type: :string, json_name: "testFile")
-  field(:test_suite, 7, type: :string, json_name: "testSuite")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:test_id, 2, type: :bytes, json_name: "testId")
+  field(:test_name, 3, type: :bytes, json_name: "testName")
+  field(:test_group, 4, type: :bytes, json_name: "testGroup")
+  field(:test_runner, 5, type: :bytes, json_name: "testRunner")
+  field(:test_file, 6, type: :bytes, json_name: "testFile")
+  field(:test_suite, 7, type: :bytes, json_name: "testSuite")
   field(:pass_rate, 8, type: :int32, json_name: "passRate")
-  field(:labels, 9, repeated: true, type: :string)
+  field(:labels, 9, repeated: true, type: :bytes)
   field(:disruptions_count, 10, type: :int64, json_name: "disruptionsCount")
 
   field(:latest_disruption_at, 11,
@@ -60,11 +60,11 @@ defmodule InternalApi.Superjerry.Flaky do
   )
 
   field(:first_disruption_at, 12, type: Google.Protobuf.Timestamp, json_name: "firstDisruptionAt")
-  field(:latest_disruption_hash, 13, type: :string, json_name: "latestDisruptionHash")
-  field(:latest_disruption_run_id, 14, type: :string, json_name: "latestDisruptionRunId")
+  field(:latest_disruption_hash, 13, type: :bytes, json_name: "latestDisruptionHash")
+  field(:latest_disruption_run_id, 14, type: :bytes, json_name: "latestDisruptionRunId")
   field(:resolved, 15, type: :bool)
   field(:scheduled, 16, type: :bool)
-  field(:ticket_url, 17, type: :string, json_name: "ticketUrl")
+  field(:ticket_url, 17, type: :bytes, json_name: "ticketUrl")
   field(:age, 18, type: :int64)
 
   field(:disruption_timestamps, 19,
@@ -102,11 +102,11 @@ defmodule InternalApi.Superjerry.ListFlakyTestsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
   field(:pagination, 3, type: InternalApi.Superjerry.Pagination)
   field(:sort, 4, type: InternalApi.Superjerry.Sort)
-  field(:filters, 5, type: :string)
+  field(:filters, 5, type: :bytes)
 end
 
 defmodule InternalApi.Superjerry.ListFlakyTestsResponse do
@@ -136,9 +136,9 @@ defmodule InternalApi.Superjerry.ListDisruptionHistoryRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:filters, 3, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:filters, 3, type: :bytes)
 end
 
 defmodule InternalApi.Superjerry.ListDisruptionHistoryResponse do
@@ -160,9 +160,9 @@ defmodule InternalApi.Superjerry.ListFlakyHistoryRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:filters, 3, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:filters, 3, type: :bytes)
 end
 
 defmodule InternalApi.Superjerry.ListFlakyHistoryResponse do
@@ -184,10 +184,10 @@ defmodule InternalApi.Superjerry.FlakyTestDetailsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:test_id, 3, type: :string, json_name: "testId")
-  field(:filters, 4, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:test_id, 3, type: :bytes, json_name: "testId")
+  field(:filters, 4, type: :bytes)
 end
 
 defmodule InternalApi.Superjerry.FlakyTestDetail do
@@ -198,22 +198,22 @@ defmodule InternalApi.Superjerry.FlakyTestDetail do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:id, 2, type: :string)
-  field(:name, 3, type: :string)
-  field(:group, 4, type: :string)
-  field(:runner, 5, type: :string)
-  field(:file, 6, type: :string)
-  field(:labels, 7, repeated: true, type: :string)
-  field(:available_contexts, 8, repeated: true, type: :string, json_name: "availableContexts")
-  field(:selected_context, 9, type: :string, json_name: "selectedContext")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:id, 2, type: :bytes)
+  field(:name, 3, type: :bytes)
+  field(:group, 4, type: :bytes)
+  field(:runner, 5, type: :bytes)
+  field(:file, 6, type: :bytes)
+  field(:labels, 7, repeated: true, type: :bytes)
+  field(:available_contexts, 8, repeated: true, type: :bytes, json_name: "availableContexts")
+  field(:selected_context, 9, type: :bytes, json_name: "selectedContext")
   field(:disruptions_count, 10, repeated: true, type: :int64, json_name: "disruptionsCount")
   field(:pass_rates, 11, repeated: true, type: :double, json_name: "passRates")
   field(:p95_durations, 12, repeated: true, type: :double, json_name: "p95Durations")
   field(:impacts, 13, repeated: true, type: :double)
   field(:total_counts, 14, repeated: true, type: :int64, json_name: "totalCounts")
-  field(:contexts, 15, repeated: true, type: :string)
-  field(:hashes, 16, repeated: true, type: :string)
+  field(:contexts, 15, repeated: true, type: :bytes)
+  field(:hashes, 16, repeated: true, type: :bytes)
 
   field(:disruption_timestamps, 17,
     repeated: true,
@@ -247,10 +247,10 @@ defmodule InternalApi.Superjerry.FlakyTestDisruptionsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:test_id, 3, type: :string, json_name: "testId")
-  field(:filters, 4, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:test_id, 3, type: :bytes, json_name: "testId")
+  field(:filters, 4, type: :bytes)
   field(:pagination, 5, type: InternalApi.Superjerry.Pagination)
 end
 
@@ -262,10 +262,10 @@ defmodule InternalApi.Superjerry.FlakyTestDisruption do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:context, 1, type: :string)
-  field(:hash, 2, type: :string)
+  field(:context, 1, type: :bytes)
+  field(:hash, 2, type: :bytes)
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
-  field(:run_id, 4, type: :string, json_name: "runId")
+  field(:run_id, 4, type: :bytes, json_name: "runId")
   field(:total_count, 5, type: :uint64, json_name: "totalCount")
 end
 
@@ -291,9 +291,9 @@ defmodule InternalApi.Superjerry.AddLabelRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:label, 1, type: :string)
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:test_id, 3, type: :string, json_name: "testId")
+  field(:label, 1, type: :bytes)
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:test_id, 3, type: :bytes, json_name: "testId")
 end
 
 defmodule InternalApi.Superjerry.AddLabelResponse do
@@ -313,9 +313,9 @@ defmodule InternalApi.Superjerry.DeleteLabelRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:label, 1, type: :string)
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:test_id, 3, type: :string, json_name: "testId")
+  field(:label, 1, type: :bytes)
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:test_id, 3, type: :bytes, json_name: "testId")
 end
 
 defmodule InternalApi.Superjerry.DeleteLabelResponse do
@@ -335,9 +335,9 @@ defmodule InternalApi.Superjerry.ResolveFlakyTestRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:test_id, 3, type: :string, json_name: "testId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:test_id, 3, type: :bytes, json_name: "testId")
 end
 
 defmodule InternalApi.Superjerry.ResolveFlakyTestResponse do
@@ -357,9 +357,9 @@ defmodule InternalApi.Superjerry.UnresolveFlakyTestRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:test_id, 3, type: :string, json_name: "testId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:test_id, 3, type: :bytes, json_name: "testId")
 end
 
 defmodule InternalApi.Superjerry.UnresolveFlakyTestResponse do
@@ -379,10 +379,10 @@ defmodule InternalApi.Superjerry.SaveTicketUrlRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:test_id, 3, type: :string, json_name: "testId")
-  field(:ticket_url, 4, type: :string, json_name: "ticketUrl")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:test_id, 3, type: :bytes, json_name: "testId")
+  field(:ticket_url, 4, type: :bytes, json_name: "ticketUrl")
 end
 
 defmodule InternalApi.Superjerry.SaveTicketUrlResponse do
@@ -402,8 +402,8 @@ defmodule InternalApi.Superjerry.InsertTestResultsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 
   field(:test_results, 3,
     repeated: true,
@@ -429,19 +429,19 @@ defmodule InternalApi.Superjerry.TestResult do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:id, 3, type: :string)
-  field(:context, 4, type: :string)
-  field(:hash, 5, type: :string)
-  field(:run_id, 6, type: :string, json_name: "runId")
-  field(:name, 7, type: :string)
-  field(:group, 8, type: :string)
-  field(:suite, 9, type: :string)
-  field(:file, 10, type: :string)
-  field(:framework, 11, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:id, 3, type: :bytes)
+  field(:context, 4, type: :bytes)
+  field(:hash, 5, type: :bytes)
+  field(:run_id, 6, type: :bytes, json_name: "runId")
+  field(:name, 7, type: :bytes)
+  field(:group, 8, type: :bytes)
+  field(:suite, 9, type: :bytes)
+  field(:file, 10, type: :bytes)
+  field(:framework, 11, type: :bytes)
   field(:duration, 12, type: :uint64)
-  field(:state, 13, type: :string)
+  field(:state, 13, type: :bytes)
   field(:run_at, 14, type: Google.Protobuf.Timestamp, json_name: "runAt")
   field(:inserted_at, 15, type: Google.Protobuf.Timestamp, json_name: "insertedAt")
 end
@@ -454,8 +454,8 @@ defmodule InternalApi.Superjerry.WebhookSettingsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Superjerry.WebhookSettingsResponse do
@@ -477,11 +477,11 @@ defmodule InternalApi.Superjerry.CreateWebhookSettingsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:webhook_url, 1, type: :string, json_name: "webhookUrl")
-  field(:branches, 2, repeated: true, type: :string)
+  field(:webhook_url, 1, type: :bytes, json_name: "webhookUrl")
+  field(:branches, 2, repeated: true, type: :bytes)
   field(:enabled, 3, type: :bool)
-  field(:org_id, 4, type: :string, json_name: "orgId")
-  field(:project_id, 5, type: :string, json_name: "projectId")
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
   field(:greedy, 6, type: :bool)
 end
 
@@ -504,12 +504,12 @@ defmodule InternalApi.Superjerry.WebhookSettings do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:webhook_url, 2, type: :string, json_name: "webhookUrl")
-  field(:branches, 3, repeated: true, type: :string)
+  field(:id, 1, type: :bytes)
+  field(:webhook_url, 2, type: :bytes, json_name: "webhookUrl")
+  field(:branches, 3, repeated: true, type: :bytes)
   field(:enabled, 4, type: :bool)
-  field(:org_id, 5, type: :string, json_name: "orgId")
-  field(:project_id, 6, type: :string, json_name: "projectId")
+  field(:org_id, 5, type: :bytes, json_name: "orgId")
+  field(:project_id, 6, type: :bytes, json_name: "projectId")
   field(:greedy, 7, type: :bool)
 end
 
@@ -521,10 +521,10 @@ defmodule InternalApi.Superjerry.UpdateWebhookSettingsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:webhook_url, 3, type: :string, json_name: "webhookUrl")
-  field(:branches, 4, repeated: true, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:webhook_url, 3, type: :bytes, json_name: "webhookUrl")
+  field(:branches, 4, repeated: true, type: :bytes)
   field(:enabled, 5, type: :bool)
   field(:greedy, 6, type: :bool)
 end
@@ -546,8 +546,8 @@ defmodule InternalApi.Superjerry.DeleteWebhookSettingsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Superjerry.DeleteWebhookSettingsResponse do

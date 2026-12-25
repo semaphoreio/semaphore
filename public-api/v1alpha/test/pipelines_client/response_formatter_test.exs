@@ -192,7 +192,7 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter.Test do
   defp listed_pipeline(id) do
     %Pipeline{ppl_id: id}
     |> Map.from_struct()
-    |> Map.drop([:__unknown_fields__, :result, :result_reason])
+    |> Map.drop([:__protobuf__, :__unknown_fields__, :result, :result_reason])
   end
 
   defp list_response(code, message) do

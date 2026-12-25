@@ -36,8 +36,8 @@ defmodule InternalApi.RepositoryIntegrator.GetTokenRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:repository_slug, 2, type: :string, json_name: "repositorySlug")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:repository_slug, 2, type: :bytes, json_name: "repositorySlug")
 
   field(:integration_type, 3,
     type: InternalApi.RepositoryIntegrator.IntegrationType,
@@ -45,8 +45,8 @@ defmodule InternalApi.RepositoryIntegrator.GetTokenRequest do
     enum: true
   )
 
-  field(:project_id, 4, type: :string, json_name: "projectId")
-  field(:repository_remote_id, 5, type: :string, json_name: "repositoryRemoteId")
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:repository_remote_id, 5, type: :bytes, json_name: "repositoryRemoteId")
 end
 
 defmodule InternalApi.RepositoryIntegrator.GetTokenResponse do
@@ -57,7 +57,7 @@ defmodule InternalApi.RepositoryIntegrator.GetTokenResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:token, 1, type: :string)
+  field(:token, 1, type: :bytes)
   field(:expires_at, 2, type: Google.Protobuf.Timestamp, json_name: "expiresAt")
 end
 
@@ -69,7 +69,7 @@ defmodule InternalApi.RepositoryIntegrator.CheckTokenRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.RepositoryIntegrator.CheckTokenResponse do
@@ -97,9 +97,9 @@ defmodule InternalApi.RepositoryIntegrator.PreheatFileCacheRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:path, 2, type: :string)
-  field(:ref, 3, type: :string)
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:path, 2, type: :bytes)
+  field(:ref, 3, type: :bytes)
 end
 
 defmodule InternalApi.RepositoryIntegrator.GetFileRequest do
@@ -110,9 +110,9 @@ defmodule InternalApi.RepositoryIntegrator.GetFileRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:path, 2, type: :string)
-  field(:ref, 3, type: :string)
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:path, 2, type: :bytes)
+  field(:ref, 3, type: :bytes)
 end
 
 defmodule InternalApi.RepositoryIntegrator.GetFileResponse do
@@ -123,7 +123,7 @@ defmodule InternalApi.RepositoryIntegrator.GetFileResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:content, 1, type: :string)
+  field(:content, 1, type: :bytes)
 end
 
 defmodule InternalApi.RepositoryIntegrator.GithubInstallationInfoRequest do
@@ -134,7 +134,7 @@ defmodule InternalApi.RepositoryIntegrator.GithubInstallationInfoRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.RepositoryIntegrator.GithubInstallationInfoResponse do
@@ -146,8 +146,8 @@ defmodule InternalApi.RepositoryIntegrator.GithubInstallationInfoResponse do
     syntax: :proto3
 
   field(:installation_id, 1, type: :int64, json_name: "installationId")
-  field(:application_url, 2, type: :string, json_name: "applicationUrl")
-  field(:installation_url, 3, type: :string, json_name: "installationUrl")
+  field(:application_url, 2, type: :bytes, json_name: "applicationUrl")
+  field(:installation_url, 3, type: :bytes, json_name: "installationUrl")
 end
 
 defmodule InternalApi.RepositoryIntegrator.InitGithubInstallationRequest do
@@ -176,7 +176,7 @@ defmodule InternalApi.RepositoryIntegrator.GetRepositoriesRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
 
   field(:integration_type, 2,
     type: InternalApi.RepositoryIntegrator.IntegrationType,
@@ -205,10 +205,10 @@ defmodule InternalApi.RepositoryIntegrator.Repository do
     syntax: :proto3
 
   field(:addable, 1, type: :bool)
-  field(:name, 2, type: :string)
-  field(:full_name, 4, type: :string, json_name: "fullName")
-  field(:url, 3, type: :string)
-  field(:description, 5, type: :string)
+  field(:name, 2, type: :bytes)
+  field(:full_name, 4, type: :bytes, json_name: "fullName")
+  field(:url, 3, type: :bytes)
+  field(:description, 5, type: :bytes)
 end
 
 defmodule InternalApi.RepositoryIntegrator.RepositoryIntegratorService.Service do

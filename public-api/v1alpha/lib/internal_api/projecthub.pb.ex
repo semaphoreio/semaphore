@@ -135,11 +135,11 @@ defmodule InternalApi.Projecthub.RequestMeta do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:api_version, 1, type: :string, json_name: "apiVersion")
-  field(:kind, 2, type: :string)
-  field(:req_id, 3, type: :string, json_name: "reqId")
-  field(:org_id, 4, type: :string, json_name: "orgId")
-  field(:user_id, 5, type: :string, json_name: "userId")
+  field(:api_version, 1, type: :bytes, json_name: "apiVersion")
+  field(:kind, 2, type: :bytes)
+  field(:req_id, 3, type: :bytes, json_name: "reqId")
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:user_id, 5, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.Projecthub.ResponseMeta.Status do
@@ -151,7 +151,7 @@ defmodule InternalApi.Projecthub.ResponseMeta.Status do
     syntax: :proto3
 
   field(:code, 1, type: InternalApi.Projecthub.ResponseMeta.Code, enum: true)
-  field(:message, 2, type: :string)
+  field(:message, 2, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.ResponseMeta do
@@ -162,11 +162,11 @@ defmodule InternalApi.Projecthub.ResponseMeta do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:api_version, 1, type: :string, json_name: "apiVersion")
-  field(:kind, 2, type: :string)
-  field(:req_id, 3, type: :string, json_name: "reqId")
-  field(:org_id, 4, type: :string, json_name: "orgId")
-  field(:user_id, 5, type: :string, json_name: "userId")
+  field(:api_version, 1, type: :bytes, json_name: "apiVersion")
+  field(:kind, 2, type: :bytes)
+  field(:req_id, 3, type: :bytes, json_name: "reqId")
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:user_id, 5, type: :bytes, json_name: "userId")
   field(:status, 6, type: InternalApi.Projecthub.ResponseMeta.Status)
 end
 
@@ -204,11 +204,11 @@ defmodule InternalApi.Projecthub.Project.Metadata do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:id, 2, type: :string)
-  field(:owner_id, 3, type: :string, json_name: "ownerId")
-  field(:org_id, 4, type: :string, json_name: "orgId")
-  field(:description, 5, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:id, 2, type: :bytes)
+  field(:owner_id, 3, type: :bytes, json_name: "ownerId")
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:description, 5, type: :bytes)
   field(:created_at, 6, type: Google.Protobuf.Timestamp, json_name: "createdAt")
 end
 
@@ -220,8 +220,8 @@ defmodule InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:allowed_secrets, 1, repeated: true, type: :string, json_name: "allowedSecrets")
-  field(:allowed_contributors, 2, repeated: true, type: :string, json_name: "allowedContributors")
+  field(:allowed_secrets, 1, repeated: true, type: :bytes, json_name: "allowedSecrets")
+  field(:allowed_contributors, 2, repeated: true, type: :bytes, json_name: "allowedContributors")
 end
 
 defmodule InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile do
@@ -232,7 +232,7 @@ defmodule InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:path, 1, type: :string)
+  field(:path, 1, type: :bytes)
 
   field(:level, 2,
     type: InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile.Level,
@@ -263,8 +263,8 @@ defmodule InternalApi.Projecthub.Project.Spec.Repository.Whitelist do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:branches, 1, repeated: true, type: :string)
-  field(:tags, 2, repeated: true, type: :string)
+  field(:branches, 1, repeated: true, type: :bytes)
+  field(:tags, 2, repeated: true, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.Project.Spec.Repository do
@@ -277,9 +277,9 @@ defmodule InternalApi.Projecthub.Project.Spec.Repository do
 
   oneof(:run_present, 0)
 
-  field(:url, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:owner, 3, type: :string)
+  field(:url, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:owner, 3, type: :bytes)
 
   field(:run_on, 4,
     repeated: true,
@@ -294,7 +294,7 @@ defmodule InternalApi.Projecthub.Project.Spec.Repository do
   )
 
   field(:run, 6, type: :bool, oneof: 0)
-  field(:pipeline_file, 7, type: :string, json_name: "pipelineFile")
+  field(:pipeline_file, 7, type: :bytes, json_name: "pipelineFile")
   field(:status, 8, type: InternalApi.Projecthub.Project.Spec.Repository.Status)
   field(:whitelist, 9, type: InternalApi.Projecthub.Project.Spec.Repository.Whitelist)
   field(:public, 10, type: :bool)
@@ -306,8 +306,8 @@ defmodule InternalApi.Projecthub.Project.Spec.Repository do
   )
 
   field(:connected, 12, type: :bool)
-  field(:id, 13, type: :string)
-  field(:default_branch, 14, type: :string, json_name: "defaultBranch")
+  field(:id, 13, type: :bytes)
+  field(:default_branch, 14, type: :bytes, json_name: "defaultBranch")
 end
 
 defmodule InternalApi.Projecthub.Project.Spec.Scheduler do
@@ -318,11 +318,11 @@ defmodule InternalApi.Projecthub.Project.Spec.Scheduler do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:branch, 3, type: :string)
-  field(:at, 4, type: :string)
-  field(:pipeline_file, 5, type: :string, json_name: "pipelineFile")
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:branch, 3, type: :bytes)
+  field(:at, 4, type: :bytes)
+  field(:pipeline_file, 5, type: :bytes, json_name: "pipelineFile")
   field(:status, 6, type: InternalApi.Projecthub.Project.Spec.Scheduler.Status, enum: true)
 end
 
@@ -334,12 +334,12 @@ defmodule InternalApi.Projecthub.Project.Spec.Task.Parameter do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
+  field(:name, 1, type: :bytes)
   field(:required, 2, type: :bool)
-  field(:description, 3, type: :string)
-  field(:default_value, 4, type: :string, json_name: "defaultValue")
-  field(:options, 5, repeated: true, type: :string)
-  field(:regex_pattern, 6, type: :string, json_name: "regexPattern")
+  field(:description, 3, type: :bytes)
+  field(:default_value, 4, type: :bytes, json_name: "defaultValue")
+  field(:options, 5, repeated: true, type: :bytes)
+  field(:regex_pattern, 6, type: :bytes, json_name: "regexPattern")
   field(:validate_input_format, 7, type: :bool, json_name: "validateInputFormat")
 end
 
@@ -351,15 +351,15 @@ defmodule InternalApi.Projecthub.Project.Spec.Task do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:branch, 3, type: :string)
-  field(:at, 4, type: :string)
-  field(:pipeline_file, 5, type: :string, json_name: "pipelineFile")
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:branch, 3, type: :bytes)
+  field(:at, 4, type: :bytes)
+  field(:pipeline_file, 5, type: :bytes, json_name: "pipelineFile")
   field(:status, 6, type: InternalApi.Projecthub.Project.Spec.Task.Status, enum: true)
   field(:recurring, 7, type: :bool)
   field(:parameters, 8, repeated: true, type: InternalApi.Projecthub.Project.Spec.Task.Parameter)
-  field(:description, 9, type: :string)
+  field(:description, 9, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.Project.Spec do
@@ -391,9 +391,9 @@ defmodule InternalApi.Projecthub.Project.Spec do
   )
 
   field(:custom_permissions, 8, type: :bool, json_name: "customPermissions")
-  field(:artifact_store_id, 9, type: :string, json_name: "artifactStoreId")
-  field(:cache_id, 10, type: :string, json_name: "cacheId")
-  field(:docker_registry_id, 11, type: :string, json_name: "dockerRegistryId")
+  field(:artifact_store_id, 9, type: :bytes, json_name: "artifactStoreId")
+  field(:cache_id, 10, type: :bytes, json_name: "cacheId")
+  field(:docker_registry_id, 11, type: :bytes, json_name: "dockerRegistryId")
   field(:tasks, 12, repeated: true, type: InternalApi.Projecthub.Project.Spec.Task)
 end
 
@@ -461,7 +461,7 @@ defmodule InternalApi.Projecthub.Project.Status do
     syntax: :proto3
 
   field(:state, 1, type: InternalApi.Projecthub.Project.Status.State, enum: true)
-  field(:state_reason, 2, type: :string, json_name: "stateReason")
+  field(:state_reason, 2, type: :bytes, json_name: "stateReason")
   field(:cache, 3, type: InternalApi.Projecthub.Project.Status.Cache)
 
   field(:artifact_store, 4,
@@ -497,8 +497,8 @@ defmodule InternalApi.Projecthub.ListRequest do
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:pagination, 2, type: InternalApi.Projecthub.PaginationRequest)
-  field(:owner_id, 3, type: :string, json_name: "ownerId")
-  field(:repo_url, 4, type: :string, json_name: "repoUrl")
+  field(:owner_id, 3, type: :bytes, json_name: "ownerId")
+  field(:repo_url, 4, type: :bytes, json_name: "repoUrl")
   field(:soft_deleted, 5, type: :bool, json_name: "softDeleted")
 end
 
@@ -525,10 +525,10 @@ defmodule InternalApi.Projecthub.ListKeysetRequest do
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:page_token, 3, type: :string, json_name: "pageToken")
+  field(:page_token, 3, type: :bytes, json_name: "pageToken")
   field(:direction, 4, type: InternalApi.Projecthub.ListKeysetRequest.Direction, enum: true)
-  field(:owner_id, 5, type: :string, json_name: "ownerId")
-  field(:repo_url, 6, type: :string, json_name: "repoUrl")
+  field(:owner_id, 5, type: :bytes, json_name: "ownerId")
+  field(:repo_url, 6, type: :bytes, json_name: "repoUrl")
   field(:created_after, 7, type: Google.Protobuf.Timestamp, json_name: "createdAfter")
 end
 
@@ -542,8 +542,8 @@ defmodule InternalApi.Projecthub.ListKeysetResponse do
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:projects, 2, repeated: true, type: InternalApi.Projecthub.Project)
-  field(:next_page_token, 3, type: :string, json_name: "nextPageToken")
-  field(:previous_page_token, 4, type: :string, json_name: "previousPageToken")
+  field(:next_page_token, 3, type: :bytes, json_name: "nextPageToken")
+  field(:previous_page_token, 4, type: :bytes, json_name: "previousPageToken")
 end
 
 defmodule InternalApi.Projecthub.DescribeRequest do
@@ -555,8 +555,8 @@ defmodule InternalApi.Projecthub.DescribeRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
-  field(:name, 3, type: :string)
+  field(:id, 2, type: :bytes)
+  field(:name, 3, type: :bytes)
   field(:detailed, 4, type: :bool)
   field(:soft_deleted, 5, type: :bool, json_name: "softDeleted")
 end
@@ -582,7 +582,7 @@ defmodule InternalApi.Projecthub.DescribeManyRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:ids, 2, repeated: true, type: :string)
+  field(:ids, 2, repeated: true, type: :bytes)
   field(:soft_deleted, 3, type: :bool, json_name: "softDeleted")
 end
 
@@ -657,8 +657,8 @@ defmodule InternalApi.Projecthub.DestroyRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
-  field(:name, 3, type: :string)
+  field(:id, 2, type: :bytes)
+  field(:name, 3, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.DestroyResponse do
@@ -681,7 +681,7 @@ defmodule InternalApi.Projecthub.RestoreRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
+  field(:id, 2, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.RestoreResponse do
@@ -704,7 +704,7 @@ defmodule InternalApi.Projecthub.UsersRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
+  field(:id, 2, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.UsersResponse do
@@ -728,7 +728,7 @@ defmodule InternalApi.Projecthub.CheckDeployKeyRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
+  field(:id, 2, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.CheckDeployKeyResponse.DeployKey do
@@ -739,10 +739,10 @@ defmodule InternalApi.Projecthub.CheckDeployKeyResponse.DeployKey do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:title, 1, type: :string)
-  field(:fingerprint, 2, type: :string)
+  field(:title, 1, type: :bytes)
+  field(:fingerprint, 2, type: :bytes)
   field(:created_at, 3, type: Google.Protobuf.Timestamp, json_name: "createdAt")
-  field(:public_key, 4, type: :string, json_name: "publicKey")
+  field(:public_key, 4, type: :bytes, json_name: "publicKey")
 end
 
 defmodule InternalApi.Projecthub.CheckDeployKeyResponse do
@@ -770,7 +770,7 @@ defmodule InternalApi.Projecthub.RegenerateDeployKeyRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
+  field(:id, 2, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.RegenerateDeployKeyResponse.DeployKey do
@@ -781,10 +781,10 @@ defmodule InternalApi.Projecthub.RegenerateDeployKeyResponse.DeployKey do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:title, 1, type: :string)
-  field(:fingerprint, 2, type: :string)
+  field(:title, 1, type: :bytes)
+  field(:fingerprint, 2, type: :bytes)
   field(:created_at, 3, type: Google.Protobuf.Timestamp, json_name: "createdAt")
-  field(:public_key, 4, type: :string, json_name: "publicKey")
+  field(:public_key, 4, type: :bytes, json_name: "publicKey")
 end
 
 defmodule InternalApi.Projecthub.RegenerateDeployKeyResponse do
@@ -812,7 +812,7 @@ defmodule InternalApi.Projecthub.CheckWebhookRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
+  field(:id, 2, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.CheckWebhookResponse do
@@ -836,7 +836,7 @@ defmodule InternalApi.Projecthub.RegenerateWebhookRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
+  field(:id, 2, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.RegenerateWebhookResponse do
@@ -859,7 +859,7 @@ defmodule InternalApi.Projecthub.Webhook do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:url, 1, type: :string)
+  field(:url, 1, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.ChangeProjectOwnerRequest do
@@ -871,8 +871,8 @@ defmodule InternalApi.Projecthub.ChangeProjectOwnerRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
-  field(:user_id, 3, type: :string, json_name: "userId")
+  field(:id, 2, type: :bytes)
+  field(:user_id, 3, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.Projecthub.ChangeProjectOwnerResponse do
@@ -919,7 +919,7 @@ defmodule InternalApi.Projecthub.GithubAppSwitchRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
+  field(:id, 2, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.GithubAppSwitchResponse do
@@ -942,7 +942,7 @@ defmodule InternalApi.Projecthub.FinishOnboardingRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
+  field(:id, 2, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.FinishOnboardingResponse do
@@ -965,7 +965,7 @@ defmodule InternalApi.Projecthub.RegenerateWebhookSecretRequest do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
-  field(:id, 2, type: :string)
+  field(:id, 2, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.RegenerateWebhookSecretResponse do
@@ -977,7 +977,7 @@ defmodule InternalApi.Projecthub.RegenerateWebhookSecretResponse do
     syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
-  field(:secret, 2, type: :string)
+  field(:secret, 2, type: :bytes)
 end
 
 defmodule InternalApi.Projecthub.ProjectCreated do
@@ -988,9 +988,9 @@ defmodule InternalApi.Projecthub.ProjectCreated do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:org_id, 3, type: :string, json_name: "orgId")
+  field(:org_id, 3, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Projecthub.ProjectDeleted do
@@ -1001,9 +1001,9 @@ defmodule InternalApi.Projecthub.ProjectDeleted do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:org_id, 3, type: :string, json_name: "orgId")
+  field(:org_id, 3, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Projecthub.ProjectRestored do
@@ -1014,9 +1014,9 @@ defmodule InternalApi.Projecthub.ProjectRestored do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:org_id, 3, type: :string, json_name: "orgId")
+  field(:org_id, 3, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Projecthub.ProjectUpdated do
@@ -1027,8 +1027,8 @@ defmodule InternalApi.Projecthub.ProjectUpdated do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
 end
 
@@ -1040,7 +1040,7 @@ defmodule InternalApi.Projecthub.CollaboratorsChanged do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
 end
 

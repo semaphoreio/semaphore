@@ -5,6 +5,7 @@ defmodule PipelinesAPI.FeatureHubProvider do
   require Logger
 
   alias PipelinesAPI.Grpc.Connection
+  alias PipelinesAPI.Util.Proto
   alias InternalApi.Feature.FeatureService.Stub
 
   alias InternalApi.Feature.{
@@ -204,7 +205,7 @@ defmodule PipelinesAPI.FeatureHubProvider do
   end
 
   defp parse_platform(platform) do
-    "#{Machine.Platform.key(platform)}"
+    "#{Proto.enum_name!(Machine.Platform, platform)}"
     |> String.downcase()
   end
 

@@ -89,9 +89,9 @@ defmodule InternalApi.Guard.ChangeEmailRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:requester_id, 1, type: :string, json_name: "requesterId")
-  field(:user_id, 2, type: :string, json_name: "userId")
-  field(:email, 3, type: :string)
+  field(:requester_id, 1, type: :bytes, json_name: "requesterId")
+  field(:user_id, 2, type: :bytes, json_name: "userId")
+  field(:email, 3, type: :bytes)
 end
 
 defmodule InternalApi.Guard.ChangeEmailResponse do
@@ -102,8 +102,8 @@ defmodule InternalApi.Guard.ChangeEmailResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:email, 1, type: :string)
-  field(:msg, 2, type: :string)
+  field(:email, 1, type: :bytes)
+  field(:msg, 2, type: :bytes)
 end
 
 defmodule InternalApi.Guard.ResetPasswordRequest do
@@ -114,8 +114,8 @@ defmodule InternalApi.Guard.ResetPasswordRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:requester_id, 1, type: :string, json_name: "requesterId")
-  field(:user_id, 2, type: :string, json_name: "userId")
+  field(:requester_id, 1, type: :bytes, json_name: "requesterId")
+  field(:user_id, 2, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.Guard.ResetPasswordResponse do
@@ -126,8 +126,8 @@ defmodule InternalApi.Guard.ResetPasswordResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:password, 1, type: :string)
-  field(:msg, 2, type: :string)
+  field(:password, 1, type: :bytes)
+  field(:msg, 2, type: :bytes)
 end
 
 defmodule InternalApi.Guard.CreateMemberRequest do
@@ -138,10 +138,10 @@ defmodule InternalApi.Guard.CreateMemberRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:inviter_id, 1, type: :string, json_name: "inviterId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
-  field(:email, 3, type: :string)
-  field(:name, 4, type: :string)
+  field(:inviter_id, 1, type: :bytes, json_name: "inviterId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:email, 3, type: :bytes)
+  field(:name, 4, type: :bytes)
 end
 
 defmodule InternalApi.Guard.CreateMemberResponse do
@@ -152,8 +152,8 @@ defmodule InternalApi.Guard.CreateMemberResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:password, 1, type: :string)
-  field(:msg, 2, type: :string)
+  field(:password, 1, type: :bytes)
+  field(:msg, 2, type: :bytes)
 end
 
 defmodule InternalApi.Guard.InviteCollaboratorsRequest do
@@ -164,8 +164,8 @@ defmodule InternalApi.Guard.InviteCollaboratorsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:inviter_id, 1, type: :string, json_name: "inviterId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:inviter_id, 1, type: :bytes, json_name: "inviterId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
   field(:invitees, 3, repeated: true, type: InternalApi.Guard.Invitee)
 end
 
@@ -188,8 +188,8 @@ defmodule InternalApi.Guard.Invitee do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:email, 1, type: :string)
-  field(:name, 2, type: :string)
+  field(:email, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
   field(:provider, 3, type: InternalApi.User.RepositoryProvider)
 end
 
@@ -201,8 +201,8 @@ defmodule InternalApi.Guard.OrganizationMembersRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:name_contains, 4, type: :string, json_name: "nameContains")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:name_contains, 4, type: :bytes, json_name: "nameContains")
 end
 
 defmodule InternalApi.Guard.OrganizationMembersResponse do
@@ -224,10 +224,10 @@ defmodule InternalApi.Guard.OrganizationMember do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:display_name, 2, type: :string, json_name: "displayName")
-  field(:avatar_url, 3, type: :string, json_name: "avatarUrl")
-  field(:organization_role, 4, type: :string, json_name: "organizationRole")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:display_name, 2, type: :bytes, json_name: "displayName")
+  field(:avatar_url, 3, type: :bytes, json_name: "avatarUrl")
+  field(:organization_role, 4, type: :bytes, json_name: "organizationRole")
 
   field(:repository_providers, 5,
     repeated: true,
@@ -244,8 +244,8 @@ defmodule InternalApi.Guard.ProjectMembersRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:name_contains, 4, type: :string, json_name: "nameContains")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:name_contains, 4, type: :bytes, json_name: "nameContains")
 end
 
 defmodule InternalApi.Guard.ProjectMembersResponse do
@@ -267,11 +267,11 @@ defmodule InternalApi.Guard.ProjectMember do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:display_name, 2, type: :string, json_name: "displayName")
-  field(:avatar_url, 3, type: :string, json_name: "avatarUrl")
-  field(:organization_role, 4, type: :string, json_name: "organizationRole")
-  field(:project_role, 5, type: :string, json_name: "projectRole")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:display_name, 2, type: :bytes, json_name: "displayName")
+  field(:avatar_url, 3, type: :bytes, json_name: "avatarUrl")
+  field(:organization_role, 4, type: :bytes, json_name: "organizationRole")
+  field(:project_role, 5, type: :bytes, json_name: "projectRole")
 
   field(:repository_providers, 6,
     repeated: true,
@@ -288,8 +288,8 @@ defmodule InternalApi.Guard.RepositoryCollaboratorsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Guard.RepositoryCollaboratorsResponse do
@@ -311,8 +311,8 @@ defmodule InternalApi.Guard.RepositoryCollaborator do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:display_name, 1, type: :string, json_name: "displayName")
-  field(:avatar_url, 2, type: :string, json_name: "avatarUrl")
+  field(:display_name, 1, type: :bytes, json_name: "displayName")
+  field(:avatar_url, 2, type: :bytes, json_name: "avatarUrl")
 
   field(:repository_provider, 3,
     type: InternalApi.User.RepositoryProvider,
@@ -328,7 +328,7 @@ defmodule InternalApi.Guard.InvitationsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Guard.InvitationsResponse do
@@ -350,10 +350,10 @@ defmodule InternalApi.Guard.Invitation do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
+  field(:id, 1, type: :bytes)
   field(:invited_at, 2, type: Google.Protobuf.Timestamp, json_name: "invitedAt")
-  field(:display_name, 3, type: :string, json_name: "displayName")
-  field(:avatar_url, 4, type: :string, json_name: "avatarUrl")
+  field(:display_name, 3, type: :bytes, json_name: "displayName")
+  field(:avatar_url, 4, type: :bytes, json_name: "avatarUrl")
 end
 
 defmodule InternalApi.Guard.FilterRequest do
@@ -366,8 +366,8 @@ defmodule InternalApi.Guard.FilterRequest do
 
   field(:resources, 1, repeated: true, type: InternalApi.Guard.Resource)
   field(:action, 2, type: InternalApi.Guard.Action, enum: true)
-  field(:user_id, 3, type: :string, json_name: "userId")
-  field(:org_id, 4, type: :string, json_name: "orgId")
+  field(:user_id, 3, type: :bytes, json_name: "userId")
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Guard.FilterResponse do
@@ -400,7 +400,7 @@ defmodule InternalApi.Guard.ListRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_ids, 1, repeated: true, type: :string, json_name: "projectIds")
+  field(:project_ids, 1, repeated: true, type: :bytes, json_name: "projectIds")
 end
 
 defmodule InternalApi.Guard.RefreshResponse do
@@ -422,12 +422,12 @@ defmodule InternalApi.Guard.ListResponse.User do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:avatar_url, 2, type: :string, json_name: "avatarUrl")
-  field(:login, 3, type: :string)
-  field(:name, 4, type: :string)
-  field(:projects, 5, repeated: true, type: :string)
-  field(:email, 6, type: :string)
+  field(:id, 1, type: :bytes)
+  field(:avatar_url, 2, type: :bytes, json_name: "avatarUrl")
+  field(:login, 3, type: :bytes)
+  field(:name, 4, type: :bytes)
+  field(:projects, 5, repeated: true, type: :bytes)
+  field(:email, 6, type: :bytes)
 end
 
 defmodule InternalApi.Guard.ListResponse do
@@ -450,8 +450,8 @@ defmodule InternalApi.Guard.ListResourcesRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
   field(:type, 3, type: InternalApi.Guard.Resource.Type, enum: true)
   field(:action, 4, type: InternalApi.Guard.Action, enum: true)
 end
@@ -465,7 +465,7 @@ defmodule InternalApi.Guard.ListResourcesResponse do
     syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
-  field(:ids, 2, repeated: true, type: :string)
+  field(:ids, 2, repeated: true, type: :bytes)
 end
 
 defmodule InternalApi.Guard.ListRolesRequest do
@@ -476,7 +476,7 @@ defmodule InternalApi.Guard.ListRolesRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Guard.ListRolesResponse do
@@ -543,11 +543,11 @@ defmodule InternalApi.Guard.Resource do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:id, 2, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:id, 2, type: :bytes)
   field(:type, 3, type: InternalApi.Guard.Resource.Type, enum: true)
-  field(:project_id, 4, type: :string, json_name: "projectId")
-  field(:org_id, 5, type: :string, json_name: "orgId")
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:org_id, 5, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Guard.Role do
@@ -558,8 +558,8 @@ defmodule InternalApi.Guard.Role do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
   field(:name, 3, type: InternalApi.Guard.Role.Name, enum: true)
 end
 
@@ -596,7 +596,7 @@ defmodule InternalApi.Guard.AuthorizationObject do
   field(:subject, 1, type: InternalApi.Guard.Subject)
   field(:operation, 2, type: InternalApi.Guard.Operation)
   field(:authorized, 3, type: :bool)
-  field(:message, 4, type: :string)
+  field(:message, 4, type: :bytes)
 end
 
 defmodule InternalApi.Guard.Subject do
@@ -607,8 +607,8 @@ defmodule InternalApi.Guard.Subject do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Guard.Operation do
@@ -620,7 +620,7 @@ defmodule InternalApi.Guard.Operation do
     syntax: :proto3
 
   field(:name, 1, type: InternalApi.Guard.Operation.Name, enum: true)
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Guard.AuthorizationEvent do
@@ -631,9 +631,9 @@ defmodule InternalApi.Guard.AuthorizationEvent do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:user_id, 3, type: :string, json_name: "userId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:user_id, 3, type: :bytes, json_name: "userId")
   field(:timestamp, 4, type: Google.Protobuf.Timestamp)
 end
 

@@ -6,7 +6,7 @@ defmodule InternalApi.Loghub.GetLogEventsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_id, 1, type: :string, json_name: "jobId")
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
   field(:starting_line, 2, type: :int32, json_name: "startingLine")
 end
 
@@ -19,7 +19,7 @@ defmodule InternalApi.Loghub.GetLogEventsResponse do
     syntax: :proto3
 
   field(:status, 1, type: InternalApi.ResponseStatus)
-  field(:events, 2, repeated: true, type: :string)
+  field(:events, 2, repeated: true, type: :bytes)
   field(:final, 3, type: :bool)
 end
 

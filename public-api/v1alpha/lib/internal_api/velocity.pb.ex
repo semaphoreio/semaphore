@@ -34,8 +34,8 @@ defmodule InternalApi.Velocity.InitializeFlakyTestsFiltersRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
 end
 
 defmodule InternalApi.Velocity.InitializeFlakyTestsFiltersResponse do
@@ -57,8 +57,8 @@ defmodule InternalApi.Velocity.ListFlakyTestsFiltersRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
 end
 
 defmodule InternalApi.Velocity.ListFlakyTestsFiltersResponse do
@@ -80,10 +80,10 @@ defmodule InternalApi.Velocity.CreateFlakyTestsFilterRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
-  field(:name, 3, type: :string)
-  field(:value, 4, type: :string)
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
+  field(:name, 3, type: :bytes)
+  field(:value, 4, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.CreateFlakyTestsFilterResponse do
@@ -105,13 +105,13 @@ defmodule InternalApi.Velocity.FlakyTestsFilter do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:organization_id, 3, type: :string, json_name: "organizationId")
+  field(:id, 1, type: :bytes)
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:organization_id, 3, type: :bytes, json_name: "organizationId")
   field(:inserted_at, 4, type: Google.Protobuf.Timestamp, json_name: "insertedAt")
   field(:updated_at, 5, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
-  field(:name, 6, type: :string)
-  field(:value, 7, type: :string)
+  field(:name, 6, type: :bytes)
+  field(:value, 7, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.RemoveFlakyTestsFilterRequest do
@@ -122,7 +122,7 @@ defmodule InternalApi.Velocity.RemoveFlakyTestsFilterRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
+  field(:id, 1, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.RemoveFlakyTestsFilterResponse do
@@ -142,9 +142,9 @@ defmodule InternalApi.Velocity.UpdateFlakyTestsFilterRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:value, 3, type: :string)
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:value, 3, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.UpdateFlakyTestsFilterResponse do
@@ -166,8 +166,8 @@ defmodule InternalApi.Velocity.OrganizationHealthRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_ids, 1, repeated: true, type: :string, json_name: "projectIds")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:project_ids, 1, repeated: true, type: :bytes, json_name: "projectIds")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
   field(:from_date, 3, type: Google.Protobuf.Timestamp, json_name: "fromDate")
   field(:to_date, 4, type: Google.Protobuf.Timestamp, json_name: "toDate")
 end
@@ -195,8 +195,8 @@ defmodule InternalApi.Velocity.ProjectHealthMetrics do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:project_name, 2, type: :string, json_name: "projectName")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:project_name, 2, type: :bytes, json_name: "projectName")
   field(:mean_time_to_recovery_seconds, 3, type: :int32, json_name: "meanTimeToRecoverySeconds")
 
   field(:last_successful_run_at, 4,
@@ -235,7 +235,7 @@ defmodule InternalApi.Velocity.DescribeDashboardItemRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
+  field(:id, 1, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.DescribeDashboardItemResponse do
@@ -257,7 +257,7 @@ defmodule InternalApi.Velocity.DeleteDashboardItemRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
+  field(:id, 1, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.DeleteDashboardItemResponse do
@@ -277,7 +277,7 @@ defmodule InternalApi.Velocity.DeleteMetricsDashboardRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
+  field(:id, 1, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.DeleteMetricsDashboardResponse do
@@ -297,7 +297,7 @@ defmodule InternalApi.Velocity.ListMetricsDashboardsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Velocity.ListMetricsDashboardsResponse do
@@ -319,7 +319,7 @@ defmodule InternalApi.Velocity.DescribeMetricsDashboardRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
+  field(:id, 1, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.DescribeMetricsDashboardResponse do
@@ -341,10 +341,10 @@ defmodule InternalApi.Velocity.MetricsDashboard do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:project_id, 3, type: :string, json_name: "projectId")
-  field(:organization_id, 4, type: :string, json_name: "organizationId")
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+  field(:organization_id, 4, type: :bytes, json_name: "organizationId")
   field(:inserted_at, 5, type: Google.Protobuf.Timestamp, json_name: "insertedAt")
   field(:updated_at, 6, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
   field(:items, 7, repeated: true, type: InternalApi.Velocity.DashboardItem)
@@ -358,15 +358,15 @@ defmodule InternalApi.Velocity.DashboardItem do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:metrics_dashboard_id, 3, type: :string, json_name: "metricsDashboardId")
-  field(:branch_name, 4, type: :string, json_name: "branchName")
-  field(:pipeline_file_name, 5, type: :string, json_name: "pipelineFileName")
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:metrics_dashboard_id, 3, type: :bytes, json_name: "metricsDashboardId")
+  field(:branch_name, 4, type: :bytes, json_name: "branchName")
+  field(:pipeline_file_name, 5, type: :bytes, json_name: "pipelineFileName")
   field(:inserted_at, 6, type: Google.Protobuf.Timestamp, json_name: "insertedAt")
   field(:updated_at, 7, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
   field(:settings, 8, type: InternalApi.Velocity.DashboardItemSettings)
-  field(:notes, 9, type: :string)
+  field(:notes, 9, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.DashboardItemSettings do
@@ -378,7 +378,7 @@ defmodule InternalApi.Velocity.DashboardItemSettings do
     syntax: :proto3
 
   field(:metric, 1, type: InternalApi.Velocity.Metric, enum: true)
-  field(:goal, 2, type: :string)
+  field(:goal, 2, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.CreateMetricsDashboardRequest do
@@ -389,9 +389,9 @@ defmodule InternalApi.Velocity.CreateMetricsDashboardRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:organization_id, 3, type: :string, json_name: "organizationId")
+  field(:name, 1, type: :bytes)
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:organization_id, 3, type: :bytes, json_name: "organizationId")
 end
 
 defmodule InternalApi.Velocity.CreateMetricsDashboardResponse do
@@ -413,8 +413,8 @@ defmodule InternalApi.Velocity.UpdateMetricsDashboardRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.UpdateMetricsDashboardResponse do
@@ -434,12 +434,12 @@ defmodule InternalApi.Velocity.CreateDashboardItemRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:metrics_dashboard_id, 2, type: :string, json_name: "metricsDashboardId")
-  field(:branch_name, 3, type: :string, json_name: "branchName")
-  field(:pipeline_file_name, 4, type: :string, json_name: "pipelineFileName")
+  field(:name, 1, type: :bytes)
+  field(:metrics_dashboard_id, 2, type: :bytes, json_name: "metricsDashboardId")
+  field(:branch_name, 3, type: :bytes, json_name: "branchName")
+  field(:pipeline_file_name, 4, type: :bytes, json_name: "pipelineFileName")
   field(:settings, 5, type: InternalApi.Velocity.DashboardItemSettings)
-  field(:notes, 6, type: :string)
+  field(:notes, 6, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.CreateDashboardItemResponse do
@@ -461,8 +461,8 @@ defmodule InternalApi.Velocity.UpdateDashboardItemRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.UpdateDashboardItemResponse do
@@ -482,8 +482,8 @@ defmodule InternalApi.Velocity.ChangeDashboardItemNotesRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:notes, 2, type: :string)
+  field(:id, 1, type: :bytes)
+  field(:notes, 2, type: :bytes)
 end
 
 defmodule InternalApi.Velocity.ChangeDashboardItemNotesResponse do
@@ -503,9 +503,9 @@ defmodule InternalApi.Velocity.ListPipelinePerformanceMetricsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:pipeline_file_name, 2, type: :string, json_name: "pipelineFileName")
-  field(:branch_name, 3, type: :string, json_name: "branchName")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:pipeline_file_name, 2, type: :bytes, json_name: "pipelineFileName")
+  field(:branch_name, 3, type: :bytes, json_name: "branchName")
   field(:aggregate, 4, type: InternalApi.Velocity.MetricAggregation, enum: true)
   field(:from_date, 5, type: Google.Protobuf.Timestamp, json_name: "fromDate")
   field(:to_date, 6, type: Google.Protobuf.Timestamp, json_name: "toDate")
@@ -565,9 +565,9 @@ defmodule InternalApi.Velocity.ListPipelineReliabilityMetricsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:pipeline_file_name, 2, type: :string, json_name: "pipelineFileName")
-  field(:branch_name, 3, type: :string, json_name: "branchName")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:pipeline_file_name, 2, type: :bytes, json_name: "pipelineFileName")
+  field(:branch_name, 3, type: :bytes, json_name: "branchName")
   field(:aggregate, 4, type: InternalApi.Velocity.MetricAggregation, enum: true)
   field(:from_date, 5, type: Google.Protobuf.Timestamp, json_name: "fromDate")
   field(:to_date, 6, type: Google.Protobuf.Timestamp, json_name: "toDate")
@@ -607,9 +607,9 @@ defmodule InternalApi.Velocity.ListPipelineFrequencyMetricsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:pipeline_file_name, 2, type: :string, json_name: "pipelineFileName")
-  field(:branch_name, 3, type: :string, json_name: "branchName")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:pipeline_file_name, 2, type: :bytes, json_name: "pipelineFileName")
+  field(:branch_name, 3, type: :bytes, json_name: "branchName")
   field(:aggregate, 4, type: InternalApi.Velocity.MetricAggregation, enum: true)
   field(:from_date, 5, type: Google.Protobuf.Timestamp, json_name: "fromDate")
   field(:to_date, 6, type: Google.Protobuf.Timestamp, json_name: "toDate")
@@ -647,9 +647,9 @@ defmodule InternalApi.Velocity.DescribeProjectPerformanceRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:pipeline_file_name, 2, type: :string, json_name: "pipelineFileName")
-  field(:branch_name, 3, type: :string, json_name: "branchName")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:pipeline_file_name, 2, type: :bytes, json_name: "pipelineFileName")
+  field(:branch_name, 3, type: :bytes, json_name: "branchName")
   field(:from_date, 4, type: Google.Protobuf.Timestamp, json_name: "fromDate")
   field(:to_date, 5, type: Google.Protobuf.Timestamp, json_name: "toDate")
 end
@@ -681,7 +681,7 @@ defmodule InternalApi.Velocity.DescribeProjectSettingsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Velocity.DescribeProjectSettingsResponse do
@@ -703,7 +703,7 @@ defmodule InternalApi.Velocity.UpdateProjectSettingsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
   field(:settings, 2, type: InternalApi.Velocity.Settings)
 end
 
@@ -726,10 +726,10 @@ defmodule InternalApi.Velocity.Settings do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:cd_branch_name, 1, type: :string, json_name: "cdBranchName")
-  field(:cd_pipeline_file_name, 2, type: :string, json_name: "cdPipelineFileName")
-  field(:ci_branch_name, 3, type: :string, json_name: "ciBranchName")
-  field(:ci_pipeline_file_name, 4, type: :string, json_name: "ciPipelineFileName")
+  field(:cd_branch_name, 1, type: :bytes, json_name: "cdBranchName")
+  field(:cd_pipeline_file_name, 2, type: :bytes, json_name: "cdPipelineFileName")
+  field(:ci_branch_name, 3, type: :bytes, json_name: "ciBranchName")
+  field(:ci_pipeline_file_name, 4, type: :bytes, json_name: "ciPipelineFileName")
 end
 
 defmodule InternalApi.Velocity.ListPipelineSummariesRequest do
@@ -740,7 +740,7 @@ defmodule InternalApi.Velocity.ListPipelineSummariesRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:pipeline_ids, 1, repeated: true, type: :string, json_name: "pipelineIds")
+  field(:pipeline_ids, 1, repeated: true, type: :bytes, json_name: "pipelineIds")
 end
 
 defmodule InternalApi.Velocity.ListPipelineSummariesResponse do
@@ -766,7 +766,7 @@ defmodule InternalApi.Velocity.ListJobSummariesRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_ids, 1, repeated: true, type: :string, json_name: "jobIds")
+  field(:job_ids, 1, repeated: true, type: :bytes, json_name: "jobIds")
 end
 
 defmodule InternalApi.Velocity.ListJobSummariesResponse do
@@ -792,7 +792,7 @@ defmodule InternalApi.Velocity.PipelineSummary do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:pipeline_id, 1, type: :string, json_name: "pipelineId")
+  field(:pipeline_id, 1, type: :bytes, json_name: "pipelineId")
   field(:summary, 3, type: InternalApi.Velocity.Summary)
 end
 
@@ -804,8 +804,8 @@ defmodule InternalApi.Velocity.JobSummary do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_id, 1, type: :string, json_name: "jobId")
-  field(:pipeline_id, 2, type: :string, json_name: "pipelineId")
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
+  field(:pipeline_id, 2, type: :bytes, json_name: "pipelineId")
   field(:summary, 4, type: InternalApi.Velocity.Summary)
 end
 
@@ -834,7 +834,7 @@ defmodule InternalApi.Velocity.PipelineSummaryAvailableEvent do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:pipeline_id, 1, type: :string, json_name: "pipelineId")
+  field(:pipeline_id, 1, type: :bytes, json_name: "pipelineId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
 end
 
@@ -846,7 +846,7 @@ defmodule InternalApi.Velocity.JobSummaryAvailableEvent do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_id, 1, type: :string, json_name: "jobId")
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
 end
 
@@ -858,13 +858,13 @@ defmodule InternalApi.Velocity.CollectPipelineMetricsEvent do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
-  field(:pipeline_file_name, 3, type: :string, json_name: "pipelineFileName")
-  field(:branch_name, 4, type: :string, json_name: "branchName")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
+  field(:pipeline_file_name, 3, type: :bytes, json_name: "pipelineFileName")
+  field(:branch_name, 4, type: :bytes, json_name: "branchName")
   field(:metric_day, 5, type: Google.Protobuf.Timestamp, json_name: "metricDay")
   field(:timestamp, 6, type: Google.Protobuf.Timestamp)
-  field(:project_name, 7, type: :string, json_name: "projectName")
+  field(:project_name, 7, type: :bytes, json_name: "projectName")
 end
 
 defmodule InternalApi.Velocity.CollectSuperjerryJobReportEvent do
@@ -875,10 +875,10 @@ defmodule InternalApi.Velocity.CollectSuperjerryJobReportEvent do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:pipeline_id, 3, type: :string, json_name: "pipelineId")
-  field(:job_id, 4, type: :string, json_name: "jobId")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:pipeline_id, 3, type: :bytes, json_name: "pipelineId")
+  field(:job_id, 4, type: :bytes, json_name: "jobId")
 end
 
 defmodule InternalApi.Velocity.PipelineMetricsService.Service do

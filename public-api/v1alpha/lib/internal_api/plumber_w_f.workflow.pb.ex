@@ -141,11 +141,11 @@ defmodule InternalApi.PlumberWF.ScheduleRequest.Repo do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:owner, 1, type: :string)
-  field(:repo_name, 2, type: :string, json_name: "repoName")
-  field(:branch_name, 4, type: :string, json_name: "branchName")
-  field(:commit_sha, 5, type: :string, json_name: "commitSha")
-  field(:repository_id, 6, type: :string, json_name: "repositoryId")
+  field(:owner, 1, type: :bytes)
+  field(:repo_name, 2, type: :bytes, json_name: "repoName")
+  field(:branch_name, 4, type: :bytes, json_name: "branchName")
+  field(:commit_sha, 5, type: :bytes, json_name: "commitSha")
+  field(:repository_id, 6, type: :bytes, json_name: "repositoryId")
 end
 
 defmodule InternalApi.PlumberWF.ScheduleRequest.EnvVar do
@@ -156,8 +156,8 @@ defmodule InternalApi.PlumberWF.ScheduleRequest.EnvVar do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:value, 2, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:value, 2, type: :bytes)
 end
 
 defmodule InternalApi.PlumberWF.ScheduleRequest do
@@ -170,15 +170,15 @@ defmodule InternalApi.PlumberWF.ScheduleRequest do
 
   field(:service, 2, type: InternalApi.PlumberWF.ScheduleRequest.ServiceType, enum: true)
   field(:repo, 3, type: InternalApi.PlumberWF.ScheduleRequest.Repo)
-  field(:project_id, 6, type: :string, json_name: "projectId")
-  field(:branch_id, 7, type: :string, json_name: "branchId")
-  field(:hook_id, 8, type: :string, json_name: "hookId")
-  field(:request_token, 9, type: :string, json_name: "requestToken")
-  field(:snapshot_id, 10, type: :string, json_name: "snapshotId")
-  field(:definition_file, 11, type: :string, json_name: "definitionFile")
-  field(:requester_id, 12, type: :string, json_name: "requesterId")
-  field(:organization_id, 13, type: :string, json_name: "organizationId")
-  field(:label, 14, type: :string)
+  field(:project_id, 6, type: :bytes, json_name: "projectId")
+  field(:branch_id, 7, type: :bytes, json_name: "branchId")
+  field(:hook_id, 8, type: :bytes, json_name: "hookId")
+  field(:request_token, 9, type: :bytes, json_name: "requestToken")
+  field(:snapshot_id, 10, type: :bytes, json_name: "snapshotId")
+  field(:definition_file, 11, type: :bytes, json_name: "definitionFile")
+  field(:requester_id, 12, type: :bytes, json_name: "requesterId")
+  field(:organization_id, 13, type: :bytes, json_name: "organizationId")
+  field(:label, 14, type: :bytes)
 
   field(:triggered_by, 15,
     type: InternalApi.PlumberWF.TriggeredBy,
@@ -186,7 +186,7 @@ defmodule InternalApi.PlumberWF.ScheduleRequest do
     enum: true
   )
 
-  field(:scheduler_task_id, 16, type: :string, json_name: "schedulerTaskId")
+  field(:scheduler_task_id, 16, type: :bytes, json_name: "schedulerTaskId")
 
   field(:env_vars, 17,
     repeated: true,
@@ -195,7 +195,7 @@ defmodule InternalApi.PlumberWF.ScheduleRequest do
   )
 
   field(:start_in_conceived_state, 18, type: :bool, json_name: "startInConceivedState")
-  field(:git_reference, 19, type: :string, json_name: "gitReference")
+  field(:git_reference, 19, type: :bytes, json_name: "gitReference")
 end
 
 defmodule InternalApi.PlumberWF.ScheduleResponse do
@@ -206,9 +206,9 @@ defmodule InternalApi.PlumberWF.ScheduleResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:wf_id, 2, type: :string, json_name: "wfId")
+  field(:wf_id, 2, type: :bytes, json_name: "wfId")
   field(:status, 3, type: InternalApi.Status)
-  field(:ppl_id, 4, type: :string, json_name: "pplId")
+  field(:ppl_id, 4, type: :bytes, json_name: "pplId")
 end
 
 defmodule InternalApi.PlumberWF.GetPathRequest do
@@ -219,9 +219,9 @@ defmodule InternalApi.PlumberWF.GetPathRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:wf_id, 1, type: :string, json_name: "wfId")
-  field(:first_ppl_id, 2, type: :string, json_name: "firstPplId")
-  field(:last_ppl_id, 3, type: :string, json_name: "lastPplId")
+  field(:wf_id, 1, type: :bytes, json_name: "wfId")
+  field(:first_ppl_id, 2, type: :bytes, json_name: "firstPplId")
+  field(:last_ppl_id, 3, type: :bytes, json_name: "lastPplId")
 end
 
 defmodule InternalApi.PlumberWF.GetPathResponse.PathElement do
@@ -232,9 +232,9 @@ defmodule InternalApi.PlumberWF.GetPathResponse.PathElement do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:ppl_id, 1, type: :string, json_name: "pplId")
-  field(:switch_id, 2, type: :string, json_name: "switchId")
-  field(:rebuild_partition, 3, repeated: true, type: :string, json_name: "rebuildPartition")
+  field(:ppl_id, 1, type: :bytes, json_name: "pplId")
+  field(:switch_id, 2, type: :bytes, json_name: "switchId")
+  field(:rebuild_partition, 3, repeated: true, type: :bytes, json_name: "rebuildPartition")
 end
 
 defmodule InternalApi.PlumberWF.GetPathResponse do
@@ -245,7 +245,7 @@ defmodule InternalApi.PlumberWF.GetPathResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:wf_id, 2, type: :string, json_name: "wfId")
+  field(:wf_id, 2, type: :bytes, json_name: "wfId")
   field(:wf_created_at, 3, type: Google.Protobuf.Timestamp, json_name: "wfCreatedAt")
   field(:path, 4, repeated: true, type: InternalApi.PlumberWF.GetPathResponse.PathElement)
   field(:status, 5, type: InternalApi.Status)
@@ -261,15 +261,15 @@ defmodule InternalApi.PlumberWF.ListLatestWorkflowsRequest do
 
   field(:order, 1, type: InternalApi.PlumberWF.ListLatestWorkflowsRequest.Order, enum: true)
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:page_token, 3, type: :string, json_name: "pageToken")
+  field(:page_token, 3, type: :bytes, json_name: "pageToken")
 
   field(:direction, 4,
     type: InternalApi.PlumberWF.ListLatestWorkflowsRequest.Direction,
     enum: true
   )
 
-  field(:project_id, 5, type: :string, json_name: "projectId")
-  field(:requester_id, 6, type: :string, json_name: "requesterId")
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
+  field(:requester_id, 6, type: :bytes, json_name: "requesterId")
 
   field(:git_ref_types, 7,
     repeated: true,
@@ -288,8 +288,8 @@ defmodule InternalApi.PlumberWF.ListLatestWorkflowsResponse do
     syntax: :proto3
 
   field(:workflows, 1, repeated: true, type: InternalApi.PlumberWF.WorkflowDetails)
-  field(:next_page_token, 2, type: :string, json_name: "nextPageToken")
-  field(:previous_page_token, 3, type: :string, json_name: "previousPageToken")
+  field(:next_page_token, 2, type: :bytes, json_name: "nextPageToken")
+  field(:previous_page_token, 3, type: :bytes, json_name: "previousPageToken")
 end
 
 defmodule InternalApi.PlumberWF.ListGroupedKSRequest do
@@ -302,10 +302,10 @@ defmodule InternalApi.PlumberWF.ListGroupedKSRequest do
 
   field(:order, 1, type: InternalApi.PlumberWF.ListGroupedKSRequest.Order, enum: true)
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:page_token, 3, type: :string, json_name: "pageToken")
+  field(:page_token, 3, type: :bytes, json_name: "pageToken")
   field(:direction, 4, type: InternalApi.PlumberWF.ListGroupedKSRequest.Direction, enum: true)
-  field(:project_id, 5, type: :string, json_name: "projectId")
-  field(:requester_id, 6, type: :string, json_name: "requesterId")
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
+  field(:requester_id, 6, type: :bytes, json_name: "requesterId")
 
   field(:git_ref_types, 7,
     repeated: true,
@@ -324,8 +324,8 @@ defmodule InternalApi.PlumberWF.ListGroupedKSResponse do
     syntax: :proto3
 
   field(:workflows, 1, repeated: true, type: InternalApi.PlumberWF.WorkflowDetails)
-  field(:next_page_token, 2, type: :string, json_name: "nextPageToken")
-  field(:previous_page_token, 3, type: :string, json_name: "previousPageToken")
+  field(:next_page_token, 2, type: :bytes, json_name: "nextPageToken")
+  field(:previous_page_token, 3, type: :bytes, json_name: "previousPageToken")
 end
 
 defmodule InternalApi.PlumberWF.ListGroupedRequest do
@@ -338,7 +338,7 @@ defmodule InternalApi.PlumberWF.ListGroupedRequest do
 
   field(:page, 1, type: :int32)
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:project_id, 3, type: :string, json_name: "projectId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
 
   field(:grouped_by, 4,
     type: InternalApi.PlumberWF.ListGroupedRequest.SourceType,
@@ -380,14 +380,14 @@ defmodule InternalApi.PlumberWF.ListRequest do
 
   field(:page, 1, type: :int32)
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:project_id, 3, type: :string, json_name: "projectId")
-  field(:branch_name, 4, type: :string, json_name: "branchName")
-  field(:requester_id, 5, type: :string, json_name: "requesterId")
-  field(:organization_id, 6, type: :string, json_name: "organizationId")
-  field(:project_ids, 7, repeated: true, type: :string, json_name: "projectIds")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+  field(:branch_name, 4, type: :bytes, json_name: "branchName")
+  field(:requester_id, 5, type: :bytes, json_name: "requesterId")
+  field(:organization_id, 6, type: :bytes, json_name: "organizationId")
+  field(:project_ids, 7, repeated: true, type: :bytes, json_name: "projectIds")
   field(:created_before, 8, type: Google.Protobuf.Timestamp, json_name: "createdBefore")
   field(:created_after, 9, type: Google.Protobuf.Timestamp, json_name: "createdAfter")
-  field(:label, 10, type: :string)
+  field(:label, 10, type: :bytes)
 
   field(:git_ref_types, 11,
     repeated: true,
@@ -422,15 +422,15 @@ defmodule InternalApi.PlumberWF.ListKeysetRequest do
     syntax: :proto3
 
   field(:page_size, 1, type: :int32, json_name: "pageSize")
-  field(:page_token, 2, type: :string, json_name: "pageToken")
+  field(:page_token, 2, type: :bytes, json_name: "pageToken")
   field(:order, 3, type: InternalApi.PlumberWF.ListKeysetRequest.Order, enum: true)
-  field(:organization_id, 4, type: :string, json_name: "organizationId")
-  field(:project_id, 5, type: :string, json_name: "projectId")
-  field(:requester_id, 6, type: :string, json_name: "requesterId")
-  field(:project_ids, 7, repeated: true, type: :string, json_name: "projectIds")
+  field(:organization_id, 4, type: :bytes, json_name: "organizationId")
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
+  field(:requester_id, 6, type: :bytes, json_name: "requesterId")
+  field(:project_ids, 7, repeated: true, type: :bytes, json_name: "projectIds")
   field(:created_before, 8, type: Google.Protobuf.Timestamp, json_name: "createdBefore")
   field(:created_after, 9, type: Google.Protobuf.Timestamp, json_name: "createdAfter")
-  field(:label, 10, type: :string)
+  field(:label, 10, type: :bytes)
 
   field(:git_ref_types, 11,
     repeated: true,
@@ -441,8 +441,8 @@ defmodule InternalApi.PlumberWF.ListKeysetRequest do
 
   field(:direction, 12, type: InternalApi.PlumberWF.ListKeysetRequest.Direction, enum: true)
   field(:triggerers, 13, repeated: true, type: InternalApi.PlumberWF.TriggeredBy, enum: true)
-  field(:branch_name, 14, type: :string, json_name: "branchName")
-  field(:requester_ids, 15, repeated: true, type: :string, json_name: "requesterIds")
+  field(:branch_name, 14, type: :bytes, json_name: "branchName")
+  field(:requester_ids, 15, repeated: true, type: :bytes, json_name: "requesterIds")
 end
 
 defmodule InternalApi.PlumberWF.ListKeysetResponse do
@@ -455,8 +455,8 @@ defmodule InternalApi.PlumberWF.ListKeysetResponse do
 
   field(:status, 1, type: InternalApi.Status)
   field(:workflows, 2, repeated: true, type: InternalApi.PlumberWF.WorkflowDetails)
-  field(:next_page_token, 3, type: :string, json_name: "nextPageToken")
-  field(:previous_page_token, 4, type: :string, json_name: "previousPageToken")
+  field(:next_page_token, 3, type: :bytes, json_name: "nextPageToken")
+  field(:previous_page_token, 4, type: :bytes, json_name: "previousPageToken")
 end
 
 defmodule InternalApi.PlumberWF.WorkflowDetails do
@@ -467,14 +467,14 @@ defmodule InternalApi.PlumberWF.WorkflowDetails do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:wf_id, 1, type: :string, json_name: "wfId")
-  field(:initial_ppl_id, 2, type: :string, json_name: "initialPplId")
-  field(:project_id, 3, type: :string, json_name: "projectId")
-  field(:hook_id, 4, type: :string, json_name: "hookId")
-  field(:requester_id, 5, type: :string, json_name: "requesterId")
-  field(:branch_id, 6, type: :string, json_name: "branchId")
-  field(:branch_name, 7, type: :string, json_name: "branchName")
-  field(:commit_sha, 8, type: :string, json_name: "commitSha")
+  field(:wf_id, 1, type: :bytes, json_name: "wfId")
+  field(:initial_ppl_id, 2, type: :bytes, json_name: "initialPplId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+  field(:hook_id, 4, type: :bytes, json_name: "hookId")
+  field(:requester_id, 5, type: :bytes, json_name: "requesterId")
+  field(:branch_id, 6, type: :bytes, json_name: "branchId")
+  field(:branch_name, 7, type: :bytes, json_name: "branchName")
+  field(:commit_sha, 8, type: :bytes, json_name: "commitSha")
   field(:created_at, 9, type: Google.Protobuf.Timestamp, json_name: "createdAt")
 
   field(:triggered_by, 10,
@@ -483,9 +483,9 @@ defmodule InternalApi.PlumberWF.WorkflowDetails do
     enum: true
   )
 
-  field(:rerun_of, 11, type: :string, json_name: "rerunOf")
-  field(:repository_id, 12, type: :string, json_name: "repositoryId")
-  field(:organization_id, 13, type: :string, json_name: "organizationId")
+  field(:rerun_of, 11, type: :bytes, json_name: "rerunOf")
+  field(:repository_id, 12, type: :bytes, json_name: "repositoryId")
+  field(:organization_id, 13, type: :bytes, json_name: "organizationId")
 end
 
 defmodule InternalApi.PlumberWF.DescribeRequest do
@@ -496,7 +496,7 @@ defmodule InternalApi.PlumberWF.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:wf_id, 1, type: :string, json_name: "wfId")
+  field(:wf_id, 1, type: :bytes, json_name: "wfId")
 end
 
 defmodule InternalApi.PlumberWF.DescribeResponse do
@@ -519,7 +519,7 @@ defmodule InternalApi.PlumberWF.DescribeManyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:wf_ids, 1, repeated: true, type: :string, json_name: "wfIds")
+  field(:wf_ids, 1, repeated: true, type: :bytes, json_name: "wfIds")
 end
 
 defmodule InternalApi.PlumberWF.DescribeManyResponse do
@@ -542,8 +542,8 @@ defmodule InternalApi.PlumberWF.TerminateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:requester_id, 2, type: :string, json_name: "requesterId")
-  field(:wf_id, 3, type: :string, json_name: "wfId")
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
+  field(:wf_id, 3, type: :bytes, json_name: "wfId")
 end
 
 defmodule InternalApi.PlumberWF.TerminateResponse do
@@ -567,7 +567,7 @@ defmodule InternalApi.PlumberWF.ListLabelsRequest do
 
   field(:page, 1, type: :int32)
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:project_id, 3, type: :string, json_name: "projectId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.PlumberWF.ListLabelsResponse do
@@ -579,7 +579,7 @@ defmodule InternalApi.PlumberWF.ListLabelsResponse do
     syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
-  field(:labels, 2, repeated: true, type: :string)
+  field(:labels, 2, repeated: true, type: :bytes)
   field(:page_number, 3, type: :int32, json_name: "pageNumber")
   field(:page_size, 4, type: :int32, json_name: "pageSize")
   field(:total_entries, 5, type: :int32, json_name: "totalEntries")
@@ -594,9 +594,9 @@ defmodule InternalApi.PlumberWF.RescheduleRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:wf_id, 1, type: :string, json_name: "wfId")
-  field(:requester_id, 2, type: :string, json_name: "requesterId")
-  field(:request_token, 3, type: :string, json_name: "requestToken")
+  field(:wf_id, 1, type: :bytes, json_name: "wfId")
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
+  field(:request_token, 3, type: :bytes, json_name: "requestToken")
 end
 
 defmodule InternalApi.PlumberWF.GetProjectIdRequest do
@@ -607,7 +607,7 @@ defmodule InternalApi.PlumberWF.GetProjectIdRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:wf_id, 1, type: :string, json_name: "wfId")
+  field(:wf_id, 1, type: :bytes, json_name: "wfId")
 end
 
 defmodule InternalApi.PlumberWF.GetProjectIdResponse do
@@ -619,7 +619,7 @@ defmodule InternalApi.PlumberWF.GetProjectIdResponse do
     syntax: :proto3
 
   field(:status, 1, type: InternalApi.Status)
-  field(:project_id, 2, type: :string, json_name: "projectId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.PlumberWF.WorkflowDeleted do
@@ -630,10 +630,10 @@ defmodule InternalApi.PlumberWF.WorkflowDeleted do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:workflow_id, 1, type: :string, json_name: "workflowId")
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
-  field(:project_id, 3, type: :string, json_name: "projectId")
-  field(:artifact_store_id, 4, type: :string, json_name: "artifactStoreId")
+  field(:workflow_id, 1, type: :bytes, json_name: "workflowId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+  field(:artifact_store_id, 4, type: :bytes, json_name: "artifactStoreId")
   field(:deleted_at, 5, type: Google.Protobuf.Timestamp, json_name: "deletedAt")
 end
 

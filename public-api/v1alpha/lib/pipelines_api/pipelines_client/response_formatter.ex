@@ -258,7 +258,7 @@ defmodule PipelinesAPI.PipelinesClient.ResponseFormatter do
   # Util
 
   defp response_code_value(%{code: code}) do
-    ResponseCode.key(code)
+    Proto.enum_name!(ResponseCode, code)
   rescue
     _ ->
       nil

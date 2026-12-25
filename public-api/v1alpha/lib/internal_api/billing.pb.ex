@@ -6,7 +6,7 @@ defmodule InternalApi.Billing.CanSetupOrganizationRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:owner_id, 1, type: :string, json_name: "ownerId")
+  field(:owner_id, 1, type: :bytes, json_name: "ownerId")
   field(:reserve, 2, type: :bool)
 end
 
@@ -19,7 +19,7 @@ defmodule InternalApi.Billing.CanSetupOrganizationResponse do
     syntax: :proto3
 
   field(:allowed, 1, type: :bool)
-  field(:errors, 2, repeated: true, type: :string)
+  field(:errors, 2, repeated: true, type: :bytes)
 end
 
 defmodule InternalApi.Billing.BillingService.Service do

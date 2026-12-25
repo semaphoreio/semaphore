@@ -20,9 +20,9 @@ defmodule InternalApi.Branch.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:branch_id, 1, type: :string, json_name: "branchId")
-  field(:branch_name, 2, type: :string, json_name: "branchName")
-  field(:project_id, 3, type: :string, json_name: "projectId")
+  field(:branch_id, 1, type: :bytes, json_name: "branchId")
+  field(:branch_name, 2, type: :bytes, json_name: "branchName")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Branch.DescribeResponse do
@@ -35,16 +35,16 @@ defmodule InternalApi.Branch.DescribeResponse do
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:branch, 12, type: InternalApi.Branch.Branch)
-  field(:branch_id, 2, type: :string, json_name: "branchId")
-  field(:branch_name, 3, type: :string, json_name: "branchName")
-  field(:project_id, 4, type: :string, json_name: "projectId")
-  field(:repo_host_url, 5, type: :string, json_name: "repoHostUrl")
-  field(:tag_name, 6, type: :string, json_name: "tagName")
-  field(:pr_number, 7, type: :string, json_name: "prNumber")
-  field(:pr_name, 8, type: :string, json_name: "prName")
+  field(:branch_id, 2, type: :bytes, json_name: "branchId")
+  field(:branch_name, 3, type: :bytes, json_name: "branchName")
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:repo_host_url, 5, type: :bytes, json_name: "repoHostUrl")
+  field(:tag_name, 6, type: :bytes, json_name: "tagName")
+  field(:pr_number, 7, type: :bytes, json_name: "prNumber")
+  field(:pr_name, 8, type: :bytes, json_name: "prName")
   field(:type, 9, type: InternalApi.Branch.Branch.Type, enum: true)
   field(:archived_at, 10, type: Google.Protobuf.Timestamp, json_name: "archivedAt")
-  field(:display_name, 11, type: :string, json_name: "displayName")
+  field(:display_name, 11, type: :bytes, json_name: "displayName")
 end
 
 defmodule InternalApi.Branch.ListRequest do
@@ -55,12 +55,12 @@ defmodule InternalApi.Branch.ListRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
   field(:page, 2, type: :int32)
   field(:page_size, 3, type: :int32, json_name: "pageSize")
   field(:with_archived, 4, type: :bool, json_name: "withArchived")
   field(:types, 5, repeated: true, type: InternalApi.Branch.Branch.Type, enum: true)
-  field(:name_contains, 6, type: :string, json_name: "nameContains")
+  field(:name_contains, 6, type: :bytes, json_name: "nameContains")
 end
 
 defmodule InternalApi.Branch.ListResponse do
@@ -87,12 +87,12 @@ defmodule InternalApi.Branch.FindOrCreateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:repository_id, 2, type: :string, json_name: "repositoryId")
-  field(:name, 3, type: :string)
-  field(:display_name, 4, type: :string, json_name: "displayName")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:repository_id, 2, type: :bytes, json_name: "repositoryId")
+  field(:name, 3, type: :bytes)
+  field(:display_name, 4, type: :bytes, json_name: "displayName")
   field(:ref_type, 5, type: InternalApi.Branch.Branch.Type, json_name: "refType", enum: true)
-  field(:pr_name, 6, type: :string, json_name: "prName")
+  field(:pr_name, 6, type: :bytes, json_name: "prName")
   field(:pr_number, 7, type: :int32, json_name: "prNumber")
 end
 
@@ -116,7 +116,7 @@ defmodule InternalApi.Branch.ArchiveRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:branch_id, 1, type: :string, json_name: "branchId")
+  field(:branch_id, 1, type: :bytes, json_name: "branchId")
   field(:requested_at, 2, type: Google.Protobuf.Timestamp, json_name: "requestedAt")
 end
 
@@ -139,8 +139,8 @@ defmodule InternalApi.Branch.FilterRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_id, 1, type: :string, json_name: "projectId")
-  field(:name_contains, 2, type: :string, json_name: "nameContains")
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:name_contains, 2, type: :bytes, json_name: "nameContains")
   field(:page, 3, type: :int32)
   field(:page_size, 4, type: :int32, json_name: "pageSize")
 end
@@ -175,16 +175,16 @@ defmodule InternalApi.Branch.Branch do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 2, type: :string)
-  field(:name, 3, type: :string)
-  field(:project_id, 4, type: :string, json_name: "projectId")
-  field(:repo_host_url, 5, type: :string, json_name: "repoHostUrl")
-  field(:tag_name, 6, type: :string, json_name: "tagName")
-  field(:pr_number, 7, type: :string, json_name: "prNumber")
-  field(:pr_name, 8, type: :string, json_name: "prName")
+  field(:id, 2, type: :bytes)
+  field(:name, 3, type: :bytes)
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:repo_host_url, 5, type: :bytes, json_name: "repoHostUrl")
+  field(:tag_name, 6, type: :bytes, json_name: "tagName")
+  field(:pr_number, 7, type: :bytes, json_name: "prNumber")
+  field(:pr_name, 8, type: :bytes, json_name: "prName")
   field(:type, 9, type: InternalApi.Branch.Branch.Type, enum: true)
   field(:archived_at, 10, type: Google.Protobuf.Timestamp, json_name: "archivedAt")
-  field(:display_name, 11, type: :string, json_name: "displayName")
+  field(:display_name, 11, type: :bytes, json_name: "displayName")
 end
 
 defmodule InternalApi.Branch.BranchService.Service do

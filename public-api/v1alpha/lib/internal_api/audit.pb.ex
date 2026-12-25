@@ -139,7 +139,7 @@ defmodule InternalApi.Audit.ListRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:all_events_in_operation, 2, type: :bool, json_name: "allEventsInOperation")
 end
 
@@ -162,9 +162,9 @@ defmodule InternalApi.Audit.PaginatedListRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:page_token, 3, type: :string, json_name: "pageToken")
+  field(:page_token, 3, type: :bytes, json_name: "pageToken")
   field(:direction, 4, type: InternalApi.Audit.PaginatedListRequest.Direction, enum: true)
 end
 
@@ -177,8 +177,8 @@ defmodule InternalApi.Audit.PaginatedListResponse do
     syntax: :proto3
 
   field(:events, 1, repeated: true, type: InternalApi.Audit.Event)
-  field(:next_page_token, 2, type: :string, json_name: "nextPageToken")
-  field(:previous_page_token, 3, type: :string, json_name: "previousPageToken")
+  field(:next_page_token, 2, type: :bytes, json_name: "nextPageToken")
+  field(:previous_page_token, 3, type: :bytes, json_name: "previousPageToken")
 end
 
 defmodule InternalApi.Audit.ListStreamLogsRequest do
@@ -189,9 +189,9 @@ defmodule InternalApi.Audit.ListStreamLogsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:page_token, 3, type: :string, json_name: "pageToken")
+  field(:page_token, 3, type: :bytes, json_name: "pageToken")
   field(:direction, 4, type: InternalApi.Audit.ListStreamLogsRequest.Direction, enum: true)
 end
 
@@ -209,8 +209,8 @@ defmodule InternalApi.Audit.ListStreamLogsResponse do
     json_name: "streamLogs"
   )
 
-  field(:next_page_token, 2, type: :string, json_name: "nextPageToken")
-  field(:previous_page_token, 3, type: :string, json_name: "previousPageToken")
+  field(:next_page_token, 2, type: :bytes, json_name: "nextPageToken")
+  field(:previous_page_token, 3, type: :bytes, json_name: "previousPageToken")
 end
 
 defmodule InternalApi.Audit.StreamLog do
@@ -222,9 +222,9 @@ defmodule InternalApi.Audit.StreamLog do
     syntax: :proto3
 
   field(:timestamp, 1, type: Google.Protobuf.Timestamp)
-  field(:error_message, 2, type: :string, json_name: "errorMessage")
+  field(:error_message, 2, type: :bytes, json_name: "errorMessage")
   field(:file_size, 3, type: :int32, json_name: "fileSize")
-  field(:file_name, 4, type: :string, json_name: "fileName")
+  field(:file_name, 4, type: :bytes, json_name: "fileName")
 
   field(:first_event_timestamp, 5,
     type: Google.Protobuf.Timestamp,
@@ -245,7 +245,7 @@ defmodule InternalApi.Audit.Stream do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:provider, 2, type: InternalApi.Audit.StreamProvider, enum: true)
   field(:status, 3, type: InternalApi.Audit.StreamStatus, enum: true)
   field(:s3_config, 4, type: InternalApi.Audit.S3StreamConfig, json_name: "s3Config")
@@ -262,8 +262,8 @@ defmodule InternalApi.Audit.EditMeta do
   field(:created_at, 1, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:updated_at, 2, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
   field(:activity_toggled_at, 3, type: Google.Protobuf.Timestamp, json_name: "activityToggledAt")
-  field(:updated_by, 4, type: :string, json_name: "updatedBy")
-  field(:activity_toggled_by, 5, type: :string, json_name: "activityToggledBy")
+  field(:updated_by, 4, type: :bytes, json_name: "updatedBy")
+  field(:activity_toggled_by, 5, type: :bytes, json_name: "activityToggledBy")
 end
 
 defmodule InternalApi.Audit.S3StreamConfig do
@@ -274,11 +274,11 @@ defmodule InternalApi.Audit.S3StreamConfig do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:bucket, 1, type: :string)
-  field(:key_id, 2, type: :string, json_name: "keyId")
-  field(:key_secret, 3, type: :string, json_name: "keySecret")
-  field(:host, 4, type: :string)
-  field(:region, 5, type: :string)
+  field(:bucket, 1, type: :bytes)
+  field(:key_id, 2, type: :bytes, json_name: "keyId")
+  field(:key_secret, 3, type: :bytes, json_name: "keySecret")
+  field(:host, 4, type: :bytes)
+  field(:region, 5, type: :bytes)
   field(:type, 6, type: InternalApi.Audit.S3StreamConfig.Type, enum: true)
 end
 
@@ -302,7 +302,7 @@ defmodule InternalApi.Audit.TestStreamResponse do
     syntax: :proto3
 
   field(:success, 1, type: :bool)
-  field(:message, 2, type: :string)
+  field(:message, 2, type: :bytes)
 end
 
 defmodule InternalApi.Audit.CreateStreamRequest do
@@ -314,7 +314,7 @@ defmodule InternalApi.Audit.CreateStreamRequest do
     syntax: :proto3
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
-  field(:user_id, 2, type: :string, json_name: "userId")
+  field(:user_id, 2, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.Audit.CreateStreamResponse do
@@ -337,7 +337,7 @@ defmodule InternalApi.Audit.DescribeStreamRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Audit.DescribeStreamResponse do
@@ -361,7 +361,7 @@ defmodule InternalApi.Audit.UpdateStreamRequest do
     syntax: :proto3
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
-  field(:user_id, 2, type: :string, json_name: "userId")
+  field(:user_id, 2, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.Audit.UpdateStreamResponse do
@@ -384,7 +384,7 @@ defmodule InternalApi.Audit.DestroyStreamRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Audit.SetStreamStateRequest do
@@ -395,9 +395,9 @@ defmodule InternalApi.Audit.SetStreamStateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:status, 2, type: InternalApi.Audit.StreamStatus, enum: true)
-  field(:user_id, 3, type: :string, json_name: "userId")
+  field(:user_id, 3, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.Audit.Event do
@@ -410,16 +410,16 @@ defmodule InternalApi.Audit.Event do
 
   field(:resource, 1, type: InternalApi.Audit.Event.Resource, enum: true)
   field(:operation, 2, type: InternalApi.Audit.Event.Operation, enum: true)
-  field(:user_id, 3, type: :string, json_name: "userId")
-  field(:org_id, 4, type: :string, json_name: "orgId")
-  field(:ip_address, 5, type: :string, json_name: "ipAddress")
-  field(:username, 6, type: :string)
-  field(:description, 7, type: :string)
-  field(:metadata, 8, type: :string)
+  field(:user_id, 3, type: :bytes, json_name: "userId")
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:ip_address, 5, type: :bytes, json_name: "ipAddress")
+  field(:username, 6, type: :bytes)
+  field(:description, 7, type: :bytes)
+  field(:metadata, 8, type: :bytes)
   field(:timestamp, 9, type: Google.Protobuf.Timestamp)
-  field(:operation_id, 10, type: :string, json_name: "operationId")
-  field(:resource_id, 11, type: :string, json_name: "resourceId")
-  field(:resource_name, 12, type: :string, json_name: "resourceName")
+  field(:operation_id, 10, type: :bytes, json_name: "operationId")
+  field(:resource_id, 11, type: :bytes, json_name: "resourceId")
+  field(:resource_name, 12, type: :bytes, json_name: "resourceName")
   field(:medium, 13, type: InternalApi.Audit.Event.Medium, enum: true)
 end
 

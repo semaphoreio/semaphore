@@ -6,10 +6,10 @@ defmodule InternalApi.ServiceAccount.CreateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:name, 2, type: :string)
-  field(:description, 3, type: :string)
-  field(:creator_id, 4, type: :string, json_name: "creatorId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:name, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
+  field(:creator_id, 4, type: :bytes, json_name: "creatorId")
 end
 
 defmodule InternalApi.ServiceAccount.CreateResponse do
@@ -25,7 +25,7 @@ defmodule InternalApi.ServiceAccount.CreateResponse do
     json_name: "serviceAccount"
   )
 
-  field(:api_token, 2, type: :string, json_name: "apiToken")
+  field(:api_token, 2, type: :bytes, json_name: "apiToken")
 end
 
 defmodule InternalApi.ServiceAccount.ListRequest do
@@ -36,9 +36,9 @@ defmodule InternalApi.ServiceAccount.ListRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:page_size, 2, type: :int32, json_name: "pageSize")
-  field(:page_token, 3, type: :string, json_name: "pageToken")
+  field(:page_token, 3, type: :bytes, json_name: "pageToken")
 end
 
 defmodule InternalApi.ServiceAccount.ListResponse do
@@ -55,7 +55,7 @@ defmodule InternalApi.ServiceAccount.ListResponse do
     json_name: "serviceAccounts"
   )
 
-  field(:next_page_token, 2, type: :string, json_name: "nextPageToken")
+  field(:next_page_token, 2, type: :bytes, json_name: "nextPageToken")
 end
 
 defmodule InternalApi.ServiceAccount.DescribeRequest do
@@ -66,8 +66,8 @@ defmodule InternalApi.ServiceAccount.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:service_account_id, 1, type: :string, json_name: "serviceAccountId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.DescribeResponse do
@@ -92,8 +92,8 @@ defmodule InternalApi.ServiceAccount.DescribeManyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:sa_ids, 1, repeated: true, type: :string, json_name: "saIds")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:sa_ids, 1, repeated: true, type: :bytes, json_name: "saIds")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.DescribeManyResponse do
@@ -119,10 +119,10 @@ defmodule InternalApi.ServiceAccount.UpdateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:service_account_id, 1, type: :string, json_name: "serviceAccountId")
-  field(:name, 2, type: :string)
-  field(:description, 3, type: :string)
-  field(:org_id, 4, type: :string, json_name: "orgId")
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:name, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.UpdateResponse do
@@ -147,8 +147,8 @@ defmodule InternalApi.ServiceAccount.DeactivateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:service_account_id, 1, type: :string, json_name: "serviceAccountId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.DeactivateResponse do
@@ -168,8 +168,8 @@ defmodule InternalApi.ServiceAccount.ReactivateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:service_account_id, 1, type: :string, json_name: "serviceAccountId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.ReactivateResponse do
@@ -189,8 +189,8 @@ defmodule InternalApi.ServiceAccount.DestroyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:service_account_id, 1, type: :string, json_name: "serviceAccountId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.DestroyResponse do
@@ -210,9 +210,9 @@ defmodule InternalApi.ServiceAccount.RegenerateTokenRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:service_account_id, 1, type: :string, json_name: "serviceAccountId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.ServiceAccount.RegenerateTokenResponse do
@@ -223,7 +223,7 @@ defmodule InternalApi.ServiceAccount.RegenerateTokenResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:api_token, 1, type: :string, json_name: "apiToken")
+  field(:api_token, 1, type: :bytes, json_name: "apiToken")
 end
 
 defmodule InternalApi.ServiceAccount.SetOwnerRequest do
@@ -234,10 +234,10 @@ defmodule InternalApi.ServiceAccount.SetOwnerRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:service_account_id, 1, type: :string, json_name: "serviceAccountId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
-  field(:owner_id, 3, type: :string, json_name: "ownerId")
-  field(:requester_id, 4, type: :string, json_name: "requesterId")
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:owner_id, 3, type: :bytes, json_name: "ownerId")
+  field(:requester_id, 4, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.ServiceAccount.SetOwnerResponse do
@@ -262,9 +262,9 @@ defmodule InternalApi.ServiceAccount.ReleaseOwnerRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:service_account_id, 1, type: :string, json_name: "serviceAccountId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.ServiceAccount.ReleaseOwnerResponse do
@@ -289,15 +289,15 @@ defmodule InternalApi.ServiceAccount.ServiceAccount do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:description, 3, type: :string)
-  field(:org_id, 4, type: :string, json_name: "orgId")
-  field(:creator_id, 5, type: :string, json_name: "creatorId")
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:creator_id, 5, type: :bytes, json_name: "creatorId")
   field(:created_at, 6, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:updated_at, 7, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
   field(:deactivated, 8, type: :bool)
-  field(:owner_id, 9, type: :string, json_name: "ownerId")
+  field(:owner_id, 9, type: :bytes, json_name: "ownerId")
   field(:owner_active, 10, type: :bool, json_name: "ownerActive")
 end
 

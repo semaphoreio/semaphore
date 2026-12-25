@@ -33,7 +33,7 @@ defmodule InternalApi.Feature.ListOrganizationFeaturesRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Feature.ListOrganizationFeaturesResponse do
@@ -61,8 +61,8 @@ defmodule InternalApi.Feature.OrganizationFeature do
 
   field(:feature, 1, type: InternalApi.Feature.Feature)
   field(:availability, 2, type: InternalApi.Feature.Availability)
-  field(:project_ids, 3, repeated: true, type: :string, json_name: "projectIds")
-  field(:requester_id, 5, type: :string, json_name: "requesterId")
+  field(:project_ids, 3, repeated: true, type: :bytes, json_name: "projectIds")
+  field(:requester_id, 5, type: :bytes, json_name: "requesterId")
   field(:created_at, 6, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:updated_at, 7, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
 end
@@ -95,10 +95,10 @@ defmodule InternalApi.Feature.Feature do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:type, 1, type: :string)
+  field(:type, 1, type: :bytes)
   field(:availability, 2, type: InternalApi.Feature.Availability)
-  field(:name, 3, type: :string)
-  field(:description, 4, type: :string)
+  field(:name, 3, type: :bytes)
+  field(:description, 4, type: :bytes)
 end
 
 defmodule InternalApi.Feature.ListOrganizationMachinesRequest do
@@ -109,7 +109,7 @@ defmodule InternalApi.Feature.ListOrganizationMachinesRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Feature.ListOrganizationMachinesResponse do
@@ -126,7 +126,7 @@ defmodule InternalApi.Feature.ListOrganizationMachinesResponse do
     json_name: "organizationMachines"
   )
 
-  field(:default_type, 2, type: :string, json_name: "defaultType")
+  field(:default_type, 2, type: :bytes, json_name: "defaultType")
 end
 
 defmodule InternalApi.Feature.OrganizationMachine do
@@ -139,7 +139,7 @@ defmodule InternalApi.Feature.OrganizationMachine do
 
   field(:machine, 1, type: InternalApi.Feature.Machine)
   field(:availability, 2, type: InternalApi.Feature.Availability)
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
   field(:created_at, 4, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:updated_at, 5, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
 end
@@ -172,14 +172,14 @@ defmodule InternalApi.Feature.Machine do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:type, 1, type: :string)
+  field(:type, 1, type: :bytes)
   field(:availability, 2, type: InternalApi.Feature.Availability)
   field(:platform, 3, type: InternalApi.Feature.Machine.Platform, enum: true)
-  field(:vcpu, 4, type: :string)
-  field(:ram, 5, type: :string)
-  field(:disk, 6, type: :string)
-  field(:default_os_image, 7, type: :string, json_name: "defaultOsImage")
-  field(:os_images, 8, repeated: true, type: :string, json_name: "osImages")
+  field(:vcpu, 4, type: :bytes)
+  field(:ram, 5, type: :bytes)
+  field(:disk, 6, type: :bytes)
+  field(:default_os_image, 7, type: :bytes, json_name: "defaultOsImage")
+  field(:os_images, 8, repeated: true, type: :bytes, json_name: "osImages")
 end
 
 defmodule InternalApi.Feature.Availability do
@@ -211,7 +211,7 @@ defmodule InternalApi.Feature.OrganizationMachinesChanged do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Feature.FeaturesChanged do
@@ -231,7 +231,7 @@ defmodule InternalApi.Feature.OrganizationFeaturesChanged do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Feature.FeatureService.Service do

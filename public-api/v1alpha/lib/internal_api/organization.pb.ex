@@ -63,8 +63,8 @@ defmodule InternalApi.Organization.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:org_username, 2, type: :string, json_name: "orgUsername")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:org_username, 2, type: :bytes, json_name: "orgUsername")
   field(:include_quotas, 3, type: :bool, json_name: "includeQuotas")
   field(:soft_deleted, 4, type: :bool, json_name: "softDeleted")
 end
@@ -89,7 +89,7 @@ defmodule InternalApi.Organization.DescribeManyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_ids, 1, repeated: true, type: :string, json_name: "orgIds")
+  field(:org_ids, 1, repeated: true, type: :bytes, json_name: "orgIds")
   field(:soft_deleted, 2, type: :bool, json_name: "softDeleted")
 end
 
@@ -112,11 +112,11 @@ defmodule InternalApi.Organization.ListRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 2, type: :string, json_name: "userId")
+  field(:user_id, 2, type: :bytes, json_name: "userId")
   field(:created_at_gt, 3, type: Google.Protobuf.Timestamp, json_name: "createdAtGt")
   field(:order, 4, type: InternalApi.Organization.ListRequest.Order, enum: true)
   field(:page_size, 5, type: :int32, json_name: "pageSize")
-  field(:page_token, 6, type: :string, json_name: "pageToken")
+  field(:page_token, 6, type: :bytes, json_name: "pageToken")
   field(:soft_deleted, 7, type: :bool, json_name: "softDeleted")
 end
 
@@ -130,7 +130,7 @@ defmodule InternalApi.Organization.ListResponse do
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:organizations, 2, repeated: true, type: InternalApi.Organization.Organization)
-  field(:next_page_token, 3, type: :string, json_name: "nextPageToken")
+  field(:next_page_token, 3, type: :bytes, json_name: "nextPageToken")
 end
 
 defmodule InternalApi.Organization.CreateRequest do
@@ -141,9 +141,9 @@ defmodule InternalApi.Organization.CreateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:creator_id, 1, type: :string, json_name: "creatorId")
-  field(:organization_name, 2, type: :string, json_name: "organizationName")
-  field(:organization_username, 3, type: :string, json_name: "organizationUsername")
+  field(:creator_id, 1, type: :bytes, json_name: "creatorId")
+  field(:organization_name, 2, type: :bytes, json_name: "organizationName")
+  field(:organization_username, 3, type: :bytes, json_name: "organizationUsername")
 end
 
 defmodule InternalApi.Organization.CreateResponse do
@@ -190,7 +190,7 @@ defmodule InternalApi.Organization.IsValidResponse do
     syntax: :proto3
 
   field(:is_valid, 1, type: :bool, json_name: "isValid")
-  field(:errors, 2, type: :string)
+  field(:errors, 2, type: :bytes)
 end
 
 defmodule InternalApi.Organization.IsMemberRequest do
@@ -201,9 +201,9 @@ defmodule InternalApi.Organization.IsMemberRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:org_id, 3, type: :string, json_name: "orgId")
-  field(:org_username, 4, type: :string, json_name: "orgUsername")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:org_id, 3, type: :bytes, json_name: "orgId")
+  field(:org_username, 4, type: :bytes, json_name: "orgUsername")
 end
 
 defmodule InternalApi.Organization.IsMemberResponse do
@@ -226,8 +226,8 @@ defmodule InternalApi.Organization.IsOwnerRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Organization.IsOwnerResponse do
@@ -250,8 +250,8 @@ defmodule InternalApi.Organization.MakeOwnerRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:owner_id, 2, type: :string, json_name: "ownerId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:owner_id, 2, type: :bytes, json_name: "ownerId")
 end
 
 defmodule InternalApi.Organization.MembersRequest do
@@ -262,10 +262,10 @@ defmodule InternalApi.Organization.MembersRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:org_username, 2, type: :string, json_name: "orgUsername")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:org_username, 2, type: :bytes, json_name: "orgUsername")
   field(:only_members, 3, type: :bool, json_name: "onlyMembers")
-  field(:name_contains, 4, type: :string, json_name: "nameContains")
+  field(:name_contains, 4, type: :bytes, json_name: "nameContains")
 end
 
 defmodule InternalApi.Organization.MembersResponse do
@@ -294,9 +294,9 @@ defmodule InternalApi.Organization.AddMemberRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:creator_id, 2, type: :string, json_name: "creatorId")
-  field(:username, 3, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:creator_id, 2, type: :bytes, json_name: "creatorId")
+  field(:username, 3, type: :bytes)
 end
 
 defmodule InternalApi.Organization.AddMemberResponse do
@@ -319,9 +319,9 @@ defmodule InternalApi.Organization.AddMembersRequest.MemberData do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:github_username, 1, type: :string, json_name: "githubUsername")
-  field(:github_uid, 2, type: :string, json_name: "githubUid")
-  field(:invite_email, 3, type: :string, json_name: "inviteEmail")
+  field(:github_username, 1, type: :bytes, json_name: "githubUsername")
+  field(:github_uid, 2, type: :bytes, json_name: "githubUid")
+  field(:invite_email, 3, type: :bytes, json_name: "inviteEmail")
 end
 
 defmodule InternalApi.Organization.AddMembersRequest do
@@ -332,8 +332,8 @@ defmodule InternalApi.Organization.AddMembersRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:creator_id, 2, type: :string, json_name: "creatorId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:creator_id, 2, type: :bytes, json_name: "creatorId")
 
   field(:members_data, 3,
     repeated: true,
@@ -361,9 +361,9 @@ defmodule InternalApi.Organization.DeleteMemberRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:membership_id, 3, type: :string, json_name: "membershipId")
-  field(:user_id, 4, type: :string, json_name: "userId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:membership_id, 3, type: :bytes, json_name: "membershipId")
+  field(:user_id, 4, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.Organization.DeleteMemberResponse do
@@ -385,9 +385,9 @@ defmodule InternalApi.Organization.SuspendRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:origin, 2, type: :string)
-  field(:description, 3, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:origin, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
   field(:reason, 4, type: InternalApi.Organization.Suspension.Reason, enum: true)
 end
 
@@ -410,7 +410,7 @@ defmodule InternalApi.Organization.SetOpenSourceRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Organization.SetOpenSourceResponse do
@@ -432,9 +432,9 @@ defmodule InternalApi.Organization.UnsuspendRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:origin, 3, type: :string)
-  field(:description, 2, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:origin, 3, type: :bytes)
+  field(:description, 2, type: :bytes)
   field(:reason, 4, type: InternalApi.Organization.Suspension.Reason, enum: true)
 end
 
@@ -457,7 +457,7 @@ defmodule InternalApi.Organization.VerifyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Organization.ListSuspensionsRequest do
@@ -468,7 +468,7 @@ defmodule InternalApi.Organization.ListSuspensionsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Organization.ListSuspensionsResponse do
@@ -491,7 +491,7 @@ defmodule InternalApi.Organization.DestroyRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Organization.RestoreRequest do
@@ -502,7 +502,7 @@ defmodule InternalApi.Organization.RestoreRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Organization.Organization do
@@ -513,18 +513,18 @@ defmodule InternalApi.Organization.Organization do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_username, 1, type: :string, json_name: "orgUsername")
+  field(:org_username, 1, type: :bytes, json_name: "orgUsername")
   field(:created_at, 2, type: Google.Protobuf.Timestamp, json_name: "createdAt")
-  field(:avatar_url, 3, type: :string, json_name: "avatarUrl")
-  field(:org_id, 4, type: :string, json_name: "orgId")
-  field(:name, 5, type: :string)
-  field(:owner_id, 6, type: :string, json_name: "ownerId")
+  field(:avatar_url, 3, type: :bytes, json_name: "avatarUrl")
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:name, 5, type: :bytes)
+  field(:owner_id, 6, type: :bytes, json_name: "ownerId")
   field(:suspended, 7, type: :bool)
   field(:open_source, 9, type: :bool, json_name: "openSource")
   field(:verified, 10, type: :bool)
   field(:restricted, 11, type: :bool)
-  field(:ip_allow_list, 12, repeated: true, type: :string, json_name: "ipAllowList")
-  field(:allowed_id_providers, 13, repeated: true, type: :string, json_name: "allowedIdProviders")
+  field(:ip_allow_list, 12, repeated: true, type: :bytes, json_name: "ipAllowList")
+  field(:allowed_id_providers, 13, repeated: true, type: :bytes, json_name: "allowedIdProviders")
   field(:deny_member_workflows, 14, type: :bool, json_name: "denyMemberWorkflows")
   field(:deny_non_member_workflows, 15, type: :bool, json_name: "denyNonMemberWorkflows")
   field(:settings, 16, repeated: true, type: InternalApi.Organization.OrganizationSetting)
@@ -538,8 +538,8 @@ defmodule InternalApi.Organization.Suspension do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:origin, 1, type: :string)
-  field(:description, 2, type: :string)
+  field(:origin, 1, type: :bytes)
+  field(:description, 2, type: :bytes)
   field(:reason, 3, type: InternalApi.Organization.Suspension.Reason, enum: true)
   field(:created_at, 4, type: Google.Protobuf.Timestamp, json_name: "createdAt")
 end
@@ -552,14 +552,14 @@ defmodule InternalApi.Organization.Member do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:screen_name, 1, type: :string, json_name: "screenName")
-  field(:avatar_url, 2, type: :string, json_name: "avatarUrl")
-  field(:user_id, 3, type: :string, json_name: "userId")
+  field(:screen_name, 1, type: :bytes, json_name: "screenName")
+  field(:avatar_url, 2, type: :bytes, json_name: "avatarUrl")
+  field(:user_id, 3, type: :bytes, json_name: "userId")
   field(:role, 4, type: InternalApi.Organization.Member.Role, enum: true)
   field(:invited_at, 5, type: Google.Protobuf.Timestamp, json_name: "invitedAt")
-  field(:membership_id, 6, type: :string, json_name: "membershipId")
-  field(:github_username, 7, type: :string, json_name: "githubUsername")
-  field(:github_uid, 8, type: :string, json_name: "githubUid")
+  field(:membership_id, 6, type: :bytes, json_name: "membershipId")
+  field(:github_username, 7, type: :bytes, json_name: "githubUsername")
+  field(:github_uid, 8, type: :bytes, json_name: "githubUid")
 end
 
 defmodule InternalApi.Organization.OrganizationSetting do
@@ -570,8 +570,8 @@ defmodule InternalApi.Organization.OrganizationSetting do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:key, 1, type: :string)
-  field(:value, 2, type: :string)
+  field(:key, 1, type: :bytes)
+  field(:value, 2, type: :bytes)
 end
 
 defmodule InternalApi.Organization.RepositoryIntegratorsRequest do
@@ -582,7 +582,7 @@ defmodule InternalApi.Organization.RepositoryIntegratorsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Organization.RepositoryIntegratorsResponse do
@@ -616,7 +616,7 @@ defmodule InternalApi.Organization.FetchOrganizationContactsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Organization.FetchOrganizationContactsResponse do
@@ -665,11 +665,11 @@ defmodule InternalApi.Organization.OrganizationContact do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:type, 2, type: InternalApi.Organization.OrganizationContact.ContactType, enum: true)
-  field(:name, 3, type: :string)
-  field(:email, 4, type: :string)
-  field(:phone, 5, type: :string)
+  field(:name, 3, type: :bytes)
+  field(:email, 4, type: :bytes)
+  field(:phone, 5, type: :bytes)
 end
 
 defmodule InternalApi.Organization.FetchOrganizationSettingsRequest do
@@ -680,7 +680,7 @@ defmodule InternalApi.Organization.FetchOrganizationSettingsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.Organization.FetchOrganizationSettingsResponse do
@@ -702,7 +702,7 @@ defmodule InternalApi.Organization.ModifyOrganizationSettingsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:settings, 2, repeated: true, type: InternalApi.Organization.OrganizationSetting)
 end
 
@@ -725,7 +725,7 @@ defmodule InternalApi.Organization.OrganizationCreated do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
 end
 
@@ -737,7 +737,7 @@ defmodule InternalApi.Organization.OrganizationDeleted do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
 end
 
@@ -749,7 +749,7 @@ defmodule InternalApi.Organization.OrganizationUpdated do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
 end
 
@@ -761,7 +761,7 @@ defmodule InternalApi.Organization.OrganizationBlocked do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
   field(:reason, 3, type: InternalApi.Organization.Suspension.Reason, enum: true)
 end
@@ -774,7 +774,7 @@ defmodule InternalApi.Organization.OrganizationSuspensionCreated do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
   field(:reason, 3, type: InternalApi.Organization.Suspension.Reason, enum: true)
 end
@@ -787,7 +787,7 @@ defmodule InternalApi.Organization.OrganizationSuspensionRemoved do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
   field(:reason, 3, type: InternalApi.Organization.Suspension.Reason, enum: true)
 end
@@ -800,7 +800,7 @@ defmodule InternalApi.Organization.OrganizationUnblocked do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
 end
 
@@ -812,15 +812,15 @@ defmodule InternalApi.Organization.OrganizationDailyUpdate do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:org_username, 2, type: :string, json_name: "orgUsername")
-  field(:org_name, 3, type: :string, json_name: "orgName")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:org_username, 2, type: :bytes, json_name: "orgUsername")
+  field(:org_name, 3, type: :bytes, json_name: "orgName")
   field(:created_at, 4, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:projects_count, 5, type: :int32, json_name: "projectsCount")
   field(:member_count, 6, type: :int32, json_name: "memberCount")
   field(:invited_count, 7, type: :int32, json_name: "invitedCount")
-  field(:owner_id, 8, type: :string, json_name: "ownerId")
-  field(:owner_email, 9, type: :string, json_name: "ownerEmail")
+  field(:owner_id, 8, type: :bytes, json_name: "ownerId")
+  field(:owner_email, 9, type: :bytes, json_name: "ownerEmail")
   field(:owner_owned_orgs_count, 10, type: :int32, json_name: "ownerOwnedOrgsCount")
   field(:timestamp, 11, type: Google.Protobuf.Timestamp)
 end
@@ -833,7 +833,7 @@ defmodule InternalApi.Organization.OrganizationRestored do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
 end
 

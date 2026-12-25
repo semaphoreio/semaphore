@@ -89,7 +89,7 @@ defmodule PipelinesAPI.WorkflowClient.WFResponseFormatter do
   def process_terminate_response(error), do: error
 
   defp response_code_value(%{code: code}) do
-    ResponseCode.key(code)
+    Proto.enum_name!(ResponseCode, code)
   rescue
     _ ->
       nil

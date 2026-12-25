@@ -105,8 +105,8 @@ defmodule PipelinesAPI.Util.Proto do
   defp build_value(:bool, value, _name, _opts) when is_boolean(value), do: value
   defp build_value(:bool, value, name, _opts), do: wrong_type!(name, "boolean", value)
 
-  defp build_value(:string, value, _name, _opts) when is_binary(value), do: value
-  defp build_value(:string, value, name, _opts), do: wrong_type!(name, "string", value)
+  defp build_value(:bytes, value, _name, _opts) when is_binary(value), do: value
+  defp build_value(:bytes, value, name, _opts), do: wrong_type!(name, "string", value)
 
   defp build_value(type, value, _name, _opts)
        when type in [:int32, :int64, :uint32, :uint64] and is_integer(value),

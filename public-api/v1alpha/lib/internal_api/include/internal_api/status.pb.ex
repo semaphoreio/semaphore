@@ -7,5 +7,5 @@ defmodule InternalApi.Status do
     syntax: :proto3
 
   field(:code, 1, type: Google.Rpc.Code, enum: true)
-  field(:message, 2, type: :string)
+  field(:message, 2, type: :bytes)
 end

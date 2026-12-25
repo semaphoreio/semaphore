@@ -33,10 +33,10 @@ defmodule InternalApi.SelfHosted.AgentType do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:name, 2, type: :string)
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:name, 2, type: :bytes)
   field(:total_agent_count, 3, type: :int32, json_name: "totalAgentCount")
-  field(:requester_id, 4, type: :string, json_name: "requesterId")
+  field(:requester_id, 4, type: :bytes, json_name: "requesterId")
   field(:created_at, 5, type: Google.Protobuf.Timestamp, json_name: "createdAt")
   field(:updated_at, 6, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
 
@@ -54,20 +54,20 @@ defmodule InternalApi.SelfHosted.Agent do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:version, 2, type: :string)
-  field(:os, 3, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:version, 2, type: :bytes)
+  field(:os, 3, type: :bytes)
   field(:state, 4, type: InternalApi.SelfHosted.Agent.State, enum: true)
   field(:connected_at, 5, type: Google.Protobuf.Timestamp, json_name: "connectedAt")
   field(:pid, 6, type: :int32)
-  field(:user_agent, 7, type: :string, json_name: "userAgent")
-  field(:hostname, 8, type: :string)
-  field(:ip_address, 9, type: :string, json_name: "ipAddress")
-  field(:arch, 10, type: :string)
+  field(:user_agent, 7, type: :bytes, json_name: "userAgent")
+  field(:hostname, 8, type: :bytes)
+  field(:ip_address, 9, type: :bytes, json_name: "ipAddress")
+  field(:arch, 10, type: :bytes)
   field(:disabled_at, 11, type: Google.Protobuf.Timestamp, json_name: "disabledAt")
   field(:disabled, 12, type: :bool)
-  field(:type_name, 13, type: :string, json_name: "typeName")
-  field(:organization_id, 14, type: :string, json_name: "organizationId")
+  field(:type_name, 13, type: :bytes, json_name: "typeName")
+  field(:organization_id, 14, type: :bytes, json_name: "organizationId")
 end
 
 defmodule InternalApi.SelfHosted.CreateRequest do
@@ -78,9 +78,9 @@ defmodule InternalApi.SelfHosted.CreateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:name, 2, type: :string)
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:name, 2, type: :bytes)
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
 
   field(:agent_name_settings, 4,
     type: InternalApi.SelfHosted.AgentNameSettings,
@@ -96,8 +96,8 @@ defmodule InternalApi.SelfHosted.AgentNameSettings.AWS do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:account_id, 2, type: :string, json_name: "accountId")
-  field(:role_name_patterns, 3, type: :string, json_name: "roleNamePatterns")
+  field(:account_id, 2, type: :bytes, json_name: "accountId")
+  field(:role_name_patterns, 3, type: :bytes, json_name: "roleNamePatterns")
 end
 
 defmodule InternalApi.SelfHosted.AgentNameSettings do
@@ -127,7 +127,7 @@ defmodule InternalApi.SelfHosted.CreateResponse do
     syntax: :proto3
 
   field(:agent_type, 1, type: InternalApi.SelfHosted.AgentType, json_name: "agentType")
-  field(:agent_registration_token, 2, type: :string, json_name: "agentRegistrationToken")
+  field(:agent_registration_token, 2, type: :bytes, json_name: "agentRegistrationToken")
 end
 
 defmodule InternalApi.SelfHosted.UpdateRequest do
@@ -138,9 +138,9 @@ defmodule InternalApi.SelfHosted.UpdateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:name, 2, type: :string)
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:name, 2, type: :bytes)
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
   field(:agent_type, 4, type: InternalApi.SelfHosted.AgentType, json_name: "agentType")
 end
 
@@ -163,8 +163,8 @@ defmodule InternalApi.SelfHosted.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:name, 2, type: :string)
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:name, 2, type: :bytes)
 end
 
 defmodule InternalApi.SelfHosted.DescribeResponse do
@@ -186,8 +186,8 @@ defmodule InternalApi.SelfHosted.DescribeAgentRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:name, 2, type: :string)
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:name, 2, type: :bytes)
 end
 
 defmodule InternalApi.SelfHosted.DescribeAgentResponse do
@@ -209,7 +209,7 @@ defmodule InternalApi.SelfHosted.ListRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
   field(:page, 2, type: :int32)
 end
 
@@ -240,8 +240,8 @@ defmodule InternalApi.SelfHosted.ListKeysetRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:cursor, 2, type: :string)
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:cursor, 2, type: :bytes)
   field(:page_size, 3, type: :int32, json_name: "pageSize")
 end
 
@@ -259,7 +259,7 @@ defmodule InternalApi.SelfHosted.ListKeysetResponse do
     json_name: "agentTypes"
   )
 
-  field(:next_page_cursor, 2, type: :string, json_name: "nextPageCursor")
+  field(:next_page_cursor, 2, type: :bytes, json_name: "nextPageCursor")
 end
 
 defmodule InternalApi.SelfHosted.ListAgentsRequest do
@@ -270,11 +270,11 @@ defmodule InternalApi.SelfHosted.ListAgentsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:agent_type_name, 2, type: :string, json_name: "agentTypeName")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:agent_type_name, 2, type: :bytes, json_name: "agentTypeName")
   field(:page, 3, type: :int32)
   field(:page_size, 4, type: :int32, json_name: "pageSize")
-  field(:cursor, 5, type: :string)
+  field(:cursor, 5, type: :bytes)
 end
 
 defmodule InternalApi.SelfHosted.ListAgentsResponse do
@@ -289,7 +289,7 @@ defmodule InternalApi.SelfHosted.ListAgentsResponse do
   field(:total_count, 2, type: :int32, json_name: "totalCount")
   field(:total_pages, 3, type: :int32, json_name: "totalPages")
   field(:page, 4, type: :int32)
-  field(:cursor, 5, type: :string)
+  field(:cursor, 5, type: :bytes)
 end
 
 defmodule InternalApi.SelfHosted.OccupyAgentRequest do
@@ -300,9 +300,9 @@ defmodule InternalApi.SelfHosted.OccupyAgentRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:job_id, 2, type: :string, json_name: "jobId")
-  field(:agent_type, 3, type: :string, json_name: "agentType")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:job_id, 2, type: :bytes, json_name: "jobId")
+  field(:agent_type, 3, type: :bytes, json_name: "agentType")
 end
 
 defmodule InternalApi.SelfHosted.OccupyAgentResponse do
@@ -313,8 +313,8 @@ defmodule InternalApi.SelfHosted.OccupyAgentResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:agent_id, 1, type: :string, json_name: "agentId")
-  field(:agent_name, 2, type: :string, json_name: "agentName")
+  field(:agent_id, 1, type: :bytes, json_name: "agentId")
+  field(:agent_name, 2, type: :bytes, json_name: "agentName")
 end
 
 defmodule InternalApi.SelfHosted.ReleaseAgentRequest do
@@ -325,9 +325,9 @@ defmodule InternalApi.SelfHosted.ReleaseAgentRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:agent_type, 2, type: :string, json_name: "agentType")
-  field(:job_id, 3, type: :string, json_name: "jobId")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:agent_type, 2, type: :bytes, json_name: "agentType")
+  field(:job_id, 3, type: :bytes, json_name: "jobId")
 end
 
 defmodule InternalApi.SelfHosted.ReleaseAgentResponse do
@@ -347,9 +347,9 @@ defmodule InternalApi.SelfHosted.DisableAgentRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:agent_type, 2, type: :string, json_name: "agentType")
-  field(:agent_name, 3, type: :string, json_name: "agentName")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:agent_type, 2, type: :bytes, json_name: "agentType")
+  field(:agent_name, 3, type: :bytes, json_name: "agentName")
 end
 
 defmodule InternalApi.SelfHosted.DisableAgentResponse do
@@ -369,8 +369,8 @@ defmodule InternalApi.SelfHosted.DisableAllAgentsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:agent_type, 2, type: :string, json_name: "agentType")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:agent_type, 2, type: :bytes, json_name: "agentType")
   field(:only_idle, 3, type: :bool, json_name: "onlyIdle")
 end
 
@@ -391,8 +391,8 @@ defmodule InternalApi.SelfHosted.DeleteAgentTypeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:name, 2, type: :string)
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:name, 2, type: :bytes)
 end
 
 defmodule InternalApi.SelfHosted.DeleteAgentTypeResponse do
@@ -412,9 +412,9 @@ defmodule InternalApi.SelfHosted.StopJobRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:agent_type, 2, type: :string, json_name: "agentType")
-  field(:job_id, 3, type: :string, json_name: "jobId")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:agent_type, 2, type: :bytes, json_name: "agentType")
+  field(:job_id, 3, type: :bytes, json_name: "jobId")
 end
 
 defmodule InternalApi.SelfHosted.StopJobResponse do
@@ -434,10 +434,10 @@ defmodule InternalApi.SelfHosted.ResetTokenRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:organization_id, 1, type: :string, json_name: "organizationId")
-  field(:agent_type, 2, type: :string, json_name: "agentType")
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+  field(:agent_type, 2, type: :bytes, json_name: "agentType")
   field(:disconnect_running_agents, 3, type: :bool, json_name: "disconnectRunningAgents")
-  field(:requester_id, 4, type: :string, json_name: "requesterId")
+  field(:requester_id, 4, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.SelfHosted.ResetTokenResponse do
@@ -448,7 +448,7 @@ defmodule InternalApi.SelfHosted.ResetTokenResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:token, 1, type: :string)
+  field(:token, 1, type: :bytes)
 end
 
 defmodule InternalApi.SelfHosted.SelfHostedAgents.Service do

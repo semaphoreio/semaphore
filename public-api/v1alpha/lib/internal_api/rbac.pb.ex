@@ -53,9 +53,9 @@ defmodule InternalApi.RBAC.ListUserPermissionsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
-  field(:project_id, 3, type: :string, json_name: "projectId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.RBAC.ListUserPermissionsResponse do
@@ -66,10 +66,10 @@ defmodule InternalApi.RBAC.ListUserPermissionsResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
-  field(:project_id, 3, type: :string, json_name: "projectId")
-  field(:permissions, 4, repeated: true, type: :string)
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+  field(:permissions, 4, repeated: true, type: :bytes)
 end
 
 defmodule InternalApi.RBAC.ListExistingPermissionsRequest do
@@ -103,7 +103,7 @@ defmodule InternalApi.RBAC.AssignRoleRequest do
     syntax: :proto3
 
   field(:role_assignment, 1, type: InternalApi.RBAC.RoleAssignment, json_name: "roleAssignment")
-  field(:requester_id, 2, type: :string, json_name: "requesterId")
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.RBAC.AssignRoleResponse do
@@ -124,7 +124,7 @@ defmodule InternalApi.RBAC.RetractRoleRequest do
     syntax: :proto3
 
   field(:role_assignment, 1, type: InternalApi.RBAC.RoleAssignment, json_name: "roleAssignment")
-  field(:requester_id, 2, type: :string, json_name: "requesterId")
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.RBAC.RetractRoleResponse do
@@ -186,7 +186,7 @@ defmodule InternalApi.RBAC.ListRolesRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
   field(:scope, 2, type: InternalApi.RBAC.Scope, enum: true)
 end
 
@@ -209,8 +209,8 @@ defmodule InternalApi.RBAC.DescribeRoleRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:role_id, 2, type: :string, json_name: "roleId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:role_id, 2, type: :bytes, json_name: "roleId")
 end
 
 defmodule InternalApi.RBAC.DescribeRoleResponse do
@@ -233,7 +233,7 @@ defmodule InternalApi.RBAC.ModifyRoleRequest do
     syntax: :proto3
 
   field(:role, 1, type: InternalApi.RBAC.Role)
-  field(:requester_id, 2, type: :string, json_name: "requesterId")
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.RBAC.ModifyRoleResponse do
@@ -255,9 +255,9 @@ defmodule InternalApi.RBAC.DestroyRoleRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:role_id, 2, type: :string, json_name: "roleId")
-  field(:requester_id, 3, type: :string, json_name: "requesterId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:role_id, 2, type: :bytes, json_name: "roleId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.RBAC.DestroyRoleResponse do
@@ -268,7 +268,7 @@ defmodule InternalApi.RBAC.DestroyRoleResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:role_id, 1, type: :string, json_name: "roleId")
+  field(:role_id, 1, type: :bytes, json_name: "roleId")
 end
 
 defmodule InternalApi.RBAC.ListMembersRequest.Page do
@@ -291,11 +291,11 @@ defmodule InternalApi.RBAC.ListMembersRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:member_name_contains, 3, type: :string, json_name: "memberNameContains")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:member_name_contains, 3, type: :bytes, json_name: "memberNameContains")
   field(:page, 4, type: InternalApi.RBAC.ListMembersRequest.Page)
-  field(:member_has_role, 5, type: :string, json_name: "memberHasRole")
+  field(:member_has_role, 5, type: :bytes, json_name: "memberHasRole")
   field(:member_type, 6, type: InternalApi.RBAC.SubjectType, json_name: "memberType", enum: true)
 end
 
@@ -336,7 +336,7 @@ defmodule InternalApi.RBAC.CountMembersRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.RBAC.CountMembersResponse do
@@ -371,7 +371,7 @@ defmodule InternalApi.RBAC.ListAccessibleOrgsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.RBAC.ListAccessibleOrgsResponse do
@@ -382,7 +382,7 @@ defmodule InternalApi.RBAC.ListAccessibleOrgsResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_ids, 1, repeated: true, type: :string, json_name: "orgIds")
+  field(:org_ids, 1, repeated: true, type: :bytes, json_name: "orgIds")
 end
 
 defmodule InternalApi.RBAC.ListAccessibleProjectsRequest do
@@ -393,8 +393,8 @@ defmodule InternalApi.RBAC.ListAccessibleProjectsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:user_id, 1, type: :string, json_name: "userId")
-  field(:org_id, 2, type: :string, json_name: "orgId")
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.RBAC.ListAccessibleProjectsResponse do
@@ -405,7 +405,7 @@ defmodule InternalApi.RBAC.ListAccessibleProjectsResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:project_ids, 1, repeated: true, type: :string, json_name: "projectIds")
+  field(:project_ids, 1, repeated: true, type: :bytes, json_name: "projectIds")
 end
 
 defmodule InternalApi.RBAC.RoleAssignment do
@@ -416,10 +416,10 @@ defmodule InternalApi.RBAC.RoleAssignment do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:role_id, 1, type: :string, json_name: "roleId")
+  field(:role_id, 1, type: :bytes, json_name: "roleId")
   field(:subject, 2, type: InternalApi.RBAC.Subject)
-  field(:org_id, 3, type: :string, json_name: "orgId")
-  field(:project_id, 4, type: :string, json_name: "projectId")
+  field(:org_id, 3, type: :bytes, json_name: "orgId")
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.RBAC.Subject do
@@ -436,8 +436,8 @@ defmodule InternalApi.RBAC.Subject do
     enum: true
   )
 
-  field(:subject_id, 2, type: :string, json_name: "subjectId")
-  field(:display_name, 3, type: :string, json_name: "displayName")
+  field(:subject_id, 2, type: :bytes, json_name: "subjectId")
+  field(:display_name, 3, type: :bytes, json_name: "displayName")
 end
 
 defmodule InternalApi.RBAC.RefreshCollaboratorsRequest do
@@ -448,7 +448,7 @@ defmodule InternalApi.RBAC.RefreshCollaboratorsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.RBAC.RefreshCollaboratorsResponse do
@@ -468,12 +468,12 @@ defmodule InternalApi.RBAC.Role do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:org_id, 3, type: :string, json_name: "orgId")
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:org_id, 3, type: :bytes, json_name: "orgId")
   field(:scope, 4, type: InternalApi.RBAC.Scope, enum: true)
-  field(:description, 5, type: :string)
-  field(:permissions, 6, repeated: true, type: :string)
+  field(:description, 5, type: :bytes)
+  field(:permissions, 6, repeated: true, type: :bytes)
 
   field(:rbac_permissions, 7,
     repeated: true,
@@ -494,9 +494,9 @@ defmodule InternalApi.RBAC.Permission do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:description, 3, type: :string)
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
   field(:scope, 4, type: InternalApi.RBAC.Scope, enum: true)
 end
 
@@ -508,8 +508,8 @@ defmodule InternalApi.RBAC.ListSubjectsRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:subject_ids, 2, repeated: true, type: :string, json_name: "subjectIds")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:subject_ids, 2, repeated: true, type: :bytes, json_name: "subjectIds")
 end
 
 defmodule InternalApi.RBAC.ListSubjectsResponse do

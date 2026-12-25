@@ -89,7 +89,7 @@ defmodule InternalApi.ServerFarm.Job.DescribeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_id, 1, type: :string, json_name: "jobId")
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
 end
 
 defmodule InternalApi.ServerFarm.Job.Job.Timeline do
@@ -124,33 +124,33 @@ defmodule InternalApi.ServerFarm.Job.Job do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:project_id, 2, type: :string, json_name: "projectId")
-  field(:branch_id, 3, type: :string, json_name: "branchId")
-  field(:hook_id, 4, type: :string, json_name: "hookId")
+  field(:id, 1, type: :bytes)
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
+  field(:branch_id, 3, type: :bytes, json_name: "branchId")
+  field(:hook_id, 4, type: :bytes, json_name: "hookId")
   field(:timeline, 5, type: InternalApi.ServerFarm.Job.Job.Timeline)
   field(:state, 6, type: InternalApi.ServerFarm.Job.Job.State, enum: true)
   field(:result, 7, type: InternalApi.ServerFarm.Job.Job.Result, enum: true)
-  field(:build_server_ip, 8, type: :string, json_name: "buildServerIp")
-  field(:ppl_id, 9, type: :string, json_name: "pplId")
-  field(:name, 10, type: :string)
+  field(:build_server_ip, 8, type: :bytes, json_name: "buildServerIp")
+  field(:ppl_id, 9, type: :bytes, json_name: "pplId")
+  field(:name, 10, type: :bytes)
   field(:index, 11, type: :int32)
-  field(:failure_reason, 12, type: :string, json_name: "failureReason")
-  field(:machine_type, 13, type: :string, json_name: "machineType")
-  field(:machine_os_image, 14, type: :string, json_name: "machineOsImage")
-  field(:agent_host, 15, type: :string, json_name: "agentHost")
+  field(:failure_reason, 12, type: :bytes, json_name: "failureReason")
+  field(:machine_type, 13, type: :bytes, json_name: "machineType")
+  field(:machine_os_image, 14, type: :bytes, json_name: "machineOsImage")
+  field(:agent_host, 15, type: :bytes, json_name: "agentHost")
   field(:agent_ctrl_port, 16, type: :int32, json_name: "agentCtrlPort")
   field(:agent_ssh_port, 17, type: :int32, json_name: "agentSshPort")
-  field(:agent_auth_token, 18, type: :string, json_name: "agentAuthToken")
+  field(:agent_auth_token, 18, type: :bytes, json_name: "agentAuthToken")
   field(:priority, 19, type: :int32)
   field(:is_debug_job, 20, type: :bool, json_name: "isDebugJob")
-  field(:debug_user_id, 21, type: :string, json_name: "debugUserId")
+  field(:debug_user_id, 21, type: :bytes, json_name: "debugUserId")
   field(:self_hosted, 22, type: :bool, json_name: "selfHosted")
-  field(:organization_id, 23, type: :string, json_name: "organizationId")
-  field(:build_req_id, 24, type: :string, json_name: "buildReqId")
-  field(:agent_name, 25, type: :string, json_name: "agentName")
-  field(:agent_id, 27, type: :string, json_name: "agentId")
-  field(:original_job_id, 28, type: :string, json_name: "originalJobId")
+  field(:organization_id, 23, type: :bytes, json_name: "organizationId")
+  field(:build_req_id, 24, type: :bytes, json_name: "buildReqId")
+  field(:agent_name, 25, type: :bytes, json_name: "agentName")
+  field(:agent_id, 27, type: :bytes, json_name: "agentId")
+  field(:original_job_id, 28, type: :bytes, json_name: "originalJobId")
 end
 
 defmodule InternalApi.ServerFarm.Job.DescribeResponse do
@@ -174,7 +174,7 @@ defmodule InternalApi.ServerFarm.Job.ListRequest do
     syntax: :proto3
 
   field(:page_size, 1, type: :int32, json_name: "pageSize")
-  field(:page_token, 2, type: :string, json_name: "pageToken")
+  field(:page_token, 2, type: :bytes, json_name: "pageToken")
   field(:order, 3, type: InternalApi.ServerFarm.Job.ListRequest.Order, enum: true)
 
   field(:job_states, 4,
@@ -186,13 +186,13 @@ defmodule InternalApi.ServerFarm.Job.ListRequest do
 
   field(:finished_at_gt, 5, type: Google.Protobuf.Timestamp, json_name: "finishedAtGt")
   field(:finished_at_gte, 6, type: Google.Protobuf.Timestamp, json_name: "finishedAtGte")
-  field(:organization_id, 7, type: :string, json_name: "organizationId")
+  field(:organization_id, 7, type: :bytes, json_name: "organizationId")
   field(:only_debug_jobs, 8, type: :bool, json_name: "onlyDebugJobs")
-  field(:ppl_ids, 9, repeated: true, type: :string, json_name: "pplIds")
+  field(:ppl_ids, 9, repeated: true, type: :bytes, json_name: "pplIds")
   field(:created_at_gte, 10, type: Google.Protobuf.Timestamp, json_name: "createdAtGte")
   field(:created_at_lte, 11, type: Google.Protobuf.Timestamp, json_name: "createdAtLte")
-  field(:project_ids, 13, repeated: true, type: :string, json_name: "projectIds")
-  field(:machine_types, 14, repeated: true, type: :string, json_name: "machineTypes")
+  field(:project_ids, 13, repeated: true, type: :bytes, json_name: "projectIds")
+  field(:machine_types, 14, repeated: true, type: :bytes, json_name: "machineTypes")
 end
 
 defmodule InternalApi.ServerFarm.Job.ListResponse do
@@ -205,7 +205,7 @@ defmodule InternalApi.ServerFarm.Job.ListResponse do
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:jobs, 2, repeated: true, type: InternalApi.ServerFarm.Job.Job)
-  field(:next_page_token, 3, type: :string, json_name: "nextPageToken")
+  field(:next_page_token, 3, type: :bytes, json_name: "nextPageToken")
 end
 
 defmodule InternalApi.ServerFarm.Job.ListDebugSessionsRequest do
@@ -217,7 +217,7 @@ defmodule InternalApi.ServerFarm.Job.ListDebugSessionsRequest do
     syntax: :proto3
 
   field(:page_size, 1, type: :int32, json_name: "pageSize")
-  field(:page_token, 2, type: :string, json_name: "pageToken")
+  field(:page_token, 2, type: :bytes, json_name: "pageToken")
   field(:order, 3, type: InternalApi.ServerFarm.Job.ListDebugSessionsRequest.Order, enum: true)
 
   field(:debug_session_states, 4,
@@ -228,10 +228,10 @@ defmodule InternalApi.ServerFarm.Job.ListDebugSessionsRequest do
   )
 
   field(:types, 5, repeated: true, type: InternalApi.ServerFarm.Job.DebugSessionType, enum: true)
-  field(:organization_id, 6, type: :string, json_name: "organizationId")
-  field(:project_id, 7, type: :string, json_name: "projectId")
-  field(:job_id, 8, type: :string, json_name: "jobId")
-  field(:debug_user_id, 9, type: :string, json_name: "debugUserId")
+  field(:organization_id, 6, type: :bytes, json_name: "organizationId")
+  field(:project_id, 7, type: :bytes, json_name: "projectId")
+  field(:job_id, 8, type: :bytes, json_name: "jobId")
+  field(:debug_user_id, 9, type: :bytes, json_name: "debugUserId")
 end
 
 defmodule InternalApi.ServerFarm.Job.ListDebugSessionsResponse do
@@ -250,7 +250,7 @@ defmodule InternalApi.ServerFarm.Job.ListDebugSessionsResponse do
     json_name: "debugSessions"
   )
 
-  field(:next_page_token, 3, type: :string, json_name: "nextPageToken")
+  field(:next_page_token, 3, type: :bytes, json_name: "nextPageToken")
 end
 
 defmodule InternalApi.ServerFarm.Job.DebugSession do
@@ -263,7 +263,7 @@ defmodule InternalApi.ServerFarm.Job.DebugSession do
 
   field(:debug_session, 1, type: InternalApi.ServerFarm.Job.Job, json_name: "debugSession")
   field(:type, 2, type: InternalApi.ServerFarm.Job.DebugSessionType, enum: true)
-  field(:debug_user_id, 3, type: :string, json_name: "debugUserId")
+  field(:debug_user_id, 3, type: :bytes, json_name: "debugUserId")
   field(:debugged_job, 4, type: InternalApi.ServerFarm.Job.Job, json_name: "debuggedJob")
 end
 
@@ -306,8 +306,8 @@ defmodule InternalApi.ServerFarm.Job.CountByStateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
-  field(:agent_type, 2, type: :string, json_name: "agentType")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:agent_type, 2, type: :bytes, json_name: "agentType")
   field(:states, 3, repeated: true, type: InternalApi.ServerFarm.Job.Job.State, enum: true)
 end
 
@@ -345,7 +345,7 @@ defmodule InternalApi.ServerFarm.Job.TotalExecutionTimeRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:org_id, 1, type: :string, json_name: "orgId")
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
 
   field(:interval, 2,
     type: InternalApi.ServerFarm.Job.TotalExecutionTimeRequest.Interval,
@@ -372,8 +372,8 @@ defmodule InternalApi.ServerFarm.Job.StopRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_id, 1, type: :string, json_name: "jobId")
-  field(:requester_id, 2, type: :string, json_name: "requesterId")
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.ServerFarm.Job.StopResponse do
@@ -395,7 +395,7 @@ defmodule InternalApi.ServerFarm.Job.GetAgentPayloadRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_id, 1, type: :string, json_name: "jobId")
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
 end
 
 defmodule InternalApi.ServerFarm.Job.GetAgentPayloadResponse do
@@ -406,7 +406,7 @@ defmodule InternalApi.ServerFarm.Job.GetAgentPayloadResponse do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:payload, 1, type: :string)
+  field(:payload, 1, type: :bytes)
 end
 
 defmodule InternalApi.ServerFarm.Job.CanDebugRequest do
@@ -417,8 +417,8 @@ defmodule InternalApi.ServerFarm.Job.CanDebugRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_id, 1, type: :string, json_name: "jobId")
-  field(:user_id, 2, type: :string, json_name: "userId")
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
+  field(:user_id, 2, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.ServerFarm.Job.CanDebugResponse do
@@ -430,7 +430,7 @@ defmodule InternalApi.ServerFarm.Job.CanDebugResponse do
     syntax: :proto3
 
   field(:allowed, 1, type: :bool)
-  field(:message, 2, type: :string)
+  field(:message, 2, type: :bytes)
 end
 
 defmodule InternalApi.ServerFarm.Job.CanAttachRequest do
@@ -441,8 +441,8 @@ defmodule InternalApi.ServerFarm.Job.CanAttachRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_id, 1, type: :string, json_name: "jobId")
-  field(:user_id, 2, type: :string, json_name: "userId")
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
+  field(:user_id, 2, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.ServerFarm.Job.CanAttachResponse do
@@ -454,7 +454,7 @@ defmodule InternalApi.ServerFarm.Job.CanAttachResponse do
     syntax: :proto3
 
   field(:allowed, 1, type: :bool)
-  field(:message, 2, type: :string)
+  field(:message, 2, type: :bytes)
 end
 
 defmodule InternalApi.ServerFarm.Job.CreateRequest do
@@ -465,11 +465,11 @@ defmodule InternalApi.ServerFarm.Job.CreateRequest do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:requester_id, 1, type: :string, json_name: "requesterId")
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
-  field(:project_id, 3, type: :string, json_name: "projectId")
-  field(:branch_name, 4, type: :string, json_name: "branchName")
-  field(:commit_sha, 5, type: :string, json_name: "commitSha")
+  field(:requester_id, 1, type: :bytes, json_name: "requesterId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+  field(:branch_name, 4, type: :bytes, json_name: "branchName")
+  field(:commit_sha, 5, type: :bytes, json_name: "commitSha")
   field(:job_spec, 6, type: InternalApi.ServerFarm.Job.JobSpec, json_name: "jobSpec")
   field(:restricted_job, 7, type: :bool, json_name: "restrictedJob")
 end
@@ -494,8 +494,8 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.Agent.Machine do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:type, 1, type: :string)
-  field(:os_image, 2, type: :string, json_name: "osImage")
+  field(:type, 1, type: :bytes)
+  field(:os_image, 2, type: :bytes, json_name: "osImage")
 end
 
 defmodule InternalApi.ServerFarm.Job.JobSpec.Agent.Container do
@@ -506,9 +506,9 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.Agent.Container do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:image, 2, type: :string)
-  field(:command, 3, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:image, 2, type: :bytes)
+  field(:command, 3, type: :bytes)
 
   field(:env_vars, 4,
     repeated: true,
@@ -527,7 +527,7 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.Agent.ImagePullSecret do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
+  field(:name, 1, type: :bytes)
 end
 
 defmodule InternalApi.ServerFarm.Job.JobSpec.Agent do
@@ -556,7 +556,7 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.Secret do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
+  field(:name, 1, type: :bytes)
 end
 
 defmodule InternalApi.ServerFarm.Job.JobSpec.EnvVar do
@@ -567,8 +567,8 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.EnvVar do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:value, 2, type: :string)
+  field(:name, 1, type: :bytes)
+  field(:value, 2, type: :bytes)
 end
 
 defmodule InternalApi.ServerFarm.Job.JobSpec.File do
@@ -579,8 +579,8 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.File do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:path, 1, type: :string)
-  field(:content, 2, type: :string)
+  field(:path, 1, type: :bytes)
+  field(:content, 2, type: :bytes)
 end
 
 defmodule InternalApi.ServerFarm.Job.JobSpec do
@@ -591,7 +591,7 @@ defmodule InternalApi.ServerFarm.Job.JobSpec do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_name, 1, type: :string, json_name: "jobName")
+  field(:job_name, 1, type: :bytes, json_name: "jobName")
   field(:agent, 2, type: InternalApi.ServerFarm.Job.JobSpec.Agent)
   field(:secrets, 3, repeated: true, type: InternalApi.ServerFarm.Job.JobSpec.Secret)
 
@@ -602,23 +602,23 @@ defmodule InternalApi.ServerFarm.Job.JobSpec do
   )
 
   field(:files, 5, repeated: true, type: InternalApi.ServerFarm.Job.JobSpec.File)
-  field(:commands, 6, repeated: true, type: :string)
+  field(:commands, 6, repeated: true, type: :bytes)
 
   field(:epilogue_always_commands, 7,
     repeated: true,
-    type: :string,
+    type: :bytes,
     json_name: "epilogueAlwaysCommands"
   )
 
   field(:epilogue_on_pass_commands, 8,
     repeated: true,
-    type: :string,
+    type: :bytes,
     json_name: "epilogueOnPassCommands"
   )
 
   field(:epilogue_on_fail_commands, 9,
     repeated: true,
-    type: :string,
+    type: :bytes,
     json_name: "epilogueOnFailCommands"
   )
 
@@ -634,11 +634,11 @@ defmodule InternalApi.ServerFarm.Job.JobDeleted do
     protoc_gen_elixir_version: "0.17.1",
     syntax: :proto3
 
-  field(:job_id, 1, type: :string, json_name: "jobId")
-  field(:organization_id, 2, type: :string, json_name: "organizationId")
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
+  field(:organization_id, 2, type: :bytes, json_name: "organizationId")
   field(:deleted_at, 3, type: Google.Protobuf.Timestamp, json_name: "deletedAt")
-  field(:artifact_store_id, 4, type: :string, json_name: "artifactStoreId")
-  field(:project_id, 5, type: :string, json_name: "projectId")
+  field(:artifact_store_id, 4, type: :bytes, json_name: "artifactStoreId")
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.ServerFarm.Job.JobService.Service do

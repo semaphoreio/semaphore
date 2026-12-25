@@ -5,6 +5,7 @@ defmodule PipelinesAPI.Audit do
 
   require Logger
   alias Plug.Conn
+  alias PipelinesAPI.Grpc.Messages
   alias PipelinesAPI.Util.Json
   alias PipelinesAPI.Util.Map, as: MapUtil
 
@@ -115,7 +116,7 @@ defmodule PipelinesAPI.Audit do
     Logger.info(stdout_log_payload(event))
 
     if audit_publish_enabled?(event) do
-      message = InternalApi.Audit.Event.encode(event)
+      message = event |> Messages.check!() |> InternalApi.Audit.Event.encode()
 
       case publish_audit_log(message) do
         :ok ->
