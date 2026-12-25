@@ -42,9 +42,11 @@ defmodule Secrethub.Mixfile do
       {:poison, "~> 5.0"},
       {:httpoison, "~> 1.8", only: [:dev, :test]},
       {:ex_crypto, github: "ntrepid8/ex_crypto", ref: "0997a1a"},
-      {:ecto, "~> 3.12.5"},
-      {:ecto_sql, "~> 3.12.1"},
-      {:postgrex, "~> 0.20.0"},
+      {:ecto, "~> 3.14.3"},
+      {:ecto_sql, "~> 3.14.0"},
+      {:postgrex, "~> 0.23.1"},
+      # poison asks for decimal 2, but works with 3
+      {:decimal, "~> 3.2", override: true},
       {:fun_registry, github: "renderedtext/fun-registry", ref: "1a00bee", only: [:dev, :test]},
       {:paginator, "~> 1.2.0"},
       # paginator asks for plug_crypto 1, but works with 2
