@@ -1,11 +1,5 @@
 import Config
 
-if System.get_env("TZDATA_DATA_DIRECTORY") != nil do
-  config :tzdata, :data_dir, System.get_env("TZDATA_DATA_DIRECTORY")
-else
-  config :tzdata, :autoupdate, :disabled
-end
-
 config :watchman,
   host: "0.0.0.0",
   port: 8125,

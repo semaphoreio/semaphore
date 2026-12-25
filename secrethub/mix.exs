@@ -37,7 +37,6 @@ defmodule Secrethub.Mixfile do
       {:cowboy, "~> 2.9.0", override: true},
       {:cowlib, "~> 2.11.0", override: true},
       {:watchman, github: "renderedtext/ex-watchman"},
-      {:timex, "~> 3.1"},
       {:cachex, "~> 3.0"},
       {:poison, "~> 5.0"},
       {:httpoison, "~> 1.0", only: [:dev, :test]},
