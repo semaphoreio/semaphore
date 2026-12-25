@@ -1,6 +1,5 @@
 defmodule Projecthub.Util.GRPC.ClientRequestIdInterceptor do
   @behaviour GRPC.ClientInterceptor
-  require Logger
 
   def init(request_id) do
     request_id

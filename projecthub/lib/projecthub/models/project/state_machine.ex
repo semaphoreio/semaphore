@@ -70,11 +70,10 @@ defmodule Projecthub.Models.Project.StateMachine do
   end
 
   def transition(project, new_state) do
-    if valid_transition?(project.state, new_state) do
-      Projecthub.Models.Project.update_record(project, %{state: new_state})
-    else
-      {:error, :invalid_transition, project.state, new_state}
-    end
+    # Raises if the project can't go to the new state
+    true = valid_transition?(project.state, new_state)
+
+    Projecthub.Models.Project.update_record(project, %{state: new_state})
   end
 
   def valid_transition?("initializing", "onboarding"), do: true
@@ -83,6 +82,4 @@ defmodule Projecthub.Models.Project.StateMachine do
 
   def valid_transition?("initializing_skip", "ready"), do: true
   def valid_transition?("initializing_skip", "error"), do: true
-
-  def valid_transition?(_, _, _), do: false
 end

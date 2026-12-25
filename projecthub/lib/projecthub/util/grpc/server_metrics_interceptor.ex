@@ -1,6 +1,5 @@
 defmodule Projecthub.Util.GRPC.ServerMetricsInterceptor do
   @behaviour GRPC.ServerInterceptor
-  require Logger
 
   def init(namespace) do
     namespace

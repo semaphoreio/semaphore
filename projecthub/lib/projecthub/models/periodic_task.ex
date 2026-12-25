@@ -165,13 +165,11 @@ defmodule Projecthub.Models.PeriodicTask do
   # "refs/heads/main" -> "main"
   # "refs/tags/v1.0" -> "refs/tags/v1.0"
   # "main" -> "main" (fallback for plain strings)
-  defp extract_branch_name(reference) when is_binary(reference) do
+  defp extract_branch_name(reference) do
     if String.starts_with?(reference, "refs/heads/") do
       String.replace_prefix(reference, "refs/heads/", "")
     else
       reference
     end
   end
-
-  defp extract_branch_name(_), do: nil
 end

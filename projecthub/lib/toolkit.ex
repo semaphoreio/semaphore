@@ -161,6 +161,8 @@ defmodule Toolkit do
         opts |> Keyword.get(String.to_existing_atom(key), key) |> to_string()
       end)
     end)
+    # Maps with atom keys have no fixed order
+    |> Enum.sort()
     |> Enum.map_join(
       ", ",
       fn {key, messages} ->

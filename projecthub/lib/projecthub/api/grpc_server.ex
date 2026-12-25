@@ -1191,8 +1191,6 @@ defmodule Projecthub.Api.GrpcServer do
   defp serialize_error_message({:tasks, reason}),
     do: "Failed to list tasks: #{error_reason_message(reason)}"
 
-  defp serialize_error_message(reason), do: error_reason_message(reason)
-
   defp error_reason_message(%GRPC.RPCError{message: message}) when is_binary(message) and message != "",
     do: message
 

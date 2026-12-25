@@ -1,6 +1,5 @@
 defmodule Projecthub.Util.GRPC.ClientRunAsyncInterceptor do
   @behaviour GRPC.ClientInterceptor
-  require Logger
 
   @type opts :: [
           timeout: non_neg_integer()

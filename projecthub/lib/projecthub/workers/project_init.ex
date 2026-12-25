@@ -152,7 +152,7 @@ defmodule Projecthub.Workers.ProjectInit do
           process_result(project, deps)
 
         _ ->
-          Logger.warn("Can't process project #{project.id} - repository not ready.")
+          Logger.warning("Can't process project #{project.id} - repository not ready.")
           :ok
       end
     end
