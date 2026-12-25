@@ -114,16 +114,16 @@ defmodule Gofer.Actions.TriggerImpl do
       if is_binary(ev_def["default_value"]) and ev_def["default_value"] != "" do
         {:cont, {:ok, result_list ++ [%{name: name, value: ev_def["default_value"]}]}}
       else
-        is_required?(ev_def, result_list)
+        check_required(ev_def, result_list)
       end
     end)
   end
 
   defp add_defaults_and_check_required(error), do: error
 
-  defp is_required?(%{"required" => false}, list), do: {:cont, {:ok, list}}
+  defp check_required(%{"required" => false}, list), do: {:cont, {:ok, list}}
 
-  defp is_required?(%{"required" => true, "name" => name}, _list),
+  defp check_required(%{"required" => true, "name" => name}, _list),
     do: {:halt, {:error, "Missing value for required parameter '#{name}'."}}
 
   defp form_env_vars_for_target_({:ok, env_vars}, target_name) do

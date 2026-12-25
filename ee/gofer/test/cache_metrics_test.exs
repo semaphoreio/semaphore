@@ -25,6 +25,6 @@ defmodule Gofer.CacheMetricsTest do
 
   defp assert_metric_received(metric_name) do
     metric_key = "Gofer.cache.#{metric_name}"
-    assert_receive {:"$gen_cast", {:send, ^metric_key, 0, :gauge}}
+    assert_receive {:"$gen_cast", {:send, [internal: ^metric_key], 0, :gauge}}
   end
 end

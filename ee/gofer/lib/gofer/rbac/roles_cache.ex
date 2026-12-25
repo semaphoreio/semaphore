@@ -47,13 +47,13 @@ defmodule Gofer.RBAC.RolesCache do
       else
         Watchman.increment(metrics_key(:misses))
 
-        case update_cache(subject, all_role_ids) do
-          {:ok, assignments} -> {:ok, Map.take(assignments, role_ids)}
-          {:error, reason} -> {:error, reason}
-        end
+        subject |> update_cache(all_role_ids) |> take(role_ids)
       end
     end)
   end
+
+  defp take({:ok, assignments}, role_ids), do: {:ok, Map.take(assignments, role_ids)}
+  defp take(error, _role_ids), do: error
 
   defp fetch_cached_assignments(subject = %Subject{}) do
     case Cachex.get(config(:cache_name), subject_to_key(subject)) do

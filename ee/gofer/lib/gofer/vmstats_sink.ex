@@ -3,9 +3,12 @@ defmodule Gofer.VmstatsWatchmanSink do
   Vmstats sink for watchman.
   """
 
-  def collect(:gauge, key, value), do: Watchman.submit(key, value, :gauge)
+  def collect(:gauge, key, value), do: submit(key, value, :gauge)
 
-  def collect(:counter, key, value), do: Watchman.submit(key, value, :count)
+  def collect(:counter, key, value), do: submit(key, value, :count)
 
-  def collect(:timing, key, value), do: Watchman.submit(key, value, :timing)
+  def collect(:timing, key, value), do: submit(key, value, :timing)
+
+  # Watchman takes a name as text, vmstats gives a list of its parts
+  defp submit(key, value, type), do: key |> to_string() |> Watchman.submit(value, type)
 end

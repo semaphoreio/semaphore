@@ -35,8 +35,7 @@ defmodule Gofer.Actions.DescribeImpl do
       with {:ok, target} <- transform_target(raw_target),
            {:ok, target_desc} <- add_trigger_info_to_target(switch_id, target, triggers_no) do
         target_desc = maybe_enrich_with_deployment(target_desc, dt_descriptions)
-        acc_results = if is_nil(target_desc), do: results, else: results ++ [target_desc]
-        {:cont, {:ok, acc_results}}
+        {:cont, {:ok, results ++ [target_desc]}}
       else
         {:error, e} ->
           {:halt, {:error, e}}

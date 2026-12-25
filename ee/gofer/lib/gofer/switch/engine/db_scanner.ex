@@ -26,7 +26,7 @@ defmodule Gofer.Switch.Engine.DbScanner do
 
   defp scann_batch(timestamp, batch_no, state) do
     with {:ok, switches} <- SwitchQueries.get_older_not_done(timestamp, batch_no),
-         {:switches_found, true} <- {:switches_found, length(switches) > 0},
+         {:switches_found, true} <- {:switches_found, switches != []},
          {:ok, _sps} <- start_processes(switches) do
       scann_batch(timestamp, batch_no + 1, state)
     else

@@ -29,7 +29,7 @@ defmodule Gofer.PlumberClient.GrpcClient do
     Metrics.benchmark("Gofer.plumber_client", "schedule_extension", fn ->
       channel
       |> PipelineService.Stub.schedule_extension(request, opts())
-      |> is_ok?("schedule_extension")
+      |> parse_response("schedule_extension")
     end)
   end
 
@@ -50,15 +50,15 @@ defmodule Gofer.PlumberClient.GrpcClient do
     Metrics.benchmark("Gofer.plumber_client", "describe", fn ->
       channel
       |> PipelineService.Stub.describe(describe_request, opts())
-      |> is_ok?("describe")
+      |> parse_response("describe")
     end)
   end
 
   # Utility
 
-  defp is_ok?(response = {:ok, _rsp}, _method), do: response
+  defp parse_response(response = {:ok, _rsp}, _method), do: response
 
-  defp is_ok?({:error, error}, rpc_method) do
+  defp parse_response({:error, error}, rpc_method) do
     error |> LT.warn("Plumber service responded to #{rpc_method} request with: ")
     {:error, {:grpc_error, error}}
   end

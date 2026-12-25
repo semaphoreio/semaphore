@@ -47,16 +47,17 @@ defmodule Gofer.Mixfile do
       {:scrivener_ecto, "~> 2.7"},
       {:vmstats, "~> 2.4"},
       {:grpc, "~> 0.5.0"},
-      {:jason, "~> 1.3"},
+      {:jason, "~> 1.4"},
       {:cachex, "~> 3.5"},
       {:util, github: "renderedtext/elixir-util"},
       {:when, github: "renderedtext/when"},
-      {:watchman, github: "renderedtext/ex-watchman"},
+      # util asks for it without a version
+      {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
       {:tackle, github: "renderedtext/ex-tackle"},
       {:junit_formatter, "~> 3.1", only: [:test]},
-      {:credo, "~> 1.6", only: [:dev, :test], runtime: false},
-      {:mix_test_watch, "~> 1.1", only: [:dev], runtime: false},
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
+      {:mix_test_watch, "~> 1.4", only: [:dev], runtime: false},
       {:grpc_mock, github: "renderedtext/grpc-mock", only: [:dev, :test]}
     ]
   end

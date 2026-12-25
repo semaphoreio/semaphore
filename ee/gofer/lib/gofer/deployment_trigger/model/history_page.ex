@@ -61,7 +61,7 @@ defmodule Gofer.DeploymentTrigger.Model.HistoryPage do
 
   def load(page = %__MODULE__{}) do
     load_page(
-      if is_latest_page?(page),
+      if latest_page?(page),
         do: %__MODULE__{page | current_cursor: :FIRST},
         else: page
     )
@@ -69,20 +69,20 @@ defmodule Gofer.DeploymentTrigger.Model.HistoryPage do
 
   defp load_page(page = %__MODULE__{}) do
     triggers = list_page_triggers(page)
-    is_last? = match?({:AFTER, _}, page.current_cursor) and is_last_page?(page)
+    is_last? = match?({:AFTER, _}, page.current_cursor) and last_page?(page)
     {results, {prev, next}} = form_page_result(page, triggers, is_last?)
     %__MODULE__{page | cursor_before: prev, cursor_after: next, results: results}
   end
 
   # constructing page
 
-  defp is_latest_page?(page = %__MODULE__{current_cursor: {:BEFORE, epoch}}),
+  defp latest_page?(page = %__MODULE__{current_cursor: {:BEFORE, epoch}}),
     do: count_triggers_after(page, epoch) == 0
 
-  defp is_latest_page?(page = %__MODULE__{current_cursor: {:AFTER, epoch}}),
+  defp latest_page?(page = %__MODULE__{current_cursor: {:AFTER, epoch}}),
     do: count_triggers_after(page, epoch) <= page.max_size + 1
 
-  defp is_last_page?(page = %__MODULE__{current_cursor: {:AFTER, epoch}}),
+  defp last_page?(page = %__MODULE__{current_cursor: {:AFTER, epoch}}),
     do: count_triggers_before(page, epoch) <= 0
 
   defp form_page_result(page = %__MODULE__{current_cursor: :FIRST}, triggers, _is_last?) do

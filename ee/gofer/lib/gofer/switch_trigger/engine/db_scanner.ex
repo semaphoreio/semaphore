@@ -26,7 +26,7 @@ defmodule Gofer.SwitchTrigger.Engine.DbScanner do
   defp scann_batch(timestamp, batch_no, state) do
     with {:ok, switch_triggers} <-
            SwitchTriggerQueries.get_older_unprocessed(timestamp, batch_no),
-         {:triggers_found, true} <- {:triggers_found, length(switch_triggers) > 0},
+         {:triggers_found, true} <- {:triggers_found, switch_triggers != []},
          {:ok, _sps} <- start_processes(switch_triggers) do
       scann_batch(timestamp, batch_no + 1, state)
     else

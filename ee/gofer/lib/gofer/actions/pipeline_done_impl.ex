@@ -121,15 +121,15 @@ defmodule Gofer.Actions.PipelineDoneImpl do
 
   defp reason_same?(reason, prev_reason, switch_id)
        when reason == prev_reason,
-       do: is_switch_trigger_process_started?(switch_id)
+       do: switch_trigger_process_started?(switch_id)
 
   defp reason_same?("", nil, switch_id),
-    do: is_switch_trigger_process_started?(switch_id)
+    do: switch_trigger_process_started?(switch_id)
 
   defp reason_same?(_reason, prev_reason, _switch_id),
     do: {:error, {:RESULT_REASON_CHANGED, prev_reason}}
 
-  defp is_switch_trigger_process_started?(switch_id) do
+  defp switch_trigger_process_started?(switch_id) do
     case SwitchTriggerQueries.get_by_request_token(switch_id <> "-auto") do
       {:error, "Switch_trigger with" <> _rest} ->
         SwitchQueries.get_by_id(switch_id)

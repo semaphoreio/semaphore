@@ -1181,7 +1181,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
   end
 
   defp assert_watched?(metric, type) do
-    assert_received {:"$gen_cast", {:send, ^metric, _, ^type}}
+    assert_received {:"$gen_cast", {:send, [internal: ^metric], _, ^type}}
   end
 
   defp setup_staging_example(context) do

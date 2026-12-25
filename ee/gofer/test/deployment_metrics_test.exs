@@ -46,6 +46,6 @@ defmodule Gofer.DeploymentMetricsTest do
 
   defp assert_metric_received(metric_name) do
     metric_key = "Gofer.deployments.usage.#{metric_name}"
-    assert_receive {:"$gen_cast", {:send, ^metric_key, 0, :count}}
+    assert_receive {:"$gen_cast", {:send, [internal: ^metric_key], 0, :count}}
   end
 end

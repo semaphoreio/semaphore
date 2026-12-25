@@ -26,7 +26,7 @@ defmodule Gofer.TargetTrigger.Engine.DbScanner do
   defp scann_batch(timestamp, batch_no, state) do
     with {:ok, target_triggers} <-
            TargetTriggerQueries.get_older_unprocessed(timestamp, batch_no),
-         {:triggers_found, true} <- {:triggers_found, length(target_triggers) > 0},
+         {:triggers_found, true} <- {:triggers_found, target_triggers != []},
          {:ok, _sps} <- start_processes(target_triggers) do
       scann_batch(timestamp, batch_no + 1, state)
     else
