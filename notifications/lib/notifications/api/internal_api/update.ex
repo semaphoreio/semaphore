@@ -1,6 +1,4 @@
 defmodule Notifications.Api.InternalApi.Update do
-  require Logger
-
   alias Notifications.{Repo, Models}
   alias Notifications.Api.InternalApi.Serialization
   alias Models.Notification, as: Model

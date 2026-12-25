@@ -1,6 +1,4 @@
 defmodule Notifications.Api.InternalApi do
-  require Logger
-
   alias InternalApi.Notifications, as: Api
 
   use GRPC.Server, service: Api.NotificationsApi.Service

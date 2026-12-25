@@ -1,6 +1,4 @@
 defmodule Notifications.Api.InternalApi.Describe do
-  require Logger
-
   alias Notifications.Models.Notification, as: Model
   alias Notifications.Api.InternalApi.Serialization
   alias InternalApi.Notifications.DescribeResponse
@@ -22,9 +20,6 @@ defmodule Notifications.Api.InternalApi.Describe do
         raise GRPC.RPCError,
           status: :invalid_argument,
           message: message
-
-      {:error, message} ->
-        raise GRPC.RPCError, status: :unknown, message: message
     end
   end
 

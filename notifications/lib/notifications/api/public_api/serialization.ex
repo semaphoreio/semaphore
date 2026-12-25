@@ -1,6 +1,4 @@
 defmodule Notifications.Api.PublicApi.Serialization do
-  require Logger
-
   alias Semaphore.Notifications.V1alpha.Notification
 
   def serialize(notification) do

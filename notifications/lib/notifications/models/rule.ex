@@ -1,6 +1,4 @@
 defmodule Notifications.Models.Rule do
-  require Logger
-
   use Ecto.Schema
   import Ecto.Changeset
   alias Notifications.Repo

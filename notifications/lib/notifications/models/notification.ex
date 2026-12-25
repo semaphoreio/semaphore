@@ -2,7 +2,6 @@ defmodule Notifications.Models.Notification do
   use Ecto.Schema
   import Ecto.Changeset
   import Ecto.Query
-  require Logger
   alias Notifications.Repo
 
   @primary_key {:id, :binary_id, autogenerate: true}
@@ -78,7 +77,7 @@ defmodule Notifications.Models.Notification do
     query |> where([s], s.org_id == ^org_id)
   end
 
-  def changeset(notification, params \\ %{}) do
+  def changeset(notification, params) do
     notification
     |> cast(params, [:org_id, :creator_id, :name, :spec])
     |> validate_required([:org_id, :creator_id, :name, :spec])

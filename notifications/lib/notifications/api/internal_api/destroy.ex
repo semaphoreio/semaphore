@@ -1,6 +1,4 @@
 defmodule Notifications.Api.InternalApi.Destroy do
-  require Logger
-
   alias Notifications.{Repo, Models}
   alias Models.Notification, as: Model
 

@@ -23,14 +23,6 @@ defmodule Notifications.Api.PublicApi.Get do
         raise GRPC.RPCError,
           status: :not_found,
           message: "Notification #{name_or_id} not found"
-
-      {:error, :invalid_argument, message} ->
-        raise GRPC.RPCError,
-          status: :invalid_argument,
-          message: message
-
-      {:error, message} ->
-        raise GRPC.RPCError, status: :unknown, message: message
     end
   end
 end

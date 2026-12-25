@@ -1,6 +1,4 @@
 defmodule Notifications.Api.InternalApi.Serialization do
-  require Logger
-
   alias InternalApi.Notifications.Notification
 
   def serialize(notification) do

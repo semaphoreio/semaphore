@@ -9,7 +9,8 @@ defmodule Notifications.Workers.Coordinator do
       url: Application.get_env(:notifications, :amqp_url),
       exchange: "pipeline_state_exchange",
       routing_key: "done",
-      service: "notifications.pipeline_finished"
+      service: "notifications.pipeline_finished",
+      dead_letter_queue: Application.get_env(:notifications, :dead_letter_queue, true)
 
     def handle_message(message) do
       Watchman.benchmark("pipeline_finished_notifier.duration", fn ->

@@ -1,6 +1,4 @@
 defmodule Notifications.Api.PublicApi do
-  require Logger
-
   alias Semaphore.Notifications.V1alpha.NotificationsApi
 
   use GRPC.Server, service: NotificationsApi.Service

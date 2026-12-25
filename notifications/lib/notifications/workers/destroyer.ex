@@ -11,7 +11,8 @@ defmodule Notifications.Workers.Destroyer do
     url: Application.get_env(:notifications, :amqp_url),
     exchange: "organization_exchange",
     routing_key: "deleted",
-    service: "notifications.destroyer"
+    service: "notifications.destroyer",
+    dead_letter_queue: Application.get_env(:notifications, :dead_letter_queue, true)
 
   @metric_name "notification_destroyer"
   @log_prefix "[notification_destroyer] "
