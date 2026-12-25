@@ -1,6 +1,9 @@
 defmodule Test.Helpers do
   import ExUnit.Assertions, only: [assert: 1]
 
+  @doc "The connection of the tests to the API."
+  def connect_to_api, do: GRPC.Stub.connect("localhost:50055")
+
   def use_test_plumber_service(grpc_port),
     do: Application.put_env(:gofer, :plumber_grpc_url, "localhost:#{inspect(grpc_port)}")
 

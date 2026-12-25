@@ -12,7 +12,7 @@ defmodule Gofer.MetricsPacketsTest do
   setup do
     {:ok, socket} = :gen_udp.open(8125, [:binary, active: false])
     on_exit(fn -> :gen_udp.close(socket) end)
-    {:ok, channel} = GRPC.Stub.connect("localhost:50055")
+    {:ok, channel} = Test.Helpers.connect_to_api()
     {:ok, socket: socket, channel: channel}
   end
 

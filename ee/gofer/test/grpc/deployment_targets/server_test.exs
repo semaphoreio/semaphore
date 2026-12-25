@@ -1160,7 +1160,7 @@ defmodule Gofer.Grpc.DeploymentTargets.ServerTest do
   defp send(%API.DeleteRequest{} = request), do: do_send(request, :delete)
 
   defp do_send(request, fun) do
-    case GRPC.Stub.connect("#{@host}:#{@port}") do
+    case Test.Helpers.connect_to_api() do
       {:ok, channel} -> do_send(channel, request, fun)
       {:error, _reason} = error -> error
     end

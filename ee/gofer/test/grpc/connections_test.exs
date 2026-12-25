@@ -17,7 +17,7 @@ defmodule Gofer.Grpc.ConnectionsTest do
   @subject %Subject{organization_id: "o", project_id: "p", triggerer: "u"}
 
   setup do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50055")
+    {:ok, channel} = Test.Helpers.connect_to_api()
     {:ok, channel: channel}
   end
 

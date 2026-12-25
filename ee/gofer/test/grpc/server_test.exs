@@ -119,7 +119,7 @@ defmodule Gofer.Grpc.Server.Test do
   end
 
   test "server availability by calling version() rpc" do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50055")
+    {:ok, channel} = Test.Helpers.connect_to_api()
     request = VersionRequest.new()
     response = channel |> Switch.Stub.version(request)
     assert {:ok, version_response} = response
@@ -157,7 +157,7 @@ defmodule Gofer.Grpc.Server.Test do
       }
       |> CreateRequest.new()
 
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50055")
+    assert {:ok, channel} = Test.Helpers.connect_to_api()
     assert {:ok, create_response} = channel |> Switch.Stub.create(create_request)
     assert %CreateResponse{switch_id: resp_id, response_status: status} = create_response
     assert %ResponseStatus{code: code(:OK), message: ""} == status
@@ -209,7 +209,7 @@ defmodule Gofer.Grpc.Server.Test do
     assert {:ok, switch} = SwitchQueries.insert(ctx.switch_def)
 
     request = %{switch_id: switch.id, result: "passed"} |> PipelineDoneRequest.new()
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50055")
+    assert {:ok, channel} = Test.Helpers.connect_to_api()
     assert {:ok, ppl_done_response} = channel |> Switch.Stub.pipeline_done(request)
 
     expected_message = "Pipeline execution result received and processed."
@@ -238,7 +238,7 @@ defmodule Gofer.Grpc.Server.Test do
       }
       |> TriggerRequest.new()
 
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50055")
+    assert {:ok, channel} = Test.Helpers.connect_to_api()
     assert {:ok, trigger_response} = channel |> Switch.Stub.trigger(request)
     assert %TriggerResponse{response_status: status} = trigger_response
     ok_message = "Target trigger request recorded."
@@ -274,7 +274,7 @@ defmodule Gofer.Grpc.Server.Test do
       %{switch_id: switch.id, target_name: "prod", page: 2, page_size: 2}
       |> ListTriggerEventsRequest.new()
 
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50055")
+    assert {:ok, channel} = Test.Helpers.connect_to_api()
     assert {:ok, list_response} = channel |> Switch.Stub.list_trigger_events(request)
 
     assert %ListTriggerEventsResponse{response_status: status} = list_response
@@ -301,7 +301,7 @@ defmodule Gofer.Grpc.Server.Test do
     trigger_targets(switch.id, "1")
 
     request = %{switch_id: switch.id, events_per_target: 5} |> DescribeRequest.new()
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50055")
+    assert {:ok, channel} = Test.Helpers.connect_to_api()
     assert {:ok, describe_response} = channel |> Switch.Stub.describe(request)
 
     assert %DescribeResponse{response_status: status} = describe_response
