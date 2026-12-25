@@ -1,7 +1,10 @@
 defmodule InternalApi.ServiceAccount.CreateRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.CreateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :org_id, 1, type: :string, json_name: "orgId"
   field :name, 2, type: :string
@@ -12,7 +15,10 @@ end
 defmodule InternalApi.ServiceAccount.CreateResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.CreateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account, 1,
     type: InternalApi.ServiceAccount.ServiceAccount,
@@ -24,7 +30,10 @@ end
 defmodule InternalApi.ServiceAccount.ListRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ListRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :org_id, 1, type: :string, json_name: "orgId"
   field :page_size, 2, type: :int32, json_name: "pageSize"
@@ -34,7 +43,10 @@ end
 defmodule InternalApi.ServiceAccount.ListResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ListResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_accounts, 1,
     repeated: true,
@@ -47,7 +59,10 @@ end
 defmodule InternalApi.ServiceAccount.DescribeRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account_id, 1, type: :string, json_name: "serviceAccountId"
   field :org_id, 2, type: :string, json_name: "orgId"
@@ -56,7 +71,10 @@ end
 defmodule InternalApi.ServiceAccount.DescribeResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account, 1,
     type: InternalApi.ServiceAccount.ServiceAccount,
@@ -66,7 +84,10 @@ end
 defmodule InternalApi.ServiceAccount.DescribeManyRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DescribeManyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :sa_ids, 1, repeated: true, type: :string, json_name: "saIds"
   field :org_id, 2, type: :string, json_name: "orgId"
@@ -75,7 +96,10 @@ end
 defmodule InternalApi.ServiceAccount.DescribeManyResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DescribeManyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_accounts, 1,
     repeated: true,
@@ -86,7 +110,10 @@ end
 defmodule InternalApi.ServiceAccount.UpdateRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.UpdateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account_id, 1, type: :string, json_name: "serviceAccountId"
   field :name, 2, type: :string
@@ -97,7 +124,10 @@ end
 defmodule InternalApi.ServiceAccount.UpdateResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.UpdateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account, 1,
     type: InternalApi.ServiceAccount.ServiceAccount,
@@ -107,7 +137,10 @@ end
 defmodule InternalApi.ServiceAccount.DeactivateRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DeactivateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account_id, 1, type: :string, json_name: "serviceAccountId"
   field :org_id, 2, type: :string, json_name: "orgId"
@@ -116,13 +149,19 @@ end
 defmodule InternalApi.ServiceAccount.DeactivateResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DeactivateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.ServiceAccount.ReactivateRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ReactivateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account_id, 1, type: :string, json_name: "serviceAccountId"
   field :org_id, 2, type: :string, json_name: "orgId"
@@ -131,13 +170,19 @@ end
 defmodule InternalApi.ServiceAccount.ReactivateResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ReactivateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.ServiceAccount.DestroyRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DestroyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account_id, 1, type: :string, json_name: "serviceAccountId"
   field :org_id, 2, type: :string, json_name: "orgId"
@@ -146,13 +191,19 @@ end
 defmodule InternalApi.ServiceAccount.DestroyResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DestroyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.ServiceAccount.RegenerateTokenRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.RegenerateTokenRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account_id, 1, type: :string, json_name: "serviceAccountId"
   field :org_id, 2, type: :string, json_name: "orgId"
@@ -162,7 +213,10 @@ end
 defmodule InternalApi.ServiceAccount.RegenerateTokenResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.RegenerateTokenResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :api_token, 1, type: :string, json_name: "apiToken"
 end
@@ -170,7 +224,10 @@ end
 defmodule InternalApi.ServiceAccount.SetOwnerRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.SetOwnerRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account_id, 1, type: :string, json_name: "serviceAccountId"
   field :org_id, 2, type: :string, json_name: "orgId"
@@ -181,7 +238,10 @@ end
 defmodule InternalApi.ServiceAccount.SetOwnerResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.SetOwnerResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account, 1,
     type: InternalApi.ServiceAccount.ServiceAccount,
@@ -191,7 +251,10 @@ end
 defmodule InternalApi.ServiceAccount.ReleaseOwnerRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ReleaseOwnerRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account_id, 1, type: :string, json_name: "serviceAccountId"
   field :org_id, 2, type: :string, json_name: "orgId"
@@ -201,7 +264,10 @@ end
 defmodule InternalApi.ServiceAccount.ReleaseOwnerResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ReleaseOwnerResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :service_account, 1,
     type: InternalApi.ServiceAccount.ServiceAccount,
@@ -211,7 +277,10 @@ end
 defmodule InternalApi.ServiceAccount.ServiceAccount do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ServiceAccount",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :id, 1, type: :string
   field :name, 2, type: :string
@@ -230,11 +299,9 @@ defmodule InternalApi.ServiceAccount.ServiceAccountService.Service do
 
   use GRPC.Service,
     name: "InternalApi.ServiceAccount.ServiceAccountService",
-    protoc_gen_elixir_version: "0.14.0"
+    protoc_gen_elixir_version: "0.17.1"
 
-  rpc :Create,
-      InternalApi.ServiceAccount.CreateRequest,
-      InternalApi.ServiceAccount.CreateResponse
+  rpc :Create, InternalApi.ServiceAccount.CreateRequest, InternalApi.ServiceAccount.CreateResponse
 
   rpc :List, InternalApi.ServiceAccount.ListRequest, InternalApi.ServiceAccount.ListResponse
 
@@ -246,9 +313,7 @@ defmodule InternalApi.ServiceAccount.ServiceAccountService.Service do
       InternalApi.ServiceAccount.DescribeManyRequest,
       InternalApi.ServiceAccount.DescribeManyResponse
 
-  rpc :Update,
-      InternalApi.ServiceAccount.UpdateRequest,
-      InternalApi.ServiceAccount.UpdateResponse
+  rpc :Update, InternalApi.ServiceAccount.UpdateRequest, InternalApi.ServiceAccount.UpdateResponse
 
   rpc :Deactivate,
       InternalApi.ServiceAccount.DeactivateRequest,

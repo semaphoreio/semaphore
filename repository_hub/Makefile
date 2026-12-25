@@ -4,7 +4,7 @@ include ../Makefile
 
 DOCKER_BUILD_PATH=..
 APP_NAME=repository_hub
-PROTOC_TAG=1.18.1-3.20.3-0.14.0
+PROTOC_TAG=1.18.4-otp-27-3.20.3-0.17.1
 TMP_REPO_DIR?=/tmp/internal_api
 DOCKERFILE?=Dockerfile
 

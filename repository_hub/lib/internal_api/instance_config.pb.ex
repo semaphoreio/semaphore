@@ -1,7 +1,11 @@
 defmodule InternalApi.InstanceConfig.State do
   @moduledoc false
 
-  use Protobuf, enum: true, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.InstanceConfig.State",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :STATE_UNSPECIFIED, 0
   field :STATE_EMPTY, 1
@@ -12,7 +16,11 @@ end
 defmodule InternalApi.InstanceConfig.ConfigType do
   @moduledoc false
 
-  use Protobuf, enum: true, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.InstanceConfig.ConfigType",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :CONFIG_TYPE_UNSPECIFIED, 0
   field :CONFIG_TYPE_GITHUB_APP, 1
@@ -24,7 +32,10 @@ end
 defmodule InternalApi.InstanceConfig.Config do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.InstanceConfig.Config",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :type, 1, type: InternalApi.InstanceConfig.ConfigType, enum: true
   field :fields, 2, repeated: true, type: InternalApi.InstanceConfig.ConfigField
@@ -39,7 +50,10 @@ end
 defmodule InternalApi.InstanceConfig.ListConfigsRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.InstanceConfig.ListConfigsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :types, 1, repeated: true, type: InternalApi.InstanceConfig.ConfigType, enum: true
 end
@@ -47,7 +61,10 @@ end
 defmodule InternalApi.InstanceConfig.ListConfigsResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.InstanceConfig.ListConfigsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :configs, 1, repeated: true, type: InternalApi.InstanceConfig.Config
 end
@@ -55,7 +72,10 @@ end
 defmodule InternalApi.InstanceConfig.ConfigField do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.InstanceConfig.ConfigField",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :key, 1, type: :string
   field :value, 2, type: :string
@@ -64,7 +84,10 @@ end
 defmodule InternalApi.InstanceConfig.ModifyConfigRequest do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.InstanceConfig.ModifyConfigRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :config, 1, type: InternalApi.InstanceConfig.Config
 end
@@ -72,13 +95,19 @@ end
 defmodule InternalApi.InstanceConfig.ModifyConfigResponse do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.InstanceConfig.ModifyConfigResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.InstanceConfig.ConfigModified do
   @moduledoc false
 
-  use Protobuf, protoc_gen_elixir_version: "0.14.0", syntax: :proto3
+  use Protobuf,
+    full_name: "InternalApi.InstanceConfig.ConfigModified",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field :type, 1, type: InternalApi.InstanceConfig.ConfigType, enum: true
   field :timestamp, 2, type: Google.Protobuf.Timestamp
@@ -89,7 +118,7 @@ defmodule InternalApi.InstanceConfig.InstanceConfigService.Service do
 
   use GRPC.Service,
     name: "InternalApi.InstanceConfig.InstanceConfigService",
-    protoc_gen_elixir_version: "0.14.0"
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc :ListConfigs,
       InternalApi.InstanceConfig.ListConfigsRequest,
