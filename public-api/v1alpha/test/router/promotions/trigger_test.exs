@@ -1,6 +1,8 @@
 defmodule Router.Promotions.TriggerTest do
   use ExUnit.Case
 
+  @not_found_message "Not Found: the pipeline does not exist or is not visible to you. Check that you have access to the project and the 'project.job.rerun' permission."
+
   setup do
     Support.Stubs.grant_all_permissions()
 
@@ -37,7 +39,7 @@ defmodule Router.Promotions.TriggerTest do
     }
 
     assert message = post_promotion(params, 404, false)
-    assert message == "Not Found"
+    assert message == @not_found_message
   end
 
   test "POST /promotions - no permission", ctx do
@@ -55,7 +57,7 @@ defmodule Router.Promotions.TriggerTest do
     }
 
     assert message = post_promotion(params, 404, false)
-    assert message == "Not Found"
+    assert message == @not_found_message
   end
 
   test "POST /promotions - override if provided must be boolean", ctx do
