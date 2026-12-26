@@ -60,6 +60,18 @@ defmodule Router.Promotions.TriggerTest do
     assert message == @not_found_message
   end
 
+  test "POST /promotions - non-existing pipeline returns the same message" do
+    params = %{
+      "pipeline_id" => UUID.uuid4(),
+      "name" => "Staging",
+      "override" => true,
+      "request_token" => UUID.uuid4()
+    }
+
+    assert message = post_promotion(params, 404, false)
+    assert message == @not_found_message
+  end
+
   test "POST /promotions - override if provided must be boolean", ctx do
     params = %{
       "pipeline_id" => ctx.ppl_id,
