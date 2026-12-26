@@ -179,6 +179,10 @@ defmodule RepositoryHub.Server do
       :busy ->
         Watchman.increment("build_status_guard.busy")
 
+        # github_notifier matches this status and exact message to retry
+        # quietly instead of logging an error. Keep both in sync with
+        # GithubNotifier.StatusSender.
+
         raise(GRPC.RPCError,
           status: GRPC.Status.unavailable(),
           message: "Status delivery for this check is already in progress"

@@ -282,9 +282,14 @@ defmodule RepositoryHub.Server.CreateBuildStatusGuardTest do
       request = request(ctx, :SUCCESS)
       assert {:ok, _fence} = BuildStatusGuard.claim(request)
 
-      assert_raise GRPC.RPCError, ~r/already in progress/, fn ->
-        Server.create_build_status(request, nil)
-      end
+      # github_notifier keys its quiet retry on this exact status and message.
+      error =
+        assert_raise GRPC.RPCError, fn ->
+          Server.create_build_status(request, nil)
+        end
+
+      assert error.status == GRPC.Status.unavailable()
+      assert error.message == "Status delivery for this check is already in progress"
 
       assert :meck.num_calls(GithubClient, :create_build_status, :_) == 0
     end

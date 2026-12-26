@@ -1,6 +1,15 @@
 defmodule GithubNotifier.Status do
   alias GithubNotifier.StatusSender
 
+  defmodule BusyError do
+    @moduledoc """
+    Raised when every failed status was refused only because another delivery
+    for the same check is in flight. The message is redelivered, and the
+    redelivery normally finds the status already delivered.
+    """
+    defexception [:message]
+  end
+
   def create(nil, _request_id), do: nil
 
   # Every status in the list is attempted — the statuses are independent
@@ -10,22 +19,35 @@ defmodule GithubNotifier.Status do
     failures =
       data
       |> Enum.map(&deliver(&1, request_id))
-      |> Enum.filter(&match?({:error, _}, &1))
+      |> Enum.reject(&(&1 == :ok))
 
-    case failures do
-      [] ->
+    keys = Enum.map_join(failures, ", ", fn {_, status_key} -> status_key end)
+
+    cond do
+      failures == [] ->
         :ok
 
-      failures ->
-        keys = Enum.map_join(failures, ", ", fn {:error, status_key} -> status_key end)
+      Enum.all?(failures, &match?({:busy, _}, &1)) ->
+        raise BusyError,
+              "Status delivery in progress elsewhere for #{length(failures)} of " <>
+                "#{length(data)} statuses, retrying: #{keys}"
+
+      true ->
         raise "Failed to deliver #{length(failures)} of #{length(data)} statuses: #{keys}"
     end
   end
 
   def create(data, request_id) do
     case deliver(data, request_id) do
-      :ok -> :ok
-      {:error, status_key} -> raise "Failed to deliver #{data.state} status for #{status_key}"
+      :ok ->
+        :ok
+
+      {:busy, status_key} ->
+        raise BusyError,
+              "Status delivery in progress elsewhere for #{data.state} status, retrying: #{status_key}"
+
+      {:error, status_key} ->
+        raise "Failed to deliver #{data.state} status for #{status_key}"
     end
   end
 
@@ -36,6 +58,7 @@ defmodule GithubNotifier.Status do
 
     case StatusSender.send_status(status_key, data, request_id) do
       :ok -> :ok
+      :busy -> {:busy, status_key}
       :error -> {:error, status_key}
     end
   end
