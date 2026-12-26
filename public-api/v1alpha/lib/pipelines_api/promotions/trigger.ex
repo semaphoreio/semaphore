@@ -13,7 +13,11 @@ defmodule PipelinesAPI.Promotions.Trigger do
   import PipelinesAPI.Pipelines.Authorize, only: [authorize_create: 2]
   import PipelinesAPI.Promotions.Common, only: [get_switch_id: 2]
 
-  plug(:authorize_create)
+  plug(:authorize_create,
+    not_found_message:
+      "Not Found: the pipeline does not exist or is not visible to you. Check that you have access to the project and the 'project.job.rerun' permission."
+  )
+
   plug(:get_switch_id)
   plug(:trigger)
 
