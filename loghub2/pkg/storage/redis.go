@@ -218,18 +218,30 @@ func (s *RedisStorage) JobIdExists(ctx context.Context, jobId string) bool {
 	return exists == 1
 }
 
+// GetLogsAsFile writes the job logs to a temporary file and returns its name.
+// On success the caller owns the file and must remove it. On any error, and
+// when the job has no logs, the file is removed here and an empty name is
+// returned.
 func (s *RedisStorage) GetLogsAsFile(ctx context.Context, jobId string, chunkSize int64) (string, int64, error) {
-	file, err := os.CreateTemp("/tmp", jobId)
+	file, err := os.CreateTemp(os.TempDir(), jobId)
 	if err != nil {
 		return "", 0, err
 	}
+
+	fileName := file.Name()
+	keep := false
+	defer func() {
+		if !keep {
+			_ = file.Close()
+			_ = os.Remove(fileName)
+		}
+	}()
 
 	start := int64(0)
 	end := int64(chunkSize - 1)
 	for {
 		logs, err := s.GetLogsUsingRange(ctx, jobId, start, end)
 		if err != nil {
-			_ = file.Close()
 			return "", start, err
 		}
 
@@ -239,7 +251,6 @@ func (s *RedisStorage) GetLogsAsFile(ctx context.Context, jobId string, chunkSiz
 
 		_, err = file.WriteString(fmt.Sprintf("%s\n", strings.Join(logs, "\n")))
 		if err != nil {
-			_ = file.Close()
 			return "", start, err
 		}
 
@@ -247,7 +258,16 @@ func (s *RedisStorage) GetLogsAsFile(ctx context.Context, jobId string, chunkSiz
 		end = end + chunkSize
 	}
 
-	return file.Name(), start, file.Close()
+	if start == 0 {
+		return "", 0, nil
+	}
+
+	if err := file.Close(); err != nil {
+		return "", start, err
+	}
+
+	keep = true
+	return fileName, start, nil
 }
 
 func (s *RedisStorage) GetLogsUsingRange(ctx context.Context, jobId string, start int64, end int64) ([]string, error) {
