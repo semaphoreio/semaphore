@@ -3,7 +3,10 @@ defmodule Guard.GitProviderCredentialsTest do
   alias Guard.InstanceConfig.Store
 
   setup do
+    before = Application.get_env(:guard, :include_instance_config)
     Application.put_env(:guard, :include_instance_config, true)
+    on_exit(fn -> Application.put_env(:guard, :include_instance_config, before) end)
+
     Guard.Mocks.GithubAppApi.github_app_api()
     Guard.InstanceConfigRepo.delete_all(Guard.InstanceConfig.Models.Config)
     Cachex.clear(:config_cache)
