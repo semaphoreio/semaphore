@@ -40,7 +40,8 @@ defmodule Guard.Api.RbacTest do
     test "no_of_members and list_members are exact across pages (#{convention} backend)" do
       total = 250
 
-      with_mock RBAC.RBAC.Stub, list_members: list_members_responder(total, unquote(convention)) do
+      with_mock RBAC.RBAC.Stub,
+        list_members: list_members_responder(total, unquote(convention)) do
         assert Rbac.no_of_members(@org_id) == total
 
         ids = Rbac.list_members(@org_id) |> Enum.map(& &1.subject.subject_id)
