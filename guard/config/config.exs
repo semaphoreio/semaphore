@@ -79,10 +79,13 @@ config :guard, Guard.InstanceConfigRepo,
   parameters: [application_name: "guard"],
   ssl: database_ssl
 
-# A query that gets no connection fails after about a second. The default is twice that.
-config :guard, Guard.Repo, queue_interval: 1_000
-config :guard, Guard.FrontRepo, queue_interval: 1_000
-config :guard, Guard.InstanceConfigRepo, queue_interval: 1_000
+# Queries are refused once all of them have waited longer than the target for a whole interval.
+# Many calls share a few connections right after a start, and 50 ms, the default, refuses them.
+pool_queue = [queue_target: 500, queue_interval: 1_000]
+
+config :guard, Guard.Repo, pool_queue
+config :guard, Guard.FrontRepo, pool_queue
+config :guard, Guard.InstanceConfigRepo, pool_queue
 
 config :guard, ecto_repos: [Guard.Repo, Guard.FrontRepo, Guard.InstanceConfigRepo]
 
