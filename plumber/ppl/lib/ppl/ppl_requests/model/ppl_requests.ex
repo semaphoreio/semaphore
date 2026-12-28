@@ -177,7 +177,7 @@ defmodule Ppl.PplRequests.Model.PplRequests do
       not Enum.all?(pfc["commands"], &is_binary/1) ->
         ["#{prefix}/commands are not a list of strings"]
 
-      not (length(pfc["commands"]) > 0) ->
+      pfc["commands"] == [] ->
         ["#{prefix}/commands cannot be an empty list"]
 
       true ->

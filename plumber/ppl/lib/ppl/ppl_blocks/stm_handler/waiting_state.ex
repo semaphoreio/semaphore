@@ -402,7 +402,7 @@ defmodule Ppl.PplBlocks.STMHandler.WaitingState do
   defp check_partition_alignment(orig_jobs, definition) do
     with {:ok, expanded} <- JobMatrix.Handler.handle_block(definition),
          new_jobs        <- get_in(expanded, ["build", "jobs"]) || [],
-         true            <- length(new_jobs) > 0,
+         true            <- new_jobs != [],
          orig_indexes    <- orig_jobs |> Enum.map(&Map.get(&1, :index)) |> Enum.sort(),
          true            <- orig_indexes == Enum.to_list(0..(length(new_jobs) - 1))
     do

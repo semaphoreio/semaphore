@@ -65,8 +65,7 @@ defmodule Looper.StateResidency.Query do
   end
   defp proces_response(error, _state), do: Util.return_error_tuple(error)
 
-  defp process_value(rows, ind, _column, _state) when length(rows) > 0,
-    do: rows |> Enum.at(0) |> Enum.at(ind - 1)
+  defp process_value([row | _], ind, _column, _state), do: Enum.at(row, ind - 1)
   defp process_value(_rows, _ind, :state, state), do: state
   defp process_value(_rows, _ind, _column, _state), do: 0.0
 end

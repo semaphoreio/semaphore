@@ -59,15 +59,17 @@ defmodule Block do
       - definition: map which contains block's definition (build and include fields)
   """
   def schedule(request) do
-    Metrics.benchmark("Block.schedule", fn ->
-      with {:ok, blk_req} <- BlockRequestsQueries.insert_request(request),
-           {:ok, _blk}    <- BlocksQueries.insert(blk_req)
-      do
-        fn query -> query |> where(block_id: ^blk_req.id) end
-        |> Block.Blocks.STMHandler.InitializingState.execute_now_with_predicate()
-        {:ok, blk_req.id}
-      end
-    end)
+    Metrics.benchmark("Block.schedule", fn -> do_schedule(request) end)
+  end
+
+  defp do_schedule(request) do
+    with {:ok, blk_req} <- BlockRequestsQueries.insert_request(request),
+         {:ok, _blk}    <- BlocksQueries.insert(blk_req)
+    do
+      fn query -> query |> where(block_id: ^blk_req.id) end
+      |> Block.Blocks.STMHandler.InitializingState.execute_now_with_predicate()
+      {:ok, blk_req.id}
+    end
   end
 
   @doc """

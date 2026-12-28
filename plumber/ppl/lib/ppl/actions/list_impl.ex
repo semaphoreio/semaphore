@@ -143,7 +143,7 @@ defmodule Ppl.Actions.ListImpl do
     case Map.get(map, key) do
       val when is_integer(val) and val > 0 -> {:ok, val}
       val when is_binary(val) and val != "" -> {:ok, val}
-      val when is_list(val) and length(val) > 0 -> {:ok, val}
+      [_ | _] = val -> {:ok, val}
       _ -> {:ok, default}
     end
   end

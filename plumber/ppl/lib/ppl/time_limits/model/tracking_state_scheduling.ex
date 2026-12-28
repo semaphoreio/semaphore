@@ -10,9 +10,12 @@ defmodule Ppl.TimeLimits.Model.TrackingStateScheduling do
 
   def get_deadline_reached(type) do
     Metrics.benchmark("Ppl.time_limit.tracking_STM", "enter_scheduling",  fn ->
-      with {:ok, resp} <- Repo.transaction(fn -> find_deadline_reached(type) end),
-        do: resp
+      in_transaction(fn -> find_deadline_reached(type) end)
     end)
+  end
+
+  defp in_transaction(fun) do
+    with {:ok, resp} <- Repo.transaction(fun), do: resp
   end
 
   def find_deadline_reached(type) do

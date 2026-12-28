@@ -16,16 +16,18 @@ defmodule Ppl.PplBlocks.Model.WaitingStateScheduling do
 
   def get_ready_block do
     Metrics.benchmark("Ppl.ppl_blk.waiting_STM", "enter_scheduling",  fn ->
-      with {:ok, resp} <- Repo.transaction(&do_get_ready_block/0),
-        do: resp
+      in_transaction(&do_get_ready_block/0)
     end)
   end
 
   def get_ready_block(ppl_id) do
     Metrics.benchmark("Ppl.ppl_blk.waiting_STM", "enter_scheduling_ppl",  fn ->
-      with {:ok, resp} <- Repo.transaction(fn -> do_get_ready_block(ppl_id) end),
-        do: resp
+      in_transaction(fn -> do_get_ready_block(ppl_id) end)
     end)
+  end
+
+  defp in_transaction(fun) do
+    with {:ok, resp} <- Repo.transaction(fun), do: resp
   end
 
   def do_get_ready_block do

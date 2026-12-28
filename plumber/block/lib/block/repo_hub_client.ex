@@ -83,10 +83,8 @@ defmodule Block.RepoHubClient do
     end)
   end
 
-  defp extract_repo_id({:ok, %{repositories: repos}}, _)
-   when is_list(repos) and length(repos) > 0 do
-     repos |> Enum.at(0) |> Map.get(:id) |> ToTuple.ok()
-  end
+  defp extract_repo_id({:ok, %{repositories: [repo | _]}}, _),
+    do: repo |> Map.get(:id) |> ToTuple.ok()
   defp extract_repo_id({:ok, %{repositories: []}}, project_id),
     do: {:error, "There are no repositories for project #{project_id}"}
   defp extract_repo_id(error = {:error, _msg}, _project_id), do: error

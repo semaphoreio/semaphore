@@ -88,13 +88,7 @@ defmodule Ppl.Actions.ScheduleImpl do
     |> persist_request
     |> case do
       {:ok, %{ppl_req: ppl_req}} ->
-        with {:ok, args} <- prepare_publisher_args(ppl_req.id),
-             Wormhole.capture(Publisher, :publish, args, stacktrace: true,
-               retry_count: publish_retry_count(), timeout_ms: publish_timeout()),
-
-             predicate   <- fn query -> query |> where(ppl_id: ^ppl_req.id) end,
-             :ok         <- execute_first_state_with_predicate(predicate, start_in_conceived?),
-        do: response(ppl_req)
+        publish_and_start(ppl_req, start_in_conceived?)
       # Idempotency -> return {:ok, ...}
       {:error, :ppl_req, {:request_token_exists, request_token}, _} ->
         with {:ok, ppl_req}
@@ -103,6 +97,16 @@ defmodule Ppl.Actions.ScheduleImpl do
       error ->
           LT.error(error, "Run request failure")
     end
+  end
+
+  defp publish_and_start(ppl_req, start_in_conceived?) do
+    with {:ok, args} <- prepare_publisher_args(ppl_req.id),
+         Wormhole.capture(Publisher, :publish, args, stacktrace: true,
+           retry_count: publish_retry_count(), timeout_ms: publish_timeout()),
+
+         predicate   <- fn query -> query |> where(ppl_id: ^ppl_req.id) end,
+         :ok         <- execute_first_state_with_predicate(predicate, start_in_conceived?),
+    do: response(ppl_req)
   end
 
   defp execute_first_state_with_predicate(predicate, true),
