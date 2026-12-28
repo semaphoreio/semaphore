@@ -178,6 +178,20 @@ defmodule Front.Models.PreFlightChecksTest do
     end
   end
 
+  describe "AgentConfig.changeset/2" do
+    test "needs a machine type, which can be made of spaces" do
+      for {machine_type, valid?} <- [{nil, false}, {"", false}, {"  ", true}, {"e1", true}] do
+        params = %{"machine_type" => machine_type, "os_image" => ""}
+        changeset = Model.AgentConfig.changeset(Model.AgentConfig.new(), params)
+
+        assert {machine_type, changeset.valid?} == {machine_type, valid?}
+        if valid?, do: assert(changeset.changes == %{machine_type: machine_type})
+      end
+
+      refute Model.AgentConfig.changeset(Model.AgentConfig.new(), %{}).valid?
+    end
+  end
+
   describe "ProjectPFC.to_api/1" do
     test "converts model to API structure", context do
       params = context[:proj_pfc_params]
