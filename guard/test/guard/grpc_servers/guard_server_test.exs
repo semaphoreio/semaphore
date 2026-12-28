@@ -335,6 +335,9 @@ defmodule Guard.GrpcServers.Server.Test do
     end
 
     test "when updating email in oidc fails => rollback" do
+      oidc_env = Application.get_env(:guard, :oidc)
+      on_exit(fn -> Application.put_env(:guard, :oidc, oidc_env) end)
+
       requester_id = Ecto.UUID.generate()
       oidc_user_id = "479e18ca-71ab-4753-931a-a27d2be0c36a"
 
