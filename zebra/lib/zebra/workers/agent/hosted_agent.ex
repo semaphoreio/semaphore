@@ -4,12 +4,22 @@ defmodule Zebra.Workers.Agent.HostedAgent do
 
   alias InternalApi.Chmura.Chmura.Stub
   alias InternalApi.Chmura.{OccupyAgentRequest, ReleaseAgentRequest}
+  alias Zebra.Workers.Agent.Transport
 
   # sobelow_skip ["Config.TLSVerify"]
   def http_options,
     do: [
       hackney: [
-        :insecure,
+        ssl_options: [
+          cb_info: {Transport, :tcp, :tcp_closed, :tcp_error, :tcp_passive},
+          # The values that hackney's option :insecure stands for. Together with ssl_options it has
+          # no effect.
+          verify: :verify_none,
+          verify_fun: {fn _certificate, _event, state -> {:valid, state} end, nil},
+          partial_chain: fn _chain -> :unknown_ca end,
+          cacerts: [],
+          server_name_indication: :disable
+        ],
         connect_timeout: 2_000,
         recv_timeout: 3_000
       ]
@@ -63,14 +73,13 @@ defmodule Zebra.Workers.Agent.HostedAgent do
         {machine_type, machine_os_image} = translate_machine(job)
 
         request =
-          OccupyAgentRequest.new(
+          %OccupyAgentRequest{
             request_id: job.id,
-            machine:
-              InternalApi.Chmura.Agent.Machine.new(
-                type: machine_type,
-                os_image: machine_os_image
-              )
-          )
+            machine: %InternalApi.Chmura.Agent.Machine{
+              type: machine_type,
+              os_image: machine_os_image
+            }
+          }
 
         Logger.info("Occupying agent for job: #{job.id} ...")
 
@@ -93,7 +102,7 @@ defmodule Zebra.Workers.Agent.HostedAgent do
     Watchman.benchmark("zebra.external.chmura.occupy", fn ->
       Logger.info("Releasing agent for job '#{job.id}' agent_id: '#{job.agent_id}'")
 
-      request = ReleaseAgentRequest.new(agent_id: job.agent_id)
+      request = %ReleaseAgentRequest{agent_id: job.agent_id}
 
       case Stub.release_agent(channel(), request, timeout: timeout) do
         {:ok, _} ->
@@ -121,7 +130,7 @@ defmodule Zebra.Workers.Agent.HostedAgent do
   defp channel do
     endpoint = Application.fetch_env!(:zebra, :chmura_endpoint)
 
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
+    {:ok, channel} = Zebra.Grpc.Connection.connect(endpoint)
     channel
   end
 

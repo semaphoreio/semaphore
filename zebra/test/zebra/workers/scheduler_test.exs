@@ -87,21 +87,19 @@ defmodule Zebra.Workers.SchedulerTest do
     alias Support.FakeServers.OrganizationApi, as: OrgApi
 
     GrpcMock.stub(OrgApi, :describe, fn _req, _ ->
-      InternalApi.Organization.DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        organization: InternalApi.Organization.Organization.new(org_username: "testing-org")
-      )
+      %InternalApi.Organization.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %InternalApi.Organization.Organization{org_username: "testing-org"}
+      }
     end)
 
     Mox.stub(Support.MockedProvider, :provide_machines, fn org_id, opts ->
       quota = org_quotas[org_id]
 
+      {:ok, machines} = Support.StubbedProvider.provide_machines(opts)
+
       machines =
-        Support.StubbedProvider.provide_machines(opts)
-        |> case do
-          {:ok, machines} -> machines
-        end
-        |> Enum.map(fn
+        Enum.map(machines, fn
           %FeatureProvider.Machine{type: "e1-standard-2"} = machine ->
             %{machine | quantity: quota[:e2]}
 

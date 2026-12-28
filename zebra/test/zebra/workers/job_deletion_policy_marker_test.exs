@@ -52,7 +52,7 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
           updated_at: older_created_at
         })
 
-      cutoff_timestamp = Timestamp.new(seconds: DateTime.to_unix(cutoff_date))
+      cutoff_timestamp = %Timestamp{seconds: DateTime.to_unix(cutoff_date)}
 
       message =
         %OrganizationPolicyApply{org_id: org_id, cutoff_date: cutoff_timestamp}
@@ -90,7 +90,7 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
       Application.put_env(:zebra, Worker, Keyword.put(original_config, :days, 3))
 
       cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second)
-      cutoff_timestamp = Timestamp.new(seconds: DateTime.to_unix(cutoff_date))
+      cutoff_timestamp = %Timestamp{seconds: DateTime.to_unix(cutoff_date)}
 
       message =
         %OrganizationPolicyApply{org_id: "", cutoff_date: cutoff_timestamp}
@@ -105,7 +105,7 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
       Application.put_env(:zebra, Worker, Keyword.put(original_config, :days, 3))
 
       cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second)
-      cutoff_timestamp = Timestamp.new(seconds: DateTime.to_unix(cutoff_date))
+      cutoff_timestamp = %Timestamp{seconds: DateTime.to_unix(cutoff_date)}
 
       message =
         %OrganizationPolicyApply{org_id: "invalid-uuid", cutoff_date: cutoff_timestamp}
@@ -135,7 +135,7 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
           updated_at: older_created_at
         })
 
-      cutoff_timestamp = Timestamp.new(seconds: DateTime.to_unix(cutoff_date))
+      cutoff_timestamp = %Timestamp{seconds: DateTime.to_unix(cutoff_date)}
 
       message =
         %OrganizationPolicyApply{org_id: org_id, cutoff_date: cutoff_timestamp}
@@ -169,7 +169,7 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
           updated_at: older_created_at
         })
 
-      cutoff_timestamp = Timestamp.new(seconds: DateTime.to_unix(cutoff_date))
+      cutoff_timestamp = %Timestamp{seconds: DateTime.to_unix(cutoff_date)}
 
       message =
         %OrganizationPolicyApply{org_id: org_id, cutoff_date: cutoff_timestamp}
@@ -203,7 +203,7 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
           updated_at: older_created_at
         })
 
-      cutoff_timestamp = Timestamp.new(seconds: DateTime.to_unix(cutoff_date))
+      cutoff_timestamp = %Timestamp{seconds: DateTime.to_unix(cutoff_date)}
 
       message =
         %OrganizationPolicyApply{org_id: org_id, cutoff_date: cutoff_timestamp}
@@ -237,7 +237,7 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
           updated_at: older_created_at
         })
 
-      cutoff_timestamp = Timestamp.new(seconds: DateTime.to_unix(cutoff_date))
+      cutoff_timestamp = %Timestamp{seconds: DateTime.to_unix(cutoff_date)}
 
       message =
         %OrganizationPolicyApply{org_id: org_id, cutoff_date: cutoff_timestamp}
@@ -271,7 +271,7 @@ defmodule Zebra.Workers.JobDeletionPolicyMarkerTest do
           updated_at: older_created_at
         })
 
-      cutoff_timestamp = Timestamp.new(seconds: DateTime.to_unix(cutoff_date))
+      cutoff_timestamp = %Timestamp{seconds: DateTime.to_unix(cutoff_date)}
 
       message =
         %OrganizationPolicyApply{org_id: org_id, cutoff_date: cutoff_timestamp}

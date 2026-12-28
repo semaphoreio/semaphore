@@ -8,13 +8,13 @@ defmodule Zebra.Workers.JobRequestFactory.SpecTest do
       envs =
         1..1000
         |> Enum.map(fn index ->
-          Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+          %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
             name: "A#{index}",
             value: "insane"
-          )
+          }
         end)
 
-      spec = Semaphore.Jobs.V1alpha.Job.Spec.new(env_vars: envs)
+      spec = %Semaphore.Jobs.V1alpha.Job.Spec{env_vars: envs}
 
       assert {
                :stop_job_processing,
@@ -24,14 +24,14 @@ defmodule Zebra.Workers.JobRequestFactory.SpecTest do
 
     test "when env vars count is not insane => encode env vars for agent" do
       spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           env_vars: [
-            Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+            %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
               name: "A1",
               value: "not-insane"
-            )
+            }
           ]
-        )
+        }
 
       assert {:ok,
               [
@@ -43,11 +43,11 @@ defmodule Zebra.Workers.JobRequestFactory.SpecTest do
   describe ".epilogue" do
     test "epilogue_always_commands are in the spec" do
       spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           epilogue_always_commands: [
             "echo hello"
           ]
-        )
+        }
 
       assert {:ok, epilogue} = Spec.epilogue(spec)
       assert epilogue.always_commands == [%{"directive" => "echo hello"}]
@@ -55,11 +55,11 @@ defmodule Zebra.Workers.JobRequestFactory.SpecTest do
 
     test "epilogue_always_commands are not in the spec" do
       spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           epilogue_commands: [
             "echo hello"
           ]
-        )
+        }
 
       assert {:ok, epilogue} = Spec.epilogue(spec)
       assert epilogue.always_commands == [%{"directive" => "echo hello"}]

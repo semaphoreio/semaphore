@@ -3,12 +3,13 @@ defmodule Zebra.Apis.InternalTaskApiTest do
 
   alias InternalApi.Task.TaskService.Stub, as: Stub
   alias Zebra.Apis.InternalTaskApi.Serializer
+  alias Zebra.Grpc.Messages
 
   @req_token Ecto.UUID.generate()
 
   describe ".schedule" do
     test "scheduling with zero jobs => invalid" do
-      req = InternalApi.Task.ScheduleRequest.new(jobs: [])
+      req = %InternalApi.Task.ScheduleRequest{jobs: []}
 
       assert {:error, e} = Stub.schedule(channel(), req)
       assert e == %GRPC.RPCError{message: "A task must have at least one job", status: 3}
@@ -59,7 +60,7 @@ defmodule Zebra.Apis.InternalTaskApiTest do
 
   describe ".describe" do
     test "task not found => returns GRPC :not_found" do
-      req = InternalApi.Task.DescribeRequest.new(task_id: Ecto.UUID.generate())
+      req = %InternalApi.Task.DescribeRequest{task_id: Ecto.UUID.generate()}
 
       assert {:error, e} = Stub.describe(channel(), req)
       assert e.status == GRPC.Status.not_found()
@@ -68,13 +69,13 @@ defmodule Zebra.Apis.InternalTaskApiTest do
     test "task found => returns serialized task" do
       task_id = schedule_task()
 
-      req = InternalApi.Task.DescribeRequest.new(task_id: task_id)
+      req = %InternalApi.Task.DescribeRequest{task_id: task_id}
 
       assert {:ok, reply} = Stub.describe(channel(), req)
 
       {:ok, task} = Zebra.Models.Task.find(task_id)
 
-      assert reply.task == Serializer.serialize(task)
+      assert reply.task == Messages.enums_to_numbers(Serializer.serialize(task))
     end
   end
 
@@ -87,16 +88,18 @@ defmodule Zebra.Apis.InternalTaskApiTest do
 
       assert {:ok, tasks} = Zebra.Models.Task.find_many(task_ids)
 
-      req = InternalApi.Task.DescribeManyRequest.new(task_ids: task_ids)
+      req = %InternalApi.Task.DescribeManyRequest{task_ids: task_ids}
 
       assert {:ok, reply} = Stub.describe_many(channel(), req)
-      assert reply.tasks == Serializer.serialize_many(tasks)
+
+      assert reply.tasks ==
+               Enum.map(Serializer.serialize_many(tasks), &Messages.enums_to_numbers/1)
     end
   end
 
   describe ".terminate" do
     test "task not found => returns GRCP :not_found" do
-      req = InternalApi.Task.TerminateRequest.new(task_id: Ecto.UUID.generate())
+      req = %InternalApi.Task.TerminateRequest{task_id: Ecto.UUID.generate()}
 
       assert {:error, e} = Stub.terminate(channel(), req)
       assert e.status == GRPC.Status.not_found()
@@ -105,16 +108,16 @@ defmodule Zebra.Apis.InternalTaskApiTest do
     test "task found => terminates task" do
       task_id = schedule_task()
 
-      req = InternalApi.Task.TerminateRequest.new(task_id: task_id)
+      req = %InternalApi.Task.TerminateRequest{task_id: task_id}
 
       assert {:ok, reply} = Stub.terminate(channel(), req)
-      assert reply == InternalApi.Task.TerminateResponse.new(message: "Terminated #{task_id}")
+      assert reply == %InternalApi.Task.TerminateResponse{message: "Terminated #{task_id}"}
     end
 
     test "requests async stop for all jobs" do
       task_id = schedule_task()
 
-      req = InternalApi.Task.TerminateRequest.new(task_id: task_id)
+      req = %InternalApi.Task.TerminateRequest{task_id: task_id}
 
       assert {:ok, _} = Stub.terminate(channel(), req)
 
@@ -136,13 +139,13 @@ defmodule Zebra.Apis.InternalTaskApiTest do
     test "repeated calls" do
       task_id = schedule_task()
 
-      req = InternalApi.Task.TerminateRequest.new(task_id: task_id)
+      req = %InternalApi.Task.TerminateRequest{task_id: task_id}
 
       assert {:ok, reply} = Stub.terminate(channel(), req)
-      assert reply == InternalApi.Task.TerminateResponse.new(message: "Terminated #{task_id}")
+      assert reply == %InternalApi.Task.TerminateResponse{message: "Terminated #{task_id}"}
 
       assert {:ok, reply} = Stub.terminate(channel(), req)
-      assert reply == InternalApi.Task.TerminateResponse.new(message: "Terminated #{task_id}")
+      assert reply == %InternalApi.Task.TerminateResponse{message: "Terminated #{task_id}"}
     end
   end
 
@@ -154,38 +157,37 @@ defmodule Zebra.Apis.InternalTaskApiTest do
     alias InternalApi.Task.ScheduleRequest, as: R
 
     agent =
-      R.Job.Agent.new(
-        machine:
-          R.Job.Agent.Machine.new(
-            type: "e1-standard-2",
-            os_image: "ubuntu1804"
-          ),
+      %R.Job.Agent{
+        machine: %R.Job.Agent.Machine{
+          type: "e1-standard-2",
+          os_image: "ubuntu1804"
+        },
         containers: [
-          R.Job.Agent.Container.new(
+          %R.Job.Agent.Container{
             name: "main",
             image: "postgres:9.6",
             env_vars: [
-              R.Job.EnvVar.new(name: "A", value: "B")
+              %R.Job.EnvVar{name: "A", value: "B"}
             ],
             secrets: [
-              R.Job.Secret.new(name: "A")
+              %R.Job.Secret{name: "A"}
             ]
-          )
+          }
         ],
         image_pull_secrets: [
-          R.Job.Agent.ImagePullSecret.new(name: "A")
+          %R.Job.Agent.ImagePullSecret{name: "A"}
         ]
-      )
+      }
 
     job1 =
-      R.Job.new(
+      %R.Job{
         name: "Papa",
         agent: agent,
         env_vars: [
-          R.Job.EnvVar.new(name: "A", value: "B")
+          %R.Job.EnvVar{name: "A", value: "B"}
         ],
         secrets: [
-          R.Job.Secret.new(name: "A")
+          %R.Job.Secret{name: "A"}
         ],
         prologue_commands: [
           "echo 'prologue'"
@@ -193,20 +195,20 @@ defmodule Zebra.Apis.InternalTaskApiTest do
         commands: [
           "echo 'cmd'"
         ],
-        epilogue_always_commands: [
+        epilogue_always_cmds: [
           "echo 'epilogue'"
         ]
-      )
+      }
 
     job2 =
-      R.Job.new(
+      %R.Job{
         name: "Papa2",
         agent: agent,
         env_vars: [
-          R.Job.EnvVar.new(name: "B", value: "C")
+          %R.Job.EnvVar{name: "B", value: "C"}
         ],
         secrets: [
-          R.Job.Secret.new(name: "koi")
+          %R.Job.Secret{name: "koi"}
         ],
         prologue_commands: [
           "echo 'prologue'"
@@ -214,12 +216,12 @@ defmodule Zebra.Apis.InternalTaskApiTest do
         commands: [
           "echo 'cmd'"
         ],
-        epilogue_always_commands: [
+        epilogue_always_cmds: [
           "echo 'epilogue'"
         ]
-      )
+      }
 
-    R.new(
+    %R{
       jobs: [job1, job2],
       request_token: token,
       ppl_id: Ecto.UUID.generate(),
@@ -228,11 +230,11 @@ defmodule Zebra.Apis.InternalTaskApiTest do
       project_id: Ecto.UUID.generate(),
       repository_id: Ecto.UUID.generate(),
       org_id: Ecto.UUID.generate()
-    )
+    }
   end
 
   def channel do
-    {:ok, c} = GRPC.Stub.connect("localhost:50051")
+    {:ok, c} = Zebra.Grpc.Connection.connect("localhost:50051")
 
     c
   end

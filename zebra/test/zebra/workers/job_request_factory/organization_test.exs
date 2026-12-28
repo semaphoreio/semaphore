@@ -8,18 +8,18 @@ defmodule Zebra.Workers.JobRequestFactory.OrganizationTest do
   describe ".find" do
     test "when describe org request succeeds => it constructs the org url variable" do
       GrpcMock.stub(Support.FakeServers.OrganizationApi, :describe, fn _, _ ->
-        status = InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+        status = %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
 
         organization =
-          InternalApi.Organization.Organization.new(
+          %InternalApi.Organization.Organization{
             org_username: "zebraz-org",
             org_id: @org_id
-          )
+          }
 
-        InternalApi.Organization.DescribeResponse.new(
+        %InternalApi.Organization.DescribeResponse{
           status: status,
           organization: organization
-        )
+        }
       end)
 
       {:ok, organization} = Organization.find(@org_id)
@@ -38,13 +38,12 @@ defmodule Zebra.Workers.JobRequestFactory.OrganizationTest do
 
     test "when describe org is not found => it returns an error tuple" do
       GrpcMock.stub(Support.FakeServers.OrganizationApi, :describe, fn _, _ ->
-        InternalApi.Organization.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(
-              code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM),
-              message: "Org not found"
-            )
-        )
+        %InternalApi.Organization.DescribeResponse{
+          status: %InternalApi.ResponseStatus{
+            code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM),
+            message: "Org not found"
+          }
+        }
       end)
 
       assert Organization.find(@org_id) ==

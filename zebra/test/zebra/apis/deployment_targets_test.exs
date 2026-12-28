@@ -27,9 +27,9 @@ defmodule Zebra.Apis.DeploymentTargetsTest do
 
   test "when job has deployment_target_id then check positive access from gofer" do
     GrpcMock.stub(Support.FakeServers.DeploymentTargetsApi, :verify, fn _, _ ->
-      InternalApi.Gofer.DeploymentTargets.VerifyResponse.new(
+      %InternalApi.Gofer.DeploymentTargets.VerifyResponse{
         status: InternalApi.Gofer.DeploymentTargets.VerifyResponse.Status.value(:ACCESS_GRANTED)
-      )
+      }
     end)
 
     mock_repo_proxy(:BRANCH, "master", "test-org/test-repo", "")
@@ -49,9 +49,9 @@ defmodule Zebra.Apis.DeploymentTargetsTest do
 
   test "when job has deployment_target_id then check negative access from gofer" do
     GrpcMock.stub(Support.FakeServers.DeploymentTargetsApi, :verify, fn _, _ ->
-      InternalApi.Gofer.DeploymentTargets.VerifyResponse.new(
+      %InternalApi.Gofer.DeploymentTargets.VerifyResponse{
         status: InternalApi.Gofer.DeploymentTargets.VerifyResponse.Status.value(:BANNED_SUBJECT)
-      )
+      }
     end)
 
     mock_repo_proxy(:BRANCH, "master", "test-org/test-repo", "")
@@ -95,15 +95,15 @@ defmodule Zebra.Apis.DeploymentTargetsTest do
   # Utility functions
   def mock_repo_proxy(hook_type, branch_name, repo_slug, pr_slug) do
     GrpcMock.stub(Support.FakeServers.RepoProxyApi, :describe, fn _, _ ->
-      status = InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+      status = %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
 
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           repo_slug: repo_slug,
           git_ref_type: InternalApi.RepoProxy.Hook.Type.value(hook_type),
           pr_slug: pr_slug,
           branch_name: branch_name
-        )
+        }
 
       %InternalApi.RepoProxy.DescribeResponse{status: status, hook: hook}
     end)

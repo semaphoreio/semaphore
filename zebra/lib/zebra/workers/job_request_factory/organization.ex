@@ -6,9 +6,9 @@ defmodule Zebra.Workers.JobRequestFactory.Organization do
       alias InternalApi.Organization.DescribeRequest, as: Request
       alias InternalApi.Organization.OrganizationService.Stub
 
-      with req <- Request.new(org_id: org_id),
+      with req <- %Request{org_id: org_id},
            {:ok, endpoint} <- Application.fetch_env(:zebra, :organization_api_endpoint),
-           {:ok, channel} <- GRPC.Stub.connect(endpoint),
+           {:ok, channel} <- Zebra.Grpc.Connection.connect(endpoint),
            {:ok, res} <- Stub.describe(channel, req, timeout: 30_000) do
         if res.status.code == 0 do
           {:ok, res.organization}

@@ -164,15 +164,14 @@ defmodule Zebra.Workers.TaskFinisher do
     {:ok, channel} = AMQP.Application.get_channel(:task_finisher)
 
     message =
-      InternalApi.Task.TaskFinished.encode(
-        InternalApi.Task.TaskFinished.new(
-          task_id: task.id,
-          timestamp:
-            Google.Protobuf.Timestamp.new(
-              seconds: task |> task_finished_timestamp() |> DateTime.to_unix()
-            )
-        )
-      )
+      %InternalApi.Task.TaskFinished{
+        task_id: task.id,
+        timestamp: %Google.Protobuf.Timestamp{
+          seconds: task |> task_finished_timestamp() |> DateTime.to_unix()
+        }
+      }
+      |> Zebra.Grpc.Messages.check!()
+      |> InternalApi.Task.TaskFinished.encode()
 
     Tackle.Exchange.create(channel, exchange_name)
     :ok = Tackle.Exchange.publish(channel, exchange_name, message, routing_key)

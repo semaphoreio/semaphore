@@ -1,7 +1,7 @@
 defmodule Zebra.Apis.InternalTaskApi do
   require Logger
 
-  use GRPC.Server, service: InternalApi.Task.TaskService.Service
+  use GRPC.Server, service: InternalApi.Task.TaskService.Service, codecs: [Zebra.Grpc.Messages]
   use Sentry.Grpc, service: InternalApi.Task.TaskService.Service
 
   alias Zebra.Apis.InternalTaskApi.Serializer
@@ -22,7 +22,7 @@ defmodule Zebra.Apis.InternalTaskApi do
       with :ok <- Zebra.Apis.InternalTaskApi.Schedule.validate(req),
            {:ok, task} <- Zebra.Apis.InternalTaskApi.Schedule.schedule(req) do
         observe("schedule.serialize_response", fn ->
-          InternalApi.Task.ScheduleResponse.new(task: Serializer.serialize(task))
+          %InternalApi.Task.ScheduleResponse{task: Serializer.serialize(task)}
         end)
       else
         {:error, :aborted} ->
@@ -38,7 +38,7 @@ defmodule Zebra.Apis.InternalTaskApi do
     observe("describe", fn ->
       case T.find_by_id_or_request_token(req.task_id) do
         {:ok, task} ->
-          DescribeResponse.new(task: Serializer.serialize(task))
+          %DescribeResponse{task: Serializer.serialize(task)}
 
         {:error, :not_found} ->
           raise GRPC.RPCError, status: :not_found
@@ -50,7 +50,7 @@ defmodule Zebra.Apis.InternalTaskApi do
     observe("describe_many", fn ->
       {:ok, tasks} = T.find_many_by_id_or_request_token(req.task_ids)
 
-      DescribeManyResponse.new(tasks: Serializer.serialize_many(tasks))
+      %DescribeManyResponse{tasks: Serializer.serialize_many(tasks)}
     end)
   end
 
@@ -64,7 +64,7 @@ defmodule Zebra.Apis.InternalTaskApi do
            :ok <- Zebra.Workers.JobStopper.request_stop_for_all_jobs_in_task_async(task) do
         Logger.info("Terminate: Task terminated #{req.task_id}")
 
-        TerminateResponse.new(message: "Terminated #{task.id}")
+        %TerminateResponse{message: "Terminated #{task.id}"}
       else
         {:error, :not_found} ->
           Logger.info("Terminate: Task not-found #{req.task_id}")

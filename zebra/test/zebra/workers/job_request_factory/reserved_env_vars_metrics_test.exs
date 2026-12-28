@@ -21,15 +21,15 @@ defmodule Zebra.Workers.JobRequestFactory.ReservedEnvVarsMetricsTest do
 
   test "counts reserved-name rejections once per source kind" do
     container =
-      Spec.Agent.Container.new(
+      %Spec.Agent.Container{
         name: "db",
         env_vars: [
-          Spec.EnvVar.new(name: "SEMAPHORE_JOB_ID", value: "x"),
-          Spec.EnvVar.new(name: "SEMAPHORE_JOB_NAME", value: "x")
+          %Spec.EnvVar{name: "SEMAPHORE_JOB_ID", value: "x"},
+          %Spec.EnvVar{name: "SEMAPHORE_JOB_NAME", value: "x"}
         ]
-      )
+      }
 
-    spec = Spec.new(agent: Spec.Agent.new(containers: [container]))
+    spec = %Spec{agent: %Spec.Agent{containers: [container]}}
 
     secrets = %{
       @no_secrets
@@ -59,7 +59,7 @@ defmodule Zebra.Workers.JobRequestFactory.ReservedEnvVarsMetricsTest do
         ReservedEnvVars.validate_spec(
           @job,
           :pipeline_job,
-          Spec.new(agent: Spec.Agent.new()),
+          %Spec{agent: %Spec.Agent{}},
           env_vars(["1ST"])
         )
 
@@ -77,7 +77,7 @@ defmodule Zebra.Workers.JobRequestFactory.ReservedEnvVarsMetricsTest do
       assert ReservedEnvVars.validate_spec(
                @job,
                :pipeline_job,
-               Spec.new(agent: Spec.Agent.new()),
+               %Spec{agent: %Spec.Agent{}},
                env_vars(["IGOR"])
              ) ==
                :ok

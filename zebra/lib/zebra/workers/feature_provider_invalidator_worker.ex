@@ -25,6 +25,8 @@ defmodule Zebra.FeatureProviderInvalidatorWorker do
       auto_delete: true,
       exclusive: true
     ],
+    # Not a literal: the check of it in the library would have a branch that nothing reaches
+    dead_letter_queue: Application.get_env(:zebra, :dead_letter_queue, true),
     connection_id: Zebra.FeatureProviderInvalidatorWorker
 
   def machines_changed(_message) do

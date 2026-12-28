@@ -6,8 +6,8 @@ defmodule Zebra.Grpc.HealthCheck.Test do
   alias Grpc.Health.V1.Health.Stub, as: Stub
 
   test "no workers are required => SERVING" do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
-    assert {:ok, res} = channel |> Stub.check(Request.new(service: "healthcheck"))
+    {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
+    assert {:ok, res} = channel |> Stub.check(%Request{service: "healthcheck"})
     assert res.status == Response.ServingStatus.value(:SERVING)
   end
 
@@ -18,8 +18,8 @@ defmodule Zebra.Grpc.HealthCheck.Test do
     end
 
     test "check => NOT_SERVING" do
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
-      assert {:ok, res} = channel |> Stub.check(Request.new(service: "healthcheck"))
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
+      assert {:ok, res} = channel |> Stub.check(%Request{service: "healthcheck"})
       assert res.status == Response.ServingStatus.value(:NOT_SERVING)
     end
   end
@@ -42,8 +42,8 @@ defmodule Zebra.Grpc.HealthCheck.Test do
     end
 
     test "check => SERVING" do
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
-      assert {:ok, res} = channel |> Stub.check(Request.new(service: "healthcheck"))
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
+      assert {:ok, res} = channel |> Stub.check(%Request{service: "healthcheck"})
       assert res.status == Response.ServingStatus.value(:SERVING)
     end
   end

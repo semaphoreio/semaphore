@@ -22,12 +22,12 @@ defmodule Zebra.Workers.JobRequestFactory.Cache do
 
   def find(cache_id, repo_proxy, org_id, job_type, project) do
     Watchman.benchmark("external.cachehub.describe", fn ->
-      req = Request.new(cache_id: cache_id)
+      req = %Request{cache_id: cache_id}
 
       with false <- skip_cache?(repo_proxy, org_id, job_type, project),
            {:ok, endpoint} <- Application.fetch_env(:zebra, :cachehub_api_endpoint),
-           {:ok, channel} <- GRPC.Stub.connect(endpoint),
-           {:ok, response} <- grpc_describe(channel, req) do
+           {:ok, channel} <- Zebra.Grpc.Connection.connect(endpoint),
+           {:ok, response} <- Stub.describe(channel, req, timeout: 30_000) do
         handle_describe_response(response, cache_id)
       else
         true ->
@@ -48,10 +48,6 @@ defmodule Zebra.Workers.JobRequestFactory.Cache do
       end
     end)
   end
-
-  defp grpc_describe(channel, req),
-    do: Stub.describe(channel, req, timeout: 30_000),
-    after: GRPC.Stub.disconnect(channel)
 
   defp handle_describe_response(response, cache_id) do
     ok_code = InternalApi.ResponseStatus.Code.value(:OK)

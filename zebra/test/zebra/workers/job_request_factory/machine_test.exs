@@ -5,14 +5,14 @@ defmodule Zebra.Workers.JobRequestFactory.MachineTest do
 
   setup do
     GrpcMock.stub(Support.FakeServers.SelfHosted, :list, fn _, _ ->
-      InternalApi.SelfHosted.ListResponse.new(
+      %InternalApi.SelfHosted.ListResponse{
         agent_types: [
-          InternalApi.SelfHosted.AgentType.new(
+          %InternalApi.SelfHosted.AgentType{
             organization_id: "9878dc83-oooo-4b67-a417-f31f2fa0f105",
             name: "s1-test-1"
-          )
+          }
         ]
-      )
+      }
     end)
 
     :ok

@@ -439,10 +439,10 @@ defmodule Zebra.Workers.Scheduler.SelectorTest do
     alias Support.FakeServers.OrganizationApi, as: OrgApi
 
     GrpcMock.stub(OrgApi, :describe, fn _, _ ->
-      InternalApi.Organization.DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        organization: InternalApi.Organization.Organization.new(org_username: name)
-      )
+      %InternalApi.Organization.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %InternalApi.Organization.Organization{org_username: name}
+      }
     end)
 
     alias Support.FakeServers.FeatureApi, as: Api
@@ -498,14 +498,13 @@ defmodule Zebra.Workers.Scheduler.SelectorTest do
     alias Support.FakeServers.OrganizationApi, as: OrgApi
 
     GrpcMock.stub(OrgApi, :describe, fn _, _ ->
-      InternalApi.Organization.DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        organization:
-          InternalApi.Organization.Organization.new(
-            org_username: "testing-org",
-            suspended: true
-          )
-      )
+      %InternalApi.Organization.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %InternalApi.Organization.Organization{
+          org_username: "testing-org",
+          suspended: true
+        }
+      }
     end)
   end
 

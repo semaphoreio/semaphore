@@ -26,22 +26,22 @@ defmodule Zebra.Apis.PublicJobApi.SerializerTest do
     assert hd(serialized_job.status.agent.ports).number == job.port
 
     assert serialized_job.spec.env_vars == [
-             Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+             %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
                name: "SEMAPHORE_WORKFLOW_ID",
                value: Factories.Job.workflow_id()
-             ),
-             Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+             },
+             %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
                name: "SEMAPHORE_WORKFLOW_TRIGGERED_BY_HOOK",
                value: "true"
-             ),
-             Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+             },
+             %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
                name: "SEMAPHORE_GIT_BRANCH",
                value: "master"
-             ),
-             Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+             },
+             %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
                name: "SEMAPHORE_GIT_SHA",
                value: "HEAD"
-             )
+             }
            ]
   end
 

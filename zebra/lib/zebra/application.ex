@@ -5,10 +5,31 @@ defmodule Zebra.Application do
 
   @grpc_port 50_051
 
+  # The server refuses requests of more than 4 MB by default
+  @max_body_size 16 * 1024 * 1024
+
+  alias Zebra.Grpc.{ErrorText, ExceptionLog}
   alias Zebra.Workers
 
   def start(_type, _args) do
-    {:ok, _} = Logger.add_backend(Sentry.LoggerBackend)
+    {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
+
+    # The reports of errors are the only reason for this backend
+    :ok =
+      :logger.add_handler_filter(
+        LoggerBackends,
+        :only_errors,
+        {&:logger_filters.level/2, {:stop, :lt, :error}}
+      )
+
+    # The gRPC client writes debug lines for every call, also for the ones that succeed
+    Logger.put_application_level(:grpc, :info)
+
+    # One failed call would write an error for each of its attempts to connect
+    Logger.put_module_level(GRPC.Client.Adapters.Mint.ConnectionProcess, :none)
+
+    ExceptionLog.attach()
+
     provider = Application.fetch_env!(:zebra, :feature_provider)
     FeatureProvider.init(provider)
 
@@ -31,16 +52,30 @@ defmodule Zebra.Application do
         ])
 
     grpc_enabled = grpc_services != [] && !IEx.started?()
-    grpc_options = {grpc_services, @grpc_port}
+
+    grpc_options = [
+      servers: grpc_services,
+      port: @grpc_port,
+      start_server: true,
+      max_body_size: @max_body_size,
+      adapter_opts: [
+        stream_handlers: [ErrorText, :grpc_stream_h],
+        max_concurrent_streams: :infinity,
+        # Each acceptor has its own group of connections, and a stop closes the groups one by one
+        num_acceptors: 1
+      ],
+      exception_log_filter: {ExceptionLog, :log_again?}
+    ]
 
     children =
       filter_enabled([
-        {Zebra.LegacyRepo, true},
-        {{GRPC.Server.Supervisor, grpc_options}, grpc_enabled},
+        {repo(), true},
         {provider, System.get_env("FEATURE_YAML_PATH") != nil},
         {Supervisor.child_spec({Cachex, :zebra_cache}, id: :zebra_cache), true},
         {Supervisor.child_spec({Cachex, :feature_provider_cache}, id: :feature_provider_cache),
-         true}
+         true},
+        # Last, so that the first calls find everything they need
+        {{GRPC.Server.Supervisor, grpc_options}, grpc_enabled}
       ])
 
     workers =
@@ -61,6 +96,16 @@ defmodule Zebra.Application do
     opts = [strategy: :one_for_one, name: Zebra.Supervisor, max_restarts: 1000]
     Supervisor.start_link(children, opts)
   end
+
+  # The backend would report its own failures again and again while the application stops
+  def prep_stop(state) do
+    LoggerBackends.remove(Sentry.LoggerBackend)
+    state
+  end
+
+  # The pool would close its connections one by one while the application stops. What still runs at
+  # that time must not meet a closing pool.
+  defp repo, do: Supervisor.child_spec({Zebra.LegacyRepo, []}, shutdown: :brutal_kill)
 
   def enabled?(env_var) do
     System.get_env(env_var) == "true" && !IEx.started?()

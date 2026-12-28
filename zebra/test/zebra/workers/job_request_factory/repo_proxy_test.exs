@@ -4,29 +4,29 @@ defmodule Zebra.Workers.JobRequestFactory.RepoProxyTest do
 
   alias Zebra.Workers.JobRequestFactory.RepoProxy
 
-  @hook InternalApi.RepoProxy.Hook.new(
-          hook_id: "",
-          head_commit_sha: "8d762d04c7c753c2181030a9385b496559e5a885",
-          commit_message: "",
-          commit_range: "123...456",
-          repo_host_url: "",
-          repo_host_username: "",
-          repo_host_email: "",
-          repo_host_avatar_url: "",
-          user_id: "",
-          semaphore_email: "",
-          repo_slug: "test-org/test-repo",
-          git_ref: "refs/heads/master",
-          git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:BRANCH),
-          pr_slug: "",
-          pr_name: "",
-          pr_number: "",
-          pr_sha: "",
-          tag_name: "",
-          branch_name: "master",
-          pr_mergeable: false,
-          pr_branch_name: ""
-        )
+  @hook %InternalApi.RepoProxy.Hook{
+    hook_id: "",
+    head_commit_sha: "8d762d04c7c753c2181030a9385b496559e5a885",
+    commit_message: "",
+    commit_range: "123...456",
+    repo_host_url: "",
+    repo_host_username: "",
+    repo_host_email: "",
+    repo_host_avatar_url: "",
+    user_id: "",
+    semaphore_email: "",
+    repo_slug: "test-org/test-repo",
+    git_ref: "refs/heads/master",
+    git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:BRANCH),
+    pr_slug: "",
+    pr_name: "",
+    pr_number: "",
+    pr_sha: "",
+    tag_name: "",
+    branch_name: "master",
+    pr_mergeable: false,
+    pr_branch_name: ""
+  }
 
   describe ".extract_hook_id" do
     test "when project_debug_job => returns nil" do
@@ -120,7 +120,7 @@ defmodule Zebra.Workers.JobRequestFactory.RepoProxyTest do
 
       GrpcMock.stub(Support.FakeServers.RepoProxyApi, :describe, fn _, _ ->
         status =
-          InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM))
+          %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)}
 
         %InternalApi.RepoProxy.DescribeResponse{status: status, hook: nil}
       end)
@@ -133,7 +133,7 @@ defmodule Zebra.Workers.JobRequestFactory.RepoProxyTest do
       {:ok, _} = Support.Factories.Job.create(:pending, %{build_id: task.id})
 
       GrpcMock.stub(Support.FakeServers.RepoProxyApi, :describe, fn _, _ ->
-        status = InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+        status = %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
 
         %InternalApi.RepoProxy.DescribeResponse{status: status, hook: @hook}
       end)

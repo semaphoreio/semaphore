@@ -7,10 +7,10 @@ defmodule Zebra.Workers.JobRequestFactory.Loghub2 do
       alias InternalApi.Loghub2.TokenType
       alias InternalApi.Loghub2.Loghub2.Stub
 
-      req = Request.new(job_id: job_id, type: TokenType.value(:PUSH))
+      req = %Request{job_id: job_id, type: TokenType.value(:PUSH)}
 
       with {:ok, endpoint} <- Application.fetch_env(:zebra, :loghub2_api_endpoint),
-           {:ok, channel} <- GRPC.Stub.connect(endpoint),
+           {:ok, channel} <- Zebra.Grpc.Connection.connect(endpoint),
            {:ok, res} <- Stub.generate_token(channel, req, timeout: 30_000) do
         {:ok, res.token}
       else

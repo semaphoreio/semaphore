@@ -1,5 +1,6 @@
 defmodule Zebra.Apis.DeploymentTargets do
   alias InternalApi.Gofer.DeploymentTargets, as: API
+  alias Zebra.Grpc.Messages
   alias Zebra.Models.Job
   alias Zebra.Workers.JobRequestFactory.RepoProxy
   require Logger
@@ -20,7 +21,7 @@ defmodule Zebra.Apis.DeploymentTargets do
     with {:ok, hook_id} <- RepoProxy.extract_hook_id(job, job_type),
          find_repo_proxy <- Task.async(fn -> RepoProxy.find(hook_id) end),
          {:ok, repo_proxy} <- Task.await(find_repo_proxy) do
-      git_ref_type = InternalApi.RepoProxy.Hook.Type.key(repo_proxy.git_ref_type)
+      git_ref_type = Messages.name!(InternalApi.RepoProxy.Hook.Type, repo_proxy.git_ref_type)
       git_ref_label = git_ref_label(git_ref_type, repo_proxy)
 
       case verify_dt_access(target_id, user_id, git_ref_type, git_ref_label) do
@@ -46,9 +47,10 @@ defmodule Zebra.Apis.DeploymentTargets do
       request = form_request(target_id, user_id, git_ref_type, git_ref_label)
 
       with {:ok, endpoint} <- Application.fetch_env(:zebra, @endpoint_name),
-           {:ok, channel} <- GRPC.Stub.connect(endpoint),
-           {:ok, response} <- grpc_send(channel, request) do
-        {:ok, API.VerifyResponse.Status.key(response.status)}
+           {:ok, channel} <- Zebra.Grpc.Connection.connect(endpoint),
+           {:ok, response} <-
+             API.DeploymentTargets.Stub.verify(channel, request, timeout: @timeout) do
+        {:ok, Messages.name!(API.VerifyResponse.Status, response.status)}
       else
         e ->
           Logger.warning(
@@ -60,20 +62,16 @@ defmodule Zebra.Apis.DeploymentTargets do
     end)
   end
 
-  defp grpc_send(channel, request),
-    do: API.DeploymentTargets.Stub.verify(channel, request, timeout: @timeout),
-    after: GRPC.Stub.disconnect(channel)
-
   defp form_request(target_id, user_id, git_ref_type, git_ref_label) do
     alias API.VerifyRequest.GitRefType
     git_ref_type = GitRefType.value(git_ref_type)
 
-    API.VerifyRequest.new(
+    %API.VerifyRequest{
       target_id: target_id,
       triggerer: user_id,
       git_ref_type: git_ref_type,
       git_ref_label: git_ref_label
-    )
+    }
   end
 
   defp git_ref_label(:BRANCH, %{branch_name: branch_name}), do: branch_name

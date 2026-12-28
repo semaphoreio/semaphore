@@ -54,10 +54,10 @@ defmodule Zebra.Workers.JobRequestFactory.RepoProxy do
     hook_id = key |> String.replace_prefix("repo_proxy-", "")
 
     Watchman.benchmark("zebra.external.repo_proxy.describe", fn ->
-      req = Request.new(hook_id: hook_id)
+      req = %Request{hook_id: hook_id}
 
       with {:ok, endpoint} <- Application.fetch_env(:zebra, :repo_proxy_api_endpoint),
-           {:ok, channel} <- GRPC.Stub.connect(endpoint),
+           {:ok, channel} <- Zebra.Grpc.Connection.connect(endpoint),
            {:ok, res} <- Stub.describe(channel, req, timeout: 30_000) do
         if res.status.code == 0 do
           {:commit, res.hook}

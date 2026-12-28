@@ -21,7 +21,7 @@ defmodule Zebra.Apis.PublicJobApi.Getter do
     alias Semaphore.Jobs.V1alpha.JobDebugSSHKey
 
     if Job.started?(job) do
-      JobDebugSSHKey.new(key: job.private_ssh_key)
+      %JobDebugSSHKey{key: job.private_ssh_key}
     else
       msg = "Job's debug SSH is only available while the job is running"
       raise GRPC.RPCError, status: :failed_precondition, message: msg

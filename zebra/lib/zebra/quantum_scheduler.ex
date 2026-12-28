@@ -1,3 +1,3 @@
 defmodule Zebra.QuantumScheduler do
-  use Quantum.Scheduler, otp_app: :zebra
+  use Quantum, otp_app: :zebra
 end

@@ -41,7 +41,7 @@ defmodule Zebra.Apis.InternalTaskApi.Serializer do
       )
     )
     |> Zebra.Apis.Utils.remove_nils_from_keywordlist()
-    |> InternalApi.Task.Task.new()
+    |> then(&struct(InternalApi.Task.Task, &1))
   end
 
   def task_finished_at(task) do
@@ -78,7 +78,7 @@ defmodule Zebra.Apis.InternalTaskApi.Serializer do
       )
     )
     |> Zebra.Apis.Utils.remove_nils_from_keywordlist()
-    |> InternalApi.Task.Task.Job.new()
+    |> then(&struct(InternalApi.Task.Task.Job, &1))
   end
 
   @spec serialize_task_state(Zebra.Models.Task.t()) :: InternalApi.Task.Task.State.t()

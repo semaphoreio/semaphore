@@ -9,16 +9,15 @@ config :zebra,
 config :zebra, Zebra.LegacyRepo,
   migration_primary_key: [id: :uuid, type: :binary_id]
 
-config :grpc, start_server: true
-
 # Configures Elixir's Logger
-config :logger, :console,
-  level: :info,
-  truncate: 16096,
+config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
-  metadata: [:module, :job_id],
-  handle_otp_reports: true,
-  handle_sasl_reports: true
+  metadata: [:module, :job_id]
+
+# By default, lines above 500 per second are dropped, and more than 200 that wait to be written
+config :logger, :default_handler,
+  level: :info,
+  config: [burst_limit_enable: false, drop_mode_qlen: 5_000, flush_qlen: 10_000]
 
 config :zebra, Zebra.Workers.TaskFinisher, timeout: 10_000
 config :zebra, Zebra.Workers.Dispatcher, timeout: 1_000

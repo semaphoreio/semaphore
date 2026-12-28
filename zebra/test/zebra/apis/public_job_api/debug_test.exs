@@ -27,34 +27,31 @@ defmodule Zebra.Apis.PublicJobApi.DebugTest do
                machine_os_image: job.machine_os_image,
                execution_time_limit: 3600,
                name: "Debug Session for Job #{job.id}",
-               spec:
-                 Semaphore.Jobs.V1alpha.Job.Spec.new(
-                   agent:
-                     Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-                       machine:
-                         Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                           os_image: "ubuntu1804",
-                           type: "e1-standard-2"
-                         )
-                     ),
-                   commands: ["sleep 3600"],
-                   files: [
-                     Semaphore.Jobs.V1alpha.Job.Spec.File.new(
-                       content: "CgoK",
-                       path: "commands.sh"
-                     )
-                   ],
-                   env_vars: [
-                     Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
-                       name: "SEMAPHORE_WORKFLOW_ID",
-                       value: Factories.Job.workflow_id()
-                     ),
-                     Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
-                       name: "SEMAPHORE_WORKFLOW_TRIGGERED_BY_HOOK",
-                       value: "true"
-                     )
-                   ]
-                 ),
+               spec: %Semaphore.Jobs.V1alpha.Job.Spec{
+                 agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+                   machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+                     os_image: "ubuntu1804",
+                     type: "e1-standard-2"
+                   }
+                 },
+                 commands: ["sleep 3600"],
+                 files: [
+                   %Semaphore.Jobs.V1alpha.Job.Spec.File{
+                     content: "CgoK",
+                     path: "commands.sh"
+                   }
+                 ],
+                 env_vars: [
+                   %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
+                     name: "SEMAPHORE_WORKFLOW_ID",
+                     value: Factories.Job.workflow_id()
+                   },
+                   %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
+                     name: "SEMAPHORE_WORKFLOW_TRIGGERED_BY_HOOK",
+                     value: "true"
+                   }
+                 ]
+               },
                deployment_target_id: deployment_target_id
              ]
     end

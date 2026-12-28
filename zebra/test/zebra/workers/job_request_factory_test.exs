@@ -94,56 +94,54 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
       key = "--BEGIN....lalalala..private_key...END---"
 
       repository =
-        InternalApi.Repository.Repository.new(
+        %InternalApi.Repository.Repository{
           name: "zebra",
           url: "git@github.com:/test-org/test-repo.git",
           provider: "github"
-        )
+        }
 
-      InternalApi.Repository.DescribeResponse.new(repository: repository, private_ssh_key: key)
+      %InternalApi.Repository.DescribeResponse{repository: repository, private_ssh_key: key}
     end)
 
     GrpcMock.stub(Support.FakeServers.ProjecthubApi, :describe, fn _, _ ->
       alias InternalApi.Projecthub.ResponseMeta
       alias InternalApi.Projecthub.Project
-      meta = ResponseMeta.new(status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK)))
+      meta = %ResponseMeta{status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}}
 
       project =
-        Project.new(
-          metadata: Project.Metadata.new(name: "zebra"),
-          spec:
-            Project.Spec.new(
-              repository:
-                Project.Spec.Repository.new(url: "git@github.com:/test-org/test-repo.git"),
-              cache_id: @cache_id,
-              artifact_store_id: Ecto.UUID.generate()
-            )
+        %Project{
+          metadata: %Project.Metadata{name: "zebra"},
+          spec: %Project.Spec{
+            repository: %Project.Spec.Repository{url: "git@github.com:/test-org/test-repo.git"},
+            cache_id: @cache_id,
+            artifact_store_id: Ecto.UUID.generate()
+          }
           # private_git_key: "--BEGIN....lalalala..private_key...END---",
-        )
+        }
 
-      InternalApi.Projecthub.DescribeResponse.new(metadata: meta, project: project)
+      %InternalApi.Projecthub.DescribeResponse{metadata: meta, project: project}
     end)
 
     GrpcMock.stub(Support.FakeServers.Loghub2Api, :generate_token, fn _, _ ->
-      InternalApi.Loghub2.GenerateTokenResponse.new(
+      %InternalApi.Loghub2.GenerateTokenResponse{
         token: "very-sensitive-jwt-token",
         type: InternalApi.Loghub2.TokenType.value(:PUSH)
-      )
+      }
     end)
 
     GrpcMock.stub(Support.FakeServers.OrganizationApi, :describe, fn _, _ ->
-      status = InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+      status = %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
 
       organization =
-        InternalApi.Organization.Organization.new(
+        %InternalApi.Organization.Organization{
           org_username: "zebraz-org",
           org_id: "9878dc83-oooo-4b67-a417-f31f2fa0f105"
-        )
+        }
 
-      InternalApi.Organization.DescribeResponse.new(
+      %InternalApi.Organization.DescribeResponse{
         status: status,
         organization: organization
-      )
+      }
     end)
 
     GrpcMock.stub(Support.FakeServers.ArtifactApi, :generate_token, fn _, _ ->
@@ -153,63 +151,62 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
     end)
 
     GrpcMock.stub(Support.FakeServers.CacheApi, :describe, fn req, _ ->
-      InternalApi.Cache.DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        cache:
-          InternalApi.Cache.Cache.new(
-            id: req.cache_id,
-            credential: "--BEGIN....lalalala...cache_key...END---",
-            url: "localhost:29920"
-          )
-      )
+      %InternalApi.Cache.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        cache: %InternalApi.Cache.Cache{
+          id: req.cache_id,
+          credential: "--BEGIN....lalalala...cache_key...END---",
+          url: "localhost:29920"
+        }
+      }
     end)
 
     GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn req, _ ->
       if req.checkout_metadata do
-        InternalApi.Secrethub.CheckoutManyResponse.new(
+        %InternalApi.Secrethub.CheckoutManyResponse{
           secrets: [
-            InternalApi.Secrethub.Secret.new(
-              metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "aws-secrets"),
-              data:
-                InternalApi.Secrethub.Secret.Data.new(
-                  env_vars: [
-                    InternalApi.Secrethub.Secret.EnvVar.new(name: "A", value: "B"),
-                    InternalApi.Secrethub.Secret.EnvVar.new(name: "T", value: "C")
-                  ],
-                  files: [
-                    InternalApi.Secrethub.Secret.File.new(
-                      path: "/home/a/b",
-                      content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
-                    )
-                  ]
-                )
-            )
+            %InternalApi.Secrethub.Secret{
+              metadata: %InternalApi.Secrethub.Secret.Metadata{name: "aws-secrets"},
+              data: %InternalApi.Secrethub.Secret.Data{
+                env_vars: [
+                  %InternalApi.Secrethub.Secret.EnvVar{name: "A", value: "B"},
+                  %InternalApi.Secrethub.Secret.EnvVar{name: "T", value: "C"}
+                ],
+                files: [
+                  %InternalApi.Secrethub.Secret.File{
+                    path: "/home/a/b",
+                    content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
+                  }
+                ]
+              }
+            }
           ]
-        )
+        }
       else
         alias InternalApi.Secrethub.ResponseMeta
 
-        InternalApi.Secrethub.CheckoutManyResponse.new(
+        %InternalApi.Secrethub.CheckoutManyResponse{
           metadata:
-            ResponseMeta.new(
-              ResponseMeta.Status.new(
+            struct(
+              ResponseMeta,
+              struct(ResponseMeta.Status,
                 code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
                 message: "checkout_metadata is required"
               )
             )
-        )
+        }
       end
     end)
 
     GrpcMock.stub(Support.FakeServers.SecretsApi, :generate_open_id_connect_token, fn _, _ ->
-      InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse.new(token: @oidc_token_value)
+      %InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse{token: @oidc_token_value}
     end)
 
     GrpcMock.stub(Support.FakeServers.RepoProxyApi, :describe, fn _, _ ->
-      status = InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+      status = %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
 
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           hook_id: "",
           head_commit_sha: "8d762d04c7c753c2181030a9385b496559e5a885",
           commit_message: "",
@@ -231,20 +228,20 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
           tag_name: "",
           branch_name: "master",
           pr_branch_name: ""
-        )
+        }
 
       %InternalApi.RepoProxy.DescribeResponse{status: status, hook: hook}
     end)
 
     GrpcMock.stub(Support.FakeServers.SelfHosted, :list, fn _, _ ->
-      InternalApi.SelfHosted.ListResponse.new(
+      %InternalApi.SelfHosted.ListResponse{
         agent_types: [
-          InternalApi.SelfHosted.AgentType.new(
+          %InternalApi.SelfHosted.AgentType{
             organization_id: "9878dc83-oooo-4b67-a417-f31f2fa0f105",
             name: "s1-test-1"
-          )
+          }
         ]
-      )
+      }
     end)
 
     :ok
@@ -1277,11 +1274,11 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
       alias InternalApi.Projecthub.ResponseMeta
 
       meta =
-        ResponseMeta.new(
-          status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:FAILED_PRECONDITION))
-        )
+        %ResponseMeta{
+          status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:FAILED_PRECONDITION)}
+        }
 
-      InternalApi.Projecthub.DescribeResponse.new(metadata: meta)
+      %InternalApi.Projecthub.DescribeResponse{metadata: meta}
     end)
 
     assert {:ok, job} = Worker.process(job)
@@ -1393,7 +1390,7 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
 
     GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn req, _ ->
       send(test_pid, {:deployment_target_id, req.deployment_target_id})
-      InternalApi.Secrethub.CheckoutManyResponse.new(secrets: [])
+      %InternalApi.Secrethub.CheckoutManyResponse{secrets: []}
     end)
 
     {:ok, task} = Support.Factories.Task.create()
@@ -1412,7 +1409,7 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
 
   test "when we can't find a secret => force fails the job" do
     GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn _, _ ->
-      InternalApi.Secrethub.CheckoutManyResponse.new(secrets: [])
+      %InternalApi.Secrethub.CheckoutManyResponse{secrets: []}
     end)
 
     {:ok, task} = Support.Factories.Task.create()
@@ -1427,22 +1424,21 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
 
   test "when a secret sets a reserved env var => force fails the job" do
     GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn _, _ ->
-      InternalApi.Secrethub.CheckoutManyResponse.new(
+      %InternalApi.Secrethub.CheckoutManyResponse{
         secrets: [
-          InternalApi.Secrethub.Secret.new(
-            metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "aws-secrets"),
-            data:
-              InternalApi.Secrethub.Secret.Data.new(
-                env_vars: [
-                  InternalApi.Secrethub.Secret.EnvVar.new(
-                    name: "SEMAPHORE_GIT_BRANCH",
-                    value: "main"
-                  )
-                ]
-              )
-          )
+          %InternalApi.Secrethub.Secret{
+            metadata: %InternalApi.Secrethub.Secret.Metadata{name: "aws-secrets"},
+            data: %InternalApi.Secrethub.Secret.Data{
+              env_vars: [
+                %InternalApi.Secrethub.Secret.EnvVar{
+                  name: "SEMAPHORE_GIT_BRANCH",
+                  value: "main"
+                }
+              ]
+            }
+          }
         ]
-      )
+      }
     end)
 
     {:ok, task} = Support.Factories.Task.create()
@@ -1463,7 +1459,7 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
 
     GrpcMock.stub(Support.FakeServers.SecretsApi, :generate_open_id_connect_token, fn _, _ ->
       send(test_pid, :oidc_token_generated)
-      InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse.new(token: @oidc_token_value)
+      %InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse{token: @oidc_token_value}
     end)
 
     spec =
@@ -1495,7 +1491,7 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
 
     GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn _, _ ->
       send(test_pid, :secrets_checked_out)
-      InternalApi.Secrethub.CheckoutManyResponse.new(secrets: [])
+      %InternalApi.Secrethub.CheckoutManyResponse{secrets: []}
     end)
 
     GrpcMock.stub(Support.FakeServers.ArtifactApi, :generate_token, fn _, _ ->
@@ -1506,10 +1502,10 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
     GrpcMock.stub(Support.FakeServers.Loghub2Api, :generate_token, fn _, _ ->
       send(test_pid, :loghub2_token_generated)
 
-      InternalApi.Loghub2.GenerateTokenResponse.new(
+      %InternalApi.Loghub2.GenerateTokenResponse{
         token: "very-sensitive-jwt-token",
         type: InternalApi.Loghub2.TokenType.value(:PUSH)
-      )
+      }
     end)
 
     spec =
@@ -1628,22 +1624,21 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
 
   test "when an image pull secret sets a reserved env var => force fails the job" do
     GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn _, _ ->
-      InternalApi.Secrethub.CheckoutManyResponse.new(
+      %InternalApi.Secrethub.CheckoutManyResponse{
         secrets: [
-          InternalApi.Secrethub.Secret.new(
-            metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "registry"),
-            data:
-              InternalApi.Secrethub.Secret.Data.new(
-                env_vars: [
-                  InternalApi.Secrethub.Secret.EnvVar.new(
-                    name: "SEMAPHORE_OIDC_TOKEN",
-                    value: "x"
-                  )
-                ]
-              )
-          )
+          %InternalApi.Secrethub.Secret{
+            metadata: %InternalApi.Secrethub.Secret.Metadata{name: "registry"},
+            data: %InternalApi.Secrethub.Secret.Data{
+              env_vars: [
+                %InternalApi.Secrethub.Secret.EnvVar{
+                  name: "SEMAPHORE_OIDC_TOKEN",
+                  value: "x"
+                }
+              ]
+            }
+          }
         ]
-      )
+      }
     end)
 
     spec =
@@ -1707,19 +1702,18 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
 
   test "when a container secret sets a reserved env var => force fails the job" do
     GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn _, _ ->
-      InternalApi.Secrethub.CheckoutManyResponse.new(
+      %InternalApi.Secrethub.CheckoutManyResponse{
         secrets: [
-          InternalApi.Secrethub.Secret.new(
-            metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "db-secrets"),
-            data:
-              InternalApi.Secrethub.Secret.Data.new(
-                env_vars: [
-                  InternalApi.Secrethub.Secret.EnvVar.new(name: "SEMAPHORE_JOB_ID", value: "x")
-                ]
-              )
-          )
+          %InternalApi.Secrethub.Secret{
+            metadata: %InternalApi.Secrethub.Secret.Metadata{name: "db-secrets"},
+            data: %InternalApi.Secrethub.Secret.Data{
+              env_vars: [
+                %InternalApi.Secrethub.Secret.EnvVar{name: "SEMAPHORE_JOB_ID", value: "x"}
+              ]
+            }
+          }
         ]
-      )
+      }
     end)
 
     spec =
@@ -1834,13 +1828,12 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
 
   test "when the organization doesn't exist => doesn't process the job" do
     GrpcMock.stub(Support.FakeServers.OrganizationApi, :describe, fn _, _ ->
-      InternalApi.Organization.DescribeResponse.new(
-        status:
-          InternalApi.ResponseStatus.new(
-            code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM),
-            message: "Org not found"
-          )
-      )
+      %InternalApi.Organization.DescribeResponse{
+        status: %InternalApi.ResponseStatus{
+          code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM),
+          message: "Org not found"
+        }
+      }
     end)
 
     {:ok, task} = Support.Factories.Task.create()
@@ -1880,10 +1873,10 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
 
   test "when the cache key is invalid => don't include it" do
     GrpcMock.stub(Support.FakeServers.CacheApi, :describe, fn _, _ ->
-      InternalApi.Cache.DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        cache: InternalApi.Cache.Cache.new(credential: " ")
-      )
+      %InternalApi.Cache.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        cache: %InternalApi.Cache.Cache{credential: " "}
+      }
     end)
 
     {:ok, task} = Support.Factories.Task.create()
@@ -1904,10 +1897,10 @@ defmodule Zebra.Workers.JobRequestFactoryTest do
 
   test "when cache env vars dropped despite project having cache_id => logs warning at factory level" do
     GrpcMock.stub(Support.FakeServers.CacheApi, :describe, fn _, _ ->
-      InternalApi.Cache.DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        cache: InternalApi.Cache.Cache.new(credential: " ")
-      )
+      %InternalApi.Cache.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        cache: %InternalApi.Cache.Cache{credential: " "}
+      }
     end)
 
     {:ok, task} = Support.Factories.Task.create()

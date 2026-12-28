@@ -1,6 +1,7 @@
 defmodule Zebra.Models.Task do
   use Ecto.Schema
-  import Ecto.Changeset
+  import Ecto.Changeset, except: [cast: 3, validate_required: 2]
+  import Zebra.Models.Changeset
 
   require Ecto.Query
   alias Ecto.Query, as: Q

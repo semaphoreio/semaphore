@@ -724,29 +724,28 @@ defmodule Zebra.Workers.JobRequestFactory.JobRequestTest do
     ]
 
     agent =
-      Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-        machine:
-          Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-            type: "e1-standard-2",
-            os_image: "ubuntu1804"
-          ),
+      %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+        machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+          type: "e1-standard-2",
+          os_image: "ubuntu1804"
+        },
         containers: [
-          Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
+          %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
             name: "main",
             command: "psql --serve",
             image: "postgres:9.6",
             env_vars: [
-              Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(name: "A", value: "B")
+              %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{name: "A", value: "B"}
             ],
             secrets: [
-              Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "A")
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "A"}
             ]
-          )
+          }
         ],
         image_pull_secrets: [
-          Semaphore.Jobs.V1alpha.Job.Spec.Agent.ImagePullSecret.new(name: "A")
+          %Semaphore.Jobs.V1alpha.Job.Spec.Agent.ImagePullSecret{name: "A"}
         ]
-      )
+      }
 
     all_secrets = %Zebra.Workers.JobRequestFactory.Secrets{
       image_pull_secrets: [

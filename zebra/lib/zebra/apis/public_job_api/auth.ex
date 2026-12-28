@@ -6,8 +6,8 @@ defmodule Zebra.Apis.PublicJobApi.Auth do
     endpoint = Application.fetch_env!(:zebra, :rbac_endpoint)
     timeout = Application.fetch_env!(:zebra, :rbac_timeout)
 
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
-    req = InternalApi.RBAC.ListAccessibleProjectsRequest.new(user_id: user_id, org_id: org_id)
+    {:ok, channel} = Zebra.Grpc.Connection.connect(endpoint)
+    req = %InternalApi.RBAC.ListAccessibleProjectsRequest{user_id: user_id, org_id: org_id}
 
     case Stub.list_accessible_projects(channel, req, timeout: timeout) do
       {:ok, resp} ->
@@ -24,14 +24,14 @@ defmodule Zebra.Apis.PublicJobApi.Auth do
     endpoint = Application.fetch_env!(:zebra, :rbac_endpoint)
     timeout = Application.fetch_env!(:zebra, :rbac_timeout)
 
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
+    {:ok, channel} = Zebra.Grpc.Connection.connect(endpoint)
 
     req =
-      InternalApi.RBAC.ListUserPermissionsRequest.new(
+      %InternalApi.RBAC.ListUserPermissionsRequest{
         org_id: org_id,
         user_id: user_id,
         project_id: project_id
-      )
+      }
 
     case Stub.list_user_permissions(channel, req, timeout: timeout) do
       {:ok, resp} ->

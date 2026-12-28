@@ -11,7 +11,7 @@ defmodule Zebra.Workers.JobRequestFactory.ReservedEnvVarsTest do
   @no_secrets %Secrets{job_secrets: [], image_pull_secrets: [], container_secrets: []}
 
   defp spec(containers \\ []) do
-    Spec.new(agent: Spec.Agent.new(containers: containers))
+    %Spec{agent: %Spec.Agent{containers: containers}}
   end
 
   defp env_vars(names), do: Enum.map(names, &JobRequest.env_var(&1, "value"))
@@ -179,10 +179,10 @@ defmodule Zebra.Workers.JobRequestFactory.ReservedEnvVarsTest do
 
     test "accepts dotted names in service container env_vars" do
       container =
-        Spec.Agent.Container.new(
+        %Spec.Agent.Container{
           name: "es",
-          env_vars: [Spec.EnvVar.new(name: "discovery.type", value: "single-node")]
-        )
+          env_vars: [%Spec.EnvVar{name: "discovery.type", value: "single-node"}]
+        }
 
       assert validate(:pipeline_job, [], spec: spec([container])) == :ok
     end
@@ -195,10 +195,10 @@ defmodule Zebra.Workers.JobRequestFactory.ReservedEnvVarsTest do
 
     test "rejects container env var names that would break the compose file" do
       container =
-        Spec.Agent.Container.new(
+        %Spec.Agent.Container{
           name: "es",
-          env_vars: [Spec.EnvVar.new(name: "a=b", value: "x")]
-        )
+          env_vars: [%Spec.EnvVar{name: "a=b", value: "x"}]
+        }
 
       assert validate(:pipeline_job, [], spec: spec([container])) ==
                {:stop_job_processing,
@@ -209,10 +209,10 @@ defmodule Zebra.Workers.JobRequestFactory.ReservedEnvVarsTest do
       secrets = %{@no_secrets | job_secrets: [secret("deploy", ["BAD NAME"])]}
 
       container =
-        Spec.Agent.Container.new(
+        %Spec.Agent.Container{
           name: "main",
-          env_vars: [Spec.EnvVar.new(name: "1ST", value: "x")]
-        )
+          env_vars: [%Spec.EnvVar{name: "1ST", value: "x"}]
+        }
 
       assert validate(:pipeline_job, [], secrets: secrets, spec: spec([container])) ==
                {:stop_job_processing,
@@ -405,10 +405,10 @@ defmodule Zebra.Workers.JobRequestFactory.ReservedEnvVarsTest do
 
     test "rejects a reserved name in container env_vars" do
       container =
-        Spec.Agent.Container.new(
+        %Spec.Agent.Container{
           name: "main",
-          env_vars: [Spec.EnvVar.new(name: "SEMAPHORE_WORKFLOW_TRIGGERED_BY", value: "nobody")]
-        )
+          env_vars: [%Spec.EnvVar{name: "SEMAPHORE_WORKFLOW_TRIGGERED_BY", value: "nobody"}]
+        }
 
       assert validate(:pipeline_job, [], spec: spec([container])) ==
                {:stop_job_processing,
@@ -442,7 +442,7 @@ defmodule Zebra.Workers.JobRequestFactory.ReservedEnvVarsTest do
       secrets = %{@no_secrets | job_secrets: [secret("deploy", ["A", "SEMAPHORE_CACHE_URL"])]}
 
       container =
-        Spec.Agent.Container.new(name: "db", env_vars: [Spec.EnvVar.new(name: "PG", value: "1")])
+        %Spec.Agent.Container{name: "db", env_vars: [%Spec.EnvVar{name: "PG", value: "1"}]}
 
       assert validate(:pipeline_job, [], secrets: secrets, spec: spec([container])) == :ok
     end
@@ -451,10 +451,10 @@ defmodule Zebra.Workers.JobRequestFactory.ReservedEnvVarsTest do
   describe "validate_spec/4 and validate_secrets/2" do
     test "validate_spec/4 rejects spec and container names" do
       container =
-        Spec.Agent.Container.new(
+        %Spec.Agent.Container{
           name: "db",
-          env_vars: [Spec.EnvVar.new(name: "SEMAPHORE_JOB_ID", value: "x")]
-        )
+          env_vars: [%Spec.EnvVar{name: "SEMAPHORE_JOB_ID", value: "x"}]
+        }
 
       assert ReservedEnvVars.validate_spec(
                @job,
@@ -550,10 +550,10 @@ defmodule Zebra.Workers.JobRequestFactory.ReservedEnvVarsTest do
       zwj_family = String.duplicate("\u{1F468}\u200D\u{1F469}\u200D\u{1F467}", 60)
 
       container =
-        Spec.Agent.Container.new(
+        %Spec.Agent.Container{
           name: combining,
-          env_vars: [Spec.EnvVar.new(name: "SEMAPHORE_JOB_ID", value: "x")]
-        )
+          env_vars: [%Spec.EnvVar{name: "SEMAPHORE_JOB_ID", value: "x"}]
+        }
 
       secrets = %{
         @no_secrets

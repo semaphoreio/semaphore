@@ -4,7 +4,7 @@ config :zebra, Zebra.LegacyRepo,
     pool_size: 5,
     pool: Ecto.Adapters.SQL.Sandbox
 
-config :logger, :console, level: :debug
+config :logger, :default_handler, level: :debug
 
 config :zebra, secrethub_api_endpoint: "localhost:50051"
 

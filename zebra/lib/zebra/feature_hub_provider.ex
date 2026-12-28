@@ -12,13 +12,15 @@ defmodule Zebra.FeatureHubProvider do
     Feature
   }
 
+  alias Zebra.Grpc.Messages
+
   @impl FeatureProvider.Provider
   def provide_machines(_org_id, opts \\ [])
 
   def provide_machines(nil, _opts) do
     grpc_call(
       fn channel ->
-        req = InternalApi.Feature.ListMachinesRequest.new()
+        req = %InternalApi.Feature.ListMachinesRequest{}
         Stub.list_machines(channel, req, timeout: 3_000)
       end,
       metric: "feature_hub.list_machines"
@@ -41,7 +43,7 @@ defmodule Zebra.FeatureHubProvider do
   def provide_machines(org_id, _opts) do
     grpc_call(
       fn channel ->
-        req = InternalApi.Feature.ListOrganizationMachinesRequest.new(org_id: org_id)
+        req = %InternalApi.Feature.ListOrganizationMachinesRequest{org_id: org_id}
         Stub.list_organization_machines(channel, req, timeout: 3_000)
       end,
       metric: "feature_hub.list_organization_machines"
@@ -67,7 +69,7 @@ defmodule Zebra.FeatureHubProvider do
   def provide_features(nil, _opts) do
     grpc_call(
       fn channel ->
-        req = InternalApi.Feature.ListFeaturesRequest.new()
+        req = %InternalApi.Feature.ListFeaturesRequest{}
         Stub.list_features(channel, req, timeout: 3_000)
       end,
       metric: "feature_hub.list_features"
@@ -90,7 +92,7 @@ defmodule Zebra.FeatureHubProvider do
   def provide_features(org_id, _opts) do
     grpc_call(
       fn channel ->
-        req = InternalApi.Feature.ListOrganizationFeaturesRequest.new(org_id: org_id)
+        req = %InternalApi.Feature.ListOrganizationFeaturesRequest{org_id: org_id}
         Stub.list_organization_features(channel, req, timeout: 3_000)
       end,
       metric: "feature_hub.list_organization_features"
@@ -149,7 +151,7 @@ defmodule Zebra.FeatureHubProvider do
     end
     |> case do
       {:ok, endpoint} ->
-        GRPC.Stub.connect(endpoint)
+        Zebra.Grpc.Connection.connect(endpoint)
 
       other ->
         other
@@ -205,7 +207,7 @@ defmodule Zebra.FeatureHubProvider do
   end
 
   defp parse_platform(platform) do
-    "#{Machine.Platform.key(platform)}"
+    "#{Messages.name!(Machine.Platform, platform)}"
     |> String.downcase()
   end
 

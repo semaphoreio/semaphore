@@ -2,9 +2,12 @@ defmodule Zebra.Models.Job do
   use Ecto.Schema
 
   alias Zebra.LegacyRepo
+  alias Zebra.Grpc.Messages
+  alias Zebra.Models.JobSpec
   alias Zebra.Workers.JobRequestFactory.JobRequest
 
-  import Ecto.Changeset
+  import Ecto.Changeset, except: [cast: 3, validate_required: 2]
+  import Zebra.Models.Changeset
 
   require Ecto.Query
   alias Ecto.Query, as: Q
@@ -765,13 +768,18 @@ defmodule Zebra.Models.Job do
   end
 
   def publish_event(job, routing_key, finished_at) do
-    mod = InternalApi.ServerFarm.MQ.JobStateExchange.JobFinished
+    alias InternalApi.ServerFarm.MQ.JobStateExchange.JobFinished
 
-    timestamp = Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(finished_at))
+    timestamp = %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(finished_at)}
 
     message =
-      mod.new(job_id: job.id, timestamp: timestamp, self_hosted: self_hosted?(job.machine_type))
-      |> mod.encode
+      %JobFinished{
+        job_id: job.id,
+        timestamp: timestamp,
+        self_hosted: self_hosted?(job.machine_type)
+      }
+      |> Messages.check!()
+      |> JobFinished.encode()
 
     exchange_name = "server_farm.job_state_exchange"
     {:ok, channel} = AMQP.Application.get_channel(:job_finisher)
@@ -826,17 +834,17 @@ defmodule Zebra.Models.Job do
     now = DateTime.utc_now()
 
     message =
-      InternalApi.ServerFarm.Job.JobDeleted.new(
+      %InternalApi.ServerFarm.Job.JobDeleted{
         job_id: id,
         organization_id: organization_id,
         project_id: project_id_str,
         artifact_store_id: artifact_store_id_str,
-        deleted_at:
-          Google.Protobuf.Timestamp.new(
-            seconds: DateTime.to_unix(now),
-            nanos: 0
-          )
-      )
+        deleted_at: %Google.Protobuf.Timestamp{
+          seconds: DateTime.to_unix(now),
+          nanos: 0
+        }
+      }
+      |> Messages.check!()
       |> InternalApi.ServerFarm.Job.JobDeleted.encode()
 
     # Publish to exchange
@@ -902,11 +910,11 @@ defmodule Zebra.Models.Job do
   end
 
   def encode_spec(spec) do
-    spec |> Poison.encode!() |> Poison.decode!()
+    JobSpec.encode(spec)
   end
 
   def decode_spec(spec) do
-    Util.Proto.deep_new!(Semaphore.Jobs.V1alpha.Job.Spec, spec, string_keys_to_atoms: true)
+    JobSpec.decode(spec)
   end
 
   def optimisticaly_finish_task(job) do

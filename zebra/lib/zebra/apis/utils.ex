@@ -7,6 +7,6 @@ defmodule Zebra.Apis.Utils do
     timestamps
     |> remove_nils_from_keywordlist()
     |> Enum.map(fn {k, v} -> {k, DateTime.to_unix(v)} end)
-    |> Enum.map(fn {k, v} -> {k, Google.Protobuf.Timestamp.new(seconds: v)} end)
+    |> Enum.map(fn {k, v} -> {k, %Google.Protobuf.Timestamp{seconds: v}} end)
   end
 end

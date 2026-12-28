@@ -41,7 +41,7 @@ defmodule Zebra.Workers.Agent.SelfHostedAgent do
       Logger.info("Listing agent types for #{org_id}")
 
       ch = channel()
-      req = ListRequest.new(organization_id: org_id)
+      req = %ListRequest{organization_id: org_id}
 
       case Stub.list(ch, req, timeout: 10_000) do
         {:ok, response} ->
@@ -98,11 +98,11 @@ defmodule Zebra.Workers.Agent.SelfHostedAgent do
   defp blank?(_), do: false
 
   defp occupy_request(job) do
-    OccupyAgentRequest.new(
+    %OccupyAgentRequest{
       job_id: job.id,
       organization_id: job.organization_id,
       agent_type: job.machine_type
-    )
+    }
   end
 
   def release(job) do
@@ -125,11 +125,11 @@ defmodule Zebra.Workers.Agent.SelfHostedAgent do
   end
 
   defp release_request(job) do
-    ReleaseAgentRequest.new(
+    %ReleaseAgentRequest{
       organization_id: job.organization_id,
       agent_type: job.machine_type,
       job_id: job.id
-    )
+    }
   end
 
   def stop(job) do
@@ -151,16 +151,16 @@ defmodule Zebra.Workers.Agent.SelfHostedAgent do
   end
 
   defp stop_request(job) do
-    StopJobRequest.new(
+    %StopJobRequest{
       organization_id: job.organization_id,
       agent_type: job.machine_type,
       job_id: job.id
-    )
+    }
   end
 
   defp channel do
     endpoint = Application.fetch_env!(:zebra, :self_hosted_agents_grpc_endpoint)
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
+    {:ok, channel} = Zebra.Grpc.Connection.connect(endpoint)
     channel
   end
 end

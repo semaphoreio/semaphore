@@ -1,7 +1,7 @@
 defmodule Zebra.Apis.PublicJobApi do
   require Logger
 
-  use GRPC.Server, service: Semaphore.Jobs.V1alpha.JobsApi.Service
+  use GRPC.Server, service: Semaphore.Jobs.V1alpha.JobsApi.Service, codecs: [Zebra.Grpc.Messages]
   use Sentry.Grpc, service: Semaphore.Jobs.V1alpha.JobsApi.Service
 
   alias Zebra.Models.Debug
@@ -23,7 +23,7 @@ defmodule Zebra.Apis.PublicJobApi do
            {:ok, jobs, next_page_token} <- Lister.list_jobs(org_id, page_size, project_ids, req) do
         jobs = jobs |> Enum.map(&Serializer.serialize/1)
 
-        Response.new(jobs: jobs, next_page_token: next_page_token)
+        %Response{jobs: jobs, next_page_token: next_page_token}
       else
         {:error, :precondition_failed, message} ->
           raise GRPC.RPCError, status: :invalid_argument, message: message
@@ -234,7 +234,7 @@ defmodule Zebra.Apis.PublicJobApi do
         {:ok, job} ->
           {:ok, _} = Zebra.Workers.JobStopper.request_stop_async(job)
 
-          Semaphore.Jobs.V1alpha.Empty.new()
+          %Semaphore.Jobs.V1alpha.Empty{}
 
         {:error, :not_found, message} ->
           raise GRPC.RPCError, status: :not_found, message: message

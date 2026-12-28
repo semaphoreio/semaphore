@@ -5,7 +5,9 @@ defmodule Zebra.Workers.JobStartedCallbackWorker do
     routing_key: "job_started",
     service: "zebra.callbacks",
     retry_limit: 3000,
-    retry_delay: 10
+    retry_delay: 10,
+    # Not a literal: the check of it in the library would have a branch that nothing reaches
+    dead_letter_queue: Application.get_env(:zebra, :dead_letter_queue, true)
 
   alias Zebra.Models.Job
 

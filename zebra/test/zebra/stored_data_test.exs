@@ -50,7 +50,7 @@ defmodule Zebra.StoredDataTest do
   describe "the spec of a job" do
     test "is stored with exactly these keys" do
       assert @full_spec |> Job.decode_spec() |> Job.encode_spec() == @full_spec
-      assert Job.encode_spec(Spec.new()) == @empty_spec
+      assert Job.encode_spec(%Spec{}) == @empty_spec
     end
 
     test "is read as messages" do

@@ -32,21 +32,21 @@ defmodule Zebra.Api.PublicJobApiTest do
 
   setup do
     GrpcMock.stub(Support.FakeServers.RBAC, :list_accessible_projects, fn _, _ ->
-      InternalApi.RBAC.ListAccessibleProjectsResponse.new(project_ids: @authorized_projects)
+      %InternalApi.RBAC.ListAccessibleProjectsResponse{project_ids: @authorized_projects}
     end)
 
     # Stub Auth calls
     GrpcMock.stub(Support.FakeServers.RBAC, :list_user_permissions, fn req, _ ->
-      InternalApi.RBAC.ListUserPermissionsResponse.new(
+      %InternalApi.RBAC.ListUserPermissionsResponse{
         user_id: req.user_id,
         org_id: req.org_id,
         project_id: req.project_id,
         permissions: ["random", "project.job.rerun"]
-      )
+      }
     end)
 
     GrpcMock.stub(Support.FakeServers.OrganizationApi, :describe, fn req, _ ->
-      status = InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+      status = %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
 
       restricted =
         case req.org_id do
@@ -55,16 +55,16 @@ defmodule Zebra.Api.PublicJobApiTest do
         end
 
       organization =
-        InternalApi.Organization.Organization.new(
+        %InternalApi.Organization.Organization{
           org_username: "zebraz-org",
           org_id: req.org_id,
           restricted: restricted
-        )
+        }
 
-      InternalApi.Organization.DescribeResponse.new(
+      %InternalApi.Organization.DescribeResponse{
         status: status,
         organization: organization
-      )
+      }
     end)
 
     mock_repository("master")
@@ -83,15 +83,15 @@ defmodule Zebra.Api.PublicJobApiTest do
       alias Semaphore.Jobs.V1alpha.ListJobsRequest, as: Request
       alias Semaphore.Jobs.V1alpha.JobsApi.Stub, as: Stub
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       request =
-        Request.new(
+        %Request{
           states: [
             Semaphore.Jobs.V1alpha.Job.Status.State.value(:PENDING)
           ],
           page_size: 5000
-        )
+        }
 
       assert {:error, expected_error} = Stub.list_jobs(channel, request, @options)
       assert expected_error == %GRPC.RPCError{message: "Page size can't exceed 30", status: 3}
@@ -107,9 +107,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           organization_id: @org_id
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(states: [Semaphore.Jobs.V1alpha.Job.Status.State.value(:PENDING)])
+      request = %Request{states: [Semaphore.Jobs.V1alpha.Job.Status.State.value(:PENDING)]}
 
       {:ok, reply} = channel |> Stub.list_jobs(request, @options)
 
@@ -124,24 +124,22 @@ defmodule Zebra.Api.PublicJobApiTest do
                    start_time: 0
                  },
                  spec: %Semaphore.Jobs.V1alpha.Job.Spec{
-                   agent:
-                     Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-                       machine:
-                         Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                           type: "e1-standard-2",
-                           os_image: "ubuntu1804"
-                         )
-                     ),
+                   agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+                     machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+                       type: "e1-standard-2",
+                       os_image: "ubuntu1804"
+                     }
+                   },
                    commands: [],
                    env_vars: [
-                     Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+                     %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
                        name: "SEMAPHORE_WORKFLOW_ID",
                        value: Factories.Job.workflow_id()
-                     ),
-                     Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+                     },
+                     %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
                        name: "SEMAPHORE_WORKFLOW_TRIGGERED_BY_HOOK",
                        value: "true"
-                     )
+                     }
                    ],
                    epilogue_commands: [],
                    epilogue_always_commands: [],
@@ -172,9 +170,9 @@ defmodule Zebra.Api.PublicJobApiTest do
 
       {:ok, _} = Support.Factories.Job.create(:pending, %{organization_id: @org_id})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(states: [Semaphore.Jobs.V1alpha.Job.Status.State.value(:PENDING)])
+      request = %Request{states: [Semaphore.Jobs.V1alpha.Job.Status.State.value(:PENDING)]}
 
       {:ok, reply} = channel |> Stub.list_jobs(request, @options)
 
@@ -192,9 +190,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           spec: restricted_job_spec()
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(states: [Semaphore.Jobs.V1alpha.Job.Status.State.value(:PENDING)])
+      request = %Request{states: [Semaphore.Jobs.V1alpha.Job.Status.State.value(:PENDING)]}
 
       {:ok, reply} = channel |> Stub.list_jobs(request, @options)
 
@@ -209,14 +207,12 @@ defmodule Zebra.Api.PublicJobApiTest do
                    start_time: 0
                  },
                  spec: %Semaphore.Jobs.V1alpha.Job.Spec{
-                   agent:
-                     Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-                       machine:
-                         Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                           type: "e2-standard-2",
-                           os_image: "ubuntu2204"
-                         )
-                     ),
+                   agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+                     machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+                       type: "e2-standard-2",
+                       os_image: "ubuntu2204"
+                     }
+                   },
                    commands: ["echo 1234"],
                    env_vars: [],
                    files: [],
@@ -242,9 +238,9 @@ defmodule Zebra.Api.PublicJobApiTest do
     alias Semaphore.Jobs.V1alpha.JobsApi.Stub, as: Stub
 
     test "when the job_id is not uuid => return invalid argument" do
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: "1234")
+      request = %Request{job_id: "1234"}
 
       assert Stub.get_job(channel, request, @options) ==
                {:error, %GRPC.RPCError{message: "Job id 1234 is invalid", status: 3}}
@@ -257,9 +253,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           organization_id: @org_id
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       {:ok, reply} = channel |> Stub.get_job(request, @options)
 
@@ -273,24 +269,22 @@ defmodule Zebra.Api.PublicJobApiTest do
                  start_time: 0
                },
                spec: %Semaphore.Jobs.V1alpha.Job.Spec{
-                 agent:
-                   Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-                     machine:
-                       Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                         type: "e1-standard-2",
-                         os_image: "ubuntu1804"
-                       )
-                   ),
+                 agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+                   machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+                     type: "e1-standard-2",
+                     os_image: "ubuntu1804"
+                   }
+                 },
                  commands: [],
                  env_vars: [
-                   Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+                   %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
                      name: "SEMAPHORE_WORKFLOW_ID",
                      value: Factories.Job.workflow_id()
-                   ),
-                   Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+                   },
+                   %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
                      name: "SEMAPHORE_WORKFLOW_TRIGGERED_BY_HOOK",
                      value: "true"
-                   )
+                   }
                  ],
                  epilogue_commands: [],
                  epilogue_always_commands: [],
@@ -339,9 +333,9 @@ defmodule Zebra.Api.PublicJobApiTest do
     end
 
     test "when the job is not found => returns not found" do
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: @job_id)
+      request = %Request{job_id: @job_id}
 
       {:error, reply} = channel |> Stub.get_job(request, @options)
 
@@ -354,9 +348,9 @@ defmodule Zebra.Api.PublicJobApiTest do
     test "when the user is not authorized to see the job => returns not found" do
       {:ok, job} = Support.Factories.Job.create(:pending, %{organization_id: @org_id})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       {:error, reply} = channel |> Stub.get_job(request, @options)
 
@@ -371,9 +365,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           spec: restricted_job_spec()
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       {:ok, reply} = channel |> Stub.get_job(request, @options)
 
@@ -387,14 +381,12 @@ defmodule Zebra.Api.PublicJobApiTest do
                  start_time: 0
                },
                spec: %Semaphore.Jobs.V1alpha.Job.Spec{
-                 agent:
-                   Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-                     machine:
-                       Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                         type: "e2-standard-2",
-                         os_image: "ubuntu2204"
-                       )
-                   ),
+                 agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+                   machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+                     type: "e2-standard-2",
+                     os_image: "ubuntu2204"
+                   }
+                 },
                  commands: ["echo 1234"],
                  files: [],
                  secrets: [],
@@ -419,9 +411,9 @@ defmodule Zebra.Api.PublicJobApiTest do
     alias Semaphore.Jobs.V1alpha.JobsApi.Stub, as: Stub
 
     test "when the job_id is not uuid => return invalid argument" do
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: "1234")
+      request = %Request{job_id: "1234"}
 
       assert Stub.get_job_debug_ssh_key(channel, request, @options) == {
                :error,
@@ -440,9 +432,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       {:ok, reply} = channel |> Stub.get_job_debug_ssh_key(request, @options)
 
@@ -465,18 +457,18 @@ defmodule Zebra.Api.PublicJobApiTest do
           spec: Zebra.Models.Job.encode_spec(job_spec_with_secret())
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      {:ok, reply} = channel |> Stub.get_job_debug_ssh_key(Request.new(job_id: job.id), @options)
+      {:ok, reply} = channel |> Stub.get_job_debug_ssh_key(%Request{job_id: job.id}, @options)
 
       assert reply.key == job.private_ssh_key
       assert_receive {:deployment_target_id, @dt_id}
     end
 
     test "when the job is not found => returns not found" do
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: @job_id)
+      request = %Request{job_id: @job_id}
 
       {:error, reply} = channel |> Stub.get_job_debug_ssh_key(request, @options)
 
@@ -492,9 +484,9 @@ defmodule Zebra.Api.PublicJobApiTest do
       {:ok, job} =
         Support.Factories.Job.create(:pending, %{organization_id: @org_id, build_id: task.id})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       {:error, reply} = channel |> Stub.get_job_debug_ssh_key(request, @options)
 
@@ -516,9 +508,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           machine_type: "s1-hosted-linux"
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       {:error, reply} = channel |> Stub.get_job_debug_ssh_key(request, @options)
 
@@ -703,9 +695,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       {:error, reply} = channel |> Stub.get_job_debug_ssh_key(request, @options)
 
@@ -727,9 +719,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           spec: restricted_job_spec() |> Map.put(:secrets, [])
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       {:error, reply} = channel |> Stub.get_job_debug_ssh_key(request, @options)
 
@@ -756,8 +748,8 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
-      request = Request.new(job_id: job.id)
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
+      request = %Request{job_id: job.id}
 
       {:ok, reply} = channel |> Stub.get_job_debug_ssh_key(request, @options)
       assert reply == %Semaphore.Jobs.V1alpha.JobDebugSSHKey{key: job.private_ssh_key}
@@ -781,8 +773,8 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
-      request = Request.new(job_id: job.id)
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
+      request = %Request{job_id: job.id}
 
       {:error, reply} =
         channel |> Stub.get_job_debug_ssh_key(request, @options_for_restricted_org)
@@ -823,8 +815,8 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
-      request = Request.new(job_id: job.id)
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
+      request = %Request{job_id: job.id}
 
       {:error, reply} =
         channel |> Stub.get_job_debug_ssh_key(request, @options_for_restricted_org)
@@ -842,23 +834,20 @@ defmodule Zebra.Api.PublicJobApiTest do
 
     test "empty name => raise error" do
       job =
-        Semaphore.Jobs.V1alpha.Job.new(
-          metadata: Semaphore.Jobs.V1alpha.Job.Metadata.new(name: ""),
-          spec:
-            Semaphore.Jobs.V1alpha.Job.Spec.new(
-              agent:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-                  machine:
-                    Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                      type: "e1-standard-2",
-                      os_image: "ubuntu1804"
-                    )
-                ),
-              project_id: hd(@authorized_projects)
-            )
-        )
+        %Semaphore.Jobs.V1alpha.Job{
+          metadata: %Semaphore.Jobs.V1alpha.Job.Metadata{name: ""},
+          spec: %Semaphore.Jobs.V1alpha.Job.Spec{
+            agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+              machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+                type: "e1-standard-2",
+                os_image: "ubuntu1804"
+              }
+            },
+            project_id: hd(@authorized_projects)
+          }
+        }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:error, reply} = channel |> Stub.create_job(job, @options)
 
@@ -870,32 +859,29 @@ defmodule Zebra.Api.PublicJobApiTest do
 
     test "when the user can't create a pipeline => raise error" do
       GrpcMock.stub(Support.FakeServers.RBAC, :list_user_permissions, fn req, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           user_id: req.user_id,
           org_id: req.org_id,
           project_id: req.project_id,
           permissions: ["project.random.permission"]
-        )
+        }
       end)
 
       job =
-        Semaphore.Jobs.V1alpha.Job.new(
-          metadata: Semaphore.Jobs.V1alpha.Job.Metadata.new(name: "RSpec 1/3"),
-          spec:
-            Semaphore.Jobs.V1alpha.Job.Spec.new(
-              agent:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-                  machine:
-                    Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                      type: "e1-standard-2",
-                      os_image: "ubuntu1804"
-                    )
-                ),
-              project_id: hd(@authorized_projects)
-            )
-        )
+        %Semaphore.Jobs.V1alpha.Job{
+          metadata: %Semaphore.Jobs.V1alpha.Job.Metadata{name: "RSpec 1/3"},
+          spec: %Semaphore.Jobs.V1alpha.Job.Spec{
+            agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+              machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+                type: "e1-standard-2",
+                os_image: "ubuntu1804"
+              }
+            },
+            project_id: hd(@authorized_projects)
+          }
+        }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:error, reply} = channel |> Stub.create_job(job, @options)
 
@@ -907,23 +893,20 @@ defmodule Zebra.Api.PublicJobApiTest do
 
     test "when the user can access the project => creates job" do
       job =
-        Semaphore.Jobs.V1alpha.Job.new(
-          metadata: Semaphore.Jobs.V1alpha.Job.Metadata.new(name: "RSpec 1/3"),
-          spec:
-            Semaphore.Jobs.V1alpha.Job.Spec.new(
-              agent:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-                  machine:
-                    Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                      type: "e1-standard-2",
-                      os_image: "ubuntu1804"
-                    )
-                ),
-              project_id: hd(@authorized_projects)
-            )
-        )
+        %Semaphore.Jobs.V1alpha.Job{
+          metadata: %Semaphore.Jobs.V1alpha.Job.Metadata{name: "RSpec 1/3"},
+          spec: %Semaphore.Jobs.V1alpha.Job.Spec{
+            agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+              machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+                type: "e1-standard-2",
+                os_image: "ubuntu1804"
+              }
+            },
+            project_id: hd(@authorized_projects)
+          }
+        }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:ok, reply} = channel |> Stub.create_job(job, @options)
 
@@ -935,19 +918,17 @@ defmodule Zebra.Api.PublicJobApiTest do
 
     test "when a self-hosted agent type is used => raise error" do
       job =
-        Semaphore.Jobs.V1alpha.Job.new(
-          metadata: Semaphore.Jobs.V1alpha.Job.Metadata.new(name: "RSpec 1/3"),
-          spec:
-            Semaphore.Jobs.V1alpha.Job.Spec.new(
-              agent:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-                  machine: Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(type: "s1-testing")
-                ),
-              project_id: hd(@authorized_projects)
-            )
-        )
+        %Semaphore.Jobs.V1alpha.Job{
+          metadata: %Semaphore.Jobs.V1alpha.Job.Metadata{name: "RSpec 1/3"},
+          spec: %Semaphore.Jobs.V1alpha.Job.Spec{
+            agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+              machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{type: "s1-testing"}
+            },
+            project_id: hd(@authorized_projects)
+          }
+        }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
       {:error, reply} = channel |> Stub.create_job(job, @options)
 
       assert reply == %GRPC.RPCError{
@@ -960,12 +941,12 @@ defmodule Zebra.Api.PublicJobApiTest do
   describe ".create_debug_job" do
     test "when the user can't create a pipeline => raise error" do
       GrpcMock.stub(Support.FakeServers.RBAC, :list_user_permissions, fn req, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           user_id: req.user_id,
           org_id: req.org_id,
           project_id: req.project_id,
           permissions: ["project.random.permission"]
-        )
+        }
       end)
 
       alias Semaphore.Jobs.V1alpha.JobsApi.Stub, as: Stub
@@ -979,9 +960,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+      req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:error, reply} = channel |> Stub.create_debug_job(req, @options)
 
@@ -1082,9 +1063,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+      req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
       {:error, reply} = channel |> Stub.create_debug_job(req, @options)
 
       assert reply == %GRPC.RPCError{
@@ -1095,9 +1076,9 @@ defmodule Zebra.Api.PublicJobApiTest do
 
     test "when deployment target forbids user => raise error" do
       GrpcMock.stub(Support.FakeServers.DeploymentTargetsApi, :verify, fn _, _ ->
-        InternalApi.Gofer.DeploymentTargets.VerifyResponse.new(
+        %InternalApi.Gofer.DeploymentTargets.VerifyResponse{
           status: InternalApi.Gofer.DeploymentTargets.VerifyResponse.Status.value(:BANNED_SUBJECT)
-        )
+        }
       end)
 
       mock_repo_proxy(:BRANCH, "master", "test-org/test-repo", "")
@@ -1114,9 +1095,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+      req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
       {:error, reply} = channel |> Stub.create_debug_job(req, @options)
 
       assert reply == %GRPC.RPCError{
@@ -1128,9 +1109,9 @@ defmodule Zebra.Api.PublicJobApiTest do
 
     test "when deployment target allows user => checks secrets with the target and copies it to the debug job" do
       GrpcMock.stub(Support.FakeServers.DeploymentTargetsApi, :verify, fn _, _ ->
-        InternalApi.Gofer.DeploymentTargets.VerifyResponse.new(
+        %InternalApi.Gofer.DeploymentTargets.VerifyResponse{
           status: InternalApi.Gofer.DeploymentTargets.VerifyResponse.Status.value(:ACCESS_GRANTED)
-        )
+        }
       end)
 
       stub_describe_many_and_report_target()
@@ -1149,9 +1130,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           spec: Zebra.Models.Job.encode_spec(job_spec_with_secret())
         })
 
-      req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+      req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
       {:ok, reply} = channel |> Stub.create_debug_job(req, @options)
 
       assert_receive {:deployment_target_id, @dt_id}
@@ -1209,9 +1190,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+      req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       # Debug/attach is now gated by the `restrict_job_ssh_access` feature, not the
       # organization API, so an Organization API outage no longer blocks debug sessions.
@@ -1234,9 +1215,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+      req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:error, reply} = channel |> Stub.create_debug_job(req, @options_for_restricted_org)
 
@@ -1262,9 +1243,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+      req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:error, reply} = channel |> Stub.create_debug_job(req, @options_for_restricted_org)
 
@@ -1279,16 +1260,14 @@ defmodule Zebra.Api.PublicJobApiTest do
       alias InternalApi.Projecthub.ResponseMeta
 
       GrpcMock.stub(Support.FakeServers.ProjecthubApi, :describe, fn _, _ ->
-        InternalApi.Projecthub.DescribeResponse.new(
-          metadata:
-            ResponseMeta.new(
-              status:
-                ResponseMeta.Status.new(
-                  code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
-                  message: "muahhahaaha"
-                )
-            )
-        )
+        %InternalApi.Projecthub.DescribeResponse{
+          metadata: %ResponseMeta{
+            status: %ResponseMeta.Status{
+              code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
+              message: "muahhahaaha"
+            }
+          }
+        }
       end)
 
       {:ok, task} = Support.Factories.Task.create()
@@ -1300,9 +1279,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+      req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:error, reply} = channel |> Stub.create_debug_job(req, @options_for_restricted_org)
 
@@ -1324,9 +1303,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           build_id: task.id
         })
 
-      req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+      req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:ok, reply} = channel |> Stub.create_debug_job(req, @options)
 
@@ -1348,9 +1327,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           spec: restricted_job_spec() |> Map.put(:secrets, [])
         })
 
-      req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+      req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:error, reply} = channel |> Stub.create_debug_job(req, @options)
 
@@ -1364,12 +1343,12 @@ defmodule Zebra.Api.PublicJobApiTest do
   describe ".create_debug_project" do
     test "when the user can't create a pipeline => raise error" do
       GrpcMock.stub(Support.FakeServers.RBAC, :list_user_permissions, fn req, _ ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           user_id: req.user_id,
           org_id: req.org_id,
           project_id: req.project_id,
           permissions: ["project.random.permission"]
-        )
+        }
       end)
 
       mock_project([], [])
@@ -1386,9 +1365,11 @@ defmodule Zebra.Api.PublicJobApiTest do
         })
 
       req =
-        Semaphore.Jobs.V1alpha.CreateDebugProjectRequest.new(project_id: hd(@authorized_projects))
+        %Semaphore.Jobs.V1alpha.CreateDebugProjectRequest{
+          project_id_or_name: hd(@authorized_projects)
+        }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:error, reply} = channel |> Stub.create_debug_project(req, @options)
 
@@ -1423,11 +1404,11 @@ defmodule Zebra.Api.PublicJobApiTest do
       end)
 
       req =
-        Semaphore.Jobs.V1alpha.CreateDebugProjectRequest.new(
+        %Semaphore.Jobs.V1alpha.CreateDebugProjectRequest{
           project_id_or_name: hd(@authorized_projects)
-        )
+        }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       # Debug/attach is now gated by the `restrict_job_ssh_access` feature, not the
       # organization API, so an Organization API outage no longer blocks debug sessions.
@@ -1442,11 +1423,11 @@ defmodule Zebra.Api.PublicJobApiTest do
       end)
 
       req =
-        Semaphore.Jobs.V1alpha.CreateDebugProjectRequest.new(
+        %Semaphore.Jobs.V1alpha.CreateDebugProjectRequest{
           project_id_or_name: hd(@authorized_projects)
-        )
+        }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:error, reply} = channel |> Stub.create_debug_project(req, @options_for_restricted_org)
 
@@ -1463,12 +1444,12 @@ defmodule Zebra.Api.PublicJobApiTest do
       mock_project([PermissionType.value(:EMPTY)], [])
 
       req =
-        Semaphore.Jobs.V1alpha.CreateDebugProjectRequest.new(
+        %Semaphore.Jobs.V1alpha.CreateDebugProjectRequest{
           project_id_or_name: hd(@authorized_projects),
           machine_type: "g1-standard-4"
-        )
+        }
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:ok, reply} = channel |> Stub.create_debug_project(req, @options)
 
@@ -1491,9 +1472,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           organization_id: @org_id
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       job = Job.reload(job)
 
@@ -1515,9 +1496,9 @@ defmodule Zebra.Api.PublicJobApiTest do
           organization_id: @org_id
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       1..3
       |> Enum.each(fn _ ->
@@ -1533,9 +1514,9 @@ defmodule Zebra.Api.PublicJobApiTest do
       alias Semaphore.Jobs.V1alpha.StopJobRequest, as: Request
       alias Semaphore.Jobs.V1alpha.JobsApi.Stub, as: Stub
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: @job_id)
+      request = %Request{job_id: @job_id}
 
       {:error, reply} = channel |> Stub.stop_job(request, @options)
 
@@ -1551,9 +1532,9 @@ defmodule Zebra.Api.PublicJobApiTest do
 
       {:ok, job} = Support.Factories.Job.create(:pending, %{organization_id: @org_id})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       {:error, reply} = channel |> Stub.stop_job(request, @options)
 
@@ -1568,20 +1549,20 @@ defmodule Zebra.Api.PublicJobApiTest do
     GrpcMock.stub(Support.FakeServers.SecretsApi, :describe_many, fn req, _ ->
       send(test_pid, {:deployment_target_id, req.deployment_target_id})
 
-      InternalApi.Secrethub.DescribeManyResponse.new(
+      %InternalApi.Secrethub.DescribeManyResponse{
         secrets: [
-          InternalApi.Secrethub.Secret.new(
-            metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "dt-secret")
-          )
+          %InternalApi.Secrethub.Secret{
+            metadata: %InternalApi.Secrethub.Secret.Metadata{name: "dt-secret"}
+          }
         ]
-      )
+      }
     end)
   end
 
   defp job_spec_with_secret do
     %{
       Support.Factories.Job.spec()
-      | secrets: [Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "dt-secret")]
+      | secrets: [%Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "dt-secret"}]
     }
   end
 
@@ -1590,28 +1571,28 @@ defmodule Zebra.Api.PublicJobApiTest do
       key = "--BEGIN....lalalala..private_key...END---"
 
       repository =
-        InternalApi.Repository.Repository.new(
+        %InternalApi.Repository.Repository{
           name: "test-repo",
           url: "git@github.com:/test-org/test-repo.git",
           provider: "github",
           default_branch: default_branch
-        )
+        }
 
-      InternalApi.Repository.DescribeResponse.new(repository: repository, private_ssh_key: key)
+      %InternalApi.Repository.DescribeResponse{repository: repository, private_ssh_key: key}
     end)
   end
 
   def mock_repo_proxy(hook_type, branch_name, repo_slug, pr_slug) do
     GrpcMock.stub(Support.FakeServers.RepoProxyApi, :describe, fn _, _ ->
-      status = InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+      status = %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
 
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           repo_slug: repo_slug,
           git_ref_type: InternalApi.RepoProxy.Hook.Type.value(hook_type),
           pr_slug: pr_slug,
           branch_name: branch_name
-        )
+        }
 
       %InternalApi.RepoProxy.DescribeResponse{status: status, hook: hook}
     end)
@@ -1622,26 +1603,23 @@ defmodule Zebra.Api.PublicJobApiTest do
       alias InternalApi.Projecthub.ResponseMeta
       alias InternalApi.Projecthub.Project
 
-      meta = ResponseMeta.new(status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK)))
+      meta = %ResponseMeta{status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}}
 
       project =
-        Project.new(
-          metadata:
-            Project.Metadata.new(
-              id: hd(@authorized_projects),
-              name: "zebra"
-            ),
-          spec:
-            Project.Spec.new(
-              repository:
-                Project.Spec.Repository.new(url: "git@github.com:/test-org/test-repo.git"),
-              custom_permissions: custom_permissions,
-              debug_permissions: debug_permissions,
-              attach_permissions: attach_permissions
-            )
-        )
+        %Project{
+          metadata: %Project.Metadata{
+            id: hd(@authorized_projects),
+            name: "zebra"
+          },
+          spec: %Project.Spec{
+            repository: %Project.Spec.Repository{url: "git@github.com:/test-org/test-repo.git"},
+            custom_permissions: custom_permissions,
+            debug_permissions: debug_permissions,
+            attach_permissions: attach_permissions
+          }
+        }
 
-      InternalApi.Projecthub.DescribeResponse.new(metadata: meta, project: project)
+      %InternalApi.Projecthub.DescribeResponse{metadata: meta, project: project}
     end)
   end
 
@@ -1656,9 +1634,9 @@ defmodule Zebra.Api.PublicJobApiTest do
         build_id: build_id
       })
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-    request = Request.new(job_id: job.id)
+    request = %Request{job_id: job.id}
 
     {:error, reply} = channel |> Stub.get_job_debug_ssh_key(request, @options_for_restricted_org)
 
@@ -1680,9 +1658,9 @@ defmodule Zebra.Api.PublicJobApiTest do
         build_id: build_id
       })
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-    request = Request.new(job_id: job.id)
+    request = %Request{job_id: job.id}
 
     {:ok, reply} = channel |> Stub.get_job_debug_ssh_key(request, @options_for_restricted_org)
 
@@ -1703,9 +1681,9 @@ defmodule Zebra.Api.PublicJobApiTest do
         build_id: task.id
       })
 
-    req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+    req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
     {:error, reply} = channel |> Stub.create_debug_job(req, @options_for_restricted_org)
 
@@ -1727,13 +1705,13 @@ defmodule Zebra.Api.PublicJobApiTest do
         build_id: task.id
       })
 
-    req = Semaphore.Jobs.V1alpha.CreateDebugJobRequest.new(job_id: job.id)
+    req = %Semaphore.Jobs.V1alpha.CreateDebugJobRequest{job_id: job.id}
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
     {:ok, reply} = channel |> Stub.create_debug_job(req, @options_for_restricted_org)
     assert reply.metadata.name == "Debug Session for Job #{job.id}"
 
-    request = Semaphore.Jobs.V1alpha.GetJobDebugSSHKeyRequest.new(job_id: reply.metadata.id)
+    request = %Semaphore.Jobs.V1alpha.GetJobDebugSSHKeyRequest{job_id: reply.metadata.id}
 
     # this means it passed the permission checks, but failed because the job isn't running yet
     {:error, reply} = channel |> Stub.get_job_debug_ssh_key(request, @options_for_restricted_org)
@@ -1757,11 +1735,11 @@ defmodule Zebra.Api.PublicJobApiTest do
       })
 
     req =
-      Semaphore.Jobs.V1alpha.CreateDebugProjectRequest.new(
+      %Semaphore.Jobs.V1alpha.CreateDebugProjectRequest{
         project_id_or_name: hd(@authorized_projects)
-      )
+      }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
     {:error, reply} = channel |> Stub.create_debug_project(req, @options_for_restricted_org)
 
@@ -1775,16 +1753,16 @@ defmodule Zebra.Api.PublicJobApiTest do
     alias Semaphore.Jobs.V1alpha.JobsApi.Stub, as: Stub
 
     req =
-      Semaphore.Jobs.V1alpha.CreateDebugProjectRequest.new(
+      %Semaphore.Jobs.V1alpha.CreateDebugProjectRequest{
         project_id_or_name: hd(@authorized_projects)
-      )
+      }
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051", timeout: :infinity)
+    {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
     {:ok, reply} = channel |> Stub.create_debug_project(req, @options_for_restricted_org)
 
     assert reply.metadata.name == "Debug Session for project zebra"
 
-    request = Semaphore.Jobs.V1alpha.GetJobDebugSSHKeyRequest.new(job_id: reply.metadata.id)
+    request = %Semaphore.Jobs.V1alpha.GetJobDebugSSHKeyRequest{job_id: reply.metadata.id}
 
     # this means it passed the permission checks, but failed because the job isn't running yet
     {:error, reply} = channel |> Stub.get_job_debug_ssh_key(request, @options_for_restricted_org)
@@ -1834,8 +1812,8 @@ defmodule Zebra.Api.PublicJobApiTest do
         request: request
       })
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
-    get = fn -> JobsStub.get_job(channel, GetJobRequest.new(job_id: job.id), @options) end
+    {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
+    get = fn -> JobsStub.get_job(channel, %GetJobRequest{job_id: job.id}, @options) end
 
     {:ok, before} = get.()
 

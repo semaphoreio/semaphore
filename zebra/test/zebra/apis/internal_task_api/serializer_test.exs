@@ -20,7 +20,7 @@ defmodule Zebra.Apis.InternalTaskApi.SerializerTest do
       task = Zebra.LegacyRepo.preload(task, [:jobs])
 
       assert reply.jobs == [
-               InternalApi.Task.Task.Job.new(
+               %InternalApi.Task.Task.Job{
                  id: Enum.at(task.jobs, 0).id,
                  index: 0,
                  priority: 50,
@@ -30,8 +30,8 @@ defmodule Zebra.Apis.InternalTaskApi.SerializerTest do
                  enqueued_at: %Timestamp{seconds: Factories.Job.timestamp(), nanos: 0},
                  scheduled_at: %Timestamp{seconds: Factories.Job.timestamp(), nanos: 0},
                  started_at: %Timestamp{seconds: Factories.Job.timestamp(), nanos: 0}
-               ),
-               InternalApi.Task.Task.Job.new(
+               },
+               %InternalApi.Task.Task.Job{
                  id: Enum.at(task.jobs, 1).id,
                  index: 0,
                  priority: 50,
@@ -41,7 +41,7 @@ defmodule Zebra.Apis.InternalTaskApi.SerializerTest do
                  enqueued_at: %Timestamp{seconds: Factories.Job.timestamp(), nanos: 0},
                  scheduled_at: %Timestamp{seconds: Factories.Job.timestamp(), nanos: 0},
                  started_at: %Timestamp{seconds: Factories.Job.timestamp(), nanos: 0}
-               )
+               }
              ]
 
       refute is_nil(reply.created_at)
@@ -73,14 +73,14 @@ defmodule Zebra.Apis.InternalTaskApi.SerializerTest do
       {:ok, job} = Support.Factories.Job.create(:pending, %{priority: 75})
 
       assert Serializer.serialize_job(job) ==
-               InternalApi.Task.Task.Job.new(
+               %InternalApi.Task.Task.Job{
                  id: job.id,
                  state: InternalApi.Task.Task.Job.State.value(:ENQUEUED),
                  name: job.name,
                  index: job.index,
                  priority: 75,
                  created_at: %Timestamp{seconds: Factories.Job.timestamp(), nanos: 0}
-               )
+               }
     end
   end
 

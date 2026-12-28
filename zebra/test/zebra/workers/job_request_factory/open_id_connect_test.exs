@@ -12,7 +12,7 @@ defmodule Zebra.Workers.JobRequestFactory.OpenIDConnectTest do
 
       GrpcMock.stub(Support.FakeServers.SecretsApi, :generate_open_id_connect_token, fn req, _ ->
         send(test_pid, {:oidc_request, req})
-        InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse.new(token: "token")
+        %InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse{token: "token"}
       end)
 
       spec_env_vars = [JobRequest.env_var("SEMAPHORE_WORKFLOW_TRIGGERED_BY_HOOK", "true")]

@@ -17,7 +17,8 @@ defmodule Zebra.Apis.InternalJobApi.Serializer do
       end
 
     timeline =
-      Job.Timeline.new(
+      struct(
+        Job.Timeline,
         Zebra.Apis.Utils.encode_timestamps(
           created_at: job.created_at,
           enqueued_at: job.enqueued_at,
@@ -57,7 +58,7 @@ defmodule Zebra.Apis.InternalJobApi.Serializer do
       original_job_id: try_or(job, :original_job_id)
     ]
     |> Zebra.Apis.Utils.remove_nils_from_keywordlist()
-    |> Job.new()
+    |> then(&struct(Job, &1))
   end
 
   def serialize_debugs(debug_jobs) do
@@ -84,7 +85,7 @@ defmodule Zebra.Apis.InternalJobApi.Serializer do
         params
       end
 
-    DebugSession.new(params)
+    struct(DebugSession, params)
   end
 
   defp try_or(struct_or_nil, field, or_value \\ nil) do

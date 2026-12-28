@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.13.4
-ARG OTP_VERSION=24.3.4.17
-ARG UBUNTU_VERSION=jammy-20250404
+ARG ELIXIR_VERSION=1.18.4
+ARG OTP_VERSION=27.3.4.11
+ARG UBUNTU_VERSION=noble-20260410
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-ubuntu-${UBUNTU_VERSION}"
 ARG RUNNER_IMAGE="ubuntu:${UBUNTU_VERSION}"
 
@@ -31,7 +31,7 @@ COPY zebra/mix.lock .
 COPY zebra/config config
 COPY feature_provider ../feature_provider
 COPY env_var_policy ../env_var_policy
-RUN mix do deps.get, deps.compile
+RUN mix do deps.get + deps.compile
 
 WORKDIR /app
 
@@ -67,7 +67,7 @@ ARG BUILD_ENV=prod
 ENV MIX_ENV=$BUILD_ENV
 
 # install runtime dependencies
-RUN apt-get update -y && apt-get install --no-install-recommends -y libstdc++6 openssl libncurses5 locales openssh-client inotify-tools \
+RUN apt-get update -y && apt-get install --no-install-recommends -y ca-certificates libstdc++6 openssl libncurses6 locales openssh-client inotify-tools \
   && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
 # Set the locale

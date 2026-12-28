@@ -1,6 +1,5 @@
 defmodule Zebra.Workers.Scheduler.Selector do
   import Ecto.Query
-
   alias Zebra.Workers.Scheduler.Org
 
   @doc """

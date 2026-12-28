@@ -237,24 +237,22 @@ defmodule Support.Factories.Job do
 
   def spec do
     %Semaphore.Jobs.V1alpha.Job.Spec{
-      agent:
-        Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-          machine:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-              type: "e1-standard-2",
-              os_image: "ubuntu1804"
-            )
-        ),
+      agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+        machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+          type: "e1-standard-2",
+          os_image: "ubuntu1804"
+        }
+      },
       commands: [],
       env_vars: [
-        Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
           name: "SEMAPHORE_WORKFLOW_ID",
           value: @workflow_id
-        ),
-        Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+        },
+        %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
           name: "SEMAPHORE_WORKFLOW_TRIGGERED_BY_HOOK",
           value: "true"
-        )
+        }
       ],
       epilogue_always_commands: [],
       files: [],

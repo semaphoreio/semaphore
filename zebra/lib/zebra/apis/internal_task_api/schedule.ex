@@ -314,50 +314,47 @@ defmodule Zebra.Apis.InternalTaskApi.Schedule do
         machine_os_image: job_req.agent.machine.os_image,
         execution_time_limit: apply_job_time_limits(time_limits, job_req.execution_time_limit),
         priority: valid_priority(job_req.priority),
-        spec:
-          Spec.new(
-            project_id: req.project_id,
-            agent:
-              Spec.Agent.new(
-                machine:
-                  Spec.Agent.Machine.new(
-                    type: job_req.agent.machine.type,
-                    os_image: job_req.agent.machine.os_image
-                  ),
-                containers:
-                  Enum.map(job_req.agent.containers, fn c ->
-                    Spec.Agent.Container.new(
-                      name: c.name,
-                      command: c.command,
-                      image: c.image,
-                      env_vars:
-                        Enum.map(c.env_vars, fn e ->
-                          Spec.EnvVar.new(name: e.name, value: e.value)
-                        end),
-                      secrets:
-                        Enum.map(c.secrets, fn s ->
-                          Spec.Secret.new(name: s.name)
-                        end)
-                    )
-                  end),
-                image_pull_secrets:
-                  Enum.map(job_req.agent.image_pull_secrets, fn s ->
-                    Spec.Agent.ImagePullSecret.new(name: s.name)
-                  end)
-              ),
-            secrets:
-              Enum.map(job_req.secrets, fn s ->
-                Spec.Secret.new(name: s.name)
+        spec: %Spec{
+          project_id: req.project_id,
+          agent: %Spec.Agent{
+            machine: %Spec.Agent.Machine{
+              type: job_req.agent.machine.type,
+              os_image: job_req.agent.machine.os_image
+            },
+            containers:
+              Enum.map(job_req.agent.containers, fn c ->
+                %Spec.Agent.Container{
+                  name: c.name,
+                  command: c.command,
+                  image: c.image,
+                  env_vars:
+                    Enum.map(c.env_vars, fn e ->
+                      %Spec.EnvVar{name: e.name, value: e.value}
+                    end),
+                  secrets:
+                    Enum.map(c.secrets, fn s ->
+                      %Spec.Secret{name: s.name}
+                    end)
+                }
               end),
-            env_vars:
-              Enum.map(job_req.env_vars, fn e ->
-                Spec.EnvVar.new(name: e.name, value: e.value)
-              end),
-            commands: job_req.prologue_commands ++ job_req.commands,
-            epilogue_always_commands: job_req.epilogue_always_cmds,
-            epilogue_on_pass_commands: job_req.epilogue_on_pass_cmds,
-            epilogue_on_fail_commands: job_req.epilogue_on_fail_cmds
-          )
+            image_pull_secrets:
+              Enum.map(job_req.agent.image_pull_secrets, fn s ->
+                %Spec.Agent.ImagePullSecret{name: s.name}
+              end)
+          },
+          secrets:
+            Enum.map(job_req.secrets, fn s ->
+              %Spec.Secret{name: s.name}
+            end),
+          env_vars:
+            Enum.map(job_req.env_vars, fn e ->
+              %Spec.EnvVar{name: e.name, value: e.value}
+            end),
+          commands: job_req.prologue_commands ++ job_req.commands,
+          epilogue_always_commands: job_req.epilogue_always_cmds,
+          epilogue_on_pass_commands: job_req.epilogue_on_pass_cmds,
+          epilogue_on_fail_commands: job_req.epilogue_on_fail_cmds
+        }
       )
     end)
   end

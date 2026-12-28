@@ -512,15 +512,13 @@ defmodule Zebra.Apis.InternalTaskApi.ScheduleTest do
       Cachex.clear(:zebra_cache)
 
       GrpcMock.stub(Support.FakeServers.OrganizationApi, :describe, fn _, _ ->
-        InternalApi.Organization.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_username: "test-org",
-              verified: false
-            )
-        )
+        %InternalApi.Organization.DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          organization: %InternalApi.Organization.Organization{
+            org_username: "test-org",
+            verified: false
+          }
+        }
       end)
 
       :ok
@@ -584,15 +582,13 @@ defmodule Zebra.Apis.InternalTaskApi.ScheduleTest do
       org_id = "enabled_30_verified"
 
       GrpcMock.stub(Support.FakeServers.OrganizationApi, :describe, fn _, _ ->
-        InternalApi.Organization.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_username: "verified-org",
-              verified: true
-            )
-        )
+        %InternalApi.Organization.DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          organization: %InternalApi.Organization.Organization{
+            org_username: "verified-org",
+            verified: true
+          }
+        }
       end)
 
       # requested limit of 180 minutes would normally be capped to 30 minutes by feature flag
@@ -604,15 +600,13 @@ defmodule Zebra.Apis.InternalTaskApi.ScheduleTest do
       org_id = "enabled_30_verified"
 
       GrpcMock.stub(Support.FakeServers.OrganizationApi, :describe, fn _, _ ->
-        InternalApi.Organization.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_username: "verified-org",
-              verified: true
-            )
-        )
+        %InternalApi.Organization.DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          organization: %InternalApi.Organization.Organization{
+            org_username: "verified-org",
+            verified: true
+          }
+        }
       end)
 
       # invalid request (0 or negative) should return default limit (24h)
@@ -627,15 +621,13 @@ defmodule Zebra.Apis.InternalTaskApi.ScheduleTest do
       org_id = "enabled_30_unverified"
 
       GrpcMock.stub(Support.FakeServers.OrganizationApi, :describe, fn _, _ ->
-        InternalApi.Organization.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_username: "unverified-org",
-              verified: false
-            )
-        )
+        %InternalApi.Organization.DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          organization: %InternalApi.Organization.Organization{
+            org_username: "unverified-org",
+            verified: false
+          }
+        }
       end)
 
       # requested limit of 180 minutes should be capped to 30 minutes by feature flag
@@ -926,49 +918,47 @@ defmodule Zebra.Apis.InternalTaskApi.ScheduleTest do
       DateTime.utc_now() |> DateTime.add(-age_seconds, :second) |> DateTime.to_unix()
 
     GrpcMock.stub(Support.FakeServers.OrganizationApi, :describe, fn _, _ ->
-      InternalApi.Organization.DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        organization:
-          InternalApi.Organization.Organization.new(
-            org_username: org_username,
-            verified: verified,
-            created_at: Google.Protobuf.Timestamp.new(seconds: created_at_seconds)
-          )
-      )
+      %InternalApi.Organization.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %InternalApi.Organization.Organization{
+          org_username: org_username,
+          verified: verified,
+          created_at: %Google.Protobuf.Timestamp{seconds: created_at_seconds}
+        }
+      }
     end)
   end
 
   defp example_agent do
     alias InternalApi.Task.ScheduleRequest, as: R
 
-    R.Job.Agent.new(
-      machine:
-        R.Job.Agent.Machine.new(
-          type: "e1-standard-2",
-          os_image: "ubuntu1804"
-        )
-    )
+    %R.Job.Agent{
+      machine: %R.Job.Agent.Machine{
+        type: "e1-standard-2",
+        os_image: "ubuntu1804"
+      }
+    }
   end
 
   defp run_job_spec(name) do
     alias InternalApi.Task.ScheduleRequest, as: R
 
-    R.Job.new(
+    %R.Job{
       name: name,
       agent: example_agent(),
       commands: ["echo 'cmd'"]
-    )
+    }
   end
 
   defp copy_job_spec(name, original_job_id) do
     alias InternalApi.Task.ScheduleRequest, as: R
 
-    R.Job.new(
+    %R.Job{
       name: name,
       agent: example_agent(),
       commands: ["echo 'cmd'"],
       original_job_id: original_job_id
-    )
+    }
   end
 
   # Creates an original finished+passed job on a fresh original task.
@@ -1013,48 +1003,47 @@ defmodule Zebra.Apis.InternalTaskApi.ScheduleTest do
       fail_fast: R.FailFast.value(:NONE)
     ]
 
-    R.new(Keyword.merge(defaults, opts))
+    struct(R, Keyword.merge(defaults, opts))
   end
 
   def construct_example_schedule_request(token) do
     alias InternalApi.Task.ScheduleRequest, as: R
 
     agent =
-      R.Job.Agent.new(
-        machine:
-          R.Job.Agent.Machine.new(
-            type: "e1-standard-2",
-            os_image: "ubuntu1804"
-          ),
+      %R.Job.Agent{
+        machine: %R.Job.Agent.Machine{
+          type: "e1-standard-2",
+          os_image: "ubuntu1804"
+        },
         containers: [
-          R.Job.Agent.Container.new(
+          %R.Job.Agent.Container{
             name: "main",
             command: "psql --serve",
             image: "postgres:9.6",
             env_vars: [
-              R.Job.EnvVar.new(name: "A", value: "B")
+              %R.Job.EnvVar{name: "A", value: "B"}
             ],
             secrets: [
-              R.Job.Secret.new(name: "A")
+              %R.Job.Secret{name: "A"}
             ]
-          )
+          }
         ],
         image_pull_secrets: [
-          R.Job.Agent.ImagePullSecret.new(name: "A")
+          %R.Job.Agent.ImagePullSecret{name: "A"}
         ]
-      )
+      }
 
     job1 =
-      R.Job.new(
+      %R.Job{
         name: "Papa",
         agent: agent,
         priority: 75,
         execution_time_limit: 5,
         env_vars: [
-          R.Job.EnvVar.new(name: "A", value: "B")
+          %R.Job.EnvVar{name: "A", value: "B"}
         ],
         secrets: [
-          R.Job.Secret.new(name: "A")
+          %R.Job.Secret{name: "A"}
         ],
         prologue_commands: [
           "echo 'prologue'"
@@ -1071,10 +1060,10 @@ defmodule Zebra.Apis.InternalTaskApi.ScheduleTest do
         epilogue_on_fail_cmds: [
           "echo 'epilogue fail'"
         ]
-      )
+      }
 
     job2 =
-      R.Job.new(
+      %R.Job{
         name: "Papa2",
         agent: agent,
         # values out of range [0, 100] are replaced with default=50
@@ -1082,10 +1071,10 @@ defmodule Zebra.Apis.InternalTaskApi.ScheduleTest do
         # should be replaced with max value which is 24*60 minutes
         execution_time_limit: 48 * 60,
         env_vars: [
-          R.Job.EnvVar.new(name: "B", value: "C")
+          %R.Job.EnvVar{name: "B", value: "C"}
         ],
         secrets: [
-          R.Job.Secret.new(name: "koi")
+          %R.Job.Secret{name: "koi"}
         ],
         prologue_commands: [
           "echo 'prologue'"
@@ -1102,9 +1091,9 @@ defmodule Zebra.Apis.InternalTaskApi.ScheduleTest do
         epilogue_on_fail_cmds: [
           "echo 'epilogue fail'"
         ]
-      )
+      }
 
-    R.new(
+    %R{
       jobs: [job1, job2],
       request_token: token,
       ppl_id: Ecto.UUID.generate(),
@@ -1114,6 +1103,6 @@ defmodule Zebra.Apis.InternalTaskApi.ScheduleTest do
       repository_id: Ecto.UUID.generate(),
       org_id: Ecto.UUID.generate(),
       fail_fast: R.FailFast.value(:STOP)
-    )
+    }
   end
 end

@@ -16,15 +16,15 @@ defmodule Zebra.Workers.JobRequestFactory.Artifacthub do
   def generate_token(artifact_id, job_id, project_id, spec) do
     Watchman.benchmark("external.artifacthub.generate", fn ->
       req =
-        Request.new(
+        %Request{
           artifact_id: artifact_id,
           job_id: job_id,
           workflow_id: workflow_id_from_spec(spec),
           project_id: project_id
-        )
+        }
 
       with {:ok, endpoint} <- Application.fetch_env(:zebra, :artifacthub_api_endpoint),
-           {:ok, channel} <- GRPC.Stub.connect(endpoint),
+           {:ok, channel} <- Zebra.Grpc.Connection.connect(endpoint),
            {:ok, response} <- Stub.generate_token(channel, req, timeout: 5_000) do
         {:ok,
          [

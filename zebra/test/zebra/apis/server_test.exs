@@ -8,7 +8,7 @@ defmodule Zebra.Apis.ServerTest do
   alias Semaphore.Jobs.V1alpha
 
   setup do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
     {:ok, channel: channel}
   end
 
@@ -16,7 +16,7 @@ defmodule Zebra.Apis.ServerTest do
     headers = %{"x-semaphore-org-id" => UUID.uuid4(), "x-semaphore-user-id" => UUID.uuid4()}
 
     for id <- ["100% ☃", "50%25", "a b+c\"\\", "line\nbreak"] do
-      request = V1alpha.GetJobRequest.new(job_id: id)
+      request = %V1alpha.GetJobRequest{job_id: id}
 
       assert {:error, %GRPC.RPCError{status: 3, message: message}} =
                V1alpha.JobsApi.Stub.get_job(channel, request, metadata: headers)
@@ -27,24 +27,24 @@ defmodule Zebra.Apis.ServerTest do
 
   test "a number that an enum doesn't have", %{channel: channel} do
     request =
-      ScheduleRequest.new(
-        jobs: [ScheduleRequest.Job.new()],
+      %ScheduleRequest{
+        jobs: [%ScheduleRequest.Job{}],
         request_token: UUID.uuid4(),
         fail_fast: 9
-      )
+      }
 
     assert {:error, %GRPC.RPCError{status: 2}} = TaskService.Stub.schedule(channel, request)
   end
 
   test "a call without the headers of a user", %{channel: channel} do
-    request = V1alpha.GetJobRequest.new(job_id: UUID.uuid4())
+    request = %V1alpha.GetJobRequest{job_id: UUID.uuid4()}
 
     assert {:error, %GRPC.RPCError{status: 2, message: "Internal Server Error"}} =
              V1alpha.JobsApi.Stub.get_job(channel, request)
   end
 
   test "a request of 10 MB is read", %{channel: channel} do
-    request = Grpc.Health.V1.HealthCheckRequest.new(service: String.duplicate("x", 10_000_000))
+    request = %Grpc.Health.V1.HealthCheckRequest{service: String.duplicate("x", 10_000_000)}
 
     assert {:ok, %{status: 1}} =
              Grpc.Health.V1.Health.Stub.check(channel, request, timeout: 30_000)

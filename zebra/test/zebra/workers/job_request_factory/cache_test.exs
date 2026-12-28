@@ -11,11 +11,11 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
   @cache_id Ecto.UUID.generate()
   @cache_credential "--BEGIN....lalalala...cache_key...END---"
   @cache_url "localhost:29920"
-  @cache InternalApi.Cache.Cache.new(
-           id: @cache_id,
-           credential: @cache_credential,
-           url: @cache_url
-         )
+  @cache %InternalApi.Cache.Cache{
+    id: @cache_id,
+    credential: @cache_credential,
+    url: @cache_url
+  }
 
   describe ".find" do
     test "with nil cache_id returns {:ok, nil} without contacting cachehub" do
@@ -24,12 +24,11 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
 
     test "logs warning and returns {:ok, nil} when cachehub returns non-OK status" do
       GrpcMock.stub(Support.FakeServers.CacheApi, :describe, fn _, _ ->
-        InternalApi.Cache.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(
-              code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
-            )
-        )
+        %InternalApi.Cache.DescribeResponse{
+          status: %InternalApi.ResponseStatus{
+            code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
+          }
+        }
       end)
 
       log =
@@ -43,11 +42,10 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
 
     test "logs warning and returns {:ok, nil} when cachehub returns blank credential" do
       GrpcMock.stub(Support.FakeServers.CacheApi, :describe, fn _, _ ->
-        InternalApi.Cache.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          cache: InternalApi.Cache.Cache.new(id: @cache_id, credential: " ", url: @cache_url)
-        )
+        %InternalApi.Cache.DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          cache: %InternalApi.Cache.Cache{id: @cache_id, credential: " ", url: @cache_url}
+        }
       end)
 
       log =
@@ -62,11 +60,10 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
 
     test "treats an empty-string credential as blank => returns {:ok, nil}" do
       GrpcMock.stub(Support.FakeServers.CacheApi, :describe, fn _, _ ->
-        InternalApi.Cache.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          cache: InternalApi.Cache.Cache.new(id: @cache_id, credential: "", url: @cache_url)
-        )
+        %InternalApi.Cache.DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          cache: %InternalApi.Cache.Cache{id: @cache_id, credential: "", url: @cache_url}
+        }
       end)
 
       log =
@@ -96,26 +93,26 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
   describe ".forked_pr?" do
     test "true when PR slug org differs from repo slug org" do
       repo =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           repo_slug: "test-org/test-repo",
           pr_slug: "fork-org/test-repo"
-        )
+        }
 
       assert Cache.forked_pr?(repo)
     end
 
     test "false when PR slug org matches repo slug org" do
       repo =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           repo_slug: "test-org/test-repo",
           pr_slug: "test-org/test-repo"
-        )
+        }
 
       refute Cache.forked_pr?(repo)
     end
 
     test "false when there is no PR slug (not a PR build)" do
-      repo = InternalApi.RepoProxy.Hook.new(repo_slug: "test-org/test-repo", pr_slug: "")
+      repo = %InternalApi.RepoProxy.Hook{repo_slug: "test-org/test-repo", pr_slug: ""}
       refute Cache.forked_pr?(repo)
     end
 
@@ -127,11 +124,11 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
       enable_feature("sem_approve_options")
 
       repo =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           repo_slug: "test-org/test-repo",
           pr_slug: "fork-org/test-repo",
           approval_enable_cache: true
-        )
+        }
 
       refute Cache.forked_pr?(repo, @org_id, project_allowing_cache(true))
       assert Cache.forked_pr?(repo, @org_id, project_allowing_cache(false))
@@ -146,12 +143,10 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
       # so we need to enable it here.
       #
       Mox.stub(Support.MockedProvider, :provide_features, fn _, _ ->
+        {:ok, features} = Support.StubbedProvider.provide_features()
+
         features =
-          Support.StubbedProvider.provide_features()
-          |> case do
-            {:ok, features} -> features
-          end
-          |> Enum.map(fn
+          Enum.map(features, fn
             %FeatureProvider.Feature{type: "cache_cli_parallel_archive_method"} = feature ->
               %{feature | quantity: 1, state: :enabled}
 
@@ -193,15 +188,14 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
       enable_features(["disable_forked_pr_cache", "sem_approve_options"])
 
       GrpcMock.stub(Support.FakeServers.CacheApi, :describe, fn req, _ ->
-        InternalApi.Cache.DescribeResponse.new(
-          status: ResponseStatus.new(code: ResponseStatus.Code.value(:OK)),
-          cache:
-            InternalApi.Cache.Cache.new(
-              id: req.cache_id,
-              credential: "--BEGIN....lalalala...cache_key...END---",
-              url: "localhost:29920"
-            )
-        )
+        %InternalApi.Cache.DescribeResponse{
+          status: %ResponseStatus{code: ResponseStatus.Code.value(:OK)},
+          cache: %InternalApi.Cache.Cache{
+            id: req.cache_id,
+            credential: "--BEGIN....lalalala...cache_key...END---",
+            url: "localhost:29920"
+          }
+        }
       end)
 
       repo = %{pr_slug: "contributor/repo", repo_slug: "org/repo", approval_enable_cache: true}
@@ -255,15 +249,14 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
 
     test "debug job on forked PR uses cache when disable_forked_pr_cache is disabled" do
       GrpcMock.stub(Support.FakeServers.CacheApi, :describe, fn req, _ ->
-        InternalApi.Cache.DescribeResponse.new(
-          status: ResponseStatus.new(code: ResponseStatus.Code.value(:OK)),
-          cache:
-            InternalApi.Cache.Cache.new(
-              id: req.cache_id,
-              credential: "--BEGIN....lalalala...cache_key...END---",
-              url: "localhost:29920"
-            )
-        )
+        %InternalApi.Cache.DescribeResponse{
+          status: %ResponseStatus{code: ResponseStatus.Code.value(:OK)},
+          cache: %InternalApi.Cache.Cache{
+            id: req.cache_id,
+            credential: "--BEGIN....lalalala...cache_key...END---",
+            url: "localhost:29920"
+          }
+        }
       end)
 
       repo = %{pr_slug: "contributor/repo", repo_slug: "org/repo", approval_enable_cache: true}
@@ -275,10 +268,9 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
 
   defp project_allowing_cache(allowed) do
     %Zebra.Models.Project{
-      forked_pull_requests:
-        InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-          allow_sem_approve_enable_cache: allowed
-        )
+      forked_pull_requests: %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+        allow_sem_approve_enable_cache: allowed
+      }
     }
   end
 
@@ -323,12 +315,7 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
 
   defp enable_features(types) do
     Mox.stub(Support.MockedProvider, :provide_features, fn _, _ ->
-      features =
-        Support.StubbedProvider.provide_features()
-        |> case do
-          {:ok, features} -> features
-        end
-
+      {:ok, features} = Support.StubbedProvider.provide_features()
       extra_features = Enum.map(types, &Support.StubbedProvider.feature(&1, [:enabled]))
 
       {:ok, extra_features ++ features}

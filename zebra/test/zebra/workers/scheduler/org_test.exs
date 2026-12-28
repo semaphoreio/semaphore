@@ -24,11 +24,10 @@ defmodule Zebra.Workers.Scheduler.OrgTest do
 
       # Now set up a success response
       GrpcMock.stub(OrgApi, :describe, fn _, _ ->
-        InternalApi.Organization.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization: InternalApi.Organization.Organization.new(org_username: "testing-org")
-        )
+        %InternalApi.Organization.DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          organization: %InternalApi.Organization.Organization{org_username: "testing-org"}
+        }
       end)
 
       # It should now succeed because the error wasn't cached
@@ -50,11 +49,10 @@ defmodule Zebra.Workers.Scheduler.OrgTest do
 
       # Now set up a success response
       GrpcMock.stub(OrgApi, :describe, fn _, _ ->
-        InternalApi.Organization.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization: InternalApi.Organization.Organization.new(org_username: "testing-org")
-        )
+        %InternalApi.Organization.DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          organization: %InternalApi.Organization.Organization{org_username: "testing-org"}
+        }
       end)
 
       # It should now succeed because the timeout wasn't cached
@@ -66,11 +64,10 @@ defmodule Zebra.Workers.Scheduler.OrgTest do
       alias Support.FakeServers.OrganizationApi, as: OrgApi
 
       GrpcMock.stub(OrgApi, :describe, fn _, _ ->
-        InternalApi.Organization.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization: InternalApi.Organization.Organization.new(org_username: "testing-org")
-        )
+        %InternalApi.Organization.DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          organization: %InternalApi.Organization.Organization{org_username: "testing-org"}
+        }
       end)
 
       # First call should succeed

@@ -13,12 +13,12 @@ defmodule Zebra.Workers.JobStartedCallbackWorkerTest do
       {:ok, job} = Support.Factories.Job.create(:"waiting-for-agent")
 
       message =
-        JobStarted.new(
+        %JobStarted{
           job_id: job.id,
           agent_id: @agent_id,
           agent_name: @agent_name,
-          timestamp: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now()))
-        )
+          timestamp: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(DateTime.utc_now())}
+        }
         |> JobStarted.encode()
 
       Worker.handle_message(message)
@@ -33,12 +33,12 @@ defmodule Zebra.Workers.JobStartedCallbackWorkerTest do
       {:ok, job} = Support.Factories.Job.create(:started)
 
       message =
-        JobStarted.new(
+        %JobStarted{
           job_id: job.id,
           agent_id: @agent_id,
           agent_name: @agent_name,
-          timestamp: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now()))
-        )
+          timestamp: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(DateTime.utc_now())}
+        }
         |> JobStarted.encode()
 
       Worker.handle_message(message)
@@ -51,12 +51,12 @@ defmodule Zebra.Workers.JobStartedCallbackWorkerTest do
       {:ok, job} = Support.Factories.Job.create(:finished)
 
       message =
-        JobStarted.new(
+        %JobStarted{
           job_id: job.id,
           agent_id: @agent_id,
           agent_name: @agent_name,
-          timestamp: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now()))
-        )
+          timestamp: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(DateTime.utc_now())}
+        }
         |> JobStarted.encode()
 
       Worker.handle_message(message)
@@ -67,12 +67,12 @@ defmodule Zebra.Workers.JobStartedCallbackWorkerTest do
 
     test "when job is not found => raise error" do
       message =
-        JobStarted.new(
+        %JobStarted{
           job_id: Ecto.UUID.generate(),
           agent_id: @agent_id,
           agent_name: @agent_name,
-          timestamp: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now()))
-        )
+          timestamp: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(DateTime.utc_now())}
+        }
         |> JobStarted.encode()
 
       assert_raise MatchError, fn ->

@@ -2,11 +2,12 @@ defmodule Zebra.Apis.PublicJobApi.Serializer do
   alias Semaphore.Jobs.V1alpha.Job
 
   def serialize(job) do
-    Job.new(metadata: metadata(job), spec: spec(job), status: status(job))
+    %Job{metadata: metadata(job), spec: spec(job), status: status(job)}
   end
 
   def metadata(job) do
-    Job.Metadata.new(
+    struct(
+      Job.Metadata,
       [
         id: job.id,
 
@@ -45,7 +46,7 @@ defmodule Zebra.Apis.PublicJobApi.Serializer do
       |> Map.replace!("env_vars", job.spec["env_vars"] ++ env_vars)
       |> Zebra.Models.Job.decode_spec()
     else
-      Job.Spec.new()
+      %Job.Spec{}
     end
   end
 
@@ -53,7 +54,7 @@ defmodule Zebra.Apis.PublicJobApi.Serializer do
     status = [state: map_state(job), result: map_result(job)]
     status = status ++ map_status_agent(job)
 
-    Job.Status.new(status)
+    struct(Job.Status, status)
   end
 
   def map_status_agent(job) do
@@ -63,12 +64,11 @@ defmodule Zebra.Apis.PublicJobApi.Serializer do
       []
     else
       [
-        agent:
-          Job.Status.Agent.new(
-            name: map_agent_name(job),
-            ip: map_agent_ip(job),
-            ports: map_agent_ports(job)
-          )
+        agent: %Job.Status.Agent{
+          name: map_agent_name(job),
+          ip: map_agent_ip(job),
+          ports: map_agent_ports(job)
+        }
       ]
     end
   end
@@ -91,7 +91,7 @@ defmodule Zebra.Apis.PublicJobApi.Serializer do
 
   def map_agent_ports(job) do
     if job.port do
-      [Job.Status.Agent.Port.new(name: "ssh", number: job.port)]
+      [%Job.Status.Agent.Port{name: "ssh", number: job.port}]
     else
       []
     end

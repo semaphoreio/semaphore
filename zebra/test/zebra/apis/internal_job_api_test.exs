@@ -11,9 +11,9 @@ defmodule Zebra.Api.InternalJobApiTest do
       alias InternalApi.ServerFarm.Job.ListRequest, as: Request
       alias InternalApi.ServerFarm.Job.JobService.Stub, as: Stub
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_states: [], page_size: 5000)
+      request = %Request{job_states: [], page_size: 5000}
 
       assert {:ok, res} = Stub.list(channel, request)
       assert res.status.message == "Page size must be between 1 and 1000. Got 5000."
@@ -26,9 +26,9 @@ defmodule Zebra.Api.InternalJobApiTest do
       alias InternalApi.ServerFarm.Job.JobService.Stub, as: Stub
 
       {:ok, _} = Support.Factories.Job.create(:finished)
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_states: [Job.State.value(:FINISHED)])
+      request = %Request{job_states: [Job.State.value(:FINISHED)]}
 
       {:ok, reply} = Stub.list(channel, request)
 
@@ -76,13 +76,13 @@ defmodule Zebra.Api.InternalJobApiTest do
         {:ok, _} = Support.Factories.Job.create(:finished)
       end)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       req1 =
-        Request.new(
+        %Request{
           job_states: [Job.State.value(:FINISHED)],
           page_size: 3
-        )
+        }
 
       {:ok, reply} = Stub.list(channel, req1)
 
@@ -90,11 +90,11 @@ defmodule Zebra.Api.InternalJobApiTest do
       assert length(reply.jobs) == 3
 
       req2 =
-        Request.new(
+        %Request{
           job_states: [Job.State.value(:FINISHED)],
           page_size: 3,
           page_token: reply.next_page_token
-        )
+        }
 
       {:ok, reply} = Stub.list(channel, req2)
 
@@ -117,15 +117,15 @@ defmodule Zebra.Api.InternalJobApiTest do
       :timer.sleep(1_000)
       {:ok, _} = Support.Factories.Task.create_jobs_valid_timestamps(%{ppl_id: ppl_id_3})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       req =
-        Request.new(
+        %Request{
           job_states: [Job.State.value(:STARTED)],
           ppl_ids: [ppl_id_1, ppl_id_3],
           order: Request.Order.value(:BY_CREATION_TIME_DESC),
           page_size: 5
-        )
+        }
 
       {:ok, reply} = Stub.list(channel, req)
       assert reply.status.code == InternalApi.ResponseStatus.Code.value(:OK)
@@ -182,16 +182,16 @@ defmodule Zebra.Api.InternalJobApiTest do
 
       {:ok, _debug} = Support.Factories.Debug.create_for_job(job_3.id, d_job_3.id)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       req =
-        Request.new(
+        %Request{
           job_states: [Job.State.value(:FINISHED)],
           organization_id: org_id_1,
           only_debug_jobs: true,
           order: Request.Order.value(:BY_CREATION_TIME_DESC),
           page_size: 5
-        )
+        }
 
       {:ok, reply} = Stub.list(channel, req)
 
@@ -230,15 +230,15 @@ defmodule Zebra.Api.InternalJobApiTest do
       {:ok, _} = Support.Factories.Job.create(:finished, %{created_at: DateTime.utc_now()})
       {:ok, _} = Support.Factories.Job.create(:finished, %{created_at: DateTime.utc_now()})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       req =
-        Request.new(
+        %Request{
           job_states: [Job.State.value(:FINISHED)],
           order: Request.Order.value(:BY_CREATION_TIME_DESC),
-          created_at_gte: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(month_ago)),
-          created_at_lte: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(week_ago))
-        )
+          created_at_gte: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(month_ago)},
+          created_at_lte: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(week_ago)}
+        }
 
       {:ok, reply} = Stub.list(channel, req)
 
@@ -255,13 +255,13 @@ defmodule Zebra.Api.InternalJobApiTest do
       {:ok, _} = Support.Factories.Job.create(:finished, %{machine_type: "e1-standard-4"})
       {:ok, _} = Support.Factories.Job.create(:finished, %{machine_type: "e1-standard-8"})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       req =
-        Request.new(
+        %Request{
           job_states: [Job.State.value(:FINISHED)],
           machine_types: ["f1-standard-2"]
-        )
+        }
 
       {:ok, reply} = Stub.list(channel, req)
 
@@ -278,13 +278,13 @@ defmodule Zebra.Api.InternalJobApiTest do
       {:ok, %{id: j2}} = Support.Factories.Job.create(:finished, %{machine_type: "e1-standard-4"})
       {:ok, %{id: j3}} = Support.Factories.Job.create(:finished, %{machine_type: "e1-standard-8"})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       req =
-        Request.new(
+        %Request{
           job_states: [Job.State.value(:FINISHED)],
           machine_types: ["e1-standard-2", "e1-standard-4"]
-        )
+        }
 
       {:ok, reply} = Stub.list(channel, req)
 
@@ -304,9 +304,9 @@ defmodule Zebra.Api.InternalJobApiTest do
       {:ok, %{id: j2}} = Support.Factories.Job.create(:finished, %{machine_type: "e1-standard-4"})
       {:ok, %{id: j3}} = Support.Factories.Job.create(:finished, %{machine_type: "e1-standard-8"})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      req = Request.new(job_states: [Job.State.value(:FINISHED)])
+      req = %Request{job_states: [Job.State.value(:FINISHED)]}
 
       {:ok, reply} = Stub.list(channel, req)
 
@@ -332,15 +332,15 @@ defmodule Zebra.Api.InternalJobApiTest do
         {:ok, _} = Support.Factories.Job.create(:finished)
       end)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       # this test will fail on: 18 May 2033, :troll:
       req1 =
-        Request.new(
+        %Request{
           job_states: [Job.State.value(:FINISHED)],
-          finished_at_gte: Google.Protobuf.Timestamp.new(seconds: 0),
-          finished_at_lte: Google.Protobuf.Timestamp.new(seconds: 2_000_000_000)
-        )
+          finished_at_gte: %Google.Protobuf.Timestamp{seconds: 0},
+          finished_at_lte: %Google.Protobuf.Timestamp{seconds: 2_000_000_000}
+        }
 
       {:ok, res} = Stub.count(channel, req1)
 
@@ -357,15 +357,15 @@ defmodule Zebra.Api.InternalJobApiTest do
 
     test "returns empty if no states specified" do
       {:ok, _job} = Support.Factories.Job.create(:started)
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:ok, res} =
         Stub.count_by_state(
           channel,
-          Request.new(
+          %Request{
             org_id: Factories.Job.org_id(),
             agent_type: "e1-standard-2"
-          )
+          }
         )
 
       assert res.counts == []
@@ -377,16 +377,16 @@ defmodule Zebra.Api.InternalJobApiTest do
       {:ok, _job} = Support.Factories.Job.create(:scheduled)
       {:ok, _job} = Support.Factories.Job.create(:scheduled)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:ok, res} =
         Stub.count_by_state(
           channel,
-          Request.new(
+          %Request{
             org_id: Factories.Job.org_id(),
             agent_type: "e1-standard-2",
             states: [Job.State.value(:ENQUEUED), Job.State.value(:SCHEDULED)]
-          )
+          }
         )
 
       assert res.counts == [
@@ -407,12 +407,12 @@ defmodule Zebra.Api.InternalJobApiTest do
       {:ok, _job} = Support.Factories.Job.create(:scheduled)
       {:ok, _job} = Support.Factories.Job.create(:finished)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:ok, res} =
         Stub.count_by_state(
           channel,
-          Request.new(
+          %Request{
             org_id: Factories.Job.org_id(),
             agent_type: "e1-standard-2",
             states: [
@@ -420,7 +420,7 @@ defmodule Zebra.Api.InternalJobApiTest do
               Job.State.value(:SCHEDULED),
               Job.State.value(:FINISHED)
             ]
-          )
+          }
         )
 
       assert res.counts == [
@@ -439,16 +439,16 @@ defmodule Zebra.Api.InternalJobApiTest do
       {:ok, _job} = Support.Factories.Job.create(:scheduled)
       {:ok, _job} = Support.Factories.Job.create(:scheduled)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       {:ok, res} =
         Stub.count_by_state(
           channel,
-          Request.new(
+          %Request{
             org_id: Factories.Job.org_id(),
             agent_type: "e1-standard-2",
             states: [Job.State.value(:SCHEDULED), Job.State.value(:STARTED)]
-          )
+          }
         )
 
       assert res.counts == [
@@ -472,9 +472,9 @@ defmodule Zebra.Api.InternalJobApiTest do
 
       agent_id = Ecto.UUID.generate()
       {:ok, job} = Support.Factories.Job.create(:finished, %{agent_id: agent_id})
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      req = Request.new(job_id: job.id)
+      req = %Request{job_id: job.id}
       {:ok, res} = Stub.describe(channel, req)
 
       project_id = Factories.Job.project_id()
@@ -522,9 +522,9 @@ defmodule Zebra.Api.InternalJobApiTest do
 
       {:ok, job} = Support.Factories.Job.create(:finished, %{original_job_id: original_job_id})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      req = Request.new(job_id: job.id)
+      req = %Request{job_id: job.id}
       {:ok, res} = Stub.describe(channel, req)
 
       assert res.status.code == InternalApi.ResponseStatus.Code.value(:OK)
@@ -544,9 +544,9 @@ defmodule Zebra.Api.InternalJobApiTest do
           agent_id: agent_id
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      req = Request.new(job_id: job.id)
+      req = %Request{job_id: job.id}
       {:ok, res} = Stub.describe(channel, req)
 
       project_id = Factories.Job.project_id()
@@ -588,9 +588,9 @@ defmodule Zebra.Api.InternalJobApiTest do
       alias InternalApi.ServerFarm.Job.DescribeRequest, as: Request
       alias InternalApi.ServerFarm.Job.JobService.Stub, as: Stub
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      req = Request.new(job_id: Ecto.UUID.generate())
+      req = %Request{job_id: Ecto.UUID.generate()}
       {:ok, res} = Stub.describe(channel, req)
 
       assert res.status.code == InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
@@ -605,9 +605,9 @@ defmodule Zebra.Api.InternalJobApiTest do
     alias InternalApi.ServerFarm.Job.DebugSessionType
 
     test "when page_size is too high => it returns error" do
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_states: [], page_size: 5000)
+      request = %Request{debug_session_states: [], page_size: 5000}
 
       assert {:ok, res} = Stub.list_debug_sessions(channel, request)
       assert res.status.message == "Page size must be between 1 and 1000. Got 5000."
@@ -618,10 +618,10 @@ defmodule Zebra.Api.InternalJobApiTest do
       {:ok, _} = Support.Factories.Debug.create()
       {:ok, _} = Support.Factories.Debug.create()
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       request =
-        Request.new(
+        %Request{
           debug_session_states: [
             Job.State.value(:PENDING),
             Job.State.value(:ENQUEUED),
@@ -629,7 +629,7 @@ defmodule Zebra.Api.InternalJobApiTest do
             Job.State.value(:STARTED)
           ],
           types: [DebugSessionType.value(:JOB)]
-        )
+        }
 
       {:ok, reply} = Stub.list_debug_sessions(channel, request)
 
@@ -641,10 +641,10 @@ defmodule Zebra.Api.InternalJobApiTest do
     test "pagination" do
       1..5 |> Enum.each(fn _ -> {:ok, _} = Support.Factories.Debug.create() end)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       req1 =
-        Request.new(
+        %Request{
           debug_session_states: [
             Job.State.value(:PENDING),
             Job.State.value(:ENQUEUED),
@@ -653,7 +653,7 @@ defmodule Zebra.Api.InternalJobApiTest do
           ],
           types: [DebugSessionType.value(:JOB)],
           page_size: 3
-        )
+        }
 
       {:ok, reply} = Stub.list_debug_sessions(channel, req1)
 
@@ -661,7 +661,7 @@ defmodule Zebra.Api.InternalJobApiTest do
       assert length(reply.debug_sessions) == 3
 
       req2 =
-        Request.new(
+        %Request{
           debug_session_states: [
             Job.State.value(:PENDING),
             Job.State.value(:ENQUEUED),
@@ -671,7 +671,7 @@ defmodule Zebra.Api.InternalJobApiTest do
           types: [DebugSessionType.value(:JOB)],
           page_size: 3,
           page_token: reply.next_page_token
-        )
+        }
 
       {:ok, reply} = Stub.list_debug_sessions(channel, req2)
 
@@ -694,15 +694,15 @@ defmodule Zebra.Api.InternalJobApiTest do
       :timer.sleep(1_000)
       {:ok, _} = Support.Factories.Task.create_jobs_valid_timestamps(%{ppl_id: ppl_id_3})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       req =
-        Request.new(
+        %Request{
           job_states: [Job.State.value(:STARTED)],
           ppl_ids: [ppl_id_1, ppl_id_3],
           order: Request.Order.value(:BY_CREATION_TIME_DESC),
           page_size: 5
-        )
+        }
 
       {:ok, reply} = Stub.list(channel, req)
       assert reply.status.code == InternalApi.ResponseStatus.Code.value(:OK)
@@ -759,16 +759,16 @@ defmodule Zebra.Api.InternalJobApiTest do
 
       {:ok, _debug} = Support.Factories.Debug.create_for_job(job_3.id, d_job_3.id)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       req =
-        Request.new(
+        %Request{
           job_states: [Job.State.value(:FINISHED)],
           organization_id: org_id_1,
           only_debug_jobs: true,
           order: Request.Order.value(:BY_CREATION_TIME_DESC),
           page_size: 5
-        )
+        }
 
       {:ok, reply} = Stub.list(channel, req)
 
@@ -822,9 +822,9 @@ defmodule Zebra.Api.InternalJobApiTest do
           finished_at: Time.ago(minutes: 2)
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      req = Request.new(org_id: j2.organization_id)
+      req = %Request{org_id: j2.organization_id}
       {:ok, reply} = Stub.total_execution_time(channel, req)
 
       assert reply.total_duration_in_secs >= 23 * 60
@@ -842,9 +842,9 @@ defmodule Zebra.Api.InternalJobApiTest do
 
       {:ok, job} = Support.Factories.Job.create(:started, %{})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id, requester_id: "user_1")
+      request = %Request{job_id: job.id, requester_id: "user_1"}
 
       job = Job.reload(job)
 
@@ -863,9 +863,9 @@ defmodule Zebra.Api.InternalJobApiTest do
 
       {:ok, job} = Support.Factories.Job.create(:started, %{})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id, requester_id: "user_1")
+      request = %Request{job_id: job.id, requester_id: "user_1"}
 
       1..3
       |> Enum.each(fn _ ->
@@ -881,9 +881,9 @@ defmodule Zebra.Api.InternalJobApiTest do
       alias InternalApi.ServerFarm.Job.StopResponse, as: Response
       alias InternalApi.ServerFarm.Job.JobService.Stub, as: Stub
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: @job_id)
+      request = %Request{job_id: @job_id}
 
       assert {:ok, %Response{status: %{code: 1, message: message}}} =
                channel |> Stub.stop(request)
@@ -900,9 +900,9 @@ defmodule Zebra.Api.InternalJobApiTest do
 
       {:ok, job} = Support.Factories.Job.create(:started, %{})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       assert {:ok, %Response{payload: payload}} = Stub.get_agent_payload(channel, request)
       assert payload == Poison.encode!(job.request)
@@ -913,9 +913,9 @@ defmodule Zebra.Api.InternalJobApiTest do
       alias InternalApi.ServerFarm.Job.GetAgentPayloadResponse, as: Response
       alias InternalApi.ServerFarm.Job.JobService.Stub, as: Stub
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: Ecto.UUID.generate())
+      request = %Request{job_id: Ecto.UUID.generate()}
 
       assert {:error, %GRPC.RPCError{message: "Not found", status: 5}} =
                Stub.get_agent_payload(channel, request)
@@ -933,9 +933,9 @@ defmodule Zebra.Api.InternalJobApiTest do
           request: agent_job_request()
         })
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: job.id)
+      request = %Request{job_id: job.id}
 
       assert {:ok, %Response{payload: first}} = Stub.get_agent_payload(channel, request)
 
@@ -962,10 +962,10 @@ defmodule Zebra.Api.InternalJobApiTest do
 
       {:ok, job} = Support.Factories.Job.create(:started, %{})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       with_mock DebugPermissions, check: fn _, _, :debug -> {:ok, true} end do
-        request = Request.new(job_id: job.id)
+        request = %Request{job_id: job.id}
 
         assert {:ok, %Response{allowed: true}} = Stub.can_debug(channel, request)
       end
@@ -976,9 +976,9 @@ defmodule Zebra.Api.InternalJobApiTest do
       alias InternalApi.ServerFarm.Job.CanDebugResponse, as: Response
       alias InternalApi.ServerFarm.Job.JobService.Stub, as: Stub
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: @job_id)
+      request = %Request{job_id: @job_id}
 
       assert {:error, %GRPC.RPCError{message: message, status: 5}} =
                Stub.can_debug(channel, request)
@@ -998,13 +998,13 @@ defmodule Zebra.Api.InternalJobApiTest do
 
       {:ok, job} = Support.Factories.Job.create(:started, %{})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       with_mocks [
         {DebugPermissions, [], check: fn _, _, :attach -> {:ok, true} end},
         {DeploymentTargets, [], can_run?: fn _, _ -> {:ok, true} end}
       ] do
-        request = Request.new(job_id: job.id)
+        request = %Request{job_id: job.id}
 
         assert {:ok, %Response{allowed: true}} = Stub.can_attach(channel, request)
       end
@@ -1020,7 +1020,7 @@ defmodule Zebra.Api.InternalJobApiTest do
 
       {:ok, job} = Support.Factories.Job.create(:started, %{})
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       with_mocks [
         {DebugPermissions, [], check: fn _, _, :attach -> {:ok, true} end},
@@ -1029,7 +1029,7 @@ defmodule Zebra.Api.InternalJobApiTest do
            {:error, :permission_denied, "You are not allowed to access Deployment Target"}
          end}
       ] do
-        request = Request.new(job_id: job.id)
+        request = %Request{job_id: job.id}
 
         assert {:ok,
                 %Response{
@@ -1043,9 +1043,9 @@ defmodule Zebra.Api.InternalJobApiTest do
       alias InternalApi.ServerFarm.Job.CanAttachRequest, as: Request
       alias InternalApi.ServerFarm.Job.JobService.Stub, as: Stub
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
-      request = Request.new(job_id: @job_id)
+      request = %Request{job_id: @job_id}
 
       assert {:error, %GRPC.RPCError{message: message, status: 5}} =
                Stub.can_attach(channel, request)
@@ -1061,13 +1061,13 @@ defmodule Zebra.Api.InternalJobApiTest do
       alias InternalApi.ServerFarm.Job.CreateRequest, as: Request
       alias InternalApi.ServerFarm.Job.JobService.Stub, as: Stub
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       organization_id = Ecto.UUID.generate()
       project_id = Ecto.UUID.generate()
 
       valid_request =
-        Request.new(
+        %Request{
           requester_id: Ecto.UUID.generate(),
           organization_id: organization_id,
           project_id: project_id,
@@ -1096,7 +1096,7 @@ defmodule Zebra.Api.InternalJobApiTest do
             priority: 0,
             execution_time_limit: 0
           }
-        )
+        }
 
       request = %{valid_request | project_id: ""}
       assert {:ok, reply} = Stub.create(channel, request)
@@ -1139,13 +1139,13 @@ defmodule Zebra.Api.InternalJobApiTest do
       alias InternalApi.ServerFarm.Job.CreateRequest, as: Request
       alias InternalApi.ServerFarm.Job.JobService.Stub, as: Stub
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Zebra.Grpc.Connection.connect("localhost:50051")
 
       organization_id = Ecto.UUID.generate()
       project_id = Ecto.UUID.generate()
 
       request =
-        Request.new(
+        %Request{
           requester_id: Ecto.UUID.generate(),
           organization_id: organization_id,
           project_id: project_id,
@@ -1174,7 +1174,7 @@ defmodule Zebra.Api.InternalJobApiTest do
             priority: 200,
             execution_time_limit: 0
           }
-        )
+        }
 
       assert {:ok, reply} = Stub.create(channel, request)
 

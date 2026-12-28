@@ -43,10 +43,10 @@ defmodule Zebra.Workers.Scheduler.Org do
     alias InternalApi.Organization.OrganizationService.Stub
 
     Watchman.benchmark("external.org_api.quotas.cold_load", fn ->
-      req = Request.new(org_id: org_id)
+      req = %Request{org_id: org_id}
 
       {:ok, ep} = Application.fetch_env(:zebra, :organization_api_endpoint)
-      {:ok, ch} = GRPC.Stub.connect(ep)
+      {:ok, ch} = Zebra.Grpc.Connection.connect(ep)
 
       res = Stub.describe(ch, req, timeout: 3_000)
 

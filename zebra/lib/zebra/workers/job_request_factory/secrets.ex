@@ -5,6 +5,7 @@ defmodule Zebra.Workers.JobRequestFactory.Secrets do
   alias InternalApi.Secrethub.RequestMeta, as: Meta
   alias InternalApi.Secrethub.CheckoutMetadata
   alias InternalApi.Secrethub.SecretService.Stub
+  alias Zebra.Grpc.Messages
   alias Zebra.Workers.JobRequestFactory.{FailureReason, JobRequest}
 
   defstruct [
@@ -85,21 +86,21 @@ defmodule Zebra.Workers.JobRequestFactory.Secrets do
   end
 
   defp load_based_on_names(org_id, names, spec, checkout_meta_params, deployment_target_id) do
-    meta = Meta.new(api_version: "v1beta", req_id: UUID.uuid4(), org_id: org_id)
+    meta = %Meta{api_version: "v1beta", req_id: UUID.uuid4(), org_id: org_id}
 
-    checkout_meta = CheckoutMetadata.new(checkout_meta_params)
+    checkout_meta = struct(CheckoutMetadata, checkout_meta_params)
 
     req =
-      CheckoutRequest.new(
+      %CheckoutRequest{
         metadata: meta,
         names: names,
         checkout_metadata: checkout_meta,
         project_id: spec.project_id,
         deployment_target_id: deployment_target_id || ""
-      )
+      }
 
     with {:ok, endpoint} <- Application.fetch_env(:zebra, :secrethub_api_endpoint),
-         {:ok, channel} <- GRPC.Stub.connect(endpoint),
+         {:ok, channel} <- Zebra.Grpc.Connection.connect(endpoint),
          {:ok, response} <- Stub.checkout_many(channel, req, timeout: 30_000) do
       secrets = response.secrets
       loaded_secret_names = Enum.map(secrets, & &1.metadata.name)
@@ -133,18 +134,18 @@ defmodule Zebra.Workers.JobRequestFactory.Secrets do
   defp load_secrets(_, _, [], _), do: {:ok, []}
 
   defp load_secrets(org_id, project_id, names, deployment_target_id) do
-    meta = Meta.new(api_version: "v1beta", req_id: UUID.uuid4(), org_id: org_id)
+    meta = %Meta{api_version: "v1beta", req_id: UUID.uuid4(), org_id: org_id}
 
     req =
-      DescribeRequest.new(
+      %DescribeRequest{
         metadata: meta,
         names: names,
         project_id: project_id,
         deployment_target_id: deployment_target_id || ""
-      )
+      }
 
     with {:ok, endpoint} <- Application.fetch_env(:zebra, :secrethub_api_endpoint),
-         {:ok, channel} <- GRPC.Stub.connect(endpoint),
+         {:ok, channel} <- Zebra.Grpc.Connection.connect(endpoint),
          {:ok, response} <- Stub.describe_many(channel, req, timeout: 30_000) do
       {:ok, response.secrets}
     else
@@ -280,7 +281,7 @@ defmodule Zebra.Workers.JobRequestFactory.Secrets do
   end
 
   defp forked_pr?(repo_proxy) do
-    InternalApi.RepoProxy.Hook.Type.key(repo_proxy.git_ref_type) == :PR and
+    Messages.name!(InternalApi.RepoProxy.Hook.Type, repo_proxy.git_ref_type) == :PR and
       repo_proxy.pr_slug != repo_proxy.repo_slug
   end
 

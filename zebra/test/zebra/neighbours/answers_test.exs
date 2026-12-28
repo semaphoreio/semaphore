@@ -18,15 +18,15 @@ defmodule Zebra.Neighbours.AnswersTest do
     Neighbours.call(call)
   end
 
-  defp status(code), do: InternalApi.ResponseStatus.new(code: code, message: "why")
+  defp status(code), do: %InternalApi.ResponseStatus{code: code, message: "why"}
 
   describe "a status code" do
     test "of an organization" do
       answer = fn code ->
-        Organization.DescribeResponse.new(
+        %Organization.DescribeResponse{
           status: status(code),
-          organization: Organization.Organization.new(org_username: "acme")
-        )
+          organization: %Organization.Organization{org_username: "acme"}
+        }
       end
 
       assert {:ok, %{org_username: "acme"}} = answer(:organization, answer.(0))
@@ -44,8 +44,8 @@ defmodule Zebra.Neighbours.AnswersTest do
 
     test "of a project" do
       answer = fn code ->
-        status = Projecthub.ResponseMeta.Status.new(code: code)
-        project_answer(metadata: Projecthub.ResponseMeta.new(status: status))
+        status = %Projecthub.ResponseMeta.Status{code: code}
+        project_answer(metadata: %Projecthub.ResponseMeta{status: status})
       end
 
       for {call, name} <- [project: "project", project_by_name: "my project"] do
@@ -60,10 +60,10 @@ defmodule Zebra.Neighbours.AnswersTest do
 
     test "of a hook" do
       answer = fn code ->
-        RepoProxy.DescribeResponse.new(
+        %RepoProxy.DescribeResponse{
           status: status(code),
-          hook: RepoProxy.Hook.new(hook_id: "id")
-        )
+          hook: %RepoProxy.Hook{hook_id: "id"}
+        }
       end
 
       assert {:commit, %{hook_id: "id"}} = answer(:hook, answer.(0))
@@ -73,8 +73,8 @@ defmodule Zebra.Neighbours.AnswersTest do
 
     test "of a cache" do
       answer = fn code ->
-        cache = Cache.Cache.new(id: "id", credential: "key", url: "host:22")
-        Cache.DescribeResponse.new(status: status(code), cache: cache)
+        cache = %Cache.Cache{id: "id", credential: "key", url: "host:22"}
+        %Cache.DescribeResponse{status: status(code), cache: cache}
       end
 
       assert {:ok, %{credential: "key", url: "host:22"}} = answer(:cache, answer.(0))
@@ -85,7 +85,7 @@ defmodule Zebra.Neighbours.AnswersTest do
 
   test "the visibility of a project" do
     for {visibility, private, public} <- [{0, true, false}, {1, false, true}, {9, false, false}] do
-      spec = Projecthub.Project.Spec.new(repository: project_repository(), visibility: visibility)
+      spec = %Projecthub.Project.Spec{repository: project_repository(), visibility: visibility}
       assert {:ok, project} = answer(:project, project_answer(spec: spec))
       assert %{private: ^private, public: ^public} = project
     end
@@ -93,11 +93,11 @@ defmodule Zebra.Neighbours.AnswersTest do
 
   test "the permissions of a project" do
     spec =
-      Projecthub.Project.Spec.new(
+      %Projecthub.Project.Spec{
         repository: project_repository(),
         debug_permissions: [0, 1, 2, 3, 4, 5, 9],
         attach_permissions: [5]
-      )
+      }
 
     assert {:ok, project} = answer(:project, project_answer(spec: spec))
     assert project.debug_permissions == [0, 1, 2, 3, 4, 5, 9]
@@ -122,12 +122,12 @@ defmodule Zebra.Neighbours.AnswersTest do
 
   test "who may use a secret in a debug session" do
     for {debug, allowed} <- [{0, true}, {2, false}, {9, true}] do
-      config = Secrethub.Secret.OrgConfig.new(debug_access: debug)
-      metadata = Secrethub.Secret.Metadata.new(name: "aws")
-      secret = Secrethub.Secret.new(metadata: metadata, org_config: config)
+      config = %Secrethub.Secret.OrgConfig{debug_access: debug}
+      metadata = %Secrethub.Secret.Metadata{name: "aws"}
+      secret = %Secrethub.Secret{metadata: metadata, org_config: config}
 
       assert {:ok, allowed} ==
-               answer(:secret_settings, Secrethub.DescribeManyResponse.new(secrets: [secret]))
+               answer(:secret_settings, %Secrethub.DescribeManyResponse{secrets: [secret]})
     end
   end
 
@@ -142,10 +142,10 @@ defmodule Zebra.Neighbours.AnswersTest do
     ]
 
     for {name, number} <- answers do
-      assert {:ok, name} == answer(:target, DeploymentTargets.VerifyResponse.new(status: number))
+      assert {:ok, name} == answer(:target, %DeploymentTargets.VerifyResponse{status: number})
     end
 
-    unknown = DeploymentTargets.VerifyResponse.new(status: 9)
+    unknown = %DeploymentTargets.VerifyResponse{status: 9}
     assert_raise_any(fn -> answer(:target, unknown) end)
   end
 
@@ -180,17 +180,17 @@ defmodule Zebra.Neighbours.AnswersTest do
     end
 
     test "in a secret" do
-      variable = Secrethub.Secret.EnvVar.new(name: "KEY", value: @not_utf8)
-      file = Secrethub.Secret.File.new(path: "a", content: @not_utf8)
+      variable = %Secrethub.Secret.EnvVar{name: "KEY", value: @not_utf8}
+      file = %Secrethub.Secret.File{path: "a", content: @not_utf8}
 
       secret =
-        Secrethub.Secret.new(
-          metadata: Secrethub.Secret.Metadata.new(name: "aws"),
-          data: Secrethub.Secret.Data.new(env_vars: [variable], files: [file])
-        )
+        %Secrethub.Secret{
+          metadata: %Secrethub.Secret.Metadata{name: "aws"},
+          data: %Secrethub.Secret.Data{env_vars: [variable], files: [file]}
+        }
 
       assert {:ok, secrets} =
-               answer(:secrets, Secrethub.CheckoutManyResponse.new(secrets: [secret]))
+               answer(:secrets, %Secrethub.CheckoutManyResponse{secrets: [secret]})
 
       assert [%{env_vars: [%{"value" => value}], files: [%{"content" => @not_utf8}]}] =
                secrets.job_secrets
@@ -199,10 +199,10 @@ defmodule Zebra.Neighbours.AnswersTest do
     end
 
     test "in a repository" do
-      repository = Repository.Repository.new(name: @not_utf8, url: "url", provider: "github")
+      repository = %Repository.Repository{name: @not_utf8, url: "url", provider: "github"}
 
       message =
-        Repository.DescribeResponse.new(repository: repository, private_ssh_key: @not_utf8)
+        %Repository.DescribeResponse{repository: repository, private_ssh_key: @not_utf8}
 
       assert {:ok, %{name: @not_utf8}, @not_utf8} = answer(:repository, message)
     end
@@ -229,45 +229,45 @@ defmodule Zebra.Neighbours.AnswersTest do
   end
 
   defp project_answer(fields) do
-    status = Projecthub.ResponseMeta.Status.new(code: 0)
-    metadata = Projecthub.Project.Metadata.new(id: "id", name: "name")
-    spec = fields[:spec] || Projecthub.Project.Spec.new(repository: project_repository())
+    status = %Projecthub.ResponseMeta.Status{code: 0}
+    metadata = %Projecthub.Project.Metadata{id: "id", name: "name"}
+    spec = fields[:spec] || %Projecthub.Project.Spec{repository: project_repository()}
 
-    Projecthub.DescribeResponse.new(
-      metadata: fields[:metadata] || Projecthub.ResponseMeta.new(status: status),
-      project: Projecthub.Project.new(metadata: metadata, spec: spec)
-    )
+    %Projecthub.DescribeResponse{
+      metadata: fields[:metadata] || %Projecthub.ResponseMeta{status: status},
+      project: %Projecthub.Project{metadata: metadata, spec: spec}
+    }
   end
 
-  defp project_repository, do: Projecthub.Project.Spec.Repository.new(id: "repository")
+  defp project_repository, do: %Projecthub.Project.Spec.Repository{id: "repository"}
 
   defp hook_answer(fields) do
-    RepoProxy.DescribeResponse.new(status: status(0), hook: RepoProxy.Hook.new(fields))
+    %RepoProxy.DescribeResponse{status: status(0), hook: struct(RepoProxy.Hook, fields)}
   end
 
   defp features_answer(state) do
-    availability = Feature.Availability.new(state: state, quantity: 7)
+    availability = %Feature.Availability{state: state, quantity: 7}
 
-    Feature.ListOrganizationFeaturesResponse.new(
+    %Feature.ListOrganizationFeaturesResponse{
       organization_features: [
-        Feature.OrganizationFeature.new(
-          feature: Feature.Feature.new(type: "a"),
+        %Feature.OrganizationFeature{
+          feature: %Feature.Feature{type: "a"},
           availability: availability
-        )
+        }
       ]
-    )
+    }
   end
 
   defp machines_answer(platform) do
-    availability = Feature.Availability.new(state: 2, quantity: 7)
+    availability = %Feature.Availability{state: 2, quantity: 7}
 
-    Feature.ListOrganizationMachinesResponse.new(
+    %Feature.ListOrganizationMachinesResponse{
       organization_machines: [
-        Feature.OrganizationMachine.new(
-          machine: Feature.Machine.new(type: "e1", platform: platform),
+        %Feature.OrganizationMachine{
+          machine: %Feature.Machine{type: "e1", platform: platform},
           availability: availability
-        )
+        }
       ]
-    )
+    }
   end
 end

@@ -11,14 +11,14 @@ defmodule Zebra.Grpc.HealthCheck do
   alias V1.HealthCheckResponse
   alias HealthCheckResponse.ServingStatus
 
-  use GRPC.Server, service: HealthService
+  use GRPC.Server, service: HealthService, codecs: [Zebra.Grpc.Messages]
 
   def check(_request, _) do
     required_workers = Workers.active()
 
     if Enum.empty?(required_workers) do
       Logger.info("No required workers => OK")
-      HealthCheckResponse.new(status: ServingStatus.value(:SERVING))
+      %HealthCheckResponse{status: ServingStatus.value(:SERVING)}
     else
       check_workers(required_workers)
     end
@@ -34,11 +34,11 @@ defmodule Zebra.Grpc.HealthCheck do
 
     if Enum.all?(required_workers, fn w -> running?(children, w) end) do
       Logger.info("All required workers are running: #{inspect(required_workers)} => OK")
-      HealthCheckResponse.new(status: ServingStatus.value(:SERVING))
+      %HealthCheckResponse{status: ServingStatus.value(:SERVING)}
     else
       not_running = Enum.filter(required_workers, fn w -> !running?(children, w) end)
       Logger.error("Some required workers are not running: #{inspect(not_running)} => NOT OK")
-      HealthCheckResponse.new(status: ServingStatus.value(:NOT_SERVING))
+      %HealthCheckResponse{status: ServingStatus.value(:NOT_SERVING)}
     end
   end
 

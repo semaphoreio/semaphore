@@ -5,14 +5,13 @@ defmodule Zebra.MonitorTest do
 
   setup do
     GrpcMock.stub(Support.FakeServers.OrganizationApi, :describe, fn _, _ ->
-      InternalApi.Organization.DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        organization:
-          InternalApi.Organization.Organization.new(
-            org_username: "test-org",
-            suspended: false
-          )
-      )
+      %InternalApi.Organization.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %InternalApi.Organization.Organization{
+          org_username: "test-org",
+          suspended: false
+        }
+      }
     end)
 
     :ok
@@ -52,15 +51,13 @@ defmodule Zebra.MonitorTest do
       alias Support.FakeServers.OrganizationApi, as: OrgApi
 
       GrpcMock.stub(OrgApi, :describe, fn _, _ ->
-        InternalApi.Organization.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_username: "testing-org",
-              suspended: suspended
-            )
-        )
+        %InternalApi.Organization.DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          organization: %InternalApi.Organization.Organization{
+            org_username: "testing-org",
+            suspended: suspended
+          }
+        }
       end)
 
       alias Support.FakeServers.FeatureApi, as: Api
@@ -74,47 +71,41 @@ defmodule Zebra.MonitorTest do
       }
 
       GrpcMock.stub(Api, :list_organization_features, fn _, _ ->
-        InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+        %InternalApi.Feature.ListOrganizationFeaturesResponse{
           organization_features: [
-            OrganizationFeature.new(
-              feature: Feature.new(type: "max_paralellism_in_org"),
-              availability:
-                Availability.new(quantity: 25, state: Availability.State.value(:ENABLED))
-            )
+            %OrganizationFeature{
+              feature: %Feature{type: "max_paralellism_in_org"},
+              availability: %Availability{quantity: 25, state: Availability.State.value(:ENABLED)}
+            }
           ]
-        )
+        }
       end)
 
       GrpcMock.stub(Api, :list_organization_machines, fn _, _ ->
-        InternalApi.Feature.ListOrganizationMachinesResponse.new(
+        %InternalApi.Feature.ListOrganizationMachinesResponse{
           organization_machines: [
-            OrganizationMachine.new(
-              machine: Machine.new(type: "e1-standard-2"),
-              availability:
-                Availability.new(quantity: 5, state: Availability.State.value(:ENABLED))
-            ),
-            OrganizationMachine.new(
-              machine: Machine.new(type: "e1-standard-4"),
-              availability:
-                Availability.new(quantity: 5, state: Availability.State.value(:ENABLED))
-            ),
-            OrganizationMachine.new(
-              machine: Machine.new(type: "e1-standard-8"),
-              availability:
-                Availability.new(quantity: 5, state: Availability.State.value(:ENABLED))
-            ),
-            OrganizationMachine.new(
-              machine: Machine.new(type: "a1-standard-4"),
-              availability:
-                Availability.new(quantity: 5, state: Availability.State.value(:ENABLED))
-            ),
-            OrganizationMachine.new(
-              machine: Machine.new(type: "a1-standard-8"),
-              availability:
-                Availability.new(quantity: 5, state: Availability.State.value(:ENABLED))
-            )
+            %OrganizationMachine{
+              machine: %Machine{type: "e1-standard-2"},
+              availability: %Availability{quantity: 5, state: Availability.State.value(:ENABLED)}
+            },
+            %OrganizationMachine{
+              machine: %Machine{type: "e1-standard-4"},
+              availability: %Availability{quantity: 5, state: Availability.State.value(:ENABLED)}
+            },
+            %OrganizationMachine{
+              machine: %Machine{type: "e1-standard-8"},
+              availability: %Availability{quantity: 5, state: Availability.State.value(:ENABLED)}
+            },
+            %OrganizationMachine{
+              machine: %Machine{type: "a1-standard-4"},
+              availability: %Availability{quantity: 5, state: Availability.State.value(:ENABLED)}
+            },
+            %OrganizationMachine{
+              machine: %Machine{type: "a1-standard-8"},
+              availability: %Availability{quantity: 5, state: Availability.State.value(:ENABLED)}
+            }
           ]
-        )
+        }
       end)
     end
   end

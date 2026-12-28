@@ -557,7 +557,7 @@ defmodule Zebra.Models.JobTest do
 
     test "stops self-hosted job" do
       GrpcMock.stub(Support.FakeServers.SelfHosted, :stop_job, fn _, _ ->
-        InternalApi.SelfHosted.StopJobResponse.new()
+        %InternalApi.SelfHosted.StopJobResponse{}
       end)
 
       [

@@ -7,10 +7,10 @@ defmodule Zebra.Workers.JobRequestFactory.Repository do
       alias InternalApi.Repository.DescribeRequest, as: Request
       alias InternalApi.Repository.RepositoryService.Stub
 
-      req = Request.new(repository_id: repository_id, include_private_ssh_key: true)
+      req = %Request{repository_id: repository_id, include_private_ssh_key: true}
 
       with {:ok, endpoint} <- Application.fetch_env(:zebra, :repository_api_endpoint),
-           {:ok, channel} <- GRPC.Stub.connect(endpoint),
+           {:ok, channel} <- Zebra.Grpc.Connection.connect(endpoint),
            {:ok, res} <- Stub.describe(channel, req, timeout: 30_000) do
         {:ok, serialize(res.repository), res.private_ssh_key}
       else

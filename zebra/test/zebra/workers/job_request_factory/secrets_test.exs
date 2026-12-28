@@ -7,152 +7,140 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
   @org_id Ecto.UUID.generate()
   @job_id Ecto.UUID.generate()
   @project_id Ecto.UUID.generate()
-  @project InternalApi.Projecthub.Project.new(
-             id: @project_id,
-             forked_pull_requests:
-               InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                 allowed_secrets: []
-               )
-           )
-  @job_spec_with_secret Semaphore.Jobs.V1alpha.Job.Spec.new(
-                          project_id: @project_id,
-                          agent:
-                            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-                              containers: [],
-                              image_pull_secrets: []
-                            ),
-                          secrets: [Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "dt-secret")]
-                        )
-  @hook InternalApi.RepoProxy.Hook.new(
-          git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:BRANCH),
-          hook_id: Ecto.UUID.generate(),
-          user_id: Ecto.UUID.generate()
-        )
+  @project %InternalApi.Projecthub.Project{}
+  @job_spec_with_secret %Semaphore.Jobs.V1alpha.Job.Spec{
+    project_id: @project_id,
+    agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+      containers: [],
+      image_pull_secrets: []
+    },
+    secrets: [%Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "dt-secret"}]
+  }
+  @hook %InternalApi.RepoProxy.Hook{
+    git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:BRANCH),
+    hook_id: Ecto.UUID.generate(),
+    user_id: Ecto.UUID.generate()
+  }
 
   setup do
     raw_secrets = [
-      InternalApi.Secrethub.Secret.new(
-        metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "secret-secrets"),
-        data:
-          InternalApi.Secrethub.Secret.Data.new(
-            env_vars: [
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "O", value: "W"),
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "W", value: "W")
-            ],
-            files: [
-              InternalApi.Secrethub.Secret.File.new(
-                path: "/home/m/w",
-                content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
-              )
-            ]
-          ),
-        org_config: InternalApi.Secrethub.Secret.OrgConfig.new()
-      ),
-      InternalApi.Secrethub.Secret.new(
-        metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "aws-secrets"),
-        data:
-          InternalApi.Secrethub.Secret.Data.new(
-            env_vars: [
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "A", value: "B"),
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "T", value: "C")
-            ],
-            files: [
-              InternalApi.Secrethub.Secret.File.new(
-                path: "/home/a/b",
-                content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
-              )
-            ]
-          ),
-        org_config: InternalApi.Secrethub.Secret.OrgConfig.new()
-      ),
-      InternalApi.Secrethub.Secret.new(
-        metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "restricted-secrets"),
-        org_config:
-          InternalApi.Secrethub.Secret.OrgConfig.new(
-            project_access: InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess.value(:NONE),
-            project_ids: []
-          ),
-        data:
-          InternalApi.Secrethub.Secret.Data.new(
-            env_vars: [
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "K", value: "Y"),
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "L", value: "M")
-            ],
-            files: [
-              InternalApi.Secrethub.Secret.File.new(
-                path: "/home/a/N",
-                content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
-              )
-            ]
-          )
-      ),
-      InternalApi.Secrethub.Secret.new(
-        metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "restricted-debug"),
-        org_config:
-          InternalApi.Secrethub.Secret.OrgConfig.new(
-            project_access: InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess.value(:ALLOWED),
-            project_ids: [],
-            debug_access:
-              InternalApi.Secrethub.Secret.OrgConfig.JobDebugAccess.value(:JOB_DEBUG_NO),
-            attach_access:
-              InternalApi.Secrethub.Secret.OrgConfig.JobAttachAccess.value(:JOB_ATTACH_YES)
-          ),
-        data:
-          InternalApi.Secrethub.Secret.Data.new(
-            env_vars: [
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "K", value: "Y"),
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "L", value: "M")
-            ],
-            files: [
-              InternalApi.Secrethub.Secret.File.new(
-                path: "/home/a/N",
-                content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
-              )
-            ]
-          )
-      ),
-      InternalApi.Secrethub.Secret.new(
-        metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "restricted-attach"),
-        org_config:
-          InternalApi.Secrethub.Secret.OrgConfig.new(
-            project_access: InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess.value(:ALLOWED),
-            project_ids: [],
-            debug_access:
-              InternalApi.Secrethub.Secret.OrgConfig.JobDebugAccess.value(:JOB_DEBUG_YES),
-            attach_access:
-              InternalApi.Secrethub.Secret.OrgConfig.JobAttachAccess.value(:JOB_ATTACH_NO)
-          ),
-        data:
-          InternalApi.Secrethub.Secret.Data.new(
-            env_vars: [
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "K", value: "Y"),
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "L", value: "M")
-            ],
-            files: [
-              InternalApi.Secrethub.Secret.File.new(
-                path: "/home/a/N",
-                content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
-              )
-            ]
-          )
-      ),
-      InternalApi.Secrethub.Secret.new(
-        metadata: InternalApi.Secrethub.Secret.Metadata.new(name: "not-org-secret"),
+      %InternalApi.Secrethub.Secret{
+        metadata: %InternalApi.Secrethub.Secret.Metadata{name: "secret-secrets"},
+        data: %InternalApi.Secrethub.Secret.Data{
+          env_vars: [
+            %InternalApi.Secrethub.Secret.EnvVar{name: "O", value: "W"},
+            %InternalApi.Secrethub.Secret.EnvVar{name: "W", value: "W"}
+          ],
+          files: [
+            %InternalApi.Secrethub.Secret.File{
+              path: "/home/m/w",
+              content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
+            }
+          ]
+        },
+        org_config: %InternalApi.Secrethub.Secret.OrgConfig{
+          projects_access: InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess.value(:ALL)
+        }
+      },
+      %InternalApi.Secrethub.Secret{
+        metadata: %InternalApi.Secrethub.Secret.Metadata{name: "aws-secrets"},
+        data: %InternalApi.Secrethub.Secret.Data{
+          env_vars: [
+            %InternalApi.Secrethub.Secret.EnvVar{name: "A", value: "B"},
+            %InternalApi.Secrethub.Secret.EnvVar{name: "T", value: "C"}
+          ],
+          files: [
+            %InternalApi.Secrethub.Secret.File{
+              path: "/home/a/b",
+              content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
+            }
+          ]
+        },
+        org_config: %InternalApi.Secrethub.Secret.OrgConfig{
+          projects_access: InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess.value(:ALL)
+        }
+      },
+      %InternalApi.Secrethub.Secret{
+        metadata: %InternalApi.Secrethub.Secret.Metadata{name: "restricted-secrets"},
+        org_config: %InternalApi.Secrethub.Secret.OrgConfig{
+          projects_access: InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess.value(:ALL),
+          project_ids: []
+        },
+        data: %InternalApi.Secrethub.Secret.Data{
+          env_vars: [
+            %InternalApi.Secrethub.Secret.EnvVar{name: "K", value: "Y"},
+            %InternalApi.Secrethub.Secret.EnvVar{name: "L", value: "M"}
+          ],
+          files: [
+            %InternalApi.Secrethub.Secret.File{
+              path: "/home/a/N",
+              content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
+            }
+          ]
+        }
+      },
+      %InternalApi.Secrethub.Secret{
+        metadata: %InternalApi.Secrethub.Secret.Metadata{name: "restricted-debug"},
+        org_config: %InternalApi.Secrethub.Secret.OrgConfig{
+          projects_access: InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess.value(:ALL),
+          project_ids: [],
+          debug_access:
+            InternalApi.Secrethub.Secret.OrgConfig.JobDebugAccess.value(:JOB_DEBUG_NO),
+          attach_access:
+            InternalApi.Secrethub.Secret.OrgConfig.JobAttachAccess.value(:JOB_ATTACH_YES)
+        },
+        data: %InternalApi.Secrethub.Secret.Data{
+          env_vars: [
+            %InternalApi.Secrethub.Secret.EnvVar{name: "K", value: "Y"},
+            %InternalApi.Secrethub.Secret.EnvVar{name: "L", value: "M"}
+          ],
+          files: [
+            %InternalApi.Secrethub.Secret.File{
+              path: "/home/a/N",
+              content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
+            }
+          ]
+        }
+      },
+      %InternalApi.Secrethub.Secret{
+        metadata: %InternalApi.Secrethub.Secret.Metadata{name: "restricted-attach"},
+        org_config: %InternalApi.Secrethub.Secret.OrgConfig{
+          projects_access: InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess.value(:ALL),
+          project_ids: [],
+          debug_access:
+            InternalApi.Secrethub.Secret.OrgConfig.JobDebugAccess.value(:JOB_DEBUG_YES),
+          attach_access:
+            InternalApi.Secrethub.Secret.OrgConfig.JobAttachAccess.value(:JOB_ATTACH_NO)
+        },
+        data: %InternalApi.Secrethub.Secret.Data{
+          env_vars: [
+            %InternalApi.Secrethub.Secret.EnvVar{name: "K", value: "Y"},
+            %InternalApi.Secrethub.Secret.EnvVar{name: "L", value: "M"}
+          ],
+          files: [
+            %InternalApi.Secrethub.Secret.File{
+              path: "/home/a/N",
+              content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
+            }
+          ]
+        }
+      },
+      %InternalApi.Secrethub.Secret{
+        metadata: %InternalApi.Secrethub.Secret.Metadata{name: "not-org-secret"},
         org_config: nil,
-        data:
-          InternalApi.Secrethub.Secret.Data.new(
-            env_vars: [
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "K", value: "Y"),
-              InternalApi.Secrethub.Secret.EnvVar.new(name: "L", value: "M")
-            ],
-            files: [
-              InternalApi.Secrethub.Secret.File.new(
-                path: "/home/a/N",
-                content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
-              )
-            ]
-          )
-      )
+        data: %InternalApi.Secrethub.Secret.Data{
+          env_vars: [
+            %InternalApi.Secrethub.Secret.EnvVar{name: "K", value: "Y"},
+            %InternalApi.Secrethub.Secret.EnvVar{name: "L", value: "M"}
+          ],
+          files: [
+            %InternalApi.Secrethub.Secret.File{
+              path: "/home/a/N",
+              content: "QWxsIHlvdXIgYmFzZSBiZWxvbmcgdG8gdXMK"
+            }
+          ]
+        }
+      }
     ]
 
     GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn req, _ ->
@@ -161,19 +149,20 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
         |> Enum.filter(fn s -> Enum.member?(req.names, s.metadata.name) end)
 
       if req.checkout_metadata do
-        InternalApi.Secrethub.CheckoutManyResponse.new(secrets: secrets)
+        %InternalApi.Secrethub.CheckoutManyResponse{secrets: secrets}
       else
         alias InternalApi.Secrethub.ResponseMeta
 
-        InternalApi.Secrethub.CheckoutManyResponse.new(
+        %InternalApi.Secrethub.CheckoutManyResponse{
           metadata:
-            ResponseMeta.new(
-              ResponseMeta.Status.new(
+            struct(
+              ResponseMeta,
+              struct(ResponseMeta.Status,
                 code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
                 message: "checkout_metadata is required"
               )
             )
-        )
+        }
       end
     end)
 
@@ -194,7 +183,7 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
           end
         end)
 
-      InternalApi.Secrethub.DescribeManyResponse.new(secrets: secrets)
+      %InternalApi.Secrethub.DescribeManyResponse{secrets: secrets}
     end)
 
     :ok
@@ -203,28 +192,26 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
   describe ".load" do
     test "when there are no requested secrets => returns empty result" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                ),
-              containers: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "main",
-                  image: "ruby:2.6.1"
-                ),
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "db",
-                  image: "postgres:9.6"
-                )
-              ],
-              image_pull_secrets: []
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            },
+            containers: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "main",
+                image: "ruby:2.6.1"
+              },
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "db",
+                image: "postgres:9.6"
+              }
+            ],
+            image_pull_secrets: []
+          },
           secrets: []
-        )
+        }
 
       assert Secrets.load(@org_id, @job_id, job_spec, @project, @hook) ==
                {:ok,
@@ -240,39 +227,37 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
       workflow_id = Ecto.UUID.generate()
 
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           project_id: @project_id,
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                ),
-              containers: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "main",
-                  image: "ruby:2.6.1"
-                ),
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "db",
-                  image: "postgres:9.6"
-                )
-              ],
-              image_pull_secrets: []
-            ),
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            },
+            containers: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "main",
+                image: "ruby:2.6.1"
+              },
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "db",
+                image: "postgres:9.6"
+              }
+            ],
+            image_pull_secrets: []
+          },
           secrets: [],
           env_vars: [
-            Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+            %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
               name: "SEMAPHORE_PIPELINE_ID",
               value: pipeline_id
-            ),
-            Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(
+            },
+            %Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{
               name: "SEMAPHORE_WORKFLOW_ID",
               value: workflow_id
-            )
+            }
           ]
-        )
+        }
 
       # in stub we check if data is correct and raise if not ok
       GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn req, _ ->
@@ -284,7 +269,7 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
              true <- meta.project_id == job_spec.project_id,
              ^pipeline_id <- meta.pipeline_id,
              ^workflow_id <- meta.workflow_id do
-          InternalApi.Secrethub.CheckoutManyResponse.new(secrets: [])
+          %InternalApi.Secrethub.CheckoutManyResponse{secrets: []}
         else
           _ ->
             raise "checkout_metadata"
@@ -303,26 +288,26 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
     test "uses the first SEMAPHORE_PIPELINE_ID and SEMAPHORE_WORKFLOW_ID in checkout metadata" do
       pipeline_id = Ecto.UUID.generate()
       workflow_id = Ecto.UUID.generate()
-      env_var = &Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.new(name: &1, value: &2)
+      env_var = &%Semaphore.Jobs.V1alpha.Job.Spec.EnvVar{name: &1, value: &2}
 
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           project_id: @project_id,
-          agent: Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(),
-          secrets: [Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets")],
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{},
+          secrets: [%Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"}],
           env_vars: [
             env_var.("SEMAPHORE_PIPELINE_ID", pipeline_id),
             env_var.("SEMAPHORE_WORKFLOW_ID", workflow_id),
             env_var.("SEMAPHORE_PIPELINE_ID", "spoofed"),
             env_var.("SEMAPHORE_WORKFLOW_ID", "spoofed")
           ]
-        )
+        }
 
       test_pid = self()
 
       GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn req, _ ->
         send(test_pid, {:checkout_metadata, req.checkout_metadata})
-        InternalApi.Secrethub.CheckoutManyResponse.new(secrets: [])
+        %InternalApi.Secrethub.CheckoutManyResponse{secrets: []}
       end)
 
       Secrets.load(@org_id, @job_id, job_spec, @project, @hook)
@@ -334,30 +319,28 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     test "when there are several requested secrets => fetches them from API" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                ),
-              containers: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "ruby",
-                  secrets: [
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets")
-                  ]
-                )
-              ],
-              image_pull_secrets: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets")
-              ]
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            },
+            containers: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "ruby",
+                secrets: [
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"}
+                ]
+              }
+            ],
+            image_pull_secrets: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"}
+            ]
+          },
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"}
           ]
-        )
+        }
 
       assert Secrets.load(@org_id, @job_id, job_spec, @project, @hook) ==
                {:ok,
@@ -429,55 +412,51 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     test "when some secrets are filtered out" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                ),
-              containers: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "ruby",
-                  secrets: [
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
-                  ]
-                )
-              ],
-              image_pull_secrets: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
-              ]
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            },
+            containers: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "ruby",
+                secrets: [
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
+                ]
+              }
+            ],
+            image_pull_secrets: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
+            ]
+          },
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
           ]
-        )
+        }
 
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:PR),
           pr_slug: "foo/bar",
           repo_slug: "bar/bar"
-        )
+        }
 
       api_project =
-        InternalApi.Projecthub.Project.new(
-          metadata: InternalApi.Projecthub.Project.Metadata.new(),
-          spec:
-            InternalApi.Projecthub.Project.Spec.new(
-              repository:
-                InternalApi.Projecthub.Project.Spec.Repository.new(
-                  forked_pull_requests:
-                    InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                      allowed_secrets: ["secret-secrets"]
-                    )
-                )
-            )
-        )
+        %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{},
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              forked_pull_requests:
+                %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                  allowed_secrets: ["secret-secrets"]
+                }
+            }
+          }
+        }
 
       project = Zebra.Models.Project.from_api(api_project)
 
@@ -551,55 +530,51 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     test "when all secrets are filtered out" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                ),
-              containers: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "ruby",
-                  secrets: [
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
-                  ]
-                )
-              ],
-              image_pull_secrets: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
-              ]
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            },
+            containers: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "ruby",
+                secrets: [
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
+                ]
+              }
+            ],
+            image_pull_secrets: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
+            ]
+          },
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
           ]
-        )
+        }
 
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:PR),
           pr_slug: "foo/bar",
           repo_slug: "bar/bar"
-        )
+        }
 
       api_project =
-        InternalApi.Projecthub.Project.new(
-          metadata: InternalApi.Projecthub.Project.Metadata.new(),
-          spec:
-            InternalApi.Projecthub.Project.Spec.new(
-              repository:
-                InternalApi.Projecthub.Project.Spec.Repository.new(
-                  forked_pull_requests:
-                    InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                      allowed_secrets: []
-                    )
-                )
-            )
-        )
+        %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{},
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              forked_pull_requests:
+                %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                  allowed_secrets: []
+                }
+            }
+          }
+        }
 
       project = Zebra.Models.Project.from_api(api_project)
 
@@ -616,57 +591,53 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
       enable_feature("sem_approve_options")
 
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                ),
-              containers: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "ruby",
-                  secrets: [
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
-                  ]
-                )
-              ],
-              image_pull_secrets: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
-              ]
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            },
+            containers: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "ruby",
+                secrets: [
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
+                ]
+              }
+            ],
+            image_pull_secrets: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
+            ]
+          },
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
           ]
-        )
+        }
 
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:PR),
           pr_slug: "foo/bar",
           repo_slug: "bar/bar"
-        )
+        }
         |> Map.put(:approval_include_secrets, true)
 
       api_project =
-        InternalApi.Projecthub.Project.new(
-          metadata: InternalApi.Projecthub.Project.Metadata.new(),
-          spec:
-            InternalApi.Projecthub.Project.Spec.new(
-              repository:
-                InternalApi.Projecthub.Project.Spec.Repository.new(
-                  forked_pull_requests:
-                    InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                      allowed_secrets: ["secret-secrets"],
-                      allow_sem_approve_include_secrets: true
-                    )
-                )
-            )
-        )
+        %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{},
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              forked_pull_requests:
+                %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                  allowed_secrets: ["secret-secrets"],
+                  allow_sem_approve_include_secrets: true
+                }
+            }
+          }
+        }
 
       project = Zebra.Models.Project.from_api(api_project)
 
@@ -690,44 +661,40 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     test "approval include-secrets is ignored when sem_approve_options feature is disabled" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                )
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            }
+          },
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
           ]
-        )
+        }
 
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:PR),
           pr_slug: "foo/bar",
           repo_slug: "bar/bar"
-        )
+        }
         |> Map.put(:approval_include_secrets, true)
 
       api_project =
-        InternalApi.Projecthub.Project.new(
-          metadata: InternalApi.Projecthub.Project.Metadata.new(),
-          spec:
-            InternalApi.Projecthub.Project.Spec.new(
-              repository:
-                InternalApi.Projecthub.Project.Spec.Repository.new(
-                  forked_pull_requests:
-                    InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                      allowed_secrets: ["secret-secrets"],
-                      allow_sem_approve_include_secrets: true
-                    )
-                )
-            )
-        )
+        %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{},
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              forked_pull_requests:
+                %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                  allowed_secrets: ["secret-secrets"],
+                  allow_sem_approve_include_secrets: true
+                }
+            }
+          }
+        }
 
       project = Zebra.Models.Project.from_api(api_project)
 
@@ -743,57 +710,53 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
       enable_feature("sem_approve_options")
 
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                ),
-              containers: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "ruby",
-                  secrets: [
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
-                  ]
-                )
-              ],
-              image_pull_secrets: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
-              ]
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            },
+            containers: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "ruby",
+                secrets: [
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
+                ]
+              }
+            ],
+            image_pull_secrets: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
+            ]
+          },
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
           ]
-        )
+        }
 
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:PR),
           pr_slug: "foo/bar",
           repo_slug: "bar/bar"
-        )
+        }
         |> Map.put(:approval_include_secrets, true)
 
       api_project =
-        InternalApi.Projecthub.Project.new(
-          metadata: InternalApi.Projecthub.Project.Metadata.new(),
-          spec:
-            InternalApi.Projecthub.Project.Spec.new(
-              repository:
-                InternalApi.Projecthub.Project.Spec.Repository.new(
-                  forked_pull_requests:
-                    InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                      allowed_secrets: ["secret-secrets"],
-                      allow_sem_approve_include_secrets: true
-                    )
-                )
-            )
-        )
+        %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{},
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              forked_pull_requests:
+                %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                  allowed_secrets: ["secret-secrets"],
+                  allow_sem_approve_include_secrets: true
+                }
+            }
+          }
+        }
 
       project = Zebra.Models.Project.from_api(api_project)
 
@@ -811,57 +774,53 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
       enable_feature("sem_approve_options")
 
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                ),
-              containers: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "ruby",
-                  secrets: [
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
-                  ]
-                )
-              ],
-              image_pull_secrets: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
-              ]
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            },
+            containers: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "ruby",
+                secrets: [
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
+                ]
+              }
+            ],
+            image_pull_secrets: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
+            ]
+          },
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
           ]
-        )
+        }
 
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:PR),
           pr_slug: "foo/bar",
           repo_slug: "bar/bar"
-        )
+        }
         |> Map.put(:approval_include_secrets, true)
 
       api_project =
-        InternalApi.Projecthub.Project.new(
-          metadata: InternalApi.Projecthub.Project.Metadata.new(),
-          spec:
-            InternalApi.Projecthub.Project.Spec.new(
-              repository:
-                InternalApi.Projecthub.Project.Spec.Repository.new(
-                  forked_pull_requests:
-                    InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                      allowed_secrets: ["secret-secrets"],
-                      allow_sem_approve_include_secrets: true
-                    )
-                )
-            )
-        )
+        %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{},
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              forked_pull_requests:
+                %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                  allowed_secrets: ["secret-secrets"],
+                  allow_sem_approve_include_secrets: true
+                }
+            }
+          }
+        }
 
       project = Zebra.Models.Project.from_api(api_project)
 
@@ -888,44 +847,40 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
       enable_feature("sem_approve_options")
 
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                )
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            }
+          },
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"}
           ]
-        )
+        }
 
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:PR),
           pr_slug: "foo/bar",
           repo_slug: "bar/bar",
           approval_include_secrets: true
-        )
+        }
 
       api_project =
-        InternalApi.Projecthub.Project.new(
-          metadata: InternalApi.Projecthub.Project.Metadata.new(),
-          spec:
-            InternalApi.Projecthub.Project.Spec.new(
-              repository:
-                InternalApi.Projecthub.Project.Spec.Repository.new(
-                  forked_pull_requests:
-                    InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                      allowed_secrets: ["secret-secrets"],
-                      allow_sem_approve_include_secrets: false
-                    )
-                )
-            )
-        )
+        %InternalApi.Projecthub.Project{
+          metadata: %InternalApi.Projecthub.Project.Metadata{},
+          spec: %InternalApi.Projecthub.Project.Spec{
+            repository: %InternalApi.Projecthub.Project.Spec.Repository{
+              forked_pull_requests:
+                %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+                  allowed_secrets: ["secret-secrets"],
+                  allow_sem_approve_include_secrets: false
+                }
+            }
+          }
+        }
 
       project = Zebra.Models.Project.from_api(api_project)
 
@@ -935,30 +890,28 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     test "when secrets are not found" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                ),
-              containers: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "ruby",
-                  secrets: [
-                    Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "non-existent")
-                  ]
-                )
-              ],
-              image_pull_secrets: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "non-existent")
-              ]
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            },
+            containers: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "ruby",
+                secrets: [
+                  %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "non-existent"}
+                ]
+              }
+            ],
+            image_pull_secrets: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "non-existent"}
+            ]
+          },
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "non-existent")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "non-existent"}
           ]
-        )
+        }
 
       assert Secrets.load(@org_id, @job_id, job_spec, @project, @hook) == {
                :stop_job_processing,
@@ -972,20 +925,18 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
       names = Enum.map(1..20, &"missing-secret-with-a-long-name-#{&1}")
 
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                )
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            }
+          },
           secrets:
             Enum.map(names ++ ["x" <> String.duplicate("\u0301", 300)], fn name ->
-              Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: name)
+              %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: name}
             end)
-        )
+        }
 
       assert {:stop_job_processing, reason} =
                Secrets.load(@org_id, @job_id, job_spec, @project, @hook)
@@ -1043,41 +994,39 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
   describe ".can_use_secret?" do
     test "when there are no secrets used in job => returns true" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
-          agent:
-            Semaphore.Jobs.V1alpha.Job.Spec.Agent.new(
-              machine:
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.new(
-                  type: "e1-standard-2",
-                  os_image: "ubuntu1804"
-                ),
-              containers: [
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "main",
-                  image: "ruby:2.6.1"
-                ),
-                Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.new(
-                  name: "db",
-                  image: "postgres:9.6"
-                )
-              ],
-              image_pull_secrets: []
-            ),
+        %Semaphore.Jobs.V1alpha.Job.Spec{
+          agent: %Semaphore.Jobs.V1alpha.Job.Spec.Agent{
+            machine: %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine{
+              type: "e1-standard-2",
+              os_image: "ubuntu1804"
+            },
+            containers: [
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "main",
+                image: "ruby:2.6.1"
+              },
+              %Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container{
+                name: "db",
+                image: "postgres:9.6"
+              }
+            ],
+            image_pull_secrets: []
+          },
           secrets: []
-        )
+        }
 
       assert Secrets.validate_job_secrets(@org_id, job_spec, :debug) == {:ok, true}
     end
 
     test "when some secrets are not available to load" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           project_id: @project_id,
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "non-existent"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "non-existent"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"}
           ]
-        )
+        }
 
       assert Secrets.validate_job_secrets(@org_id, job_spec, :debug) == {
                :ok,
@@ -1087,13 +1036,13 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     test "try attach when secret can debug but can't attach => false" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           project_id: @project_id,
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "restricted-attach"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "restricted-attach"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"}
           ]
-        )
+        }
 
       assert Secrets.validate_job_secrets(@org_id, job_spec, :attach) == {
                :ok,
@@ -1103,13 +1052,13 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     test "try attach when secret can't debug but can attach => true" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           project_id: @project_id,
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "restricted-debug"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "restricted-debug"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"}
           ]
-        )
+        }
 
       assert Secrets.validate_job_secrets(@org_id, job_spec, :attach) == {
                :ok,
@@ -1119,13 +1068,13 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     test "try debug when secret can't debug but can attach => false" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           project_id: @project_id,
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "restricted-debug"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "restricted-debug"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"}
           ]
-        )
+        }
 
       assert Secrets.validate_job_secrets(@org_id, job_spec, :debug) == {
                :ok,
@@ -1135,13 +1084,13 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     test "try debug when secret can debug but can't attach => true" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           project_id: @project_id,
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "restricted-attach"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "restricted-attach"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"}
           ]
-        )
+        }
 
       assert Secrets.validate_job_secrets(@org_id, job_spec, :debug) == {
                :ok,
@@ -1151,13 +1100,13 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     test "when not org-secret => true" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           project_id: @project_id,
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "not-org-secret"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "not-org-secret"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"}
           ]
-        )
+        }
 
       assert Secrets.validate_job_secrets(@org_id, job_spec, :attach) == {
                :ok,
@@ -1167,13 +1116,13 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     test "when all secrets are ok" do
       job_spec =
-        Semaphore.Jobs.V1alpha.Job.Spec.new(
+        %Semaphore.Jobs.V1alpha.Job.Spec{
           project_id: @project_id,
           secrets: [
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "secret-secrets"),
-            Semaphore.Jobs.V1alpha.Job.Spec.Secret.new(name: "aws-secrets")
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "secret-secrets"},
+            %Semaphore.Jobs.V1alpha.Job.Spec.Secret{name: "aws-secrets"}
           ]
-        )
+        }
 
       assert Secrets.validate_job_secrets(@org_id, job_spec, :attach) == {
                :ok,
@@ -1187,7 +1136,7 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     GrpcMock.stub(Support.FakeServers.SecretsApi, :checkout_many, fn req, _ ->
       send(test_pid, {:deployment_target_id, req.deployment_target_id})
-      InternalApi.Secrethub.CheckoutManyResponse.new(secrets: [])
+      %InternalApi.Secrethub.CheckoutManyResponse{secrets: []}
     end)
   end
 
@@ -1196,7 +1145,7 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
 
     GrpcMock.stub(Support.FakeServers.SecretsApi, :describe_many, fn req, _ ->
       send(test_pid, {:deployment_target_id, req.deployment_target_id})
-      InternalApi.Secrethub.DescribeManyResponse.new(secrets: [])
+      %InternalApi.Secrethub.DescribeManyResponse{secrets: []}
     end)
   end
 

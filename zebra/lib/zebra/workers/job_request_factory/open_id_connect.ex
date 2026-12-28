@@ -23,7 +23,7 @@ defmodule Zebra.Workers.JobRequestFactory.OpenIDConnect do
         ref = find_env_var(repo_env_vars, "SEMAPHORE_GIT_REF")
 
         req =
-          Request.new(
+          %Request{
             org_id: job.organization_id,
             expires_in: 24 * 3600,
             subject:
@@ -45,7 +45,7 @@ defmodule Zebra.Workers.JobRequestFactory.OpenIDConnect do
             repo_slug: find_env_var(repo_env_vars, "SEMAPHORE_GIT_REPO_SLUG"),
             user_id: fetch_pipeline_actor(spec_env_vars, job_type),
             triggerer: construct_triggerer(wf_id, ppl_id, job.id, spec_env_vars, job_type)
-          )
+          }
 
         with {:ok, ch} <- channel(),
              {:ok, res} <- Stub.generate_open_id_connect_token(ch, req, @rpc_opts) do
@@ -164,6 +164,6 @@ defmodule Zebra.Workers.JobRequestFactory.OpenIDConnect do
   defp channel do
     {:ok, endpoint} = Application.fetch_env(:zebra, :secrethub_api_endpoint)
 
-    GRPC.Stub.connect(endpoint)
+    Zebra.Grpc.Connection.connect(endpoint)
   end
 end

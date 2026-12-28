@@ -1,7 +1,10 @@
 defmodule Zebra.Apis.InternalJobApi do
   require Logger
 
-  use GRPC.Server, service: InternalApi.ServerFarm.Job.JobService.Service
+  use GRPC.Server,
+    service: InternalApi.ServerFarm.Job.JobService.Service,
+    codecs: [Zebra.Grpc.Messages]
+
   use Sentry.Grpc, service: InternalApi.ServerFarm.Job.JobService.Service
 
   alias InternalApi.ServerFarm.Job.Job.State
@@ -50,14 +53,14 @@ defmodule Zebra.Apis.InternalJobApi do
               )},
            {:ok, job} <- Job.create(job_params),
            serialized_job <- Serializer.serialize_job(job) do
-        Resp.new(status: grpc_status_ok(), job: serialized_job)
+        %Resp{status: grpc_status_ok(), job: serialized_job}
       else
         {:error, :validation, message} ->
-          Resp.new(status: grpc_status_bad_param(message))
+          %Resp{status: grpc_status_bad_param(message)}
 
         {:secrets, {:ok, false}} ->
           message = "Some secrets used in this job are blocking this operation."
-          Resp.new(status: grpc_status_bad_param(message))
+          %Resp{status: grpc_status_bad_param(message)}
 
         {:secrets, {:error, message}} ->
           raise GRPC.RPCError, status: :internal, message: message
@@ -107,10 +110,10 @@ defmodule Zebra.Apis.InternalJobApi do
         jobs = Serializer.serialize_jobs(jobs)
         status = grpc_status_ok()
 
-        Resp.new(status: status, next_page_token: token, jobs: jobs)
+        %Resp{status: status, next_page_token: token, jobs: jobs}
       else
         {:error, :invalid_page_size, msg} ->
-          Resp.new(status: grpc_status_bad_param(msg))
+          %Resp{status: grpc_status_bad_param(msg)}
       end
     end)
   end
@@ -144,9 +147,9 @@ defmodule Zebra.Apis.InternalJobApi do
         debugs = Serializer.serialize_debugs(debug_jobs)
         status = grpc_status_ok()
 
-        Resp.new(status: status, next_page_token: token, debug_sessions: debugs)
+        %Resp{status: status, next_page_token: token, debug_sessions: debugs}
       else
-        {:error, :invalid_page_size, msg} -> Resp.new(status: grpc_status_bad_param(msg))
+        {:error, :invalid_page_size, msg} -> %Resp{status: grpc_status_bad_param(msg)}
       end
     end)
   end
@@ -170,7 +173,7 @@ defmodule Zebra.Apis.InternalJobApi do
 
       count = Zebra.LegacyRepo.aggregate(query, :count, :id)
 
-      Resp.new(status: grpc_status_ok(), count: count)
+      %Resp{status: grpc_status_ok(), count: count}
     end)
   end
 
@@ -180,9 +183,9 @@ defmodule Zebra.Apis.InternalJobApi do
 
       Logger.info("CountByState: #{inspect(req)}")
 
-      CountByStateResponse.new(
+      %CountByStateResponse{
         counts: by_state(map_state_names(req.states), req.org_id, req.agent_type)
-      )
+      }
     end)
   end
 
@@ -220,7 +223,7 @@ defmodule Zebra.Apis.InternalJobApi do
         Map.put(acc, state, count)
     end)
     |> Enum.map(fn {state, count} ->
-      CountByState.new(state: map_state_value(state), count: count)
+      %CountByState{state: map_state_value(state), count: count}
     end)
   end
 
@@ -236,12 +239,12 @@ defmodule Zebra.Apis.InternalJobApi do
         {:ok, job} ->
           job = Serializer.serialize_job(job)
 
-          Resp.new(status: grpc_status_ok(), job: job)
+          %Resp{status: grpc_status_ok(), job: job}
 
         {:error, :not_found} ->
           msg = "Job with id #{req.job_id} not found"
 
-          Resp.new(status: grpc_status_bad_param(msg))
+          %Resp{status: grpc_status_bad_param(msg)}
       end
     end)
   end
@@ -258,12 +261,10 @@ defmodule Zebra.Apis.InternalJobApi do
         {:ok, job} ->
           {:ok, _} = Zebra.Workers.JobStopper.request_stop_async(job)
 
-          %{status: %{code: :OK, message: "Job will be stopped."}}
-          |> Util.Proto.deep_new!(StopResponse)
+          %StopResponse{status: grpc_status_ok("Job will be stopped.")}
 
         {:error, :not_found, message} ->
-          %{status: %{code: :BAD_PARAM, message: message}}
-          |> Util.Proto.deep_new!(StopResponse)
+          %StopResponse{status: grpc_status_bad_param(message)}
       end
     end)
   end
@@ -278,7 +279,7 @@ defmodule Zebra.Apis.InternalJobApi do
       Logger.info("Calculating execution time for org_id: #{org_id}")
 
       {:ok, total} = TotalExecutionTime.calculate(org_id)
-      Response.new(total_duration_in_secs: round(total))
+      %Response{total_duration_in_secs: round(total)}
     end)
   end
 
@@ -293,9 +294,9 @@ defmodule Zebra.Apis.InternalJobApi do
           # Agents refetch this payload when a response is lost in transit, so it
           # has to stay identical for the whole life of the job. The request is
           # sanitized when the job reaches a terminal state instead.
-          InternalApi.ServerFarm.Job.GetAgentPayloadResponse.new(
+          %InternalApi.ServerFarm.Job.GetAgentPayloadResponse{
             payload: Poison.encode!(job.request)
-          )
+          }
 
         {:error, :not_found} ->
           raise GRPC.RPCError, status: :not_found, message: "Not found"
@@ -314,10 +315,10 @@ defmodule Zebra.Apis.InternalJobApi do
         {:ok, job} ->
           case DebugPermissions.check(job.organization_id, job, :debug) do
             {:ok, true} ->
-              Response.new(allowed: true)
+              %Response{allowed: true}
 
             {:error, :permission_denied, message} ->
-              Response.new(allowed: false, message: message)
+              %Response{allowed: false, message: message}
 
             {:error, :internal, message} ->
               raise GRPC.RPCError, status: :internal, message: message
@@ -340,7 +341,7 @@ defmodule Zebra.Apis.InternalJobApi do
       with {:ok, job} <- fetch_user_job(req.job_id),
            {:ok, true} <- DebugPermissions.check(job.organization_id, job, :attach),
            {:ok, true} <- DeploymentTargets.can_run?(job, req.user_id) do
-        Response.new(allowed: true)
+        %Response{allowed: true}
       else
         {:error, :not_found, message} ->
           raise GRPC.RPCError, status: :not_found, message: message
@@ -349,7 +350,7 @@ defmodule Zebra.Apis.InternalJobApi do
           raise GRPC.RPCError, status: :internal, message: message
 
         {:error, :permission_denied, message} ->
-          Response.new(allowed: false, message: message)
+          %Response{allowed: false, message: message}
       end
     end)
   end
@@ -406,12 +407,14 @@ defmodule Zebra.Apis.InternalJobApi do
 
   def grpc_status_ok do
     code = InternalApi.ResponseStatus.Code.value(:OK)
-    InternalApi.ResponseStatus.new(code: code)
+    %InternalApi.ResponseStatus{code: code}
   end
+
+  def grpc_status_ok(msg), do: %{grpc_status_ok() | message: msg}
 
   def grpc_status_bad_param(msg) do
     code = InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
-    InternalApi.ResponseStatus.new(code: code, message: msg)
+    %InternalApi.ResponseStatus{code: code, message: msg}
   end
 
   def parse_page_size(page_size) do

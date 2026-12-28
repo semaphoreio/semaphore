@@ -14,7 +14,9 @@ defmodule Zebra.Workers.JobDeletionPolicyMarker do
     exchange: "usage_internal_api",
     routing_key: "usage.apply_organization_policy",
     retry_limit: 10,
-    retry_delay: 10
+    retry_delay: 10,
+    # Not a literal: the check of it in the library would have a branch that nothing reaches
+    dead_letter_queue: Application.get_env(:zebra, :dead_letter_queue, true)
 
   def handle_message(message) do
     with {:ok, decoded} <- decode_message(message),

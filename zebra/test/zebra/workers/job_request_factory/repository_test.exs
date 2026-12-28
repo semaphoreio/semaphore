@@ -11,16 +11,14 @@ defmodule Zebra.Workers.JobRequestFactory.RepositoryTest do
     default_branch: "master"
   }
 
-  @project InternalApi.Projecthub.Project.new(
-             metadata: Project.Metadata.new(name: "zebra"),
-             spec:
-               Project.Spec.new(
-                 repository:
-                   Project.Spec.Repository.new(url: "git@github.com:/test-org/test-repo.git"),
-                 artifact_store_id: Ecto.UUID.generate(),
-                 cache_id: Ecto.UUID.generate()
-               )
-           )
+  @project %InternalApi.Projecthub.Project{
+    metadata: %Project.Metadata{name: "zebra"},
+    spec: %Project.Spec{
+      repository: %Project.Spec.Repository{url: "git@github.com:/test-org/test-repo.git"},
+      artifact_store_id: Ecto.UUID.generate(),
+      cache_id: Ecto.UUID.generate()
+    }
+  }
 
   @private_ssh_key "--BEGIN....lalalala..private_key...END---"
 
@@ -95,7 +93,7 @@ defmodule Zebra.Workers.JobRequestFactory.RepositoryTest do
 
     test "when build this is a branch build" do
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           hook_id: "",
           head_commit_sha: "8d762d04c7c753c2181030a9385b496559e5a885",
           commit_message: "",
@@ -116,7 +114,7 @@ defmodule Zebra.Workers.JobRequestFactory.RepositoryTest do
           tag_name: "",
           branch_name: "master",
           pr_branch_name: ""
-        )
+        }
 
       {:ok, envs} = Repository.env_vars(@repository, hook, :pipeline_job)
 
@@ -170,7 +168,7 @@ defmodule Zebra.Workers.JobRequestFactory.RepositoryTest do
 
     test "when build this is a pr build" do
       hook =
-        InternalApi.RepoProxy.Hook.new(
+        %InternalApi.RepoProxy.Hook{
           hook_id: "",
           head_commit_sha: "8d762d04c7c753c2181030a9385b496559e5a885",
           commit_message: "",
@@ -191,7 +189,7 @@ defmodule Zebra.Workers.JobRequestFactory.RepositoryTest do
           tag_name: "",
           branch_name: "master",
           pr_branch_name: "hotfix"
-        )
+        }
 
       {:ok, envs} = Repository.env_vars(@repository, hook, :pipeline_job)
 
@@ -339,16 +337,15 @@ defmodule Zebra.Workers.JobRequestFactory.RepositoryTest do
 
   defp stub_describe(default_branch: default_branch) do
     GrpcMock.stub(Support.FakeServers.RepositoryApi, :describe, fn _, _ ->
-      InternalApi.Repository.DescribeResponse.new(
-        repository:
-          InternalApi.Repository.Repository.new(
-            name: "zebra2",
-            url: "git@bitbucket.org:test-org/test-repo.git",
-            provider: "github",
-            default_branch: default_branch
-          ),
+      %InternalApi.Repository.DescribeResponse{
+        repository: %InternalApi.Repository.Repository{
+          name: "zebra2",
+          url: "git@bitbucket.org:test-org/test-repo.git",
+          provider: "github",
+          default_branch: default_branch
+        },
         private_ssh_key: @private_ssh_key
-      )
+      }
     end)
   end
 end

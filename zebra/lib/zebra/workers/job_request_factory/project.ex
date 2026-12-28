@@ -18,10 +18,10 @@ defmodule Zebra.Workers.JobRequestFactory.Project do
       alias InternalApi.Projecthub.ProjectService.Stub
 
       req =
-        Request.new(id: project_id, metadata: RequestMeta.new(org_id: org_id, user_id: user_id))
+        %Request{id: project_id, metadata: %RequestMeta{org_id: org_id, user_id: user_id}}
 
       with {:ok, endpoint} <- Application.fetch_env(:zebra, :projecthub_api_endpoint),
-           {:ok, channel} <- GRPC.Stub.connect(endpoint),
+           {:ok, channel} <- Zebra.Grpc.Connection.connect(endpoint),
            {:ok, res} <- Stub.describe(channel, req, timeout: 30_000) do
         if res.metadata.status.code == 0 do
           project = Zebra.Models.Project.from_api(res.project)
@@ -45,13 +45,13 @@ defmodule Zebra.Workers.JobRequestFactory.Project do
       alias InternalApi.Projecthub.ProjectService.Stub
 
       req =
-        Request.new(
+        %Request{
           name: project_name,
-          metadata: RequestMeta.new(org_id: org_id, user_id: user_id)
-        )
+          metadata: %RequestMeta{org_id: org_id, user_id: user_id}
+        }
 
       with {:ok, endpoint} <- Application.fetch_env(:zebra, :projecthub_api_endpoint),
-           {:ok, channel} <- GRPC.Stub.connect(endpoint),
+           {:ok, channel} <- Zebra.Grpc.Connection.connect(endpoint),
            {:ok, res} <- Stub.describe(channel, req, timeout: 30_000) do
         if res.metadata.status.code == 0 do
           project = Zebra.Models.Project.from_api(res.project)
