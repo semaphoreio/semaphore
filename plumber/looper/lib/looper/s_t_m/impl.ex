@@ -4,12 +4,15 @@ defmodule Looper.STM.Impl do
   """
 
   alias Ecto.Multi
-  alias Looper.STM.Query
+  alias Looper.STM.{Publisher, Query}
   alias LogTee, as: LT
   alias Util.Metrics
 
   require Looper.Ctx
   alias Looper.Ctx
+
+  @publish_timeout 500
+  @publish_retry_count 3
 
 
   @doc """
@@ -94,4 +97,26 @@ defmodule Looper.STM.Impl do
 
   defp log_state_change(response), do: response |> Ctx.event("exit_scheduling")
 
+  @doc """
+  Publish the event about the new state, if the state has changed
+  """
+  def publish_event(_exit_state, :skip), do: {:ok, :skip}
+  def publish_event({:ok, %{item: item = %{state: enter_state},
+                            user_exit_function: %{state: exit_state}}}, publisher_cb)
+    when enter_state != exit_state do
+
+      Wormhole.capture(Publisher, :publish, [take_ids(item), exit_state, publisher_cb],
+                       stacktrace: true, retry_count: @publish_retry_count,
+                       timeout_ms: @publish_timeout)
+  end
+  def publish_event(_exit_state, _publisher_cb), do: {:ok, :skip}
+
+  defp take_ids(item) do
+    item
+    |> Map.from_struct()
+    |> Enum.filter(fn {field_name, _value} ->
+      field_name |> Atom.to_string() |> String.ends_with?("_id")
+    end)
+    |> Enum.into(%{})
+  end
 end

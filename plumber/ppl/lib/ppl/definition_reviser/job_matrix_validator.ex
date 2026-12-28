@@ -149,7 +149,7 @@ defmodule Ppl.DefinitionReviser.JobMatrixValidator do
     end
   end
 
-  defp matrix_product_size_error_message(block_name, job_name, size, max_size) do
+  defp matrix_product_size_error_message(block_name, job_name, _size, max_size) do
     "Matrix product size exceeds maximum allowed size (#{max_size}) in job matrix (block '#{block_name}', job '#{job_name}'). " <>
       "The matrix product size is calculated as the product of the number of values for each environment variable."
   end

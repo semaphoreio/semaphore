@@ -30,7 +30,7 @@ defmodule Looper.Publisher.AMQP do
   # changed; the actual GenServer state used by init/handle_call is untouched.
   @impl true
   def format_status(_reason, [_pdict, state]) do
-    [{:data, [{'State', %{state | url: "[FILTERED]"}}]}]
+    [{:data, [{~c"State", %{state | url: "[FILTERED]"}}]}]
   end
 
   @impl true

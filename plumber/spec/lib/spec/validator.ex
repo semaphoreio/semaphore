@@ -48,5 +48,5 @@ defmodule SemaphoreYamlSpec.Validator do
   end
 
   @json_schema_dir :code.priv_dir(:spec)
-  defp schema_file_name(version), do: @json_schema_dir ++ '/#{version}.yml'
+  defp schema_file_name(version), do: @json_schema_dir ++ ~c"/#{version}.yml"
 end

@@ -33,7 +33,7 @@ defmodule GoferClient.Test do
     assert {:ok, _} = UUID.info(response)
   end
 
-  test 'when promotions are not defined in yml create returnes {:ok, ""}' do
+  test "when promotions are not defined in yml create returnes {:ok, \"\"}" do
     use_test_gofer_service()
     test_gofer_service_response("valid")
 
@@ -127,7 +127,7 @@ defmodule GoferClient.Test do
     assert message == msg_type |> String.upcase()
   end
 
-  test 'when promotions are not defined pipeline_done returnes {:ok, ""}' do
+  test "when promotions are not defined pipeline_done returnes {:ok, \"\"}" do
     use_test_gofer_service()
     test_gofer_service_response("valid")
 

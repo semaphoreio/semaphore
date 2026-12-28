@@ -32,7 +32,7 @@ defmodule JobMatrix.Cartesian do
 
   def product(name, list, acc), do: {:ok, product_(name, list, acc)}
 
-  def product_(name, list, []), do: for e <- list, do: [%{name: name, value: e}]
+  def product_(name, list, []), do: for(e <- list, do: [%{name: name, value: e}])
 
   def product_(name, list, acc) do
     for acc_e <- acc, e <- list, do: [acc_e, %{name: name, value: e}]

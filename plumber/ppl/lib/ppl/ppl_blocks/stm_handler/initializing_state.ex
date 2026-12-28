@@ -60,7 +60,7 @@ defmodule Ppl.PplBlocks.STMHandler.InitializingState do
     end
   end
 
-  defp rebuild_or_duplicate_block(orig_ppl_blk = %{block_id: nil, state: "done", result: "passed", result_reason: "skipped"}, new_ppl_id) do
+  defp rebuild_or_duplicate_block(%{block_id: nil, state: "done", result: "passed", result_reason: "skipped"}, _new_ppl_id) do
     {:ok, fn _, _ -> {:ok, %{state: "done", result: "passed", result_reason: "skipped"}} end}
   end
 

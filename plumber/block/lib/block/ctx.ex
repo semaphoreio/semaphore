@@ -97,9 +97,7 @@ defmodule Block.Ctx do
     blke
   end
 
-  @doc """
-  All Block related events returned by Ecto insert
-  """
+  # All Block related events returned by Ecto insert
   def event_(origin, blke = {:ok, ctx}, name) do
     event_printer(ctx, name, origin)
     blke

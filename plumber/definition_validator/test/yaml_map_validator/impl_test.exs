@@ -40,8 +40,10 @@ defmodule DefinitionValidator.YamlMapValidator.Impl.Test do
   test "validate without schema" do
     ppl = %{"version" => "v1.0"}
     schemas = %{}
-    assert {:noreply, response} = Impl.validate(ppl, schemas, nil)
+    tag = make_ref()
+    assert {:noreply, response} = Impl.validate(ppl, schemas, {self(), tag})
     assert response == schemas
+    assert_receive {^tag, {:error, {:malformed, _reason}}}, 5_000
   end
 
   test "validate with minimal schema" do

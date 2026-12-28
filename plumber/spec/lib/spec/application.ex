@@ -6,12 +6,10 @@ defmodule Spec.Application do
   use Application
 
   def start(_type, _args) do
-    import Supervisor.Spec, warn: false
-
     # Define workers and child supervisors to be supervised
     children = [
-      # Starts a worker by calling: SemaphoreYamlSpec.Worker.start_link(arg1, arg2, arg3)
-      # worker(SemaphoreYamlSpec.Worker, [arg1, arg2, arg3]),
+      # Starts a worker by calling: SemaphoreYamlSpec.Worker.start_link(arg)
+      # {SemaphoreYamlSpec.Worker, arg}
     ]
 
     # See http://elixir-lang.org/docs/stable/elixir/Supervisor.html

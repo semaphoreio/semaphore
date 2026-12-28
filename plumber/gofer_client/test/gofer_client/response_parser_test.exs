@@ -32,7 +32,7 @@ defmodule GoferClient.ResponseParser.Test do
     assert result == {:malformed, "Error message"}
   end
 
-  test '{:ok, :switch_not_defined} from create is parsed into {:ok, ""}' do
+  test "{:ok, :switch_not_defined} from create is parsed into {:ok, \"\"}" do
     assert {:ok, ""} = ResponseParser.process_create_response({:ok, :switch_not_defined})
   end
 
@@ -86,7 +86,7 @@ defmodule GoferClient.ResponseParser.Test do
     assert result == "Not found"
   end
 
-  test '{:ok, :switch_not_defined} from pipeline_done is parsed into {:ok, ""}' do
+  test "{:ok, :switch_not_defined} from pipeline_done is parsed into {:ok, \"\"}" do
     assert {:ok, ""} = ResponseParser.process_pipeline_done_response({:ok, :switch_not_defined})
   end
 

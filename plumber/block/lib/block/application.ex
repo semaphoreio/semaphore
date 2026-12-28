@@ -5,8 +5,6 @@ defmodule Block.Application do
 
   use Application
 
-  import Supervisor.Spec, warn: false
-
   require Logger
 
   def start(_type, _args) do
@@ -20,7 +18,7 @@ defmodule Block.Application do
 
   def children(:test) do
     [
-      supervisor(Block.EctoRepo, [])
+      Block.EctoRepo
     ]
   end
 
@@ -29,7 +27,10 @@ defmodule Block.Application do
   def children_ do
     [
       Block.Sup.STM,
-      worker(Block.Tasks.TaskEventsConsumer, []),
+      %{
+        id: Block.Tasks.TaskEventsConsumer,
+        start: {Block.Tasks.TaskEventsConsumer, :start_link, []}
+      }
     ]
   end
 

@@ -6,7 +6,7 @@ defmodule Looper.STM do
   alias Looper.Util
   alias Elixir.Util.Metrics
   alias LogTee, as: LT
-  alias Looper.STM.{Impl, Publisher}
+  alias Looper.STM.Impl
   alias Looper.STM.HandlerDispatcher, as: HDispatcher
 
   defmodule Behaviour do
@@ -45,9 +45,6 @@ defmodule Looper.STM do
         period_ms: unquote(period_ms),
         metric_name: {"Ppl.beholder-wake_up", [Metrics.dot2dash(unquote(id))]},
         args: args()
-
-      @publish_timeout 500
-      @publish_retry_count 3
 
       @doc """
       Invoke callback with modified enter-scheduling quiery
@@ -126,29 +123,9 @@ defmodule Looper.STM do
       end
 
       defp call_epilogue_handler(exit_state) do
-        publish_event(exit_state, args().publisher_cb)
+        Impl.publish_event(exit_state, args().publisher_cb)
         epilogue_handler(exit_state)
         exit_state
-      end
-
-      defp publish_event(_exit_state, :skip), do: {:ok, :skip}
-      defp publish_event({:ok, %{item: item = %{state: enter_state},
-                           user_exit_function: %{state: exit_state}}}, publisher_cb)
-        when enter_state != exit_state do
-
-          Wormhole.capture(Publisher, :publish, [take_ids(item), exit_state, publisher_cb],
-                           stacktrace: true, retry_count: @publish_retry_count,
-                           timeout_ms: @publish_timeout)
-      end
-      defp publish_event(_exit_state, _publisher_cb), do: {:ok, :skip}
-
-      defp take_ids(item) do
-        item
-        |> Map.from_struct()
-        |> Enum.filter(fn {field_name, value} ->
-          field_name |> Atom.to_string() |> String.ends_with?("_id")
-        end)
-        |> Enum.into(%{})
       end
 
       defp log({:ok, state}), do: {:ok, state}

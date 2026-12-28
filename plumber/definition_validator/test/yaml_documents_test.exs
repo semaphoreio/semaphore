@@ -80,21 +80,21 @@ defmodule DefinitionValidator.YamlDocumentsTest do
   ]
 
   @errors [
-    {"foo: 123\n  bar: \"baz\"", 'Block mapping value not allowed here', 2, 6},
-    {"a: b: c", 'Block mapping value not allowed here', 1, 5},
-    {"a: -\n", 'Block sequence entry not allowed here', 1, 4},
+    {"foo: 123\n  bar: \"baz\"", ~c"Block mapping value not allowed here", 2, 6},
+    {"a: b: c", ~c"Block mapping value not allowed here", 1, 5},
+    {"a: -\n", ~c"Block sequence entry not allowed here", 1, 4},
     {"a:\n    b: 1\n  c: 2",
-     'Unexpected "yamerl_collection_start" token following a "yamerl_collection_end" token', 3, 3},
-    {"a: \"b\n", 'Unexpected end-of-stream while parsing flow scalar', 2, 1},
-    {"a: 'b\n", 'Unexpected end-of-stream while parsing flow scalar', 2, 1},
-    {"a: ]", 'The sequence closing character doesn\'t match any opening character', 1, 4},
-    {"a: *x", 'No anchor corresponds to alias "x"', 1, 4},
-    {"a: |x\n  b", 'Invalid character in block scalar header', 1, 5},
-    {"a: !custom x", 'Tag "!custom" unrecognized by any module', 1, 4},
-    {"a: !!int abc", 'Invalid integer', 1, 10},
-    {"- a\nb: 1", 'Invalid sequence', 2, 1},
-    {<<"a: ", 0xFF>>, 'Invalid Unicode character at byte #4', :undefined, :undefined},
-    {<<"a: caf", 0xE9, "\n">>, 'Invalid Unicode character at byte #7', :undefined, :undefined}
+     ~c"Unexpected \"yamerl_collection_start\" token following a \"yamerl_collection_end\" token", 3, 3},
+    {"a: \"b\n", ~c"Unexpected end-of-stream while parsing flow scalar", 2, 1},
+    {"a: 'b\n", ~c"Unexpected end-of-stream while parsing flow scalar", 2, 1},
+    {"a: ]", ~c"The sequence closing character doesn't match any opening character", 1, 4},
+    {"a: *x", ~c"No anchor corresponds to alias \"x\"", 1, 4},
+    {"a: |x\n  b", ~c"Invalid character in block scalar header", 1, 5},
+    {"a: !custom x", ~c"Tag \"!custom\" unrecognized by any module", 1, 4},
+    {"a: !!int abc", ~c"Invalid integer", 1, 10},
+    {"- a\nb: 1", ~c"Invalid sequence", 2, 1},
+    {<<"a: ", 0xFF>>, ~c"Invalid Unicode character at byte #4", :undefined, :undefined},
+    {<<"a: caf", 0xE9, "\n">>, ~c"Invalid Unicode character at byte #7", :undefined, :undefined}
   ]
 
   for {{document, expected}, index} <- Enum.with_index(@documents) do
