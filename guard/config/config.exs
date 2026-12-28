@@ -7,8 +7,9 @@ config :logger, :console,
   format: "$time $metadata[$level] $message\n",
   metadata: [:user_id]
 
-# Without this, lines above 500 a second are dropped with no message
-config :logger, :default_handler, config: [burst_limit_enable: false]
+# By default, lines are dropped with no message above 500 a second, and when more than 200 wait
+config :logger, :default_handler,
+  config: [burst_limit_enable: false, drop_mode_qlen: 5_000, flush_qlen: 10_000]
 
 config :tentacat, :deserialization_options, labels: :atom
 
