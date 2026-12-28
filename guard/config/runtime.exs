@@ -19,6 +19,9 @@ config :watchman,
 
 config :guard, :restricted_org_usernames, System.get_env("RESTRICTED_ORG_USERNAMES", "")
 
+# false, or the options of an encrypted connection that doesn't check the certificate
+database_ssl = System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
+
 config :guard, Guard.Repo,
   adapter: Ecto.Adapters.Postgres,
   database: System.get_env("POSTGRES_DB_NAME") || "guard",
@@ -26,7 +29,7 @@ config :guard, Guard.Repo,
   password: System.get_env("POSTGRES_DB_PASSWORD") || "the-cake-is-a-lie",
   hostname: System.get_env("POSTGRES_DB_HOST") || "127.0.0.1",
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false
+  ssl: database_ssl
 
 config :guard, Guard.FrontRepo,
   adapter: Ecto.Adapters.Postgres,
@@ -40,7 +43,7 @@ config :guard, Guard.FrontRepo,
       System.get_env("POSTGRES_FRONT_DB_POOL_SIZE") || System.get_env("POSTGRES_DB_POOL_SIZE") ||
         "1"
     ),
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false
+  ssl: database_ssl
 
 if System.get_env("START_INSTANCE_CONFIG") == "true" do
   config :guard, Guard.InstanceConfigRepo,
@@ -50,7 +53,7 @@ if System.get_env("START_INSTANCE_CONFIG") == "true" do
     password: System.get_env("POSTGRES_DB_PASSWORD") || "the-cake-is-a-lie",
     hostname: System.get_env("POSTGRES_DB_HOST") || "127.0.0.1",
     pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
-    ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false
+    ssl: database_ssl
 end
 
 config :guard, amqp_url: System.get_env("AMQP_URL") || "amqp://127.0.0.1:5672"

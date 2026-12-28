@@ -55,6 +55,8 @@ defmodule Guard.FrontRepo.Organization do
       ],
       empty_values: []
     )
+    # `cast` leaves its list there, and with an empty one a required field could be ""
+    |> Map.put(:empty_values, Ecto.Changeset.empty_values())
     |> Ecto.Changeset.validate_required([:name, :username, :creator_id],
       message: "Cannot be empty"
     )

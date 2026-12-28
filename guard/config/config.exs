@@ -7,6 +7,9 @@ config :logger, :console,
   format: "$time $metadata[$level] $message\n",
   metadata: [:user_id]
 
+# Without this, lines above 500 a second are dropped with no message
+config :logger, :default_handler, config: [burst_limit_enable: false]
+
 config :tentacat, :deserialization_options, labels: :atom
 
 config :tentacat, :extra_headers, [
@@ -36,6 +39,9 @@ config :guard,
   groups_grpc_endpoint: "127.0.0.1:50052",
   okta_grpc_endpoint: "127.0.0.1:50052"
 
+# false, or the options of an encrypted connection that doesn't check the certificate
+database_ssl = System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
+
 config :guard, Guard.Repo,
   adapter: Ecto.Adapters.Postgres,
   database: System.get_env("POSTGRES_DB_NAME") || "guard",
@@ -45,7 +51,7 @@ config :guard, Guard.Repo,
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
   parameters: [application_name: "guard"],
   migration_primary_key: [name: :id, type: :binary_id],
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false
+  ssl: database_ssl
 
 config :guard, Guard.FrontRepo,
   adapter: Ecto.Adapters.Postgres,
@@ -60,7 +66,7 @@ config :guard, Guard.FrontRepo,
         "1"
     ),
   parameters: [application_name: "guard"],
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false
+  ssl: database_ssl
 
 config :guard, Guard.InstanceConfigRepo,
   adapter: Ecto.Adapters.Postgres,
@@ -70,7 +76,12 @@ config :guard, Guard.InstanceConfigRepo,
   hostname: System.get_env("POSTGRES_DB_HOST") || "127.0.0.1",
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
   parameters: [application_name: "guard"],
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false
+  ssl: database_ssl
+
+# A query that gets no connection fails after about a second. The default is twice that.
+config :guard, Guard.Repo, queue_interval: 1_000
+config :guard, Guard.FrontRepo, queue_interval: 1_000
+config :guard, Guard.InstanceConfigRepo, queue_interval: 1_000
 
 config :guard, ecto_repos: [Guard.Repo, Guard.FrontRepo, Guard.InstanceConfigRepo]
 

@@ -35,7 +35,8 @@ defmodule Guard.Id.Api do
   plug(Ueberauth)
 
   plug(Plug.Parsers,
-    parsers: [:urlencoded, :json],
+    # The default for JSON is 1 MB
+    parsers: [:urlencoded, {:json, length: 8_000_000}],
     pass: ["text/*"],
     json_decoder: Jason
   )

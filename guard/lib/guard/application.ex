@@ -29,12 +29,9 @@ defmodule Guard.Application do
     Logger.put_application_level(:grpc, :info)
     ExceptionLog.attach()
 
-    services = [Guard.Repo, Guard.FrontRepo] ++ start_instance_config()
-
-    children = add_api_servers(services)
-    children = children ++ init_feature_provider()
-
-    children = children ++ caches()
+    # What starts last stops first: the servers must not outlive what they need for an answer.
+    services = [repo(Guard.Repo), repo(Guard.FrontRepo)] ++ start_instance_config() ++ caches()
+    children = add_api_servers(services ++ init_feature_provider())
 
     if @guard_env == :prod, do: report_errors()
 
@@ -58,9 +55,13 @@ defmodule Guard.Application do
   defp start_fun_registry?(env) when env in [:test, :dev], do: true
   defp start_fun_registry?(_env), do: false
 
+  # The pool would close its connections one by one while the application stops. A message that is
+  # processed at that time must not meet a closing pool: it stays unacknowledged and is delivered again.
+  defp repo(module), do: Supervisor.child_spec({module, []}, shutdown: :brutal_kill)
+
   defp start_instance_config do
     if System.get_env("START_INSTANCE_CONFIG") == "true" do
-      [Guard.InstanceConfigRepo]
+      [repo(Guard.InstanceConfigRepo)]
     else
       []
     end
@@ -153,9 +154,9 @@ defmodule Guard.Application do
   defp add_id_service(services, "true") do
     services ++
       [
-        {Plug.Cowboy, scheme: :http, plug: Guard.Id.Api, options: [port: 4003]},
         {Services.InstanceConfigInvalidatorWorker, []},
-        Guard.CLIAuth.DeviceRateLimiter
+        Guard.CLIAuth.DeviceRateLimiter,
+        web_server(Guard.Id.Api, 4003)
       ]
   end
 
@@ -163,10 +164,16 @@ defmodule Guard.Application do
 
   defp add_instance_config_api(services, "true") do
     services ++
-      [{Plug.Cowboy, scheme: :http, plug: Guard.InstanceConfig.Api, options: [port: 4004]}]
+      [web_server(Guard.InstanceConfig.Api, 4004)]
   end
 
   defp add_instance_config_api(services, _), do: services
+
+  # A socket reads 9216 bytes at once by default, and longer request lines and headers would pass.
+  defp web_server(plug, port) do
+    options = [port: port, transport_options: [socket_opts: [buffer: 1460]]]
+    {Plug.Cowboy, scheme: :http, plug: plug, options: options}
+  end
 
   defp add_rabbit_workers(services, "true") do
     services ++ rabbit_workers()

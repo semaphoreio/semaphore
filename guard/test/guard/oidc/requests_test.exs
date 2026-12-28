@@ -165,6 +165,29 @@ defmodule Guard.OIDC.RequestsTest do
                {"state", state}
              ]
     end
+
+    test "a provider that can't be reached is an error", %{provider: provider} do
+      Bypass.down(provider)
+
+      assert {:error, %{reason: :econnrefused}} = OIDC.authorization_uri("https://localhost/back")
+
+      assert {:error, %{reason: :econnrefused}} =
+               OIDC.exchange_code("c", "v", "https://localhost")
+
+      assert {:error, %{reason: :econnrefused}} = OIDC.refresh_token("r")
+      assert {:error, %{reason: :econnrefused}} = OIDC.get_api_token()
+      assert OIDC.end_session_uri("t", "https://localhost") == {:ok, "https://localhost"}
+
+      for page <- ["/oidc/login", "/root/login"] do
+        conn =
+          :get
+          |> Plug.Test.conn(page)
+          |> Plug.Conn.put_req_header("x-forwarded-proto", "https")
+          |> Guard.Id.Api.call(Guard.Id.Api.init([]))
+
+        assert {conn.status, conn.resp_body =~ "Error occurred"} == {404, true}
+      end
+    end
   end
 
   describe "users" do
