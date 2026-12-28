@@ -52,6 +52,7 @@ defmodule Front.InputPatternsTest do
     "\\user",
     "\\1",
     "[a-\\d",
+    "[a-\\B]",
     "a{3,1}",
     "(?z)",
     "[[:foo:]]",
@@ -91,6 +92,27 @@ defmodule Front.InputPatternsTest do
     assert Enum.filter(@refused, &valid?/1) == []
   end
 
+  # Every character is compared byte by byte, so the 256 bytes show what each name gives.
+  test "the characters that a project name can have" do
+    allowed = for byte <- 0..255, valid_name?("a" <> <<byte>> <> "b"), do: byte
+
+    assert allowed ==
+             Enum.concat([
+               ~c"-.",
+               ?0..?9,
+               ?A..?Z,
+               ~c"_",
+               ?a..?z,
+               [0xAA, 0xB5, 0xBA],
+               0xC0..0xD6,
+               0xD8..0xF6,
+               0xF8..0xFF
+             ])
+
+    assert Enum.map(["tête", "été", "проект", "", "a b", "a\n"], &valid_name?/1) ==
+             [true, false, false, false, false, false]
+  end
+
   describe "values of task parameters" do
     @describetag capture_log: true
 
@@ -117,6 +139,11 @@ defmodule Front.InputPatternsTest do
 
   defp valid?(pattern),
     do: ObjectItem.changeset(%ObjectItem{}, %{match_mode: 2, pattern: pattern}).valid?
+
+  defp valid_name?(name) do
+    changeset = Front.Models.Project.changeset(%Front.Models.Project{run: false}, %{name: name})
+    not Keyword.has_key?(changeset.errors, :name)
+  end
 
   defp started?(conn, pattern, value) do
     parameter = %{
