@@ -223,7 +223,7 @@ defmodule Front.Models.AuditLog do
 
     with {:ok, channel} <- Front.Grpc.connect(endpoint),
          {:ok, response} <- func.(channel, request) do
-      Util.Proto.to_map(response)
+      Front.Proto.to_map(response)
     else
       {:error, _reason} = error -> error
     end
@@ -233,7 +233,7 @@ defmodule Front.Models.AuditLog do
     # case params.provider do
     #   :S3 -> Map.new(params) |> Map.put(:)
     # end
-    Map.new(params) |> Util.Proto.deep_new(request_module)
+    Map.new(params) |> Front.Proto.deep_new(request_module)
   end
 
   defp watch(prefix_key, request_fn) do

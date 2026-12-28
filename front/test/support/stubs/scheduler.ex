@@ -44,7 +44,7 @@ defmodule Support.Stubs.Scheduler do
       parameters: []
     ]
 
-    defaults |> Keyword.merge(params) |> Map.new() |> Util.Proto.deep_new!(Periodic)
+    defaults |> Keyword.merge(params) |> Map.new() |> Front.Proto.deep_new!(Periodic)
   end
 
   def create_trigger(periodic, workflow, user, params \\ []) do

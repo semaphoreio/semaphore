@@ -4,7 +4,7 @@ defmodule Front.Clients.Feature do
   """
   require Logger
 
-  alias Util.Proto
+  alias Front.Proto
 
   alias InternalApi.Feature.{
     ListFeaturesRequest,

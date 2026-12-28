@@ -323,7 +323,7 @@ defmodule Front.RBAC.RoleTest do
     {:ok,
      %{
        api_role:
-         Util.Proto.to_map!(%InternalApi.RBAC.Role{
+         Front.Proto.to_map!(%InternalApi.RBAC.Role{
            id: UUID.uuid4(),
            name: "custom_role",
            description: "custom role description",

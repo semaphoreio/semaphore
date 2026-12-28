@@ -321,7 +321,7 @@ defmodule Front.Models.Scheduler do
       |> Map.delete(:reference_name)
 
     with {:ok, channel} <- Front.Grpc.connect(api_endpoint()),
-         request <- Util.Proto.deep_new!(RunNowRequest, run_now_params),
+         request <- Front.Proto.deep_new!(RunNowRequest, run_now_params),
          :ok <-
            Logger.info("run_now_params: #{inspect(run_now_params)}, request: #{inspect(request)}"),
          {:ok, response = %RunNowResponse{status: %Status{code: 0}}} <-
@@ -380,7 +380,7 @@ defmodule Front.Models.Scheduler do
 
   def history(id, params \\ [], metadata \\ nil) do
     request =
-      Util.Proto.deep_new!(HistoryRequest, %{
+      Front.Proto.deep_new!(HistoryRequest, %{
         periodic_id: id,
         cursor_type: Keyword.get(params, :direction, :FIRST),
         cursor_value: Keyword.get(params, :timestamp, 0),
@@ -455,7 +455,7 @@ defmodule Front.Models.Scheduler do
 
     with true <- changeset.valid?,
          {:ok, channel} <- Front.Grpc.connect(api_endpoint()),
-         {:ok, request} <- Util.Proto.deep_new(PersistRequest, grpc_data),
+         {:ok, request} <- Front.Proto.deep_new(PersistRequest, grpc_data),
          {:ok, %PersistResponse{status: %Status{code: 0}, periodic: periodic}} <-
            Stub.persist(channel, request, options(metadata)) do
       {:ok, periodic.id}

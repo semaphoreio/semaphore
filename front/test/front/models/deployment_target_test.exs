@@ -394,7 +394,7 @@ defmodule Front.Models.DeploymentTargetTest do
 
     test "maps empty credentials", ctx do
       alias InternalApi.Secrethub.Secret
-      api_secret_data = Util.Proto.to_map!(%Secret.Data{})
+      api_secret_data = Front.Proto.to_map!(%Secret.Data{})
       assert target = %Target{} = Target.from_api(ctx.api_target, api_secret_data)
 
       assert [] = target.env_vars
@@ -1093,7 +1093,7 @@ defmodule Front.Models.DeploymentTargetTest do
      api_role_id: role_id,
      api_user_id: user_id,
      api_target:
-       Util.Proto.to_map!(%API.DeploymentTarget{
+       Front.Proto.to_map!(%API.DeploymentTarget{
          id: UUID.uuid4(),
          name: "Staging",
          description: "Staging environment",
@@ -1111,7 +1111,7 @@ defmodule Front.Models.DeploymentTargetTest do
 
     {:ok,
      api_secret_data:
-       Util.Proto.to_map!(%Secret.Data{
+       Front.Proto.to_map!(%Secret.Data{
          env_vars: [
            %Secret.EnvVar{name: "EV1", value: "V1"},
            %Secret.EnvVar{name: "EV2", value: "V2"}

@@ -138,7 +138,7 @@ defmodule Support.Stubs.Switch do
     end
 
     defp construct_dt_description(dt_description) when is_map(dt_description),
-      do: Util.Proto.deep_new!(InternalApi.Gofer.DeploymentTargetDescription, dt_description)
+      do: Front.Proto.deep_new!(InternalApi.Gofer.DeploymentTargetDescription, dt_description)
 
     defp construct_dt_description(nil), do: nil
   end

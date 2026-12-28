@@ -110,7 +110,7 @@ defmodule Front.Models.SecretTest do
             status: %{code: :FAILED_PRECONDITION, message: "Some metadata error"}
           }
         }
-        |> Util.Proto.deep_new!(Secrethub.ListKeysetResponse)
+        |> Front.Proto.deep_new!(Secrethub.ListKeysetResponse)
       end)
 
       secrets = Secret.list(user.id, organization.id)
@@ -172,7 +172,7 @@ defmodule Front.Models.SecretTest do
             status: %{code: :NOT_FOUND, message: "Secret not found"}
           }
         }
-        |> Util.Proto.deep_new!(Secrethub.DescribeResponse)
+        |> Front.Proto.deep_new!(Secrethub.DescribeResponse)
       end)
 
       {:error, :not_found} = Secret.find(secret.id, user.id, organization.id)
@@ -243,7 +243,7 @@ defmodule Front.Models.SecretTest do
             status: %{code: :FAILED_PRECONDITION, message: "Invalid arguments"}
           }
         }
-        |> Util.Proto.deep_new!(Secrethub.CreateResponse)
+        |> Front.Proto.deep_new!(Secrethub.CreateResponse)
       end)
 
       {:error, %{errors: %{other: "Invalid arguments"}}} =
@@ -358,7 +358,7 @@ defmodule Front.Models.SecretTest do
             status: %{code: :NOT_FOUND, message: "Not found"}
           }
         }
-        |> Util.Proto.deep_new!(Secrethub.UpdateResponse)
+        |> Front.Proto.deep_new!(Secrethub.UpdateResponse)
       end)
 
       description = secret.api_model.metadata.description
@@ -413,7 +413,7 @@ defmodule Front.Models.SecretTest do
             status: %{code: :FAILED_PRECONDITION, message: "Invalid"}
           }
         }
-        |> Util.Proto.deep_new!(Secrethub.UpdateResponse)
+        |> Front.Proto.deep_new!(Secrethub.UpdateResponse)
       end)
 
       description = secret.api_model.metadata.description
@@ -476,7 +476,7 @@ defmodule Front.Models.SecretTest do
             status: %{code: :NOT_FOUND, message: "Not found"}
           }
         }
-        |> Util.Proto.deep_new!(Secrethub.UpdateResponse)
+        |> Front.Proto.deep_new!(Secrethub.UpdateResponse)
       end)
 
       {:error, :not_found} = Secret.destroy(secret.id, user.id, organization.id)

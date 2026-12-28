@@ -1,6 +1,6 @@
 defmodule Support.Stubs.Secret do
   alias Support.Stubs.{DB, UUID}
-  alias Util.Proto
+  alias Front.Proto
 
   def init do
     DB.add_table(:deployment_secrets, [:id, :name, :dt_id, :api_model])

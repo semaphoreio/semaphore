@@ -41,13 +41,13 @@ defmodule Support.Stubs.PreFlightChecks do
     end
 
     def describe(request = %API.DescribeRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> describe()
+      do: request |> Front.Proto.to_map!() |> describe()
 
     def apply(request = %API.ApplyRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> apply()
+      do: request |> Front.Proto.to_map!() |> apply()
 
     def destroy(request = %API.DestroyRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> destroy()
+      do: request |> Front.Proto.to_map!() |> destroy()
 
     defp describe(%{level: :ORGANIZATION, organization_id: nil}),
       do: invalid_argument_response(API.DescribeResponse, "organization_id can't be blank")
@@ -220,24 +220,24 @@ defmodule Support.Stubs.PreFlightChecks do
     defp ok_response_with_payload(response_module, params) do
       %{pre_flight_checks: Map.new(params)}
       |> Map.put(:status, %{code: :OK})
-      |> Util.Proto.deep_new!(response_module)
+      |> Front.Proto.deep_new!(response_module)
     end
 
     defp ok_response(response_module, params \\ []) do
       Map.new(params)
       |> Map.put(:status, %{code: :OK})
-      |> Util.Proto.deep_new!(response_module)
+      |> Front.Proto.deep_new!(response_module)
     end
 
     defp invalid_argument_response(response_module, message) do
-      Util.Proto.deep_new!(response_module, %{
+      Front.Proto.deep_new!(response_module, %{
         status: %{code: :INVALID_ARGUMENT, message: message}
       })
     end
 
     defp not_found_response(response_module, entity, entity_id) do
       message = "Pre-flight check for #{entity} \"#{entity_id}\" was not found"
-      Util.Proto.deep_new!(response_module, status: %{code: :NOT_FOUND, message: message})
+      Front.Proto.deep_new!(response_module, status: %{code: :NOT_FOUND, message: message})
     end
   end
 end

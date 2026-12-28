@@ -3,7 +3,8 @@ defmodule Front.ActivityMonitor.Repo do
 
   alias Front.Async
   alias Front.Models.User
-  alias Util.{Proto, ToTuple}
+  alias Front.Proto
+  alias Util.ToTuple
 
   @max_activity_monitor_pages 10
 

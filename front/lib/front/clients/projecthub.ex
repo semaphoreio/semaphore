@@ -3,7 +3,7 @@ defmodule Front.Clients.Projecthub do
   Client for communication with the Velocity service.
   """
   require Logger
-  alias Util.Proto
+  alias Front.Proto
 
   alias InternalApi.Projecthub.{
     DescribeRequest,

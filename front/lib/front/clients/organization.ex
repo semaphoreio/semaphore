@@ -4,7 +4,7 @@ defmodule Front.Clients.Organization do
   """
   require Logger
 
-  alias Util.Proto
+  alias Front.Proto
 
   alias InternalApi.Organization.Organization, as: IsValidRequest
   alias InternalApi.Organization.OrganizationService.Stub

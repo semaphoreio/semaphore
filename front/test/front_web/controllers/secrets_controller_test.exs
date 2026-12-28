@@ -239,7 +239,7 @@ defmodule FrontWeb.SecretsControllerTest do
          %{conn: conn} do
       GrpcMock.stub(SecretMock, :create, fn _, _ ->
         %{metadata: %{status: %{code: :FAILED_PRECONDITION, message: "Invalid name"}}}
-        |> Util.Proto.deep_new!(InternalApi.Secrethub.CreateResponse)
+        |> Front.Proto.deep_new!(InternalApi.Secrethub.CreateResponse)
       end)
 
       conn =
@@ -264,7 +264,7 @@ defmodule FrontWeb.SecretsControllerTest do
          %{conn: conn} do
       GrpcMock.stub(SecretMock, :create, fn _, _ ->
         %{metadata: %{status: %{code: :FAILED_PRECONDITION, message: "Invalid"}}}
-        |> Util.Proto.deep_new!(InternalApi.Secrethub.CreateResponse)
+        |> Front.Proto.deep_new!(InternalApi.Secrethub.CreateResponse)
       end)
 
       conn =
@@ -427,7 +427,7 @@ defmodule FrontWeb.SecretsControllerTest do
     } do
       GrpcMock.stub(SecretMock, :update, fn _, _ ->
         %{metadata: %{status: %{code: :FAILED_PRECONDITION, message: "Invalid"}}}
-        |> Util.Proto.deep_new!(InternalApi.Secrethub.UpdateResponse)
+        |> Front.Proto.deep_new!(InternalApi.Secrethub.UpdateResponse)
       end)
 
       conn =

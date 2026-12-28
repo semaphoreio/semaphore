@@ -262,7 +262,7 @@ defmodule FrontWeb.ProjectSettings.SecretsControllerTest do
     } do
       GrpcMock.stub(SecretMock, :update, fn _, _ ->
         %{metadata: %{status: %{code: :FAILED_PRECONDITION, message: "Invalid"}}}
-        |> Util.Proto.deep_new!(InternalApi.Secrethub.UpdateResponse)
+        |> Front.Proto.deep_new!(InternalApi.Secrethub.UpdateResponse)
       end)
 
       secret = create_project_secret(project_id)

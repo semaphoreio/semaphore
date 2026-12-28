@@ -46,7 +46,7 @@ defmodule Front.Models.DeploymentsTest do
 
       assert {:ok, encrypted_data} = Secrets.encrypt_data(secret_data)
       assert {:ok, decrypted_data} = StubKeys.decrypt(encrypted_data)
-      assert ^secret_data = Util.Proto.to_map!(decrypted_data)
+      assert ^secret_data = Front.Proto.to_map!(decrypted_data)
     end
 
     test "when key is invalid then returns error" do
@@ -634,7 +634,7 @@ defmodule Front.Models.DeploymentsTest do
 
     {:ok, encrypted_data} =
       StubKeys.encrypt(
-        Util.Proto.deep_new!(Data, %{
+        Front.Proto.deep_new!(Data, %{
           env_vars: [%{name: "VAR", value: "VALUE"}],
           files: [%{path: "FILE", content: "CONTENT"}]
         })

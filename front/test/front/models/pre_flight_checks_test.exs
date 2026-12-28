@@ -33,7 +33,7 @@ defmodule Front.Models.PreFlightChecksTest do
 
       assert ^expected_model =
                params
-               |> Util.Proto.deep_new!(API.OrganizationPFC)
+               |> Front.Proto.deep_new!(API.OrganizationPFC)
                |> Model.OrganizationPFC.from_api()
     end
 
@@ -51,7 +51,7 @@ defmodule Front.Models.PreFlightChecksTest do
 
       assert ^expected_model =
                params
-               |> Util.Proto.deep_new!(API.OrganizationPFC)
+               |> Front.Proto.deep_new!(API.OrganizationPFC)
                |> Model.OrganizationPFC.from_api()
     end
 
@@ -66,7 +66,7 @@ defmodule Front.Models.PreFlightChecksTest do
 
       assert ^expected_model =
                %{}
-               |> Util.Proto.deep_new!(API.OrganizationPFC)
+               |> Front.Proto.deep_new!(API.OrganizationPFC)
                |> Model.OrganizationPFC.from_api()
     end
   end
@@ -103,8 +103,8 @@ defmodule Front.Models.PreFlightChecksTest do
 
       assert ^expected_model =
                params
-               |> Util.Proto.deep_new!(API.ProjectPFC)
-               |> Util.Proto.to_map!()
+               |> Front.Proto.deep_new!(API.ProjectPFC)
+               |> Front.Proto.to_map!()
                |> Model.ProjectPFC.from_api()
     end
 
@@ -127,8 +127,8 @@ defmodule Front.Models.PreFlightChecksTest do
 
       assert ^expected_model =
                params
-               |> Util.Proto.deep_new!(API.ProjectPFC)
-               |> Util.Proto.to_map!()
+               |> Front.Proto.deep_new!(API.ProjectPFC)
+               |> Front.Proto.to_map!()
                |> Model.ProjectPFC.from_api()
     end
 
@@ -151,8 +151,8 @@ defmodule Front.Models.PreFlightChecksTest do
 
       assert ^expected_model =
                params
-               |> Util.Proto.deep_new!(API.ProjectPFC)
-               |> Util.Proto.to_map!()
+               |> Front.Proto.deep_new!(API.ProjectPFC)
+               |> Front.Proto.to_map!()
                |> Model.ProjectPFC.from_api()
     end
 
@@ -172,8 +172,8 @@ defmodule Front.Models.PreFlightChecksTest do
 
       assert ^expected_model =
                %{}
-               |> Util.Proto.deep_new!(API.ProjectPFC)
-               |> Util.Proto.to_map!()
+               |> Front.Proto.deep_new!(API.ProjectPFC)
+               |> Front.Proto.to_map!()
                |> Model.ProjectPFC.from_api()
     end
   end

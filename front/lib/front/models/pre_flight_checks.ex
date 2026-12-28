@@ -413,7 +413,7 @@ defmodule Front.Models.PreFlightChecks do
     do: ProjectPFC.from_api(pfc)
 
   defp new_request(request_module, level, params),
-    do: Map.new(params) |> Map.put(:level, level) |> Util.Proto.deep_new(request_module)
+    do: Map.new(params) |> Map.put(:level, level) |> Front.Proto.deep_new(request_module)
 
   defp to_api(:ORGANIZATION, model = %OrganizationPFC{}),
     do: %{organization_pfc: OrganizationPFC.to_api(model)}
@@ -430,7 +430,7 @@ defmodule Front.Models.PreFlightChecks do
 
     with {:ok, channel} <- Front.Grpc.connect(endpoint),
          {:ok, response} <- grpc_send(channel, func, request) do
-      Util.Proto.to_map(response)
+      Front.Proto.to_map(response)
     else
       {:error, _reason} = error -> error
     end

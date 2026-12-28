@@ -300,7 +300,7 @@ defmodule Front.Models.SchedulerTest do
       parameters: []
     ]
 
-    default_params |> Keyword.merge(params) |> Map.new() |> Util.Proto.deep_new!(Periodic)
+    default_params |> Keyword.merge(params) |> Map.new() |> Front.Proto.deep_new!(Periodic)
   end
 
   defp suspended(3), do: true

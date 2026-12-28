@@ -45,7 +45,7 @@ defmodule Front.Clients.Billing do
     Billing.UpdateAddonResponse
   }
 
-  alias Util.Proto
+  alias Front.Proto
   import Front.Utils, only: [ok: 1]
 
   @doc """

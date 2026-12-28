@@ -385,7 +385,7 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
         case req.page_token do
           "" ->
             %{next_page_token: "page_2", previous_page_token: "", pipelines: [pipeline(1)]}
-            |> Util.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
+            |> Front.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
 
           _ ->
             :timer.sleep(100)
@@ -436,7 +436,7 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
         send(test_pid, {:first_page_at, System.monotonic_time(:millisecond) - started_at})
 
         %{next_page_token: "", previous_page_token: "", pipelines: [pipeline(1)]}
-        |> Util.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
+        |> Front.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
       end)
 
       assert {:ok, data} = Repo.load(@org_id, "admin", %{})
@@ -513,7 +513,7 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
         previous_page_token: "",
         pipelines: [pipeline(n)]
       }
-      |> Util.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
+      |> Front.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
     end)
 
     stub_slow_paging_zebra(test_pid, Keyword.fetch!(opts, :zebra_delay))
@@ -715,7 +715,7 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
         previous_page_token: "",
         pipelines: Enum.at(pages, page_number - 1)
       }
-      |> Util.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
+      |> Front.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
     end)
   end
 

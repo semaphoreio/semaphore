@@ -2,7 +2,7 @@ defmodule Front.ActivityMonitor.Actions do
   alias Front.RBAC.Permissions
   alias InternalApi.Plumber.TerminateRequest
   alias InternalApi.ServerFarm.Job.StopRequest
-  alias Util.Proto
+  alias Front.Proto
 
   @type stop_response ::
           :ok

@@ -113,7 +113,7 @@ defmodule Front.ActivityMonitor.Repo.Test do
   test "describe_many_ppls() returns valid pipelines when the respons from Plumber is valid" do
     GrpcMock.stub(PipelineMock, :describe_many, fn _, _stream ->
       %{response_status: %{code: :OK}, pipelines: [pipeline(1), pipeline(2)]}
-      |> Util.Proto.deep_new!(InternalApi.Plumber.DescribeManyResponse)
+      |> Front.Proto.deep_new!(InternalApi.Plumber.DescribeManyResponse)
     end)
 
     timestamp = DateTime.from_unix!(1_522_754_270_000_000, :microsecond)
@@ -219,7 +219,7 @@ defmodule Front.ActivityMonitor.Repo.Test do
             previous_page_token: "",
             pipelines: [pipeline(1)]
           }
-          |> Util.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
+          |> Front.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
 
         "page_2" ->
           %{
@@ -227,7 +227,7 @@ defmodule Front.ActivityMonitor.Repo.Test do
             previous_page_token: "",
             pipelines: [pipeline(2)]
           }
-          |> Util.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
+          |> Front.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
       end
     end)
 
@@ -272,7 +272,7 @@ defmodule Front.ActivityMonitor.Repo.Test do
 
     GrpcMock.stub(PipelineMock, :list_activity, fn _, _stream ->
       %{next_page_token: "", previous_page_token: "", pipelines: []}
-      |> Util.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
+      |> Front.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
     end)
 
     debugs_list_resp = %InternalApi.ServerFarm.Job.ListDebugSessionsResponse{
@@ -320,7 +320,7 @@ defmodule Front.ActivityMonitor.Repo.Test do
 
   defp mock_responses do
     %{next_page_token: "", previous_page_token: "", pipelines: [pipeline(1), pipeline(2)]}
-    |> Util.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
+    |> Front.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
   end
 
   test "merge_pipelines() properly merges pipelines with debugged_jobs from debug sessions" do

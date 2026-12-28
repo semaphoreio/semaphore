@@ -173,31 +173,31 @@ defmodule Support.Stubs.AuditLog do
     end
 
     def list(request = %API.ListRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> list()
+      do: request |> Front.Proto.to_map!() |> list()
 
     def paginated_list(request = %API.PaginatedListRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> paginated_list()
+      do: request |> Front.Proto.to_map!() |> paginated_list()
 
     def test_stream(request = %API.TestStreamRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> test_stream()
+      do: request |> Front.Proto.to_map!() |> test_stream()
 
     def create_stream(request = %API.CreateStreamRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> create_stream()
+      do: request |> Front.Proto.to_map!() |> create_stream()
 
     def update_stream(request = %API.UpdateStreamRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> update_stream()
+      do: request |> Front.Proto.to_map!() |> update_stream()
 
     def describe_stream(request = %API.DescribeStreamRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> describe_stream()
+      do: request |> Front.Proto.to_map!() |> describe_stream()
 
     def destroy_stream(request = %API.DestroyStreamRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> destroy_stream()
+      do: request |> Front.Proto.to_map!() |> destroy_stream()
 
     def list_stream_logs(request = %API.ListStreamLogsRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> list_stream_logs()
+      do: request |> Front.Proto.to_map!() |> list_stream_logs()
 
     def set_stream_state(request = %API.SetStreamStateRequest{}, _stream),
-      do: request |> Util.Proto.to_map!() |> set_stream_state()
+      do: request |> Front.Proto.to_map!() |> set_stream_state()
 
     defp list(%{org_id: _org_id}) do
       events =
@@ -251,7 +251,7 @@ defmodule Support.Stubs.AuditLog do
         activity_toggled_by: "78114608-be8a-465a-b9cd-81970fb802c5"
       })
 
-      Util.Proto.deep_new!(
+      Front.Proto.deep_new!(
         %{
           stream: %{
             org_id: org_id,
@@ -284,7 +284,7 @@ defmodule Support.Stubs.AuditLog do
         activity_toggled_by: "78114608-be8a-465a-b9cd-81970fb802c5"
       })
 
-      Util.Proto.deep_new!(
+      Front.Proto.deep_new!(
         %{
           stream: %{
             org_id: org_id,
@@ -370,7 +370,7 @@ defmodule Support.Stubs.AuditLog do
              }
            }
          }) do
-      Util.Proto.deep_new!(
+      Front.Proto.deep_new!(
         %{
           success: true,
           message: "Successfully connected to S3"
@@ -380,7 +380,7 @@ defmodule Support.Stubs.AuditLog do
     end
 
     defp test_stream(%{}) do
-      Util.Proto.deep_new!(
+      Front.Proto.deep_new!(
         %{
           success: false,
           message: "Error connecting to S3: some error"

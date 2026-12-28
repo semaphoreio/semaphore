@@ -13,7 +13,7 @@ defmodule Front.Models.Deployments do
 
     def list(project_id, requester_id \\ "") do
       API.ListRequest
-      |> Util.Proto.deep_new!(
+      |> Front.Proto.deep_new!(
         project_id: project_id,
         requester_id: requester_id
       )
@@ -22,19 +22,19 @@ defmodule Front.Models.Deployments do
 
     def describe(target_id) do
       API.DescribeRequest
-      |> Util.Proto.deep_new!(target_id: target_id)
+      |> Front.Proto.deep_new!(target_id: target_id)
       |> grpc_send()
     end
 
     def history(history_params) do
       API.HistoryRequest
-      |> Util.Proto.deep_new!(history_params)
+      |> Front.Proto.deep_new!(history_params)
       |> grpc_send()
     end
 
     def cordon(target_id, cordoned?) do
       API.CordonRequest
-      |> Util.Proto.deep_new!(
+      |> Front.Proto.deep_new!(
         target_id: target_id,
         cordoned: cordoned?
       )
@@ -43,7 +43,7 @@ defmodule Front.Models.Deployments do
 
     def create(target_params, :no_changes, unique_token, requester_id) do
       API.CreateRequest
-      |> Util.Proto.deep_new!(
+      |> Front.Proto.deep_new!(
         target: target_params,
         unique_token: unique_token,
         requester_id: requester_id
@@ -53,7 +53,7 @@ defmodule Front.Models.Deployments do
 
     def create(target_params, secret_params, unique_token, requester_id) do
       API.CreateRequest
-      |> Util.Proto.deep_new!(
+      |> Front.Proto.deep_new!(
         target: target_params,
         secret: secret_params,
         unique_token: unique_token,
@@ -64,7 +64,7 @@ defmodule Front.Models.Deployments do
 
     def update(target_params, :no_changes, unique_token, requester_id) do
       API.UpdateRequest
-      |> Util.Proto.deep_new!(
+      |> Front.Proto.deep_new!(
         target: target_params,
         unique_token: unique_token,
         requester_id: requester_id
@@ -74,7 +74,7 @@ defmodule Front.Models.Deployments do
 
     def update(target_params, secret_params, unique_token, requester_id) do
       API.UpdateRequest
-      |> Util.Proto.deep_new!(
+      |> Front.Proto.deep_new!(
         target: target_params,
         secret: secret_params,
         unique_token: unique_token,
@@ -85,7 +85,7 @@ defmodule Front.Models.Deployments do
 
     def delete(target_id, unique_token, requester_id) do
       API.DeleteRequest
-      |> Util.Proto.deep_new!(
+      |> Front.Proto.deep_new!(
         target_id: target_id,
         unique_token: unique_token,
         requester_id: requester_id
@@ -100,7 +100,7 @@ defmodule Front.Models.Deployments do
 
       with {:ok, channel} <- Front.Grpc.connect(endpoint),
            {:ok, response} <- do_grpc_send(channel, request) do
-        case Util.Proto.to_map(response) do
+        case Front.Proto.to_map(response) do
           {:ok, %{targets: targets}} -> {:ok, targets}
           {:ok, %{target: target}} -> {:ok, target}
           {:ok, %{target_id: target_id}} -> {:ok, target_id}
@@ -136,7 +136,7 @@ defmodule Front.Models.Deployments do
       encoded_payload =
         secret_data
         |> Map.take(~w(env_vars files)a)
-        |> Util.Proto.deep_new!(API.Secret.Data)
+        |> Front.Proto.deep_new!(API.Secret.Data)
         |> API.Secret.Data.encode()
 
       with {:ok, {key_id, public_key}} <- get_key(),
@@ -177,7 +177,7 @@ defmodule Front.Models.Deployments do
     def describe_data(target_id, meta_args) do
       request =
         API.DescribeRequest
-        |> Util.Proto.deep_new!(%{
+        |> Front.Proto.deep_new!(%{
           metadata: meta_args,
           secret_level: :DEPLOYMENT_TARGET,
           deployment_target_id: target_id
@@ -296,7 +296,7 @@ defmodule Front.Models.Deployments do
   def send(endpoint, func, request) do
     with {:ok, channel} <- Front.Grpc.connect(endpoint),
          {:ok, response} <- grpc_send(channel, func, request) do
-      Util.Proto.to_map(response)
+      Front.Proto.to_map(response)
     else
       {:error, _reason} = error -> error
     end

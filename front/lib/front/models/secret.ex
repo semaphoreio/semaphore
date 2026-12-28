@@ -18,7 +18,7 @@ defmodule Front.Models.Secret do
   alias InternalApi.Secrethub.Secret.{Data, EnvVar, File, Metadata}
   alias InternalApi.Secrethub.SecretService.Stub
 
-  alias Util.Proto
+  alias Front.Proto
 
   embedded_schema do
     field(:name, :string)
@@ -312,14 +312,14 @@ defmodule Front.Models.Secret do
 
   defp org_config_from_struct(params) do
     params
-    |> Util.Proto.deep_new!(ApiSecret.OrgConfig)
+    |> Front.Proto.deep_new!(ApiSecret.OrgConfig)
   end
 
   defp project_config_from_struct(nil), do: nil
 
   defp project_config_from_struct(params) do
     params
-    |> Util.Proto.deep_new!(ApiSecret.ProjectConfig)
+    |> Front.Proto.deep_new!(ApiSecret.ProjectConfig)
   end
 
   def destroy(id, user_id, org_id, level_params \\ []) do

@@ -4,7 +4,7 @@ defmodule Front.Clients.Velocity do
   """
   require Logger
 
-  alias Util.Proto
+  alias Front.Proto
 
   alias InternalApi.Velocity.{
     ChangeDashboardItemNotesRequest,
