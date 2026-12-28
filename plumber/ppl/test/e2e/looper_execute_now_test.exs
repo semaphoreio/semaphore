@@ -7,12 +7,18 @@ defmodule Ppl.E2E.LooperExecuteNow.Test do
   alias Block.Tasks.Model.TasksQueries
   alias Block.Tasks.TaskEventsConsumer
   alias InternalApi.Task.TaskFinished
-  alias Util.Proto
+  alias Plumber.Proto
 
   setup do
     Test.Helpers.truncate_db()
 
     purge_queue("finished")
+
+    # Also after a failure, or no looper works in the tests that follow
+    for app <- [:ppl, :block] do
+      env = Application.get_all_env(app)
+      on_exit(fn -> reset_app_env(app, env) end)
+    end
 
     {:ok, %{}}
   end
@@ -31,9 +37,6 @@ defmodule Ppl.E2E.LooperExecuteNow.Test do
 
   @tag :integration
   test "termination is optimized with execute_now() looper calls" do
-    ppl_originial_env = Application.get_all_env(:ppl)
-    block_originial_env = Application.get_all_env(:block)
-
     postpone_all_loopers()
 
     loopers = Test.Helpers.start_all_loopers()
@@ -63,16 +66,10 @@ defmodule Ppl.E2E.LooperExecuteNow.Test do
 
     GenServer.stop(pid)
     Test.Helpers.stop_all_loopers(loopers)
-
-    reset_app_env(:ppl, ppl_originial_env)
-    reset_app_env(:block, block_originial_env)
   end
 
   @tag :integration
   test "All looper have set execut_now() call for next step on state transition" do
-    ppl_originial_env = Application.get_all_env(:ppl)
-    block_originial_env = Application.get_all_env(:block)
-
     postpone_all_loopers()
 
     loopers = Test.Helpers.start_all_loopers()
@@ -97,9 +94,6 @@ defmodule Ppl.E2E.LooperExecuteNow.Test do
 
     GenServer.stop(pid)
     Test.Helpers.stop_all_loopers(loopers)
-
-    reset_app_env(:ppl, ppl_originial_env)
-    reset_app_env(:block, block_originial_env)
   end
 
   defp wait_for_task_scheduling(ppl_id, index) do
