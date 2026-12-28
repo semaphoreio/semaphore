@@ -1,6 +1,5 @@
 defmodule Mix.Tasks.Dev.Server do
   alias Support.Stubs
-  require Logger
 
   def run(_) do
     Mix.Tasks.Phx.Server.run([])

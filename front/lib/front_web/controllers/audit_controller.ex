@@ -527,8 +527,6 @@ defmodule FrontWeb.AuditController do
     )
   end
 
-  defp decorate_stream(%{stream: nil}), do: %{setup_exists: false, stream: nil, meta: nil}
-
   defp decorate_stream(stream),
     do: %{setup_exists: true, stream: stream.stream, meta: decorate_meta(stream.meta)}
 

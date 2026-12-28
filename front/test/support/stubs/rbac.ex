@@ -5,8 +5,6 @@ defmodule Support.Stubs.RBAC do
     UUID
   }
 
-  require Logger
-
   @nil_uuid "00000000-0000-0000-0000-000000000000"
   @default_org_id "92be62c2-9cf4-4dad-b168-d6efa6aa5e21"
 

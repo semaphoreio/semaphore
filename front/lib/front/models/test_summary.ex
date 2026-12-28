@@ -1,5 +1,4 @@
 defmodule Front.Models.TestSummary do
-  require Logger
   use TypedStruct
   alias __MODULE__
 

@@ -1,6 +1,5 @@
 defmodule FrontWeb.PeopleView do
   use FrontWeb, :view
-  require Logger
 
   def render("sync.json", %{collaborators: collaborators}) do
     collaborators =

@@ -285,10 +285,6 @@ defmodule Support.Stubs.Deployments do
       target = DB.find(:deployment_targets, target_params.id)
       secret = DB.find_by(:deployment_secrets, :dt_id, target.id)
 
-      unless target do
-        raise GRPC.RPCError, status: :not_found, message: "Target not found"
-      end
-
       if not valid?(target, target_params, secret_params) do
         raise GRPC.RPCError, status: :invalid_argument, message: "Changeset error"
       end

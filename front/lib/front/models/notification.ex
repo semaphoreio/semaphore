@@ -1,6 +1,4 @@
 defmodule Front.Models.Notification do
-  require Logger
-
   # public api handles authorization
   alias Semaphore.Notifications.V1alpha, as: PublicApi
   alias Semaphore.Notifications.V1alpha.NotificationsApi.Stub

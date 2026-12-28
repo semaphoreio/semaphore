@@ -1,6 +1,4 @@
 defmodule Front.Widgets.Duration do
-  require Logger
-
   alias Front.RBAC.Members
 
   defp timestamp(_, nil), do: nil

@@ -3,7 +3,6 @@ defmodule FrontWeb.SharedHelpers do
   alias Front.Layout.Model, as: LayoutModel
   alias Front.Support.PylonAccess
   alias FrontWeb.Router.Helpers, as: RouteHelper
-  require Logger
 
   @type renderable() :: nil | {:safe, String.t()}
 

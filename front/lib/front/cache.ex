@@ -1,8 +1,6 @@
 defmodule Front.Cache do
   @moduledoc false
 
-  require Logger
-
   def get(key) do
     case Cacheman.get(:front, key) do
       {:ok, nil} -> {:not_cached, key}

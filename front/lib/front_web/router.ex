@@ -1,8 +1,6 @@
 defmodule FrontWeb.Router do
   use FrontWeb, :router
 
-  require Logger
-
   # COEP is omitted outside prod to allow the Phoenix LiveReload iframe.
   @secure_browser_headers (if Application.compile_env(:front, :environment) == :prod do
                              %{

@@ -1,6 +1,4 @@
 defmodule Front.Models.SecretUpdater do
-  require Logger
-
   alias Front.Models.ConfigFile
   alias Front.Models.EnvironmentVariable
 

@@ -128,8 +128,6 @@ defmodule Front.Models.AuditLog do
   end
 
   defp call_set_state(org_id, user_id, state) do
-    require Logger
-
     with {:ok, request} <-
            new_request(API.SetStreamStateRequest, %{
              org_id: org_id,

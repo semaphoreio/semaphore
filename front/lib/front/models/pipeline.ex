@@ -4,8 +4,6 @@ defmodule Front.Models.Pipeline do
   # 2. __MODULE__.topology/1
   # 3. __MODULE__.find_metadata/1
 
-  require Logger
-
   alias Front.Clients
 
   alias InternalApi.Plumber.{

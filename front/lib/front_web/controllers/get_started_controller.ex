@@ -30,19 +30,11 @@ defmodule FrontWeb.GetStartedController do
     user_id = conn.assigns.user_id
     event_id = Map.get(params, "event_id")
 
-    Front.Onboarding.Learn.mark(event_id, organization_id, user_id)
-    |> case do
-      :ok ->
-        learn = Front.Onboarding.Learn.load(organization_id, user_id)
+    :ok = Front.Onboarding.Learn.mark(event_id, organization_id, user_id)
+    learn = Front.Onboarding.Learn.load(organization_id, user_id)
 
-        conn
-        |> put_status(200)
-        |> json(%{learn: learn})
-
-      _ ->
-        conn
-        |> put_status(500)
-        |> json("error")
-    end
+    conn
+    |> put_status(200)
+    |> json(%{learn: learn})
   end
 end

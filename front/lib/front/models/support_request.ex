@@ -1,7 +1,6 @@
 defmodule Front.Models.SupportRequest do
   use Ecto.Schema
   import Ecto.Changeset
-  require Logger
 
   alias Front.Clients.Support
 

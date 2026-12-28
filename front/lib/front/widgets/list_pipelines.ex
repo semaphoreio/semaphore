@@ -1,6 +1,4 @@
 defmodule Front.Widgets.ListPipelines do
-  require Logger
-
   alias Front.Models.{
     Pipeline,
     Workflow

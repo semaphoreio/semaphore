@@ -1,6 +1,4 @@
 defmodule Front.Models.Workflow do
-  require Logger
-
   @type t :: %__MODULE__{
           id: String.t()
         }

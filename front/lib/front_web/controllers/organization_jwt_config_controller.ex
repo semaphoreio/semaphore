@@ -104,8 +104,6 @@ defmodule FrontWeb.OrganizationJWTConfigController do
     |> Audit.log()
   end
 
-  defp audit_log(_conn, _action, _resource_id), do: :ok
-
   defp audit_desc(:Modified), do: "Modified OIDC Token Configuration"
 
   defp watchman_name(action, type),

@@ -95,7 +95,6 @@ defmodule Front.Tracing do
 
   defmodule Store do
     use GenServer
-    require Logger
 
     @tab :tracing
 

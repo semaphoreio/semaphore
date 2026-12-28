@@ -4,8 +4,6 @@ defmodule Front.Models.CommitJob do
   the changes made in workflow editor.
   """
 
-  require Logger
-
   alias Front.Models.User
   alias Front.Models.OrganizationSettings
   alias Front.Models.RepositoryIntegrator

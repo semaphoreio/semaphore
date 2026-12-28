@@ -2,7 +2,6 @@ defmodule Front.Clients.Projecthub do
   @moduledoc """
   Client for communication with the Velocity service.
   """
-  require Logger
   alias Front.Proto
 
   alias InternalApi.Projecthub.{

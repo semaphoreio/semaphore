@@ -243,7 +243,7 @@ defmodule FrontWeb.PipelineController do
       organization_matches?(organization_id, pipeline.organization_id) &&
         workflow_matches?(workflow_id, pipeline.workflow_id)
 
-    if pipeline && resource_ownership_matches? do
+    if resource_ownership_matches? do
       conn
       |> assign(:pipeline, pipeline)
     else

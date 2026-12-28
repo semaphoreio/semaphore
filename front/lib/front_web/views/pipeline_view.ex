@@ -866,8 +866,8 @@ defmodule FrontWeb.PipelineView do
     end
   end
 
-  def job_data(job, conn) do
-    if conn.assigns.organization_id in [] || Application.get_env(:front, :environment) == :dev do
+  def job_data(job, _conn) do
+    if Application.get_env(:front, :environment) == :dev do
       [action: "triggerJobModal", id: job.id]
     else
       []

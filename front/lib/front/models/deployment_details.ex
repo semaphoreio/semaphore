@@ -236,7 +236,7 @@ defmodule Front.Models.DeploymentDetails do
   # constructors
 
   def load(target, history_page = %HistoryPage{}),
-    do: %__MODULE__{construct(target) | history_page: HistoryPage.load(history_page)}
+    do: %{construct(target) | history_page: HistoryPage.load(history_page)}
 
   def load(targets) when is_list(targets) do
     targets
@@ -319,7 +319,7 @@ defmodule Front.Models.DeploymentDetails do
       if target.last_deployment do
         pipeline = Map.get(pipelines, target.last_deployment.pipeline_id)
         last_deployment = Deployment.preload_pipeline(target.last_deployment, pipeline)
-        %__MODULE__{target | last_deployment: last_deployment}
+        %{target | last_deployment: last_deployment}
       else
         target
       end
@@ -335,7 +335,7 @@ defmodule Front.Models.DeploymentDetails do
 
     Enum.into(targets, [], fn target ->
       role_names = roles |> Map.take(target.role_ids) |> Map.values()
-      %__MODULE__{target | role_names: role_names}
+      %{target | role_names: role_names}
     end)
   end
 
@@ -354,7 +354,7 @@ defmodule Front.Models.DeploymentDetails do
       if target.last_deployment && target.last_deployment.pipeline do
         hook = Map.get(hooks, target.last_deployment.pipeline.hook_id)
         last_deployment = Deployment.preload_hook(target.last_deployment, hook)
-        %__MODULE__{target | last_deployment: last_deployment}
+        %{target | last_deployment: last_deployment}
       else
         target
       end

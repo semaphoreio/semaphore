@@ -1,6 +1,4 @@
 defmodule Front.Models.Switch do
-  require Logger
-
   alias Front.Clients
   alias Front.Models
   alias InternalApi.Gofer

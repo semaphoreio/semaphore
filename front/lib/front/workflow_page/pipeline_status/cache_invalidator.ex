@@ -10,6 +10,7 @@ defmodule Front.WorkflowPage.PipelineStatus.CacheInvalidator do
 
   use Tackle.Multiconsumer,
     url: Application.get_env(:front, :amqp_url),
+    dead_letter_queue: Application.get_env(:front, :dead_letter_queue, true),
     service: "#{Application.get_env(:front, :cache_reactor_env)}.pipeline_status_invalidator",
     service_per_exchange: true,
     routes: [

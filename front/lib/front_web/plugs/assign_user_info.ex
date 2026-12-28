@@ -1,5 +1,4 @@
 defmodule FrontWeb.Plug.AssignUserInfo do
-  require Logger
   import Plug.Conn
 
   def init(options), do: options

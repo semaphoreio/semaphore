@@ -319,7 +319,7 @@ defmodule Support.Stubs.Feature do
       mac: ["xcode13", "xcode12"]
     ]
 
-    with platform <- opts[:platform] || :linux || :LINUX,
+    with platform <- opts[:platform] || :linux,
          os_images <- opts[:os_images] || defaults[platform],
          default_image <- opts[:os_default_image] || hd(os_images),
          platform <- "#{platform}" |> String.upcase() |> String.to_existing_atom() do

@@ -2,8 +2,6 @@ defmodule Support.Stubs.Scouter do
   alias InternalApi.Scouter, as: API
   alias Support.Stubs.DB
 
-  require Logger
-
   def init do
     DB.add_table(:events, [:event_id, :context, :occured_at])
 

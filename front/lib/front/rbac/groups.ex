@@ -1,6 +1,4 @@
 defmodule Front.RBAC.Groups do
-  require Logger
-
   alias InternalApi.Groups
 
   @default_size 10

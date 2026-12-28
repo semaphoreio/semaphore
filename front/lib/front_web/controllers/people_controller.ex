@@ -150,7 +150,7 @@ defmodule FrontWeb.PeopleController do
         |> authorize_people_management(project_id)
         |> is_owner_changed?(role_id, user_id, project_id)
 
-      if conn.halted() do
+      if conn.halted do
         {:error, :render_404}
       else
         case RoleManagement.assign_role(
@@ -218,7 +218,7 @@ defmodule FrontWeb.PeopleController do
         authorize_people_management(conn, project_id)
         |> is_owner_changed?(nil, user_id, project_id)
 
-      if conn.halted() do
+      if conn.halted do
         conn
       else
         redirect_to = extrapolate_redirect_page(org_id, project_id)

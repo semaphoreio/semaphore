@@ -2,8 +2,6 @@ defmodule Support.Stubs.Velocity do
   alias InternalApi.Velocity, as: API
   alias Support.Stubs.DB
 
-  require Logger
-
   def init do
     DB.add_table(:pipeline_summaries, [:pipeline_id, :api_model])
     DB.add_table(:job_summaries, [:pipeline_id, :job_id, :api_model])

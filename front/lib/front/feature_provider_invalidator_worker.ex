@@ -8,6 +8,7 @@ defmodule Front.FeatureProviderInvalidatorWorker do
 
   use Tackle.Multiconsumer,
     url: Application.get_env(:front, :amqp_url),
+    dead_letter_queue: Application.get_env(:front, :dead_letter_queue, true),
     service: "front",
     routes: [
       {"feature_exchange", "machines_changed", :machines_changed},

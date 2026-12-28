@@ -1,7 +1,6 @@
 defmodule Front.Models.JWTConfig do
   use Ecto.Schema
   import Ecto.Changeset
-  require Logger
 
   alias InternalApi.Secrethub.{
     GetJWTConfigRequest,

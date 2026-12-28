@@ -1,6 +1,4 @@
 defmodule Front.Models.Repohub do
-  require Logger
-
   alias InternalApi.Repository.RepositoryService.Stub
 
   def fetch_semaphore_files(repository_id, initial_yaml, commit_sha \\ "", reference \\ "") do

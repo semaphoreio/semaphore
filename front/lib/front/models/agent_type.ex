@@ -1,5 +1,4 @@
 defmodule Front.Models.AgentType do
-  require Logger
   alias __MODULE__
 
   defstruct [:type, :platform, :specs, :os_image, :state]

@@ -2,7 +2,6 @@ defmodule Front.Clients.License do
   @moduledoc """
   Client for communicating with the license-checker gRPC service.
   """
-  require Logger
 
   alias InternalApi.License.{VerifyLicenseRequest, VerifyLicenseResponse, LicenseService.Stub}
 
