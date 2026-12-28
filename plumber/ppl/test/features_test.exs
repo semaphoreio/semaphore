@@ -66,11 +66,10 @@ defmodule Ppl.FeaturesTest do
         enabled: false
       """)
 
-      # Same reader as config/runtime.exs; fails if yaml_elixir moves off 1.x.
+      # Same options as in config/runtime.exs
       opts = [
         yaml_path: path,
-        agent_name: :ppl_features_yaml_test,
-        reader: {YamlElixir, :read_from_file}
+        agent_name: :ppl_features_yaml_test
       ]
 
       provider = {FeatureProvider.YamlProvider, opts}

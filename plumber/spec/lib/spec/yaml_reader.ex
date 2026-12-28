@@ -6,7 +6,12 @@ defmodule SemaphoreYamlSpec.YamlReader do
   Errors are raised or thrown the way the parser does it, because users see them in that form.
   """
 
-  @parser_options [detailed_constr: true, str_node_as_binary: true]
+  @parser_options [
+    detailed_constr: true,
+    str_node_as_binary: true,
+    keep_duplicate_keys: true,
+    schema: :core
+  ]
 
   def read_string(yaml), do: yaml |> :yamerl_constr.string(@parser_options) |> last_document()
 

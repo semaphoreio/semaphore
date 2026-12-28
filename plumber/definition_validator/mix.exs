@@ -38,7 +38,7 @@ defmodule DefinitionValidator.Mixfile do
       {:hackney, "~> 1.24", override: true},
       {:credo, "~> 1.4", only: [:dev, :test], runtime: false},
       {:mix_test_watch, "~> 1.1", only: :dev, runtime: false},
-      {:yaml_elixir, "~> 1.1"},
+      {:yaml_elixir, "~> 2.13.1"},
       {:jesse, "~> 1.4.0"},
       {:spec, path: "../spec"},
       {:util, github: "renderedtext/elixir-util", ref: "7104e95"},

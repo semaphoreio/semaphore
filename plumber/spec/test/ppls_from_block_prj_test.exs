@@ -37,11 +37,8 @@ defmodule PplsFromBlockPrjTest do
     |> Enum.any?()
   end
 
-  defp log(value, label),                   do: log_(@debug, value, label)
-  defp log_(_debug = false, value, _label), do: value
-  defp log_(_debug = true, value, label) do
-    import IO.ANSI
-    IO.puts(blue() <> "#{label} :" <> yellow() <> " #{inspect value}")
+  defp log(value, label) do
+    if @debug, do: IO.puts(IO.ANSI.blue() <> "#{label} :" <> IO.ANSI.yellow() <> " #{inspect value}")
     value
   end
 end

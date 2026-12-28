@@ -23,7 +23,7 @@ defmodule Spec.Mixfile do
 
   defp deps do
     [
-      {:yaml_elixir, "~> 1.3.1"},
+      {:yaml_elixir, "~> 2.13.1"},
       {:jesse, "~> 1.4.0"},
       {:ex_json_schema, "~> 0.8.1"},
       {:credo, "~> 1.4", only: [:dev, :test], runtime: false},
