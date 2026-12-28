@@ -8,8 +8,6 @@ defmodule Zebra.Models.Debug do
   require Ecto.Query
   alias Ecto.Query, as: Q
 
-  require Logger
-
   def type_job, do: "job"
   def type_project, do: "project"
 

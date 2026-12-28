@@ -156,7 +156,6 @@ defmodule Zebra.Workers.JobRequestFactory.Cache do
       FeatureProvider.feature_enabled?(:disable_forked_pr_cache, param: org_id)
   end
 
-  defp approval_enable_cache?(nil, _org_id, _project), do: false
   defp approval_enable_cache?(_repo, nil, _project), do: false
 
   # Re-checked per job so reruns of an approved workflow lose the grant once

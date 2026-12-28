@@ -66,7 +66,7 @@ defmodule Zebra.Apis.InternalJobApi.Lister do
   end
 
   defp filter_by_machine_types(query, machine_types)
-       when is_list(machine_types) and length(machine_types) > 0 do
+       when is_list(machine_types) and machine_types != [] do
     query |> where([j], j.machine_type in ^machine_types)
   end
 
@@ -96,7 +96,7 @@ defmodule Zebra.Apis.InternalJobApi.Lister do
 
   defp filter_by_debugged_id(query, _id), do: query
 
-  defp filter_by_ppl_ids(query, ppl_ids) when is_list(ppl_ids) and length(ppl_ids) > 0 do
+  defp filter_by_ppl_ids(query, ppl_ids) when is_list(ppl_ids) and ppl_ids != [] do
     query |> where([_j, t], t.ppl_id in ^ppl_ids)
   end
 

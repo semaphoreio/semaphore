@@ -1208,7 +1208,6 @@ defmodule Zebra.Workers.JobRequestFactory.SecretsTest do
         Support.StubbedProvider.provide_features()
         |> case do
           {:ok, features} -> features
-          {:error, _} -> []
         end
 
       extra_features = Enum.map(types, &Support.StubbedProvider.feature(&1, [:enabled]))

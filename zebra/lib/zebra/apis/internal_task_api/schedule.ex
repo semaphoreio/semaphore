@@ -1,5 +1,4 @@
 defmodule Zebra.Apis.InternalTaskApi.Schedule do
-  require Logger
   import Ecto.Query
 
   alias Semaphore.Jobs.V1alpha.Job.Spec, as: Spec

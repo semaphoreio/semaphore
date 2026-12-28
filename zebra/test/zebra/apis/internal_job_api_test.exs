@@ -850,9 +850,7 @@ defmodule Zebra.Api.InternalJobApiTest do
 
       assert {:ok, %Response{status: %{code: 0}}} = channel |> Stub.stop(request)
 
-      assert {:ok, stop_request} = JobStopRequest.find_by_job_id(job.id)
-
-      assert stop_request != nil
+      assert {:ok, %JobStopRequest{} = stop_request} = JobStopRequest.find_by_job_id(job.id)
       assert stop_request.job_id == job.id
     end
 
@@ -874,8 +872,7 @@ defmodule Zebra.Api.InternalJobApiTest do
         assert {:ok, %Response{status: %{code: 0}}} = channel |> Stub.stop(request)
       end)
 
-      assert {:ok, stop_request} = JobStopRequest.find_by_job_id(job.id)
-      assert stop_request != nil
+      assert {:ok, %JobStopRequest{} = stop_request} = JobStopRequest.find_by_job_id(job.id)
       assert stop_request.job_id == job.id
     end
 

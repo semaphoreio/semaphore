@@ -4,7 +4,6 @@ defmodule Zebra.Models.JobStopRequest do
   import Ecto.Changeset
 
   require Ecto.Query
-  require Logger
 
   alias Ecto.Query, as: Q
 

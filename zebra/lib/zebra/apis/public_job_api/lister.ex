@@ -1,6 +1,4 @@
 defmodule Zebra.Apis.PublicJobApi.Lister do
-  require Logger
-
   alias Semaphore.Jobs.V1alpha.ListJobsRequest, as: Request
   alias Zebra.LegacyRepo
 

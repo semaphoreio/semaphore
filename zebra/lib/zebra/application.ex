@@ -30,7 +30,7 @@ defmodule Zebra.Application do
           {Zebra.Grpc.HealthCheck, enabled?("START_GRPC_HEALTH_CHECK")}
         ])
 
-    grpc_enabled = Enum.count(grpc_services) > 0 && !IEx.started?()
+    grpc_enabled = grpc_services != [] && !IEx.started?()
     grpc_options = {grpc_services, @grpc_port}
 
     children =

@@ -1,6 +1,5 @@
 defmodule Zebra.Workers.Scheduler.Selector do
   import Ecto.Query
-  require Logger
 
   alias Zebra.Workers.Scheduler.Org
 

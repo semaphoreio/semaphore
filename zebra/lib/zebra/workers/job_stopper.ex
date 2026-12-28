@@ -1,6 +1,4 @@
 defmodule Zebra.Workers.JobStopper do
-  require Logger
-
   alias Zebra.Models.JobStopRequest
   alias Zebra.Models.Job
   alias Zebra.LegacyRepo, as: Repo

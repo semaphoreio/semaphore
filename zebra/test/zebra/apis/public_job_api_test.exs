@@ -1499,9 +1499,7 @@ defmodule Zebra.Api.PublicJobApiTest do
 
       assert {:ok, %Semaphore.Jobs.V1alpha.Empty{}} = channel |> Stub.stop_job(request, @options)
 
-      assert {:ok, stop_request} = JobStopRequest.find_by_job_id(job.id)
-
-      assert stop_request != nil
+      assert {:ok, %JobStopRequest{} = stop_request} = JobStopRequest.find_by_job_id(job.id)
       assert stop_request.job_id == job.id
     end
 
@@ -1527,8 +1525,7 @@ defmodule Zebra.Api.PublicJobApiTest do
                  channel |> Stub.stop_job(request, @options)
       end)
 
-      assert {:ok, stop_request} = JobStopRequest.find_by_job_id(job.id)
-      assert stop_request != nil
+      assert {:ok, %JobStopRequest{} = stop_request} = JobStopRequest.find_by_job_id(job.id)
       assert stop_request.job_id == job.id
     end
 

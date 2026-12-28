@@ -549,10 +549,10 @@ defmodule Zebra.Models.JobTest do
       assert {:ok, started_job} = Job.stop(started_job)
 
       assert enqueued_job.started_at == nil
-      refute is_nil(enqueued_job.finished_at)
+      assert enqueued_job.finished_at
 
-      refute is_nil(started_job.started_at)
-      refute is_nil(started_job.finished_at)
+      assert started_job.started_at
+      assert started_job.finished_at
     end
 
     test "stops self-hosted job" do
@@ -743,7 +743,7 @@ defmodule Zebra.Models.JobTest do
         assert {:ok, job} = Job.finish(job, "passed")
         assert Job.finished?(job)
         assert Job.passed?(job)
-        refute is_nil(job.finished_at)
+        assert job.finished_at
       end)
     end
 
@@ -760,7 +760,7 @@ defmodule Zebra.Models.JobTest do
 
       assert Job.finished?(job)
       assert Job.passed?(job)
-      refute is_nil(job.finished_at)
+      assert job.finished_at
     end
 
     test "when sanitization raises => still finishes the job" do
@@ -806,7 +806,7 @@ defmodule Zebra.Models.JobTest do
 
       assert Job.finished?(job)
       assert Job.failed?(job)
-      refute is_nil(job.finished_at)
+      assert job.finished_at
     end
 
     test "when the result is nil => error" do

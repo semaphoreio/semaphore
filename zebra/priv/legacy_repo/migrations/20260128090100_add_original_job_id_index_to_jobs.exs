@@ -7,8 +7,7 @@ defmodule Zebra.LegacyRepo.Migrations.AddOriginalJobIdIndexToJobs do
     create index(:jobs, [:original_job_id],
       name: "index_jobs_on_original_job_id_not_null",
       concurrently: true,
-      where: "original_job_id IS NOT NULL",
-      if_not_exists: true
+      where: "original_job_id IS NOT NULL"
     )
   end
 end

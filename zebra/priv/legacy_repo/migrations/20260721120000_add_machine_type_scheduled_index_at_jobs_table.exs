@@ -7,8 +7,7 @@ defmodule Zebra.LegacyRepo.Migrations.AddMachineTypeScheduledIndexAtJobsTable do
     create index(:jobs, [:machine_type, :scheduled_at],
       name: "index_jobs_on_machine_type_scheduled_at_scheduled",
       concurrently: true,
-      where: "aasm_state = 'scheduled'",
-      if_not_exists: true
+      where: "aasm_state = 'scheduled'"
     )
   end
 end

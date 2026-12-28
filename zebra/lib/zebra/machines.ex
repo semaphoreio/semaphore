@@ -1,5 +1,4 @@
 defmodule Zebra.Machines do
-  require Logger
   @linux "linux"
   @mac "mac"
 

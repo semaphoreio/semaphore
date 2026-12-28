@@ -1,3 +1,4 @@
+# credo:disable-for-this-file Credo.Check.Warning.WrongTestFilename
 defmodule Zebra.Workers.Agent.HostedAgentTest do
   use Zebra.DataCase
 

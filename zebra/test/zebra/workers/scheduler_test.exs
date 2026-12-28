@@ -100,7 +100,6 @@ defmodule Zebra.Workers.SchedulerTest do
         Support.StubbedProvider.provide_machines(opts)
         |> case do
           {:ok, machines} -> machines
-          {:error, _} -> []
         end
         |> Enum.map(fn
           %FeatureProvider.Machine{type: "e1-standard-2"} = machine ->
@@ -132,7 +131,6 @@ defmodule Zebra.Workers.SchedulerTest do
         Support.StubbedProvider.provide_features(org_id, opts)
         |> case do
           {:ok, features} -> features
-          {:error, _} -> []
         end
         |> Enum.map(fn
           %FeatureProvider.Feature{type: "max_paralellism_in_org"} = feature ->

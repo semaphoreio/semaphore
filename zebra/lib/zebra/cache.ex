@@ -1,6 +1,4 @@
 defmodule Zebra.Cache do
-  require Logger
-
   def fetch!(key, timeout, callback) when is_integer(timeout) do
     case Cachex.fetch(:zebra_cache, key, fn -> with_ttl(callback.(), timeout) end) do
       {:ok, value} ->

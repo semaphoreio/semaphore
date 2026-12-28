@@ -51,7 +51,10 @@ defmodule Zebra.Apis.DeploymentTargets do
         {:ok, API.VerifyResponse.Status.key(response.status)}
       else
         e ->
-          Logger.warn("Verifying access to deployment target #{target_id} failed, #{inspect(e)}")
+          Logger.warning(
+            "Verifying access to deployment target #{target_id} failed, #{inspect(e)}"
+          )
+
           {:error, "Unable to verify access to deployment target #{target_id}"}
       end
     end)

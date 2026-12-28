@@ -1,6 +1,4 @@
 defmodule Zebra.Apis.PublicJobApi.Getter do
-  require Logger
-
   alias Zebra.Models.Job
   alias Zebra.Apis.PublicJobApi.{Auth, Serializer}
 

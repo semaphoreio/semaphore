@@ -1,6 +1,4 @@
 defmodule Zebra.Apis.InternalTaskApi.Serializer do
-  require Logger
-
   alias Zebra.LegacyRepo, as: Repo
   alias Zebra.Models.Job
 

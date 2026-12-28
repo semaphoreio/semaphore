@@ -277,14 +277,8 @@ defmodule Zebra.Apis.InternalJobApi do
     Watchman.benchmark("internal_job_api.total_execution_time.duration", fn ->
       Logger.info("Calculating execution time for org_id: #{org_id}")
 
-      case TotalExecutionTime.calculate(org_id) do
-        {:ok, total} ->
-          Response.new(total_duration_in_secs: round(total))
-
-        e ->
-          Logger.info("TotalExecutionTime error: #{inspect(e)}")
-          raise "Can't calculate total execution time for #{org_id}."
-      end
+      {:ok, total} = TotalExecutionTime.calculate(org_id)
+      Response.new(total_duration_in_secs: round(total))
     end)
   end
 

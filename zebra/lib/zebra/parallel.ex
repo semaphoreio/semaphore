@@ -69,6 +69,6 @@ defmodule Zebra.Parallel do
 
   defp log_timeout(element, metadata) do
     metadata_string = "arg=#{inspect(element)} metadata=#{inspect(metadata)}"
-    Logger.warn("Task timeout #{metadata_string}")
+    Logger.warning("Task timeout #{metadata_string}")
   end
 end

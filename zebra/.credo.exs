@@ -97,6 +97,8 @@
         {Credo.Check.Warning.UnusedStringOperation},
         {Credo.Check.Warning.UnusedTupleOperation},
         {Credo.Check.Warning.RaiseInsideRescue},
+        # length/1 in a test also says that the value is a list
+        {Credo.Check.Warning.ExpensiveEmptyEnumCheck, files: %{excluded: ["test/"]}},
 
         #
         # Controversial and experimental checks (opt-in, just remove `, false`)

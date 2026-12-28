@@ -150,7 +150,6 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
           Support.StubbedProvider.provide_features()
           |> case do
             {:ok, features} -> features
-            {:error, _} -> []
           end
           |> Enum.map(fn
             %FeatureProvider.Feature{type: "cache_cli_parallel_archive_method"} = feature ->
@@ -328,7 +327,6 @@ defmodule Zebra.Workers.JobRequestFactory.CacheTest do
         Support.StubbedProvider.provide_features()
         |> case do
           {:ok, features} -> features
-          {:error, _} -> []
         end
 
       extra_features = Enum.map(types, &Support.StubbedProvider.feature(&1, [:enabled]))

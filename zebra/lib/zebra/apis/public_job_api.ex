@@ -112,9 +112,6 @@ defmodule Zebra.Apis.PublicJobApi do
         {:error, :not_found, message} ->
           raise GRPC.RPCError, status: :not_found, message: message
 
-        {:error, :invalid_argument, message} ->
-          raise GRPC.RPCError, status: :invalid_argument, message: message
-
         {:error, :internal, message} ->
           raise GRPC.RPCError, status: :internal, message: message
 
