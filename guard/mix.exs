@@ -62,7 +62,6 @@ defmodule Guard.Mixfile do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:openid_connect,
        github: "firezone/openid_connect", ref: "dee689382699fce7a6ca70084ccbc8bc351d3246"},
-      {:bypass, "~> 2.1", only: [:dev, :test]},
       {:remote_ip, "~> 1.1"},
       {:ueberauth_github, "~> 0.8"},
       {:oauth2, "~> 2.1"},
