@@ -24,7 +24,7 @@ defmodule Spec.Mixfile do
   defp deps do
     [
       {:yaml_elixir, "~> 2.13.1"},
-      {:ex_json_schema, "~> 0.8.1"},
+      {:ex_json_schema, "~> 0.11.5"},
       {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:junit_formatter, "~> 3.4", only: [:dev, :test]}
     ]

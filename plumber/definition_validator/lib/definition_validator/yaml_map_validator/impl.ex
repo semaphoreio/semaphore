@@ -39,8 +39,9 @@ defmodule DefinitionValidator.YamlMapValidator.Impl do
 
   defp json_schema_dir, do: :code.priv_dir(:spec)
 
+  # Resolved here, once: that takes far longer than the check of a definition.
   defp parse_yml_file({:ok, file_name}) do
-    {:ok, YamlReader.read_file(file_name)}
+    {:ok, file_name |> YamlReader.read_file() |> ExJsonSchema.Schema.resolve()}
   rescue error ->
     {:error, {:malformed, {file_name, error}}}
   catch a, b ->
@@ -77,9 +78,7 @@ defmodule DefinitionValidator.YamlMapValidator.Impl do
 
 
   defp validate_with_ex_json_schema(schema, ppl_def) do
-    schema
-    |> ExJsonSchema.Schema.resolve
-    |> ExJsonSchema.Validator.validate(ppl_def)
+    ExJsonSchema.Validator.validate(schema, ppl_def)
   end
 
   defp delegate_request(from, version, ppl_def) do
