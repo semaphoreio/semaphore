@@ -23,7 +23,7 @@ defmodule Guard.Services.OrganizationMachinesChanged do
     organization = Guard.FrontRepo.get(Guard.FrontRepo.Organization, event.org_id)
 
     case organization do
-      nil -> Logger.warn("Machines changed for non-existent organization: #{event.org_id}")
+      nil -> Logger.warning("Machines changed for non-existent organization: #{event.org_id}")
       _ -> update_plan_defaults(organization)
     end
   end
@@ -37,7 +37,7 @@ defmodule Guard.Services.OrganizationMachinesChanged do
         })
 
       {:error, _} ->
-        Logger.warn("Missing default machine for organization: #{organization.id}")
+        Logger.warning("Missing default machine for organization: #{organization.id}")
     end
   end
 
