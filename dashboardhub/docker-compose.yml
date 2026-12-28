@@ -28,6 +28,7 @@ services:
       POSTGRES_DB_POOL_SIZE: 1
       AMQP_URL: "amqp://rabbitmq:5672"
       GRPC_API: "true"
+      INTERNAL_API_URL_RBAC: "localhost:50052"
       CI: $CI
       MIX_ENV: ${MIX_ENV:-dev}
       LOG_LEVEL: "debug"

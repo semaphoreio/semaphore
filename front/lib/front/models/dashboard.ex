@@ -11,18 +11,27 @@ defmodule Front.Models.Dashboard do
 
   alias DashboardsApi.Stub
 
+  @permission_denied GRPC.Status.permission_denied()
+
   def list(user_id, org_id) do
     Watchman.benchmark("list_dashboards.duration", fn ->
       req = ListDashboardsRequest.new()
 
-      {:ok, response} =
+      result =
         Watchman.benchmark("list_dashboards.api_call.duration", fn ->
           Stub.list_dashboards(channel(), req, options(user_id, org_id))
         end)
 
-      Watchman.benchmark("list_dashboards.construct.duration", fn ->
-        construct(response.dashboards)
-      end)
+      case result do
+        {:ok, response} ->
+          Watchman.benchmark("list_dashboards.construct.duration", fn ->
+            construct(response.dashboards)
+          end)
+
+        # Every page lists the dashboards, also for users who can't view them.
+        {:error, %GRPC.RPCError{status: @permission_denied}} ->
+          []
+      end
     end)
   end
 

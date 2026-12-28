@@ -1,6 +1,7 @@
 defmodule FrontWeb.InsightsControllerTest do
   use FrontWeb.ConnCase
   doctest FrontWeb.InsightsController
+  import Mock
   alias Support.Stubs.DB
 
   @moduletag :insights
@@ -31,6 +32,23 @@ defmodule FrontWeb.InsightsControllerTest do
       assert response =~ "\"pipelineFrequencyUrl\":"
       assert response =~ "\"pipelineReliabilityUrl\":"
       assert response =~ "\"summaryUrl\":"
+    end
+
+    test "encodes the CI branch name in the page config", %{
+      conn: conn,
+      project: project
+    } do
+      with_mock Front.Models.ProjectMetrics, [:passthrough],
+        insights_project_settings: fn _ ->
+          {:ok, %{ci_branch_name: "<b>x</b>"}}
+        end do
+        html = conn |> get("/projects/#{project.name}/insights") |> html_response(200)
+
+        assert html =~
+                 ~s|"defaultBranchName":"\\u003Cb\\u003Ex\\u003C/b\\u003E"|
+
+        refute html =~ "<b>x</b>"
+      end
     end
   end
 end

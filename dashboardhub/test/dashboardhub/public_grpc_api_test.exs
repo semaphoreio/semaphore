@@ -1,6 +1,8 @@
 defmodule Dashboardhub.PublicGrpcApi.Test do
   use ExUnit.Case
 
+  import ExUnit.CaptureLog
+
   @org_id "12345678-1234-5678-0000-010101010101"
   @user_id "12345678-1234-5678-0000-010101010102"
 
@@ -23,11 +25,183 @@ defmodule Dashboardhub.PublicGrpcApi.Test do
   }
 
   alias Dashboardhub.Store
+  alias InternalApi.RBAC.ListUserPermissionsResponse
+  alias Support.FakeServices.RbacService
+
+  @view "organization.dashboards.view"
+  @manage "organization.dashboards.manage"
+
+  @permission_denied 7
+  @unavailable 14
 
   setup do
     Store.clear!()
+    grant([@view, @manage])
 
     :ok
+  end
+
+  describe "authorization" do
+    test "asks for the organization permissions of the caller" do
+      test_pid = self()
+
+      FunRegistry.set!(RbacService, :list_user_permissions, fn req, _ ->
+        send(test_pid, {:rbac_request, req})
+        %ListUserPermissionsResponse{permissions: [@view, @manage]}
+      end)
+
+      for {_name, call} <- view_calls() ++ manage_calls() do
+        call.(@options)
+
+        assert_receive {:rbac_request, req}
+        assert req.org_id == @org_id
+        assert req.user_id == @user_id
+        assert req.project_id == ""
+      end
+    end
+
+    test "user without permissions => every call is refused and nothing changes" do
+      {:ok, _} = create("dashboard")
+      grant([])
+
+      for {name, call} <- view_calls() ++ manage_calls() do
+        assert_refused(name, call.(@options), @permission_denied)
+      end
+
+      assert_only_original_dashboard()
+    end
+
+    test "user with other permissions only => every call is refused and nothing changes" do
+      {:ok, _} = create("dashboard")
+      grant(["organization.view", "organization.secrets.manage"])
+
+      for {name, call} <- view_calls() ++ manage_calls() do
+        assert_refused(name, call.(@options), @permission_denied)
+      end
+
+      assert_only_original_dashboard()
+    end
+
+    test "user who can only view => can list and get, can't change anything" do
+      {:ok, _} = create("dashboard")
+      grant([@view])
+
+      for {name, call} <- view_calls() do
+        assert {^name, {:ok, _}} = {name, call.(@options)}
+      end
+
+      for {name, call} <- manage_calls() do
+        assert_refused(name, call.(@options), @permission_denied)
+      end
+
+      assert_only_original_dashboard()
+    end
+
+    test "user who can only manage => can't list or get" do
+      {:ok, _} = create("dashboard")
+      grant([@manage])
+
+      for {name, call} <- view_calls() do
+        assert_refused(name, call.(@options), @permission_denied)
+      end
+
+      for {name, call} <- manage_calls() do
+        assert {^name, {:ok, _}} = {name, call.(@options)}
+      end
+    end
+
+    test "refused user gets the same answer for a dashboard that doesn't exist" do
+      grant([])
+
+      for {name, call} <- view_calls() ++ manage_calls() do
+        assert_refused(name, call.(@options), @permission_denied)
+      end
+    end
+
+    test "permissions can't be fetched => every call fails and nothing changes" do
+      {:ok, _} = create("dashboard")
+
+      FunRegistry.set!(RbacService, :list_user_permissions, fn _, _ ->
+        raise GRPC.RPCError, status: :internal, message: "rbac is down"
+      end)
+
+      for {name, call} <- view_calls() ++ manage_calls() do
+        assert_refused(name, call.(@options), @unavailable)
+      end
+
+      assert_only_original_dashboard()
+    end
+
+    test "user or organization is missing => every call is refused without asking RBAC" do
+      {:ok, _} = create("dashboard")
+
+      test_pid = self()
+
+      FunRegistry.set!(RbacService, :list_user_permissions, fn _, _ ->
+        send(test_pid, :rbac_called)
+        %ListUserPermissionsResponse{permissions: [@view, @manage]}
+      end)
+
+      for metadata <- [
+            %{},
+            %{"x-semaphore-org-id" => @org_id},
+            %{"x-semaphore-user-id" => @user_id},
+            %{"x-semaphore-org-id" => @org_id, "x-semaphore-user-id" => ""},
+            %{"x-semaphore-org-id" => "", "x-semaphore-user-id" => @user_id}
+          ],
+          {name, call} <- view_calls() ++ manage_calls() do
+        assert_refused(name, call.(metadata: metadata), @permission_denied)
+      end
+
+      refute_received :rbac_called
+      assert_only_original_dashboard()
+    end
+
+    test "every refused call is logged with the caller and the missing permission" do
+      grant([])
+
+      for {calls, permission} <- [{view_calls(), @view}, {manage_calls(), @manage}],
+          {name, call} <- calls do
+        log = capture_log(fn -> assert_refused(name, call.(@options), @permission_denied) end)
+
+        assert log =~
+                 "Permission denied org_id=#{inspect(@org_id)} user_id=#{inspect(@user_id)} permission=#{permission}"
+      end
+    end
+
+    test "call refused because the user is missing is logged" do
+      for {name, call} <- view_calls() ++ manage_calls() do
+        log =
+          capture_log(fn ->
+            result = call.(metadata: %{"x-semaphore-org-id" => @org_id})
+            assert_refused(name, result, @permission_denied)
+          end)
+
+        assert log =~ "Permission denied org_id=#{inspect(@org_id)} user_id=nil"
+      end
+    end
+
+    test "allowed calls and failed permission checks are not logged as refused" do
+      {:ok, _} = create("dashboard")
+
+      log =
+        capture_log(fn ->
+          for {name, call} <- view_calls() ++ manage_calls() do
+            assert {^name, {:ok, _}} = {name, call.(@options)}
+          end
+
+          FunRegistry.set!(RbacService, :list_user_permissions, fn _, _ ->
+            raise GRPC.RPCError, status: :internal, message: "rbac is down"
+          end)
+
+          for {name, call} <- view_calls() ++ manage_calls() do
+            assert_refused(name, call.(@options), @unavailable)
+          end
+        end)
+
+      assert log =~ "Listing permissions failed"
+      refute log =~ "Permission denied"
+    end
   end
 
   describe ".create_dashboard" do
@@ -330,6 +504,57 @@ defmodule Dashboardhub.PublicGrpcApi.Test do
         ]
       }
     }
+  end
+
+  defp grant(permissions) do
+    FunRegistry.set!(RbacService, :list_user_permissions, fn _, _ ->
+      %ListUserPermissionsResponse{permissions: permissions}
+    end)
+  end
+
+  defp view_calls do
+    [
+      list: &DashboardsApi.Stub.list_dashboards(channel(), %ListDashboardsRequest{}, &1),
+      get:
+        &DashboardsApi.Stub.get_dashboard(
+          channel(),
+          %GetDashboardRequest{id_or_name: "dashboard"},
+          &1
+        )
+    ]
+  end
+
+  # Ordered so that each call succeeds when "dashboard" exists and the user can manage it.
+  defp manage_calls do
+    [
+      create: &DashboardsApi.Stub.create_dashboard(channel(), dashboard("another"), &1),
+      update:
+        &DashboardsApi.Stub.update_dashboard(
+          channel(),
+          %UpdateDashboardRequest{
+            id_or_name: "dashboard",
+            dashboard: dashboard("dashboard", "Changed")
+          },
+          &1
+        ),
+      delete:
+        &DashboardsApi.Stub.delete_dashboard(
+          channel(),
+          %DeleteDashboardRequest{id_or_name: "dashboard"},
+          &1
+        )
+    ]
+  end
+
+  defp assert_refused(name, result, status) do
+    assert {^name, {:error, %GRPC.RPCError{status: ^status}}} = {name, result}
+  end
+
+  defp assert_only_original_dashboard do
+    assert {:ok, [dashboard]} = Store.list(@org_id)
+    assert dashboard.name == "dashboard"
+    assert dashboard.content["metadata"]["title"] != "Changed"
+    assert dashboard.updated_at == dashboard.inserted_at
   end
 
   defp channel do

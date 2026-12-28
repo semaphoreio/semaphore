@@ -98,27 +98,28 @@ defmodule Support.Stubs.Scheduler do
       InternalApi.PeriodicScheduler.DeleteResponse.new(status: status(:OK))
     end
 
+    # Same lookup order as the scheduler.
     def get_project_id(req, _) do
-      case DB.find(:schedulers, req.periodic_id) do
-        nil ->
-          case DB.filter(:projects, org_id: req.organization_id, name: req.project_name) do
-            [] ->
-              InternalApi.PeriodicScheduler.GetProjectIdResponse.new(
-                status: status(:NOT_FOUND, "Project not found")
-              )
+      alias InternalApi.PeriodicScheduler.GetProjectIdResponse
 
-            [project | _] ->
-              InternalApi.PeriodicScheduler.GetProjectIdResponse.new(
-                status: status(:OK),
-                project_id: project.id
-              )
+      cond do
+        req.organization_id != "" and req.project_name != "" ->
+          case DB.filter(:projects, org_id: req.organization_id, name: req.project_name) do
+            [] -> GetProjectIdResponse.new(status: status(:NOT_FOUND, "Project not found"))
+            [project | _] -> GetProjectIdResponse.new(status: status(:OK), project_id: project.id)
           end
 
-        scheduler ->
-          InternalApi.PeriodicScheduler.GetProjectIdResponse.new(
-            status: status(:OK),
-            project_id: scheduler.project_id
-          )
+        req.periodic_id != "" ->
+          case DB.find(:schedulers, req.periodic_id) do
+            nil ->
+              GetProjectIdResponse.new(status: status(:NOT_FOUND, "Periodic not found"))
+
+            scheduler ->
+              GetProjectIdResponse.new(status: status(:OK), project_id: scheduler.project_id)
+          end
+
+        true ->
+          GetProjectIdResponse.new(status: status(:INVALID_ARGUMENT, "Missing parameters"))
       end
     end
 

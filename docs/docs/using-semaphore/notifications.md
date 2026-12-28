@@ -344,6 +344,14 @@ The payload contains all the information related to a pipeline.
 
 In this example, `revision.pull_request` and `revision.tag` are null because the payload is related to a pipeline run started via a push to the branch. Information about this is kept in the `revision.reference_type` file.
 
+A pipeline can finish before Semaphore has its commit and repository data, for example when a [task](./tasks) run is stopped while it is still initializing. The payload then keeps the same structure, but these fields can be empty strings:
+
+- `repository.url` and `repository.slug`
+- all fields in `revision.sender`
+- `revision.commit_sha` and `revision.commit_message`
+- `revision.branch.commit_range`
+- `revision.reference` and all fields in `revision.pull_request` except `number`, when the pipeline ran for a pull request
+
 Sample `pull_request` object:
 
 ```json title="Pull request object"

@@ -119,4 +119,47 @@ describe("Item", () => {
     })
   })
 
+  describe(".render", () => {
+    const value = `x"><b id="marker">x</b>`
+    const stats = {
+      left: 0,
+      running: {job_count: 1, machine_types: {[value]: 1}},
+      waiting: {job_count: 1, machine_types: {[value]: 1, "e1-standard-2": 1}}
+    }
+    const base = {
+      ref_type: "Branch", ref_name: value, ref_path: "/branches/1", project_name: value, project_path: "/projects/p",
+      workflow_name: value, workflow_path: "/workflows/1", pipeline_name: value, pipeline_path: "/workflows/1",
+      title: value, user_name: value, user_icon_path: value, debug_job_name: value, debug_job_path: "/jobs/1",
+      job_stats: stats
+    }
+    const items = {
+      "a pipeline": {...base, item_type: "Pipeline"},
+      "a job debug session": {...base, item_type: "Debug Session", debug_type: "Job"},
+      "a project debug session": {...base, item_type: "Debug Session", debug_type: "Project"}
+    }
+
+    afterEach(() => {
+      document.body.innerHTML = ""
+    })
+
+    for (const [name, item] of Object.entries(items)) {
+      it(`shows names of ${name} as text`, () => {
+        document.body.innerHTML = Item.render(item, "active")
+
+        expect(document.getElementById("marker")).to.equal(null)
+        expect(document.body.textContent).to.include(`by ${value}`)
+        expect(document.body.textContent).to.include(`${value} (1 running, 1 waiting)`)
+        expect(document.querySelector("img.br-100").getAttribute("src")).to.equal(value)
+      })
+    }
+
+    it("shows a single machine type as text", () => {
+      const item = {...items["a pipeline"], job_stats: {running: stats.running, waiting: {}}}
+      document.body.innerHTML = Item.render(item, "active")
+
+      expect(document.getElementById("marker")).to.equal(null)
+      expect(document.body.textContent).to.include(`on ${value}`)
+    })
+  })
+
 })

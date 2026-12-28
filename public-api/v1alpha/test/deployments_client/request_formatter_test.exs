@@ -198,6 +198,13 @@ defmodule PipelinesAPI.DeploymentTargetsClient.RequestFormatter.Test do
                %{b: [1, 2, %{c: 1}]}
              ] = RequestFormatter.convert_keys_to_atoms(value_before)
     end
+
+    test "convert_keys_to_atoms drops string keys that are not atoms already" do
+      key = "unknown_#{System.unique_integer([:positive])}"
+
+      assert [%{b: %{}}] = RequestFormatter.convert_keys_to_atoms([%{"b" => %{key => 1}}])
+      assert_raise ArgumentError, fn -> String.to_existing_atom(key) end
+    end
   end
 
   defp create_conn() do

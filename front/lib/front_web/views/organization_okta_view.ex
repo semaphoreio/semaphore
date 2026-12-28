@@ -2,7 +2,7 @@ defmodule FrontWeb.OrganizationOktaView do
   use FrontWeb, :view
 
   def json_encode(config) do
-    Poison.encode!(config)
+    Poison.encode!(config, escape: :html_safe)
   end
 
   def session_expiration_days_value(form) do

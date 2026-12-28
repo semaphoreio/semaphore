@@ -1,6 +1,7 @@
 import { SelectionRegister } from "../../selection_register"
 import { AfterPipeline } from "./after_pipeline"
 import { Features } from "../../../features"
+import { escapeHtml } from "../../../escape_html"
 
 function addBlock(pipeline) {
   return `
@@ -108,7 +109,7 @@ function renderYAMLError(pipeline) {
     <p class=red>Invalid YAML syntax in .semaphore/semaphore.yml</p>
 
     <div class="f5 code ws-normal bg-white pa2 br2 shadow-1">
-      <code>error message: ${pipeline.yamlError.reason}</code>
+      <code>error message: ${escapeHtml(pipeline.yamlError.reason)}</code>
       <br />
       <code></code>
       <br />

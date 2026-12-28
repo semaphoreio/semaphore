@@ -162,7 +162,6 @@ if config_env() == :prod do
 
   config :guard,
     projecthub_grpc_endpoint: System.fetch_env!("INTERNAL_API_URL_PROJECT"),
-    secrethub_grpc_endpoint: System.fetch_env!("INTERNAL_API_URL_SECRETHUB"),
     organization_grpc_endpoint: System.fetch_env!("INTERNAL_API_URL_ORGANIZATION"),
     pipeline_grpc_endpoint: System.fetch_env!("INTERNAL_API_URL_PLUMBER"),
     repo_proxy_grpc_endpoint: System.fetch_env!("INTERNAL_API_URL_REPO_PROXY"),
