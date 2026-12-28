@@ -20,24 +20,22 @@ defmodule InternalApi.PlumberWF.ScheduleRequest do
           start_in_conceived_state: boolean,
           git_reference: String.t()
         }
-  defstruct [
-    :service,
-    :repo,
-    :project_id,
-    :branch_id,
-    :hook_id,
-    :request_token,
-    :snapshot_id,
-    :definition_file,
-    :requester_id,
-    :organization_id,
-    :label,
-    :triggered_by,
-    :scheduler_task_id,
-    :env_vars,
-    :start_in_conceived_state,
-    :git_reference
-  ]
+  defstruct service: 0,
+            repo: nil,
+            project_id: "",
+            branch_id: "",
+            hook_id: "",
+            request_token: "",
+            snapshot_id: "",
+            definition_file: "",
+            requester_id: "",
+            organization_id: "",
+            label: "",
+            triggered_by: 0,
+            scheduler_task_id: "",
+            env_vars: [],
+            start_in_conceived_state: false,
+            git_reference: ""
 
   field(:service, 2, type: InternalApi.PlumberWF.ScheduleRequest.ServiceType, enum: true)
   field(:repo, 3, type: InternalApi.PlumberWF.ScheduleRequest.Repo)
@@ -68,7 +66,7 @@ defmodule InternalApi.PlumberWF.ScheduleRequest.Repo do
           commit_sha: String.t(),
           repository_id: String.t()
         }
-  defstruct [:owner, :repo_name, :branch_name, :commit_sha, :repository_id]
+  defstruct owner: "", repo_name: "", branch_name: "", commit_sha: "", repository_id: ""
 
   field(:owner, 1, type: :string)
   field(:repo_name, 2, type: :string)
@@ -85,7 +83,7 @@ defmodule InternalApi.PlumberWF.ScheduleRequest.EnvVar do
           name: String.t(),
           value: String.t()
         }
-  defstruct [:name, :value]
+  defstruct name: "", value: ""
 
   field(:name, 1, type: :string)
   field(:value, 2, type: :string)
@@ -112,7 +110,7 @@ defmodule InternalApi.PlumberWF.ScheduleResponse do
           status: InternalApi.Status.t(),
           ppl_id: String.t()
         }
-  defstruct [:wf_id, :status, :ppl_id]
+  defstruct wf_id: "", status: nil, ppl_id: ""
 
   field(:wf_id, 2, type: :string)
   field(:status, 3, type: InternalApi.Status)
@@ -128,7 +126,7 @@ defmodule InternalApi.PlumberWF.GetPathRequest do
           first_ppl_id: String.t(),
           last_ppl_id: String.t()
         }
-  defstruct [:wf_id, :first_ppl_id, :last_ppl_id]
+  defstruct wf_id: "", first_ppl_id: "", last_ppl_id: ""
 
   field(:wf_id, 1, type: :string)
   field(:first_ppl_id, 2, type: :string)
@@ -145,7 +143,7 @@ defmodule InternalApi.PlumberWF.GetPathResponse do
           path: [InternalApi.PlumberWF.GetPathResponse.PathElement.t()],
           status: InternalApi.Status.t()
         }
-  defstruct [:wf_id, :wf_created_at, :path, :status]
+  defstruct wf_id: "", wf_created_at: nil, path: [], status: nil
 
   field(:wf_id, 2, type: :string)
   field(:wf_created_at, 3, type: Google.Protobuf.Timestamp)
@@ -162,7 +160,7 @@ defmodule InternalApi.PlumberWF.GetPathResponse.PathElement do
           switch_id: String.t(),
           rebuild_partition: [String.t()]
         }
-  defstruct [:ppl_id, :switch_id, :rebuild_partition]
+  defstruct ppl_id: "", switch_id: "", rebuild_partition: []
 
   field(:ppl_id, 1, type: :string)
   field(:switch_id, 2, type: :string)
@@ -182,15 +180,13 @@ defmodule InternalApi.PlumberWF.ListLatestWorkflowsRequest do
           requester_id: String.t(),
           git_ref_types: [integer]
         }
-  defstruct [
-    :order,
-    :page_size,
-    :page_token,
-    :direction,
-    :project_id,
-    :requester_id,
-    :git_ref_types
-  ]
+  defstruct order: 0,
+            page_size: 0,
+            page_token: "",
+            direction: 0,
+            project_id: "",
+            requester_id: "",
+            git_ref_types: []
 
   field(:order, 1, type: InternalApi.PlumberWF.ListLatestWorkflowsRequest.Order, enum: true)
   field(:page_size, 2, type: :int32)
@@ -230,7 +226,7 @@ defmodule InternalApi.PlumberWF.ListLatestWorkflowsResponse do
           next_page_token: String.t(),
           previous_page_token: String.t()
         }
-  defstruct [:workflows, :next_page_token, :previous_page_token]
+  defstruct workflows: [], next_page_token: "", previous_page_token: ""
 
   field(:workflows, 1, repeated: true, type: InternalApi.PlumberWF.WorkflowDetails)
   field(:next_page_token, 2, type: :string)
@@ -250,15 +246,13 @@ defmodule InternalApi.PlumberWF.ListGroupedKSRequest do
           requester_id: String.t(),
           git_ref_types: [integer]
         }
-  defstruct [
-    :order,
-    :page_size,
-    :page_token,
-    :direction,
-    :project_id,
-    :requester_id,
-    :git_ref_types
-  ]
+  defstruct order: 0,
+            page_size: 0,
+            page_token: "",
+            direction: 0,
+            project_id: "",
+            requester_id: "",
+            git_ref_types: []
 
   field(:order, 1, type: InternalApi.PlumberWF.ListGroupedKSRequest.Order, enum: true)
   field(:page_size, 2, type: :int32)
@@ -293,7 +287,7 @@ defmodule InternalApi.PlumberWF.ListGroupedKSResponse do
           next_page_token: String.t(),
           previous_page_token: String.t()
         }
-  defstruct [:workflows, :next_page_token, :previous_page_token]
+  defstruct workflows: [], next_page_token: "", previous_page_token: ""
 
   field(:workflows, 1, repeated: true, type: InternalApi.PlumberWF.WorkflowDetails)
   field(:next_page_token, 2, type: :string)
@@ -311,7 +305,7 @@ defmodule InternalApi.PlumberWF.ListGroupedRequest do
           grouped_by: integer,
           git_ref_types: [integer]
         }
-  defstruct [:page, :page_size, :project_id, :grouped_by, :git_ref_types]
+  defstruct page: 0, page_size: 0, project_id: "", grouped_by: 0, git_ref_types: []
 
   field(:page, 1, type: :int32)
   field(:page_size, 2, type: :int32)
@@ -341,7 +335,12 @@ defmodule InternalApi.PlumberWF.ListGroupedResponse do
           total_entries: integer,
           total_pages: integer
         }
-  defstruct [:status, :workflows, :page_number, :page_size, :total_entries, :total_pages]
+  defstruct status: nil,
+            workflows: [],
+            page_number: 0,
+            page_size: 0,
+            total_entries: 0,
+            total_pages: 0
 
   field(:status, 1, type: InternalApi.Status)
   field(:workflows, 2, repeated: true, type: InternalApi.PlumberWF.WorkflowDetails)
@@ -368,19 +367,17 @@ defmodule InternalApi.PlumberWF.ListRequest do
           label: String.t(),
           git_ref_types: [integer]
         }
-  defstruct [
-    :page,
-    :page_size,
-    :project_id,
-    :branch_name,
-    :requester_id,
-    :organization_id,
-    :project_ids,
-    :created_before,
-    :created_after,
-    :label,
-    :git_ref_types
-  ]
+  defstruct page: 0,
+            page_size: 0,
+            project_id: "",
+            branch_name: "",
+            requester_id: "",
+            organization_id: "",
+            project_ids: [],
+            created_before: nil,
+            created_after: nil,
+            label: "",
+            git_ref_types: []
 
   field(:page, 1, type: :int32)
   field(:page_size, 2, type: :int32)
@@ -407,7 +404,12 @@ defmodule InternalApi.PlumberWF.ListResponse do
           total_entries: integer,
           total_pages: integer
         }
-  defstruct [:status, :workflows, :page_number, :page_size, :total_entries, :total_pages]
+  defstruct status: nil,
+            workflows: [],
+            page_number: 0,
+            page_size: 0,
+            total_entries: 0,
+            total_pages: 0
 
   field(:status, 1, type: InternalApi.Status)
   field(:workflows, 2, repeated: true, type: InternalApi.PlumberWF.WorkflowDetails)
@@ -438,23 +440,21 @@ defmodule InternalApi.PlumberWF.ListKeysetRequest do
           branch_name: String.t(),
           requester_ids: [String.t()]
         }
-  defstruct [
-    :page_size,
-    :page_token,
-    :order,
-    :organization_id,
-    :project_id,
-    :requester_id,
-    :project_ids,
-    :created_before,
-    :created_after,
-    :label,
-    :git_ref_types,
-    :direction,
-    :triggerers,
-    :branch_name,
-    :requester_ids
-  ]
+  defstruct page_size: 0,
+            page_token: "",
+            order: 0,
+            organization_id: "",
+            project_id: "",
+            requester_id: "",
+            project_ids: [],
+            created_before: nil,
+            created_after: nil,
+            label: "",
+            git_ref_types: [],
+            direction: 0,
+            triggerers: [],
+            branch_name: "",
+            requester_ids: []
 
   field(:page_size, 1, type: :int32)
   field(:page_token, 2, type: :string)
@@ -498,7 +498,7 @@ defmodule InternalApi.PlumberWF.ListKeysetResponse do
           next_page_token: String.t(),
           previous_page_token: String.t()
         }
-  defstruct [:status, :workflows, :next_page_token, :previous_page_token]
+  defstruct status: nil, workflows: [], next_page_token: "", previous_page_token: ""
 
   field(:status, 1, type: InternalApi.Status)
   field(:workflows, 2, repeated: true, type: InternalApi.PlumberWF.WorkflowDetails)
@@ -525,21 +525,19 @@ defmodule InternalApi.PlumberWF.WorkflowDetails do
           repository_id: String.t(),
           organization_id: String.t()
         }
-  defstruct [
-    :wf_id,
-    :initial_ppl_id,
-    :project_id,
-    :hook_id,
-    :requester_id,
-    :branch_id,
-    :branch_name,
-    :commit_sha,
-    :created_at,
-    :triggered_by,
-    :rerun_of,
-    :repository_id,
-    :organization_id
-  ]
+  defstruct wf_id: "",
+            initial_ppl_id: "",
+            project_id: "",
+            hook_id: "",
+            requester_id: "",
+            branch_id: "",
+            branch_name: "",
+            commit_sha: "",
+            created_at: nil,
+            triggered_by: 0,
+            rerun_of: "",
+            repository_id: "",
+            organization_id: ""
 
   field(:wf_id, 1, type: :string)
   field(:initial_ppl_id, 2, type: :string)
@@ -563,7 +561,7 @@ defmodule InternalApi.PlumberWF.DescribeRequest do
   @type t :: %__MODULE__{
           wf_id: String.t()
         }
-  defstruct [:wf_id]
+  defstruct wf_id: ""
 
   field(:wf_id, 1, type: :string)
 end
@@ -576,7 +574,7 @@ defmodule InternalApi.PlumberWF.DescribeResponse do
           status: InternalApi.Status.t(),
           workflow: InternalApi.PlumberWF.WorkflowDetails.t()
         }
-  defstruct [:status, :workflow]
+  defstruct status: nil, workflow: nil
 
   field(:status, 1, type: InternalApi.Status)
   field(:workflow, 2, type: InternalApi.PlumberWF.WorkflowDetails)
@@ -589,7 +587,7 @@ defmodule InternalApi.PlumberWF.DescribeManyRequest do
   @type t :: %__MODULE__{
           wf_ids: [String.t()]
         }
-  defstruct [:wf_ids]
+  defstruct wf_ids: []
 
   field(:wf_ids, 1, repeated: true, type: :string)
 end
@@ -602,7 +600,7 @@ defmodule InternalApi.PlumberWF.DescribeManyResponse do
           status: InternalApi.Status.t(),
           workflows: [InternalApi.PlumberWF.WorkflowDetails.t()]
         }
-  defstruct [:status, :workflows]
+  defstruct status: nil, workflows: []
 
   field(:status, 1, type: InternalApi.Status)
   field(:workflows, 2, repeated: true, type: InternalApi.PlumberWF.WorkflowDetails)
@@ -616,7 +614,7 @@ defmodule InternalApi.PlumberWF.TerminateRequest do
           requester_id: String.t(),
           wf_id: String.t()
         }
-  defstruct [:requester_id, :wf_id]
+  defstruct requester_id: "", wf_id: ""
 
   field(:requester_id, 2, type: :string)
   field(:wf_id, 3, type: :string)
@@ -629,7 +627,7 @@ defmodule InternalApi.PlumberWF.TerminateResponse do
   @type t :: %__MODULE__{
           status: InternalApi.Status.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 2, type: InternalApi.Status)
 end
@@ -643,7 +641,7 @@ defmodule InternalApi.PlumberWF.ListLabelsRequest do
           page_size: integer,
           project_id: String.t()
         }
-  defstruct [:page, :page_size, :project_id]
+  defstruct page: 0, page_size: 0, project_id: ""
 
   field(:page, 1, type: :int32)
   field(:page_size, 2, type: :int32)
@@ -662,7 +660,12 @@ defmodule InternalApi.PlumberWF.ListLabelsResponse do
           total_entries: integer,
           total_pages: integer
         }
-  defstruct [:status, :labels, :page_number, :page_size, :total_entries, :total_pages]
+  defstruct status: nil,
+            labels: [],
+            page_number: 0,
+            page_size: 0,
+            total_entries: 0,
+            total_pages: 0
 
   field(:status, 1, type: InternalApi.Status)
   field(:labels, 2, repeated: true, type: :string)
@@ -681,7 +684,7 @@ defmodule InternalApi.PlumberWF.RescheduleRequest do
           requester_id: String.t(),
           request_token: String.t()
         }
-  defstruct [:wf_id, :requester_id, :request_token]
+  defstruct wf_id: "", requester_id: "", request_token: ""
 
   field(:wf_id, 1, type: :string)
   field(:requester_id, 2, type: :string)
@@ -695,7 +698,7 @@ defmodule InternalApi.PlumberWF.GetProjectIdRequest do
   @type t :: %__MODULE__{
           wf_id: String.t()
         }
-  defstruct [:wf_id]
+  defstruct wf_id: ""
 
   field(:wf_id, 1, type: :string)
 end
@@ -708,7 +711,7 @@ defmodule InternalApi.PlumberWF.GetProjectIdResponse do
           status: InternalApi.Status.t(),
           project_id: String.t()
         }
-  defstruct [:status, :project_id]
+  defstruct status: nil, project_id: ""
 
   field(:status, 1, type: InternalApi.Status)
   field(:project_id, 2, type: :string)
@@ -725,7 +728,11 @@ defmodule InternalApi.PlumberWF.WorkflowDeleted do
           artifact_store_id: String.t(),
           deleted_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:workflow_id, :organization_id, :project_id, :artifact_store_id, :deleted_at]
+  defstruct workflow_id: "",
+            organization_id: "",
+            project_id: "",
+            artifact_store_id: "",
+            deleted_at: nil
 
   field(:workflow_id, 1, type: :string)
   field(:organization_id, 2, type: :string)

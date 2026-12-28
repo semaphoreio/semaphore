@@ -8,7 +8,7 @@ defmodule InternalApi.PermissionPatrol.HasPermissionsRequest do
           project_id: String.t(),
           permissions: [String.t()]
         }
-  defstruct [:user_id, :org_id, :project_id, :permissions]
+  defstruct user_id: "", org_id: "", project_id: "", permissions: []
 
   field(:user_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -23,7 +23,7 @@ defmodule InternalApi.PermissionPatrol.HasPermissionsResponse do
   @type t :: %__MODULE__{
           has_permissions: %{String.t() => boolean}
         }
-  defstruct [:has_permissions]
+  defstruct has_permissions: %{}
 
   field(:has_permissions, 1,
     repeated: true,
@@ -40,7 +40,7 @@ defmodule InternalApi.PermissionPatrol.HasPermissionsResponse.HasPermissionsEntr
           key: String.t(),
           value: boolean
         }
-  defstruct [:key, :value]
+  defstruct key: "", value: false
 
   field(:key, 1, type: :string)
   field(:value, 2, type: :bool)

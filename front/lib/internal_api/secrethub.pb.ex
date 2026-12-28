@@ -9,7 +9,7 @@ defmodule InternalApi.Secrethub.RequestMeta do
           org_id: String.t(),
           user_id: String.t()
         }
-  defstruct [:api_version, :kind, :req_id, :org_id, :user_id]
+  defstruct api_version: "", kind: "", req_id: "", org_id: "", user_id: ""
 
   field(:api_version, 1, type: :string)
   field(:kind, 2, type: :string)
@@ -30,7 +30,7 @@ defmodule InternalApi.Secrethub.ResponseMeta do
           user_id: String.t(),
           status: InternalApi.Secrethub.ResponseMeta.Status.t()
         }
-  defstruct [:api_version, :kind, :req_id, :org_id, :user_id, :status]
+  defstruct api_version: "", kind: "", req_id: "", org_id: "", user_id: "", status: nil
 
   field(:api_version, 1, type: :string)
   field(:kind, 2, type: :string)
@@ -48,7 +48,7 @@ defmodule InternalApi.Secrethub.ResponseMeta.Status do
           code: integer,
           message: String.t()
         }
-  defstruct [:code, :message]
+  defstruct code: 0, message: ""
 
   field(:code, 1, type: InternalApi.Secrethub.ResponseMeta.Code, enum: true)
   field(:message, 2, type: :string)
@@ -71,7 +71,7 @@ defmodule InternalApi.Secrethub.PaginationRequest do
           page: integer,
           page_size: integer
         }
-  defstruct [:page, :page_size]
+  defstruct page: 0, page_size: 0
 
   field(:page, 1, type: :int32)
   field(:page_size, 2, type: :int32)
@@ -87,7 +87,7 @@ defmodule InternalApi.Secrethub.PaginationResponse do
           total_entries: integer,
           total_pages: integer
         }
-  defstruct [:page_number, :page_size, :total_entries, :total_pages]
+  defstruct page_number: 0, page_size: 0, total_entries: 0, total_pages: 0
 
   field(:page_number, 1, type: :int32)
   field(:page_size, 2, type: :int32)
@@ -106,7 +106,7 @@ defmodule InternalApi.Secrethub.Secret do
           project_config: InternalApi.Secrethub.Secret.ProjectConfig.t(),
           dt_config: InternalApi.Secrethub.Secret.DTConfig.t()
         }
-  defstruct [:metadata, :data, :org_config, :project_config, :dt_config]
+  defstruct metadata: nil, data: nil, org_config: nil, project_config: nil, dt_config: nil
 
   field(:metadata, 1, type: InternalApi.Secrethub.Secret.Metadata)
   field(:data, 2, type: InternalApi.Secrethub.Secret.Data)
@@ -132,19 +132,17 @@ defmodule InternalApi.Secrethub.Secret.Metadata do
           checkout_at: Google.Protobuf.Timestamp.t(),
           description: String.t()
         }
-  defstruct [
-    :name,
-    :id,
-    :org_id,
-    :level,
-    :created_by,
-    :updated_by,
-    :last_checkout,
-    :created_at,
-    :updated_at,
-    :checkout_at,
-    :description
-  ]
+  defstruct name: "",
+            id: "",
+            org_id: "",
+            level: 0,
+            created_by: "",
+            updated_by: "",
+            last_checkout: nil,
+            created_at: nil,
+            updated_at: nil,
+            checkout_at: nil,
+            description: ""
 
   field(:name, 1, type: :string)
   field(:id, 2, type: :string)
@@ -167,7 +165,7 @@ defmodule InternalApi.Secrethub.Secret.EnvVar do
           name: String.t(),
           value: String.t()
         }
-  defstruct [:name, :value]
+  defstruct name: "", value: ""
 
   field(:name, 1, type: :string)
   field(:value, 2, type: :string)
@@ -181,7 +179,7 @@ defmodule InternalApi.Secrethub.Secret.File do
           path: String.t(),
           content: String.t()
         }
-  defstruct [:path, :content]
+  defstruct path: "", content: ""
 
   field(:path, 1, type: :string)
   field(:content, 2, type: :string)
@@ -195,7 +193,7 @@ defmodule InternalApi.Secrethub.Secret.Data do
           env_vars: [InternalApi.Secrethub.Secret.EnvVar.t()],
           files: [InternalApi.Secrethub.Secret.File.t()]
         }
-  defstruct [:env_vars, :files]
+  defstruct env_vars: [], files: []
 
   field(:env_vars, 1, repeated: true, type: InternalApi.Secrethub.Secret.EnvVar)
   field(:files, 2, repeated: true, type: InternalApi.Secrethub.Secret.File)
@@ -211,7 +209,7 @@ defmodule InternalApi.Secrethub.Secret.OrgConfig do
           debug_access: integer,
           attach_access: integer
         }
-  defstruct [:projects_access, :project_ids, :debug_access, :attach_access]
+  defstruct projects_access: 0, project_ids: [], debug_access: 0, attach_access: 0
 
   field(:projects_access, 1,
     type: InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess,
@@ -259,7 +257,7 @@ defmodule InternalApi.Secrethub.Secret.ProjectConfig do
   @type t :: %__MODULE__{
           project_id: String.t()
         }
-  defstruct [:project_id]
+  defstruct project_id: ""
 
   field(:project_id, 1, type: :string)
 end
@@ -271,7 +269,7 @@ defmodule InternalApi.Secrethub.Secret.DTConfig do
   @type t :: %__MODULE__{
           deployment_target_id: String.t()
         }
-  defstruct [:deployment_target_id]
+  defstruct deployment_target_id: ""
 
   field(:deployment_target_id, 1, type: :string)
 end
@@ -295,7 +293,7 @@ defmodule InternalApi.Secrethub.EncryptedData do
           init_vector: String.t(),
           payload: String.t()
         }
-  defstruct [:key_id, :aes256_key, :init_vector, :payload]
+  defstruct key_id: "", aes256_key: "", init_vector: "", payload: ""
 
   field(:key_id, 1, type: :string)
   field(:aes256_key, 2, type: :string)
@@ -313,7 +311,7 @@ defmodule InternalApi.Secrethub.ListRequest do
           project_id: String.t(),
           secret_level: integer
         }
-  defstruct [:metadata, :pagination, :project_id, :secret_level]
+  defstruct metadata: nil, pagination: nil, project_id: "", secret_level: 0
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:pagination, 2, type: InternalApi.Secrethub.PaginationRequest)
@@ -330,7 +328,7 @@ defmodule InternalApi.Secrethub.ListResponse do
           pagination: InternalApi.Secrethub.PaginationResponse.t(),
           secrets: [InternalApi.Secrethub.Secret.t()]
         }
-  defstruct [:metadata, :pagination, :secrets]
+  defstruct metadata: nil, pagination: nil, secrets: []
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:pagination, 2, type: InternalApi.Secrethub.PaginationResponse)
@@ -351,16 +349,14 @@ defmodule InternalApi.Secrethub.ListKeysetRequest do
           deployment_target_id: String.t(),
           ignore_contents: boolean
         }
-  defstruct [
-    :metadata,
-    :page_size,
-    :page_token,
-    :order,
-    :secret_level,
-    :project_id,
-    :deployment_target_id,
-    :ignore_contents
-  ]
+  defstruct metadata: nil,
+            page_size: 0,
+            page_token: "",
+            order: 0,
+            secret_level: 0,
+            project_id: "",
+            deployment_target_id: "",
+            ignore_contents: false
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:page_size, 2, type: :int32)
@@ -389,7 +385,7 @@ defmodule InternalApi.Secrethub.ListKeysetResponse do
           secrets: [InternalApi.Secrethub.Secret.t()],
           next_page_token: String.t()
         }
-  defstruct [:metadata, :secrets, :next_page_token]
+  defstruct metadata: nil, secrets: [], next_page_token: ""
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secrets, 2, repeated: true, type: InternalApi.Secrethub.Secret)
@@ -408,7 +404,12 @@ defmodule InternalApi.Secrethub.DescribeRequest do
           project_id: String.t(),
           deployment_target_id: String.t()
         }
-  defstruct [:metadata, :id, :name, :secret_level, :project_id, :deployment_target_id]
+  defstruct metadata: nil,
+            id: "",
+            name: "",
+            secret_level: 0,
+            project_id: "",
+            deployment_target_id: ""
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:id, 2, type: :string)
@@ -426,7 +427,7 @@ defmodule InternalApi.Secrethub.DescribeResponse do
           metadata: InternalApi.Secrethub.ResponseMeta.t(),
           secret: InternalApi.Secrethub.Secret.t()
         }
-  defstruct [:metadata, :secret]
+  defstruct metadata: nil, secret: nil
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -444,7 +445,7 @@ defmodule InternalApi.Secrethub.CheckoutMetadata do
           project_id: String.t(),
           user_id: String.t()
         }
-  defstruct [:job_id, :pipeline_id, :workflow_id, :hook_id, :project_id, :user_id]
+  defstruct job_id: "", pipeline_id: "", workflow_id: "", hook_id: "", project_id: "", user_id: ""
 
   field(:job_id, 1, type: :string)
   field(:pipeline_id, 2, type: :string)
@@ -465,7 +466,11 @@ defmodule InternalApi.Secrethub.CheckoutRequest do
           project_id: String.t(),
           deployment_target_id: String.t()
         }
-  defstruct [:metadata, :checkout_metadata, :name, :project_id, :deployment_target_id]
+  defstruct metadata: nil,
+            checkout_metadata: nil,
+            name: "",
+            project_id: "",
+            deployment_target_id: ""
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:checkout_metadata, 2, type: InternalApi.Secrethub.CheckoutMetadata)
@@ -482,7 +487,7 @@ defmodule InternalApi.Secrethub.CheckoutResponse do
           metadata: InternalApi.Secrethub.ResponseMeta.t(),
           secret: InternalApi.Secrethub.Secret.t()
         }
-  defstruct [:metadata, :secret]
+  defstruct metadata: nil, secret: nil
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -499,7 +504,11 @@ defmodule InternalApi.Secrethub.CheckoutManyRequest do
           project_id: String.t(),
           deployment_target_id: String.t()
         }
-  defstruct [:metadata, :checkout_metadata, :names, :project_id, :deployment_target_id]
+  defstruct metadata: nil,
+            checkout_metadata: nil,
+            names: [],
+            project_id: "",
+            deployment_target_id: ""
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:checkout_metadata, 2, type: InternalApi.Secrethub.CheckoutMetadata)
@@ -516,7 +525,7 @@ defmodule InternalApi.Secrethub.CheckoutManyResponse do
           metadata: InternalApi.Secrethub.ResponseMeta.t(),
           secrets: [InternalApi.Secrethub.Secret.t()]
         }
-  defstruct [:metadata, :secrets]
+  defstruct metadata: nil, secrets: []
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secrets, 2, repeated: true, type: InternalApi.Secrethub.Secret)
@@ -534,7 +543,12 @@ defmodule InternalApi.Secrethub.DescribeManyRequest do
           deployment_target_id: String.t(),
           secret_level: integer
         }
-  defstruct [:metadata, :ids, :names, :project_id, :deployment_target_id, :secret_level]
+  defstruct metadata: nil,
+            ids: [],
+            names: [],
+            project_id: "",
+            deployment_target_id: "",
+            secret_level: 0
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:ids, 2, repeated: true, type: :string)
@@ -552,7 +566,7 @@ defmodule InternalApi.Secrethub.DescribeManyResponse do
           metadata: InternalApi.Secrethub.ResponseMeta.t(),
           secrets: [InternalApi.Secrethub.Secret.t()]
         }
-  defstruct [:metadata, :secrets]
+  defstruct metadata: nil, secrets: []
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secrets, 2, repeated: true, type: InternalApi.Secrethub.Secret)
@@ -566,7 +580,7 @@ defmodule InternalApi.Secrethub.CreateRequest do
           metadata: InternalApi.Secrethub.RequestMeta.t(),
           secret: InternalApi.Secrethub.Secret.t()
         }
-  defstruct [:metadata, :secret]
+  defstruct metadata: nil, secret: nil
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -580,7 +594,7 @@ defmodule InternalApi.Secrethub.CreateResponse do
           metadata: InternalApi.Secrethub.ResponseMeta.t(),
           secret: InternalApi.Secrethub.Secret.t()
         }
-  defstruct [:metadata, :secret]
+  defstruct metadata: nil, secret: nil
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -594,7 +608,7 @@ defmodule InternalApi.Secrethub.UpdateRequest do
           metadata: InternalApi.Secrethub.RequestMeta.t(),
           secret: InternalApi.Secrethub.Secret.t()
         }
-  defstruct [:metadata, :secret]
+  defstruct metadata: nil, secret: nil
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -608,7 +622,7 @@ defmodule InternalApi.Secrethub.UpdateResponse do
           metadata: InternalApi.Secrethub.ResponseMeta.t(),
           secret: InternalApi.Secrethub.Secret.t()
         }
-  defstruct [:metadata, :secret]
+  defstruct metadata: nil, secret: nil
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -626,7 +640,12 @@ defmodule InternalApi.Secrethub.DestroyRequest do
           project_id: String.t(),
           deployment_target_id: String.t()
         }
-  defstruct [:metadata, :id, :name, :secret_level, :project_id, :deployment_target_id]
+  defstruct metadata: nil,
+            id: "",
+            name: "",
+            secret_level: 0,
+            project_id: "",
+            deployment_target_id: ""
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:id, 2, type: :string)
@@ -644,7 +663,7 @@ defmodule InternalApi.Secrethub.DestroyResponse do
           metadata: InternalApi.Secrethub.ResponseMeta.t(),
           id: String.t()
         }
-  defstruct [:metadata, :id]
+  defstruct metadata: nil, id: ""
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:id, 2, type: :string)
@@ -676,28 +695,26 @@ defmodule InternalApi.Secrethub.GenerateOpenIDConnectTokenRequest do
           triggerer: String.t(),
           project_name: String.t()
         }
-  defstruct [
-    :org_id,
-    :expires_in,
-    :subject,
-    :project_id,
-    :workflow_id,
-    :pipeline_id,
-    :job_id,
-    :repository_name,
-    :user_id,
-    :git_tag,
-    :git_ref,
-    :git_ref_type,
-    :git_branch_name,
-    :git_pull_request_number,
-    :org_username,
-    :job_type,
-    :git_pull_request_branch,
-    :repo_slug,
-    :triggerer,
-    :project_name
-  ]
+  defstruct org_id: "",
+            expires_in: 0,
+            subject: "",
+            project_id: "",
+            workflow_id: "",
+            pipeline_id: "",
+            job_id: "",
+            repository_name: "",
+            user_id: "",
+            git_tag: "",
+            git_ref: "",
+            git_ref_type: "",
+            git_branch_name: "",
+            git_pull_request_number: "",
+            org_username: "",
+            job_type: "",
+            git_pull_request_branch: "",
+            repo_slug: "",
+            triggerer: "",
+            project_name: ""
 
   field(:org_id, 1, type: :string)
   field(:expires_in, 2, type: :int64)
@@ -728,7 +745,7 @@ defmodule InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse do
   @type t :: %__MODULE__{
           token: String.t()
         }
-  defstruct [:token]
+  defstruct token: ""
 
   field(:token, 1, type: :string)
 end
@@ -748,7 +765,7 @@ defmodule InternalApi.Secrethub.GetKeyResponse do
           id: String.t(),
           key: String.t()
         }
-  defstruct [:id, :key]
+  defstruct id: "", key: ""
 
   field(:id, 1, type: :string)
   field(:key, 2, type: :string)
@@ -763,7 +780,7 @@ defmodule InternalApi.Secrethub.CreateEncryptedRequest do
           secret: InternalApi.Secrethub.Secret.t(),
           encrypted_data: InternalApi.Secrethub.EncryptedData.t()
         }
-  defstruct [:metadata, :secret, :encrypted_data]
+  defstruct metadata: nil, secret: nil, encrypted_data: nil
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -779,7 +796,7 @@ defmodule InternalApi.Secrethub.CreateEncryptedResponse do
           secret: InternalApi.Secrethub.Secret.t(),
           encrypted_data: InternalApi.Secrethub.EncryptedData.t()
         }
-  defstruct [:metadata, :secret, :encrypted_data]
+  defstruct metadata: nil, secret: nil, encrypted_data: nil
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -795,7 +812,7 @@ defmodule InternalApi.Secrethub.UpdateEncryptedRequest do
           secret: InternalApi.Secrethub.Secret.t(),
           encrypted_data: InternalApi.Secrethub.EncryptedData.t()
         }
-  defstruct [:metadata, :secret, :encrypted_data]
+  defstruct metadata: nil, secret: nil, encrypted_data: nil
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -811,7 +828,7 @@ defmodule InternalApi.Secrethub.UpdateEncryptedResponse do
           secret: InternalApi.Secrethub.Secret.t(),
           encrypted_data: InternalApi.Secrethub.EncryptedData.t()
         }
-  defstruct [:metadata, :secret, :encrypted_data]
+  defstruct metadata: nil, secret: nil, encrypted_data: nil
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -826,7 +843,7 @@ defmodule InternalApi.Secrethub.GetJWTConfigRequest do
           org_id: String.t(),
           project_id: String.t()
         }
-  defstruct [:org_id, :project_id]
+  defstruct org_id: "", project_id: ""
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -842,7 +859,7 @@ defmodule InternalApi.Secrethub.GetJWTConfigResponse do
           claims: [InternalApi.Secrethub.ClaimConfig.t()],
           is_active: boolean
         }
-  defstruct [:org_id, :project_id, :claims, :is_active]
+  defstruct org_id: "", project_id: "", claims: [], is_active: false
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -860,7 +877,7 @@ defmodule InternalApi.Secrethub.UpdateJWTConfigRequest do
           claims: [InternalApi.Secrethub.ClaimConfig.t()],
           is_active: boolean
         }
-  defstruct [:org_id, :project_id, :claims, :is_active]
+  defstruct org_id: "", project_id: "", claims: [], is_active: false
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -876,7 +893,7 @@ defmodule InternalApi.Secrethub.UpdateJWTConfigResponse do
           org_id: String.t(),
           project_id: String.t()
         }
-  defstruct [:org_id, :project_id]
+  defstruct org_id: "", project_id: ""
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -894,7 +911,12 @@ defmodule InternalApi.Secrethub.ClaimConfig do
           is_aws_tag: boolean,
           is_system_claim: boolean
         }
-  defstruct [:name, :description, :is_active, :is_mandatory, :is_aws_tag, :is_system_claim]
+  defstruct name: "",
+            description: "",
+            is_active: false,
+            is_mandatory: false,
+            is_aws_tag: false,
+            is_system_claim: false
 
   field(:name, 1, type: :string)
   field(:description, 2, type: :string)

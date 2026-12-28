@@ -6,7 +6,7 @@ defmodule InternalApi.Repository.DescribeRevisionRequest do
           repository_id: String.t(),
           revision: InternalApi.Repository.Revision.t()
         }
-  defstruct [:repository_id, :revision]
+  defstruct repository_id: "", revision: nil
 
   field(:repository_id, 1, type: :string)
   field(:revision, 2, type: InternalApi.Repository.Revision)
@@ -19,7 +19,7 @@ defmodule InternalApi.Repository.DescribeRevisionResponse do
   @type t :: %__MODULE__{
           commit: InternalApi.Repository.Commit.t()
         }
-  defstruct [:commit]
+  defstruct commit: nil
 
   field(:commit, 1, type: InternalApi.Repository.Commit)
 end
@@ -35,7 +35,7 @@ defmodule InternalApi.Repository.Commit do
           author_uuid: String.t(),
           author_avatar_url: String.t()
         }
-  defstruct [:sha, :msg, :author_name, :author_uuid, :author_avatar_url]
+  defstruct sha: "", msg: "", author_name: "", author_uuid: "", author_avatar_url: ""
 
   field(:sha, 1, type: :string)
   field(:msg, 2, type: :string)
@@ -54,7 +54,7 @@ defmodule InternalApi.Repository.DeployKey do
           created_at: Google.Protobuf.Timestamp.t(),
           public_key: String.t()
         }
-  defstruct [:title, :fingerprint, :created_at, :public_key]
+  defstruct title: "", fingerprint: "", created_at: nil, public_key: ""
 
   field(:title, 1, type: :string)
   field(:fingerprint, 2, type: :string)
@@ -71,7 +71,7 @@ defmodule InternalApi.Repository.DescribeRemoteRepositoryRequest do
           integration_type: integer,
           url: String.t()
         }
-  defstruct [:user_id, :integration_type, :url]
+  defstruct user_id: "", integration_type: 0, url: ""
 
   field(:user_id, 1, type: :string)
   field(:integration_type, 2, type: InternalApi.RepositoryIntegrator.IntegrationType, enum: true)
@@ -85,7 +85,7 @@ defmodule InternalApi.Repository.DescribeRemoteRepositoryResponse do
   @type t :: %__MODULE__{
           remote_repository: InternalApi.Repository.RemoteRepository.t()
         }
-  defstruct [:remote_repository]
+  defstruct remote_repository: nil
 
   field(:remote_repository, 1, type: InternalApi.Repository.RemoteRepository)
 end
@@ -97,7 +97,7 @@ defmodule InternalApi.Repository.CheckDeployKeyRequest do
   @type t :: %__MODULE__{
           repository_id: String.t()
         }
-  defstruct [:repository_id]
+  defstruct repository_id: ""
 
   field(:repository_id, 1, type: :string)
 end
@@ -109,7 +109,7 @@ defmodule InternalApi.Repository.CheckDeployKeyResponse do
   @type t :: %__MODULE__{
           deploy_key: InternalApi.Repository.DeployKey.t()
         }
-  defstruct [:deploy_key]
+  defstruct deploy_key: nil
 
   field(:deploy_key, 1, type: InternalApi.Repository.DeployKey)
 end
@@ -121,7 +121,7 @@ defmodule InternalApi.Repository.RegenerateDeployKeyRequest do
   @type t :: %__MODULE__{
           repository_id: String.t()
         }
-  defstruct [:repository_id]
+  defstruct repository_id: ""
 
   field(:repository_id, 1, type: :string)
 end
@@ -133,7 +133,7 @@ defmodule InternalApi.Repository.RegenerateDeployKeyResponse do
   @type t :: %__MODULE__{
           deploy_key: InternalApi.Repository.DeployKey.t()
         }
-  defstruct [:deploy_key]
+  defstruct deploy_key: nil
 
   field(:deploy_key, 1, type: InternalApi.Repository.DeployKey)
 end
@@ -145,7 +145,7 @@ defmodule InternalApi.Repository.Webhook do
   @type t :: %__MODULE__{
           url: String.t()
         }
-  defstruct [:url]
+  defstruct url: ""
 
   field(:url, 1, type: :string)
 end
@@ -157,7 +157,7 @@ defmodule InternalApi.Repository.CheckWebhookRequest do
   @type t :: %__MODULE__{
           repository_id: String.t()
         }
-  defstruct [:repository_id]
+  defstruct repository_id: ""
 
   field(:repository_id, 1, type: :string)
 end
@@ -169,7 +169,7 @@ defmodule InternalApi.Repository.CheckWebhookResponse do
   @type t :: %__MODULE__{
           webhook: InternalApi.Repository.Webhook.t()
         }
-  defstruct [:webhook]
+  defstruct webhook: nil
 
   field(:webhook, 1, type: InternalApi.Repository.Webhook)
 end
@@ -181,7 +181,7 @@ defmodule InternalApi.Repository.RegenerateWebhookRequest do
   @type t :: %__MODULE__{
           repository_id: String.t()
         }
-  defstruct [:repository_id]
+  defstruct repository_id: ""
 
   field(:repository_id, 1, type: :string)
 end
@@ -193,7 +193,7 @@ defmodule InternalApi.Repository.RegenerateWebhookResponse do
   @type t :: %__MODULE__{
           webhook: InternalApi.Repository.Webhook.t()
         }
-  defstruct [:webhook]
+  defstruct webhook: nil
 
   field(:webhook, 1, type: InternalApi.Repository.Webhook)
 end
@@ -207,7 +207,7 @@ defmodule InternalApi.Repository.ForkRequest do
           integration_type: integer,
           url: String.t()
         }
-  defstruct [:user_id, :integration_type, :url]
+  defstruct user_id: "", integration_type: 0, url: ""
 
   field(:user_id, 1, type: :string)
   field(:integration_type, 2, type: InternalApi.RepositoryIntegrator.IntegrationType, enum: true)
@@ -221,7 +221,7 @@ defmodule InternalApi.Repository.ForkResponse do
   @type t :: %__MODULE__{
           remote_repository: InternalApi.Repository.RemoteRepository.t()
         }
-  defstruct [:remote_repository]
+  defstruct remote_repository: nil
 
   field(:remote_repository, 1, type: InternalApi.Repository.RemoteRepository)
 end
@@ -236,7 +236,7 @@ defmodule InternalApi.Repository.ListAccessibleRepositoriesRequest do
           page_token: String.t(),
           only_public: boolean
         }
-  defstruct [:user_id, :integration_type, :page_token, :only_public]
+  defstruct user_id: "", integration_type: 0, page_token: "", only_public: false
 
   field(:user_id, 1, type: :string)
   field(:integration_type, 2, type: InternalApi.RepositoryIntegrator.IntegrationType, enum: true)
@@ -252,7 +252,7 @@ defmodule InternalApi.Repository.ListAccessibleRepositoriesResponse do
           repositories: [InternalApi.Repository.RemoteRepository.t()],
           next_page_token: String.t()
         }
-  defstruct [:repositories, :next_page_token]
+  defstruct repositories: [], next_page_token: ""
 
   field(:repositories, 1, repeated: true, type: InternalApi.Repository.RemoteRepository)
   field(:next_page_token, 2, type: :string)
@@ -266,7 +266,7 @@ defmodule InternalApi.Repository.ListCollaboratorsRequest do
           repository_id: String.t(),
           page_token: String.t()
         }
-  defstruct [:repository_id, :page_token]
+  defstruct repository_id: "", page_token: ""
 
   field(:repository_id, 1, type: :string)
   field(:page_token, 2, type: :string)
@@ -280,7 +280,7 @@ defmodule InternalApi.Repository.ListCollaboratorsResponse do
           collaborators: [InternalApi.Repository.Collaborator.t()],
           next_page_token: String.t()
         }
-  defstruct [:collaborators, :next_page_token]
+  defstruct collaborators: [], next_page_token: ""
 
   field(:collaborators, 1, repeated: true, type: InternalApi.Repository.Collaborator)
   field(:next_page_token, 2, type: :string)
@@ -295,7 +295,7 @@ defmodule InternalApi.Repository.Collaborator do
           login: String.t(),
           permission: integer
         }
-  defstruct [:id, :login, :permission]
+  defstruct id: "", login: "", permission: 0
 
   field(:id, 1, type: :string)
   field(:login, 2, type: :string)
@@ -324,7 +324,13 @@ defmodule InternalApi.Repository.CreateBuildStatusRequest do
           context: String.t(),
           source_id: String.t()
         }
-  defstruct [:repository_id, :commit_sha, :status, :url, :description, :context, :source_id]
+  defstruct repository_id: "",
+            commit_sha: "",
+            status: 0,
+            url: "",
+            description: "",
+            context: "",
+            source_id: ""
 
   field(:repository_id, 1, type: :string)
   field(:commit_sha, 2, type: :string)
@@ -353,7 +359,7 @@ defmodule InternalApi.Repository.CreateBuildStatusResponse do
           code: integer,
           skipped: boolean
         }
-  defstruct [:code, :skipped]
+  defstruct code: 0, skipped: false
 
   field(:code, 1, type: InternalApi.Repository.CreateBuildStatusResponse.Code, enum: true)
   field(:skipped, 2, type: :bool)
@@ -379,7 +385,7 @@ defmodule InternalApi.Repository.DescribeRequest do
           repository_id: String.t(),
           include_private_ssh_key: boolean
         }
-  defstruct [:repository_id, :include_private_ssh_key]
+  defstruct repository_id: "", include_private_ssh_key: false
 
   field(:repository_id, 1, type: :string)
   field(:include_private_ssh_key, 2, type: :bool)
@@ -393,7 +399,7 @@ defmodule InternalApi.Repository.DescribeResponse do
           repository: InternalApi.Repository.Repository.t(),
           private_ssh_key: String.t()
         }
-  defstruct [:repository, :private_ssh_key]
+  defstruct repository: nil, private_ssh_key: ""
 
   field(:repository, 1, type: InternalApi.Repository.Repository)
   field(:private_ssh_key, 2, type: :string)
@@ -407,7 +413,7 @@ defmodule InternalApi.Repository.DescribeManyRequest do
           repository_ids: [String.t()],
           project_ids: [String.t()]
         }
-  defstruct [:repository_ids, :project_ids]
+  defstruct repository_ids: [], project_ids: []
 
   field(:repository_ids, 1, repeated: true, type: :string)
   field(:project_ids, 2, repeated: true, type: :string)
@@ -420,7 +426,7 @@ defmodule InternalApi.Repository.DescribeManyResponse do
   @type t :: %__MODULE__{
           repositories: [InternalApi.Repository.Repository.t()]
         }
-  defstruct [:repositories]
+  defstruct repositories: []
 
   field(:repositories, 1, repeated: true, type: InternalApi.Repository.Repository)
 end
@@ -432,7 +438,7 @@ defmodule InternalApi.Repository.ListRequest do
   @type t :: %__MODULE__{
           project_id: String.t()
         }
-  defstruct [:project_id]
+  defstruct project_id: ""
 
   field(:project_id, 1, type: :string)
 end
@@ -444,7 +450,7 @@ defmodule InternalApi.Repository.ListResponse do
   @type t :: %__MODULE__{
           repositories: [InternalApi.Repository.Repository.t()]
         }
-  defstruct [:repositories]
+  defstruct repositories: []
 
   field(:repositories, 1, repeated: true, type: InternalApi.Repository.Repository)
 end
@@ -469,22 +475,20 @@ defmodule InternalApi.Repository.Repository do
           default_branch: String.t(),
           connected: boolean
         }
-  defstruct [
-    :id,
-    :name,
-    :owner,
-    :private,
-    :provider,
-    :url,
-    :project_id,
-    :pipeline_file,
-    :integration_type,
-    :commit_status,
-    :whitelist,
-    :hook_id,
-    :default_branch,
-    :connected
-  ]
+  defstruct id: "",
+            name: "",
+            owner: "",
+            private: false,
+            provider: "",
+            url: "",
+            project_id: "",
+            pipeline_file: "",
+            integration_type: 0,
+            commit_status: nil,
+            whitelist: nil,
+            hook_id: "",
+            default_branch: "",
+            connected: false
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -515,7 +519,7 @@ defmodule InternalApi.Repository.RemoteRepository do
           addable: boolean,
           reason: String.t()
         }
-  defstruct [:id, :name, :description, :url, :full_name, :addable, :reason]
+  defstruct id: "", name: "", description: "", url: "", full_name: "", addable: false, reason: ""
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -534,7 +538,7 @@ defmodule InternalApi.Repository.Revision do
           commit_sha: String.t(),
           reference: String.t()
         }
-  defstruct [:commit_sha, :reference]
+  defstruct commit_sha: "", reference: ""
 
   field(:commit_sha, 1, type: :string)
   field(:reference, 2, type: :string)
@@ -549,7 +553,7 @@ defmodule InternalApi.Repository.GetFileRequest do
           commit_sha: String.t(),
           path: String.t()
         }
-  defstruct [:repository_id, :commit_sha, :path]
+  defstruct repository_id: "", commit_sha: "", path: ""
 
   field(:repository_id, 1, type: :string)
   field(:commit_sha, 2, type: :string)
@@ -563,7 +567,7 @@ defmodule InternalApi.Repository.GetFileResponse do
   @type t :: %__MODULE__{
           file: InternalApi.Repository.File.t()
         }
-  defstruct [:file]
+  defstruct file: nil
 
   field(:file, 1, type: InternalApi.Repository.File)
 end
@@ -578,7 +582,7 @@ defmodule InternalApi.Repository.GetFilesRequest do
           selectors: [InternalApi.Repository.GetFilesRequest.Selector.t()],
           include_content: boolean
         }
-  defstruct [:repository_id, :revision, :selectors, :include_content]
+  defstruct repository_id: "", revision: nil, selectors: [], include_content: false
 
   field(:repository_id, 1, type: :string)
   field(:revision, 2, type: InternalApi.Repository.Revision)
@@ -594,7 +598,7 @@ defmodule InternalApi.Repository.GetFilesRequest.Selector do
           glob: String.t(),
           content_regex: String.t()
         }
-  defstruct [:glob, :content_regex]
+  defstruct glob: "", content_regex: ""
 
   field(:glob, 1, type: :string)
   field(:content_regex, 2, type: :string)
@@ -607,7 +611,7 @@ defmodule InternalApi.Repository.GetFilesResponse do
   @type t :: %__MODULE__{
           files: [InternalApi.Repository.File.t()]
         }
-  defstruct [:files]
+  defstruct files: []
 
   field(:files, 1, repeated: true, type: InternalApi.Repository.File)
 end
@@ -620,7 +624,7 @@ defmodule InternalApi.Repository.File do
           path: String.t(),
           content: String.t()
         }
-  defstruct [:path, :content]
+  defstruct path: "", content: ""
 
   field(:path, 1, type: :string)
   field(:content, 2, type: :string)
@@ -636,7 +640,7 @@ defmodule InternalApi.Repository.GetChangedFilePathsRequest do
           repository_id: String.t(),
           comparison_type: integer
         }
-  defstruct [:head_rev, :base_rev, :repository_id, :comparison_type]
+  defstruct head_rev: nil, base_rev: nil, repository_id: "", comparison_type: 0
 
   field(:head_rev, 1, type: InternalApi.Repository.Revision)
   field(:base_rev, 2, type: InternalApi.Repository.Revision)
@@ -663,7 +667,7 @@ defmodule InternalApi.Repository.GetChangedFilePathsResponse do
   @type t :: %__MODULE__{
           changed_file_paths: [String.t()]
         }
-  defstruct [:changed_file_paths]
+  defstruct changed_file_paths: []
 
   field(:changed_file_paths, 1, repeated: true, type: :string)
 end
@@ -675,7 +679,7 @@ defmodule InternalApi.Repository.GetSshKeyRequest do
   @type t :: %__MODULE__{
           repository_id: String.t()
         }
-  defstruct [:repository_id]
+  defstruct repository_id: ""
 
   field(:repository_id, 1, type: :string)
 end
@@ -687,7 +691,7 @@ defmodule InternalApi.Repository.GetSshKeyResponse do
   @type t :: %__MODULE__{
           private_ssh_key: String.t()
         }
-  defstruct [:private_ssh_key]
+  defstruct private_ssh_key: ""
 
   field(:private_ssh_key, 1, type: :string)
 end
@@ -703,7 +707,7 @@ defmodule InternalApi.Repository.CommitRequest do
           commit_message: String.t(),
           changes: [InternalApi.Repository.CommitRequest.Change.t()]
         }
-  defstruct [:repository_id, :user_id, :branch_name, :commit_message, :changes]
+  defstruct repository_id: "", user_id: "", branch_name: "", commit_message: "", changes: []
 
   field(:repository_id, 1, type: :string)
   field(:user_id, 2, type: :string)
@@ -720,7 +724,7 @@ defmodule InternalApi.Repository.CommitRequest.Change do
           action: integer,
           file: InternalApi.Repository.File.t()
         }
-  defstruct [:action, :file]
+  defstruct action: 0, file: nil
 
   field(:action, 1, type: InternalApi.Repository.CommitRequest.Change.Action, enum: true)
   field(:file, 2, type: InternalApi.Repository.File)
@@ -742,7 +746,7 @@ defmodule InternalApi.Repository.CommitResponse do
   @type t :: %__MODULE__{
           revision: InternalApi.Repository.Revision.t()
         }
-  defstruct [:revision]
+  defstruct revision: nil
 
   field(:revision, 1, type: InternalApi.Repository.Revision)
 end
@@ -763,18 +767,16 @@ defmodule InternalApi.Repository.CreateRequest do
           whitelist: InternalApi.Projecthub.Project.Spec.Repository.Whitelist.t(),
           default_branch: String.t()
         }
-  defstruct [
-    :project_id,
-    :user_id,
-    :pipeline_file,
-    :repository_url,
-    :request_id,
-    :only_public,
-    :integration_type,
-    :commit_status,
-    :whitelist,
-    :default_branch
-  ]
+  defstruct project_id: "",
+            user_id: "",
+            pipeline_file: "",
+            repository_url: "",
+            request_id: "",
+            only_public: false,
+            integration_type: 0,
+            commit_status: nil,
+            whitelist: nil,
+            default_branch: ""
 
   field(:project_id, 1, type: :string)
   field(:user_id, 2, type: :string)
@@ -795,7 +797,7 @@ defmodule InternalApi.Repository.CreateResponse do
   @type t :: %__MODULE__{
           repository: InternalApi.Repository.Repository.t()
         }
-  defstruct [:repository]
+  defstruct repository: nil
 
   field(:repository, 1, type: InternalApi.Repository.Repository)
 end
@@ -807,7 +809,7 @@ defmodule InternalApi.Repository.DeleteRequest do
   @type t :: %__MODULE__{
           repository_id: String.t()
         }
-  defstruct [:repository_id]
+  defstruct repository_id: ""
 
   field(:repository_id, 1, type: :string)
 end
@@ -819,7 +821,7 @@ defmodule InternalApi.Repository.DeleteResponse do
   @type t :: %__MODULE__{
           repository: InternalApi.Repository.Repository.t()
         }
-  defstruct [:repository]
+  defstruct repository: nil
 
   field(:repository, 1, type: InternalApi.Repository.Repository)
 end
@@ -837,15 +839,13 @@ defmodule InternalApi.Repository.UpdateRequest do
           whitelist: InternalApi.Projecthub.Project.Spec.Repository.Whitelist.t(),
           default_branch: String.t()
         }
-  defstruct [
-    :repository_id,
-    :url,
-    :pipeline_file,
-    :integration_type,
-    :commit_status,
-    :whitelist,
-    :default_branch
-  ]
+  defstruct repository_id: "",
+            url: "",
+            pipeline_file: "",
+            integration_type: 0,
+            commit_status: nil,
+            whitelist: nil,
+            default_branch: ""
 
   field(:repository_id, 1, type: :string)
   field(:url, 2, type: :string)
@@ -863,7 +863,7 @@ defmodule InternalApi.Repository.UpdateResponse do
   @type t :: %__MODULE__{
           repository: InternalApi.Repository.Repository.t()
         }
-  defstruct [:repository]
+  defstruct repository: nil
 
   field(:repository, 1, type: InternalApi.Repository.Repository)
 end
@@ -877,7 +877,7 @@ defmodule InternalApi.Repository.RemoteRepositoryChanged do
           repository_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:remote_id, :repository_id, :timestamp]
+  defstruct remote_id: "", repository_id: "", timestamp: nil
 
   field(:remote_id, 1, type: :string)
   field(:repository_id, 2, type: :string)
@@ -894,7 +894,7 @@ defmodule InternalApi.Repository.VerifyWebhookSignatureRequest do
           payload: String.t(),
           signature: String.t()
         }
-  defstruct [:organization_id, :repository_id, :payload, :signature]
+  defstruct organization_id: "", repository_id: "", payload: "", signature: ""
 
   field(:organization_id, 1, type: :string)
   field(:repository_id, 2, type: :string)
@@ -909,7 +909,7 @@ defmodule InternalApi.Repository.VerifyWebhookSignatureResponse do
   @type t :: %__MODULE__{
           valid: boolean
         }
-  defstruct [:valid]
+  defstruct valid: false
 
   field(:valid, 1, type: :bool)
 end
@@ -921,7 +921,7 @@ defmodule InternalApi.Repository.ClearExternalDataRequest do
   @type t :: %__MODULE__{
           repository_id: String.t()
         }
-  defstruct [:repository_id]
+  defstruct repository_id: ""
 
   field(:repository_id, 1, type: :string)
 end
@@ -933,7 +933,7 @@ defmodule InternalApi.Repository.ClearExternalDataResponse do
   @type t :: %__MODULE__{
           repository: InternalApi.Repository.Repository.t()
         }
-  defstruct [:repository]
+  defstruct repository: nil
 
   field(:repository, 1, type: InternalApi.Repository.Repository)
 end
@@ -945,7 +945,7 @@ defmodule InternalApi.Repository.RegenerateWebhookSecretRequest do
   @type t :: %__MODULE__{
           repository_id: String.t()
         }
-  defstruct [:repository_id]
+  defstruct repository_id: ""
 
   field(:repository_id, 1, type: :string)
 end
@@ -957,7 +957,7 @@ defmodule InternalApi.Repository.RegenerateWebhookSecretResponse do
   @type t :: %__MODULE__{
           secret: String.t()
         }
-  defstruct [:secret]
+  defstruct secret: ""
 
   field(:secret, 1, type: :string)
 end

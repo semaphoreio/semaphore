@@ -9,7 +9,7 @@ defmodule InternalApi.ServiceAccount.CreateRequest do
           creator_id: String.t()
         }
 
-  defstruct [:org_id, :name, :description, :creator_id]
+  defstruct org_id: "", name: "", description: "", creator_id: ""
   field(:org_id, 1, type: :string)
   field(:name, 2, type: :string)
   field(:description, 3, type: :string)
@@ -25,7 +25,7 @@ defmodule InternalApi.ServiceAccount.CreateResponse do
           api_token: String.t()
         }
 
-  defstruct [:service_account, :api_token]
+  defstruct service_account: nil, api_token: ""
   field(:service_account, 1, type: InternalApi.ServiceAccount.ServiceAccount)
   field(:api_token, 2, type: :string)
 end
@@ -40,7 +40,7 @@ defmodule InternalApi.ServiceAccount.ListRequest do
           page_token: String.t()
         }
 
-  defstruct [:org_id, :page_size, :page_token]
+  defstruct org_id: "", page_size: 0, page_token: ""
   field(:org_id, 1, type: :string)
   field(:page_size, 2, type: :int32)
   field(:page_token, 3, type: :string)
@@ -55,7 +55,7 @@ defmodule InternalApi.ServiceAccount.ListResponse do
           next_page_token: String.t()
         }
 
-  defstruct [:service_accounts, :next_page_token]
+  defstruct service_accounts: [], next_page_token: ""
   field(:service_accounts, 1, repeated: true, type: InternalApi.ServiceAccount.ServiceAccount)
   field(:next_page_token, 2, type: :string)
 end
@@ -69,7 +69,7 @@ defmodule InternalApi.ServiceAccount.DescribeRequest do
           org_id: String.t()
         }
 
-  defstruct [:service_account_id, :org_id]
+  defstruct service_account_id: "", org_id: ""
   field(:service_account_id, 1, type: :string)
   field(:org_id, 2, type: :string)
 end
@@ -82,7 +82,7 @@ defmodule InternalApi.ServiceAccount.DescribeResponse do
           service_account: InternalApi.ServiceAccount.ServiceAccount.t()
         }
 
-  defstruct [:service_account]
+  defstruct service_account: nil
   field(:service_account, 1, type: InternalApi.ServiceAccount.ServiceAccount)
 end
 
@@ -95,7 +95,7 @@ defmodule InternalApi.ServiceAccount.DescribeManyRequest do
           org_id: String.t()
         }
 
-  defstruct [:sa_ids, :org_id]
+  defstruct sa_ids: [], org_id: ""
   field(:sa_ids, 1, repeated: true, type: :string)
   field(:org_id, 2, type: :string)
 end
@@ -108,7 +108,7 @@ defmodule InternalApi.ServiceAccount.DescribeManyResponse do
           service_accounts: [InternalApi.ServiceAccount.ServiceAccount.t()]
         }
 
-  defstruct [:service_accounts]
+  defstruct service_accounts: []
   field(:service_accounts, 1, repeated: true, type: InternalApi.ServiceAccount.ServiceAccount)
 end
 
@@ -123,7 +123,7 @@ defmodule InternalApi.ServiceAccount.UpdateRequest do
           org_id: String.t()
         }
 
-  defstruct [:service_account_id, :name, :description, :org_id]
+  defstruct service_account_id: "", name: "", description: "", org_id: ""
   field(:service_account_id, 1, type: :string)
   field(:name, 2, type: :string)
   field(:description, 3, type: :string)
@@ -138,7 +138,7 @@ defmodule InternalApi.ServiceAccount.UpdateResponse do
           service_account: InternalApi.ServiceAccount.ServiceAccount.t()
         }
 
-  defstruct [:service_account]
+  defstruct service_account: nil
   field(:service_account, 1, type: InternalApi.ServiceAccount.ServiceAccount)
 end
 
@@ -151,7 +151,7 @@ defmodule InternalApi.ServiceAccount.DeactivateRequest do
           org_id: String.t()
         }
 
-  defstruct [:service_account_id, :org_id]
+  defstruct service_account_id: "", org_id: ""
   field(:service_account_id, 1, type: :string)
   field(:org_id, 2, type: :string)
 end
@@ -172,7 +172,7 @@ defmodule InternalApi.ServiceAccount.ReactivateRequest do
           org_id: String.t()
         }
 
-  defstruct [:service_account_id, :org_id]
+  defstruct service_account_id: "", org_id: ""
   field(:service_account_id, 1, type: :string)
   field(:org_id, 2, type: :string)
 end
@@ -193,7 +193,7 @@ defmodule InternalApi.ServiceAccount.DestroyRequest do
           org_id: String.t()
         }
 
-  defstruct [:service_account_id, :org_id]
+  defstruct service_account_id: "", org_id: ""
   field(:service_account_id, 1, type: :string)
   field(:org_id, 2, type: :string)
 end
@@ -215,7 +215,7 @@ defmodule InternalApi.ServiceAccount.RegenerateTokenRequest do
           requester_id: String.t()
         }
 
-  defstruct [:service_account_id, :org_id, :requester_id]
+  defstruct service_account_id: "", org_id: "", requester_id: ""
   field(:service_account_id, 1, type: :string)
   field(:org_id, 2, type: :string)
   field(:requester_id, 3, type: :string)
@@ -229,7 +229,7 @@ defmodule InternalApi.ServiceAccount.RegenerateTokenResponse do
           api_token: String.t()
         }
 
-  defstruct [:api_token]
+  defstruct api_token: ""
   field(:api_token, 1, type: :string)
 end
 
@@ -244,7 +244,7 @@ defmodule InternalApi.ServiceAccount.SetOwnerRequest do
           requester_id: String.t()
         }
 
-  defstruct [:service_account_id, :org_id, :owner_id, :requester_id]
+  defstruct service_account_id: "", org_id: "", owner_id: "", requester_id: ""
   field(:service_account_id, 1, type: :string)
   field(:org_id, 2, type: :string)
   field(:owner_id, 3, type: :string)
@@ -259,7 +259,7 @@ defmodule InternalApi.ServiceAccount.SetOwnerResponse do
           service_account: InternalApi.ServiceAccount.ServiceAccount.t()
         }
 
-  defstruct [:service_account]
+  defstruct service_account: nil
   field(:service_account, 1, type: InternalApi.ServiceAccount.ServiceAccount)
 end
 
@@ -273,7 +273,7 @@ defmodule InternalApi.ServiceAccount.ReleaseOwnerRequest do
           requester_id: String.t()
         }
 
-  defstruct [:service_account_id, :org_id, :requester_id]
+  defstruct service_account_id: "", org_id: "", requester_id: ""
   field(:service_account_id, 1, type: :string)
   field(:org_id, 2, type: :string)
   field(:requester_id, 3, type: :string)
@@ -287,7 +287,7 @@ defmodule InternalApi.ServiceAccount.ReleaseOwnerResponse do
           service_account: InternalApi.ServiceAccount.ServiceAccount.t()
         }
 
-  defstruct [:service_account]
+  defstruct service_account: nil
   field(:service_account, 1, type: InternalApi.ServiceAccount.ServiceAccount)
 end
 
@@ -308,18 +308,16 @@ defmodule InternalApi.ServiceAccount.ServiceAccount do
           owner_active: boolean
         }
 
-  defstruct [
-    :id,
-    :name,
-    :description,
-    :org_id,
-    :creator_id,
-    :created_at,
-    :updated_at,
-    :deactivated,
-    :owner_id,
-    :owner_active
-  ]
+  defstruct id: "",
+            name: "",
+            description: "",
+            org_id: "",
+            creator_id: "",
+            created_at: nil,
+            updated_at: nil,
+            deactivated: false,
+            owner_id: "",
+            owner_active: false
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)

@@ -7,7 +7,7 @@ defmodule InternalApi.RBAC.ListUserPermissionsRequest do
           org_id: String.t(),
           project_id: String.t()
         }
-  defstruct [:user_id, :org_id, :project_id]
+  defstruct user_id: "", org_id: "", project_id: ""
 
   field(:user_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -24,7 +24,7 @@ defmodule InternalApi.RBAC.ListUserPermissionsResponse do
           project_id: String.t(),
           permissions: [String.t()]
         }
-  defstruct [:user_id, :org_id, :project_id, :permissions]
+  defstruct user_id: "", org_id: "", project_id: "", permissions: []
 
   field(:user_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -39,7 +39,7 @@ defmodule InternalApi.RBAC.ListExistingPermissionsRequest do
   @type t :: %__MODULE__{
           scope: integer
         }
-  defstruct [:scope]
+  defstruct scope: 0
 
   field(:scope, 1, type: InternalApi.RBAC.Scope, enum: true)
 end
@@ -51,7 +51,7 @@ defmodule InternalApi.RBAC.ListExistingPermissionsResponse do
   @type t :: %__MODULE__{
           permissions: [InternalApi.RBAC.Permission.t()]
         }
-  defstruct [:permissions]
+  defstruct permissions: []
 
   field(:permissions, 1, repeated: true, type: InternalApi.RBAC.Permission)
 end
@@ -64,7 +64,7 @@ defmodule InternalApi.RBAC.AssignRoleRequest do
           role_assignment: InternalApi.RBAC.RoleAssignment.t(),
           requester_id: String.t()
         }
-  defstruct [:role_assignment, :requester_id]
+  defstruct role_assignment: nil, requester_id: ""
 
   field(:role_assignment, 1, type: InternalApi.RBAC.RoleAssignment)
   field(:requester_id, 2, type: :string)
@@ -85,7 +85,7 @@ defmodule InternalApi.RBAC.RetractRoleRequest do
           role_assignment: InternalApi.RBAC.RoleAssignment.t(),
           requester_id: String.t()
         }
-  defstruct [:role_assignment, :requester_id]
+  defstruct role_assignment: nil, requester_id: ""
 
   field(:role_assignment, 1, type: InternalApi.RBAC.RoleAssignment)
   field(:requester_id, 2, type: :string)
@@ -105,7 +105,7 @@ defmodule InternalApi.RBAC.SubjectsHaveRolesRequest do
   @type t :: %__MODULE__{
           role_assignments: [InternalApi.RBAC.RoleAssignment.t()]
         }
-  defstruct [:role_assignments]
+  defstruct role_assignments: []
 
   field(:role_assignments, 1, repeated: true, type: InternalApi.RBAC.RoleAssignment)
 end
@@ -117,7 +117,7 @@ defmodule InternalApi.RBAC.SubjectsHaveRolesResponse do
   @type t :: %__MODULE__{
           has_roles: [InternalApi.RBAC.SubjectsHaveRolesResponse.HasRole.t()]
         }
-  defstruct [:has_roles]
+  defstruct has_roles: []
 
   field(:has_roles, 1, repeated: true, type: InternalApi.RBAC.SubjectsHaveRolesResponse.HasRole)
 end
@@ -130,7 +130,7 @@ defmodule InternalApi.RBAC.SubjectsHaveRolesResponse.HasRole do
           role_assignment: InternalApi.RBAC.RoleAssignment.t(),
           has_role: boolean
         }
-  defstruct [:role_assignment, :has_role]
+  defstruct role_assignment: nil, has_role: false
 
   field(:role_assignment, 1, type: InternalApi.RBAC.RoleAssignment)
   field(:has_role, 2, type: :bool)
@@ -144,7 +144,7 @@ defmodule InternalApi.RBAC.ListRolesRequest do
           org_id: String.t(),
           scope: integer
         }
-  defstruct [:org_id, :scope]
+  defstruct org_id: "", scope: 0
 
   field(:org_id, 1, type: :string)
   field(:scope, 2, type: InternalApi.RBAC.Scope, enum: true)
@@ -157,7 +157,7 @@ defmodule InternalApi.RBAC.ListRolesResponse do
   @type t :: %__MODULE__{
           roles: [InternalApi.RBAC.Role.t()]
         }
-  defstruct [:roles]
+  defstruct roles: []
 
   field(:roles, 1, repeated: true, type: InternalApi.RBAC.Role)
 end
@@ -170,7 +170,7 @@ defmodule InternalApi.RBAC.DescribeRoleRequest do
           org_id: String.t(),
           role_id: String.t()
         }
-  defstruct [:org_id, :role_id]
+  defstruct org_id: "", role_id: ""
 
   field(:org_id, 1, type: :string)
   field(:role_id, 2, type: :string)
@@ -183,7 +183,7 @@ defmodule InternalApi.RBAC.DescribeRoleResponse do
   @type t :: %__MODULE__{
           role: InternalApi.RBAC.Role.t()
         }
-  defstruct [:role]
+  defstruct role: nil
 
   field(:role, 1, type: InternalApi.RBAC.Role)
 end
@@ -196,7 +196,7 @@ defmodule InternalApi.RBAC.ModifyRoleRequest do
           role: InternalApi.RBAC.Role.t(),
           requester_id: String.t()
         }
-  defstruct [:role, :requester_id]
+  defstruct role: nil, requester_id: ""
 
   field(:role, 1, type: InternalApi.RBAC.Role)
   field(:requester_id, 2, type: :string)
@@ -209,7 +209,7 @@ defmodule InternalApi.RBAC.ModifyRoleResponse do
   @type t :: %__MODULE__{
           role: InternalApi.RBAC.Role.t()
         }
-  defstruct [:role]
+  defstruct role: nil
 
   field(:role, 1, type: InternalApi.RBAC.Role)
 end
@@ -223,7 +223,7 @@ defmodule InternalApi.RBAC.DestroyRoleRequest do
           role_id: String.t(),
           requester_id: String.t()
         }
-  defstruct [:org_id, :role_id, :requester_id]
+  defstruct org_id: "", role_id: "", requester_id: ""
 
   field(:org_id, 1, type: :string)
   field(:role_id, 2, type: :string)
@@ -237,7 +237,7 @@ defmodule InternalApi.RBAC.DestroyRoleResponse do
   @type t :: %__MODULE__{
           role_id: String.t()
         }
-  defstruct [:role_id]
+  defstruct role_id: ""
 
   field(:role_id, 1, type: :string)
 end
@@ -254,7 +254,12 @@ defmodule InternalApi.RBAC.ListMembersRequest do
           member_has_role: String.t(),
           member_type: integer
         }
-  defstruct [:org_id, :project_id, :member_name_contains, :page, :member_has_role, :member_type]
+  defstruct org_id: "",
+            project_id: "",
+            member_name_contains: "",
+            page: nil,
+            member_has_role: "",
+            member_type: 0
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -272,7 +277,7 @@ defmodule InternalApi.RBAC.ListMembersRequest.Page do
           page_no: integer,
           page_size: integer
         }
-  defstruct [:page_no, :page_size]
+  defstruct page_no: 0, page_size: 0
 
   field(:page_no, 1, type: :int32)
   field(:page_size, 2, type: :int32)
@@ -286,7 +291,7 @@ defmodule InternalApi.RBAC.ListMembersResponse do
           members: [InternalApi.RBAC.ListMembersResponse.Member.t()],
           total_pages: integer
         }
-  defstruct [:members, :total_pages]
+  defstruct members: [], total_pages: 0
 
   field(:members, 1, repeated: true, type: InternalApi.RBAC.ListMembersResponse.Member)
   field(:total_pages, 2, type: :int32)
@@ -300,7 +305,7 @@ defmodule InternalApi.RBAC.ListMembersResponse.Member do
           subject: InternalApi.RBAC.Subject.t(),
           subject_role_bindings: [InternalApi.RBAC.SubjectRoleBinding.t()]
         }
-  defstruct [:subject, :subject_role_bindings]
+  defstruct subject: nil, subject_role_bindings: []
 
   field(:subject, 1, type: InternalApi.RBAC.Subject)
   field(:subject_role_bindings, 3, repeated: true, type: InternalApi.RBAC.SubjectRoleBinding)
@@ -313,7 +318,7 @@ defmodule InternalApi.RBAC.CountMembersRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -325,7 +330,7 @@ defmodule InternalApi.RBAC.CountMembersResponse do
   @type t :: %__MODULE__{
           members: integer
         }
-  defstruct [:members]
+  defstruct members: 0
 
   field(:members, 1, type: :int32)
 end
@@ -339,7 +344,7 @@ defmodule InternalApi.RBAC.SubjectRoleBinding do
           source: integer,
           role_assigned_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:role, :source, :role_assigned_at]
+  defstruct role: nil, source: 0, role_assigned_at: nil
 
   field(:role, 1, type: InternalApi.RBAC.Role)
   field(:source, 2, type: InternalApi.RBAC.RoleBindingSource, enum: true)
@@ -353,7 +358,7 @@ defmodule InternalApi.RBAC.ListAccessibleOrgsRequest do
   @type t :: %__MODULE__{
           user_id: String.t()
         }
-  defstruct [:user_id]
+  defstruct user_id: ""
 
   field(:user_id, 1, type: :string)
 end
@@ -365,7 +370,7 @@ defmodule InternalApi.RBAC.ListAccessibleOrgsResponse do
   @type t :: %__MODULE__{
           org_ids: [String.t()]
         }
-  defstruct [:org_ids]
+  defstruct org_ids: []
 
   field(:org_ids, 1, repeated: true, type: :string)
 end
@@ -378,7 +383,7 @@ defmodule InternalApi.RBAC.ListAccessibleProjectsRequest do
           user_id: String.t(),
           org_id: String.t()
         }
-  defstruct [:user_id, :org_id]
+  defstruct user_id: "", org_id: ""
 
   field(:user_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -391,7 +396,7 @@ defmodule InternalApi.RBAC.ListAccessibleProjectsResponse do
   @type t :: %__MODULE__{
           project_ids: [String.t()]
         }
-  defstruct [:project_ids]
+  defstruct project_ids: []
 
   field(:project_ids, 1, repeated: true, type: :string)
 end
@@ -406,7 +411,7 @@ defmodule InternalApi.RBAC.RoleAssignment do
           org_id: String.t(),
           project_id: String.t()
         }
-  defstruct [:role_id, :subject, :org_id, :project_id]
+  defstruct role_id: "", subject: nil, org_id: "", project_id: ""
 
   field(:role_id, 1, type: :string)
   field(:subject, 2, type: InternalApi.RBAC.Subject)
@@ -423,7 +428,7 @@ defmodule InternalApi.RBAC.Subject do
           subject_id: String.t(),
           display_name: String.t()
         }
-  defstruct [:subject_type, :subject_id, :display_name]
+  defstruct subject_type: 0, subject_id: "", display_name: ""
 
   field(:subject_type, 1, type: InternalApi.RBAC.SubjectType, enum: true)
   field(:subject_id, 2, type: :string)
@@ -437,7 +442,7 @@ defmodule InternalApi.RBAC.RefreshCollaboratorsRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -465,18 +470,16 @@ defmodule InternalApi.RBAC.Role do
           maps_to: InternalApi.RBAC.Role.t(),
           readonly: boolean
         }
-  defstruct [
-    :id,
-    :name,
-    :org_id,
-    :scope,
-    :description,
-    :permissions,
-    :rbac_permissions,
-    :inherited_role,
-    :maps_to,
-    :readonly
-  ]
+  defstruct id: "",
+            name: "",
+            org_id: "",
+            scope: 0,
+            description: "",
+            permissions: [],
+            rbac_permissions: [],
+            inherited_role: nil,
+            maps_to: nil,
+            readonly: false
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -500,7 +503,7 @@ defmodule InternalApi.RBAC.Permission do
           description: String.t(),
           scope: integer
         }
-  defstruct [:id, :name, :description, :scope]
+  defstruct id: "", name: "", description: "", scope: 0
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -516,7 +519,7 @@ defmodule InternalApi.RBAC.ListSubjectsRequest do
           org_id: String.t(),
           subject_ids: [String.t()]
         }
-  defstruct [:org_id, :subject_ids]
+  defstruct org_id: "", subject_ids: []
 
   field(:org_id, 1, type: :string)
   field(:subject_ids, 2, repeated: true, type: :string)
@@ -529,7 +532,7 @@ defmodule InternalApi.RBAC.ListSubjectsResponse do
   @type t :: %__MODULE__{
           subjects: [InternalApi.RBAC.Subject.t()]
         }
-  defstruct [:subjects]
+  defstruct subjects: []
 
   field(:subjects, 1, repeated: true, type: InternalApi.RBAC.Subject)
 end

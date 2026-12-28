@@ -6,7 +6,7 @@ defmodule Google.Protobuf.Timestamp do
           seconds: integer,
           nanos: integer
         }
-  defstruct [:seconds, :nanos]
+  defstruct seconds: 0, nanos: 0
 
   field(:seconds, 1, type: :int64)
   field(:nanos, 2, type: :int32)

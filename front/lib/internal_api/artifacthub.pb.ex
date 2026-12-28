@@ -29,13 +29,11 @@ defmodule InternalApi.Artifacthub.RetentionPolicy do
           scheduled_for_cleaning_at: Google.Protobuf.Timestamp.t(),
           last_cleaned_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [
-    :project_level_retention_policies,
-    :workflow_level_retention_policies,
-    :job_level_retention_policies,
-    :scheduled_for_cleaning_at,
-    :last_cleaned_at
-  ]
+  defstruct project_level_retention_policies: [],
+            workflow_level_retention_policies: [],
+            job_level_retention_policies: [],
+            scheduled_for_cleaning_at: nil,
+            last_cleaned_at: nil
 
   field(:project_level_retention_policies, 1,
     repeated: true,
@@ -64,7 +62,7 @@ defmodule InternalApi.Artifacthub.RetentionPolicy.RetentionPolicyRule do
           selector: String.t(),
           age: integer
         }
-  defstruct [:selector, :age]
+  defstruct selector: "", age: 0
 
   field(:selector, 1, type: :string)
   field(:age, 2, type: :int64)
@@ -78,7 +76,7 @@ defmodule InternalApi.Artifacthub.UpdateRetentionPolicyRequest do
           artifact_id: String.t(),
           retention_policy: InternalApi.Artifacthub.RetentionPolicy.t()
         }
-  defstruct [:artifact_id, :retention_policy]
+  defstruct artifact_id: "", retention_policy: nil
 
   field(:artifact_id, 1, type: :string)
   field(:retention_policy, 2, type: InternalApi.Artifacthub.RetentionPolicy)
@@ -91,7 +89,7 @@ defmodule InternalApi.Artifacthub.UpdateRetentionPolicyResponse do
   @type t :: %__MODULE__{
           retention_policy: InternalApi.Artifacthub.RetentionPolicy.t()
         }
-  defstruct [:retention_policy]
+  defstruct retention_policy: nil
 
   field(:retention_policy, 1, type: InternalApi.Artifacthub.RetentionPolicy)
 end
@@ -104,7 +102,7 @@ defmodule InternalApi.Artifacthub.CreateRequest do
           request_token: String.t(),
           retention_policy: InternalApi.Artifacthub.RetentionPolicy.t()
         }
-  defstruct [:request_token, :retention_policy]
+  defstruct request_token: "", retention_policy: nil
 
   field(:request_token, 1, type: :string)
   field(:retention_policy, 2, type: InternalApi.Artifacthub.RetentionPolicy)
@@ -117,7 +115,7 @@ defmodule InternalApi.Artifacthub.CreateResponse do
   @type t :: %__MODULE__{
           artifact: InternalApi.Artifacthub.Artifact.t()
         }
-  defstruct [:artifact]
+  defstruct artifact: nil
 
   field(:artifact, 1, type: InternalApi.Artifacthub.Artifact)
 end
@@ -130,7 +128,7 @@ defmodule InternalApi.Artifacthub.DescribeRequest do
           artifact_id: String.t(),
           include_retention_policy: boolean
         }
-  defstruct [:artifact_id, :include_retention_policy]
+  defstruct artifact_id: "", include_retention_policy: false
 
   field(:artifact_id, 1, type: :string)
   field(:include_retention_policy, 2, type: :bool)
@@ -144,7 +142,7 @@ defmodule InternalApi.Artifacthub.DescribeResponse do
           artifact: InternalApi.Artifacthub.Artifact.t(),
           retention_policy: InternalApi.Artifacthub.RetentionPolicy.t()
         }
-  defstruct [:artifact, :retention_policy]
+  defstruct artifact: nil, retention_policy: nil
 
   field(:artifact, 1, type: InternalApi.Artifacthub.Artifact)
   field(:retention_policy, 2, type: InternalApi.Artifacthub.RetentionPolicy)
@@ -157,7 +155,7 @@ defmodule InternalApi.Artifacthub.DestroyRequest do
   @type t :: %__MODULE__{
           artifact_id: String.t()
         }
-  defstruct [:artifact_id]
+  defstruct artifact_id: ""
 
   field(:artifact_id, 1, type: :string)
 end
@@ -178,7 +176,7 @@ defmodule InternalApi.Artifacthub.ListPathRequest do
           path: String.t(),
           unwrap_directories: boolean
         }
-  defstruct [:artifact_id, :path, :unwrap_directories]
+  defstruct artifact_id: "", path: "", unwrap_directories: false
 
   field(:artifact_id, 1, type: :string)
   field(:path, 2, type: :string)
@@ -192,7 +190,7 @@ defmodule InternalApi.Artifacthub.ListPathResponse do
   @type t :: %__MODULE__{
           items: [InternalApi.Artifacthub.ListItem.t()]
         }
-  defstruct [:items]
+  defstruct items: []
 
   field(:items, 1, repeated: true, type: InternalApi.Artifacthub.ListItem)
 end
@@ -205,7 +203,7 @@ defmodule InternalApi.Artifacthub.DeletePathRequest do
           artifact_id: String.t(),
           path: String.t()
         }
-  defstruct [:artifact_id, :path]
+  defstruct artifact_id: "", path: ""
 
   field(:artifact_id, 1, type: :string)
   field(:path, 2, type: :string)
@@ -241,7 +239,7 @@ defmodule InternalApi.Artifacthub.GetSignedURLRequest do
           path: String.t(),
           method: String.t()
         }
-  defstruct [:artifact_id, :path, :method]
+  defstruct artifact_id: "", path: "", method: ""
 
   field(:artifact_id, 1, type: :string)
   field(:path, 2, type: :string)
@@ -255,7 +253,7 @@ defmodule InternalApi.Artifacthub.GetSignedURLResponse do
   @type t :: %__MODULE__{
           url: String.t()
         }
-  defstruct [:url]
+  defstruct url: ""
 
   field(:url, 1, type: :string)
 end
@@ -267,7 +265,7 @@ defmodule InternalApi.Artifacthub.ListBucketsRequest do
   @type t :: %__MODULE__{
           ids: [String.t()]
         }
-  defstruct [:ids]
+  defstruct ids: []
 
   field(:ids, 1, repeated: true, type: :string)
 end
@@ -279,7 +277,7 @@ defmodule InternalApi.Artifacthub.ListBucketsResponse do
   @type t :: %__MODULE__{
           bucket_names_for_ids: %{String.t() => String.t()}
         }
-  defstruct [:bucket_names_for_ids]
+  defstruct bucket_names_for_ids: %{}
 
   field(:bucket_names_for_ids, 1,
     repeated: true,
@@ -296,7 +294,7 @@ defmodule InternalApi.Artifacthub.ListBucketsResponse.BucketNamesForIdsEntry do
           key: String.t(),
           value: String.t()
         }
-  defstruct [:key, :value]
+  defstruct key: "", value: ""
 
   field(:key, 1, type: :string)
   field(:value, 2, type: :string)
@@ -311,7 +309,7 @@ defmodule InternalApi.Artifacthub.CountArtifactsRequest do
           category_id: String.t(),
           artifact_id: String.t()
         }
-  defstruct [:category, :category_id, :artifact_id]
+  defstruct category: 0, category_id: "", artifact_id: ""
 
   field(:category, 1, type: InternalApi.Artifacthub.CountArtifactsRequest.Category, enum: true)
   field(:category_id, 2, type: :string)
@@ -334,7 +332,7 @@ defmodule InternalApi.Artifacthub.CountArtifactsResponse do
   @type t :: %__MODULE__{
           artifact_count: integer
         }
-  defstruct [:artifact_count]
+  defstruct artifact_count: 0
 
   field(:artifact_count, 5, type: :int32)
 end
@@ -353,7 +351,7 @@ defmodule InternalApi.Artifacthub.CountBucketsResponse do
   @type t :: %__MODULE__{
           bucket_count: integer
         }
-  defstruct [:bucket_count]
+  defstruct bucket_count: 0
 
   field(:bucket_count, 1, type: :int32)
 end
@@ -365,7 +363,7 @@ defmodule InternalApi.Artifacthub.UpdateCORSRequest do
   @type t :: %__MODULE__{
           bucket_name: String.t()
         }
-  defstruct [:bucket_name]
+  defstruct bucket_name: ""
 
   field(:bucket_name, 1, type: :string)
 end
@@ -377,7 +375,7 @@ defmodule InternalApi.Artifacthub.UpdateCORSResponse do
   @type t :: %__MODULE__{
           next_bucket_name: String.t()
         }
-  defstruct [:next_bucket_name]
+  defstruct next_bucket_name: ""
 
   field(:next_bucket_name, 1, type: :string)
 end
@@ -391,7 +389,7 @@ defmodule InternalApi.Artifacthub.ListItem do
           is_directory: boolean,
           size: integer
         }
-  defstruct [:name, :is_directory, :size]
+  defstruct name: "", is_directory: false, size: 0
 
   field(:name, 1, type: :string)
   field(:is_directory, 2, type: :bool)
@@ -407,7 +405,7 @@ defmodule InternalApi.Artifacthub.Artifact do
           bucket_name: String.t(),
           artifact_token: String.t()
         }
-  defstruct [:id, :bucket_name, :artifact_token]
+  defstruct id: "", bucket_name: "", artifact_token: ""
 
   field(:id, 1, type: :string)
   field(:bucket_name, 2, type: :string)
@@ -425,7 +423,7 @@ defmodule InternalApi.Artifacthub.GenerateTokenRequest do
           project_id: String.t(),
           duration: non_neg_integer
         }
-  defstruct [:artifact_id, :job_id, :workflow_id, :project_id, :duration]
+  defstruct artifact_id: "", job_id: "", workflow_id: "", project_id: "", duration: 0
 
   field(:artifact_id, 1, type: :string)
   field(:job_id, 2, type: :string)
@@ -441,7 +439,7 @@ defmodule InternalApi.Artifacthub.GenerateTokenResponse do
   @type t :: %__MODULE__{
           token: String.t()
         }
-  defstruct [:token]
+  defstruct token: ""
 
   field(:token, 1, type: :string)
 end

@@ -7,7 +7,7 @@ defmodule InternalApi.PeriodicScheduler.ApplyRequest do
           organization_id: String.t(),
           yml_definition: String.t()
         }
-  defstruct [:requester_id, :organization_id, :yml_definition]
+  defstruct requester_id: "", organization_id: "", yml_definition: ""
 
   field(:requester_id, 1, type: :string)
   field(:organization_id, 2, type: :string)
@@ -22,7 +22,7 @@ defmodule InternalApi.PeriodicScheduler.ApplyResponse do
           status: InternalApi.Status.t(),
           id: String.t()
         }
-  defstruct [:status, :id]
+  defstruct status: nil, id: ""
 
   field(:status, 1, type: InternalApi.Status)
   field(:id, 2, type: :string)
@@ -49,23 +49,21 @@ defmodule InternalApi.PeriodicScheduler.PersistRequest do
           skip_scheduled_run_notifications: boolean,
           skip_manual_run_notifications: boolean
         }
-  defstruct [
-    :id,
-    :name,
-    :description,
-    :recurring,
-    :state,
-    :organization_id,
-    :project_name,
-    :requester_id,
-    :reference,
-    :pipeline_file,
-    :at,
-    :parameters,
-    :project_id,
-    :skip_scheduled_run_notifications,
-    :skip_manual_run_notifications
-  ]
+  defstruct id: "",
+            name: "",
+            description: "",
+            recurring: false,
+            state: 0,
+            organization_id: "",
+            project_name: "",
+            requester_id: "",
+            reference: "",
+            pipeline_file: "",
+            at: "",
+            parameters: [],
+            project_id: "",
+            skip_scheduled_run_notifications: false,
+            skip_manual_run_notifications: false
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -101,7 +99,7 @@ defmodule InternalApi.PeriodicScheduler.PersistResponse do
           status: InternalApi.Status.t(),
           periodic: InternalApi.PeriodicScheduler.Periodic.t()
         }
-  defstruct [:status, :periodic]
+  defstruct status: nil, periodic: nil
 
   field(:status, 1, type: InternalApi.Status)
   field(:periodic, 2, type: InternalApi.PeriodicScheduler.Periodic)
@@ -115,7 +113,7 @@ defmodule InternalApi.PeriodicScheduler.PauseRequest do
           id: String.t(),
           requester: String.t()
         }
-  defstruct [:id, :requester]
+  defstruct id: "", requester: ""
 
   field(:id, 1, type: :string)
   field(:requester, 2, type: :string)
@@ -128,7 +126,7 @@ defmodule InternalApi.PeriodicScheduler.PauseResponse do
   @type t :: %__MODULE__{
           status: InternalApi.Status.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: InternalApi.Status)
 end
@@ -141,7 +139,7 @@ defmodule InternalApi.PeriodicScheduler.UnpauseRequest do
           id: String.t(),
           requester: String.t()
         }
-  defstruct [:id, :requester]
+  defstruct id: "", requester: ""
 
   field(:id, 1, type: :string)
   field(:requester, 2, type: :string)
@@ -154,7 +152,7 @@ defmodule InternalApi.PeriodicScheduler.UnpauseResponse do
   @type t :: %__MODULE__{
           status: InternalApi.Status.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: InternalApi.Status)
 end
@@ -170,7 +168,7 @@ defmodule InternalApi.PeriodicScheduler.RunNowRequest do
           pipeline_file: String.t(),
           parameter_values: [InternalApi.PeriodicScheduler.ParameterValue.t()]
         }
-  defstruct [:id, :requester, :reference, :pipeline_file, :parameter_values]
+  defstruct id: "", requester: "", reference: "", pipeline_file: "", parameter_values: []
 
   field(:id, 1, type: :string)
   field(:requester, 2, type: :string)
@@ -189,7 +187,7 @@ defmodule InternalApi.PeriodicScheduler.RunNowResponse do
           triggers: [InternalApi.PeriodicScheduler.Trigger.t()],
           trigger: InternalApi.PeriodicScheduler.Trigger.t()
         }
-  defstruct [:status, :periodic, :triggers, :trigger]
+  defstruct status: nil, periodic: nil, triggers: [], trigger: nil
 
   field(:status, 1, type: InternalApi.Status)
   field(:periodic, 2, type: InternalApi.PeriodicScheduler.Periodic)
@@ -204,7 +202,7 @@ defmodule InternalApi.PeriodicScheduler.DescribeRequest do
   @type t :: %__MODULE__{
           id: String.t()
         }
-  defstruct [:id]
+  defstruct id: ""
 
   field(:id, 1, type: :string)
 end
@@ -218,7 +216,7 @@ defmodule InternalApi.PeriodicScheduler.DescribeResponse do
           periodic: InternalApi.PeriodicScheduler.Periodic.t(),
           triggers: [InternalApi.PeriodicScheduler.Trigger.t()]
         }
-  defstruct [:status, :periodic, :triggers]
+  defstruct status: nil, periodic: nil, triggers: []
 
   field(:status, 1, type: InternalApi.Status)
   field(:periodic, 2, type: InternalApi.PeriodicScheduler.Periodic)
@@ -250,27 +248,25 @@ defmodule InternalApi.PeriodicScheduler.Periodic do
           skip_scheduled_run_notifications: boolean,
           skip_manual_run_notifications: boolean
         }
-  defstruct [
-    :id,
-    :name,
-    :project_id,
-    :reference,
-    :at,
-    :pipeline_file,
-    :requester_id,
-    :updated_at,
-    :suspended,
-    :paused,
-    :pause_toggled_by,
-    :pause_toggled_at,
-    :inserted_at,
-    :recurring,
-    :parameters,
-    :description,
-    :organization_id,
-    :skip_scheduled_run_notifications,
-    :skip_manual_run_notifications
-  ]
+  defstruct id: "",
+            name: "",
+            project_id: "",
+            reference: "",
+            at: "",
+            pipeline_file: "",
+            requester_id: "",
+            updated_at: nil,
+            suspended: false,
+            paused: false,
+            pause_toggled_by: "",
+            pause_toggled_at: nil,
+            inserted_at: nil,
+            recurring: false,
+            parameters: [],
+            description: "",
+            organization_id: "",
+            skip_scheduled_run_notifications: false,
+            skip_manual_run_notifications: false
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -306,15 +302,13 @@ defmodule InternalApi.PeriodicScheduler.Periodic.Parameter do
           regex_pattern: String.t(),
           validate_input_format: boolean
         }
-  defstruct [
-    :name,
-    :required,
-    :description,
-    :default_value,
-    :options,
-    :regex_pattern,
-    :validate_input_format
-  ]
+  defstruct name: "",
+            required: false,
+            description: "",
+            default_value: "",
+            options: [],
+            regex_pattern: "",
+            validate_input_format: false
 
   field(:name, 1, type: :string)
   field(:required, 2, type: :bool)
@@ -342,19 +336,17 @@ defmodule InternalApi.PeriodicScheduler.Trigger do
           periodic_id: String.t(),
           parameter_values: [InternalApi.PeriodicScheduler.ParameterValue.t()]
         }
-  defstruct [
-    :triggered_at,
-    :project_id,
-    :reference,
-    :pipeline_file,
-    :scheduling_status,
-    :scheduled_workflow_id,
-    :scheduled_at,
-    :error_description,
-    :run_now_requester_id,
-    :periodic_id,
-    :parameter_values
-  ]
+  defstruct triggered_at: nil,
+            project_id: "",
+            reference: "",
+            pipeline_file: "",
+            scheduling_status: "",
+            scheduled_workflow_id: "",
+            scheduled_at: nil,
+            error_description: "",
+            run_now_requester_id: "",
+            periodic_id: "",
+            parameter_values: []
 
   field(:triggered_at, 1, type: Google.Protobuf.Timestamp)
   field(:project_id, 2, type: :string)
@@ -377,7 +369,7 @@ defmodule InternalApi.PeriodicScheduler.ParameterValue do
           name: String.t(),
           value: String.t()
         }
-  defstruct [:name, :value]
+  defstruct name: "", value: ""
 
   field(:name, 1, type: :string)
   field(:value, 2, type: :string)
@@ -390,7 +382,7 @@ defmodule InternalApi.PeriodicScheduler.LatestTriggersRequest do
   @type t :: %__MODULE__{
           periodic_ids: [String.t()]
         }
-  defstruct [:periodic_ids]
+  defstruct periodic_ids: []
 
   field(:periodic_ids, 1, repeated: true, type: :string)
 end
@@ -403,7 +395,7 @@ defmodule InternalApi.PeriodicScheduler.LatestTriggersResponse do
           status: InternalApi.Status.t(),
           triggers: [InternalApi.PeriodicScheduler.Trigger.t()]
         }
-  defstruct [:status, :triggers]
+  defstruct status: nil, triggers: []
 
   field(:status, 1, type: InternalApi.Status)
   field(:triggers, 2, repeated: true, type: InternalApi.PeriodicScheduler.Trigger)
@@ -419,7 +411,7 @@ defmodule InternalApi.PeriodicScheduler.HistoryRequest do
           cursor_value: non_neg_integer,
           filters: InternalApi.PeriodicScheduler.HistoryRequest.Filters.t()
         }
-  defstruct [:periodic_id, :cursor_type, :cursor_value, :filters]
+  defstruct periodic_id: "", cursor_type: 0, cursor_value: 0, filters: nil
 
   field(:periodic_id, 1, type: :string)
 
@@ -438,7 +430,7 @@ defmodule InternalApi.PeriodicScheduler.HistoryRequest.Filters do
           pipeline_file: String.t(),
           triggered_by: String.t()
         }
-  defstruct [:branch_name, :pipeline_file, :triggered_by]
+  defstruct branch_name: "", pipeline_file: "", triggered_by: ""
 
   field(:branch_name, 1, type: :string)
   field(:pipeline_file, 2, type: :string)
@@ -464,7 +456,7 @@ defmodule InternalApi.PeriodicScheduler.HistoryResponse do
           cursor_before: non_neg_integer,
           cursor_after: non_neg_integer
         }
-  defstruct [:status, :triggers, :cursor_before, :cursor_after]
+  defstruct status: nil, triggers: [], cursor_before: 0, cursor_after: 0
 
   field(:status, 1, type: InternalApi.Status)
   field(:triggers, 2, repeated: true, type: InternalApi.PeriodicScheduler.Trigger)
@@ -485,7 +477,13 @@ defmodule InternalApi.PeriodicScheduler.ListRequest do
           order: integer,
           query: String.t()
         }
-  defstruct [:organization_id, :project_id, :requester_id, :page, :page_size, :order, :query]
+  defstruct organization_id: "",
+            project_id: "",
+            requester_id: "",
+            page: 0,
+            page_size: 0,
+            order: 0,
+            query: ""
 
   field(:organization_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -508,7 +506,12 @@ defmodule InternalApi.PeriodicScheduler.ListResponse do
           total_entries: integer,
           total_pages: integer
         }
-  defstruct [:status, :periodics, :page_number, :page_size, :total_entries, :total_pages]
+  defstruct status: nil,
+            periodics: [],
+            page_number: 0,
+            page_size: 0,
+            total_entries: 0,
+            total_pages: 0
 
   field(:status, 1, type: InternalApi.Status)
   field(:periodics, 2, repeated: true, type: InternalApi.PeriodicScheduler.Periodic)
@@ -531,7 +534,13 @@ defmodule InternalApi.PeriodicScheduler.ListKeysetRequest do
           order: integer,
           query: String.t()
         }
-  defstruct [:organization_id, :project_id, :page_token, :page_size, :direction, :order, :query]
+  defstruct organization_id: "",
+            project_id: "",
+            page_token: "",
+            page_size: 0,
+            direction: 0,
+            order: 0,
+            query: ""
 
   field(:organization_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -563,7 +572,7 @@ defmodule InternalApi.PeriodicScheduler.ListKeysetResponse do
           prev_page_token: String.t(),
           page_size: integer
         }
-  defstruct [:status, :periodics, :next_page_token, :prev_page_token, :page_size]
+  defstruct status: nil, periodics: [], next_page_token: "", prev_page_token: "", page_size: 0
 
   field(:status, 1, type: InternalApi.Status)
   field(:periodics, 2, repeated: true, type: InternalApi.PeriodicScheduler.Periodic)
@@ -580,7 +589,7 @@ defmodule InternalApi.PeriodicScheduler.DeleteRequest do
           id: String.t(),
           requester: String.t()
         }
-  defstruct [:id, :requester]
+  defstruct id: "", requester: ""
 
   field(:id, 1, type: :string)
   field(:requester, 4, type: :string)
@@ -593,7 +602,7 @@ defmodule InternalApi.PeriodicScheduler.DeleteResponse do
   @type t :: %__MODULE__{
           status: InternalApi.Status.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: InternalApi.Status)
 end
@@ -607,7 +616,7 @@ defmodule InternalApi.PeriodicScheduler.GetProjectIdRequest do
           project_name: String.t(),
           organization_id: String.t()
         }
-  defstruct [:periodic_id, :project_name, :organization_id]
+  defstruct periodic_id: "", project_name: "", organization_id: ""
 
   field(:periodic_id, 1, type: :string)
   field(:project_name, 2, type: :string)
@@ -622,7 +631,7 @@ defmodule InternalApi.PeriodicScheduler.GetProjectIdResponse do
           status: InternalApi.Status.t(),
           project_id: String.t()
         }
-  defstruct [:status, :project_id]
+  defstruct status: nil, project_id: ""
 
   field(:status, 1, type: InternalApi.Status)
   field(:project_id, 2, type: :string)
@@ -642,7 +651,7 @@ defmodule InternalApi.PeriodicScheduler.VersionResponse do
   @type t :: %__MODULE__{
           version: String.t()
         }
-  defstruct [:version]
+  defstruct version: ""
 
   field(:version, 1, type: :string)
 end
@@ -659,7 +668,7 @@ defmodule InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest do
             InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest.PeriodicDefinition.t()
           ]
         }
-  defstruct [:organization_id, :project_id, :requester_id, :periodics]
+  defstruct organization_id: "", project_id: "", requester_id: "", periodics: []
 
   field(:organization_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -688,19 +697,17 @@ defmodule InternalApi.PeriodicScheduler.BulkUpsertAndPruneRequest.PeriodicDefini
           skip_scheduled_run_notifications: boolean,
           skip_manual_run_notifications: boolean
         }
-  defstruct [
-    :id,
-    :name,
-    :description,
-    :recurring,
-    :reference,
-    :at,
-    :pipeline_file,
-    :parameters,
-    :state,
-    :skip_scheduled_run_notifications,
-    :skip_manual_run_notifications
-  ]
+  defstruct id: "",
+            name: "",
+            description: "",
+            recurring: false,
+            reference: "",
+            at: "",
+            pipeline_file: "",
+            parameters: [],
+            state: 0,
+            skip_scheduled_run_notifications: false,
+            skip_manual_run_notifications: false
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -724,7 +731,7 @@ defmodule InternalApi.PeriodicScheduler.BulkUpsertAndPruneResponse do
           upserted: [InternalApi.PeriodicScheduler.Periodic.t()],
           deleted_ids: [String.t()]
         }
-  defstruct [:status, :upserted, :deleted_ids]
+  defstruct status: nil, upserted: [], deleted_ids: []
 
   field(:status, 1, type: InternalApi.Status)
   field(:upserted, 2, repeated: true, type: InternalApi.PeriodicScheduler.Periodic)

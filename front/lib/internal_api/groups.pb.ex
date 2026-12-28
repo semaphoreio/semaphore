@@ -7,7 +7,7 @@ defmodule InternalApi.Groups.ListGroupsRequest do
           group_id: String.t(),
           page: InternalApi.Groups.ListGroupsRequest.Page.t()
         }
-  defstruct [:org_id, :group_id, :page]
+  defstruct org_id: "", group_id: "", page: nil
 
   field(:org_id, 1, type: :string)
   field(:group_id, 2, type: :string)
@@ -22,7 +22,7 @@ defmodule InternalApi.Groups.ListGroupsRequest.Page do
           page_no: integer,
           page_size: integer
         }
-  defstruct [:page_no, :page_size]
+  defstruct page_no: 0, page_size: 0
 
   field(:page_no, 1, type: :int32)
   field(:page_size, 2, type: :int32)
@@ -36,7 +36,7 @@ defmodule InternalApi.Groups.ListGroupsResponse do
           groups: [InternalApi.Groups.Group.t()],
           total_pages: integer
         }
-  defstruct [:groups, :total_pages]
+  defstruct groups: [], total_pages: 0
 
   field(:groups, 1, repeated: true, type: InternalApi.Groups.Group)
   field(:total_pages, 2, type: :int32)
@@ -51,7 +51,7 @@ defmodule InternalApi.Groups.CreateGroupRequest do
           org_id: String.t(),
           requester_id: String.t()
         }
-  defstruct [:group, :org_id, :requester_id]
+  defstruct group: nil, org_id: "", requester_id: ""
 
   field(:group, 1, type: InternalApi.Groups.Group)
   field(:org_id, 2, type: :string)
@@ -65,7 +65,7 @@ defmodule InternalApi.Groups.CreateGroupResponse do
   @type t :: %__MODULE__{
           group: InternalApi.Groups.Group.t()
         }
-  defstruct [:group]
+  defstruct group: nil
 
   field(:group, 1, type: InternalApi.Groups.Group)
 end
@@ -78,7 +78,7 @@ defmodule InternalApi.Groups.DestroyGroupRequest do
           group_id: String.t(),
           requester_id: String.t()
         }
-  defstruct [:group_id, :requester_id]
+  defstruct group_id: "", requester_id: ""
 
   field(:group_id, 1, type: :string)
   field(:requester_id, 2, type: :string)
@@ -102,7 +102,7 @@ defmodule InternalApi.Groups.ModifyGroupRequest do
           members_to_add: [String.t()],
           members_to_remove: [String.t()]
         }
-  defstruct [:group, :org_id, :requester_id, :members_to_add, :members_to_remove]
+  defstruct group: nil, org_id: "", requester_id: "", members_to_add: [], members_to_remove: []
 
   field(:group, 1, type: InternalApi.Groups.Group)
   field(:org_id, 2, type: :string)
@@ -118,7 +118,7 @@ defmodule InternalApi.Groups.ModifyGroupResponse do
   @type t :: %__MODULE__{
           group: InternalApi.Groups.Group.t()
         }
-  defstruct [:group]
+  defstruct group: nil
 
   field(:group, 1, type: InternalApi.Groups.Group)
 end
@@ -133,7 +133,7 @@ defmodule InternalApi.Groups.Group do
           description: String.t(),
           member_ids: [String.t()]
         }
-  defstruct [:id, :name, :description, :member_ids]
+  defstruct id: "", name: "", description: "", member_ids: []
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)

@@ -5,7 +5,7 @@ defmodule InternalApi.Feature.ListOrganizationFeaturesRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -17,7 +17,7 @@ defmodule InternalApi.Feature.ListOrganizationFeaturesResponse do
   @type t :: %__MODULE__{
           organization_features: [InternalApi.Feature.OrganizationFeature.t()]
         }
-  defstruct [:organization_features]
+  defstruct organization_features: []
 
   field(:organization_features, 1, repeated: true, type: InternalApi.Feature.OrganizationFeature)
 end
@@ -34,7 +34,12 @@ defmodule InternalApi.Feature.OrganizationFeature do
           created_at: Google.Protobuf.Timestamp.t(),
           updated_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:feature, :availability, :project_ids, :requester_id, :created_at, :updated_at]
+  defstruct feature: nil,
+            availability: nil,
+            project_ids: [],
+            requester_id: "",
+            created_at: nil,
+            updated_at: nil
 
   field(:feature, 1, type: InternalApi.Feature.Feature)
   field(:availability, 2, type: InternalApi.Feature.Availability)
@@ -58,7 +63,7 @@ defmodule InternalApi.Feature.ListFeaturesResponse do
   @type t :: %__MODULE__{
           features: [InternalApi.Feature.Feature.t()]
         }
-  defstruct [:features]
+  defstruct features: []
 
   field(:features, 1, repeated: true, type: InternalApi.Feature.Feature)
 end
@@ -73,7 +78,7 @@ defmodule InternalApi.Feature.Feature do
           name: String.t(),
           description: String.t()
         }
-  defstruct [:type, :availability, :name, :description]
+  defstruct type: "", availability: nil, name: "", description: ""
 
   field(:type, 1, type: :string)
   field(:availability, 2, type: InternalApi.Feature.Availability)
@@ -88,7 +93,7 @@ defmodule InternalApi.Feature.ListOrganizationMachinesRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -101,7 +106,7 @@ defmodule InternalApi.Feature.ListOrganizationMachinesResponse do
           organization_machines: [InternalApi.Feature.OrganizationMachine.t()],
           default_type: String.t()
         }
-  defstruct [:organization_machines, :default_type]
+  defstruct organization_machines: [], default_type: ""
 
   field(:organization_machines, 1, repeated: true, type: InternalApi.Feature.OrganizationMachine)
   field(:default_type, 2, type: :string)
@@ -118,7 +123,7 @@ defmodule InternalApi.Feature.OrganizationMachine do
           created_at: Google.Protobuf.Timestamp.t(),
           updated_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:machine, :availability, :requester_id, :created_at, :updated_at]
+  defstruct machine: nil, availability: nil, requester_id: "", created_at: nil, updated_at: nil
 
   field(:machine, 1, type: InternalApi.Feature.Machine)
   field(:availability, 2, type: InternalApi.Feature.Availability)
@@ -141,7 +146,7 @@ defmodule InternalApi.Feature.ListMachinesResponse do
   @type t :: %__MODULE__{
           machines: [InternalApi.Feature.Machine.t()]
         }
-  defstruct [:machines]
+  defstruct machines: []
 
   field(:machines, 1, repeated: true, type: InternalApi.Feature.Machine)
 end
@@ -160,7 +165,14 @@ defmodule InternalApi.Feature.Machine do
           default_os_image: String.t(),
           os_images: [String.t()]
         }
-  defstruct [:type, :availability, :platform, :vcpu, :ram, :disk, :default_os_image, :os_images]
+  defstruct type: "",
+            availability: nil,
+            platform: 0,
+            vcpu: "",
+            ram: "",
+            disk: "",
+            default_os_image: "",
+            os_images: []
 
   field(:type, 1, type: :string)
   field(:availability, 2, type: InternalApi.Feature.Availability)
@@ -188,7 +200,7 @@ defmodule InternalApi.Feature.Availability do
           state: integer,
           quantity: non_neg_integer
         }
-  defstruct [:state, :quantity]
+  defstruct state: 0, quantity: 0
 
   field(:state, 1, type: InternalApi.Feature.Availability.State, enum: true)
   field(:quantity, 2, type: :uint32)
@@ -217,7 +229,7 @@ defmodule InternalApi.Feature.OrganizationMachinesChanged do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -236,7 +248,7 @@ defmodule InternalApi.Feature.OrganizationFeaturesChanged do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end

@@ -9,7 +9,7 @@ defmodule InternalApi.Dashboardhub.RequestMeta do
           org_id: String.t(),
           user_id: String.t()
         }
-  defstruct [:api_version, :kind, :req_id, :org_id, :user_id]
+  defstruct api_version: "", kind: "", req_id: "", org_id: "", user_id: ""
 
   field(:api_version, 1, type: :string)
   field(:kind, 2, type: :string)
@@ -26,7 +26,7 @@ defmodule InternalApi.Dashboardhub.Dashboard do
           metadata: InternalApi.Dashboardhub.Dashboard.Metadata.t(),
           spec: InternalApi.Dashboardhub.Dashboard.Spec.t()
         }
-  defstruct [:metadata, :spec]
+  defstruct metadata: nil, spec: nil
 
   field(:metadata, 1, type: InternalApi.Dashboardhub.Dashboard.Metadata)
   field(:spec, 2, type: InternalApi.Dashboardhub.Dashboard.Spec)
@@ -44,7 +44,7 @@ defmodule InternalApi.Dashboardhub.Dashboard.Metadata do
           update_time: integer,
           org_id: String.t()
         }
-  defstruct [:name, :id, :title, :create_time, :update_time, :org_id]
+  defstruct name: "", id: "", title: "", create_time: 0, update_time: 0, org_id: ""
 
   field(:name, 1, type: :string)
   field(:id, 2, type: :string)
@@ -61,7 +61,7 @@ defmodule InternalApi.Dashboardhub.Dashboard.Spec do
   @type t :: %__MODULE__{
           widgets: [InternalApi.Dashboardhub.Dashboard.Spec.Widget.t()]
         }
-  defstruct [:widgets]
+  defstruct widgets: []
 
   field(:widgets, 2, repeated: true, type: InternalApi.Dashboardhub.Dashboard.Spec.Widget)
 end
@@ -75,7 +75,7 @@ defmodule InternalApi.Dashboardhub.Dashboard.Spec.Widget do
           type: String.t(),
           filters: %{String.t() => String.t()}
         }
-  defstruct [:name, :type, :filters]
+  defstruct name: "", type: "", filters: %{}
 
   field(:name, 1, type: :string)
   field(:type, 2, type: :string)
@@ -95,7 +95,7 @@ defmodule InternalApi.Dashboardhub.Dashboard.Spec.Widget.FiltersEntry do
           key: String.t(),
           value: String.t()
         }
-  defstruct [:key, :value]
+  defstruct key: "", value: ""
 
   field(:key, 1, type: :string)
   field(:value, 2, type: :string)
@@ -110,7 +110,7 @@ defmodule InternalApi.Dashboardhub.ListRequest do
           page_size: integer,
           page_token: String.t()
         }
-  defstruct [:metadata, :page_size, :page_token]
+  defstruct metadata: nil, page_size: 0, page_token: ""
 
   field(:metadata, 1, type: InternalApi.Dashboardhub.RequestMeta)
   field(:page_size, 2, type: :int32)
@@ -126,7 +126,7 @@ defmodule InternalApi.Dashboardhub.ListResponse do
           next_page_token: String.t(),
           page_size: integer
         }
-  defstruct [:dashboards, :next_page_token, :page_size]
+  defstruct dashboards: [], next_page_token: "", page_size: 0
 
   field(:dashboards, 1, repeated: true, type: InternalApi.Dashboardhub.Dashboard)
   field(:next_page_token, 2, type: :string)
@@ -141,7 +141,7 @@ defmodule InternalApi.Dashboardhub.CreateRequest do
           metadata: InternalApi.Dashboardhub.RequestMeta.t(),
           dashboard: InternalApi.Dashboardhub.Dashboard.t()
         }
-  defstruct [:metadata, :dashboard]
+  defstruct metadata: nil, dashboard: nil
 
   field(:metadata, 1, type: InternalApi.Dashboardhub.RequestMeta)
   field(:dashboard, 2, type: InternalApi.Dashboardhub.Dashboard)
@@ -154,7 +154,7 @@ defmodule InternalApi.Dashboardhub.CreateResponse do
   @type t :: %__MODULE__{
           dashboard: InternalApi.Dashboardhub.Dashboard.t()
         }
-  defstruct [:dashboard]
+  defstruct dashboard: nil
 
   field(:dashboard, 1, type: InternalApi.Dashboardhub.Dashboard)
 end
@@ -167,7 +167,7 @@ defmodule InternalApi.Dashboardhub.DescribeRequest do
           metadata: InternalApi.Dashboardhub.RequestMeta.t(),
           id_or_name: String.t()
         }
-  defstruct [:metadata, :id_or_name]
+  defstruct metadata: nil, id_or_name: ""
 
   field(:metadata, 1, type: InternalApi.Dashboardhub.RequestMeta)
   field(:id_or_name, 2, type: :string)
@@ -180,7 +180,7 @@ defmodule InternalApi.Dashboardhub.DescribeResponse do
   @type t :: %__MODULE__{
           dashboard: InternalApi.Dashboardhub.Dashboard.t()
         }
-  defstruct [:dashboard]
+  defstruct dashboard: nil
 
   field(:dashboard, 1, type: InternalApi.Dashboardhub.Dashboard)
 end
@@ -194,7 +194,7 @@ defmodule InternalApi.Dashboardhub.UpdateRequest do
           id_or_name: String.t(),
           dashboard: InternalApi.Dashboardhub.Dashboard.t()
         }
-  defstruct [:metadata, :id_or_name, :dashboard]
+  defstruct metadata: nil, id_or_name: "", dashboard: nil
 
   field(:metadata, 1, type: InternalApi.Dashboardhub.RequestMeta)
   field(:id_or_name, 2, type: :string)
@@ -208,7 +208,7 @@ defmodule InternalApi.Dashboardhub.UpdateResponse do
   @type t :: %__MODULE__{
           dashboard: InternalApi.Dashboardhub.Dashboard.t()
         }
-  defstruct [:dashboard]
+  defstruct dashboard: nil
 
   field(:dashboard, 1, type: InternalApi.Dashboardhub.Dashboard)
 end
@@ -221,7 +221,7 @@ defmodule InternalApi.Dashboardhub.DestroyRequest do
           metadata: InternalApi.Dashboardhub.RequestMeta.t(),
           id_or_name: String.t()
         }
-  defstruct [:metadata, :id_or_name]
+  defstruct metadata: nil, id_or_name: ""
 
   field(:metadata, 1, type: InternalApi.Dashboardhub.RequestMeta)
   field(:id_or_name, 2, type: :string)
@@ -234,7 +234,7 @@ defmodule InternalApi.Dashboardhub.DestroyResponse do
   @type t :: %__MODULE__{
           id: String.t()
         }
-  defstruct [:id]
+  defstruct id: ""
 
   field(:id, 1, type: :string)
 end
@@ -248,7 +248,7 @@ defmodule InternalApi.Dashboardhub.DashboardEvent do
           org_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:dashboard_id, :org_id, :timestamp]
+  defstruct dashboard_id: "", org_id: "", timestamp: nil
 
   field(:dashboard_id, 1, type: :string)
   field(:org_id, 2, type: :string)

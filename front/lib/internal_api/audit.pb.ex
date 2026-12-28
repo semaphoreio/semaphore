@@ -6,7 +6,7 @@ defmodule InternalApi.Audit.ListRequest do
           org_id: String.t(),
           all_events_in_operation: boolean
         }
-  defstruct [:org_id, :all_events_in_operation]
+  defstruct org_id: "", all_events_in_operation: false
 
   field(:org_id, 1, type: :string)
   field(:all_events_in_operation, 2, type: :bool)
@@ -19,7 +19,7 @@ defmodule InternalApi.Audit.ListResponse do
   @type t :: %__MODULE__{
           events: [InternalApi.Audit.Event.t()]
         }
-  defstruct [:events]
+  defstruct events: []
 
   field(:events, 1, repeated: true, type: InternalApi.Audit.Event)
 end
@@ -36,7 +36,12 @@ defmodule InternalApi.Audit.PaginatedListRequest do
           from_timestamp: Google.Protobuf.Timestamp.t(),
           to_timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :page_size, :page_token, :direction, :from_timestamp, :to_timestamp]
+  defstruct org_id: "",
+            page_size: 0,
+            page_token: "",
+            direction: 0,
+            from_timestamp: nil,
+            to_timestamp: nil
 
   field(:org_id, 1, type: :string)
   field(:page_size, 2, type: :int32)
@@ -63,7 +68,7 @@ defmodule InternalApi.Audit.PaginatedListResponse do
           next_page_token: String.t(),
           previous_page_token: String.t()
         }
-  defstruct [:events, :next_page_token, :previous_page_token]
+  defstruct events: [], next_page_token: "", previous_page_token: ""
 
   field(:events, 1, repeated: true, type: InternalApi.Audit.Event)
   field(:next_page_token, 2, type: :string)
@@ -80,7 +85,7 @@ defmodule InternalApi.Audit.ListStreamLogsRequest do
           page_token: String.t(),
           direction: integer
         }
-  defstruct [:org_id, :page_size, :page_token, :direction]
+  defstruct org_id: "", page_size: 0, page_token: "", direction: 0
 
   field(:org_id, 1, type: :string)
   field(:page_size, 2, type: :int32)
@@ -105,7 +110,7 @@ defmodule InternalApi.Audit.ListStreamLogsResponse do
           next_page_token: String.t(),
           previous_page_token: String.t()
         }
-  defstruct [:stream_logs, :next_page_token, :previous_page_token]
+  defstruct stream_logs: [], next_page_token: "", previous_page_token: ""
 
   field(:stream_logs, 1, repeated: true, type: InternalApi.Audit.StreamLog)
   field(:next_page_token, 2, type: :string)
@@ -124,14 +129,12 @@ defmodule InternalApi.Audit.StreamLog do
           first_event_timestamp: Google.Protobuf.Timestamp.t(),
           last_event_timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [
-    :timestamp,
-    :error_message,
-    :file_size,
-    :file_name,
-    :first_event_timestamp,
-    :last_event_timestamp
-  ]
+  defstruct timestamp: nil,
+            error_message: "",
+            file_size: 0,
+            file_name: "",
+            first_event_timestamp: nil,
+            last_event_timestamp: nil
 
   field(:timestamp, 1, type: Google.Protobuf.Timestamp)
   field(:error_message, 2, type: :string)
@@ -151,7 +154,7 @@ defmodule InternalApi.Audit.Stream do
           status: integer,
           s3_config: InternalApi.Audit.S3StreamConfig.t()
         }
-  defstruct [:org_id, :provider, :status, :s3_config]
+  defstruct org_id: "", provider: 0, status: 0, s3_config: nil
 
   field(:org_id, 1, type: :string)
   field(:provider, 2, type: InternalApi.Audit.StreamProvider, enum: true)
@@ -170,7 +173,11 @@ defmodule InternalApi.Audit.EditMeta do
           updated_by: String.t(),
           activity_toggled_by: String.t()
         }
-  defstruct [:created_at, :updated_at, :activity_toggled_at, :updated_by, :activity_toggled_by]
+  defstruct created_at: nil,
+            updated_at: nil,
+            activity_toggled_at: nil,
+            updated_by: "",
+            activity_toggled_by: ""
 
   field(:created_at, 1, type: Google.Protobuf.Timestamp)
   field(:updated_at, 2, type: Google.Protobuf.Timestamp)
@@ -191,7 +198,7 @@ defmodule InternalApi.Audit.S3StreamConfig do
           region: String.t(),
           type: integer
         }
-  defstruct [:bucket, :key_id, :key_secret, :host, :region, :type]
+  defstruct bucket: "", key_id: "", key_secret: "", host: "", region: "", type: 0
 
   field(:bucket, 1, type: :string)
   field(:key_id, 2, type: :string)
@@ -216,7 +223,7 @@ defmodule InternalApi.Audit.TestStreamRequest do
   @type t :: %__MODULE__{
           stream: InternalApi.Audit.Stream.t()
         }
-  defstruct [:stream]
+  defstruct stream: nil
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
 end
@@ -229,7 +236,7 @@ defmodule InternalApi.Audit.TestStreamResponse do
           success: boolean,
           message: String.t()
         }
-  defstruct [:success, :message]
+  defstruct success: false, message: ""
 
   field(:success, 1, type: :bool)
   field(:message, 2, type: :string)
@@ -243,7 +250,7 @@ defmodule InternalApi.Audit.CreateStreamRequest do
           stream: InternalApi.Audit.Stream.t(),
           user_id: String.t()
         }
-  defstruct [:stream, :user_id]
+  defstruct stream: nil, user_id: ""
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
   field(:user_id, 2, type: :string)
@@ -257,7 +264,7 @@ defmodule InternalApi.Audit.CreateStreamResponse do
           stream: InternalApi.Audit.Stream.t(),
           meta: InternalApi.Audit.EditMeta.t()
         }
-  defstruct [:stream, :meta]
+  defstruct stream: nil, meta: nil
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
   field(:meta, 2, type: InternalApi.Audit.EditMeta)
@@ -270,7 +277,7 @@ defmodule InternalApi.Audit.DescribeStreamRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -283,7 +290,7 @@ defmodule InternalApi.Audit.DescribeStreamResponse do
           stream: InternalApi.Audit.Stream.t(),
           meta: InternalApi.Audit.EditMeta.t()
         }
-  defstruct [:stream, :meta]
+  defstruct stream: nil, meta: nil
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
   field(:meta, 2, type: InternalApi.Audit.EditMeta)
@@ -297,7 +304,7 @@ defmodule InternalApi.Audit.UpdateStreamRequest do
           stream: InternalApi.Audit.Stream.t(),
           user_id: String.t()
         }
-  defstruct [:stream, :user_id]
+  defstruct stream: nil, user_id: ""
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
   field(:user_id, 2, type: :string)
@@ -311,7 +318,7 @@ defmodule InternalApi.Audit.UpdateStreamResponse do
           stream: InternalApi.Audit.Stream.t(),
           meta: InternalApi.Audit.EditMeta.t()
         }
-  defstruct [:stream, :meta]
+  defstruct stream: nil, meta: nil
 
   field(:stream, 1, type: InternalApi.Audit.Stream)
   field(:meta, 2, type: InternalApi.Audit.EditMeta)
@@ -324,7 +331,7 @@ defmodule InternalApi.Audit.DestroyStreamRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -338,7 +345,7 @@ defmodule InternalApi.Audit.SetStreamStateRequest do
           status: integer,
           user_id: String.t()
         }
-  defstruct [:org_id, :status, :user_id]
+  defstruct org_id: "", status: 0, user_id: ""
 
   field(:org_id, 1, type: :string)
   field(:status, 2, type: InternalApi.Audit.StreamStatus, enum: true)
@@ -364,21 +371,19 @@ defmodule InternalApi.Audit.Event do
           resource_name: String.t(),
           medium: integer
         }
-  defstruct [
-    :resource,
-    :operation,
-    :user_id,
-    :org_id,
-    :ip_address,
-    :username,
-    :description,
-    :metadata,
-    :timestamp,
-    :operation_id,
-    :resource_id,
-    :resource_name,
-    :medium
-  ]
+  defstruct resource: 0,
+            operation: 0,
+            user_id: "",
+            org_id: "",
+            ip_address: "",
+            username: "",
+            description: "",
+            metadata: "",
+            timestamp: nil,
+            operation_id: "",
+            resource_id: "",
+            resource_name: "",
+            medium: 0
 
   field(:resource, 1, type: InternalApi.Audit.Event.Resource, enum: true)
   field(:operation, 2, type: InternalApi.Audit.Event.Operation, enum: true)

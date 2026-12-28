@@ -9,7 +9,7 @@ defmodule InternalApi.Projecthub.RequestMeta do
           org_id: String.t(),
           user_id: String.t()
         }
-  defstruct [:api_version, :kind, :req_id, :org_id, :user_id]
+  defstruct api_version: "", kind: "", req_id: "", org_id: "", user_id: ""
 
   field(:api_version, 1, type: :string)
   field(:kind, 2, type: :string)
@@ -30,7 +30,7 @@ defmodule InternalApi.Projecthub.ResponseMeta do
           user_id: String.t(),
           status: InternalApi.Projecthub.ResponseMeta.Status.t()
         }
-  defstruct [:api_version, :kind, :req_id, :org_id, :user_id, :status]
+  defstruct api_version: "", kind: "", req_id: "", org_id: "", user_id: "", status: nil
 
   field(:api_version, 1, type: :string)
   field(:kind, 2, type: :string)
@@ -48,7 +48,7 @@ defmodule InternalApi.Projecthub.ResponseMeta.Status do
           code: integer,
           message: String.t()
         }
-  defstruct [:code, :message]
+  defstruct code: 0, message: ""
 
   field(:code, 1, type: InternalApi.Projecthub.ResponseMeta.Code, enum: true)
   field(:message, 2, type: :string)
@@ -71,7 +71,7 @@ defmodule InternalApi.Projecthub.PaginationRequest do
           page: integer,
           page_size: integer
         }
-  defstruct [:page, :page_size]
+  defstruct page: 0, page_size: 0
 
   field(:page, 1, type: :int32)
   field(:page_size, 2, type: :int32)
@@ -87,7 +87,7 @@ defmodule InternalApi.Projecthub.PaginationResponse do
           total_entries: integer,
           total_pages: integer
         }
-  defstruct [:page_number, :page_size, :total_entries, :total_pages]
+  defstruct page_number: 0, page_size: 0, total_entries: 0, total_pages: 0
 
   field(:page_number, 1, type: :int32)
   field(:page_size, 2, type: :int32)
@@ -104,7 +104,7 @@ defmodule InternalApi.Projecthub.Project do
           spec: InternalApi.Projecthub.Project.Spec.t(),
           status: InternalApi.Projecthub.Project.Status.t()
         }
-  defstruct [:metadata, :spec, :status]
+  defstruct metadata: nil, spec: nil, status: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.Project.Metadata)
   field(:spec, 2, type: InternalApi.Projecthub.Project.Spec)
@@ -123,7 +123,7 @@ defmodule InternalApi.Projecthub.Project.Metadata do
           description: String.t(),
           created_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:name, :id, :owner_id, :org_id, :description, :created_at]
+  defstruct name: "", id: "", owner_id: "", org_id: "", description: "", created_at: nil
 
   field(:name, 1, type: :string)
   field(:id, 2, type: :string)
@@ -151,20 +151,18 @@ defmodule InternalApi.Projecthub.Project.Spec do
           docker_registry_id: String.t(),
           tasks: [InternalApi.Projecthub.Project.Spec.Task.t()]
         }
-  defstruct [
-    :repository,
-    :schedulers,
-    :private,
-    :public,
-    :visibility,
-    :debug_permissions,
-    :attach_permissions,
-    :custom_permissions,
-    :artifact_store_id,
-    :cache_id,
-    :docker_registry_id,
-    :tasks
-  ]
+  defstruct repository: nil,
+            schedulers: [],
+            private: false,
+            public: false,
+            visibility: 0,
+            debug_permissions: [],
+            attach_permissions: [],
+            custom_permissions: false,
+            artifact_store_id: "",
+            cache_id: "",
+            docker_registry_id: "",
+            tasks: []
 
   field(:repository, 1, type: InternalApi.Projecthub.Project.Spec.Repository)
   field(:schedulers, 2, repeated: true, type: InternalApi.Projecthub.Project.Spec.Scheduler)
@@ -212,22 +210,20 @@ defmodule InternalApi.Projecthub.Project.Spec.Repository do
           id: String.t(),
           default_branch: String.t()
         }
-  defstruct [
-    :run_present,
-    :url,
-    :name,
-    :owner,
-    :run_on,
-    :forked_pull_requests,
-    :pipeline_file,
-    :status,
-    :whitelist,
-    :public,
-    :integration_type,
-    :connected,
-    :id,
-    :default_branch
-  ]
+  defstruct run_present: nil,
+            url: "",
+            name: "",
+            owner: "",
+            run_on: [],
+            forked_pull_requests: nil,
+            pipeline_file: "",
+            status: nil,
+            whitelist: nil,
+            public: false,
+            integration_type: 0,
+            connected: false,
+            id: "",
+            default_branch: ""
 
   oneof(:run_present, 0)
   field(:url, 1, type: :string)
@@ -265,12 +261,10 @@ defmodule InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests do
           allow_sem_approve_include_secrets: boolean,
           allow_sem_approve_enable_cache: boolean
         }
-  defstruct [
-    :allowed_secrets,
-    :allowed_contributors,
-    :allow_sem_approve_include_secrets,
-    :allow_sem_approve_enable_cache
-  ]
+  defstruct allowed_secrets: [],
+            allowed_contributors: [],
+            allow_sem_approve_include_secrets: false,
+            allow_sem_approve_enable_cache: false
 
   field(:allowed_secrets, 1, repeated: true, type: :string)
   field(:allowed_contributors, 2, repeated: true, type: :string)
@@ -285,7 +279,7 @@ defmodule InternalApi.Projecthub.Project.Spec.Repository.Status do
   @type t :: %__MODULE__{
           pipeline_files: [InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile.t()]
         }
-  defstruct [:pipeline_files]
+  defstruct pipeline_files: []
 
   field(:pipeline_files, 1,
     repeated: true,
@@ -301,7 +295,7 @@ defmodule InternalApi.Projecthub.Project.Spec.Repository.Status.PipelineFile do
           path: String.t(),
           level: integer
         }
-  defstruct [:path, :level]
+  defstruct path: "", level: 0
 
   field(:path, 1, type: :string)
 
@@ -327,7 +321,7 @@ defmodule InternalApi.Projecthub.Project.Spec.Repository.Whitelist do
           branches: [String.t()],
           tags: [String.t()]
         }
-  defstruct [:branches, :tags]
+  defstruct branches: [], tags: []
 
   field(:branches, 1, repeated: true, type: :string)
   field(:tags, 2, repeated: true, type: :string)
@@ -356,7 +350,7 @@ defmodule InternalApi.Projecthub.Project.Spec.Scheduler do
           pipeline_file: String.t(),
           status: integer
         }
-  defstruct [:id, :name, :branch, :at, :pipeline_file, :status]
+  defstruct id: "", name: "", branch: "", at: "", pipeline_file: "", status: 0
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -390,17 +384,15 @@ defmodule InternalApi.Projecthub.Project.Spec.Task do
           parameters: [InternalApi.Projecthub.Project.Spec.Task.Parameter.t()],
           description: String.t()
         }
-  defstruct [
-    :id,
-    :name,
-    :branch,
-    :at,
-    :pipeline_file,
-    :status,
-    :recurring,
-    :parameters,
-    :description
-  ]
+  defstruct id: "",
+            name: "",
+            branch: "",
+            at: "",
+            pipeline_file: "",
+            status: 0,
+            recurring: false,
+            parameters: [],
+            description: ""
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -426,15 +418,13 @@ defmodule InternalApi.Projecthub.Project.Spec.Task.Parameter do
           regex_pattern: String.t(),
           validate_input_format: boolean
         }
-  defstruct [
-    :name,
-    :required,
-    :description,
-    :default_value,
-    :options,
-    :regex_pattern,
-    :validate_input_format
-  ]
+  defstruct name: "",
+            required: false,
+            description: "",
+            default_value: "",
+            options: [],
+            regex_pattern: "",
+            validate_input_format: false
 
   field(:name, 1, type: :string)
   field(:required, 2, type: :bool)
@@ -487,7 +477,13 @@ defmodule InternalApi.Projecthub.Project.Status do
           analysis: InternalApi.Projecthub.Project.Status.Analysis.t(),
           permissions: InternalApi.Projecthub.Project.Status.Permissions.t()
         }
-  defstruct [:state, :state_reason, :cache, :artifact_store, :repository, :analysis, :permissions]
+  defstruct state: 0,
+            state_reason: "",
+            cache: nil,
+            artifact_store: nil,
+            repository: nil,
+            analysis: nil,
+            permissions: nil
 
   field(:state, 1, type: InternalApi.Projecthub.Project.Status.State, enum: true)
   field(:state_reason, 2, type: :string)
@@ -505,7 +501,7 @@ defmodule InternalApi.Projecthub.Project.Status.Cache do
   @type t :: %__MODULE__{
           state: integer
         }
-  defstruct [:state]
+  defstruct state: 0
 
   field(:state, 1, type: InternalApi.Projecthub.Project.Status.State, enum: true)
 end
@@ -517,7 +513,7 @@ defmodule InternalApi.Projecthub.Project.Status.ArtifactStore do
   @type t :: %__MODULE__{
           state: integer
         }
-  defstruct [:state]
+  defstruct state: 0
 
   field(:state, 1, type: InternalApi.Projecthub.Project.Status.State, enum: true)
 end
@@ -529,7 +525,7 @@ defmodule InternalApi.Projecthub.Project.Status.Repository do
   @type t :: %__MODULE__{
           state: integer
         }
-  defstruct [:state]
+  defstruct state: 0
 
   field(:state, 1, type: InternalApi.Projecthub.Project.Status.State, enum: true)
 end
@@ -541,7 +537,7 @@ defmodule InternalApi.Projecthub.Project.Status.Analysis do
   @type t :: %__MODULE__{
           state: integer
         }
-  defstruct [:state]
+  defstruct state: 0
 
   field(:state, 1, type: InternalApi.Projecthub.Project.Status.State, enum: true)
 end
@@ -553,7 +549,7 @@ defmodule InternalApi.Projecthub.Project.Status.Permissions do
   @type t :: %__MODULE__{
           state: integer
         }
-  defstruct [:state]
+  defstruct state: 0
 
   field(:state, 1, type: InternalApi.Projecthub.Project.Status.State, enum: true)
 end
@@ -579,7 +575,7 @@ defmodule InternalApi.Projecthub.ListRequest do
           repo_url: String.t(),
           soft_deleted: boolean
         }
-  defstruct [:metadata, :pagination, :owner_id, :repo_url, :soft_deleted]
+  defstruct metadata: nil, pagination: nil, owner_id: "", repo_url: "", soft_deleted: false
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:pagination, 2, type: InternalApi.Projecthub.PaginationRequest)
@@ -597,7 +593,7 @@ defmodule InternalApi.Projecthub.ListResponse do
           pagination: InternalApi.Projecthub.PaginationResponse.t(),
           projects: [InternalApi.Projecthub.Project.t()]
         }
-  defstruct [:metadata, :pagination, :projects]
+  defstruct metadata: nil, pagination: nil, projects: []
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:pagination, 2, type: InternalApi.Projecthub.PaginationResponse)
@@ -617,7 +613,13 @@ defmodule InternalApi.Projecthub.ListKeysetRequest do
           repo_url: String.t(),
           created_after: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:metadata, :page_size, :page_token, :direction, :owner_id, :repo_url, :created_after]
+  defstruct metadata: nil,
+            page_size: 0,
+            page_token: "",
+            direction: 0,
+            owner_id: "",
+            repo_url: "",
+            created_after: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:page_size, 2, type: :int32)
@@ -646,7 +648,7 @@ defmodule InternalApi.Projecthub.ListKeysetResponse do
           next_page_token: String.t(),
           previous_page_token: String.t()
         }
-  defstruct [:metadata, :projects, :next_page_token, :previous_page_token]
+  defstruct metadata: nil, projects: [], next_page_token: "", previous_page_token: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:projects, 2, repeated: true, type: InternalApi.Projecthub.Project)
@@ -665,7 +667,7 @@ defmodule InternalApi.Projecthub.DescribeRequest do
           detailed: boolean,
           soft_deleted: boolean
         }
-  defstruct [:metadata, :id, :name, :detailed, :soft_deleted]
+  defstruct metadata: nil, id: "", name: "", detailed: false, soft_deleted: false
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -682,7 +684,7 @@ defmodule InternalApi.Projecthub.DescribeResponse do
           metadata: InternalApi.Projecthub.ResponseMeta.t(),
           project: InternalApi.Projecthub.Project.t()
         }
-  defstruct [:metadata, :project]
+  defstruct metadata: nil, project: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:project, 2, type: InternalApi.Projecthub.Project)
@@ -697,7 +699,7 @@ defmodule InternalApi.Projecthub.DescribeManyRequest do
           ids: [String.t()],
           soft_deleted: boolean
         }
-  defstruct [:metadata, :ids, :soft_deleted]
+  defstruct metadata: nil, ids: [], soft_deleted: false
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:ids, 2, repeated: true, type: :string)
@@ -712,7 +714,7 @@ defmodule InternalApi.Projecthub.DescribeManyResponse do
           metadata: InternalApi.Projecthub.ResponseMeta.t(),
           projects: [InternalApi.Projecthub.Project.t()]
         }
-  defstruct [:metadata, :projects]
+  defstruct metadata: nil, projects: []
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:projects, 2, repeated: true, type: InternalApi.Projecthub.Project)
@@ -727,7 +729,7 @@ defmodule InternalApi.Projecthub.CreateRequest do
           project: InternalApi.Projecthub.Project.t(),
           skip_onboarding: boolean
         }
-  defstruct [:metadata, :project, :skip_onboarding]
+  defstruct metadata: nil, project: nil, skip_onboarding: false
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:project, 2, type: InternalApi.Projecthub.Project)
@@ -742,7 +744,7 @@ defmodule InternalApi.Projecthub.CreateResponse do
           metadata: InternalApi.Projecthub.ResponseMeta.t(),
           project: InternalApi.Projecthub.Project.t()
         }
-  defstruct [:metadata, :project]
+  defstruct metadata: nil, project: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:project, 2, type: InternalApi.Projecthub.Project)
@@ -757,7 +759,7 @@ defmodule InternalApi.Projecthub.UpdateRequest do
           project: InternalApi.Projecthub.Project.t(),
           omit_schedulers_and_tasks: boolean
         }
-  defstruct [:metadata, :project, :omit_schedulers_and_tasks]
+  defstruct metadata: nil, project: nil, omit_schedulers_and_tasks: false
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:project, 2, type: InternalApi.Projecthub.Project)
@@ -772,7 +774,7 @@ defmodule InternalApi.Projecthub.UpdateResponse do
           metadata: InternalApi.Projecthub.ResponseMeta.t(),
           project: InternalApi.Projecthub.Project.t()
         }
-  defstruct [:metadata, :project]
+  defstruct metadata: nil, project: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:project, 2, type: InternalApi.Projecthub.Project)
@@ -787,7 +789,7 @@ defmodule InternalApi.Projecthub.DestroyRequest do
           id: String.t(),
           name: String.t()
         }
-  defstruct [:metadata, :id, :name]
+  defstruct metadata: nil, id: "", name: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -801,7 +803,7 @@ defmodule InternalApi.Projecthub.DestroyResponse do
   @type t :: %__MODULE__{
           metadata: InternalApi.Projecthub.ResponseMeta.t()
         }
-  defstruct [:metadata]
+  defstruct metadata: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
 end
@@ -814,7 +816,7 @@ defmodule InternalApi.Projecthub.RestoreRequest do
           metadata: InternalApi.Projecthub.RequestMeta.t(),
           id: String.t()
         }
-  defstruct [:metadata, :id]
+  defstruct metadata: nil, id: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -827,7 +829,7 @@ defmodule InternalApi.Projecthub.RestoreResponse do
   @type t :: %__MODULE__{
           metadata: InternalApi.Projecthub.ResponseMeta.t()
         }
-  defstruct [:metadata]
+  defstruct metadata: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
 end
@@ -840,7 +842,7 @@ defmodule InternalApi.Projecthub.UsersRequest do
           metadata: InternalApi.Projecthub.RequestMeta.t(),
           id: String.t()
         }
-  defstruct [:metadata, :id]
+  defstruct metadata: nil, id: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -854,7 +856,7 @@ defmodule InternalApi.Projecthub.UsersResponse do
           metadata: InternalApi.Projecthub.ResponseMeta.t(),
           users: [InternalApi.User.User.t()]
         }
-  defstruct [:metadata, :users]
+  defstruct metadata: nil, users: []
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:users, 2, repeated: true, type: InternalApi.User.User)
@@ -868,7 +870,7 @@ defmodule InternalApi.Projecthub.CheckDeployKeyRequest do
           metadata: InternalApi.Projecthub.RequestMeta.t(),
           id: String.t()
         }
-  defstruct [:metadata, :id]
+  defstruct metadata: nil, id: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -882,7 +884,7 @@ defmodule InternalApi.Projecthub.CheckDeployKeyResponse do
           metadata: InternalApi.Projecthub.ResponseMeta.t(),
           deploy_key: InternalApi.Projecthub.CheckDeployKeyResponse.DeployKey.t()
         }
-  defstruct [:metadata, :deploy_key]
+  defstruct metadata: nil, deploy_key: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:deploy_key, 2, type: InternalApi.Projecthub.CheckDeployKeyResponse.DeployKey)
@@ -898,7 +900,7 @@ defmodule InternalApi.Projecthub.CheckDeployKeyResponse.DeployKey do
           created_at: Google.Protobuf.Timestamp.t(),
           public_key: String.t()
         }
-  defstruct [:title, :fingerprint, :created_at, :public_key]
+  defstruct title: "", fingerprint: "", created_at: nil, public_key: ""
 
   field(:title, 1, type: :string)
   field(:fingerprint, 2, type: :string)
@@ -914,7 +916,7 @@ defmodule InternalApi.Projecthub.RegenerateDeployKeyRequest do
           metadata: InternalApi.Projecthub.RequestMeta.t(),
           id: String.t()
         }
-  defstruct [:metadata, :id]
+  defstruct metadata: nil, id: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -928,7 +930,7 @@ defmodule InternalApi.Projecthub.RegenerateDeployKeyResponse do
           metadata: InternalApi.Projecthub.ResponseMeta.t(),
           deploy_key: InternalApi.Projecthub.RegenerateDeployKeyResponse.DeployKey.t()
         }
-  defstruct [:metadata, :deploy_key]
+  defstruct metadata: nil, deploy_key: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:deploy_key, 2, type: InternalApi.Projecthub.RegenerateDeployKeyResponse.DeployKey)
@@ -944,7 +946,7 @@ defmodule InternalApi.Projecthub.RegenerateDeployKeyResponse.DeployKey do
           created_at: Google.Protobuf.Timestamp.t(),
           public_key: String.t()
         }
-  defstruct [:title, :fingerprint, :created_at, :public_key]
+  defstruct title: "", fingerprint: "", created_at: nil, public_key: ""
 
   field(:title, 1, type: :string)
   field(:fingerprint, 2, type: :string)
@@ -960,7 +962,7 @@ defmodule InternalApi.Projecthub.CheckWebhookRequest do
           metadata: InternalApi.Projecthub.RequestMeta.t(),
           id: String.t()
         }
-  defstruct [:metadata, :id]
+  defstruct metadata: nil, id: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -974,7 +976,7 @@ defmodule InternalApi.Projecthub.CheckWebhookResponse do
           metadata: InternalApi.Projecthub.ResponseMeta.t(),
           webhook: InternalApi.Projecthub.Webhook.t()
         }
-  defstruct [:metadata, :webhook]
+  defstruct metadata: nil, webhook: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:webhook, 2, type: InternalApi.Projecthub.Webhook)
@@ -988,7 +990,7 @@ defmodule InternalApi.Projecthub.RegenerateWebhookRequest do
           metadata: InternalApi.Projecthub.RequestMeta.t(),
           id: String.t()
         }
-  defstruct [:metadata, :id]
+  defstruct metadata: nil, id: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -1002,7 +1004,7 @@ defmodule InternalApi.Projecthub.RegenerateWebhookResponse do
           metadata: InternalApi.Projecthub.ResponseMeta.t(),
           webhook: InternalApi.Projecthub.Webhook.t()
         }
-  defstruct [:metadata, :webhook]
+  defstruct metadata: nil, webhook: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:webhook, 2, type: InternalApi.Projecthub.Webhook)
@@ -1015,7 +1017,7 @@ defmodule InternalApi.Projecthub.Webhook do
   @type t :: %__MODULE__{
           url: String.t()
         }
-  defstruct [:url]
+  defstruct url: ""
 
   field(:url, 1, type: :string)
 end
@@ -1029,7 +1031,7 @@ defmodule InternalApi.Projecthub.ChangeProjectOwnerRequest do
           id: String.t(),
           user_id: String.t()
         }
-  defstruct [:metadata, :id, :user_id]
+  defstruct metadata: nil, id: "", user_id: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -1043,7 +1045,7 @@ defmodule InternalApi.Projecthub.ChangeProjectOwnerResponse do
   @type t :: %__MODULE__{
           metadata: InternalApi.Projecthub.ResponseMeta.t()
         }
-  defstruct [:metadata]
+  defstruct metadata: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
 end
@@ -1056,7 +1058,7 @@ defmodule InternalApi.Projecthub.ForkAndCreateRequest do
           metadata: InternalApi.Projecthub.RequestMeta.t(),
           project: InternalApi.Projecthub.Project.t()
         }
-  defstruct [:metadata, :project]
+  defstruct metadata: nil, project: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:project, 2, type: InternalApi.Projecthub.Project)
@@ -1070,7 +1072,7 @@ defmodule InternalApi.Projecthub.ForkAndCreateResponse do
           metadata: InternalApi.Projecthub.ResponseMeta.t(),
           project: InternalApi.Projecthub.Project.t()
         }
-  defstruct [:metadata, :project]
+  defstruct metadata: nil, project: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:project, 2, type: InternalApi.Projecthub.Project)
@@ -1084,7 +1086,7 @@ defmodule InternalApi.Projecthub.GithubAppSwitchRequest do
           metadata: InternalApi.Projecthub.RequestMeta.t(),
           id: String.t()
         }
-  defstruct [:metadata, :id]
+  defstruct metadata: nil, id: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -1097,7 +1099,7 @@ defmodule InternalApi.Projecthub.GithubAppSwitchResponse do
   @type t :: %__MODULE__{
           metadata: InternalApi.Projecthub.ResponseMeta.t()
         }
-  defstruct [:metadata]
+  defstruct metadata: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
 end
@@ -1110,7 +1112,7 @@ defmodule InternalApi.Projecthub.FinishOnboardingRequest do
           metadata: InternalApi.Projecthub.RequestMeta.t(),
           id: String.t()
         }
-  defstruct [:metadata, :id]
+  defstruct metadata: nil, id: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -1123,7 +1125,7 @@ defmodule InternalApi.Projecthub.FinishOnboardingResponse do
   @type t :: %__MODULE__{
           metadata: InternalApi.Projecthub.ResponseMeta.t()
         }
-  defstruct [:metadata]
+  defstruct metadata: nil
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
 end
@@ -1136,7 +1138,7 @@ defmodule InternalApi.Projecthub.RegenerateWebhookSecretRequest do
           metadata: InternalApi.Projecthub.RequestMeta.t(),
           id: String.t()
         }
-  defstruct [:metadata, :id]
+  defstruct metadata: nil, id: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.RequestMeta)
   field(:id, 2, type: :string)
@@ -1150,7 +1152,7 @@ defmodule InternalApi.Projecthub.RegenerateWebhookSecretResponse do
           metadata: InternalApi.Projecthub.ResponseMeta.t(),
           secret: String.t()
         }
-  defstruct [:metadata, :secret]
+  defstruct metadata: nil, secret: ""
 
   field(:metadata, 1, type: InternalApi.Projecthub.ResponseMeta)
   field(:secret, 2, type: :string)
@@ -1165,7 +1167,7 @@ defmodule InternalApi.Projecthub.ProjectCreated do
           timestamp: Google.Protobuf.Timestamp.t(),
           org_id: String.t()
         }
-  defstruct [:project_id, :timestamp, :org_id]
+  defstruct project_id: "", timestamp: nil, org_id: ""
 
   field(:project_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -1181,7 +1183,7 @@ defmodule InternalApi.Projecthub.ProjectDeleted do
           timestamp: Google.Protobuf.Timestamp.t(),
           org_id: String.t()
         }
-  defstruct [:project_id, :timestamp, :org_id]
+  defstruct project_id: "", timestamp: nil, org_id: ""
 
   field(:project_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -1197,7 +1199,7 @@ defmodule InternalApi.Projecthub.ProjectRestored do
           timestamp: Google.Protobuf.Timestamp.t(),
           org_id: String.t()
         }
-  defstruct [:project_id, :timestamp, :org_id]
+  defstruct project_id: "", timestamp: nil, org_id: ""
 
   field(:project_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -1213,7 +1215,7 @@ defmodule InternalApi.Projecthub.ProjectUpdated do
           org_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:project_id, :org_id, :timestamp]
+  defstruct project_id: "", org_id: "", timestamp: nil
 
   field(:project_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -1228,7 +1230,7 @@ defmodule InternalApi.Projecthub.CollaboratorsChanged do
           project_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:project_id, :timestamp]
+  defstruct project_id: "", timestamp: nil
 
   field(:project_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)

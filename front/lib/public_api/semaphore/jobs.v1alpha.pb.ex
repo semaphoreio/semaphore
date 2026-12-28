@@ -7,7 +7,7 @@ defmodule Semaphore.Jobs.V1alpha.Job do
           spec: Semaphore.Jobs.V1alpha.Job.Spec.t(),
           status: Semaphore.Jobs.V1alpha.Job.Status.t()
         }
-  defstruct [:metadata, :spec, :status]
+  defstruct metadata: nil, spec: nil, status: nil
 
   field(:metadata, 1, type: Semaphore.Jobs.V1alpha.Job.Metadata)
   field(:spec, 2, type: Semaphore.Jobs.V1alpha.Job.Spec)
@@ -26,7 +26,7 @@ defmodule Semaphore.Jobs.V1alpha.Job.Metadata do
           start_time: integer,
           finish_time: integer
         }
-  defstruct [:name, :id, :create_time, :update_time, :start_time, :finish_time]
+  defstruct name: "", id: "", create_time: 0, update_time: 0, start_time: 0, finish_time: 0
 
   field(:name, 1, type: :string)
   field(:id, 2, type: :string)
@@ -52,18 +52,16 @@ defmodule Semaphore.Jobs.V1alpha.Job.Spec do
           epilogue_on_pass_commands: [String.t()],
           epilogue_on_fail_commands: [String.t()]
         }
-  defstruct [
-    :project_id,
-    :agent,
-    :secrets,
-    :env_vars,
-    :files,
-    :commands,
-    :epilogue_commands,
-    :epilogue_always_commands,
-    :epilogue_on_pass_commands,
-    :epilogue_on_fail_commands
-  ]
+  defstruct project_id: "",
+            agent: nil,
+            secrets: [],
+            env_vars: [],
+            files: [],
+            commands: [],
+            epilogue_commands: [],
+            epilogue_always_commands: [],
+            epilogue_on_pass_commands: [],
+            epilogue_on_fail_commands: []
 
   field(:project_id, 1, type: :string)
   field(:agent, 2, type: Semaphore.Jobs.V1alpha.Job.Spec.Agent)
@@ -86,7 +84,7 @@ defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent do
           containers: [Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.t()],
           image_pull_secrets: [Semaphore.Jobs.V1alpha.Job.Spec.Agent.ImagePullSecret.t()]
         }
-  defstruct [:machine, :containers, :image_pull_secrets]
+  defstruct machine: nil, containers: [], image_pull_secrets: []
 
   field(:machine, 1, type: Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine)
   field(:containers, 2, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container)
@@ -105,7 +103,7 @@ defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine do
           type: String.t(),
           os_image: String.t()
         }
-  defstruct [:type, :os_image]
+  defstruct type: "", os_image: ""
 
   field(:type, 1, type: :string)
   field(:os_image, 2, type: :string)
@@ -122,7 +120,7 @@ defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container do
           env_vars: [Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.t()],
           secrets: [Semaphore.Jobs.V1alpha.Job.Spec.Secret.t()]
         }
-  defstruct [:name, :image, :command, :env_vars, :secrets]
+  defstruct name: "", image: "", command: "", env_vars: [], secrets: []
 
   field(:name, 1, type: :string)
   field(:image, 2, type: :string)
@@ -138,7 +136,7 @@ defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent.ImagePullSecret do
   @type t :: %__MODULE__{
           name: String.t()
         }
-  defstruct [:name]
+  defstruct name: ""
 
   field(:name, 1, type: :string)
 end
@@ -150,7 +148,7 @@ defmodule Semaphore.Jobs.V1alpha.Job.Spec.Secret do
   @type t :: %__MODULE__{
           name: String.t()
         }
-  defstruct [:name]
+  defstruct name: ""
 
   field(:name, 1, type: :string)
 end
@@ -163,7 +161,7 @@ defmodule Semaphore.Jobs.V1alpha.Job.Spec.EnvVar do
           name: String.t(),
           value: String.t()
         }
-  defstruct [:name, :value]
+  defstruct name: "", value: ""
 
   field(:name, 1, type: :string)
   field(:value, 2, type: :string)
@@ -177,7 +175,7 @@ defmodule Semaphore.Jobs.V1alpha.Job.Spec.File do
           path: String.t(),
           content: String.t()
         }
-  defstruct [:path, :content]
+  defstruct path: "", content: ""
 
   field(:path, 1, type: :string)
   field(:content, 2, type: :string)
@@ -192,7 +190,7 @@ defmodule Semaphore.Jobs.V1alpha.Job.Status do
           state: integer,
           agent: Semaphore.Jobs.V1alpha.Job.Status.Agent.t()
         }
-  defstruct [:result, :state, :agent]
+  defstruct result: 0, state: 0, agent: nil
 
   field(:result, 1, type: Semaphore.Jobs.V1alpha.Job.Status.Result, enum: true)
   field(:state, 2, type: Semaphore.Jobs.V1alpha.Job.Status.State, enum: true)
@@ -208,7 +206,7 @@ defmodule Semaphore.Jobs.V1alpha.Job.Status.Agent do
           ports: [Semaphore.Jobs.V1alpha.Job.Status.Agent.Port.t()],
           name: String.t()
         }
-  defstruct [:ip, :ports, :name]
+  defstruct ip: "", ports: [], name: ""
 
   field(:ip, 1, type: :string)
   field(:ports, 2, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Status.Agent.Port)
@@ -223,7 +221,7 @@ defmodule Semaphore.Jobs.V1alpha.Job.Status.Agent.Port do
           name: String.t(),
           number: integer
         }
-  defstruct [:name, :number]
+  defstruct name: "", number: 0
 
   field(:name, 1, type: :string)
   field(:number, 2, type: :int32)
@@ -259,7 +257,7 @@ defmodule Semaphore.Jobs.V1alpha.ListJobsRequest do
           order: integer,
           states: [integer]
         }
-  defstruct [:page_size, :page_token, :order, :states]
+  defstruct page_size: 0, page_token: "", order: 0, states: []
 
   field(:page_size, 1, type: :int32)
   field(:page_token, 2, type: :string)
@@ -282,7 +280,7 @@ defmodule Semaphore.Jobs.V1alpha.ListJobsResponse do
           jobs: [Semaphore.Jobs.V1alpha.Job.t()],
           next_page_token: String.t()
         }
-  defstruct [:jobs, :next_page_token]
+  defstruct jobs: [], next_page_token: ""
 
   field(:jobs, 1, repeated: true, type: Semaphore.Jobs.V1alpha.Job)
   field(:next_page_token, 2, type: :string)
@@ -295,7 +293,7 @@ defmodule Semaphore.Jobs.V1alpha.GetJobRequest do
   @type t :: %__MODULE__{
           job_id: String.t()
         }
-  defstruct [:job_id]
+  defstruct job_id: ""
 
   field(:job_id, 1, type: :string)
 end
@@ -307,7 +305,7 @@ defmodule Semaphore.Jobs.V1alpha.StopJobRequest do
   @type t :: %__MODULE__{
           job_id: String.t()
         }
-  defstruct [:job_id]
+  defstruct job_id: ""
 
   field(:job_id, 1, type: :string)
 end
@@ -326,7 +324,7 @@ defmodule Semaphore.Jobs.V1alpha.GetJobDebugSSHKeyRequest do
   @type t :: %__MODULE__{
           job_id: String.t()
         }
-  defstruct [:job_id]
+  defstruct job_id: ""
 
   field(:job_id, 1, type: :string)
 end
@@ -338,7 +336,7 @@ defmodule Semaphore.Jobs.V1alpha.JobDebugSSHKey do
   @type t :: %__MODULE__{
           key: String.t()
         }
-  defstruct [:key]
+  defstruct key: ""
 
   field(:key, 1, type: :string)
 end
@@ -351,7 +349,7 @@ defmodule Semaphore.Jobs.V1alpha.CreateDebugJobRequest do
           job_id: String.t(),
           duration: integer
         }
-  defstruct [:job_id, :duration]
+  defstruct job_id: "", duration: 0
 
   field(:job_id, 1, type: :string)
   field(:duration, 2, type: :int32)
@@ -366,7 +364,7 @@ defmodule Semaphore.Jobs.V1alpha.CreateDebugProjectRequest do
           duration: integer,
           machine_type: String.t()
         }
-  defstruct [:project_id_or_name, :duration, :machine_type]
+  defstruct project_id_or_name: "", duration: 0, machine_type: ""
 
   field(:project_id_or_name, 1, type: :string)
   field(:duration, 2, type: :int32)

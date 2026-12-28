@@ -11,15 +11,13 @@ defmodule InternalApi.SelfHosted.AgentType do
           updated_at: Google.Protobuf.Timestamp.t(),
           agent_name_settings: InternalApi.SelfHosted.AgentNameSettings.t()
         }
-  defstruct [
-    :organization_id,
-    :name,
-    :total_agent_count,
-    :requester_id,
-    :created_at,
-    :updated_at,
-    :agent_name_settings
-  ]
+  defstruct organization_id: "",
+            name: "",
+            total_agent_count: 0,
+            requester_id: "",
+            created_at: nil,
+            updated_at: nil,
+            agent_name_settings: nil
 
   field(:organization_id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -50,22 +48,20 @@ defmodule InternalApi.SelfHosted.Agent do
           type_name: String.t(),
           organization_id: String.t()
         }
-  defstruct [
-    :name,
-    :version,
-    :os,
-    :state,
-    :connected_at,
-    :pid,
-    :user_agent,
-    :hostname,
-    :ip_address,
-    :arch,
-    :disabled_at,
-    :disabled,
-    :type_name,
-    :organization_id
-  ]
+  defstruct name: "",
+            version: "",
+            os: "",
+            state: 0,
+            connected_at: nil,
+            pid: 0,
+            user_agent: "",
+            hostname: "",
+            ip_address: "",
+            arch: "",
+            disabled_at: nil,
+            disabled: false,
+            type_name: "",
+            organization_id: ""
 
   field(:name, 1, type: :string)
   field(:version, 2, type: :string)
@@ -101,7 +97,7 @@ defmodule InternalApi.SelfHosted.CreateRequest do
           requester_id: String.t(),
           agent_name_settings: InternalApi.SelfHosted.AgentNameSettings.t()
         }
-  defstruct [:organization_id, :name, :requester_id, :agent_name_settings]
+  defstruct organization_id: "", name: "", requester_id: "", agent_name_settings: nil
 
   field(:organization_id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -118,7 +114,7 @@ defmodule InternalApi.SelfHosted.AgentNameSettings do
           aws: InternalApi.SelfHosted.AgentNameSettings.AWS.t(),
           release_after: integer
         }
-  defstruct [:assignment_origin, :aws, :release_after]
+  defstruct assignment_origin: 0, aws: nil, release_after: 0
 
   field(:assignment_origin, 1,
     type: InternalApi.SelfHosted.AgentNameSettings.AssignmentOrigin,
@@ -137,7 +133,7 @@ defmodule InternalApi.SelfHosted.AgentNameSettings.AWS do
           account_id: String.t(),
           role_name_patterns: String.t()
         }
-  defstruct [:account_id, :role_name_patterns]
+  defstruct account_id: "", role_name_patterns: ""
 
   field(:account_id, 2, type: :string)
   field(:role_name_patterns, 3, type: :string)
@@ -160,7 +156,7 @@ defmodule InternalApi.SelfHosted.CreateResponse do
           agent_type: InternalApi.SelfHosted.AgentType.t(),
           agent_registration_token: String.t()
         }
-  defstruct [:agent_type, :agent_registration_token]
+  defstruct agent_type: nil, agent_registration_token: ""
 
   field(:agent_type, 1, type: InternalApi.SelfHosted.AgentType)
   field(:agent_registration_token, 2, type: :string)
@@ -176,7 +172,7 @@ defmodule InternalApi.SelfHosted.UpdateRequest do
           requester_id: String.t(),
           agent_type: InternalApi.SelfHosted.AgentType.t()
         }
-  defstruct [:organization_id, :name, :requester_id, :agent_type]
+  defstruct organization_id: "", name: "", requester_id: "", agent_type: nil
 
   field(:organization_id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -191,7 +187,7 @@ defmodule InternalApi.SelfHosted.UpdateResponse do
   @type t :: %__MODULE__{
           agent_type: InternalApi.SelfHosted.AgentType.t()
         }
-  defstruct [:agent_type]
+  defstruct agent_type: nil
 
   field(:agent_type, 1, type: InternalApi.SelfHosted.AgentType)
 end
@@ -204,7 +200,7 @@ defmodule InternalApi.SelfHosted.DescribeRequest do
           organization_id: String.t(),
           name: String.t()
         }
-  defstruct [:organization_id, :name]
+  defstruct organization_id: "", name: ""
 
   field(:organization_id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -217,7 +213,7 @@ defmodule InternalApi.SelfHosted.DescribeResponse do
   @type t :: %__MODULE__{
           agent_type: InternalApi.SelfHosted.AgentType.t()
         }
-  defstruct [:agent_type]
+  defstruct agent_type: nil
 
   field(:agent_type, 1, type: InternalApi.SelfHosted.AgentType)
 end
@@ -230,7 +226,7 @@ defmodule InternalApi.SelfHosted.DescribeAgentRequest do
           organization_id: String.t(),
           name: String.t()
         }
-  defstruct [:organization_id, :name]
+  defstruct organization_id: "", name: ""
 
   field(:organization_id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -243,7 +239,7 @@ defmodule InternalApi.SelfHosted.DescribeAgentResponse do
   @type t :: %__MODULE__{
           agent: InternalApi.SelfHosted.Agent.t()
         }
-  defstruct [:agent]
+  defstruct agent: nil
 
   field(:agent, 1, type: InternalApi.SelfHosted.Agent)
 end
@@ -256,7 +252,7 @@ defmodule InternalApi.SelfHosted.ListRequest do
           organization_id: String.t(),
           page: integer
         }
-  defstruct [:organization_id, :page]
+  defstruct organization_id: "", page: 0
 
   field(:organization_id, 1, type: :string)
   field(:page, 2, type: :int32)
@@ -272,7 +268,7 @@ defmodule InternalApi.SelfHosted.ListResponse do
           total_pages: integer,
           page: integer
         }
-  defstruct [:agent_types, :total_count, :total_pages, :page]
+  defstruct agent_types: [], total_count: 0, total_pages: 0, page: 0
 
   field(:agent_types, 1, repeated: true, type: InternalApi.SelfHosted.AgentType)
   field(:total_count, 2, type: :int32)
@@ -289,7 +285,7 @@ defmodule InternalApi.SelfHosted.ListKeysetRequest do
           cursor: String.t(),
           page_size: integer
         }
-  defstruct [:organization_id, :cursor, :page_size]
+  defstruct organization_id: "", cursor: "", page_size: 0
 
   field(:organization_id, 1, type: :string)
   field(:cursor, 2, type: :string)
@@ -304,7 +300,7 @@ defmodule InternalApi.SelfHosted.ListKeysetResponse do
           agent_types: [InternalApi.SelfHosted.AgentType.t()],
           next_page_cursor: String.t()
         }
-  defstruct [:agent_types, :next_page_cursor]
+  defstruct agent_types: [], next_page_cursor: ""
 
   field(:agent_types, 1, repeated: true, type: InternalApi.SelfHosted.AgentType)
   field(:next_page_cursor, 2, type: :string)
@@ -321,7 +317,7 @@ defmodule InternalApi.SelfHosted.ListAgentsRequest do
           page_size: integer,
           cursor: String.t()
         }
-  defstruct [:organization_id, :agent_type_name, :page, :page_size, :cursor]
+  defstruct organization_id: "", agent_type_name: "", page: 0, page_size: 0, cursor: ""
 
   field(:organization_id, 1, type: :string)
   field(:agent_type_name, 2, type: :string)
@@ -341,7 +337,7 @@ defmodule InternalApi.SelfHosted.ListAgentsResponse do
           page: integer,
           cursor: String.t()
         }
-  defstruct [:agents, :total_count, :total_pages, :page, :cursor]
+  defstruct agents: [], total_count: 0, total_pages: 0, page: 0, cursor: ""
 
   field(:agents, 1, repeated: true, type: InternalApi.SelfHosted.Agent)
   field(:total_count, 2, type: :int32)
@@ -359,7 +355,7 @@ defmodule InternalApi.SelfHosted.OccupyAgentRequest do
           job_id: String.t(),
           agent_type: String.t()
         }
-  defstruct [:organization_id, :job_id, :agent_type]
+  defstruct organization_id: "", job_id: "", agent_type: ""
 
   field(:organization_id, 1, type: :string)
   field(:job_id, 2, type: :string)
@@ -374,7 +370,7 @@ defmodule InternalApi.SelfHosted.OccupyAgentResponse do
           agent_id: String.t(),
           agent_name: String.t()
         }
-  defstruct [:agent_id, :agent_name]
+  defstruct agent_id: "", agent_name: ""
 
   field(:agent_id, 1, type: :string)
   field(:agent_name, 2, type: :string)
@@ -389,7 +385,7 @@ defmodule InternalApi.SelfHosted.ReleaseAgentRequest do
           agent_type: String.t(),
           job_id: String.t()
         }
-  defstruct [:organization_id, :agent_type, :job_id]
+  defstruct organization_id: "", agent_type: "", job_id: ""
 
   field(:organization_id, 1, type: :string)
   field(:agent_type, 2, type: :string)
@@ -412,7 +408,7 @@ defmodule InternalApi.SelfHosted.DisableAgentRequest do
           agent_type: String.t(),
           agent_name: String.t()
         }
-  defstruct [:organization_id, :agent_type, :agent_name]
+  defstruct organization_id: "", agent_type: "", agent_name: ""
 
   field(:organization_id, 1, type: :string)
   field(:agent_type, 2, type: :string)
@@ -435,7 +431,7 @@ defmodule InternalApi.SelfHosted.DisableAllAgentsRequest do
           agent_type: String.t(),
           only_idle: boolean
         }
-  defstruct [:organization_id, :agent_type, :only_idle]
+  defstruct organization_id: "", agent_type: "", only_idle: false
 
   field(:organization_id, 1, type: :string)
   field(:agent_type, 2, type: :string)
@@ -457,7 +453,7 @@ defmodule InternalApi.SelfHosted.DeleteAgentTypeRequest do
           organization_id: String.t(),
           name: String.t()
         }
-  defstruct [:organization_id, :name]
+  defstruct organization_id: "", name: ""
 
   field(:organization_id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -479,7 +475,7 @@ defmodule InternalApi.SelfHosted.StopJobRequest do
           agent_type: String.t(),
           job_id: String.t()
         }
-  defstruct [:organization_id, :agent_type, :job_id]
+  defstruct organization_id: "", agent_type: "", job_id: ""
 
   field(:organization_id, 1, type: :string)
   field(:agent_type, 2, type: :string)
@@ -503,7 +499,10 @@ defmodule InternalApi.SelfHosted.ResetTokenRequest do
           disconnect_running_agents: boolean,
           requester_id: String.t()
         }
-  defstruct [:organization_id, :agent_type, :disconnect_running_agents, :requester_id]
+  defstruct organization_id: "",
+            agent_type: "",
+            disconnect_running_agents: false,
+            requester_id: ""
 
   field(:organization_id, 1, type: :string)
   field(:agent_type, 2, type: :string)
@@ -518,7 +517,7 @@ defmodule InternalApi.SelfHosted.ResetTokenResponse do
   @type t :: %__MODULE__{
           token: String.t()
         }
-  defstruct [:token]
+  defstruct token: ""
 
   field(:token, 1, type: :string)
 end

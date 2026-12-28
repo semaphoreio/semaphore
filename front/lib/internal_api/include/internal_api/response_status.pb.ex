@@ -6,7 +6,7 @@ defmodule InternalApi.ResponseStatus do
           code: integer,
           message: String.t()
         }
-  defstruct [:code, :message]
+  defstruct code: 0, message: ""
 
   field(:code, 1, type: InternalApi.ResponseStatus.Code, enum: true)
   field(:message, 2, type: :string)

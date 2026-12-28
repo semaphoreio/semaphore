@@ -6,7 +6,7 @@ defmodule Google.Protobuf.Any do
           type_url: String.t(),
           value: String.t()
         }
-  defstruct [:type_url, :value]
+  defstruct type_url: "", value: ""
 
   field(:type_url, 1, type: :string)
   field(:value, 2, type: :bytes)

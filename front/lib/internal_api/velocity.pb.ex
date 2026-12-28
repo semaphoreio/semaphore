@@ -6,7 +6,7 @@ defmodule InternalApi.Velocity.InitializeFlakyTestsFiltersRequest do
           project_id: String.t(),
           organization_id: String.t()
         }
-  defstruct [:project_id, :organization_id]
+  defstruct project_id: "", organization_id: ""
 
   field(:project_id, 1, type: :string)
   field(:organization_id, 2, type: :string)
@@ -19,7 +19,7 @@ defmodule InternalApi.Velocity.InitializeFlakyTestsFiltersResponse do
   @type t :: %__MODULE__{
           filters: [InternalApi.Velocity.FlakyTestsFilter.t()]
         }
-  defstruct [:filters]
+  defstruct filters: []
 
   field(:filters, 1, repeated: true, type: InternalApi.Velocity.FlakyTestsFilter)
 end
@@ -32,7 +32,7 @@ defmodule InternalApi.Velocity.ListFlakyTestsFiltersRequest do
           project_id: String.t(),
           organization_id: String.t()
         }
-  defstruct [:project_id, :organization_id]
+  defstruct project_id: "", organization_id: ""
 
   field(:project_id, 1, type: :string)
   field(:organization_id, 2, type: :string)
@@ -45,7 +45,7 @@ defmodule InternalApi.Velocity.ListFlakyTestsFiltersResponse do
   @type t :: %__MODULE__{
           filters: [InternalApi.Velocity.FlakyTestsFilter.t()]
         }
-  defstruct [:filters]
+  defstruct filters: []
 
   field(:filters, 1, repeated: true, type: InternalApi.Velocity.FlakyTestsFilter)
 end
@@ -60,7 +60,7 @@ defmodule InternalApi.Velocity.CreateFlakyTestsFilterRequest do
           name: String.t(),
           value: String.t()
         }
-  defstruct [:project_id, :organization_id, :name, :value]
+  defstruct project_id: "", organization_id: "", name: "", value: ""
 
   field(:project_id, 1, type: :string)
   field(:organization_id, 2, type: :string)
@@ -75,7 +75,7 @@ defmodule InternalApi.Velocity.CreateFlakyTestsFilterResponse do
   @type t :: %__MODULE__{
           filter: InternalApi.Velocity.FlakyTestsFilter.t()
         }
-  defstruct [:filter]
+  defstruct filter: nil
 
   field(:filter, 1, type: InternalApi.Velocity.FlakyTestsFilter)
 end
@@ -93,7 +93,13 @@ defmodule InternalApi.Velocity.FlakyTestsFilter do
           name: String.t(),
           value: String.t()
         }
-  defstruct [:id, :project_id, :organization_id, :inserted_at, :updated_at, :name, :value]
+  defstruct id: "",
+            project_id: "",
+            organization_id: "",
+            inserted_at: nil,
+            updated_at: nil,
+            name: "",
+            value: ""
 
   field(:id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -111,7 +117,7 @@ defmodule InternalApi.Velocity.RemoveFlakyTestsFilterRequest do
   @type t :: %__MODULE__{
           id: String.t()
         }
-  defstruct [:id]
+  defstruct id: ""
 
   field(:id, 1, type: :string)
 end
@@ -132,7 +138,7 @@ defmodule InternalApi.Velocity.UpdateFlakyTestsFilterRequest do
           name: String.t(),
           value: String.t()
         }
-  defstruct [:id, :name, :value]
+  defstruct id: "", name: "", value: ""
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -146,7 +152,7 @@ defmodule InternalApi.Velocity.UpdateFlakyTestsFilterResponse do
   @type t :: %__MODULE__{
           filter: InternalApi.Velocity.FlakyTestsFilter.t()
         }
-  defstruct [:filter]
+  defstruct filter: nil
 
   field(:filter, 1, type: InternalApi.Velocity.FlakyTestsFilter)
 end
@@ -161,7 +167,7 @@ defmodule InternalApi.Velocity.OrganizationHealthRequest do
           from_date: Google.Protobuf.Timestamp.t(),
           to_date: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:project_ids, :org_id, :from_date, :to_date]
+  defstruct project_ids: [], org_id: "", from_date: nil, to_date: nil
 
   field(:project_ids, 1, repeated: true, type: :string)
   field(:org_id, 2, type: :string)
@@ -176,7 +182,7 @@ defmodule InternalApi.Velocity.OrganizationHealthResponse do
   @type t :: %__MODULE__{
           health_metrics: [InternalApi.Velocity.ProjectHealthMetrics.t()]
         }
-  defstruct [:health_metrics]
+  defstruct health_metrics: []
 
   field(:health_metrics, 1, repeated: true, type: InternalApi.Velocity.ProjectHealthMetrics)
 end
@@ -195,16 +201,14 @@ defmodule InternalApi.Velocity.ProjectHealthMetrics do
           parallelism: integer,
           deployments: integer
         }
-  defstruct [
-    :project_id,
-    :project_name,
-    :mean_time_to_recovery_seconds,
-    :last_successful_run_at,
-    :default_branch,
-    :all_branches,
-    :parallelism,
-    :deployments
-  ]
+  defstruct project_id: "",
+            project_name: "",
+            mean_time_to_recovery_seconds: 0,
+            last_successful_run_at: nil,
+            default_branch: nil,
+            all_branches: nil,
+            parallelism: 0,
+            deployments: 0
 
   field(:project_id, 1, type: :string)
   field(:project_name, 2, type: :string)
@@ -229,15 +233,13 @@ defmodule InternalApi.Velocity.Stats do
           queue_time_seconds: integer,
           queue_time_seconds_successful: integer
         }
-  defstruct [
-    :all_count,
-    :passed_count,
-    :failed_count,
-    :avg_seconds,
-    :avg_seconds_successful,
-    :queue_time_seconds,
-    :queue_time_seconds_successful
-  ]
+  defstruct all_count: 0,
+            passed_count: 0,
+            failed_count: 0,
+            avg_seconds: 0,
+            avg_seconds_successful: 0,
+            queue_time_seconds: 0,
+            queue_time_seconds_successful: 0
 
   field(:all_count, 1, type: :int32)
   field(:passed_count, 2, type: :int32)
@@ -255,7 +257,7 @@ defmodule InternalApi.Velocity.DescribeDashboardItemRequest do
   @type t :: %__MODULE__{
           id: String.t()
         }
-  defstruct [:id]
+  defstruct id: ""
 
   field(:id, 1, type: :string)
 end
@@ -267,7 +269,7 @@ defmodule InternalApi.Velocity.DescribeDashboardItemResponse do
   @type t :: %__MODULE__{
           item: InternalApi.Velocity.DashboardItem.t()
         }
-  defstruct [:item]
+  defstruct item: nil
 
   field(:item, 1, type: InternalApi.Velocity.DashboardItem)
 end
@@ -279,7 +281,7 @@ defmodule InternalApi.Velocity.DeleteDashboardItemRequest do
   @type t :: %__MODULE__{
           id: String.t()
         }
-  defstruct [:id]
+  defstruct id: ""
 
   field(:id, 1, type: :string)
 end
@@ -298,7 +300,7 @@ defmodule InternalApi.Velocity.DeleteMetricsDashboardRequest do
   @type t :: %__MODULE__{
           id: String.t()
         }
-  defstruct [:id]
+  defstruct id: ""
 
   field(:id, 1, type: :string)
 end
@@ -317,7 +319,7 @@ defmodule InternalApi.Velocity.ListMetricsDashboardsRequest do
   @type t :: %__MODULE__{
           project_id: String.t()
         }
-  defstruct [:project_id]
+  defstruct project_id: ""
 
   field(:project_id, 1, type: :string)
 end
@@ -329,7 +331,7 @@ defmodule InternalApi.Velocity.ListMetricsDashboardsResponse do
   @type t :: %__MODULE__{
           dashboards: [InternalApi.Velocity.MetricsDashboard.t()]
         }
-  defstruct [:dashboards]
+  defstruct dashboards: []
 
   field(:dashboards, 1, repeated: true, type: InternalApi.Velocity.MetricsDashboard)
 end
@@ -341,7 +343,7 @@ defmodule InternalApi.Velocity.DescribeMetricsDashboardRequest do
   @type t :: %__MODULE__{
           id: String.t()
         }
-  defstruct [:id]
+  defstruct id: ""
 
   field(:id, 1, type: :string)
 end
@@ -353,7 +355,7 @@ defmodule InternalApi.Velocity.DescribeMetricsDashboardResponse do
   @type t :: %__MODULE__{
           dashboard: InternalApi.Velocity.MetricsDashboard.t()
         }
-  defstruct [:dashboard]
+  defstruct dashboard: nil
 
   field(:dashboard, 1, type: InternalApi.Velocity.MetricsDashboard)
 end
@@ -371,7 +373,13 @@ defmodule InternalApi.Velocity.MetricsDashboard do
           updated_at: Google.Protobuf.Timestamp.t(),
           items: [InternalApi.Velocity.DashboardItem.t()]
         }
-  defstruct [:id, :name, :project_id, :organization_id, :inserted_at, :updated_at, :items]
+  defstruct id: "",
+            name: "",
+            project_id: "",
+            organization_id: "",
+            inserted_at: nil,
+            updated_at: nil,
+            items: []
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -397,17 +405,15 @@ defmodule InternalApi.Velocity.DashboardItem do
           settings: InternalApi.Velocity.DashboardItemSettings.t(),
           notes: String.t()
         }
-  defstruct [
-    :id,
-    :name,
-    :metrics_dashboard_id,
-    :branch_name,
-    :pipeline_file_name,
-    :inserted_at,
-    :updated_at,
-    :settings,
-    :notes
-  ]
+  defstruct id: "",
+            name: "",
+            metrics_dashboard_id: "",
+            branch_name: "",
+            pipeline_file_name: "",
+            inserted_at: nil,
+            updated_at: nil,
+            settings: nil,
+            notes: ""
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -428,7 +434,7 @@ defmodule InternalApi.Velocity.DashboardItemSettings do
           metric: integer,
           goal: String.t()
         }
-  defstruct [:metric, :goal]
+  defstruct metric: 0, goal: ""
 
   field(:metric, 1, type: InternalApi.Velocity.Metric, enum: true)
   field(:goal, 2, type: :string)
@@ -443,7 +449,7 @@ defmodule InternalApi.Velocity.CreateMetricsDashboardRequest do
           project_id: String.t(),
           organization_id: String.t()
         }
-  defstruct [:name, :project_id, :organization_id]
+  defstruct name: "", project_id: "", organization_id: ""
 
   field(:name, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -457,7 +463,7 @@ defmodule InternalApi.Velocity.CreateMetricsDashboardResponse do
   @type t :: %__MODULE__{
           dashboard: InternalApi.Velocity.MetricsDashboard.t()
         }
-  defstruct [:dashboard]
+  defstruct dashboard: nil
 
   field(:dashboard, 1, type: InternalApi.Velocity.MetricsDashboard)
 end
@@ -470,7 +476,7 @@ defmodule InternalApi.Velocity.UpdateMetricsDashboardRequest do
           id: String.t(),
           name: String.t()
         }
-  defstruct [:id, :name]
+  defstruct id: "", name: ""
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -495,7 +501,12 @@ defmodule InternalApi.Velocity.CreateDashboardItemRequest do
           settings: InternalApi.Velocity.DashboardItemSettings.t(),
           notes: String.t()
         }
-  defstruct [:name, :metrics_dashboard_id, :branch_name, :pipeline_file_name, :settings, :notes]
+  defstruct name: "",
+            metrics_dashboard_id: "",
+            branch_name: "",
+            pipeline_file_name: "",
+            settings: nil,
+            notes: ""
 
   field(:name, 1, type: :string)
   field(:metrics_dashboard_id, 2, type: :string)
@@ -512,7 +523,7 @@ defmodule InternalApi.Velocity.CreateDashboardItemResponse do
   @type t :: %__MODULE__{
           item: InternalApi.Velocity.DashboardItem.t()
         }
-  defstruct [:item]
+  defstruct item: nil
 
   field(:item, 1, type: InternalApi.Velocity.DashboardItem)
 end
@@ -525,7 +536,7 @@ defmodule InternalApi.Velocity.UpdateDashboardItemRequest do
           id: String.t(),
           name: String.t()
         }
-  defstruct [:id, :name]
+  defstruct id: "", name: ""
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -546,7 +557,7 @@ defmodule InternalApi.Velocity.ChangeDashboardItemNotesRequest do
           id: String.t(),
           notes: String.t()
         }
-  defstruct [:id, :notes]
+  defstruct id: "", notes: ""
 
   field(:id, 1, type: :string)
   field(:notes, 2, type: :string)
@@ -571,7 +582,12 @@ defmodule InternalApi.Velocity.ListPipelinePerformanceMetricsRequest do
           from_date: Google.Protobuf.Timestamp.t(),
           to_date: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:project_id, :pipeline_file_name, :branch_name, :aggregate, :from_date, :to_date]
+  defstruct project_id: "",
+            pipeline_file_name: "",
+            branch_name: "",
+            aggregate: 0,
+            from_date: nil,
+            to_date: nil
 
   field(:project_id, 1, type: :string)
   field(:pipeline_file_name, 2, type: :string)
@@ -590,7 +606,7 @@ defmodule InternalApi.Velocity.ListPipelinePerformanceMetricsResponse do
           passed_metrics: [InternalApi.Velocity.PerformanceMetric.t()],
           failed_metrics: [InternalApi.Velocity.PerformanceMetric.t()]
         }
-  defstruct [:all_metrics, :passed_metrics, :failed_metrics]
+  defstruct all_metrics: [], passed_metrics: [], failed_metrics: []
 
   field(:all_metrics, 1, repeated: true, type: InternalApi.Velocity.PerformanceMetric)
   field(:passed_metrics, 2, repeated: true, type: InternalApi.Velocity.PerformanceMetric)
@@ -612,17 +628,15 @@ defmodule InternalApi.Velocity.PerformanceMetric do
           std_dev_seconds: integer,
           p95_seconds: integer
         }
-  defstruct [
-    :from_date,
-    :to_date,
-    :count,
-    :mean_seconds,
-    :median_seconds,
-    :min_seconds,
-    :max_seconds,
-    :std_dev_seconds,
-    :p95_seconds
-  ]
+  defstruct from_date: nil,
+            to_date: nil,
+            count: 0,
+            mean_seconds: 0,
+            median_seconds: 0,
+            min_seconds: 0,
+            max_seconds: 0,
+            std_dev_seconds: 0,
+            p95_seconds: 0
 
   field(:from_date, 1, type: Google.Protobuf.Timestamp)
   field(:to_date, 2, type: Google.Protobuf.Timestamp)
@@ -647,7 +661,12 @@ defmodule InternalApi.Velocity.ListPipelineReliabilityMetricsRequest do
           from_date: Google.Protobuf.Timestamp.t(),
           to_date: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:project_id, :pipeline_file_name, :branch_name, :aggregate, :from_date, :to_date]
+  defstruct project_id: "",
+            pipeline_file_name: "",
+            branch_name: "",
+            aggregate: 0,
+            from_date: nil,
+            to_date: nil
 
   field(:project_id, 1, type: :string)
   field(:pipeline_file_name, 2, type: :string)
@@ -664,7 +683,7 @@ defmodule InternalApi.Velocity.ListPipelineReliabilityMetricsResponse do
   @type t :: %__MODULE__{
           metrics: [InternalApi.Velocity.ReliabilityMetric.t()]
         }
-  defstruct [:metrics]
+  defstruct metrics: []
 
   field(:metrics, 1, repeated: true, type: InternalApi.Velocity.ReliabilityMetric)
 end
@@ -680,7 +699,7 @@ defmodule InternalApi.Velocity.ReliabilityMetric do
           passed_count: integer,
           failed_count: integer
         }
-  defstruct [:from_date, :to_date, :all_count, :passed_count, :failed_count]
+  defstruct from_date: nil, to_date: nil, all_count: 0, passed_count: 0, failed_count: 0
 
   field(:from_date, 1, type: Google.Protobuf.Timestamp)
   field(:to_date, 2, type: Google.Protobuf.Timestamp)
@@ -701,7 +720,12 @@ defmodule InternalApi.Velocity.ListPipelineFrequencyMetricsRequest do
           from_date: Google.Protobuf.Timestamp.t(),
           to_date: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:project_id, :pipeline_file_name, :branch_name, :aggregate, :from_date, :to_date]
+  defstruct project_id: "",
+            pipeline_file_name: "",
+            branch_name: "",
+            aggregate: 0,
+            from_date: nil,
+            to_date: nil
 
   field(:project_id, 1, type: :string)
   field(:pipeline_file_name, 2, type: :string)
@@ -718,7 +742,7 @@ defmodule InternalApi.Velocity.ListPipelineFrequencyMetricsResponse do
   @type t :: %__MODULE__{
           metrics: [InternalApi.Velocity.FrequencyMetric.t()]
         }
-  defstruct [:metrics]
+  defstruct metrics: []
 
   field(:metrics, 1, repeated: true, type: InternalApi.Velocity.FrequencyMetric)
 end
@@ -732,7 +756,7 @@ defmodule InternalApi.Velocity.FrequencyMetric do
           to_date: Google.Protobuf.Timestamp.t(),
           all_count: integer
         }
-  defstruct [:from_date, :to_date, :all_count]
+  defstruct from_date: nil, to_date: nil, all_count: 0
 
   field(:from_date, 1, type: Google.Protobuf.Timestamp)
   field(:to_date, 2, type: Google.Protobuf.Timestamp)
@@ -750,7 +774,7 @@ defmodule InternalApi.Velocity.DescribeProjectPerformanceRequest do
           from_date: Google.Protobuf.Timestamp.t(),
           to_date: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:project_id, :pipeline_file_name, :branch_name, :from_date, :to_date]
+  defstruct project_id: "", pipeline_file_name: "", branch_name: "", from_date: nil, to_date: nil
 
   field(:project_id, 1, type: :string)
   field(:pipeline_file_name, 2, type: :string)
@@ -769,7 +793,10 @@ defmodule InternalApi.Velocity.DescribeProjectPerformanceResponse do
           from_date: Google.Protobuf.Timestamp.t(),
           to_date: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:mean_time_to_recovery_seconds, :last_successful_run_at, :from_date, :to_date]
+  defstruct mean_time_to_recovery_seconds: 0,
+            last_successful_run_at: nil,
+            from_date: nil,
+            to_date: nil
 
   field(:mean_time_to_recovery_seconds, 1, type: :int32)
   field(:last_successful_run_at, 2, type: Google.Protobuf.Timestamp)
@@ -784,7 +811,7 @@ defmodule InternalApi.Velocity.DescribeProjectSettingsRequest do
   @type t :: %__MODULE__{
           project_id: String.t()
         }
-  defstruct [:project_id]
+  defstruct project_id: ""
 
   field(:project_id, 1, type: :string)
 end
@@ -796,7 +823,7 @@ defmodule InternalApi.Velocity.DescribeProjectSettingsResponse do
   @type t :: %__MODULE__{
           settings: InternalApi.Velocity.Settings.t()
         }
-  defstruct [:settings]
+  defstruct settings: nil
 
   field(:settings, 1, type: InternalApi.Velocity.Settings)
 end
@@ -809,7 +836,7 @@ defmodule InternalApi.Velocity.UpdateProjectSettingsRequest do
           project_id: String.t(),
           settings: InternalApi.Velocity.Settings.t()
         }
-  defstruct [:project_id, :settings]
+  defstruct project_id: "", settings: nil
 
   field(:project_id, 1, type: :string)
   field(:settings, 2, type: InternalApi.Velocity.Settings)
@@ -822,7 +849,7 @@ defmodule InternalApi.Velocity.UpdateProjectSettingsResponse do
   @type t :: %__MODULE__{
           settings: InternalApi.Velocity.Settings.t()
         }
-  defstruct [:settings]
+  defstruct settings: nil
 
   field(:settings, 1, type: InternalApi.Velocity.Settings)
 end
@@ -837,7 +864,10 @@ defmodule InternalApi.Velocity.Settings do
           ci_branch_name: String.t(),
           ci_pipeline_file_name: String.t()
         }
-  defstruct [:cd_branch_name, :cd_pipeline_file_name, :ci_branch_name, :ci_pipeline_file_name]
+  defstruct cd_branch_name: "",
+            cd_pipeline_file_name: "",
+            ci_branch_name: "",
+            ci_pipeline_file_name: ""
 
   field(:cd_branch_name, 1, type: :string)
   field(:cd_pipeline_file_name, 2, type: :string)
@@ -852,7 +882,7 @@ defmodule InternalApi.Velocity.ListPipelineSummariesRequest do
   @type t :: %__MODULE__{
           pipeline_ids: [String.t()]
         }
-  defstruct [:pipeline_ids]
+  defstruct pipeline_ids: []
 
   field(:pipeline_ids, 1, repeated: true, type: :string)
 end
@@ -864,7 +894,7 @@ defmodule InternalApi.Velocity.ListPipelineSummariesResponse do
   @type t :: %__MODULE__{
           pipeline_summaries: [InternalApi.Velocity.PipelineSummary.t()]
         }
-  defstruct [:pipeline_summaries]
+  defstruct pipeline_summaries: []
 
   field(:pipeline_summaries, 1, repeated: true, type: InternalApi.Velocity.PipelineSummary)
 end
@@ -876,7 +906,7 @@ defmodule InternalApi.Velocity.ListJobSummariesRequest do
   @type t :: %__MODULE__{
           job_ids: [String.t()]
         }
-  defstruct [:job_ids]
+  defstruct job_ids: []
 
   field(:job_ids, 1, repeated: true, type: :string)
 end
@@ -888,7 +918,7 @@ defmodule InternalApi.Velocity.ListJobSummariesResponse do
   @type t :: %__MODULE__{
           job_summaries: [InternalApi.Velocity.JobSummary.t()]
         }
-  defstruct [:job_summaries]
+  defstruct job_summaries: []
 
   field(:job_summaries, 1, repeated: true, type: InternalApi.Velocity.JobSummary)
 end
@@ -901,7 +931,7 @@ defmodule InternalApi.Velocity.PipelineSummary do
           pipeline_id: String.t(),
           summary: InternalApi.Velocity.Summary.t()
         }
-  defstruct [:pipeline_id, :summary]
+  defstruct pipeline_id: "", summary: nil
 
   field(:pipeline_id, 1, type: :string)
   field(:summary, 3, type: InternalApi.Velocity.Summary)
@@ -916,7 +946,7 @@ defmodule InternalApi.Velocity.JobSummary do
           pipeline_id: String.t(),
           summary: InternalApi.Velocity.Summary.t()
         }
-  defstruct [:job_id, :pipeline_id, :summary]
+  defstruct job_id: "", pipeline_id: "", summary: nil
 
   field(:job_id, 1, type: :string)
   field(:pipeline_id, 2, type: :string)
@@ -936,7 +966,7 @@ defmodule InternalApi.Velocity.Summary do
           disabled: integer,
           duration: integer
         }
-  defstruct [:total, :passed, :skipped, :error, :failed, :disabled, :duration]
+  defstruct total: 0, passed: 0, skipped: 0, error: 0, failed: 0, disabled: 0, duration: 0
 
   field(:total, 1, type: :int32)
   field(:passed, 2, type: :int32)
@@ -955,7 +985,7 @@ defmodule InternalApi.Velocity.PipelineSummaryAvailableEvent do
           pipeline_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:pipeline_id, :timestamp]
+  defstruct pipeline_id: "", timestamp: nil
 
   field(:pipeline_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -969,7 +999,7 @@ defmodule InternalApi.Velocity.JobSummaryAvailableEvent do
           job_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:job_id, :timestamp]
+  defstruct job_id: "", timestamp: nil
 
   field(:job_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -988,15 +1018,13 @@ defmodule InternalApi.Velocity.CollectPipelineMetricsEvent do
           timestamp: Google.Protobuf.Timestamp.t(),
           project_name: String.t()
         }
-  defstruct [
-    :project_id,
-    :organization_id,
-    :pipeline_file_name,
-    :branch_name,
-    :metric_day,
-    :timestamp,
-    :project_name
-  ]
+  defstruct project_id: "",
+            organization_id: "",
+            pipeline_file_name: "",
+            branch_name: "",
+            metric_day: nil,
+            timestamp: nil,
+            project_name: ""
 
   field(:project_id, 1, type: :string)
   field(:organization_id, 2, type: :string)
@@ -1017,7 +1045,7 @@ defmodule InternalApi.Velocity.CollectSuperjerryJobReportEvent do
           pipeline_id: String.t(),
           job_id: String.t()
         }
-  defstruct [:organization_id, :project_id, :pipeline_id, :job_id]
+  defstruct organization_id: "", project_id: "", pipeline_id: "", job_id: ""
 
   field(:organization_id, 1, type: :string)
   field(:project_id, 2, type: :string)

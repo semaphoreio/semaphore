@@ -14,18 +14,16 @@ defmodule InternalApi.Okta.OktaIntegration do
           jit_provisioning_enabled: boolean,
           session_expiration_minutes: integer
         }
-  defstruct [
-    :id,
-    :org_id,
-    :creator_id,
-    :created_at,
-    :updated_at,
-    :idempotency_token,
-    :saml_issuer,
-    :sso_url,
-    :jit_provisioning_enabled,
-    :session_expiration_minutes
-  ]
+  defstruct id: "",
+            org_id: "",
+            creator_id: "",
+            created_at: nil,
+            updated_at: nil,
+            idempotency_token: "",
+            saml_issuer: "",
+            sso_url: "",
+            jit_provisioning_enabled: false,
+            session_expiration_minutes: 0
 
   field(:id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -53,16 +51,14 @@ defmodule InternalApi.Okta.SetUpRequest do
           jit_provisioning_enabled: boolean,
           session_expiration_minutes: integer
         }
-  defstruct [
-    :idempotency_token,
-    :org_id,
-    :creator_id,
-    :saml_certificate,
-    :saml_issuer,
-    :sso_url,
-    :jit_provisioning_enabled,
-    :session_expiration_minutes
-  ]
+  defstruct idempotency_token: "",
+            org_id: "",
+            creator_id: "",
+            saml_certificate: "",
+            saml_issuer: "",
+            sso_url: "",
+            jit_provisioning_enabled: false,
+            session_expiration_minutes: 0
 
   field(:idempotency_token, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -81,7 +77,7 @@ defmodule InternalApi.Okta.SetUpResponse do
   @type t :: %__MODULE__{
           integration: InternalApi.Okta.OktaIntegration.t()
         }
-  defstruct [:integration]
+  defstruct integration: nil
 
   field(:integration, 1, type: InternalApi.Okta.OktaIntegration)
 end
@@ -93,7 +89,7 @@ defmodule InternalApi.Okta.GenerateScimTokenRequest do
   @type t :: %__MODULE__{
           integration_id: String.t()
         }
-  defstruct [:integration_id]
+  defstruct integration_id: ""
 
   field(:integration_id, 1, type: :string)
 end
@@ -105,7 +101,7 @@ defmodule InternalApi.Okta.GenerateScimTokenResponse do
   @type t :: %__MODULE__{
           token: String.t()
         }
-  defstruct [:token]
+  defstruct token: ""
 
   field(:token, 1, type: :string)
 end
@@ -120,7 +116,7 @@ defmodule InternalApi.Okta.SetUpMappingRequest do
           group_mapping: [InternalApi.Okta.GroupMapping.t()],
           role_mapping: [InternalApi.Okta.RoleMapping.t()]
         }
-  defstruct [:org_id, :default_role_id, :group_mapping, :role_mapping]
+  defstruct org_id: "", default_role_id: "", group_mapping: [], role_mapping: []
 
   field(:org_id, 1, type: :string)
   field(:default_role_id, 2, type: :string)
@@ -142,7 +138,7 @@ defmodule InternalApi.Okta.DescribeMappingRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -156,7 +152,7 @@ defmodule InternalApi.Okta.DescribeMappingResponse do
           group_mapping: [InternalApi.Okta.GroupMapping.t()],
           role_mapping: [InternalApi.Okta.RoleMapping.t()]
         }
-  defstruct [:default_role_id, :group_mapping, :role_mapping]
+  defstruct default_role_id: "", group_mapping: [], role_mapping: []
 
   field(:default_role_id, 1, type: :string)
   field(:group_mapping, 2, repeated: true, type: InternalApi.Okta.GroupMapping)
@@ -171,7 +167,7 @@ defmodule InternalApi.Okta.GroupMapping do
           semaphore_group_id: String.t(),
           okta_group_id: String.t()
         }
-  defstruct [:semaphore_group_id, :okta_group_id]
+  defstruct semaphore_group_id: "", okta_group_id: ""
 
   field(:semaphore_group_id, 1, type: :string)
   field(:okta_group_id, 2, type: :string)
@@ -185,7 +181,7 @@ defmodule InternalApi.Okta.RoleMapping do
           semaphore_role_id: String.t(),
           okta_role_id: String.t()
         }
-  defstruct [:semaphore_role_id, :okta_role_id]
+  defstruct semaphore_role_id: "", okta_role_id: ""
 
   field(:semaphore_role_id, 1, type: :string)
   field(:okta_role_id, 2, type: :string)
@@ -198,7 +194,7 @@ defmodule InternalApi.Okta.ListRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -210,7 +206,7 @@ defmodule InternalApi.Okta.ListResponse do
   @type t :: %__MODULE__{
           integrations: [InternalApi.Okta.OktaIntegration.t()]
         }
-  defstruct [:integrations]
+  defstruct integrations: []
 
   field(:integrations, 1, repeated: true, type: InternalApi.Okta.OktaIntegration)
 end
@@ -222,7 +218,7 @@ defmodule InternalApi.Okta.ListUsersRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -234,7 +230,7 @@ defmodule InternalApi.Okta.ListUsersResponse do
   @type t :: %__MODULE__{
           user_ids: [String.t()]
         }
-  defstruct [:user_ids]
+  defstruct user_ids: []
 
   field(:user_ids, 1, repeated: true, type: :string)
 end
@@ -247,7 +243,7 @@ defmodule InternalApi.Okta.DestroyRequest do
           integration_id: String.t(),
           user_id: String.t()
         }
-  defstruct [:integration_id, :user_id]
+  defstruct integration_id: "", user_id: ""
 
   field(:integration_id, 1, type: :string)
   field(:user_id, 2, type: :string)

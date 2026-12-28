@@ -8,7 +8,7 @@ defmodule InternalApi.Organization.DescribeRequest do
           include_quotas: boolean,
           soft_deleted: boolean
         }
-  defstruct [:org_id, :org_username, :include_quotas, :soft_deleted]
+  defstruct org_id: "", org_username: "", include_quotas: false, soft_deleted: false
 
   field(:org_id, 1, type: :string)
   field(:org_username, 2, type: :string)
@@ -24,7 +24,7 @@ defmodule InternalApi.Organization.DescribeResponse do
           status: InternalApi.ResponseStatus.t(),
           organization: InternalApi.Organization.Organization.t()
         }
-  defstruct [:status, :organization]
+  defstruct status: nil, organization: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:organization, 2, type: InternalApi.Organization.Organization)
@@ -38,7 +38,7 @@ defmodule InternalApi.Organization.DescribeManyRequest do
           org_ids: [String.t()],
           soft_deleted: boolean
         }
-  defstruct [:org_ids, :soft_deleted]
+  defstruct org_ids: [], soft_deleted: false
 
   field(:org_ids, 1, repeated: true, type: :string)
   field(:soft_deleted, 2, type: :bool)
@@ -51,7 +51,7 @@ defmodule InternalApi.Organization.DescribeManyResponse do
   @type t :: %__MODULE__{
           organizations: [InternalApi.Organization.Organization.t()]
         }
-  defstruct [:organizations]
+  defstruct organizations: []
 
   field(:organizations, 1, repeated: true, type: InternalApi.Organization.Organization)
 end
@@ -68,7 +68,12 @@ defmodule InternalApi.Organization.ListRequest do
           page_token: String.t(),
           soft_deleted: boolean
         }
-  defstruct [:user_id, :created_at_gt, :order, :page_size, :page_token, :soft_deleted]
+  defstruct user_id: "",
+            created_at_gt: nil,
+            order: 0,
+            page_size: 0,
+            page_token: "",
+            soft_deleted: false
 
   field(:user_id, 2, type: :string)
   field(:created_at_gt, 3, type: Google.Protobuf.Timestamp)
@@ -95,7 +100,7 @@ defmodule InternalApi.Organization.ListResponse do
           organizations: [InternalApi.Organization.Organization.t()],
           next_page_token: String.t()
         }
-  defstruct [:status, :organizations, :next_page_token]
+  defstruct status: nil, organizations: [], next_page_token: ""
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:organizations, 2, repeated: true, type: InternalApi.Organization.Organization)
@@ -111,7 +116,7 @@ defmodule InternalApi.Organization.CreateRequest do
           organization_name: String.t(),
           organization_username: String.t()
         }
-  defstruct [:creator_id, :organization_name, :organization_username]
+  defstruct creator_id: "", organization_name: "", organization_username: ""
 
   field(:creator_id, 1, type: :string)
   field(:organization_name, 2, type: :string)
@@ -126,7 +131,7 @@ defmodule InternalApi.Organization.CreateResponse do
           status: InternalApi.ResponseStatus.t(),
           organization: InternalApi.Organization.Organization.t()
         }
-  defstruct [:status, :organization]
+  defstruct status: nil, organization: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:organization, 2, type: InternalApi.Organization.Organization)
@@ -139,7 +144,7 @@ defmodule InternalApi.Organization.UpdateRequest do
   @type t :: %__MODULE__{
           organization: InternalApi.Organization.Organization.t()
         }
-  defstruct [:organization]
+  defstruct organization: nil
 
   field(:organization, 1, type: InternalApi.Organization.Organization)
 end
@@ -152,7 +157,7 @@ defmodule InternalApi.Organization.UpdateResponse do
           status: Google.Rpc.Status.t(),
           organization: InternalApi.Organization.Organization.t()
         }
-  defstruct [:status, :organization]
+  defstruct status: nil, organization: nil
 
   field(:status, 1, type: Google.Rpc.Status)
   field(:organization, 2, type: InternalApi.Organization.Organization)
@@ -166,7 +171,7 @@ defmodule InternalApi.Organization.IsValidResponse do
           is_valid: boolean,
           errors: String.t()
         }
-  defstruct [:is_valid, :errors]
+  defstruct is_valid: false, errors: ""
 
   field(:is_valid, 1, type: :bool)
   field(:errors, 2, type: :string)
@@ -181,7 +186,7 @@ defmodule InternalApi.Organization.IsMemberRequest do
           org_id: String.t(),
           org_username: String.t()
         }
-  defstruct [:user_id, :org_id, :org_username]
+  defstruct user_id: "", org_id: "", org_username: ""
 
   field(:user_id, 1, type: :string)
   field(:org_id, 3, type: :string)
@@ -196,7 +201,7 @@ defmodule InternalApi.Organization.IsMemberResponse do
           status: InternalApi.ResponseStatus.t(),
           is_member: boolean
         }
-  defstruct [:status, :is_member]
+  defstruct status: nil, is_member: false
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:is_member, 2, type: :bool)
@@ -210,7 +215,7 @@ defmodule InternalApi.Organization.IsOwnerRequest do
           user_id: String.t(),
           org_id: String.t()
         }
-  defstruct [:user_id, :org_id]
+  defstruct user_id: "", org_id: ""
 
   field(:user_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -224,7 +229,7 @@ defmodule InternalApi.Organization.IsOwnerResponse do
           status: InternalApi.ResponseStatus.t(),
           is_owner: boolean
         }
-  defstruct [:status, :is_owner]
+  defstruct status: nil, is_owner: false
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:is_owner, 2, type: :bool)
@@ -238,7 +243,7 @@ defmodule InternalApi.Organization.MakeOwnerRequest do
           org_id: String.t(),
           owner_id: String.t()
         }
-  defstruct [:org_id, :owner_id]
+  defstruct org_id: "", owner_id: ""
 
   field(:org_id, 1, type: :string)
   field(:owner_id, 2, type: :string)
@@ -254,7 +259,7 @@ defmodule InternalApi.Organization.MembersRequest do
           only_members: boolean,
           name_contains: String.t()
         }
-  defstruct [:org_id, :org_username, :only_members, :name_contains]
+  defstruct org_id: "", org_username: "", only_members: false, name_contains: ""
 
   field(:org_id, 1, type: :string)
   field(:org_username, 2, type: :string)
@@ -271,7 +276,7 @@ defmodule InternalApi.Organization.MembersResponse do
           members: [InternalApi.Organization.Member.t()],
           not_logged_in_members: [InternalApi.Organization.Member.t()]
         }
-  defstruct [:status, :members, :not_logged_in_members]
+  defstruct status: nil, members: [], not_logged_in_members: []
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:members, 2, repeated: true, type: InternalApi.Organization.Member)
@@ -287,7 +292,7 @@ defmodule InternalApi.Organization.AddMemberRequest do
           creator_id: String.t(),
           username: String.t()
         }
-  defstruct [:org_id, :creator_id, :username]
+  defstruct org_id: "", creator_id: "", username: ""
 
   field(:org_id, 1, type: :string)
   field(:creator_id, 2, type: :string)
@@ -302,7 +307,7 @@ defmodule InternalApi.Organization.AddMemberResponse do
           status: Google.Rpc.Status.t(),
           member: InternalApi.Organization.Member.t()
         }
-  defstruct [:status, :member]
+  defstruct status: nil, member: nil
 
   field(:status, 1, type: Google.Rpc.Status)
   field(:member, 2, type: InternalApi.Organization.Member)
@@ -317,7 +322,7 @@ defmodule InternalApi.Organization.AddMembersRequest do
           creator_id: String.t(),
           members_data: [InternalApi.Organization.AddMembersRequest.MemberData.t()]
         }
-  defstruct [:org_id, :creator_id, :members_data]
+  defstruct org_id: "", creator_id: "", members_data: []
 
   field(:org_id, 1, type: :string)
   field(:creator_id, 2, type: :string)
@@ -337,7 +342,7 @@ defmodule InternalApi.Organization.AddMembersRequest.MemberData do
           github_uid: String.t(),
           invite_email: String.t()
         }
-  defstruct [:github_username, :github_uid, :invite_email]
+  defstruct github_username: "", github_uid: "", invite_email: ""
 
   field(:github_username, 1, type: :string)
   field(:github_uid, 2, type: :string)
@@ -351,7 +356,7 @@ defmodule InternalApi.Organization.AddMembersResponse do
   @type t :: %__MODULE__{
           members: [InternalApi.Organization.Member.t()]
         }
-  defstruct [:members]
+  defstruct members: []
 
   field(:members, 1, repeated: true, type: InternalApi.Organization.Member)
 end
@@ -365,7 +370,7 @@ defmodule InternalApi.Organization.DeleteMemberRequest do
           membership_id: String.t(),
           user_id: String.t()
         }
-  defstruct [:org_id, :membership_id, :user_id]
+  defstruct org_id: "", membership_id: "", user_id: ""
 
   field(:org_id, 1, type: :string)
   field(:membership_id, 3, type: :string)
@@ -379,7 +384,7 @@ defmodule InternalApi.Organization.DeleteMemberResponse do
   @type t :: %__MODULE__{
           status: Google.Rpc.Status.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: Google.Rpc.Status)
 end
@@ -394,7 +399,7 @@ defmodule InternalApi.Organization.SuspendRequest do
           description: String.t(),
           reason: integer
         }
-  defstruct [:org_id, :origin, :description, :reason]
+  defstruct org_id: "", origin: "", description: "", reason: 0
 
   field(:org_id, 1, type: :string)
   field(:origin, 2, type: :string)
@@ -409,7 +414,7 @@ defmodule InternalApi.Organization.SuspendResponse do
   @type t :: %__MODULE__{
           status: Google.Rpc.Status.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: Google.Rpc.Status)
 end
@@ -421,7 +426,7 @@ defmodule InternalApi.Organization.SetOpenSourceRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -433,7 +438,7 @@ defmodule InternalApi.Organization.SetOpenSourceResponse do
   @type t :: %__MODULE__{
           organization: InternalApi.Organization.Organization.t()
         }
-  defstruct [:organization]
+  defstruct organization: nil
 
   field(:organization, 1, type: InternalApi.Organization.Organization)
 end
@@ -448,7 +453,7 @@ defmodule InternalApi.Organization.UnsuspendRequest do
           description: String.t(),
           reason: integer
         }
-  defstruct [:org_id, :origin, :description, :reason]
+  defstruct org_id: "", origin: "", description: "", reason: 0
 
   field(:org_id, 1, type: :string)
   field(:origin, 3, type: :string)
@@ -463,7 +468,7 @@ defmodule InternalApi.Organization.UnsuspendResponse do
   @type t :: %__MODULE__{
           status: Google.Rpc.Status.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: Google.Rpc.Status)
 end
@@ -475,7 +480,7 @@ defmodule InternalApi.Organization.VerifyRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -487,7 +492,7 @@ defmodule InternalApi.Organization.ListSuspensionsRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -500,7 +505,7 @@ defmodule InternalApi.Organization.ListSuspensionsResponse do
           status: Google.Rpc.Status.t(),
           suspensions: [InternalApi.Organization.Suspension.t()]
         }
-  defstruct [:status, :suspensions]
+  defstruct status: nil, suspensions: []
 
   field(:status, 1, type: Google.Rpc.Status)
   field(:suspensions, 2, repeated: true, type: InternalApi.Organization.Suspension)
@@ -513,7 +518,7 @@ defmodule InternalApi.Organization.DestroyRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -525,7 +530,7 @@ defmodule InternalApi.Organization.RestoreRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -551,23 +556,21 @@ defmodule InternalApi.Organization.Organization do
           deny_non_member_workflows: boolean,
           settings: [InternalApi.Organization.OrganizationSetting.t()]
         }
-  defstruct [
-    :org_username,
-    :created_at,
-    :avatar_url,
-    :org_id,
-    :name,
-    :owner_id,
-    :suspended,
-    :open_source,
-    :verified,
-    :restricted,
-    :ip_allow_list,
-    :allowed_id_providers,
-    :deny_member_workflows,
-    :deny_non_member_workflows,
-    :settings
-  ]
+  defstruct org_username: "",
+            created_at: nil,
+            avatar_url: "",
+            org_id: "",
+            name: "",
+            owner_id: "",
+            suspended: false,
+            open_source: false,
+            verified: false,
+            restricted: false,
+            ip_allow_list: [],
+            allowed_id_providers: [],
+            deny_member_workflows: false,
+            deny_non_member_workflows: false,
+            settings: []
 
   field(:org_username, 1, type: :string)
   field(:created_at, 2, type: Google.Protobuf.Timestamp)
@@ -596,7 +599,7 @@ defmodule InternalApi.Organization.Suspension do
           reason: integer,
           created_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:origin, :description, :reason, :created_at]
+  defstruct origin: "", description: "", reason: 0, created_at: nil
 
   field(:origin, 1, type: :string)
   field(:description, 2, type: :string)
@@ -628,16 +631,14 @@ defmodule InternalApi.Organization.Member do
           github_username: String.t(),
           github_uid: String.t()
         }
-  defstruct [
-    :screen_name,
-    :avatar_url,
-    :user_id,
-    :role,
-    :invited_at,
-    :membership_id,
-    :github_username,
-    :github_uid
-  ]
+  defstruct screen_name: "",
+            avatar_url: "",
+            user_id: "",
+            role: 0,
+            invited_at: nil,
+            membership_id: "",
+            github_username: "",
+            github_uid: ""
 
   field(:screen_name, 1, type: :string)
   field(:avatar_url, 2, type: :string)
@@ -666,7 +667,7 @@ defmodule InternalApi.Organization.OrganizationSetting do
           key: String.t(),
           value: String.t()
         }
-  defstruct [:key, :value]
+  defstruct key: "", value: ""
 
   field(:key, 1, type: :string)
   field(:value, 2, type: :string)
@@ -679,7 +680,7 @@ defmodule InternalApi.Organization.RepositoryIntegratorsRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -693,7 +694,7 @@ defmodule InternalApi.Organization.RepositoryIntegratorsResponse do
           enabled: [integer],
           available: [integer]
         }
-  defstruct [:primary, :enabled, :available]
+  defstruct primary: 0, enabled: [], available: []
 
   field(:primary, 1, type: InternalApi.RepositoryIntegrator.IntegrationType, enum: true)
 
@@ -717,7 +718,7 @@ defmodule InternalApi.Organization.FetchOrganizationContactsRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -729,7 +730,7 @@ defmodule InternalApi.Organization.FetchOrganizationContactsResponse do
   @type t :: %__MODULE__{
           org_contacts: [InternalApi.Organization.OrganizationContact.t()]
         }
-  defstruct [:org_contacts]
+  defstruct org_contacts: []
 
   field(:org_contacts, 1, repeated: true, type: InternalApi.Organization.OrganizationContact)
 end
@@ -741,7 +742,7 @@ defmodule InternalApi.Organization.ModifyOrganizationContactRequest do
   @type t :: %__MODULE__{
           org_contact: InternalApi.Organization.OrganizationContact.t()
         }
-  defstruct [:org_contact]
+  defstruct org_contact: nil
 
   field(:org_contact, 1, type: InternalApi.Organization.OrganizationContact)
 end
@@ -764,7 +765,7 @@ defmodule InternalApi.Organization.OrganizationContact do
           email: String.t(),
           phone: String.t()
         }
-  defstruct [:org_id, :type, :name, :email, :phone]
+  defstruct org_id: "", type: 0, name: "", email: "", phone: ""
 
   field(:org_id, 1, type: :string)
   field(:type, 2, type: InternalApi.Organization.OrganizationContact.ContactType, enum: true)
@@ -790,7 +791,7 @@ defmodule InternalApi.Organization.FetchOrganizationSettingsRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -802,7 +803,7 @@ defmodule InternalApi.Organization.FetchOrganizationSettingsResponse do
   @type t :: %__MODULE__{
           settings: [InternalApi.Organization.OrganizationSetting.t()]
         }
-  defstruct [:settings]
+  defstruct settings: []
 
   field(:settings, 1, repeated: true, type: InternalApi.Organization.OrganizationSetting)
 end
@@ -815,7 +816,7 @@ defmodule InternalApi.Organization.ModifyOrganizationSettingsRequest do
           org_id: String.t(),
           settings: [InternalApi.Organization.OrganizationSetting.t()]
         }
-  defstruct [:org_id, :settings]
+  defstruct org_id: "", settings: []
 
   field(:org_id, 1, type: :string)
   field(:settings, 2, repeated: true, type: InternalApi.Organization.OrganizationSetting)
@@ -828,7 +829,7 @@ defmodule InternalApi.Organization.ModifyOrganizationSettingsResponse do
   @type t :: %__MODULE__{
           settings: [InternalApi.Organization.OrganizationSetting.t()]
         }
-  defstruct [:settings]
+  defstruct settings: []
 
   field(:settings, 1, repeated: true, type: InternalApi.Organization.OrganizationSetting)
 end
@@ -841,7 +842,7 @@ defmodule InternalApi.Organization.OrganizationCreated do
           org_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :timestamp]
+  defstruct org_id: "", timestamp: nil
 
   field(:org_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -855,7 +856,7 @@ defmodule InternalApi.Organization.OrganizationDeleted do
           org_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :timestamp]
+  defstruct org_id: "", timestamp: nil
 
   field(:org_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -869,7 +870,7 @@ defmodule InternalApi.Organization.OrganizationUpdated do
           org_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :timestamp]
+  defstruct org_id: "", timestamp: nil
 
   field(:org_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -884,7 +885,7 @@ defmodule InternalApi.Organization.OrganizationBlocked do
           timestamp: Google.Protobuf.Timestamp.t(),
           reason: integer
         }
-  defstruct [:org_id, :timestamp, :reason]
+  defstruct org_id: "", timestamp: nil, reason: 0
 
   field(:org_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -900,7 +901,7 @@ defmodule InternalApi.Organization.OrganizationSuspensionCreated do
           timestamp: Google.Protobuf.Timestamp.t(),
           reason: integer
         }
-  defstruct [:org_id, :timestamp, :reason]
+  defstruct org_id: "", timestamp: nil, reason: 0
 
   field(:org_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -916,7 +917,7 @@ defmodule InternalApi.Organization.OrganizationSuspensionRemoved do
           timestamp: Google.Protobuf.Timestamp.t(),
           reason: integer
         }
-  defstruct [:org_id, :timestamp, :reason]
+  defstruct org_id: "", timestamp: nil, reason: 0
 
   field(:org_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -931,7 +932,7 @@ defmodule InternalApi.Organization.OrganizationUnblocked do
           org_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :timestamp]
+  defstruct org_id: "", timestamp: nil
 
   field(:org_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -954,19 +955,17 @@ defmodule InternalApi.Organization.OrganizationDailyUpdate do
           owner_owned_orgs_count: integer,
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [
-    :org_id,
-    :org_username,
-    :org_name,
-    :created_at,
-    :projects_count,
-    :member_count,
-    :invited_count,
-    :owner_id,
-    :owner_email,
-    :owner_owned_orgs_count,
-    :timestamp
-  ]
+  defstruct org_id: "",
+            org_username: "",
+            org_name: "",
+            created_at: nil,
+            projects_count: 0,
+            member_count: 0,
+            invited_count: 0,
+            owner_id: "",
+            owner_email: "",
+            owner_owned_orgs_count: 0,
+            timestamp: nil
 
   field(:org_id, 1, type: :string)
   field(:org_username, 2, type: :string)
@@ -989,7 +988,7 @@ defmodule InternalApi.Organization.OrganizationRestored do
           org_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :timestamp]
+  defstruct org_id: "", timestamp: nil
 
   field(:org_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)

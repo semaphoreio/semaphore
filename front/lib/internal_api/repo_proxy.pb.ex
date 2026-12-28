@@ -5,7 +5,7 @@ defmodule InternalApi.RepoProxy.DescribeRequest do
   @type t :: %__MODULE__{
           hook_id: String.t()
         }
-  defstruct [:hook_id]
+  defstruct hook_id: ""
 
   field(:hook_id, 1, type: :string)
 end
@@ -18,7 +18,7 @@ defmodule InternalApi.RepoProxy.DescribeResponse do
           status: InternalApi.ResponseStatus.t(),
           hook: InternalApi.RepoProxy.Hook.t()
         }
-  defstruct [:status, :hook]
+  defstruct status: nil, hook: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:hook, 2, type: InternalApi.RepoProxy.Hook)
@@ -55,33 +55,31 @@ defmodule InternalApi.RepoProxy.Hook do
           tag_name: String.t(),
           branch_name: String.t()
         }
-  defstruct [
-    :hook_id,
-    :head_commit_sha,
-    :commit_message,
-    :commit_range,
-    :commit_author,
-    :repo_host_url,
-    :repo_host_username,
-    :repo_host_email,
-    :repo_host_avatar_url,
-    :repo_host_uid,
-    :user_id,
-    :semaphore_email,
-    :repo_slug,
-    :git_ref,
-    :git_ref_type,
-    :pr_slug,
-    :pr_name,
-    :pr_number,
-    :pr_sha,
-    :pr_mergeable,
-    :pr_branch_name,
-    :approval_include_secrets,
-    :approval_enable_cache,
-    :tag_name,
-    :branch_name
-  ]
+  defstruct hook_id: "",
+            head_commit_sha: "",
+            commit_message: "",
+            commit_range: "",
+            commit_author: "",
+            repo_host_url: "",
+            repo_host_username: "",
+            repo_host_email: "",
+            repo_host_avatar_url: "",
+            repo_host_uid: "",
+            user_id: "",
+            semaphore_email: "",
+            repo_slug: "",
+            git_ref: "",
+            git_ref_type: 0,
+            pr_slug: "",
+            pr_name: "",
+            pr_number: "",
+            pr_sha: "",
+            pr_mergeable: false,
+            pr_branch_name: "",
+            approval_include_secrets: false,
+            approval_enable_cache: false,
+            tag_name: "",
+            branch_name: ""
 
   field(:hook_id, 1, type: :string)
   field(:head_commit_sha, 2, type: :string)
@@ -126,7 +124,7 @@ defmodule InternalApi.RepoProxy.DescribeManyRequest do
   @type t :: %__MODULE__{
           hook_ids: [String.t()]
         }
-  defstruct [:hook_ids]
+  defstruct hook_ids: []
 
   field(:hook_ids, 1, repeated: true, type: :string)
 end
@@ -139,7 +137,7 @@ defmodule InternalApi.RepoProxy.DescribeManyResponse do
           status: InternalApi.ResponseStatus.t(),
           hooks: [InternalApi.RepoProxy.Hook.t()]
         }
-  defstruct [:status, :hooks]
+  defstruct status: nil, hooks: []
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:hooks, 2, repeated: true, type: InternalApi.RepoProxy.Hook)
@@ -153,7 +151,7 @@ defmodule InternalApi.RepoProxy.ListBlockedHooksRequest do
           project_id: String.t(),
           git_ref: String.t()
         }
-  defstruct [:project_id, :git_ref]
+  defstruct project_id: "", git_ref: ""
 
   field(:project_id, 1, type: :string)
   field(:git_ref, 2, type: :string)
@@ -167,7 +165,7 @@ defmodule InternalApi.RepoProxy.ListBlockedHooksResponse do
           status: InternalApi.ResponseStatus.t(),
           hooks: [InternalApi.RepoProxy.Hook.t()]
         }
-  defstruct [:status, :hooks]
+  defstruct status: nil, hooks: []
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:hooks, 2, repeated: true, type: InternalApi.RepoProxy.Hook)
@@ -181,7 +179,7 @@ defmodule InternalApi.RepoProxy.ScheduleBlockedHookRequest do
           hook_id: String.t(),
           project_id: String.t()
         }
-  defstruct [:hook_id, :project_id]
+  defstruct hook_id: "", project_id: ""
 
   field(:hook_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -196,7 +194,7 @@ defmodule InternalApi.RepoProxy.ScheduleBlockedHookResponse do
           wf_id: String.t(),
           ppl_id: String.t()
         }
-  defstruct [:status, :wf_id, :ppl_id]
+  defstruct status: nil, wf_id: "", ppl_id: ""
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:wf_id, 2, type: :string)
@@ -215,7 +213,12 @@ defmodule InternalApi.RepoProxy.CreateRequest do
           triggered_by: integer,
           git: InternalApi.RepoProxy.CreateRequest.Git.t()
         }
-  defstruct [:request_token, :project_id, :requester_id, :definition_file, :triggered_by, :git]
+  defstruct request_token: "",
+            project_id: "",
+            requester_id: "",
+            definition_file: "",
+            triggered_by: 0,
+            git: nil
 
   field(:request_token, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -233,7 +236,7 @@ defmodule InternalApi.RepoProxy.CreateRequest.Git do
           reference: String.t(),
           commit_sha: String.t()
         }
-  defstruct [:reference, :commit_sha]
+  defstruct reference: "", commit_sha: ""
 
   field(:reference, 1, type: :string)
   field(:commit_sha, 2, type: :string)
@@ -248,7 +251,7 @@ defmodule InternalApi.RepoProxy.CreateResponse do
           workflow_id: String.t(),
           pipeline_id: String.t()
         }
-  defstruct [:hook_id, :workflow_id, :pipeline_id]
+  defstruct hook_id: "", workflow_id: "", pipeline_id: ""
 
   field(:hook_id, 1, type: :string)
   field(:workflow_id, 2, type: :string)
@@ -269,16 +272,14 @@ defmodule InternalApi.RepoProxy.CreateBlankRequest do
           triggered_by: integer,
           git: InternalApi.RepoProxy.CreateBlankRequest.Git.t()
         }
-  defstruct [
-    :request_token,
-    :project_id,
-    :requester_id,
-    :definition_file,
-    :pipeline_id,
-    :wf_id,
-    :triggered_by,
-    :git
-  ]
+  defstruct request_token: "",
+            project_id: "",
+            requester_id: "",
+            definition_file: "",
+            pipeline_id: "",
+            wf_id: "",
+            triggered_by: 0,
+            git: nil
 
   field(:request_token, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -298,7 +299,7 @@ defmodule InternalApi.RepoProxy.CreateBlankRequest.Git do
           reference: String.t(),
           commit_sha: String.t()
         }
-  defstruct [:reference, :commit_sha]
+  defstruct reference: "", commit_sha: ""
 
   field(:reference, 1, type: :string)
   field(:commit_sha, 2, type: :string)
@@ -315,7 +316,7 @@ defmodule InternalApi.RepoProxy.CreateBlankResponse do
           branch_id: String.t(),
           repo: InternalApi.RepoProxy.CreateBlankResponse.Repo.t()
         }
-  defstruct [:hook_id, :wf_id, :pipeline_id, :branch_id, :repo]
+  defstruct hook_id: "", wf_id: "", pipeline_id: "", branch_id: "", repo: nil
 
   field(:hook_id, 1, type: :string)
   field(:wf_id, 2, type: :string)
@@ -335,7 +336,7 @@ defmodule InternalApi.RepoProxy.CreateBlankResponse.Repo do
           commit_sha: String.t(),
           repository_id: String.t()
         }
-  defstruct [:owner, :repo_name, :branch_name, :commit_sha, :repository_id]
+  defstruct owner: "", repo_name: "", branch_name: "", commit_sha: "", repository_id: ""
 
   field(:owner, 1, type: :string)
   field(:repo_name, 2, type: :string)
@@ -353,7 +354,7 @@ defmodule InternalApi.RepoProxy.PullRequestUnmergeable do
           branch_name: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:project_id, :branch_name, :timestamp]
+  defstruct project_id: "", branch_name: "", timestamp: nil
 
   field(:project_id, 1, type: :string)
   field(:branch_name, 2, type: :string)

@@ -9,7 +9,11 @@ defmodule InternalApi.RepositoryIntegrator.GetTokenRequest do
           project_id: String.t(),
           repository_remote_id: String.t()
         }
-  defstruct [:user_id, :repository_slug, :integration_type, :project_id, :repository_remote_id]
+  defstruct user_id: "",
+            repository_slug: "",
+            integration_type: 0,
+            project_id: "",
+            repository_remote_id: ""
 
   field(:user_id, 1, type: :string)
   field(:repository_slug, 2, type: :string)
@@ -26,7 +30,7 @@ defmodule InternalApi.RepositoryIntegrator.GetTokenResponse do
           token: String.t(),
           expires_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:token, :expires_at]
+  defstruct token: "", expires_at: nil
 
   field(:token, 1, type: :string)
   field(:expires_at, 2, type: Google.Protobuf.Timestamp)
@@ -39,7 +43,7 @@ defmodule InternalApi.RepositoryIntegrator.CheckTokenRequest do
   @type t :: %__MODULE__{
           project_id: String.t()
         }
-  defstruct [:project_id]
+  defstruct project_id: ""
 
   field(:project_id, 1, type: :string)
 end
@@ -52,7 +56,7 @@ defmodule InternalApi.RepositoryIntegrator.CheckTokenResponse do
           valid: boolean,
           integration_scope: integer
         }
-  defstruct [:valid, :integration_scope]
+  defstruct valid: false, integration_scope: 0
 
   field(:valid, 1, type: :bool)
 
@@ -68,7 +72,7 @@ defmodule InternalApi.RepositoryIntegrator.PreheatFileCacheRequest do
           path: String.t(),
           ref: String.t()
         }
-  defstruct [:project_id, :path, :ref]
+  defstruct project_id: "", path: "", ref: ""
 
   field(:project_id, 1, type: :string)
   field(:path, 2, type: :string)
@@ -84,7 +88,7 @@ defmodule InternalApi.RepositoryIntegrator.GetFileRequest do
           path: String.t(),
           ref: String.t()
         }
-  defstruct [:project_id, :path, :ref]
+  defstruct project_id: "", path: "", ref: ""
 
   field(:project_id, 1, type: :string)
   field(:path, 2, type: :string)
@@ -98,7 +102,7 @@ defmodule InternalApi.RepositoryIntegrator.GetFileResponse do
   @type t :: %__MODULE__{
           content: String.t()
         }
-  defstruct [:content]
+  defstruct content: ""
 
   field(:content, 1, type: :string)
 end
@@ -110,7 +114,7 @@ defmodule InternalApi.RepositoryIntegrator.GithubInstallationInfoRequest do
   @type t :: %__MODULE__{
           project_id: String.t()
         }
-  defstruct [:project_id]
+  defstruct project_id: ""
 
   field(:project_id, 1, type: :string)
 end
@@ -124,7 +128,7 @@ defmodule InternalApi.RepositoryIntegrator.GithubInstallationInfoResponse do
           application_url: String.t(),
           installation_url: String.t()
         }
-  defstruct [:installation_id, :application_url, :installation_url]
+  defstruct installation_id: 0, application_url: "", installation_url: ""
 
   field(:installation_id, 1, type: :int64)
   field(:application_url, 2, type: :string)
@@ -153,7 +157,7 @@ defmodule InternalApi.RepositoryIntegrator.GetRepositoriesRequest do
           user_id: String.t(),
           integration_type: integer
         }
-  defstruct [:user_id, :integration_type]
+  defstruct user_id: "", integration_type: 0
 
   field(:user_id, 1, type: :string)
   field(:integration_type, 2, type: InternalApi.RepositoryIntegrator.IntegrationType, enum: true)
@@ -166,7 +170,7 @@ defmodule InternalApi.RepositoryIntegrator.GetRepositoriesResponse do
   @type t :: %__MODULE__{
           repositories: [InternalApi.RepositoryIntegrator.Repository.t()]
         }
-  defstruct [:repositories]
+  defstruct repositories: []
 
   field(:repositories, 1, repeated: true, type: InternalApi.RepositoryIntegrator.Repository)
 end
@@ -182,7 +186,7 @@ defmodule InternalApi.RepositoryIntegrator.Repository do
           url: String.t(),
           description: String.t()
         }
-  defstruct [:addable, :name, :full_name, :url, :description]
+  defstruct addable: false, name: "", full_name: "", url: "", description: ""
 
   field(:addable, 1, type: :bool)
   field(:name, 2, type: :string)
@@ -201,7 +205,7 @@ defmodule InternalApi.RepositoryIntegrator.RefreshRepositoriesRequest do
           repository_slug: String.t(),
           organization: String.t()
         }
-  defstruct [:user_id, :integration_type, :repository_slug, :organization]
+  defstruct user_id: "", integration_type: 0, repository_slug: "", organization: ""
 
   field(:user_id, 1, type: :string)
   field(:integration_type, 2, type: InternalApi.RepositoryIntegrator.IntegrationType, enum: true)
@@ -217,7 +221,7 @@ defmodule InternalApi.RepositoryIntegrator.RefreshRepositoriesResponse do
           sync_state: integer,
           message: String.t()
         }
-  defstruct [:sync_state, :message]
+  defstruct sync_state: 0, message: ""
 
   field(:sync_state, 1,
     type: InternalApi.RepositoryIntegrator.RefreshRepositoriesResponse.SyncState,

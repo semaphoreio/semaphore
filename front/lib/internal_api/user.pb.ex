@@ -6,7 +6,7 @@ defmodule InternalApi.User.ListFavoritesRequest do
           user_id: String.t(),
           organization_id: String.t()
         }
-  defstruct [:user_id, :organization_id]
+  defstruct user_id: "", organization_id: ""
 
   field(:user_id, 1, type: :string)
   field(:organization_id, 2, type: :string)
@@ -19,7 +19,7 @@ defmodule InternalApi.User.ListFavoritesResponse do
   @type t :: %__MODULE__{
           favorites: [InternalApi.User.Favorite.t()]
         }
-  defstruct [:favorites]
+  defstruct favorites: []
 
   field(:favorites, 1, repeated: true, type: InternalApi.User.Favorite)
 end
@@ -34,7 +34,7 @@ defmodule InternalApi.User.Favorite do
           favorite_id: String.t(),
           kind: integer
         }
-  defstruct [:user_id, :organization_id, :favorite_id, :kind]
+  defstruct user_id: "", organization_id: "", favorite_id: "", kind: 0
 
   field(:user_id, 1, type: :string)
   field(:organization_id, 2, type: :string)
@@ -57,7 +57,7 @@ defmodule InternalApi.User.DescribeManyRequest do
   @type t :: %__MODULE__{
           user_ids: [String.t()]
         }
-  defstruct [:user_ids]
+  defstruct user_ids: []
 
   field(:user_ids, 1, repeated: true, type: :string)
 end
@@ -70,7 +70,7 @@ defmodule InternalApi.User.DescribeManyResponse do
           users: [InternalApi.User.User.t()],
           status: InternalApi.ResponseStatus.t()
         }
-  defstruct [:users, :status]
+  defstruct users: [], status: nil
 
   field(:users, 1, repeated: true, type: InternalApi.User.User)
   field(:status, 2, type: InternalApi.ResponseStatus)
@@ -83,7 +83,7 @@ defmodule InternalApi.User.DescribeRequest do
   @type t :: %__MODULE__{
           user_id: String.t()
         }
-  defstruct [:user_id]
+  defstruct user_id: ""
 
   field(:user_id, 2, type: :string)
 end
@@ -109,23 +109,21 @@ defmodule InternalApi.User.DescribeResponse do
           repository_providers: [InternalApi.User.RepositoryProvider.t()],
           user: InternalApi.User.User.t()
         }
-  defstruct [
-    :status,
-    :email,
-    :created_at,
-    :avatar_url,
-    :user_id,
-    :github_token,
-    :github_scope,
-    :github_uid,
-    :name,
-    :github_login,
-    :company,
-    :blocked_at,
-    :repository_scopes,
-    :repository_providers,
-    :user
-  ]
+  defstruct status: nil,
+            email: "",
+            created_at: nil,
+            avatar_url: "",
+            user_id: "",
+            github_token: "",
+            github_scope: 0,
+            github_uid: "",
+            name: "",
+            github_login: "",
+            company: "",
+            blocked_at: nil,
+            repository_scopes: nil,
+            repository_providers: [],
+            user: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:email, 3, type: :string)
@@ -163,7 +161,7 @@ defmodule InternalApi.User.RepositoryProvider do
           login: String.t(),
           uid: String.t()
         }
-  defstruct [:type, :scope, :login, :uid]
+  defstruct type: 0, scope: 0, login: "", uid: ""
 
   field(:type, 1, type: InternalApi.User.RepositoryProvider.Type, enum: true)
   field(:scope, 2, type: InternalApi.User.RepositoryProvider.Scope, enum: true)
@@ -198,7 +196,7 @@ defmodule InternalApi.User.RepositoryScopes do
           github: InternalApi.User.RepositoryScopes.RepositoryScope.t(),
           bitbucket: InternalApi.User.RepositoryScopes.RepositoryScope.t()
         }
-  defstruct [:github, :bitbucket]
+  defstruct github: nil, bitbucket: nil
 
   field(:github, 1, type: InternalApi.User.RepositoryScopes.RepositoryScope)
   field(:bitbucket, 2, type: InternalApi.User.RepositoryScopes.RepositoryScope)
@@ -213,7 +211,7 @@ defmodule InternalApi.User.RepositoryScopes.RepositoryScope do
           login: String.t(),
           uid: String.t()
         }
-  defstruct [:scope, :login, :uid]
+  defstruct scope: 0, login: "", uid: ""
 
   field(:scope, 2, type: InternalApi.User.RepositoryScopes.RepositoryScope.Scope, enum: true)
   field(:login, 3, type: :string)
@@ -237,7 +235,7 @@ defmodule InternalApi.User.UpdateRequest do
   @type t :: %__MODULE__{
           user: InternalApi.User.User.t()
         }
-  defstruct [:user]
+  defstruct user: nil
 
   field(:user, 1, type: InternalApi.User.User)
 end
@@ -250,7 +248,7 @@ defmodule InternalApi.User.UpdateResponse do
           status: Google.Rpc.Status.t(),
           user: InternalApi.User.User.t()
         }
-  defstruct [:status, :user]
+  defstruct status: nil, user: nil
 
   field(:status, 1, type: Google.Rpc.Status)
   field(:user, 2, type: InternalApi.User.User)
@@ -264,7 +262,7 @@ defmodule InternalApi.User.SearchUsersRequest do
           query: String.t(),
           limit: integer
         }
-  defstruct [:query, :limit]
+  defstruct query: "", limit: 0
 
   field(:query, 1, type: :string)
   field(:limit, 2, type: :int32)
@@ -277,7 +275,7 @@ defmodule InternalApi.User.SearchUsersResponse do
   @type t :: %__MODULE__{
           users: [InternalApi.User.User.t()]
         }
-  defstruct [:users]
+  defstruct users: []
 
   field(:users, 1, repeated: true, type: InternalApi.User.User)
 end
@@ -289,7 +287,7 @@ defmodule InternalApi.User.DeleteWithOwnedOrgsRequest do
   @type t :: %__MODULE__{
           user_id: String.t()
         }
-  defstruct [:user_id]
+  defstruct user_id: ""
 
   field(:user_id, 1, type: :string)
 end
@@ -301,7 +299,7 @@ defmodule InternalApi.User.RegenerateTokenRequest do
   @type t :: %__MODULE__{
           user_id: String.t()
         }
-  defstruct [:user_id]
+  defstruct user_id: ""
 
   field(:user_id, 1, type: :string)
 end
@@ -314,7 +312,7 @@ defmodule InternalApi.User.RegenerateTokenResponse do
           status: Google.Rpc.Status.t(),
           api_token: String.t()
         }
-  defstruct [:status, :api_token]
+  defstruct status: nil, api_token: ""
 
   field(:status, 1, type: Google.Rpc.Status)
   field(:api_token, 3, type: :string)
@@ -327,7 +325,7 @@ defmodule InternalApi.User.CheckGithubTokenRequest do
   @type t :: %__MODULE__{
           user_id: String.t()
         }
-  defstruct [:user_id]
+  defstruct user_id: ""
 
   field(:user_id, 1, type: :string)
 end
@@ -341,7 +339,7 @@ defmodule InternalApi.User.CheckGithubTokenResponse do
           repo: boolean,
           public_repo: boolean
         }
-  defstruct [:revoked, :repo, :public_repo]
+  defstruct revoked: false, repo: false, public_repo: false
 
   field(:revoked, 1, type: :bool)
   field(:repo, 2, type: :bool)
@@ -355,7 +353,7 @@ defmodule InternalApi.User.BlockAccountRequest do
   @type t :: %__MODULE__{
           user_id: String.t()
         }
-  defstruct [:user_id]
+  defstruct user_id: ""
 
   field(:user_id, 1, type: :string)
 end
@@ -367,7 +365,7 @@ defmodule InternalApi.User.UnblockAccountRequest do
   @type t :: %__MODULE__{
           user_id: String.t()
         }
-  defstruct [:user_id]
+  defstruct user_id: ""
 
   field(:user_id, 1, type: :string)
 end
@@ -380,7 +378,7 @@ defmodule InternalApi.User.GetRepositoryTokenRequest do
           user_id: String.t(),
           integration_type: integer
         }
-  defstruct [:user_id, :integration_type]
+  defstruct user_id: "", integration_type: 0
 
   field(:user_id, 1, type: :string)
   field(:integration_type, 2, type: InternalApi.RepositoryIntegrator.IntegrationType, enum: true)
@@ -394,7 +392,7 @@ defmodule InternalApi.User.GetRepositoryTokenResponse do
           token: String.t(),
           expires_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:token, :expires_at]
+  defstruct token: "", expires_at: nil
 
   field(:token, 1, type: :string)
   field(:expires_at, 2, type: Google.Protobuf.Timestamp)
@@ -407,7 +405,7 @@ defmodule InternalApi.User.DescribeByRepositoryProviderRequest do
   @type t :: %__MODULE__{
           provider: InternalApi.User.RepositoryProvider.t()
         }
-  defstruct [:provider]
+  defstruct provider: nil
 
   field(:provider, 1, type: InternalApi.User.RepositoryProvider)
 end
@@ -419,7 +417,7 @@ defmodule InternalApi.User.DescribeByEmailRequest do
   @type t :: %__MODULE__{
           email: String.t()
         }
-  defstruct [:email]
+  defstruct email: ""
 
   field(:email, 1, type: :string)
 end
@@ -432,7 +430,7 @@ defmodule InternalApi.User.RefreshRepositoryProviderRequest do
           user_id: String.t(),
           type: integer
         }
-  defstruct [:user_id, :type]
+  defstruct user_id: "", type: 0
 
   field(:user_id, 1, type: :string)
   field(:type, 2, type: InternalApi.User.RepositoryProvider.Type, enum: true)
@@ -446,7 +444,7 @@ defmodule InternalApi.User.RefreshRepositoryProviderResponse do
           user_id: String.t(),
           repository_provider: InternalApi.User.RepositoryProvider.t()
         }
-  defstruct [:user_id, :repository_provider]
+  defstruct user_id: "", repository_provider: nil
 
   field(:user_id, 1, type: :string)
   field(:repository_provider, 2, type: InternalApi.User.RepositoryProvider)
@@ -463,7 +461,11 @@ defmodule InternalApi.User.CreateRequest do
           repository_providers: [InternalApi.User.RepositoryProvider.t()],
           skip_password_change: boolean
         }
-  defstruct [:email, :name, :password, :repository_providers, :skip_password_change]
+  defstruct email: "",
+            name: "",
+            password: "",
+            repository_providers: [],
+            skip_password_change: false
 
   field(:email, 1, type: :string)
   field(:name, 2, type: :string)
@@ -493,23 +495,21 @@ defmodule InternalApi.User.User do
           creation_source: integer,
           deactivated: boolean
         }
-  defstruct [
-    :id,
-    :avatar_url,
-    :github_uid,
-    :name,
-    :github_login,
-    :company,
-    :email,
-    :blocked_at,
-    :created_at,
-    :repository_providers,
-    :visited_at,
-    :single_org_user,
-    :org_id,
-    :creation_source,
-    :deactivated
-  ]
+  defstruct id: "",
+            avatar_url: "",
+            github_uid: "",
+            name: "",
+            github_login: "",
+            company: "",
+            email: "",
+            blocked_at: nil,
+            created_at: nil,
+            repository_providers: [],
+            visited_at: nil,
+            single_org_user: false,
+            org_id: "",
+            creation_source: 0,
+            deactivated: false
 
   field(:id, 1, type: :string)
   field(:avatar_url, 3, type: :string)
@@ -546,7 +546,7 @@ defmodule InternalApi.User.UserCreated do
           timestamp: Google.Protobuf.Timestamp.t(),
           invited: boolean
         }
-  defstruct [:user_id, :timestamp, :invited]
+  defstruct user_id: "", timestamp: nil, invited: false
 
   field(:user_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -561,7 +561,7 @@ defmodule InternalApi.User.UserDeleted do
           user_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:user_id, :timestamp]
+  defstruct user_id: "", timestamp: nil
 
   field(:user_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -575,7 +575,7 @@ defmodule InternalApi.User.UserUpdated do
           user_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:user_id, :timestamp]
+  defstruct user_id: "", timestamp: nil
 
   field(:user_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -590,7 +590,7 @@ defmodule InternalApi.User.UserJoinedOrganization do
           org_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:user_id, :org_id, :timestamp]
+  defstruct user_id: "", org_id: "", timestamp: nil
 
   field(:user_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -606,7 +606,7 @@ defmodule InternalApi.User.UserLeftOrganization do
           org_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:user_id, :org_id, :timestamp]
+  defstruct user_id: "", org_id: "", timestamp: nil
 
   field(:user_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -622,7 +622,7 @@ defmodule InternalApi.User.MemberInvited do
           org_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:github_username, :org_id, :timestamp]
+  defstruct github_username: "", org_id: "", timestamp: nil
 
   field(:github_username, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -637,7 +637,7 @@ defmodule InternalApi.User.ActiveOwner do
           user_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:user_id, :timestamp]
+  defstruct user_id: "", timestamp: nil
 
   field(:user_id, 1, type: :string)
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
@@ -651,7 +651,7 @@ defmodule InternalApi.User.InactiveOwner do
           user_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:user_id, :timestamp]
+  defstruct user_id: "", timestamp: nil
 
   field(:user_id, 1, type: :string)
   field(:timestamp, 3, type: Google.Protobuf.Timestamp)
@@ -667,7 +667,7 @@ defmodule InternalApi.User.WorkEmailAdded do
           old_email: String.t(),
           new_email: String.t()
         }
-  defstruct [:user_id, :timestamp, :old_email, :new_email]
+  defstruct user_id: "", timestamp: nil, old_email: "", new_email: ""
 
   field(:user_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -683,7 +683,7 @@ defmodule InternalApi.User.FavoriteCreated do
           favorite: InternalApi.User.Favorite.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:favorite, :timestamp]
+  defstruct favorite: nil, timestamp: nil
 
   field(:favorite, 1, type: InternalApi.User.Favorite)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -697,7 +697,7 @@ defmodule InternalApi.User.FavoriteDeleted do
           favorite: InternalApi.User.Favorite.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:favorite, :timestamp]
+  defstruct favorite: nil, timestamp: nil
 
   field(:favorite, 1, type: InternalApi.User.Favorite)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)

@@ -14,18 +14,16 @@ defmodule InternalApi.Task.Task do
           created_at: Google.Protobuf.Timestamp.t(),
           finished_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [
-    :id,
-    :state,
-    :result,
-    :jobs,
-    :ppl_id,
-    :wf_id,
-    :hook_id,
-    :request_token,
-    :created_at,
-    :finished_at
-  ]
+  defstruct id: "",
+            state: 0,
+            result: 0,
+            jobs: [],
+            ppl_id: "",
+            wf_id: "",
+            hook_id: "",
+            request_token: "",
+            created_at: nil,
+            finished_at: nil
 
   field(:id, 1, type: :string)
   field(:state, 2, type: InternalApi.Task.Task.State, enum: true)
@@ -57,20 +55,18 @@ defmodule InternalApi.Task.Task.Job do
           priority: integer,
           original_job_id: String.t()
         }
-  defstruct [
-    :id,
-    :state,
-    :result,
-    :name,
-    :index,
-    :created_at,
-    :enqueued_at,
-    :scheduled_at,
-    :started_at,
-    :finished_at,
-    :priority,
-    :original_job_id
-  ]
+  defstruct id: "",
+            state: 0,
+            result: 0,
+            name: "",
+            index: 0,
+            created_at: nil,
+            enqueued_at: nil,
+            scheduled_at: nil,
+            started_at: nil,
+            finished_at: nil,
+            priority: 0,
+            original_job_id: ""
 
   field(:id, 1, type: :string)
   field(:state, 2, type: InternalApi.Task.Task.Job.State, enum: true)
@@ -140,19 +136,17 @@ defmodule InternalApi.Task.ScheduleRequest do
           fail_fast: integer,
           original_task_id: String.t()
         }
-  defstruct [
-    :jobs,
-    :request_token,
-    :ppl_id,
-    :wf_id,
-    :hook_id,
-    :project_id,
-    :repository_id,
-    :deployment_target_id,
-    :org_id,
-    :fail_fast,
-    :original_task_id
-  ]
+  defstruct jobs: [],
+            request_token: "",
+            ppl_id: "",
+            wf_id: "",
+            hook_id: "",
+            project_id: "",
+            repository_id: "",
+            deployment_target_id: "",
+            org_id: "",
+            fail_fast: 0,
+            original_task_id: ""
 
   field(:jobs, 1, repeated: true, type: InternalApi.Task.ScheduleRequest.Job)
   field(:request_token, 2, type: :string)
@@ -185,20 +179,18 @@ defmodule InternalApi.Task.ScheduleRequest.Job do
           priority: integer,
           original_job_id: String.t()
         }
-  defstruct [
-    :name,
-    :agent,
-    :env_vars,
-    :secrets,
-    :prologue_commands,
-    :commands,
-    :epilogue_always_cmds,
-    :epilogue_on_pass_cmds,
-    :epilogue_on_fail_cmds,
-    :execution_time_limit,
-    :priority,
-    :original_job_id
-  ]
+  defstruct name: "",
+            agent: nil,
+            env_vars: [],
+            secrets: [],
+            prologue_commands: [],
+            commands: [],
+            epilogue_always_cmds: [],
+            epilogue_on_pass_cmds: [],
+            epilogue_on_fail_cmds: [],
+            execution_time_limit: 0,
+            priority: 0,
+            original_job_id: ""
 
   field(:name, 1, type: :string)
   field(:agent, 2, type: InternalApi.Task.ScheduleRequest.Job.Agent)
@@ -223,7 +215,7 @@ defmodule InternalApi.Task.ScheduleRequest.Job.Agent do
           containers: [InternalApi.Task.ScheduleRequest.Job.Agent.Container.t()],
           image_pull_secrets: [InternalApi.Task.ScheduleRequest.Job.Agent.ImagePullSecret.t()]
         }
-  defstruct [:machine, :containers, :image_pull_secrets]
+  defstruct machine: nil, containers: [], image_pull_secrets: []
 
   field(:machine, 1, type: InternalApi.Task.ScheduleRequest.Job.Agent.Machine)
 
@@ -243,7 +235,7 @@ defmodule InternalApi.Task.ScheduleRequest.Job.Agent.Machine do
           type: String.t(),
           os_image: String.t()
         }
-  defstruct [:type, :os_image]
+  defstruct type: "", os_image: ""
 
   field(:type, 1, type: :string)
   field(:os_image, 2, type: :string)
@@ -262,7 +254,7 @@ defmodule InternalApi.Task.ScheduleRequest.Job.Agent.Container do
           entrypoint: String.t(),
           user: String.t()
         }
-  defstruct [:name, :image, :command, :env_vars, :secrets, :entrypoint, :user]
+  defstruct name: "", image: "", command: "", env_vars: [], secrets: [], entrypoint: "", user: ""
 
   field(:name, 1, type: :string)
   field(:image, 2, type: :string)
@@ -280,7 +272,7 @@ defmodule InternalApi.Task.ScheduleRequest.Job.Agent.ImagePullSecret do
   @type t :: %__MODULE__{
           name: String.t()
         }
-  defstruct [:name]
+  defstruct name: ""
 
   field(:name, 1, type: :string)
 end
@@ -293,7 +285,7 @@ defmodule InternalApi.Task.ScheduleRequest.Job.EnvVar do
           name: String.t(),
           value: String.t()
         }
-  defstruct [:name, :value]
+  defstruct name: "", value: ""
 
   field(:name, 1, type: :string)
   field(:value, 2, type: :string)
@@ -306,7 +298,7 @@ defmodule InternalApi.Task.ScheduleRequest.Job.Secret do
   @type t :: %__MODULE__{
           name: String.t()
         }
-  defstruct [:name]
+  defstruct name: ""
 
   field(:name, 1, type: :string)
 end
@@ -327,7 +319,7 @@ defmodule InternalApi.Task.ScheduleResponse do
   @type t :: %__MODULE__{
           task: InternalApi.Task.Task.t()
         }
-  defstruct [:task]
+  defstruct task: nil
 
   field(:task, 1, type: InternalApi.Task.Task)
 end
@@ -339,7 +331,7 @@ defmodule InternalApi.Task.DescribeRequest do
   @type t :: %__MODULE__{
           task_id: String.t()
         }
-  defstruct [:task_id]
+  defstruct task_id: ""
 
   field(:task_id, 1, type: :string)
 end
@@ -351,7 +343,7 @@ defmodule InternalApi.Task.DescribeResponse do
   @type t :: %__MODULE__{
           task: InternalApi.Task.Task.t()
         }
-  defstruct [:task]
+  defstruct task: nil
 
   field(:task, 1, type: InternalApi.Task.Task)
 end
@@ -363,7 +355,7 @@ defmodule InternalApi.Task.DescribeManyRequest do
   @type t :: %__MODULE__{
           task_ids: [String.t()]
         }
-  defstruct [:task_ids]
+  defstruct task_ids: []
 
   field(:task_ids, 1, repeated: true, type: :string)
 end
@@ -375,7 +367,7 @@ defmodule InternalApi.Task.DescribeManyResponse do
   @type t :: %__MODULE__{
           tasks: [InternalApi.Task.Task.t()]
         }
-  defstruct [:tasks]
+  defstruct tasks: []
 
   field(:tasks, 1, repeated: true, type: InternalApi.Task.Task)
 end
@@ -387,7 +379,7 @@ defmodule InternalApi.Task.TerminateRequest do
   @type t :: %__MODULE__{
           task_id: String.t()
         }
-  defstruct [:task_id]
+  defstruct task_id: ""
 
   field(:task_id, 1, type: :string)
 end
@@ -399,7 +391,7 @@ defmodule InternalApi.Task.TerminateResponse do
   @type t :: %__MODULE__{
           message: String.t()
         }
-  defstruct [:message]
+  defstruct message: ""
 
   field(:message, 1, type: :string)
 end
@@ -412,7 +404,7 @@ defmodule InternalApi.Task.TaskStarted do
           task_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:task_id, :timestamp]
+  defstruct task_id: "", timestamp: nil
 
   field(:task_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)
@@ -426,7 +418,7 @@ defmodule InternalApi.Task.TaskFinished do
           task_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:task_id, :timestamp]
+  defstruct task_id: "", timestamp: nil
 
   field(:task_id, 1, type: :string)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)

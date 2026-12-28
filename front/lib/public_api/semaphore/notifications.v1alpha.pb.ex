@@ -7,7 +7,7 @@ defmodule Semaphore.Notifications.V1alpha.Notification do
           spec: Semaphore.Notifications.V1alpha.Notification.Spec.t(),
           status: Semaphore.Notifications.V1alpha.Notification.Status.t()
         }
-  defstruct [:metadata, :spec, :status]
+  defstruct metadata: nil, spec: nil, status: nil
 
   field(:metadata, 1, type: Semaphore.Notifications.V1alpha.Notification.Metadata)
   field(:spec, 2, type: Semaphore.Notifications.V1alpha.Notification.Spec)
@@ -25,7 +25,7 @@ defmodule Semaphore.Notifications.V1alpha.Notification.Metadata do
           update_time: integer,
           creator_id: String.t()
         }
-  defstruct [:name, :id, :create_time, :update_time, :creator_id]
+  defstruct name: "", id: "", create_time: 0, update_time: 0, creator_id: ""
 
   field(:name, 1, type: :string)
   field(:id, 2, type: :string)
@@ -41,7 +41,7 @@ defmodule Semaphore.Notifications.V1alpha.Notification.Spec do
   @type t :: %__MODULE__{
           rules: [Semaphore.Notifications.V1alpha.Notification.Spec.Rule.t()]
         }
-  defstruct [:rules]
+  defstruct rules: []
 
   field(:rules, 1, repeated: true, type: Semaphore.Notifications.V1alpha.Notification.Spec.Rule)
 end
@@ -55,7 +55,7 @@ defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule do
           filter: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Filter.t(),
           notify: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.t()
         }
-  defstruct [:name, :filter, :notify]
+  defstruct name: "", filter: nil, notify: nil
 
   field(:name, 1, type: :string)
   field(:filter, 2, type: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Filter)
@@ -75,7 +75,13 @@ defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Filter do
           results: [String.t()],
           tags: [String.t()]
         }
-  defstruct [:projects, :branches, :pipelines, :blocks, :states, :results, :tags]
+  defstruct projects: [],
+            branches: [],
+            pipelines: [],
+            blocks: [],
+            states: [],
+            results: [],
+            tags: []
 
   field(:projects, 1, repeated: true, type: :string)
   field(:branches, 2, repeated: true, type: :string)
@@ -109,7 +115,7 @@ defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify do
           email: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Email.t(),
           webhook: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Webhook.t()
         }
-  defstruct [:slack, :email, :webhook]
+  defstruct slack: nil, email: nil, webhook: nil
 
   field(:slack, 2, type: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Slack)
   field(:email, 3, type: Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Email)
@@ -126,7 +132,7 @@ defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Slack do
           message: String.t(),
           status: integer
         }
-  defstruct [:endpoint, :channels, :message, :status]
+  defstruct endpoint: "", channels: [], message: "", status: 0
 
   field(:endpoint, 1, type: :string)
   field(:channels, 2, repeated: true, type: :string)
@@ -149,7 +155,7 @@ defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Email do
           content: String.t(),
           status: integer
         }
-  defstruct [:subject, :cc, :bcc, :content, :status]
+  defstruct subject: "", cc: [], bcc: [], content: "", status: 0
 
   field(:subject, 1, type: :string)
   field(:cc, 2, repeated: true, type: :string)
@@ -174,7 +180,7 @@ defmodule Semaphore.Notifications.V1alpha.Notification.Spec.Rule.Notify.Webhook 
           status: integer,
           secret: String.t()
         }
-  defstruct [:endpoint, :timeout, :action, :retries, :status, :secret]
+  defstruct endpoint: "", timeout: 0, action: "", retries: 0, status: 0, secret: ""
 
   field(:endpoint, 1, type: :string)
   field(:timeout, 2, type: :int32)
@@ -204,7 +210,7 @@ defmodule Semaphore.Notifications.V1alpha.Notification.Status do
   @type t :: %__MODULE__{
           failures: [Semaphore.Notifications.V1alpha.Notification.Status.Failure.t()]
         }
-  defstruct [:failures]
+  defstruct failures: []
 
   field(:failures, 1,
     repeated: true,
@@ -220,7 +226,7 @@ defmodule Semaphore.Notifications.V1alpha.Notification.Status.Failure do
           time: integer,
           message: String.t()
         }
-  defstruct [:time, :message]
+  defstruct time: 0, message: ""
 
   field(:time, 1, type: :int64)
   field(:message, 2, type: :string)
@@ -235,7 +241,7 @@ defmodule Semaphore.Notifications.V1alpha.ListNotificationsRequest do
           page_token: String.t(),
           order: integer
         }
-  defstruct [:page_size, :page_token, :order]
+  defstruct page_size: 0, page_token: "", order: 0
 
   field(:page_size, 1, type: :int32)
   field(:page_token, 2, type: :string)
@@ -261,7 +267,7 @@ defmodule Semaphore.Notifications.V1alpha.ListNotificationsResponse do
           notifications: [Semaphore.Notifications.V1alpha.Notification.t()],
           next_page_token: String.t()
         }
-  defstruct [:notifications, :next_page_token]
+  defstruct notifications: [], next_page_token: ""
 
   field(:notifications, 1, repeated: true, type: Semaphore.Notifications.V1alpha.Notification)
   field(:next_page_token, 2, type: :string)
@@ -274,7 +280,7 @@ defmodule Semaphore.Notifications.V1alpha.GetNotificationRequest do
   @type t :: %__MODULE__{
           notification_id_or_name: String.t()
         }
-  defstruct [:notification_id_or_name]
+  defstruct notification_id_or_name: ""
 
   field(:notification_id_or_name, 1, type: :string)
 end
@@ -287,7 +293,7 @@ defmodule Semaphore.Notifications.V1alpha.UpdateNotificationRequest do
           notification_id_or_name: String.t(),
           notification: Semaphore.Notifications.V1alpha.Notification.t()
         }
-  defstruct [:notification_id_or_name, :notification]
+  defstruct notification_id_or_name: "", notification: nil
 
   field(:notification_id_or_name, 1, type: :string)
   field(:notification, 2, type: Semaphore.Notifications.V1alpha.Notification)
@@ -300,7 +306,7 @@ defmodule Semaphore.Notifications.V1alpha.DeleteNotificationRequest do
   @type t :: %__MODULE__{
           notification_id_or_name: String.t()
         }
-  defstruct [:notification_id_or_name]
+  defstruct notification_id_or_name: ""
 
   field(:notification_id_or_name, 1, type: :string)
 end

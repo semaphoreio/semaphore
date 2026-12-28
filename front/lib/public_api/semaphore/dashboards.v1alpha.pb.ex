@@ -6,7 +6,7 @@ defmodule Semaphore.Dashboards.V1alpha.Dashboard do
           metadata: Semaphore.Dashboards.V1alpha.Dashboard.Metadata.t(),
           spec: Semaphore.Dashboards.V1alpha.Dashboard.Spec.t()
         }
-  defstruct [:metadata, :spec]
+  defstruct metadata: nil, spec: nil
 
   field(:metadata, 1, type: Semaphore.Dashboards.V1alpha.Dashboard.Metadata)
   field(:spec, 2, type: Semaphore.Dashboards.V1alpha.Dashboard.Spec)
@@ -23,7 +23,7 @@ defmodule Semaphore.Dashboards.V1alpha.Dashboard.Metadata do
           create_time: integer,
           update_time: integer
         }
-  defstruct [:name, :id, :title, :create_time, :update_time]
+  defstruct name: "", id: "", title: "", create_time: 0, update_time: 0
 
   field(:name, 1, type: :string)
   field(:id, 2, type: :string)
@@ -39,7 +39,7 @@ defmodule Semaphore.Dashboards.V1alpha.Dashboard.Spec do
   @type t :: %__MODULE__{
           widgets: [Semaphore.Dashboards.V1alpha.Dashboard.Spec.Widget.t()]
         }
-  defstruct [:widgets]
+  defstruct widgets: []
 
   field(:widgets, 2, repeated: true, type: Semaphore.Dashboards.V1alpha.Dashboard.Spec.Widget)
 end
@@ -53,7 +53,7 @@ defmodule Semaphore.Dashboards.V1alpha.Dashboard.Spec.Widget do
           type: String.t(),
           filters: %{String.t() => String.t()}
         }
-  defstruct [:name, :type, :filters]
+  defstruct name: "", type: "", filters: %{}
 
   field(:name, 1, type: :string)
   field(:type, 2, type: :string)
@@ -73,7 +73,7 @@ defmodule Semaphore.Dashboards.V1alpha.Dashboard.Spec.Widget.FiltersEntry do
           key: String.t(),
           value: String.t()
         }
-  defstruct [:key, :value]
+  defstruct key: "", value: ""
 
   field(:key, 1, type: :string)
   field(:value, 2, type: :string)
@@ -87,7 +87,7 @@ defmodule Semaphore.Dashboards.V1alpha.ListDashboardsRequest do
           page_size: integer,
           page_token: String.t()
         }
-  defstruct [:page_size, :page_token]
+  defstruct page_size: 0, page_token: ""
 
   field(:page_size, 1, type: :int32)
   field(:page_token, 2, type: :string)
@@ -102,7 +102,7 @@ defmodule Semaphore.Dashboards.V1alpha.ListDashboardsResponse do
           next_page_token: String.t(),
           total_size: integer
         }
-  defstruct [:dashboards, :next_page_token, :total_size]
+  defstruct dashboards: [], next_page_token: "", total_size: 0
 
   field(:dashboards, 1, repeated: true, type: Semaphore.Dashboards.V1alpha.Dashboard)
   field(:next_page_token, 2, type: :string)
@@ -116,7 +116,7 @@ defmodule Semaphore.Dashboards.V1alpha.GetDashboardRequest do
   @type t :: %__MODULE__{
           id_or_name: String.t()
         }
-  defstruct [:id_or_name]
+  defstruct id_or_name: ""
 
   field(:id_or_name, 1, type: :string)
 end
@@ -129,7 +129,7 @@ defmodule Semaphore.Dashboards.V1alpha.UpdateDashboardRequest do
           id_or_name: String.t(),
           dashboard: Semaphore.Dashboards.V1alpha.Dashboard.t()
         }
-  defstruct [:id_or_name, :dashboard]
+  defstruct id_or_name: "", dashboard: nil
 
   field(:id_or_name, 1, type: :string)
   field(:dashboard, 2, type: Semaphore.Dashboards.V1alpha.Dashboard)
@@ -142,7 +142,7 @@ defmodule Semaphore.Dashboards.V1alpha.DeleteDashboardRequest do
   @type t :: %__MODULE__{
           id_or_name: String.t()
         }
-  defstruct [:id_or_name]
+  defstruct id_or_name: ""
 
   field(:id_or_name, 1, type: :string)
 end

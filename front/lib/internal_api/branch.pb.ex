@@ -7,7 +7,7 @@ defmodule InternalApi.Branch.DescribeRequest do
           branch_name: String.t(),
           project_id: String.t()
         }
-  defstruct [:branch_id, :branch_name, :project_id]
+  defstruct branch_id: "", branch_name: "", project_id: ""
 
   field(:branch_id, 1, type: :string)
   field(:branch_name, 2, type: :string)
@@ -32,20 +32,18 @@ defmodule InternalApi.Branch.DescribeResponse do
           archived_at: Google.Protobuf.Timestamp.t(),
           display_name: String.t()
         }
-  defstruct [
-    :status,
-    :branch,
-    :branch_id,
-    :branch_name,
-    :project_id,
-    :repo_host_url,
-    :tag_name,
-    :pr_number,
-    :pr_name,
-    :type,
-    :archived_at,
-    :display_name
-  ]
+  defstruct status: nil,
+            branch: nil,
+            branch_id: "",
+            branch_name: "",
+            project_id: "",
+            repo_host_url: "",
+            tag_name: "",
+            pr_number: "",
+            pr_name: "",
+            type: 0,
+            archived_at: nil,
+            display_name: ""
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:branch, 12, type: InternalApi.Branch.Branch)
@@ -73,7 +71,12 @@ defmodule InternalApi.Branch.ListRequest do
           types: [integer],
           name_contains: String.t()
         }
-  defstruct [:project_id, :page, :page_size, :with_archived, :types, :name_contains]
+  defstruct project_id: "",
+            page: 0,
+            page_size: 0,
+            with_archived: false,
+            types: [],
+            name_contains: ""
 
   field(:project_id, 1, type: :string)
   field(:page, 2, type: :int32)
@@ -95,7 +98,12 @@ defmodule InternalApi.Branch.ListResponse do
           total_entries: integer,
           total_pages: integer
         }
-  defstruct [:status, :branches, :page_number, :page_size, :total_entries, :total_pages]
+  defstruct status: nil,
+            branches: [],
+            page_number: 0,
+            page_size: 0,
+            total_entries: 0,
+            total_pages: 0
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:branches, 2, repeated: true, type: InternalApi.Branch.Branch)
@@ -118,7 +126,13 @@ defmodule InternalApi.Branch.FindOrCreateRequest do
           pr_name: String.t(),
           pr_number: integer
         }
-  defstruct [:project_id, :repository_id, :name, :display_name, :ref_type, :pr_name, :pr_number]
+  defstruct project_id: "",
+            repository_id: "",
+            name: "",
+            display_name: "",
+            ref_type: 0,
+            pr_name: "",
+            pr_number: 0
 
   field(:project_id, 1, type: :string)
   field(:repository_id, 2, type: :string)
@@ -137,7 +151,7 @@ defmodule InternalApi.Branch.FindOrCreateResponse do
           status: InternalApi.ResponseStatus.t(),
           branch: InternalApi.Branch.Branch.t()
         }
-  defstruct [:status, :branch]
+  defstruct status: nil, branch: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:branch, 2, type: InternalApi.Branch.Branch)
@@ -151,7 +165,7 @@ defmodule InternalApi.Branch.ArchiveRequest do
           branch_id: String.t(),
           requested_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:branch_id, :requested_at]
+  defstruct branch_id: "", requested_at: nil
 
   field(:branch_id, 1, type: :string)
   field(:requested_at, 2, type: Google.Protobuf.Timestamp)
@@ -164,7 +178,7 @@ defmodule InternalApi.Branch.ArchiveResponse do
   @type t :: %__MODULE__{
           status: InternalApi.ResponseStatus.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
 end
@@ -179,7 +193,7 @@ defmodule InternalApi.Branch.FilterRequest do
           page: integer,
           page_size: integer
         }
-  defstruct [:project_id, :name_contains, :page, :page_size]
+  defstruct project_id: "", name_contains: "", page: 0, page_size: 0
 
   field(:project_id, 1, type: :string)
   field(:name_contains, 2, type: :string)
@@ -199,7 +213,12 @@ defmodule InternalApi.Branch.FilterResponse do
           total_entries: integer,
           total_pages: integer
         }
-  defstruct [:branches, :pull_requests, :page_number, :page_size, :total_entries, :total_pages]
+  defstruct branches: [],
+            pull_requests: [],
+            page_number: 0,
+            page_size: 0,
+            total_entries: 0,
+            total_pages: 0
 
   field(:branches, 1, repeated: true, type: InternalApi.Branch.Branch)
   field(:pull_requests, 2, repeated: true, type: InternalApi.Branch.Branch)
@@ -225,18 +244,16 @@ defmodule InternalApi.Branch.Branch do
           archived_at: Google.Protobuf.Timestamp.t(),
           display_name: String.t()
         }
-  defstruct [
-    :id,
-    :name,
-    :project_id,
-    :repo_host_url,
-    :tag_name,
-    :pr_number,
-    :pr_name,
-    :type,
-    :archived_at,
-    :display_name
-  ]
+  defstruct id: "",
+            name: "",
+            project_id: "",
+            repo_host_url: "",
+            tag_name: "",
+            pr_number: "",
+            pr_name: "",
+            type: 0,
+            archived_at: nil,
+            display_name: ""
 
   field(:id, 2, type: :string)
   field(:name, 3, type: :string)

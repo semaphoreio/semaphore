@@ -6,7 +6,7 @@ defmodule InternalApi.Superjerry.Pagination do
           page: non_neg_integer,
           page_size: non_neg_integer
         }
-  defstruct [:page, :page_size]
+  defstruct page: 0, page_size: 0
 
   field(:page, 1, type: :uint32)
   field(:page_size, 2, type: :uint32)
@@ -20,7 +20,7 @@ defmodule InternalApi.Superjerry.Sort do
           dir: integer,
           name: String.t()
         }
-  defstruct [:dir, :name]
+  defstruct dir: 0, name: ""
 
   field(:dir, 1, type: InternalApi.Superjerry.Sort.Direction, enum: true)
   field(:name, 2, type: :string)
@@ -61,29 +61,27 @@ defmodule InternalApi.Superjerry.Flaky do
           disruption_history: [InternalApi.Superjerry.DisruptionRecord.t()],
           total_count: non_neg_integer
         }
-  defstruct [
-    :project_id,
-    :test_id,
-    :test_name,
-    :test_group,
-    :test_runner,
-    :test_file,
-    :test_suite,
-    :pass_rate,
-    :labels,
-    :disruptions_count,
-    :latest_disruption_at,
-    :first_disruption_at,
-    :latest_disruption_hash,
-    :latest_disruption_run_id,
-    :resolved,
-    :scheduled,
-    :ticket_url,
-    :age,
-    :disruption_timestamps,
-    :disruption_history,
-    :total_count
-  ]
+  defstruct project_id: "",
+            test_id: "",
+            test_name: "",
+            test_group: "",
+            test_runner: "",
+            test_file: "",
+            test_suite: "",
+            pass_rate: 0,
+            labels: [],
+            disruptions_count: 0,
+            latest_disruption_at: nil,
+            first_disruption_at: nil,
+            latest_disruption_hash: "",
+            latest_disruption_run_id: "",
+            resolved: false,
+            scheduled: false,
+            ticket_url: "",
+            age: 0,
+            disruption_timestamps: [],
+            disruption_history: [],
+            total_count: 0
 
   field(:project_id, 1, type: :string)
   field(:test_id, 2, type: :string)
@@ -116,7 +114,7 @@ defmodule InternalApi.Superjerry.DisruptionRecord do
           day: Google.Protobuf.Timestamp.t(),
           count: integer
         }
-  defstruct [:day, :count]
+  defstruct day: nil, count: 0
 
   field(:day, 1, type: Google.Protobuf.Timestamp)
   field(:count, 2, type: :int64)
@@ -133,7 +131,7 @@ defmodule InternalApi.Superjerry.ListFlakyTestsRequest do
           sort: InternalApi.Superjerry.Sort.t(),
           filters: String.t()
         }
-  defstruct [:org_id, :project_id, :pagination, :sort, :filters]
+  defstruct org_id: "", project_id: "", pagination: nil, sort: nil, filters: ""
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -152,7 +150,7 @@ defmodule InternalApi.Superjerry.ListFlakyTestsResponse do
           total_pages: non_neg_integer,
           total_rows: non_neg_integer
         }
-  defstruct [:flaky_tests, :pagination, :total_pages, :total_rows]
+  defstruct flaky_tests: [], pagination: nil, total_pages: 0, total_rows: 0
 
   field(:flaky_tests, 1, repeated: true, type: InternalApi.Superjerry.Flaky)
   field(:pagination, 2, type: InternalApi.Superjerry.Pagination)
@@ -169,7 +167,7 @@ defmodule InternalApi.Superjerry.ListDisruptionHistoryRequest do
           project_id: String.t(),
           filters: String.t()
         }
-  defstruct [:org_id, :project_id, :filters]
+  defstruct org_id: "", project_id: "", filters: ""
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -183,7 +181,7 @@ defmodule InternalApi.Superjerry.ListDisruptionHistoryResponse do
   @type t :: %__MODULE__{
           disruptions: [InternalApi.Superjerry.DisruptionRecord.t()]
         }
-  defstruct [:disruptions]
+  defstruct disruptions: []
 
   field(:disruptions, 1, repeated: true, type: InternalApi.Superjerry.DisruptionRecord)
 end
@@ -197,7 +195,7 @@ defmodule InternalApi.Superjerry.ListFlakyHistoryRequest do
           project_id: String.t(),
           filters: String.t()
         }
-  defstruct [:org_id, :project_id, :filters]
+  defstruct org_id: "", project_id: "", filters: ""
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -211,7 +209,7 @@ defmodule InternalApi.Superjerry.ListFlakyHistoryResponse do
   @type t :: %__MODULE__{
           disruptions: [InternalApi.Superjerry.DisruptionRecord.t()]
         }
-  defstruct [:disruptions]
+  defstruct disruptions: []
 
   field(:disruptions, 1, repeated: true, type: InternalApi.Superjerry.DisruptionRecord)
 end
@@ -226,7 +224,7 @@ defmodule InternalApi.Superjerry.FlakyTestDetailsRequest do
           test_id: String.t(),
           filters: String.t()
         }
-  defstruct [:org_id, :project_id, :test_id, :filters]
+  defstruct org_id: "", project_id: "", test_id: "", filters: ""
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -258,26 +256,24 @@ defmodule InternalApi.Superjerry.FlakyTestDetail do
           disruption_timestamps: [Google.Protobuf.Timestamp.t()],
           disruption_history: [InternalApi.Superjerry.DisruptionRecord.t()]
         }
-  defstruct [
-    :project_id,
-    :id,
-    :name,
-    :group,
-    :runner,
-    :file,
-    :labels,
-    :available_contexts,
-    :selected_context,
-    :disruptions_count,
-    :pass_rates,
-    :p95_durations,
-    :impacts,
-    :total_counts,
-    :contexts,
-    :hashes,
-    :disruption_timestamps,
-    :disruption_history
-  ]
+  defstruct project_id: "",
+            id: "",
+            name: "",
+            group: "",
+            runner: "",
+            file: "",
+            labels: [],
+            available_contexts: [],
+            selected_context: "",
+            disruptions_count: [],
+            pass_rates: [],
+            p95_durations: [],
+            impacts: [],
+            total_counts: [],
+            contexts: [],
+            hashes: [],
+            disruption_timestamps: [],
+            disruption_history: []
 
   field(:project_id, 1, type: :string)
   field(:id, 2, type: :string)
@@ -306,7 +302,7 @@ defmodule InternalApi.Superjerry.FlakyTestDetailsResponse do
   @type t :: %__MODULE__{
           detail: InternalApi.Superjerry.FlakyTestDetail.t()
         }
-  defstruct [:detail]
+  defstruct detail: nil
 
   field(:detail, 1, type: InternalApi.Superjerry.FlakyTestDetail)
 end
@@ -322,7 +318,7 @@ defmodule InternalApi.Superjerry.FlakyTestDisruptionsRequest do
           filters: String.t(),
           pagination: InternalApi.Superjerry.Pagination.t()
         }
-  defstruct [:org_id, :project_id, :test_id, :filters, :pagination]
+  defstruct org_id: "", project_id: "", test_id: "", filters: "", pagination: nil
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -342,7 +338,7 @@ defmodule InternalApi.Superjerry.FlakyTestDisruption do
           run_id: String.t(),
           total_count: non_neg_integer
         }
-  defstruct [:context, :hash, :timestamp, :run_id, :total_count]
+  defstruct context: "", hash: "", timestamp: nil, run_id: "", total_count: 0
 
   field(:context, 1, type: :string)
   field(:hash, 2, type: :string)
@@ -361,7 +357,7 @@ defmodule InternalApi.Superjerry.FlakyTestDisruptionsResponse do
           total_pages: non_neg_integer,
           total_rows: non_neg_integer
         }
-  defstruct [:disruptions, :pagination, :total_pages, :total_rows]
+  defstruct disruptions: [], pagination: nil, total_pages: 0, total_rows: 0
 
   field(:disruptions, 1, repeated: true, type: InternalApi.Superjerry.FlakyTestDisruption)
   field(:pagination, 2, type: InternalApi.Superjerry.Pagination)
@@ -378,7 +374,7 @@ defmodule InternalApi.Superjerry.AddLabelRequest do
           project_id: String.t(),
           test_id: String.t()
         }
-  defstruct [:label, :project_id, :test_id]
+  defstruct label: "", project_id: "", test_id: ""
 
   field(:label, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -401,7 +397,7 @@ defmodule InternalApi.Superjerry.DeleteLabelRequest do
           project_id: String.t(),
           test_id: String.t()
         }
-  defstruct [:label, :project_id, :test_id]
+  defstruct label: "", project_id: "", test_id: ""
 
   field(:label, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -424,7 +420,7 @@ defmodule InternalApi.Superjerry.ResolveFlakyTestRequest do
           project_id: String.t(),
           test_id: String.t()
         }
-  defstruct [:user_id, :project_id, :test_id]
+  defstruct user_id: "", project_id: "", test_id: ""
 
   field(:user_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -447,7 +443,7 @@ defmodule InternalApi.Superjerry.UnresolveFlakyTestRequest do
           project_id: String.t(),
           test_id: String.t()
         }
-  defstruct [:user_id, :project_id, :test_id]
+  defstruct user_id: "", project_id: "", test_id: ""
 
   field(:user_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -471,7 +467,7 @@ defmodule InternalApi.Superjerry.SaveTicketUrlRequest do
           test_id: String.t(),
           ticket_url: String.t()
         }
-  defstruct [:user_id, :project_id, :test_id, :ticket_url]
+  defstruct user_id: "", project_id: "", test_id: "", ticket_url: ""
 
   field(:user_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -495,7 +491,7 @@ defmodule InternalApi.Superjerry.InsertTestResultsRequest do
           project_id: String.t(),
           test_results: [InternalApi.Superjerry.TestResult.t()]
         }
-  defstruct [:org_id, :project_id, :test_results]
+  defstruct org_id: "", project_id: "", test_results: []
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -530,23 +526,21 @@ defmodule InternalApi.Superjerry.TestResult do
           run_at: Google.Protobuf.Timestamp.t(),
           inserted_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [
-    :org_id,
-    :project_id,
-    :id,
-    :context,
-    :hash,
-    :run_id,
-    :name,
-    :group,
-    :suite,
-    :file,
-    :framework,
-    :duration,
-    :state,
-    :run_at,
-    :inserted_at
-  ]
+  defstruct org_id: "",
+            project_id: "",
+            id: "",
+            context: "",
+            hash: "",
+            run_id: "",
+            name: "",
+            group: "",
+            suite: "",
+            file: "",
+            framework: "",
+            duration: 0,
+            state: "",
+            run_at: nil,
+            inserted_at: nil
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -573,7 +567,7 @@ defmodule InternalApi.Superjerry.WebhookSettingsRequest do
           org_id: String.t(),
           project_id: String.t()
         }
-  defstruct [:org_id, :project_id]
+  defstruct org_id: "", project_id: ""
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -586,7 +580,7 @@ defmodule InternalApi.Superjerry.WebhookSettingsResponse do
   @type t :: %__MODULE__{
           settings: InternalApi.Superjerry.WebhookSettings.t()
         }
-  defstruct [:settings]
+  defstruct settings: nil
 
   field(:settings, 1, type: InternalApi.Superjerry.WebhookSettings)
 end
@@ -603,7 +597,12 @@ defmodule InternalApi.Superjerry.CreateWebhookSettingsRequest do
           project_id: String.t(),
           greedy: boolean
         }
-  defstruct [:webhook_url, :branches, :enabled, :org_id, :project_id, :greedy]
+  defstruct webhook_url: "",
+            branches: [],
+            enabled: false,
+            org_id: "",
+            project_id: "",
+            greedy: false
 
   field(:webhook_url, 1, type: :string)
   field(:branches, 2, repeated: true, type: :string)
@@ -620,7 +619,7 @@ defmodule InternalApi.Superjerry.CreateWebhookSettingsResponse do
   @type t :: %__MODULE__{
           settings: InternalApi.Superjerry.WebhookSettings.t()
         }
-  defstruct [:settings]
+  defstruct settings: nil
 
   field(:settings, 1, type: InternalApi.Superjerry.WebhookSettings)
 end
@@ -638,7 +637,13 @@ defmodule InternalApi.Superjerry.WebhookSettings do
           project_id: String.t(),
           greedy: boolean
         }
-  defstruct [:id, :webhook_url, :branches, :enabled, :org_id, :project_id, :greedy]
+  defstruct id: "",
+            webhook_url: "",
+            branches: [],
+            enabled: false,
+            org_id: "",
+            project_id: "",
+            greedy: false
 
   field(:id, 1, type: :string)
   field(:webhook_url, 2, type: :string)
@@ -661,7 +666,12 @@ defmodule InternalApi.Superjerry.UpdateWebhookSettingsRequest do
           enabled: boolean,
           greedy: boolean
         }
-  defstruct [:org_id, :project_id, :webhook_url, :branches, :enabled, :greedy]
+  defstruct org_id: "",
+            project_id: "",
+            webhook_url: "",
+            branches: [],
+            enabled: false,
+            greedy: false
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -686,7 +696,7 @@ defmodule InternalApi.Superjerry.DeleteWebhookSettingsRequest do
           org_id: String.t(),
           project_id: String.t()
         }
-  defstruct [:org_id, :project_id]
+  defstruct org_id: "", project_id: ""
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)

@@ -7,7 +7,7 @@ defmodule InternalApi.Loghub2.GenerateTokenRequest do
           type: integer,
           duration: non_neg_integer
         }
-  defstruct [:job_id, :type, :duration]
+  defstruct job_id: "", type: 0, duration: 0
 
   field(:job_id, 1, type: :string)
   field(:type, 2, type: InternalApi.Loghub2.TokenType, enum: true)
@@ -22,7 +22,7 @@ defmodule InternalApi.Loghub2.GenerateTokenResponse do
           token: String.t(),
           type: integer
         }
-  defstruct [:token, :type]
+  defstruct token: "", type: 0
 
   field(:token, 1, type: :string)
   field(:type, 2, type: InternalApi.Loghub2.TokenType, enum: true)

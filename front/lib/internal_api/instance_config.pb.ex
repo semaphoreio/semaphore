@@ -8,7 +8,7 @@ defmodule InternalApi.InstanceConfig.Config do
           state: integer,
           instruction_fields: [InternalApi.InstanceConfig.ConfigField.t()]
         }
-  defstruct [:type, :fields, :state, :instruction_fields]
+  defstruct type: 0, fields: [], state: 0, instruction_fields: []
 
   field(:type, 1, type: InternalApi.InstanceConfig.ConfigType, enum: true)
   field(:fields, 2, repeated: true, type: InternalApi.InstanceConfig.ConfigField)
@@ -23,7 +23,7 @@ defmodule InternalApi.InstanceConfig.ListConfigsRequest do
   @type t :: %__MODULE__{
           types: [integer]
         }
-  defstruct [:types]
+  defstruct types: []
 
   field(:types, 1, repeated: true, type: InternalApi.InstanceConfig.ConfigType, enum: true)
 end
@@ -35,7 +35,7 @@ defmodule InternalApi.InstanceConfig.ListConfigsResponse do
   @type t :: %__MODULE__{
           configs: [InternalApi.InstanceConfig.Config.t()]
         }
-  defstruct [:configs]
+  defstruct configs: []
 
   field(:configs, 1, repeated: true, type: InternalApi.InstanceConfig.Config)
 end
@@ -48,7 +48,7 @@ defmodule InternalApi.InstanceConfig.ConfigField do
           key: String.t(),
           value: String.t()
         }
-  defstruct [:key, :value]
+  defstruct key: "", value: ""
 
   field(:key, 1, type: :string)
   field(:value, 2, type: :string)
@@ -61,7 +61,7 @@ defmodule InternalApi.InstanceConfig.ModifyConfigRequest do
   @type t :: %__MODULE__{
           config: InternalApi.InstanceConfig.Config.t()
         }
-  defstruct [:config]
+  defstruct config: nil
 
   field(:config, 1, type: InternalApi.InstanceConfig.Config)
 end
@@ -81,7 +81,7 @@ defmodule InternalApi.InstanceConfig.ConfigModified do
           type: integer,
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:type, :timestamp]
+  defstruct type: 0, timestamp: nil
 
   field(:type, 1, type: InternalApi.InstanceConfig.ConfigType, enum: true)
   field(:timestamp, 2, type: Google.Protobuf.Timestamp)

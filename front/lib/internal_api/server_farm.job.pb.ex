@@ -5,7 +5,7 @@ defmodule InternalApi.ServerFarm.Job.DescribeRequest do
   @type t :: %__MODULE__{
           job_id: String.t()
         }
-  defstruct [:job_id]
+  defstruct job_id: ""
 
   field(:job_id, 1, type: :string)
 end
@@ -43,35 +43,33 @@ defmodule InternalApi.ServerFarm.Job.Job do
           agent_id: String.t(),
           original_job_id: String.t()
         }
-  defstruct [
-    :id,
-    :project_id,
-    :branch_id,
-    :hook_id,
-    :timeline,
-    :state,
-    :result,
-    :build_server_ip,
-    :ppl_id,
-    :name,
-    :index,
-    :failure_reason,
-    :machine_type,
-    :machine_os_image,
-    :agent_host,
-    :agent_ctrl_port,
-    :agent_ssh_port,
-    :agent_auth_token,
-    :priority,
-    :is_debug_job,
-    :debug_user_id,
-    :self_hosted,
-    :organization_id,
-    :build_req_id,
-    :agent_name,
-    :agent_id,
-    :original_job_id
-  ]
+  defstruct id: "",
+            project_id: "",
+            branch_id: "",
+            hook_id: "",
+            timeline: nil,
+            state: 0,
+            result: 0,
+            build_server_ip: "",
+            ppl_id: "",
+            name: "",
+            index: 0,
+            failure_reason: "",
+            machine_type: "",
+            machine_os_image: "",
+            agent_host: "",
+            agent_ctrl_port: 0,
+            agent_ssh_port: 0,
+            agent_auth_token: "",
+            priority: 0,
+            is_debug_job: false,
+            debug_user_id: "",
+            self_hosted: false,
+            organization_id: "",
+            build_req_id: "",
+            agent_name: "",
+            agent_id: "",
+            original_job_id: ""
 
   field(:id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -114,14 +112,12 @@ defmodule InternalApi.ServerFarm.Job.Job.Timeline do
           execution_started_at: Google.Protobuf.Timestamp.t(),
           execution_finished_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [
-    :created_at,
-    :enqueued_at,
-    :started_at,
-    :finished_at,
-    :execution_started_at,
-    :execution_finished_at
-  ]
+  defstruct created_at: nil,
+            enqueued_at: nil,
+            started_at: nil,
+            finished_at: nil,
+            execution_started_at: nil,
+            execution_finished_at: nil
 
   field(:created_at, 1, type: Google.Protobuf.Timestamp)
   field(:enqueued_at, 2, type: Google.Protobuf.Timestamp)
@@ -160,7 +156,7 @@ defmodule InternalApi.ServerFarm.Job.DescribeResponse do
           status: InternalApi.ResponseStatus.t(),
           job: InternalApi.ServerFarm.Job.Job.t()
         }
-  defstruct [:status, :job]
+  defstruct status: nil, job: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:job, 2, type: InternalApi.ServerFarm.Job.Job)
@@ -185,21 +181,19 @@ defmodule InternalApi.ServerFarm.Job.ListRequest do
           project_ids: [String.t()],
           machine_types: [String.t()]
         }
-  defstruct [
-    :page_size,
-    :page_token,
-    :order,
-    :job_states,
-    :finished_at_gt,
-    :finished_at_gte,
-    :organization_id,
-    :only_debug_jobs,
-    :ppl_ids,
-    :created_at_gte,
-    :created_at_lte,
-    :project_ids,
-    :machine_types
-  ]
+  defstruct page_size: 0,
+            page_token: "",
+            order: 0,
+            job_states: [],
+            finished_at_gt: nil,
+            finished_at_gte: nil,
+            organization_id: "",
+            only_debug_jobs: false,
+            ppl_ids: [],
+            created_at_gte: nil,
+            created_at_lte: nil,
+            project_ids: [],
+            machine_types: []
 
   field(:page_size, 1, type: :int32)
   field(:page_token, 2, type: :string)
@@ -234,7 +228,7 @@ defmodule InternalApi.ServerFarm.Job.ListResponse do
           jobs: [InternalApi.ServerFarm.Job.Job.t()],
           next_page_token: String.t()
         }
-  defstruct [:status, :jobs, :next_page_token]
+  defstruct status: nil, jobs: [], next_page_token: ""
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:jobs, 2, repeated: true, type: InternalApi.ServerFarm.Job.Job)
@@ -256,17 +250,15 @@ defmodule InternalApi.ServerFarm.Job.ListDebugSessionsRequest do
           job_id: String.t(),
           debug_user_id: String.t()
         }
-  defstruct [
-    :page_size,
-    :page_token,
-    :order,
-    :debug_session_states,
-    :types,
-    :organization_id,
-    :project_id,
-    :job_id,
-    :debug_user_id
-  ]
+  defstruct page_size: 0,
+            page_token: "",
+            order: 0,
+            debug_session_states: [],
+            types: [],
+            organization_id: "",
+            project_id: "",
+            job_id: "",
+            debug_user_id: ""
 
   field(:page_size, 1, type: :int32)
   field(:page_token, 2, type: :string)
@@ -302,7 +294,7 @@ defmodule InternalApi.ServerFarm.Job.ListDebugSessionsResponse do
           debug_sessions: [InternalApi.ServerFarm.Job.DebugSession.t()],
           next_page_token: String.t()
         }
-  defstruct [:status, :debug_sessions, :next_page_token]
+  defstruct status: nil, debug_sessions: [], next_page_token: ""
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:debug_sessions, 2, repeated: true, type: InternalApi.ServerFarm.Job.DebugSession)
@@ -319,7 +311,7 @@ defmodule InternalApi.ServerFarm.Job.DebugSession do
           debug_user_id: String.t(),
           debugged_job: InternalApi.ServerFarm.Job.Job.t()
         }
-  defstruct [:debug_session, :type, :debug_user_id, :debugged_job]
+  defstruct debug_session: nil, type: 0, debug_user_id: "", debugged_job: nil
 
   field(:debug_session, 1, type: InternalApi.ServerFarm.Job.Job)
   field(:type, 2, type: InternalApi.ServerFarm.Job.DebugSessionType, enum: true)
@@ -336,7 +328,7 @@ defmodule InternalApi.ServerFarm.Job.CountRequest do
           finished_at_gte: Google.Protobuf.Timestamp.t(),
           finished_at_lte: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:job_states, :finished_at_gte, :finished_at_lte]
+  defstruct job_states: [], finished_at_gte: nil, finished_at_lte: nil
 
   field(:job_states, 4, repeated: true, type: InternalApi.ServerFarm.Job.Job.State, enum: true)
   field(:finished_at_gte, 1, type: Google.Protobuf.Timestamp)
@@ -351,7 +343,7 @@ defmodule InternalApi.ServerFarm.Job.CountResponse do
           status: InternalApi.ResponseStatus.t(),
           count: integer
         }
-  defstruct [:status, :count]
+  defstruct status: nil, count: 0
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:count, 2, type: :int32)
@@ -366,7 +358,7 @@ defmodule InternalApi.ServerFarm.Job.CountByStateRequest do
           agent_type: String.t(),
           states: [integer]
         }
-  defstruct [:org_id, :agent_type, :states]
+  defstruct org_id: "", agent_type: "", states: []
 
   field(:org_id, 1, type: :string)
   field(:agent_type, 2, type: :string)
@@ -380,7 +372,7 @@ defmodule InternalApi.ServerFarm.Job.CountByStateResponse do
   @type t :: %__MODULE__{
           counts: [InternalApi.ServerFarm.Job.CountByStateResponse.CountByState.t()]
         }
-  defstruct [:counts]
+  defstruct counts: []
 
   field(:counts, 1,
     repeated: true,
@@ -396,7 +388,7 @@ defmodule InternalApi.ServerFarm.Job.CountByStateResponse.CountByState do
           state: integer,
           count: integer
         }
-  defstruct [:state, :count]
+  defstruct state: 0, count: 0
 
   field(:state, 1, type: InternalApi.ServerFarm.Job.Job.State, enum: true)
   field(:count, 2, type: :int32)
@@ -410,7 +402,7 @@ defmodule InternalApi.ServerFarm.Job.TotalExecutionTimeRequest do
           org_id: String.t(),
           interval: integer
         }
-  defstruct [:org_id, :interval]
+  defstruct org_id: "", interval: 0
 
   field(:org_id, 1, type: :string)
 
@@ -434,7 +426,7 @@ defmodule InternalApi.ServerFarm.Job.TotalExecutionTimeResponse do
   @type t :: %__MODULE__{
           total_duration_in_secs: integer
         }
-  defstruct [:total_duration_in_secs]
+  defstruct total_duration_in_secs: 0
 
   field(:total_duration_in_secs, 1, type: :int64)
 end
@@ -447,7 +439,7 @@ defmodule InternalApi.ServerFarm.Job.StopRequest do
           job_id: String.t(),
           requester_id: String.t()
         }
-  defstruct [:job_id, :requester_id]
+  defstruct job_id: "", requester_id: ""
 
   field(:job_id, 1, type: :string)
   field(:requester_id, 2, type: :string)
@@ -460,7 +452,7 @@ defmodule InternalApi.ServerFarm.Job.StopResponse do
   @type t :: %__MODULE__{
           status: InternalApi.ResponseStatus.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
 end
@@ -472,7 +464,7 @@ defmodule InternalApi.ServerFarm.Job.GetAgentPayloadRequest do
   @type t :: %__MODULE__{
           job_id: String.t()
         }
-  defstruct [:job_id]
+  defstruct job_id: ""
 
   field(:job_id, 1, type: :string)
 end
@@ -484,7 +476,7 @@ defmodule InternalApi.ServerFarm.Job.GetAgentPayloadResponse do
   @type t :: %__MODULE__{
           payload: String.t()
         }
-  defstruct [:payload]
+  defstruct payload: ""
 
   field(:payload, 1, type: :string)
 end
@@ -497,7 +489,7 @@ defmodule InternalApi.ServerFarm.Job.CanDebugRequest do
           job_id: String.t(),
           user_id: String.t()
         }
-  defstruct [:job_id, :user_id]
+  defstruct job_id: "", user_id: ""
 
   field(:job_id, 1, type: :string)
   field(:user_id, 2, type: :string)
@@ -511,7 +503,7 @@ defmodule InternalApi.ServerFarm.Job.CanDebugResponse do
           allowed: boolean,
           message: String.t()
         }
-  defstruct [:allowed, :message]
+  defstruct allowed: false, message: ""
 
   field(:allowed, 1, type: :bool)
   field(:message, 2, type: :string)
@@ -525,7 +517,7 @@ defmodule InternalApi.ServerFarm.Job.CanAttachRequest do
           job_id: String.t(),
           user_id: String.t()
         }
-  defstruct [:job_id, :user_id]
+  defstruct job_id: "", user_id: ""
 
   field(:job_id, 1, type: :string)
   field(:user_id, 2, type: :string)
@@ -539,7 +531,7 @@ defmodule InternalApi.ServerFarm.Job.CanAttachResponse do
           allowed: boolean,
           message: String.t()
         }
-  defstruct [:allowed, :message]
+  defstruct allowed: false, message: ""
 
   field(:allowed, 1, type: :bool)
   field(:message, 2, type: :string)
@@ -558,15 +550,13 @@ defmodule InternalApi.ServerFarm.Job.CreateRequest do
           job_spec: InternalApi.ServerFarm.Job.JobSpec.t(),
           restricted_job: boolean
         }
-  defstruct [
-    :requester_id,
-    :organization_id,
-    :project_id,
-    :branch_name,
-    :commit_sha,
-    :job_spec,
-    :restricted_job
-  ]
+  defstruct requester_id: "",
+            organization_id: "",
+            project_id: "",
+            branch_name: "",
+            commit_sha: "",
+            job_spec: nil,
+            restricted_job: false
 
   field(:requester_id, 1, type: :string)
   field(:organization_id, 2, type: :string)
@@ -585,7 +575,7 @@ defmodule InternalApi.ServerFarm.Job.CreateResponse do
           status: InternalApi.ResponseStatus.t(),
           job: InternalApi.ServerFarm.Job.Job.t()
         }
-  defstruct [:status, :job]
+  defstruct status: nil, job: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:job, 2, type: InternalApi.ServerFarm.Job.Job)
@@ -608,19 +598,17 @@ defmodule InternalApi.ServerFarm.Job.JobSpec do
           priority: integer,
           execution_time_limit: integer
         }
-  defstruct [
-    :job_name,
-    :agent,
-    :secrets,
-    :env_vars,
-    :files,
-    :commands,
-    :epilogue_always_commands,
-    :epilogue_on_pass_commands,
-    :epilogue_on_fail_commands,
-    :priority,
-    :execution_time_limit
-  ]
+  defstruct job_name: "",
+            agent: nil,
+            secrets: [],
+            env_vars: [],
+            files: [],
+            commands: [],
+            epilogue_always_commands: [],
+            epilogue_on_pass_commands: [],
+            epilogue_on_fail_commands: [],
+            priority: 0,
+            execution_time_limit: 0
 
   field(:job_name, 1, type: :string)
   field(:agent, 2, type: InternalApi.ServerFarm.Job.JobSpec.Agent)
@@ -644,7 +632,7 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.Agent do
           containers: [InternalApi.ServerFarm.Job.JobSpec.Agent.Container.t()],
           image_pull_secrets: [InternalApi.ServerFarm.Job.JobSpec.Agent.ImagePullSecret.t()]
         }
-  defstruct [:machine, :containers, :image_pull_secrets]
+  defstruct machine: nil, containers: [], image_pull_secrets: []
 
   field(:machine, 1, type: InternalApi.ServerFarm.Job.JobSpec.Agent.Machine)
   field(:containers, 2, repeated: true, type: InternalApi.ServerFarm.Job.JobSpec.Agent.Container)
@@ -663,7 +651,7 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.Agent.Machine do
           type: String.t(),
           os_image: String.t()
         }
-  defstruct [:type, :os_image]
+  defstruct type: "", os_image: ""
 
   field(:type, 1, type: :string)
   field(:os_image, 2, type: :string)
@@ -680,7 +668,7 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.Agent.Container do
           env_vars: [InternalApi.ServerFarm.Job.JobSpec.EnvVar.t()],
           secrets: [InternalApi.ServerFarm.Job.JobSpec.Secret.t()]
         }
-  defstruct [:name, :image, :command, :env_vars, :secrets]
+  defstruct name: "", image: "", command: "", env_vars: [], secrets: []
 
   field(:name, 1, type: :string)
   field(:image, 2, type: :string)
@@ -696,7 +684,7 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.Agent.ImagePullSecret do
   @type t :: %__MODULE__{
           name: String.t()
         }
-  defstruct [:name]
+  defstruct name: ""
 
   field(:name, 1, type: :string)
 end
@@ -708,7 +696,7 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.Secret do
   @type t :: %__MODULE__{
           name: String.t()
         }
-  defstruct [:name]
+  defstruct name: ""
 
   field(:name, 1, type: :string)
 end
@@ -721,7 +709,7 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.EnvVar do
           name: String.t(),
           value: String.t()
         }
-  defstruct [:name, :value]
+  defstruct name: "", value: ""
 
   field(:name, 1, type: :string)
   field(:value, 2, type: :string)
@@ -735,7 +723,7 @@ defmodule InternalApi.ServerFarm.Job.JobSpec.File do
           path: String.t(),
           content: String.t()
         }
-  defstruct [:path, :content]
+  defstruct path: "", content: ""
 
   field(:path, 1, type: :string)
   field(:content, 2, type: :string)
@@ -752,7 +740,11 @@ defmodule InternalApi.ServerFarm.Job.JobDeleted do
           artifact_store_id: String.t(),
           project_id: String.t()
         }
-  defstruct [:job_id, :organization_id, :deleted_at, :artifact_store_id, :project_id]
+  defstruct job_id: "",
+            organization_id: "",
+            deleted_at: nil,
+            artifact_store_id: "",
+            project_id: ""
 
   field(:job_id, 1, type: :string)
   field(:organization_id, 2, type: :string)

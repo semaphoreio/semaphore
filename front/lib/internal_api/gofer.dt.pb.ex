@@ -6,7 +6,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.ListRequest do
           project_id: String.t(),
           requester_id: String.t()
         }
-  defstruct [:project_id, :requester_id]
+  defstruct project_id: "", requester_id: ""
 
   field(:project_id, 1, type: :string)
   field(:requester_id, 2, type: :string)
@@ -19,7 +19,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.ListResponse do
   @type t :: %__MODULE__{
           targets: [InternalApi.Gofer.DeploymentTargets.DeploymentTarget.t()]
         }
-  defstruct [:targets]
+  defstruct targets: []
 
   field(:targets, 1, repeated: true, type: InternalApi.Gofer.DeploymentTargets.DeploymentTarget)
 end
@@ -33,7 +33,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.DescribeRequest do
           target_name: String.t(),
           target_id: String.t()
         }
-  defstruct [:project_id, :target_name, :target_id]
+  defstruct project_id: "", target_name: "", target_id: ""
 
   field(:project_id, 1, type: :string)
   field(:target_name, 2, type: :string)
@@ -47,7 +47,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.DescribeResponse do
   @type t :: %__MODULE__{
           target: InternalApi.Gofer.DeploymentTargets.DeploymentTarget.t()
         }
-  defstruct [:target]
+  defstruct target: nil
 
   field(:target, 1, type: InternalApi.Gofer.DeploymentTargets.DeploymentTarget)
 end
@@ -62,7 +62,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.VerifyRequest do
           git_ref_type: integer,
           git_ref_label: String.t()
         }
-  defstruct [:target_id, :triggerer, :git_ref_type, :git_ref_label]
+  defstruct target_id: "", triggerer: "", git_ref_type: 0, git_ref_label: ""
 
   field(:target_id, 1, type: :string)
   field(:triggerer, 2, type: :string)
@@ -91,7 +91,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.VerifyResponse do
   @type t :: %__MODULE__{
           status: integer
         }
-  defstruct [:status]
+  defstruct status: 0
 
   field(:status, 1, type: InternalApi.Gofer.DeploymentTargets.VerifyResponse.Status, enum: true)
 end
@@ -119,7 +119,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.HistoryRequest do
           filters: InternalApi.Gofer.DeploymentTargets.HistoryRequest.Filters.t(),
           requester_id: String.t()
         }
-  defstruct [:target_id, :cursor_type, :cursor_value, :filters, :requester_id]
+  defstruct target_id: "", cursor_type: 0, cursor_value: 0, filters: nil, requester_id: ""
 
   field(:target_id, 1, type: :string)
 
@@ -145,7 +145,12 @@ defmodule InternalApi.Gofer.DeploymentTargets.HistoryRequest.Filters do
           parameter2: String.t(),
           parameter3: String.t()
         }
-  defstruct [:git_ref_type, :git_ref_label, :triggered_by, :parameter1, :parameter2, :parameter3]
+  defstruct git_ref_type: "",
+            git_ref_label: "",
+            triggered_by: "",
+            parameter1: "",
+            parameter2: "",
+            parameter3: ""
 
   field(:git_ref_type, 1, type: :string)
   field(:git_ref_label, 2, type: :string)
@@ -173,7 +178,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.HistoryResponse do
           cursor_before: non_neg_integer,
           cursor_after: non_neg_integer
         }
-  defstruct [:deployments, :cursor_before, :cursor_after]
+  defstruct deployments: [], cursor_before: 0, cursor_after: 0
 
   field(:deployments, 1, repeated: true, type: InternalApi.Gofer.DeploymentTargets.Deployment)
   field(:cursor_before, 2, type: :uint64)
@@ -188,7 +193,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.CordonRequest do
           target_id: String.t(),
           cordoned: boolean
         }
-  defstruct [:target_id, :cordoned]
+  defstruct target_id: "", cordoned: false
 
   field(:target_id, 1, type: :string)
   field(:cordoned, 2, type: :bool)
@@ -202,7 +207,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.CordonResponse do
           target_id: String.t(),
           cordoned: boolean
         }
-  defstruct [:target_id, :cordoned]
+  defstruct target_id: "", cordoned: false
 
   field(:target_id, 1, type: :string)
   field(:cordoned, 2, type: :bool)
@@ -218,7 +223,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.CreateRequest do
           unique_token: String.t(),
           requester_id: String.t()
         }
-  defstruct [:target, :secret, :unique_token, :requester_id]
+  defstruct target: nil, secret: nil, unique_token: "", requester_id: ""
 
   field(:target, 1, type: InternalApi.Gofer.DeploymentTargets.DeploymentTarget)
   field(:secret, 2, type: InternalApi.Gofer.DeploymentTargets.EncryptedSecretData)
@@ -233,7 +238,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.CreateResponse do
   @type t :: %__MODULE__{
           target: InternalApi.Gofer.DeploymentTargets.DeploymentTarget.t()
         }
-  defstruct [:target]
+  defstruct target: nil
 
   field(:target, 1, type: InternalApi.Gofer.DeploymentTargets.DeploymentTarget)
 end
@@ -248,7 +253,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.UpdateRequest do
           unique_token: String.t(),
           requester_id: String.t()
         }
-  defstruct [:target, :secret, :unique_token, :requester_id]
+  defstruct target: nil, secret: nil, unique_token: "", requester_id: ""
 
   field(:target, 1, type: InternalApi.Gofer.DeploymentTargets.DeploymentTarget)
   field(:secret, 2, type: InternalApi.Gofer.DeploymentTargets.EncryptedSecretData)
@@ -263,7 +268,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.UpdateResponse do
   @type t :: %__MODULE__{
           target: InternalApi.Gofer.DeploymentTargets.DeploymentTarget.t()
         }
-  defstruct [:target]
+  defstruct target: nil
 
   field(:target, 1, type: InternalApi.Gofer.DeploymentTargets.DeploymentTarget)
 end
@@ -277,7 +282,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.DeleteRequest do
           requester_id: String.t(),
           unique_token: String.t()
         }
-  defstruct [:target_id, :requester_id, :unique_token]
+  defstruct target_id: "", requester_id: "", unique_token: ""
 
   field(:target_id, 1, type: :string)
   field(:requester_id, 2, type: :string)
@@ -291,7 +296,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.DeleteResponse do
   @type t :: %__MODULE__{
           target_id: String.t()
         }
-  defstruct [:target_id]
+  defstruct target_id: ""
 
   field(:target_id, 1, type: :string)
 end
@@ -322,28 +327,26 @@ defmodule InternalApi.Gofer.DeploymentTargets.DeploymentTarget do
           bookmark_parameter3: String.t(),
           secret_name: String.t()
         }
-  defstruct [
-    :id,
-    :name,
-    :description,
-    :url,
-    :organization_id,
-    :project_id,
-    :created_by,
-    :updated_by,
-    :created_at,
-    :updated_at,
-    :state,
-    :state_message,
-    :subject_rules,
-    :object_rules,
-    :last_deployment,
-    :cordoned,
-    :bookmark_parameter1,
-    :bookmark_parameter2,
-    :bookmark_parameter3,
-    :secret_name
-  ]
+  defstruct id: "",
+            name: "",
+            description: "",
+            url: "",
+            organization_id: "",
+            project_id: "",
+            created_by: "",
+            updated_by: "",
+            created_at: nil,
+            updated_at: nil,
+            state: 0,
+            state_message: "",
+            subject_rules: [],
+            object_rules: [],
+            last_deployment: nil,
+            cordoned: false,
+            bookmark_parameter1: "",
+            bookmark_parameter2: "",
+            bookmark_parameter3: "",
+            secret_name: ""
 
   field(:id, 1, type: :string)
   field(:name, 2, type: :string)
@@ -395,20 +398,18 @@ defmodule InternalApi.Gofer.DeploymentTargets.Deployment do
           env_vars: [InternalApi.Gofer.DeploymentTargets.Deployment.EnvVar.t()],
           can_requester_rerun: boolean
         }
-  defstruct [
-    :id,
-    :target_id,
-    :prev_pipeline_id,
-    :pipeline_id,
-    :triggered_by,
-    :triggered_at,
-    :state,
-    :state_message,
-    :switch_id,
-    :target_name,
-    :env_vars,
-    :can_requester_rerun
-  ]
+  defstruct id: "",
+            target_id: "",
+            prev_pipeline_id: "",
+            pipeline_id: "",
+            triggered_by: "",
+            triggered_at: nil,
+            state: 0,
+            state_message: "",
+            switch_id: "",
+            target_name: "",
+            env_vars: [],
+            can_requester_rerun: false
 
   field(:id, 1, type: :string)
   field(:target_id, 2, type: :string)
@@ -434,7 +435,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.Deployment.EnvVar do
           name: String.t(),
           value: String.t()
         }
-  defstruct [:name, :value]
+  defstruct name: "", value: ""
 
   field(:name, 1, type: :string)
   field(:value, 2, type: :string)
@@ -457,7 +458,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.SubjectRule do
           type: integer,
           subject_id: String.t()
         }
-  defstruct [:type, :subject_id]
+  defstruct type: 0, subject_id: ""
 
   field(:type, 1, type: InternalApi.Gofer.DeploymentTargets.SubjectRule.Type, enum: true)
   field(:subject_id, 2, type: :string)
@@ -483,7 +484,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.ObjectRule do
           match_mode: integer,
           pattern: String.t()
         }
-  defstruct [:type, :match_mode, :pattern]
+  defstruct type: 0, match_mode: 0, pattern: ""
 
   field(:type, 1, type: InternalApi.Gofer.DeploymentTargets.ObjectRule.Type, enum: true)
   field(:match_mode, 2, type: InternalApi.Gofer.DeploymentTargets.ObjectRule.Mode, enum: true)
@@ -518,7 +519,7 @@ defmodule InternalApi.Gofer.DeploymentTargets.EncryptedSecretData do
           init_vector: String.t(),
           payload: String.t()
         }
-  defstruct [:key_id, :aes256_key, :init_vector, :payload]
+  defstruct key_id: "", aes256_key: "", init_vector: "", payload: ""
 
   field(:key_id, 2, type: :string)
   field(:aes256_key, 3, type: :string)

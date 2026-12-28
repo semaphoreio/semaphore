@@ -6,7 +6,7 @@ defmodule InternalApi.Loghub.GetLogEventsRequest do
           job_id: String.t(),
           starting_line: integer
         }
-  defstruct [:job_id, :starting_line]
+  defstruct job_id: "", starting_line: 0
 
   field(:job_id, 1, type: :string)
   field(:starting_line, 2, type: :int32)
@@ -21,7 +21,7 @@ defmodule InternalApi.Loghub.GetLogEventsResponse do
           events: [String.t()],
           final: boolean
         }
-  defstruct [:status, :events, :final]
+  defstruct status: nil, events: [], final: false
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:events, 2, repeated: true, type: :string)

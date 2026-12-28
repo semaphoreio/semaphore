@@ -7,7 +7,7 @@ defmodule InternalApi.Guard.ChangeEmailRequest do
           user_id: String.t(),
           email: String.t()
         }
-  defstruct [:requester_id, :user_id, :email]
+  defstruct requester_id: "", user_id: "", email: ""
 
   field(:requester_id, 1, type: :string)
   field(:user_id, 2, type: :string)
@@ -22,7 +22,7 @@ defmodule InternalApi.Guard.ChangeEmailResponse do
           email: String.t(),
           msg: String.t()
         }
-  defstruct [:email, :msg]
+  defstruct email: "", msg: ""
 
   field(:email, 1, type: :string)
   field(:msg, 2, type: :string)
@@ -36,7 +36,7 @@ defmodule InternalApi.Guard.ResetPasswordRequest do
           requester_id: String.t(),
           user_id: String.t()
         }
-  defstruct [:requester_id, :user_id]
+  defstruct requester_id: "", user_id: ""
 
   field(:requester_id, 1, type: :string)
   field(:user_id, 2, type: :string)
@@ -50,7 +50,7 @@ defmodule InternalApi.Guard.ResetPasswordResponse do
           password: String.t(),
           msg: String.t()
         }
-  defstruct [:password, :msg]
+  defstruct password: "", msg: ""
 
   field(:password, 1, type: :string)
   field(:msg, 2, type: :string)
@@ -66,7 +66,7 @@ defmodule InternalApi.Guard.CreateMemberRequest do
           email: String.t(),
           name: String.t()
         }
-  defstruct [:inviter_id, :org_id, :email, :name]
+  defstruct inviter_id: "", org_id: "", email: "", name: ""
 
   field(:inviter_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -82,7 +82,7 @@ defmodule InternalApi.Guard.CreateMemberResponse do
           password: String.t(),
           msg: String.t()
         }
-  defstruct [:password, :msg]
+  defstruct password: "", msg: ""
 
   field(:password, 1, type: :string)
   field(:msg, 2, type: :string)
@@ -97,7 +97,7 @@ defmodule InternalApi.Guard.InviteCollaboratorsRequest do
           org_id: String.t(),
           invitees: [InternalApi.Guard.Invitee.t()]
         }
-  defstruct [:inviter_id, :org_id, :invitees]
+  defstruct inviter_id: "", org_id: "", invitees: []
 
   field(:inviter_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -111,7 +111,7 @@ defmodule InternalApi.Guard.InviteCollaboratorsResponse do
   @type t :: %__MODULE__{
           invitees: [InternalApi.Guard.Invitee.t()]
         }
-  defstruct [:invitees]
+  defstruct invitees: []
 
   field(:invitees, 1, repeated: true, type: InternalApi.Guard.Invitee)
 end
@@ -125,7 +125,7 @@ defmodule InternalApi.Guard.Invitee do
           name: String.t(),
           provider: InternalApi.User.RepositoryProvider.t()
         }
-  defstruct [:email, :name, :provider]
+  defstruct email: "", name: "", provider: nil
 
   field(:email, 1, type: :string)
   field(:name, 2, type: :string)
@@ -140,7 +140,7 @@ defmodule InternalApi.Guard.OrganizationMembersRequest do
           org_id: String.t(),
           name_contains: String.t()
         }
-  defstruct [:org_id, :name_contains]
+  defstruct org_id: "", name_contains: ""
 
   field(:org_id, 1, type: :string)
   field(:name_contains, 4, type: :string)
@@ -153,7 +153,7 @@ defmodule InternalApi.Guard.OrganizationMembersResponse do
   @type t :: %__MODULE__{
           members: [InternalApi.Guard.OrganizationMember.t()]
         }
-  defstruct [:members]
+  defstruct members: []
 
   field(:members, 1, repeated: true, type: InternalApi.Guard.OrganizationMember)
 end
@@ -169,7 +169,11 @@ defmodule InternalApi.Guard.OrganizationMember do
           organization_role: String.t(),
           repository_providers: [InternalApi.User.RepositoryProvider.t()]
         }
-  defstruct [:user_id, :display_name, :avatar_url, :organization_role, :repository_providers]
+  defstruct user_id: "",
+            display_name: "",
+            avatar_url: "",
+            organization_role: "",
+            repository_providers: []
 
   field(:user_id, 1, type: :string)
   field(:display_name, 2, type: :string)
@@ -186,7 +190,7 @@ defmodule InternalApi.Guard.ProjectMembersRequest do
           project_id: String.t(),
           name_contains: String.t()
         }
-  defstruct [:project_id, :name_contains]
+  defstruct project_id: "", name_contains: ""
 
   field(:project_id, 1, type: :string)
   field(:name_contains, 4, type: :string)
@@ -199,7 +203,7 @@ defmodule InternalApi.Guard.ProjectMembersResponse do
   @type t :: %__MODULE__{
           members: [InternalApi.Guard.ProjectMember.t()]
         }
-  defstruct [:members]
+  defstruct members: []
 
   field(:members, 1, repeated: true, type: InternalApi.Guard.ProjectMember)
 end
@@ -216,14 +220,12 @@ defmodule InternalApi.Guard.ProjectMember do
           project_role: String.t(),
           repository_providers: [InternalApi.User.RepositoryProvider.t()]
         }
-  defstruct [
-    :user_id,
-    :display_name,
-    :avatar_url,
-    :organization_role,
-    :project_role,
-    :repository_providers
-  ]
+  defstruct user_id: "",
+            display_name: "",
+            avatar_url: "",
+            organization_role: "",
+            project_role: "",
+            repository_providers: []
 
   field(:user_id, 1, type: :string)
   field(:display_name, 2, type: :string)
@@ -241,7 +243,7 @@ defmodule InternalApi.Guard.RepositoryCollaboratorsRequest do
           org_id: String.t(),
           project_id: String.t()
         }
-  defstruct [:org_id, :project_id]
+  defstruct org_id: "", project_id: ""
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)
@@ -254,7 +256,7 @@ defmodule InternalApi.Guard.RepositoryCollaboratorsResponse do
   @type t :: %__MODULE__{
           collaborators: [InternalApi.Guard.RepositoryCollaborator.t()]
         }
-  defstruct [:collaborators]
+  defstruct collaborators: []
 
   field(:collaborators, 1, repeated: true, type: InternalApi.Guard.RepositoryCollaborator)
 end
@@ -268,7 +270,7 @@ defmodule InternalApi.Guard.RepositoryCollaborator do
           avatar_url: String.t(),
           repository_provider: InternalApi.User.RepositoryProvider.t()
         }
-  defstruct [:display_name, :avatar_url, :repository_provider]
+  defstruct display_name: "", avatar_url: "", repository_provider: nil
 
   field(:display_name, 1, type: :string)
   field(:avatar_url, 2, type: :string)
@@ -282,7 +284,7 @@ defmodule InternalApi.Guard.InvitationsRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -294,7 +296,7 @@ defmodule InternalApi.Guard.InvitationsResponse do
   @type t :: %__MODULE__{
           invitations: [InternalApi.Guard.Invitation.t()]
         }
-  defstruct [:invitations]
+  defstruct invitations: []
 
   field(:invitations, 1, repeated: true, type: InternalApi.Guard.Invitation)
 end
@@ -309,7 +311,7 @@ defmodule InternalApi.Guard.Invitation do
           display_name: String.t(),
           avatar_url: String.t()
         }
-  defstruct [:id, :invited_at, :display_name, :avatar_url]
+  defstruct id: "", invited_at: nil, display_name: "", avatar_url: ""
 
   field(:id, 1, type: :string)
   field(:invited_at, 2, type: Google.Protobuf.Timestamp)
@@ -327,7 +329,7 @@ defmodule InternalApi.Guard.FilterRequest do
           user_id: String.t(),
           org_id: String.t()
         }
-  defstruct [:resources, :action, :user_id, :org_id]
+  defstruct resources: [], action: 0, user_id: "", org_id: ""
 
   field(:resources, 1, repeated: true, type: InternalApi.Guard.Resource)
   field(:action, 2, type: InternalApi.Guard.Action, enum: true)
@@ -342,7 +344,7 @@ defmodule InternalApi.Guard.FilterResponse do
   @type t :: %__MODULE__{
           resources: [InternalApi.Guard.Resource.t()]
         }
-  defstruct [:resources]
+  defstruct resources: []
 
   field(:resources, 1, repeated: true, type: InternalApi.Guard.Resource)
 end
@@ -354,7 +356,7 @@ defmodule InternalApi.Guard.RefreshRequest do
   @type t :: %__MODULE__{
           resources: [InternalApi.Guard.Resource.t()]
         }
-  defstruct [:resources]
+  defstruct resources: []
 
   field(:resources, 1, repeated: true, type: InternalApi.Guard.Resource)
 end
@@ -366,7 +368,7 @@ defmodule InternalApi.Guard.ListRequest do
   @type t :: %__MODULE__{
           project_ids: [String.t()]
         }
-  defstruct [:project_ids]
+  defstruct project_ids: []
 
   field(:project_ids, 1, repeated: true, type: :string)
 end
@@ -378,7 +380,7 @@ defmodule InternalApi.Guard.RefreshResponse do
   @type t :: %__MODULE__{
           status: InternalApi.ResponseStatus.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
 end
@@ -391,7 +393,7 @@ defmodule InternalApi.Guard.ListResponse do
           status: InternalApi.ResponseStatus.t(),
           users: [InternalApi.Guard.ListResponse.User.t()]
         }
-  defstruct [:status, :users]
+  defstruct status: nil, users: []
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:users, 2, repeated: true, type: InternalApi.Guard.ListResponse.User)
@@ -409,7 +411,7 @@ defmodule InternalApi.Guard.ListResponse.User do
           projects: [String.t()],
           email: String.t()
         }
-  defstruct [:id, :avatar_url, :login, :name, :projects, :email]
+  defstruct id: "", avatar_url: "", login: "", name: "", projects: [], email: ""
 
   field(:id, 1, type: :string)
   field(:avatar_url, 2, type: :string)
@@ -429,7 +431,7 @@ defmodule InternalApi.Guard.ListResourcesRequest do
           type: integer,
           action: integer
         }
-  defstruct [:user_id, :org_id, :type, :action]
+  defstruct user_id: "", org_id: "", type: 0, action: 0
 
   field(:user_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -445,7 +447,7 @@ defmodule InternalApi.Guard.ListResourcesResponse do
           status: InternalApi.ResponseStatus.t(),
           ids: [String.t()]
         }
-  defstruct [:status, :ids]
+  defstruct status: nil, ids: []
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:ids, 2, repeated: true, type: :string)
@@ -458,7 +460,7 @@ defmodule InternalApi.Guard.ListRolesRequest do
   @type t :: %__MODULE__{
           org_id: String.t()
         }
-  defstruct [:org_id]
+  defstruct org_id: ""
 
   field(:org_id, 1, type: :string)
 end
@@ -471,7 +473,7 @@ defmodule InternalApi.Guard.ListRolesResponse do
           status: InternalApi.ResponseStatus.t(),
           roles: [InternalApi.Guard.Role.t()]
         }
-  defstruct [:status, :roles]
+  defstruct status: nil, roles: []
 
   field(:status, 1, type: InternalApi.ResponseStatus)
   field(:roles, 2, repeated: true, type: InternalApi.Guard.Role)
@@ -484,7 +486,7 @@ defmodule InternalApi.Guard.AddRolesRequest do
   @type t :: %__MODULE__{
           roles: [InternalApi.Guard.Role.t()]
         }
-  defstruct [:roles]
+  defstruct roles: []
 
   field(:roles, 1, repeated: true, type: InternalApi.Guard.Role)
 end
@@ -496,7 +498,7 @@ defmodule InternalApi.Guard.AddRolesResponse do
   @type t :: %__MODULE__{
           status: InternalApi.ResponseStatus.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
 end
@@ -508,7 +510,7 @@ defmodule InternalApi.Guard.DeleteRolesRequest do
   @type t :: %__MODULE__{
           roles: [InternalApi.Guard.Role.t()]
         }
-  defstruct [:roles]
+  defstruct roles: []
 
   field(:roles, 1, repeated: true, type: InternalApi.Guard.Role)
 end
@@ -520,7 +522,7 @@ defmodule InternalApi.Guard.DeleteRolesResponse do
   @type t :: %__MODULE__{
           status: InternalApi.ResponseStatus.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: InternalApi.ResponseStatus)
 end
@@ -536,7 +538,7 @@ defmodule InternalApi.Guard.Resource do
           project_id: String.t(),
           org_id: String.t()
         }
-  defstruct [:name, :id, :type, :project_id, :org_id]
+  defstruct name: "", id: "", type: 0, project_id: "", org_id: ""
 
   field(:name, 1, type: :string)
   field(:id, 2, type: :string)
@@ -570,7 +572,7 @@ defmodule InternalApi.Guard.Role do
           org_id: String.t(),
           name: integer
         }
-  defstruct [:user_id, :org_id, :name]
+  defstruct user_id: "", org_id: "", name: 0
 
   field(:user_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -592,7 +594,7 @@ defmodule InternalApi.Guard.IsAuthorizedRequest do
   @type t :: %__MODULE__{
           objects: [InternalApi.Guard.AuthorizationObject.t()]
         }
-  defstruct [:objects]
+  defstruct objects: []
 
   field(:objects, 1, repeated: true, type: InternalApi.Guard.AuthorizationObject)
 end
@@ -604,7 +606,7 @@ defmodule InternalApi.Guard.IsAuthorizedResponse do
   @type t :: %__MODULE__{
           objects: [InternalApi.Guard.AuthorizationObject.t()]
         }
-  defstruct [:objects]
+  defstruct objects: []
 
   field(:objects, 1, repeated: true, type: InternalApi.Guard.AuthorizationObject)
 end
@@ -619,7 +621,7 @@ defmodule InternalApi.Guard.AuthorizationObject do
           authorized: boolean,
           message: String.t()
         }
-  defstruct [:subject, :operation, :authorized, :message]
+  defstruct subject: nil, operation: nil, authorized: false, message: ""
 
   field(:subject, 1, type: InternalApi.Guard.Subject)
   field(:operation, 2, type: InternalApi.Guard.Operation)
@@ -635,7 +637,7 @@ defmodule InternalApi.Guard.Subject do
           user_id: String.t(),
           org_id: String.t()
         }
-  defstruct [:user_id, :org_id]
+  defstruct user_id: "", org_id: ""
 
   field(:user_id, 1, type: :string)
   field(:org_id, 2, type: :string)
@@ -649,7 +651,7 @@ defmodule InternalApi.Guard.Operation do
           name: integer,
           project_id: String.t()
         }
-  defstruct [:name, :project_id]
+  defstruct name: 0, project_id: ""
 
   field(:name, 1, type: InternalApi.Guard.Operation.Name, enum: true)
   field(:project_id, 2, type: :string)
@@ -694,7 +696,7 @@ defmodule InternalApi.Guard.AuthorizationEvent do
           user_id: String.t(),
           timestamp: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :project_id, :user_id, :timestamp]
+  defstruct org_id: "", project_id: "", user_id: "", timestamp: nil
 
   field(:org_id, 1, type: :string)
   field(:project_id, 2, type: :string)

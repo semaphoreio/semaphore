@@ -17,21 +17,19 @@ defmodule InternalApi.Gofer.CreateRequest do
           pr_base: String.t(),
           pr_sha: String.t()
         }
-  defstruct [
-    :pipeline_id,
-    :targets,
-    :branch_name,
-    :prev_ppl_artefact_ids,
-    :label,
-    :git_ref_type,
-    :project_id,
-    :commit_sha,
-    :working_dir,
-    :commit_range,
-    :yml_file_name,
-    :pr_base,
-    :pr_sha
-  ]
+  defstruct pipeline_id: "",
+            targets: [],
+            branch_name: "",
+            prev_ppl_artefact_ids: [],
+            label: "",
+            git_ref_type: 0,
+            project_id: "",
+            commit_sha: "",
+            working_dir: "",
+            commit_range: "",
+            yml_file_name: "",
+            pr_base: "",
+            pr_sha: ""
 
   field(:pipeline_id, 1, type: :string)
   field(:targets, 2, repeated: true, type: InternalApi.Gofer.Target)
@@ -60,14 +58,12 @@ defmodule InternalApi.Gofer.Target do
           auto_promote_when: String.t(),
           deployment_target: String.t()
         }
-  defstruct [
-    :name,
-    :pipeline_path,
-    :auto_trigger_on,
-    :parameter_env_vars,
-    :auto_promote_when,
-    :deployment_target
-  ]
+  defstruct name: "",
+            pipeline_path: "",
+            auto_trigger_on: [],
+            parameter_env_vars: [],
+            auto_promote_when: "",
+            deployment_target: ""
 
   field(:name, 1, type: :string)
   field(:pipeline_path, 2, type: :string)
@@ -88,7 +84,7 @@ defmodule InternalApi.Gofer.ParamEnvVar do
           default_value: String.t(),
           description: String.t()
         }
-  defstruct [:name, :options, :required, :default_value, :description]
+  defstruct name: "", options: [], required: false, default_value: "", description: ""
 
   field(:name, 1, type: :string)
   field(:options, 2, repeated: true, type: :string)
@@ -108,7 +104,7 @@ defmodule InternalApi.Gofer.AutoTriggerCond do
           labels: [String.t()],
           label_patterns: [String.t()]
         }
-  defstruct [:result, :branch, :result_reason, :labels, :label_patterns]
+  defstruct result: "", branch: [], result_reason: "", labels: [], label_patterns: []
 
   field(:result, 1, type: :string)
   field(:branch, 2, repeated: true, type: :string)
@@ -125,7 +121,7 @@ defmodule InternalApi.Gofer.CreateResponse do
           response_status: InternalApi.Gofer.ResponseStatus.t(),
           switch_id: String.t()
         }
-  defstruct [:response_status, :switch_id]
+  defstruct response_status: nil, switch_id: ""
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus)
   field(:switch_id, 2, type: :string)
@@ -140,7 +136,7 @@ defmodule InternalApi.Gofer.DescribeRequest do
           events_per_target: integer,
           requester_id: String.t()
         }
-  defstruct [:switch_id, :events_per_target, :requester_id]
+  defstruct switch_id: "", events_per_target: 0, requester_id: ""
 
   field(:switch_id, 1, type: :string)
   field(:events_per_target, 2, type: :int32)
@@ -160,15 +156,13 @@ defmodule InternalApi.Gofer.DescribeResponse do
           targets: [InternalApi.Gofer.TargetDescription.t()],
           pipeline_result_reason: String.t()
         }
-  defstruct [
-    :response_status,
-    :switch_id,
-    :ppl_id,
-    :pipeline_done,
-    :pipeline_result,
-    :targets,
-    :pipeline_result_reason
-  ]
+  defstruct response_status: nil,
+            switch_id: "",
+            ppl_id: "",
+            pipeline_done: false,
+            pipeline_result: "",
+            targets: [],
+            pipeline_result_reason: ""
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus)
   field(:switch_id, 2, type: :string)
@@ -191,14 +185,12 @@ defmodule InternalApi.Gofer.TargetDescription do
           parameter_env_vars: [InternalApi.Gofer.ParamEnvVar.t()],
           dt_description: InternalApi.Gofer.DeploymentTargetDescription.t()
         }
-  defstruct [
-    :name,
-    :pipeline_path,
-    :trigger_events,
-    :auto_trigger_on,
-    :parameter_env_vars,
-    :dt_description
-  ]
+  defstruct name: "",
+            pipeline_path: "",
+            trigger_events: [],
+            auto_trigger_on: [],
+            parameter_env_vars: [],
+            dt_description: nil
 
   field(:name, 1, type: :string)
   field(:pipeline_path, 2, type: :string)
@@ -217,7 +209,7 @@ defmodule InternalApi.Gofer.DeploymentTargetDescription do
           target_name: String.t(),
           access: InternalApi.Gofer.DeploymentTargetDescription.Access.t()
         }
-  defstruct [:target_id, :target_name, :access]
+  defstruct target_id: "", target_name: "", access: nil
 
   field(:target_id, 1, type: :string)
   field(:target_name, 2, type: :string)
@@ -233,7 +225,7 @@ defmodule InternalApi.Gofer.DeploymentTargetDescription.Access do
           reason: integer,
           message: String.t()
         }
-  defstruct [:allowed, :reason, :message]
+  defstruct allowed: false, reason: 0, message: ""
 
   field(:allowed, 1, type: :bool)
   field(:reason, 2, type: InternalApi.Gofer.DeploymentTargetDescription.Access.Reason, enum: true)
@@ -270,19 +262,17 @@ defmodule InternalApi.Gofer.TriggerEvent do
           error_response: String.t(),
           env_variables: [InternalApi.Gofer.EnvVariable.t()]
         }
-  defstruct [
-    :target_name,
-    :triggered_at,
-    :auto_triggered,
-    :triggered_by,
-    :override,
-    :processed,
-    :processing_result,
-    :scheduled_at,
-    :scheduled_pipeline_id,
-    :error_response,
-    :env_variables
-  ]
+  defstruct target_name: "",
+            triggered_at: nil,
+            auto_triggered: false,
+            triggered_by: "",
+            override: false,
+            processed: false,
+            processing_result: 0,
+            scheduled_at: nil,
+            scheduled_pipeline_id: "",
+            error_response: "",
+            env_variables: []
 
   field(:target_name, 1, type: :string)
   field(:triggered_at, 2, type: Google.Protobuf.Timestamp)
@@ -314,7 +304,7 @@ defmodule InternalApi.Gofer.DescribeManyRequest do
           events_per_target: integer,
           requester_id: String.t()
         }
-  defstruct [:switch_ids, :events_per_target, :requester_id]
+  defstruct switch_ids: [], events_per_target: 0, requester_id: ""
 
   field(:switch_ids, 1, repeated: true, type: :string)
   field(:events_per_target, 2, type: :int32)
@@ -329,7 +319,7 @@ defmodule InternalApi.Gofer.DescribeManyResponse do
           response_status: InternalApi.Gofer.ResponseStatus.t(),
           switches: [InternalApi.Gofer.SwitchDetails.t()]
         }
-  defstruct [:response_status, :switches]
+  defstruct response_status: nil, switches: []
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus)
   field(:switches, 2, repeated: true, type: InternalApi.Gofer.SwitchDetails)
@@ -347,14 +337,12 @@ defmodule InternalApi.Gofer.SwitchDetails do
           pipeline_result_reason: String.t(),
           targets: [InternalApi.Gofer.TargetDescription.t()]
         }
-  defstruct [
-    :switch_id,
-    :ppl_id,
-    :pipeline_done,
-    :pipeline_result,
-    :pipeline_result_reason,
-    :targets
-  ]
+  defstruct switch_id: "",
+            ppl_id: "",
+            pipeline_done: false,
+            pipeline_result: "",
+            pipeline_result_reason: "",
+            targets: []
 
   field(:switch_id, 1, type: :string)
   field(:ppl_id, 2, type: :string)
@@ -374,7 +362,7 @@ defmodule InternalApi.Gofer.ListTriggerEventsRequest do
           page: integer,
           page_size: integer
         }
-  defstruct [:switch_id, :target_name, :page, :page_size]
+  defstruct switch_id: "", target_name: "", page: 0, page_size: 0
 
   field(:switch_id, 1, type: :string)
   field(:target_name, 2, type: :string)
@@ -394,14 +382,12 @@ defmodule InternalApi.Gofer.ListTriggerEventsResponse do
           total_entries: integer,
           total_pages: integer
         }
-  defstruct [
-    :response_status,
-    :trigger_events,
-    :page_number,
-    :page_size,
-    :total_entries,
-    :total_pages
-  ]
+  defstruct response_status: nil,
+            trigger_events: [],
+            page_number: 0,
+            page_size: 0,
+            total_entries: 0,
+            total_pages: 0
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus)
   field(:trigger_events, 2, repeated: true, type: InternalApi.Gofer.TriggerEvent)
@@ -420,7 +406,7 @@ defmodule InternalApi.Gofer.PipelineDoneRequest do
           result: String.t(),
           result_reason: String.t()
         }
-  defstruct [:switch_id, :result, :result_reason]
+  defstruct switch_id: "", result: "", result_reason: ""
 
   field(:switch_id, 1, type: :string)
   field(:result, 2, type: :string)
@@ -434,7 +420,7 @@ defmodule InternalApi.Gofer.PipelineDoneResponse do
   @type t :: %__MODULE__{
           response_status: InternalApi.Gofer.ResponseStatus.t()
         }
-  defstruct [:response_status]
+  defstruct response_status: nil
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus)
 end
@@ -451,7 +437,12 @@ defmodule InternalApi.Gofer.TriggerRequest do
           request_token: String.t(),
           env_variables: [InternalApi.Gofer.EnvVariable.t()]
         }
-  defstruct [:switch_id, :target_name, :triggered_by, :override, :request_token, :env_variables]
+  defstruct switch_id: "",
+            target_name: "",
+            triggered_by: "",
+            override: false,
+            request_token: "",
+            env_variables: []
 
   field(:switch_id, 1, type: :string)
   field(:target_name, 2, type: :string)
@@ -469,7 +460,7 @@ defmodule InternalApi.Gofer.EnvVariable do
           name: String.t(),
           value: String.t()
         }
-  defstruct [:name, :value]
+  defstruct name: "", value: ""
 
   field(:name, 1, type: :string)
   field(:value, 2, type: :string)
@@ -482,7 +473,7 @@ defmodule InternalApi.Gofer.TriggerResponse do
   @type t :: %__MODULE__{
           response_status: InternalApi.Gofer.ResponseStatus.t()
         }
-  defstruct [:response_status]
+  defstruct response_status: nil
 
   field(:response_status, 1, type: InternalApi.Gofer.ResponseStatus)
 end
@@ -501,7 +492,7 @@ defmodule InternalApi.Gofer.VersionResponse do
   @type t :: %__MODULE__{
           version: String.t()
         }
-  defstruct [:version]
+  defstruct version: ""
 
   field(:version, 1, type: :string)
 end
@@ -514,7 +505,7 @@ defmodule InternalApi.Gofer.ResponseStatus do
           code: integer,
           message: String.t()
         }
-  defstruct [:code, :message]
+  defstruct code: 0, message: ""
 
   field(:code, 1, type: InternalApi.Gofer.ResponseStatus.ResponseCode, enum: true)
   field(:message, 2, type: :string)

@@ -16,7 +16,7 @@ defmodule InternalApi.License.VerifyLicenseResponse do
           enabled_features: [String.t()],
           message: String.t()
         }
-  defstruct [:valid, :expires_at, :max_users, :enabled_features, :message]
+  defstruct valid: false, expires_at: nil, max_users: 0, enabled_features: [], message: ""
 
   field(:valid, 1, type: :bool)
   field(:expires_at, 2, type: Google.Protobuf.Timestamp)

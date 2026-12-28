@@ -226,7 +226,8 @@ defmodule Front.Models.ArtifacthubTest do
       expected = %Front.Models.Artifacthub{
         is_directory: true,
         path: "test/dir",
-        resource_name: "dir"
+        resource_name: "dir",
+        size: 0
       }
 
       assert Artifacthub.construct(artifact, "jobs", job_id) == expected

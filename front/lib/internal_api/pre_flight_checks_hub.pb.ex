@@ -6,7 +6,7 @@ defmodule InternalApi.PreFlightChecksHub.PreFlightChecks do
           organization_pfc: InternalApi.PreFlightChecksHub.OrganizationPFC.t(),
           project_pfc: InternalApi.PreFlightChecksHub.ProjectPFC.t()
         }
-  defstruct [:organization_pfc, :project_pfc]
+  defstruct organization_pfc: nil, project_pfc: nil
 
   field(:organization_pfc, 1, type: InternalApi.PreFlightChecksHub.OrganizationPFC)
   field(:project_pfc, 2, type: InternalApi.PreFlightChecksHub.ProjectPFC)
@@ -24,7 +24,12 @@ defmodule InternalApi.PreFlightChecksHub.OrganizationPFC do
           created_at: Google.Protobuf.Timestamp.t(),
           updated_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:commands, :secrets, :agent, :requester_id, :created_at, :updated_at]
+  defstruct commands: [],
+            secrets: [],
+            agent: nil,
+            requester_id: "",
+            created_at: nil,
+            updated_at: nil
 
   field(:commands, 1, repeated: true, type: :string)
   field(:secrets, 2, repeated: true, type: :string)
@@ -46,7 +51,12 @@ defmodule InternalApi.PreFlightChecksHub.ProjectPFC do
           updated_at: Google.Protobuf.Timestamp.t(),
           agent: InternalApi.PreFlightChecksHub.Agent.t()
         }
-  defstruct [:commands, :secrets, :requester_id, :created_at, :updated_at, :agent]
+  defstruct commands: [],
+            secrets: [],
+            requester_id: "",
+            created_at: nil,
+            updated_at: nil,
+            agent: nil
 
   field(:commands, 1, repeated: true, type: :string)
   field(:secrets, 2, repeated: true, type: :string)
@@ -64,7 +74,7 @@ defmodule InternalApi.PreFlightChecksHub.Agent do
           machine_type: String.t(),
           os_image: String.t()
         }
-  defstruct [:machine_type, :os_image]
+  defstruct machine_type: "", os_image: ""
 
   field(:machine_type, 1, type: :string)
   field(:os_image, 2, type: :string)
@@ -79,7 +89,7 @@ defmodule InternalApi.PreFlightChecksHub.DescribeRequest do
           organization_id: String.t(),
           project_id: String.t()
         }
-  defstruct [:level, :organization_id, :project_id]
+  defstruct level: 0, organization_id: "", project_id: ""
 
   field(:level, 1, type: InternalApi.PreFlightChecksHub.PFCLevel, enum: true)
   field(:organization_id, 2, type: :string)
@@ -94,7 +104,7 @@ defmodule InternalApi.PreFlightChecksHub.DescribeResponse do
           status: InternalApi.Status.t(),
           pre_flight_checks: InternalApi.PreFlightChecksHub.PreFlightChecks.t()
         }
-  defstruct [:status, :pre_flight_checks]
+  defstruct status: nil, pre_flight_checks: nil
 
   field(:status, 1, type: InternalApi.Status)
   field(:pre_flight_checks, 2, type: InternalApi.PreFlightChecksHub.PreFlightChecks)
@@ -111,7 +121,11 @@ defmodule InternalApi.PreFlightChecksHub.ApplyRequest do
           requester_id: String.t(),
           pre_flight_checks: InternalApi.PreFlightChecksHub.PreFlightChecks.t()
         }
-  defstruct [:level, :organization_id, :project_id, :requester_id, :pre_flight_checks]
+  defstruct level: 0,
+            organization_id: "",
+            project_id: "",
+            requester_id: "",
+            pre_flight_checks: nil
 
   field(:level, 1, type: InternalApi.PreFlightChecksHub.PFCLevel, enum: true)
   field(:organization_id, 2, type: :string)
@@ -128,7 +142,7 @@ defmodule InternalApi.PreFlightChecksHub.ApplyResponse do
           status: InternalApi.Status.t(),
           pre_flight_checks: InternalApi.PreFlightChecksHub.PreFlightChecks.t()
         }
-  defstruct [:status, :pre_flight_checks]
+  defstruct status: nil, pre_flight_checks: nil
 
   field(:status, 1, type: InternalApi.Status)
   field(:pre_flight_checks, 2, type: InternalApi.PreFlightChecksHub.PreFlightChecks)
@@ -144,7 +158,7 @@ defmodule InternalApi.PreFlightChecksHub.DestroyRequest do
           project_id: String.t(),
           requester_id: String.t()
         }
-  defstruct [:level, :organization_id, :project_id, :requester_id]
+  defstruct level: 0, organization_id: "", project_id: "", requester_id: ""
 
   field(:level, 1, type: InternalApi.PreFlightChecksHub.PFCLevel, enum: true)
   field(:organization_id, 2, type: :string)
@@ -159,7 +173,7 @@ defmodule InternalApi.PreFlightChecksHub.DestroyResponse do
   @type t :: %__MODULE__{
           status: InternalApi.Status.t()
         }
-  defstruct [:status]
+  defstruct status: nil
 
   field(:status, 1, type: InternalApi.Status)
 end

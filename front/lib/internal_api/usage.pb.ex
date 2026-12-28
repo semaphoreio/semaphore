@@ -7,7 +7,7 @@ defmodule InternalApi.Usage.ListDailyUsageRequest do
           period_started_at: Google.Protobuf.Timestamp.t(),
           period_finished_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :period_started_at, :period_finished_at]
+  defstruct org_id: "", period_started_at: nil, period_finished_at: nil
 
   field(:org_id, 1, type: :string)
   field(:period_started_at, 2, type: Google.Protobuf.Timestamp)
@@ -22,7 +22,7 @@ defmodule InternalApi.Usage.ListDailyUsageResponse do
           status: Google.Rpc.Status.t(),
           daily_usages: [InternalApi.Usage.DailyUsage.t()]
         }
-  defstruct [:status, :daily_usages]
+  defstruct status: nil, daily_usages: []
 
   field(:status, 1, type: Google.Rpc.Status)
   field(:daily_usages, 2, repeated: true, type: InternalApi.Usage.DailyUsage)
@@ -36,7 +36,7 @@ defmodule InternalApi.Usage.DailyUsage do
           resource_usages: [InternalApi.Usage.DailyResourceUsage.t()],
           date: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:resource_usages, :date]
+  defstruct resource_usages: [], date: nil
 
   field(:resource_usages, 1, repeated: true, type: InternalApi.Usage.DailyResourceUsage)
   field(:date, 2, type: Google.Protobuf.Timestamp)
@@ -51,7 +51,7 @@ defmodule InternalApi.Usage.DailyResourceUsage do
           minutes_used: integer,
           seconds_used: integer
         }
-  defstruct [:machine_type, :minutes_used, :seconds_used]
+  defstruct machine_type: "", minutes_used: 0, seconds_used: 0
 
   field(:machine_type, 1, type: :string)
   field(:minutes_used, 2, type: :int32)
@@ -67,7 +67,7 @@ defmodule InternalApi.Usage.ProjectsUsageRequest do
           period_started_at: Google.Protobuf.Timestamp.t(),
           period_finished_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :period_started_at, :period_finished_at]
+  defstruct org_id: "", period_started_at: nil, period_finished_at: nil
 
   field(:org_id, 1, type: :string)
   field(:period_started_at, 2, type: Google.Protobuf.Timestamp)
@@ -82,7 +82,7 @@ defmodule InternalApi.Usage.ProjectsUsageResponse do
           status: Google.Rpc.Status.t(),
           project_usages: [InternalApi.Usage.ProjectUsage.t()]
         }
-  defstruct [:status, :project_usages]
+  defstruct status: nil, project_usages: []
 
   field(:status, 1, type: Google.Rpc.Status)
   field(:project_usages, 2, repeated: true, type: InternalApi.Usage.ProjectUsage)
@@ -96,7 +96,7 @@ defmodule InternalApi.Usage.ProjectUsage do
           project_id: String.t(),
           resource_usages: [InternalApi.Usage.ResourceUsage.t()]
         }
-  defstruct [:project_id, :resource_usages]
+  defstruct project_id: "", resource_usages: []
 
   field(:project_id, 1, type: :string)
   field(:resource_usages, 2, repeated: true, type: InternalApi.Usage.ResourceUsage)
@@ -111,7 +111,7 @@ defmodule InternalApi.Usage.TotalUsageRequest do
           period_finished_at: Google.Protobuf.Timestamp.t(),
           org_id: String.t()
         }
-  defstruct [:period_started_at, :period_finished_at, :org_id]
+  defstruct period_started_at: nil, period_finished_at: nil, org_id: ""
 
   field(:period_started_at, 1, type: Google.Protobuf.Timestamp)
   field(:period_finished_at, 2, type: Google.Protobuf.Timestamp)
@@ -126,7 +126,7 @@ defmodule InternalApi.Usage.TotalUsageResponse do
           status: Google.Rpc.Status.t(),
           resource_usages: [InternalApi.Usage.ResourceUsage.t()]
         }
-  defstruct [:status, :resource_usages]
+  defstruct status: nil, resource_usages: []
 
   field(:status, 1, type: Google.Rpc.Status)
   field(:resource_usages, 2, repeated: true, type: InternalApi.Usage.ResourceUsage)
@@ -141,7 +141,7 @@ defmodule InternalApi.Usage.TotalMembersUsageRequest do
           period_started_at: Google.Protobuf.Timestamp.t(),
           period_finished_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :period_started_at, :period_finished_at]
+  defstruct org_id: "", period_started_at: nil, period_finished_at: nil
 
   field(:org_id, 1, type: :string)
   field(:period_started_at, 3, type: Google.Protobuf.Timestamp)
@@ -156,7 +156,7 @@ defmodule InternalApi.Usage.TotalMembersUsageResponse do
           members: integer,
           requesters: integer
         }
-  defstruct [:members, :requesters]
+  defstruct members: 0, requesters: 0
 
   field(:members, 1, type: :int32)
   field(:requesters, 2, type: :int32)
@@ -170,7 +170,7 @@ defmodule InternalApi.Usage.ResourceUsage do
           machine_type: String.t(),
           seconds_used: integer
         }
-  defstruct [:machine_type, :seconds_used]
+  defstruct machine_type: "", seconds_used: 0
 
   field(:machine_type, 1, type: :string)
   field(:seconds_used, 2, type: :int32)
@@ -186,7 +186,7 @@ defmodule InternalApi.Usage.ListQuotaUsageRequest do
           period_started_at: Google.Protobuf.Timestamp.t(),
           period_finished_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :points, :period_started_at, :period_finished_at]
+  defstruct org_id: "", points: 0, period_started_at: nil, period_finished_at: nil
 
   field(:org_id, 1, type: :string)
   field(:points, 2, type: :int32)
@@ -202,7 +202,7 @@ defmodule InternalApi.Usage.ListQuotaUsageResponse do
           status: Google.Rpc.Status.t(),
           usages: [InternalApi.Usage.QuotaUsage.t()]
         }
-  defstruct [:status, :usages]
+  defstruct status: nil, usages: []
 
   field(:status, 1, type: Google.Rpc.Status)
   field(:usages, 2, repeated: true, type: InternalApi.Usage.QuotaUsage)
@@ -216,7 +216,7 @@ defmodule InternalApi.Usage.QuotaUsage do
           machine_type: String.t(),
           points: [InternalApi.Usage.QuotaUsage.Point.t()]
         }
-  defstruct [:machine_type, :points]
+  defstruct machine_type: "", points: []
 
   field(:machine_type, 1, type: :string)
   field(:points, 2, repeated: true, type: InternalApi.Usage.QuotaUsage.Point)
@@ -230,7 +230,7 @@ defmodule InternalApi.Usage.QuotaUsage.Point do
           usage: integer,
           date: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:usage, :date]
+  defstruct usage: 0, date: nil
 
   field(:usage, 1, type: :int32)
   field(:date, 2, type: Google.Protobuf.Timestamp)
@@ -245,7 +245,7 @@ defmodule InternalApi.Usage.ListSeatsRequest do
           from_gte: Google.Protobuf.Timestamp.t(),
           to_lt: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :from_gte, :to_lt]
+  defstruct org_id: "", from_gte: nil, to_lt: nil
 
   field(:org_id, 1, type: :string)
   field(:from_gte, 2, type: Google.Protobuf.Timestamp)
@@ -259,7 +259,7 @@ defmodule InternalApi.Usage.ListSeatsResponse do
   @type t :: %__MODULE__{
           seats: [InternalApi.Usage.Seat.t()]
         }
-  defstruct [:seats]
+  defstruct seats: []
 
   field(:seats, 1, repeated: true, type: InternalApi.Usage.Seat)
 end
@@ -275,7 +275,7 @@ defmodule InternalApi.Usage.Seat do
           status: integer,
           date: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:user_id, :display_name, :origin, :status, :date]
+  defstruct user_id: "", display_name: "", origin: 0, status: 0, date: nil
 
   field(:user_id, 1, type: :string)
   field(:display_name, 2, type: :string)
@@ -292,7 +292,7 @@ defmodule InternalApi.Usage.OrganizationPolicyApply do
           org_id: String.t(),
           cutoff_date: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:org_id, :cutoff_date]
+  defstruct org_id: "", cutoff_date: nil
 
   field(:org_id, 1, type: :string)
   field(:cutoff_date, 2, type: Google.Protobuf.Timestamp)

@@ -6,7 +6,7 @@ defmodule InternalApi.Scouter.SignalRequest do
           context: InternalApi.Scouter.Context.t(),
           event_id: String.t()
         }
-  defstruct [:context, :event_id]
+  defstruct context: nil, event_id: ""
 
   field(:context, 1, type: InternalApi.Scouter.Context)
   field(:event_id, 2, type: :string)
@@ -19,7 +19,7 @@ defmodule InternalApi.Scouter.SignalResponse do
   @type t :: %__MODULE__{
           event: InternalApi.Scouter.Event.t()
         }
-  defstruct [:event]
+  defstruct event: nil
 
   field(:event, 1, type: InternalApi.Scouter.Event)
 end
@@ -32,7 +32,7 @@ defmodule InternalApi.Scouter.ListEventsRequest do
           context: InternalApi.Scouter.Context.t(),
           event_ids: [String.t()]
         }
-  defstruct [:context, :event_ids]
+  defstruct context: nil, event_ids: []
 
   field(:context, 1, type: InternalApi.Scouter.Context)
   field(:event_ids, 2, repeated: true, type: :string)
@@ -45,7 +45,7 @@ defmodule InternalApi.Scouter.ListEventsResponse do
   @type t :: %__MODULE__{
           events: [InternalApi.Scouter.Event.t()]
         }
-  defstruct [:events]
+  defstruct events: []
 
   field(:events, 1, repeated: true, type: InternalApi.Scouter.Event)
 end
@@ -59,7 +59,7 @@ defmodule InternalApi.Scouter.Context do
           user_id: String.t(),
           project_id: String.t()
         }
-  defstruct [:organization_id, :user_id, :project_id]
+  defstruct organization_id: "", user_id: "", project_id: ""
 
   field(:organization_id, 1, type: :string)
   field(:user_id, 2, type: :string)
@@ -75,7 +75,7 @@ defmodule InternalApi.Scouter.Event do
           context: InternalApi.Scouter.Context.t(),
           occured_at: Google.Protobuf.Timestamp.t()
         }
-  defstruct [:id, :context, :occured_at]
+  defstruct id: "", context: nil, occured_at: nil
 
   field(:id, 1, type: :string)
   field(:context, 2, type: InternalApi.Scouter.Context)
