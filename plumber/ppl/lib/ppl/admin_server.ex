@@ -1,7 +1,7 @@
 defmodule Ppl.Admin.Server do
   @moduledoc false
 
-  use GRPC.Server, service: InternalApi.Plumber.Admin.Service
+  use GRPC.Server, service: InternalApi.Plumber.Admin.Service, codecs: [Plumber.Grpc.Messages]
 
   alias Ppl.Ppls.Model.PplsQueries
   alias Ppl.PplOrigins.Model.PplOriginsQueries

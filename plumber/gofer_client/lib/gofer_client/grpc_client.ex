@@ -5,6 +5,7 @@ defmodule GoferClient.GrpcClient do
   repsonse in form of a proto message.
   """
 
+  alias Plumber.Grpc.Connection
   alias InternalApi.Gofer.Switch
   alias InternalApi.Gofer.DeploymentTargets
   alias Util.Metrics
@@ -26,7 +27,7 @@ defmodule GoferClient.GrpcClient do
   def create_switch(error), do: error
 
   def create_(create_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
     Metrics.benchmark("Ppl.gofer_client.grpc_client", "create", fn ->
       channel
       |> Switch.Stub.create(create_request, opts())
@@ -47,7 +48,7 @@ defmodule GoferClient.GrpcClient do
   def pipeline_done(error), do: error
 
   def pipeline_done_(request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
     Metrics.benchmark("Ppl.gofer_client.grpc_client", "pipeline_done", fn ->
       channel
       |> Switch.Stub.pipeline_done(request, opts())
@@ -67,7 +68,7 @@ defmodule GoferClient.GrpcClient do
   def verify_deployment_target_access(error), do: error
 
   def verify_deployment_target_access_(verify_request) do
-    {:ok, channel} = GRPC.Stub.connect(url())
+    {:ok, channel} = Connection.connect(url())
     Metrics.benchmark("Ppl.gofer_client.grpc_client", "verify_deployment_target", fn ->
       channel
       |> DeploymentTargets.DeploymentTargets.Stub.verify(verify_request, opts())

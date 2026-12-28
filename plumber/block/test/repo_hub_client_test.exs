@@ -114,7 +114,7 @@ defmodule Block.RepoHubClient.Test do
     params = %{head_rev: %{reference: "ref_1"}, comparison_type: :HEAD_TO_HEAD,
                repository_id: "repo_1"}
     assert {:ok, changes} =  RepoHubClient.get_changes(params)
-    assert changes == ["ref_1", "1"]
+    assert changes == ["ref_1", "HEAD_TO_HEAD"]
 
     assert {:error, message} =  RepoHubClient.get_changes(params)
     assert message == "The repository 'repo_1' is not found."

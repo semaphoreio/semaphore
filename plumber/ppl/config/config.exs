@@ -23,10 +23,6 @@ config :watchman,
   port: 8125,
   prefix: "ppl.env-missing"
 
-config :grpc,
-  start_server: true,
-  http2_client_adapter: GRPC.Adapter.Gun
-
 config :vmstats,
   sink: Ppl.VmstatsWatchmanSink,
   interval: 10_000

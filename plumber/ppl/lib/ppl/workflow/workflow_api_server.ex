@@ -2,9 +2,8 @@ defmodule Plumber.WorkflowAPI.Server do
   @moduledoc """
   GRPC server which exposes Workflow API
   """
-  use GRPC.Server, service: InternalApi.PlumberWF.WorkflowService.Service
+  use GRPC.Server, service: InternalApi.PlumberWF.WorkflowService.Service, codecs: [Plumber.Grpc.Messages]
 
-  alias GRPC.{RPCError, Status}
   alias Ppl.Actions
   alias Ppl.{WorkflowActions, WorkflowQueries}
   alias Plumber.Proto

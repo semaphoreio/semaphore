@@ -3,6 +3,7 @@ defmodule Block.RepoHubClient do
   Calls RepoHub(Repository) API
   """
 
+  alias Plumber.Grpc.Connection
   alias Plumber.Proto
   alias Util.{Metrics, ToTuple}
   alias InternalApi.Repository.{
@@ -33,7 +34,7 @@ defmodule Block.RepoHubClient do
         %{repository_id: repo_id, commit_sha: commit_sha, path: file_path}
         |> Proto.deep_new(GetFileRequest)
 
-      {:ok, channel} = GRPC.Stub.connect(url())
+      {:ok, channel} = Connection.connect(url())
 
       channel
       |> RepositoryService.Stub.get_file(request, @opts)
@@ -73,7 +74,7 @@ defmodule Block.RepoHubClient do
   def get_repo_id_(project_id) do
     Metrics.benchmark("Ppl.RepoHubClient.list", fn ->
       request = Proto.new(DescribeManyRequest, project_ids: [project_id])
-      {:ok, channel} = GRPC.Stub.connect(url())
+      {:ok, channel} = Connection.connect(url())
 
       channel
       |> RepositoryService.Stub.describe_many(request, @opts)
@@ -106,7 +107,7 @@ defmodule Block.RepoHubClient do
   def get_changes_(params) do
     Metrics.benchmark("Ppl.RepoHubClient.get_changes", fn ->
       {:ok, request} = params |> Proto.deep_new(GetChangedFilePathsRequest)
-      {:ok, channel} = GRPC.Stub.connect(url())
+      {:ok, channel} = Connection.connect(url())
 
       channel
       |> RepositoryService.Stub.get_changed_file_paths(request, @opts)

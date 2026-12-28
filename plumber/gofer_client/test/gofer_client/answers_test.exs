@@ -8,7 +8,7 @@ defmodule GoferClient.AnswersTest do
   alias Test.Support.GrpcServerHelper
 
   defmodule Switches do
-    use GRPC.Server, service: InternalApi.Gofer.Switch.Service
+    use GRPC.Server, service: InternalApi.Gofer.Switch.Service, codecs: [Plumber.Grpc.Messages]
 
     def create(request, _stream), do: answer(request)
     def pipeline_done(request, _stream), do: answer(request)
@@ -20,7 +20,7 @@ defmodule GoferClient.AnswersTest do
   end
 
   defmodule Targets do
-    use GRPC.Server, service: InternalApi.Gofer.DeploymentTargets.DeploymentTargets.Service
+    use GRPC.Server, service: InternalApi.Gofer.DeploymentTargets.DeploymentTargets.Service, codecs: [Plumber.Grpc.Messages]
 
     def verify(request, _stream) do
       send(:answers_test, {:request, request.__struct__.encode(request)})

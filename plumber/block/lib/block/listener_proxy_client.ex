@@ -5,8 +5,12 @@ defmodule Block.ListenerProxyClient do
 
   @timeout :timer.seconds(2)
 
+  alias Plumber.Grpc.Connection
   alias Plumber.Proto
   alias InternalApi.Stethoscope.{GetBlobRequest, StethoscopeService}
+
+  # The protocol of this service is not part of proto
+  @compile {:no_warn_undefined, StethoscopeService.Stub}
 
   def get_cfg(key, wf_id) do
     request =
@@ -16,7 +20,7 @@ defmodule Block.ListenerProxyClient do
         uri: "cfg://" <> key
       )
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:22345")
+    {:ok, channel} = Connection.connect("localhost:22345")
 
     StethoscopeService.Stub.get_blob(channel, request, timeout: @timeout)
   end

@@ -41,7 +41,7 @@ defmodule Ppl.Admin.Server.Test do
   defp assert_get_yaml_returns(ppl_id, expected_status, expected_message \\ "") do
     request = %{ppl_id: ppl_id} |> Proto.new(GetYamlRequest)
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> Admin.Stub.get_yaml(request)
 
     assert {:ok, get_all_response} = response
@@ -99,7 +99,7 @@ defmodule Ppl.Admin.Server.Test do
     request = %{project_id: "123", branch_name: "master", reason: reason}
               |> Proto.deep_new!(TerminateAllRequest)
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> Admin.Stub.terminate_all(request)
 
     assert {:ok, terminate_all_response} = response

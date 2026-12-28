@@ -9,6 +9,10 @@ defmodule Plumber.Proto do
   called with the name of the field and its value.
   """
 
+  alias Plumber.Grpc.Messages
+
+  # The files for the internal services have text as bytes, see scripts/internal_protos.sh
+  @text [:string, :bytes]
   @integers [:int32, :int64, :uint32, :uint64, :sint32, :sint64]
   @floats [:fixed32, :fixed64, :sfixed32, :sfixed64, :float, :double]
 
@@ -17,8 +21,8 @@ defmodule Plumber.Proto do
   the message has no field for are ignored. Values inside of other messages stay as they are.
   """
   def new(module, values \\ [])
-  def new(module, values) when is_atom(module), do: module.new(values)
-  def new(values, module) when is_atom(module), do: module.new(values)
+  def new(module, values) when is_atom(module), do: struct(defaults(module), values)
+  def new(values, module) when is_atom(module), do: struct(defaults(module), values)
 
   @doc """
   Like `deep_new!/3`, but returns `{:ok, message}` or `{:error, exception}`.
@@ -71,8 +75,15 @@ defmodule Plumber.Proto do
   Returns the name for a number of an enum. Raises if there is none.
   """
   def enum_name!(enum, number) do
-    name = enum.key(number)
-    if is_atom(name), do: name, else: raise(ArgumentError, "no name for #{number} in #{inspect(enum)}")
+    case enum.key(number) do
+      name when is_atom(name) -> name
+      _number -> raise ArgumentError, "no name for #{number} in #{inspect(enum)}"
+    end
+  end
+
+  # In the library, the default of an enum is a name
+  defp defaults(module) do
+    module |> struct() |> Messages.enums_to_numbers()
   end
 
   # Maps to messages
@@ -127,7 +138,7 @@ defmodule Plumber.Proto do
   end
 
   defp build_typed(:bool, value, _field, _opts) when is_boolean(value), do: value
-  defp build_typed(:string, value, _field, _opts) when is_binary(value), do: value
+  defp build_typed(type, value, _, _) when type in @text and is_binary(value), do: value
   defp build_typed(type, value, _, _) when type in @integers and is_integer(value), do: value
   defp build_typed(type, value, _, _) when type in @floats and is_float(value), do: value
 
@@ -146,7 +157,7 @@ defmodule Plumber.Proto do
 
   defp enum_number!(enum, value, field), do: refuse!(field.name_atom, enum, value)
 
-  defp refuse!(name, :string, value), do: refuse!(name, "string", value)
+  defp refuse!(name, type, value) when type in @text, do: refuse!(name, "string", value)
   defp refuse!(name, :bool, value), do: refuse!(name, "boolean", value)
   defp refuse!(name, type, value) when is_atom(type), do: refuse!(name, inspect(type), value)
 
@@ -186,6 +197,10 @@ defmodule Plumber.Proto do
     end
   end
 
+  # A message that was built or read by the library alone has the names already
+  defp enum_name(enum, name, value, opts) when is_atom(value),
+    do: enum_name(enum, name, enum.value(value), opts)
+
   defp enum_name(enum, name, value, opts) do
     case transformation(enum, opts) do
       nil -> enum_name!(enum, value)
@@ -195,7 +210,7 @@ defmodule Plumber.Proto do
 
   # Both
 
-  defp enum(%{enum?: true, enum_type: enum}), do: enum
+  defp enum(%{type: {:enum, enum}}), do: enum
   defp enum(_field), do: nil
 
   defp transformation(module, opts), do: opts |> Keyword.get(:transformations, %{}) |> Map.get(module)

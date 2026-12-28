@@ -68,7 +68,7 @@ defmodule Ppl.Retention.ApplicationConfigTest do
 
   defp child_modules(children) do
     Enum.map(children, fn
-      {module, _, _, _, _, _} -> module
+      %{id: module} -> module
       {module, _} -> module
       module when is_atom(module) -> module
       spec -> spec

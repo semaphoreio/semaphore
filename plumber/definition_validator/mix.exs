@@ -8,7 +8,7 @@ defmodule DefinitionValidator.Mixfile do
     [
      app: :definition_validator,
      version: "0.1.0",
-     elixir: "~> 1.11",
+     elixir: "~> 1.18",
      build_embedded: Mix.env == :prod,
      start_permanent: Mix.env == :prod,
      deps: deps(),
@@ -41,7 +41,9 @@ defmodule DefinitionValidator.Mixfile do
       {:yaml_elixir, "~> 1.1"},
       {:jesse, "~> 1.4.0"},
       {:spec, path: "../spec"},
-      {:util, github: "renderedtext/elixir-util"},
+      {:util, github: "renderedtext/elixir-util", ref: "7104e95"},
+      # util asks for it without a version
+      {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:junit_formatter, "~> 3.1", only: [:dev, :test]}
 
     ]

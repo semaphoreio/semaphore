@@ -8,7 +8,4 @@ config :watchman,
     port: 8125,
     prefix: "task-referent.env-missing"
 
-config :grpc,
-  start_server: true
-
 import_config "#{config_env()}.exs"

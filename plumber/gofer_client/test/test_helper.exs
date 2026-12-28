@@ -19,7 +19,7 @@ ExUnit.configure(
 ExUnit.start()
 
 defmodule Test.MockGoferService do
-  use GRPC.Server, service: InternalApi.Gofer.Switch.Service
+  use GRPC.Server, service: InternalApi.Gofer.Switch.Service, codecs: [Plumber.Grpc.Messages]
 
   alias Plumber.Proto
   alias InternalApi.Gofer.ResponseStatus.ResponseCode

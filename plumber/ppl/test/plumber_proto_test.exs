@@ -1,6 +1,7 @@
 defmodule Plumber.ProtoTest do
   use ExUnit.Case, async: true
 
+  alias Plumber.Grpc.Messages
   alias Google.Protobuf.Timestamp
   alias InternalApi.Plumber.{DescribeResponse, Pipeline, QueueType, ResponseStatus}
   alias InternalApi.Projecthub.Project.Spec.Repository
@@ -46,7 +47,7 @@ defmodule Plumber.ProtoTest do
       assert %ResponseStatus{code: 1, message: "text"} = response.response_status
       assert %Pipeline{state: 5, result: 3, created_at: %Timestamp{seconds: 1}} = response.pipeline
       assert [%{name: "a", state: 0, jobs: [%{index: 1}]}, %{state: 1}] = response.blocks
-      assert response |> DescribeResponse.encode() |> DescribeResponse.decode() == response
+      assert response |> DescribeResponse.encode() |> Messages.decode(DescribeResponse) == response
     end
 
     test "reads text as keys only if it is told to" do
@@ -98,7 +99,7 @@ defmodule Plumber.ProtoTest do
           blocks: [%{state: 1}]
         })
 
-      for message <- [message, message |> DescribeResponse.encode() |> DescribeResponse.decode()] do
+      for message <- [message, message |> DescribeResponse.encode() |> Messages.decode(DescribeResponse)] do
         assert {:ok, map} = Proto.to_map(message)
         assert map == Proto.to_map!(message)
         assert map.response_status == %{code: :BAD_PARAM, message: ""}

@@ -6,8 +6,6 @@ defmodule RepoProxyRef.Application do
   use Application
 
   def start(_type, args) do
-    import Supervisor.Spec, warn: false
-
     services = [
       RepoProxyRef.Grpc.Server,
       RepoProxyRef.Grpc.HealthCheck
@@ -16,7 +14,7 @@ defmodule RepoProxyRef.Application do
     port = System.get_env("GRPC_PORT") |> String.to_integer()
 
     children = [
-      supervisor(GRPC.Server.Supervisor, [{services, port}]),
+      {GRPC.Server.Supervisor, servers: services, port: port, start_server: true}
     ]
 
     # See http://elixir-lang.org/docs/stable/elixir/Supervisor.html

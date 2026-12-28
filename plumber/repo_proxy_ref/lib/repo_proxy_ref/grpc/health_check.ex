@@ -1,5 +1,5 @@
 defmodule RepoProxyRef.Grpc.HealthCheck do
-  use GRPC.Server, service: Grpc.Health.V1.Health.Service
+  use GRPC.Server, service: Grpc.Health.V1.Health.Service, codecs: [Plumber.Grpc.Messages]
 
   alias Plumber.Proto
   alias Grpc.Health.V1.HealthCheckResponse

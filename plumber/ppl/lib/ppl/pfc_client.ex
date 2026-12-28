@@ -7,7 +7,7 @@ defmodule Ppl.PFCClient do
   @url_env_var "INTERNAL_API_URL_PFC"
   @timeout 3_000
 
-  alias Plumber.Proto
+  alias Plumber.Grpc.Connection
   alias InternalApi.PreFlightChecksHub, as: API
   alias API.PreFlightChecksService, as: Service
   require Logger
@@ -93,14 +93,10 @@ defmodule Ppl.PFCClient do
     url =
       System.get_env(@url_env_var) || raise "environment variable #{@url_env_var} was not found"
 
-    with {:ok, channel} <- GRPC.Stub.connect(url) do
+    with {:ok, channel} <- Connection.connect(url) do
       Watchman.increment("#{@watchman_prefix_key}.connect")
 
-      try do
-        Service.Stub.describe(channel, request)
-      after
-        GRPC.Stub.disconnect(channel)
-      end
+      Service.Stub.describe(channel, request)
     end
   end
 

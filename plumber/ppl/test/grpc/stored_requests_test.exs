@@ -23,7 +23,7 @@ defmodule Ppl.Grpc.StoredRequestsTest do
 
   setup do
     Test.Helpers.truncate_db()
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     {:ok, channel: channel}
   end
 

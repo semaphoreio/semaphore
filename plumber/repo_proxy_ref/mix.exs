@@ -8,7 +8,7 @@ defmodule RepoProxyRef.Mixfile do
     [
       app: :repo_proxy_ref,
       version: "0.2.0",
-      elixir: "~> 1.11",
+      elixir: "~> 1.18",
       build_embedded: Mix.env == :prod,
       start_permanent: Mix.env == :prod,
       deps: deps()
@@ -39,8 +39,10 @@ defmodule RepoProxyRef.Mixfile do
   defp deps do
     [
       {:proto, path: "../proto"},
-      {:util, github: "renderedtext/elixir-util"},
-      {:grpc, "~> 0.3"}
+      {:util, github: "renderedtext/elixir-util", ref: "7104e95"},
+      # util asks for it without a version
+      {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
+      {:grpc, "~> 1.1.0"}
     ]
   end
 end

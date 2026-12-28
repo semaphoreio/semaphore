@@ -143,7 +143,7 @@ defmodule Ppl.AfterPplTasks.STMHandler.EventPublishing.Test.WaitingEventConsumer
   def url(), do: System.get_env("RABBITMQ_URL")
 
   def handle_message(message) do
-    event = message |> AfterPipelineEvent.decode()
+    event = message |> Plumber.Grpc.Messages.decode(AfterPipelineEvent)
     event |> RecordAgent.save(event.state |> from_proto())
   end
 
@@ -169,7 +169,7 @@ defmodule Ppl.AfterPplTasks.STMHandler.EventPublishing.Test.PendingEventConsumer
   def url(), do: System.get_env("RABBITMQ_URL")
 
   def handle_message(message) do
-    event = message |> AfterPipelineEvent.decode()
+    event = message |> Plumber.Grpc.Messages.decode(AfterPipelineEvent)
     event |> RecordAgent.save(event.state |> from_proto())
   end
 
@@ -195,7 +195,7 @@ defmodule Ppl.AfterPplTasks.STMHandler.EventPublishing.Test.RunningEventConsumer
   def url(), do: System.get_env("RABBITMQ_URL")
 
   def handle_message(message) do
-    event = message |> AfterPipelineEvent.decode()
+    event = message |> Plumber.Grpc.Messages.decode(AfterPipelineEvent)
     event |> RecordAgent.save(event.state |> from_proto())
   end
 
@@ -221,7 +221,7 @@ defmodule Ppl.AfterPplTasks.STMHandler.EventPublishing.Test.DoneEventConsumer do
   def url(), do: System.get_env("RABBITMQ_URL")
 
   def handle_message(message) do
-    event = message |> AfterPipelineEvent.decode()
+    event = message |> Plumber.Grpc.Messages.decode(AfterPipelineEvent)
     event |> RecordAgent.save(event.state |> from_proto())
   end
 

@@ -79,7 +79,7 @@ defmodule Ppl.Grpc.ValidationTextsTest do
   ]
 
   setup do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     {:ok, channel: channel}
   end
 

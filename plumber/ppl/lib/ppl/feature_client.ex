@@ -16,6 +16,7 @@ defmodule Ppl.FeatureClient do
   @grpc_timeout 1_000
   @timeout 1_500
 
+  alias Plumber.Grpc.Connection
   alias Plumber.Proto
   alias InternalApi.Feature, as: API
   alias API.FeatureService.Stub
@@ -74,14 +75,10 @@ defmodule Ppl.FeatureClient do
     url =
       System.get_env(@url_env_var) || raise "environment variable #{@url_env_var} was not found"
 
-    with {:ok, channel} <- GRPC.Stub.connect(url) do
+    with {:ok, channel} <- Connection.connect(url) do
       Watchman.increment("#{@watchman_prefix_key}.list_organization_features.connect")
 
-      try do
-        Stub.list_organization_features(channel, request, timeout: @grpc_timeout)
-      after
-        GRPC.Stub.disconnect(channel)
-      end
+      Stub.list_organization_features(channel, request, timeout: @grpc_timeout)
     end
   end
 

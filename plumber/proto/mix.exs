@@ -8,7 +8,7 @@ defmodule Proto.Mixfile do
     [
       app: :proto,
       version: "0.2.0",
-      elixir: "~> 1.11",
+      elixir: "~> 1.18",
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
       deps: deps()
@@ -34,7 +34,14 @@ defmodule Proto.Mixfile do
   # Type "mix help deps" for more examples and options
   defp deps do
     [
-      {:grpc, "~> 0.3"},
+      {:grpc, "~> 1.1.0"},
+      {:grpc_server, "~> 1.1.0"},
+      {:mint, "~> 1.12"},
+      {:cowboy, "~> 2.21.0"},
+      {:cowlib, "~> 2.22.0"},
+      {:protobuf, "~> 0.17.1"},
+      # Has Google.Rpc.Status and Google.Rpc.Code
+      {:googleapis, "~> 0.1.0"},
       {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
       {:uuid, "~> 1.1"}
     ]

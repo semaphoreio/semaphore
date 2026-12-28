@@ -21,7 +21,7 @@ defmodule Ppl.Actions.PageTokensTest do
   @grouped "g3QAAAACZAACaWRhDGQAC2luc2VydGVkX2F0RkHZVPxAB-a0"
 
   setup do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     {:ok, channel: channel}
   end
 

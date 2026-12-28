@@ -8,7 +8,7 @@ defmodule TaskApiReferent.Mixfile do
     [
       app: :task_api_referent,
       version: "0.2.0",
-      elixir: "~> 1.11",
+      elixir: "~> 1.18",
       build_embedded: Mix.env == :prod,
       start_permanent: Mix.env == :prod,
       deps: deps(),
@@ -41,12 +41,14 @@ defmodule TaskApiReferent.Mixfile do
       {:sys2app, github: "renderedtext/sys2app"},
       {:credo, "~> 1.4", only: [:dev, :test], runtime: false},
       {:proto, path: "../proto"},
-      {:util, github: "renderedtext/elixir-util"},
+      {:util, github: "renderedtext/elixir-util", ref: "7104e95"},
+      # util asks for it without a version
+      {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
       {:uuid, "~> 1.1"},
       {:jason, "~> 1.1"},
-      {:grpc, "~> 0.3"},
-      {:protobuf, "~> 0.5.4"},
+      {:grpc, "~> 1.1.0"},
+      {:protobuf, "~> 0.17.1"},
       {:junit_formatter, "~> 3.1", only: [:test]}
     ]
   end

@@ -1,5 +1,5 @@
 defmodule Test.Support.Mocks.OrgServer do
-  use GRPC.Server, service: InternalApi.Organization.OrganizationService.Service
+  use GRPC.Server, service: InternalApi.Organization.OrganizationService.Service, codecs: [Plumber.Grpc.Messages]
 
   def fetch_organization_settings(_request, _stream) do
     Plumber.Proto.deep_new!(InternalApi.Organization.FetchOrganizationSettingsResponse, %{

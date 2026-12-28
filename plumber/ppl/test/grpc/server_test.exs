@@ -51,7 +51,7 @@ defmodule Ppl.Grpc.Server.Test do
   # Version
 
   test "server availability by calling version() rpc" do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     request = Proto.new(VersionRequest)
     response = channel |> PipelineService.Stub.version(request)
     assert {:ok, version_response} = response
@@ -209,7 +209,7 @@ defmodule Ppl.Grpc.Server.Test do
       %{yaml_definition: yaml_definition, ppl_id: ppl_id_req}
       |> Proto.new(ValidateYamlRequest)
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.validate_yaml(request)
     assert {:ok, validate_response} = response
     assert %{response_status: response_status} = validate_response
@@ -239,7 +239,7 @@ defmodule Ppl.Grpc.Server.Test do
 
     {:ok, _ppl} = Test.Helpers.wait_for_ppl_state(ppl_id, "pending", 7_000)
     request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
     stop_loopers(loopers)
@@ -262,7 +262,7 @@ defmodule Ppl.Grpc.Server.Test do
 
     {:ok, _ppl} = Test.Helpers.wait_for_ppl_state(ppl_id, "pending", 7_000)
     request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
     stop_loopers(loopers)
@@ -302,7 +302,7 @@ defmodule Ppl.Grpc.Server.Test do
 
     {:ok, _ppl} = Test.Helpers.wait_for_ppl_state(ppl_id, "pending", 7_000)
     request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
     stop_loopers(loopers)
@@ -329,7 +329,7 @@ defmodule Ppl.Grpc.Server.Test do
     {:ok, _ppl} = Test.Helpers.wait_for_ppl_state(ppl_id, "pending", 7_000)
 
     request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
     stop_loopers(loopers)
@@ -366,7 +366,7 @@ defmodule Ppl.Grpc.Server.Test do
     {:ok, _ppl} = Test.Helpers.wait_for_ppl_state(ppl_id, "done", 5_000)
 
     request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
     Test.Helpers.stop_all_loopers(loopers)
@@ -419,7 +419,7 @@ defmodule Ppl.Grpc.Server.Test do
     insert_definition(req, definition)
 
     request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
     assert {:ok, describe_topology_response} = response
@@ -465,7 +465,7 @@ defmodule Ppl.Grpc.Server.Test do
   defp assert_describe_topology(ppl_id, expected_status) do
     request = %{ppl_id: ppl_id} |> Proto.new(DescribeTopologyRequest)
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
     assert {:ok, describe_topology_response} = response
@@ -521,7 +521,7 @@ defmodule Ppl.Grpc.Server.Test do
   defp delete_ppls_from_project(project_id) do
     {:ok, request} = Proto.deep_new(DeleteRequest, %{project_id: project_id, requester: "sudo"})
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.delete(request)
 
     assert {:ok, delete_response} = response
@@ -609,7 +609,7 @@ defmodule Ppl.Grpc.Server.Test do
       %{ppl_id: ppl_id, detailed: detailed}
       |> Proto.new(DescribeRequest)
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     assert {:error, response} = channel |> PipelineService.Stub.describe(request)
     assert %{status: ^expected_status} = response
   end
@@ -634,7 +634,7 @@ defmodule Ppl.Grpc.Server.Test do
   end
 
   defp describe_ppl(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe(request)
 
     assert {:ok, describe_response} = response
@@ -740,13 +740,13 @@ defmodule Ppl.Grpc.Server.Test do
   end
 
   defp describe_many_error(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     assert {:error, response} = channel |> PipelineService.Stub.describe_many(request)
     response
   end
 
   defp describe_many(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     assert {:ok, response} = channel |> PipelineService.Stub.describe_many(request)
 
     assert {:ok, resp_map} = Proto.to_map(response)
@@ -773,7 +773,7 @@ defmodule Ppl.Grpc.Server.Test do
   end
 
   defp get_project_id(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.get_project_id(request)
 
     assert {:ok, get_project_id_response} = response
@@ -859,7 +859,7 @@ defmodule Ppl.Grpc.Server.Test do
   defp project(ind) when ind > 2, do: "456"
 
   defp list_queues(request, expected_status, msg \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.list_queues(request)
 
     assert {:ok, lq_response} = response
@@ -983,7 +983,7 @@ defmodule Ppl.Grpc.Server.Test do
   end
 
   defp list_keyset(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.list_keyset(request)
 
     assert {^expected_status, list_response} = response
@@ -1331,14 +1331,14 @@ defmodule Ppl.Grpc.Server.Test do
   end
 
   defp list_ppls_error(request, expected_status, msg) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.list(request)
 
     assert {:error, %GRPC.RPCError{status: expected_status, message: msg}} == response
   end
 
   defp list_ppls(request, expected_status, message \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.list(request)
 
     assert {:ok, list_response} = response
@@ -1468,7 +1468,7 @@ defmodule Ppl.Grpc.Server.Test do
   end
 
   defp list_requesters(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.list_requesters(request)
 
     response
@@ -1586,7 +1586,7 @@ defmodule Ppl.Grpc.Server.Test do
   end
 
   defp list_activity(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.list_activity(request)
 
     assert {^expected_status, list_response} = response
@@ -1935,7 +1935,7 @@ defmodule Ppl.Grpc.Server.Test do
   end
 
   defp list_grouped(request, expected_status, msg \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.list_grouped(request)
 
     assert {:ok, lg_response} = response
@@ -2030,7 +2030,7 @@ defmodule Ppl.Grpc.Server.Test do
       }
       |> Proto.new(ScheduleExtensionRequest)
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.schedule_extension(request)
 
     assert {:ok, sch_ext_response} = response
@@ -2360,7 +2360,7 @@ defmodule Ppl.Grpc.Server.Test do
       %{ppl_id: ppl_id, request_token: request_token, user_id: "rebuild_user"}
       |> Proto.new(PartialRebuildRequest)
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.partial_rebuild(request)
 
     assert {:ok, rebuild_response} = response
@@ -2418,7 +2418,7 @@ defmodule Ppl.Grpc.Server.Test do
   end
 
   defp terminate_ppl(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.terminate(request)
 
     assert {:ok, terminate_response} = response

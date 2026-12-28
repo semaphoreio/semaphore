@@ -8,7 +8,7 @@ defmodule Block.Mixfile do
     [
       app: :block,
       version: "0.1.0",
-      elixir: "~> 1.11",
+      elixir: "~> 1.18",
       start_permanent: Mix.env == :prod,
       deps: deps(),
       aliases: aliases()
@@ -37,7 +37,8 @@ defmodule Block.Mixfile do
   # Type "mix help deps" for more examples and options
   defp deps do
     [
-      {:grpc, "~> 0.3"},
+      # grpc_mock asks for grpc 0.x, but works with 1.1
+      {:grpc, "~> 1.1.0", override: true},
       {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
       {:uuid, "~> 1.1"},
       {:credo, "~> 1.4", only: [:dev, :test], runtime: false},
@@ -50,7 +51,8 @@ defmodule Block.Mixfile do
       {:ecto_sql, "~> 3.10"},
       {:postgrex, "~> 0.17"},
       {:jason, "~> 1.0"},
-      {:watchman, github: "renderedtext/ex-watchman"},
+      # util asks for it without a version
+      {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:definition_validator, path: "../definition_validator"},
       {:jsx, "~> 2.9", override: true},
       {:job_matrix, path: "../job_matrix"},
@@ -58,8 +60,8 @@ defmodule Block.Mixfile do
       {:cloak, "~> 0.5.0"},
       {:mock, "~> 0.3.0", only: :test},
       {:proto, path: "../proto"},
-      {:when, github: "renderedtext/when"},
-      {:grpc_mock, github: "renderedtext/grpc-mock", only: [:dev, :test]},
+      {:when, github: "renderedtext/when", ref: "78b9669"},
+      {:grpc_mock, github: "renderedtext/grpc-mock", ref: "f91407c", only: [:dev, :test]},
       {:junit_formatter, "~> 3.3", only: [:test]}
     ]
   end

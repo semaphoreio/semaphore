@@ -3,6 +3,7 @@ defmodule Block.CodeRepo.Snapshot do
   Get file from snapshot repo.
   """
 
+  alias Plumber.Grpc.Connection
   alias InternalApi.Paparazzo.GetFileRequest
   alias InternalApi.Paparazzo.SnapshotService.Stub
   alias Google.Rpc.Code
@@ -14,7 +15,7 @@ defmodule Block.CodeRepo.Snapshot do
   end
 
   def do_get_file(snapshot_id, path) do
-    {:ok, channel} = GRPC.Stub.connect(paparazzo_url())
+    {:ok, channel} = Connection.connect(paparazzo_url())
     request = %GetFileRequest{id: snapshot_id, path: path}
     {:ok, response} = channel |> Stub.get_file(request)
     response

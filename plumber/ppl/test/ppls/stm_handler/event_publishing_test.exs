@@ -148,7 +148,7 @@ defmodule Ppl.Ppls.STMHandler.EventPublishing.Test.InitializingEventConsumer do
   def url(), do: System.get_env("RABBITMQ_URL")
 
   def handle_message(message) do
-    event = message |> PipelineEvent.decode()
+    event = message |> Plumber.Grpc.Messages.decode(PipelineEvent)
     event |> RecordAgent.save(event.state |> from_proto())
   end
 
@@ -174,7 +174,7 @@ defmodule Ppl.Ppls.STMHandler.EventPublishing.Test.PendingEventConsumer do
   def url(), do: System.get_env("RABBITMQ_URL")
 
   def handle_message(message) do
-    event = message |> PipelineEvent.decode()
+    event = message |> Plumber.Grpc.Messages.decode(PipelineEvent)
     event |> RecordAgent.save(event.state |> from_proto())
   end
 
@@ -200,7 +200,7 @@ defmodule Ppl.Ppls.STMHandler.EventPublishing.Test.QueuingEventConsumer do
   def url(), do: System.get_env("RABBITMQ_URL")
 
   def handle_message(message) do
-    event = message |> PipelineEvent.decode()
+    event = message |> Plumber.Grpc.Messages.decode(PipelineEvent)
     event |> RecordAgent.save(event.state |> from_proto())
   end
 
@@ -226,7 +226,7 @@ defmodule Ppl.Ppls.STMHandler.EventPublishing.Test.RunningEventConsumer do
   def url(), do: System.get_env("RABBITMQ_URL")
 
   def handle_message(message) do
-    event = message |> PipelineEvent.decode()
+    event = message |> Plumber.Grpc.Messages.decode(PipelineEvent)
     event |> RecordAgent.save(event.state |> from_proto())
   end
 
@@ -252,7 +252,7 @@ defmodule Ppl.Ppls.STMHandler.EventPublishing.Test.StoppingEventConsumer do
   def url(), do: System.get_env("RABBITMQ_URL")
 
   def handle_message(message) do
-    event = message |> PipelineEvent.decode()
+    event = message |> Plumber.Grpc.Messages.decode(PipelineEvent)
     event |> RecordAgent.save(event.state |> from_proto())
   end
 
@@ -278,7 +278,7 @@ defmodule Ppl.Ppls.STMHandler.EventPublishing.Test.DoneEventConsumer do
   def url(), do: System.get_env("RABBITMQ_URL")
 
   def handle_message(message) do
-    event = message |> PipelineEvent.decode()
+    event = message |> Plumber.Grpc.Messages.decode(PipelineEvent)
     event |> RecordAgent.save(event.state |> from_proto())
   end
 

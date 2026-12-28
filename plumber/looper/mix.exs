@@ -8,7 +8,7 @@ defmodule Looper.Mixfile do
     [
       app: :looper,
       version: "0.1.0",
-      elixir: "~> 1.11",
+      elixir: "~> 1.18",
       build_embedded: Mix.env == :prod,
       start_permanent: Mix.env == :prod,
       elixirc_paths: elixirc_paths(Mix.env),
@@ -38,10 +38,13 @@ defmodule Looper.Mixfile do
       {:jason, "~> 1.0"},
       {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
       {:uuid, "~> 1.1"},
-      {:watchman, github: "renderedtext/ex-watchman"},
-      {:util, github: "renderedtext/elixir-util"},
+      # util asks for it without a version
+      {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
+      {:util, github: "renderedtext/elixir-util", ref: "7104e95"},
       {:mock, "~> 0.3.0", only: :test},
-      {:amqp_client, "~> 3.9.2"},
+      # ex-tackle still asks for amqp 3
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
       {:junit_formatter, "~> 3.3", only: [:test]}
     ]

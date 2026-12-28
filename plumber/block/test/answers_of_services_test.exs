@@ -15,7 +15,7 @@ defmodule Block.AnswersOfServicesTest do
   @created_as_time ~U[2023-11-14 22:13:20.123456Z]
 
   defmodule Tasks do
-    use GRPC.Server, service: InternalApi.Task.TaskService.Service
+    use GRPC.Server, service: InternalApi.Task.TaskService.Service, codecs: [Plumber.Grpc.Messages]
 
     def schedule(request, _stream), do: answer(request)
     def describe(request, _stream), do: answer(request)
@@ -28,7 +28,7 @@ defmodule Block.AnswersOfServicesTest do
   end
 
   defmodule Repositories do
-    use GRPC.Server, service: InternalApi.Repository.RepositoryService.Service
+    use GRPC.Server, service: InternalApi.Repository.RepositoryService.Service, codecs: [Plumber.Grpc.Messages]
 
     def get_file(request, _stream), do: answer(request)
     def describe_many(request, _stream), do: answer(request)
@@ -45,7 +45,7 @@ defmodule Block.AnswersOfServicesTest do
   end
 
   defmodule Snapshots do
-    use GRPC.Server, service: InternalApi.Paparazzo.SnapshotService.Service
+    use GRPC.Server, service: InternalApi.Paparazzo.SnapshotService.Service, codecs: [Plumber.Grpc.Messages]
     def get_file(_request, _stream), do: Application.get_env(:block, :test_answer)
   end
 

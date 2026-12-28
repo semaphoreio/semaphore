@@ -8,7 +8,7 @@ defmodule Ppl.Mixfile do
     [
       app: :ppl,
       version: "0.1.0",
-      elixir: "~> 1.11",
+      elixir: "~> 1.18",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
@@ -45,7 +45,8 @@ defmodule Ppl.Mixfile do
   # Type "mix help deps" for more examples and options
   defp deps do
     [
-      {:grpc, "~> 0.3"},
+      # grpc_mock asks for grpc 0.x, but works with 1.1
+      {:grpc, "~> 1.1.0", override: true},
       {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
       {:uuid, "~> 1.1"},
       {:credo, "~> 1.4", only: [:dev, :test], runtime: false},
@@ -63,7 +64,7 @@ defmodule Ppl.Mixfile do
       {:jason, "~> 1.0"},
       {:scrivener_ecto, "~> 2.0"},
       {:paginator, "~> 1.0"},
-      {:protobuf, "~> 0.5"},
+      {:protobuf, "~> 0.17.1"},
       {:cachex, "~> 3.5"},
       {:definition_validator, path: "../definition_validator"},
       {:block, path: "../block"},
@@ -76,9 +77,12 @@ defmodule Ppl.Mixfile do
       # line to keep a single version across the umbrella.
       {:yaml_elixir, "~> 1.3", override: true},
       {:dialyxir, "~> 0.5", only: [:dev], runtime: false},
-      {:amqp_client, "~> 3.9.2"},
+      # ex-tackle still asks for amqp 3
+      {:amqp, "~> 4.1.1", override: true},
+      {:amqp_client, "~> 4.2.1"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
-      {:watchman, github: "renderedtext/ex-watchman"},
+      # util asks for it without a version
+      {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:looper, path: "../looper"},
       {:cloak, "~> 0.5.0"},
       {:vmstats, "~> 2.2"},
@@ -86,9 +90,8 @@ defmodule Ppl.Mixfile do
       {:deep_merge, "~> 0.1.1"},
       {:proto, path: "../proto"},
       {:gofer_client, path: "../gofer_client"},
-      {:when, github: "renderedtext/when"},
-      {:grpc_mock, github: "renderedtext/grpc-mock", only: [:dev, :test]},
-      {:ranch, "~> 1.6.2", override: true},
+      {:when, github: "renderedtext/when", ref: "78b9669"},
+      {:grpc_mock, github: "renderedtext/grpc-mock", ref: "f91407c", only: [:dev, :test]},
       {:jsx, "~> 2.9", override: true},
       {:timex, "~> 3.6"},
       {:junit_formatter, "~> 3.1", only: [:test]}

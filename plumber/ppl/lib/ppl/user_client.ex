@@ -4,6 +4,7 @@ defmodule Ppl.UserClient do
   """
 
   alias LogTee, as: LT
+  alias Plumber.Grpc.Connection
   alias Plumber.Proto
   alias Util.{Metrics, ToTuple}
   alias InternalApi.User.{UserService, DescribeRequest}
@@ -25,7 +26,7 @@ defmodule Ppl.UserClient do
   def describe_user(user_id) do
     Metrics.benchmark("Ppl.UserClient.describe", fn ->
       request = Proto.new(DescribeRequest, user_id: user_id)
-      {:ok, channel} = GRPC.Stub.connect(url())
+      {:ok, channel} = Connection.connect(url())
 
       channel
       |> UserService.Stub.describe(request, @opts)

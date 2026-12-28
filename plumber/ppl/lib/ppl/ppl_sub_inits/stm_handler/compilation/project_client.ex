@@ -5,6 +5,7 @@ defmodule Ppl.PplSubInits.STMHandler.Compilation.ProjectClient do
 
   alias LogTee, as: LT
   alias Google.Protobuf.Timestamp
+  alias Plumber.Grpc.Connection
   alias Plumber.Proto
   alias Util.{Metrics, ToTuple}
   alias InternalApi.Projecthub.{
@@ -35,7 +36,7 @@ defmodule Ppl.PplSubInits.STMHandler.Compilation.ProjectClient do
     Metrics.benchmark("Ppl.ProjectClient.describe", fn ->
       metadata = Proto.new(RequestMeta)
       request = Proto.new(DescribeRequest, metadata: metadata, id: project_id)
-      {:ok, channel} = GRPC.Stub.connect(url())
+      {:ok, channel} = Connection.connect(url())
 
       channel
       |> ProjectService.Stub.describe(request, @opts)

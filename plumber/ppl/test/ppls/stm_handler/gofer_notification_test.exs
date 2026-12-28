@@ -92,11 +92,11 @@ defmodule Ppl.Ppls.STMHandler.DoneState.Test do
 end
 
 defmodule Ppl.Ppls.STMHandler.DoneState.Test.RecordingGofer do
-  use GRPC.Server, service: InternalApi.Gofer.Switch.Service
-  alias Plumber.Proto
+  use GRPC.Server, service: InternalApi.Gofer.Switch.Service, codecs: [Plumber.Grpc.Messages]
 
   alias InternalApi.Gofer.ResponseStatus.ResponseCode
   alias InternalApi.Gofer.{ResponseStatus, PipelineDoneResponse, CreateResponse}
+  alias Plumber.Proto
   alias Ppl.Ppls.STMHandler.DoneState.Test.Record
 
   def create(request, _stream) do

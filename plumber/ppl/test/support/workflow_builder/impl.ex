@@ -106,7 +106,6 @@ defmodule Test.Support.WorkflowBuilder.Impl do
   end
 
   defp group_fields(request, fields, group_name) do
-    ~w(owner, repo_name, branch_name, commit_sha)
     group = Enum.reduce(
                 fields,
                 %{},
@@ -122,7 +121,7 @@ defmodule Test.Support.WorkflowBuilder.Impl do
   defp get_it_or_rand(request, filed), do: Map.get(request, filed) || UUID.uuid4()
 
   defp schedule_impl(request, urls) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect(urls.workflow_service)
+    {:ok, channel} = Plumber.Grpc.Connection.connect(urls.workflow_service)
     channel
     |> WorkflowService.Stub.schedule(request)
     |> case do
@@ -140,7 +139,7 @@ defmodule Test.Support.WorkflowBuilder.Impl do
   end
 
   defp partial_rebuild_impl(request, wf_id, urls) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect(urls.plumber_service)
+    {:ok, channel} = Plumber.Grpc.Connection.connect(urls.plumber_service)
     channel
     |> PipelineService.Stub.partial_rebuild(request)
     |> case do
@@ -151,7 +150,7 @@ defmodule Test.Support.WorkflowBuilder.Impl do
   end
 
   defp schedule_extension_impl(request, wf_id, urls) do
-    {:ok, channel} = GRPC.Stub.connect(urls.plumber_service)
+    {:ok, channel} = Plumber.Grpc.Connection.connect(urls.plumber_service)
     channel
     |> PipelineService.Stub.schedule_extension(request)
     |> case do

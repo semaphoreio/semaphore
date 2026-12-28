@@ -13,8 +13,6 @@ config :block, Block.EctoRepo,
   ssl: System.get_env("BLOCK_POSTGRES_DB_SSL") == "true" || false,
   parameters: [application_name: "plumber-block"]
 
-config :grpc, http2_client_adapter: GRPC.Adapter.Gun
-
 config :watchman,
     host: System.get_env("METRICS_HOST") || "statsd",
     port: (System.get_env("METRICS_PORT") || "8125") |> Integer.parse() |> elem(0),

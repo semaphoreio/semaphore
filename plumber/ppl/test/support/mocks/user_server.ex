@@ -1,6 +1,5 @@
 defmodule Test.Support.Mocks.UserServer do
-  use GRPC.Server, service: InternalApi.User.UserService.Service
-  alias Plumber.Proto
+  use GRPC.Server, service: InternalApi.User.UserService.Service, codecs: [Plumber.Grpc.Messages]
   alias InternalApi.User.DescribeResponse
 
   def describe(_request, _stream) do

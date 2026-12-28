@@ -5,6 +5,7 @@ defmodule Ppl.PplSubInits.STMHandler.Compilation.AtifactsClient do
 
   alias InternalApi.Artifacthub.GetSignedURLRequest
   alias InternalApi.Artifacthub.ArtifactService
+  alias Plumber.Grpc.Connection
   alias Plumber.Proto
   alias Util.Metrics
 
@@ -50,7 +51,7 @@ defmodule Ppl.PplSubInits.STMHandler.Compilation.AtifactsClient do
         %{artifact_id: artifact_id, path: path}
         |> Proto.deep_new!(GetSignedURLRequest)
 
-      {:ok, channel} = GRPC.Stub.connect(artifacts_url())
+      {:ok, channel} = Connection.connect(artifacts_url())
 
       channel
       |> ArtifactService.Stub.get_signed_url(request, @opts)

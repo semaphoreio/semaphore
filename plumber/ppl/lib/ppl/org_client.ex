@@ -7,6 +7,7 @@ defmodule Ppl.OrgClient do
   @url_env_var "INTERNAL_API_URL_ORGANIZATION"
   @timeout 3_000
 
+  alias Plumber.Grpc.Connection
   alias Plumber.Proto
   alias InternalApi.Organization, as: API
   alias API.OrganizationService, as: Service
@@ -66,14 +67,10 @@ defmodule Ppl.OrgClient do
     url =
       System.get_env(@url_env_var) || raise "environment variable #{@url_env_var} was not found"
 
-    with {:ok, channel} <- GRPC.Stub.connect(url) do
+    with {:ok, channel} <- Connection.connect(url) do
       Watchman.increment("#{@watchman_prefix_key}.fetch_organization_settings.connect")
 
-      try do
-        Service.Stub.fetch_organization_settings(channel, request)
-      after
-        GRPC.Stub.disconnect(channel)
-      end
+      Service.Stub.fetch_organization_settings(channel, request)
     end
   end
 

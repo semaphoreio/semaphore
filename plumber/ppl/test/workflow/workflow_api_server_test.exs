@@ -178,7 +178,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   end
 
   defp reschedule_workflow(request, expected_status, message \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.reschedule(request)
 
     assert {:ok, rsch_response} = response
@@ -225,7 +225,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   end
 
   defp get_project_id(request, expected_status, message \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.get_project_id(request)
 
     assert {:ok, gpi_response} = response
@@ -301,14 +301,14 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   end
 
   defp describe_workflow_error(request, expected_status, msg) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
 
     assert {:error, %GRPC.RPCError{status: expected_status, message: msg}} ==
              channel |> WorkflowService.Stub.describe(request)
   end
 
   defp describe_workflow(request, expected_status, message \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.describe(request)
 
     assert {:ok, describe_response} = response
@@ -388,14 +388,14 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   end
 
   defp describe_many_workflows_error(request, expected_status, msg) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
 
     assert {:error, %GRPC.RPCError{status: expected_status, message: msg}} ==
              channel |> WorkflowService.Stub.describe_many(request)
   end
 
   defp describe_many_workflows(request, expected_status, message \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.describe_many(request)
 
     assert {:ok, describe_response} = response
@@ -545,7 +545,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   end
 
   defp list_latest_workflows(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.list_latest_workflows(request)
 
     assert {^expected_status, list_response} = response
@@ -694,7 +694,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   end
 
   defp list_grouped_ks(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.list_grouped_ks(request)
 
     assert {^expected_status, list_response} = response
@@ -806,14 +806,14 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   defp hook_id_grouped(ind), do: "pr"
 
   defp list_grouped_error(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.list_grouped(request)
 
     assert {:error, %{status: ^expected_status}} = response
   end
 
   defp list_grouped(request, expected_status, message \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.list_grouped(request)
 
     assert {:ok, ll_response} = response
@@ -886,14 +886,14 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   defp label(_ind), do: "label-9"
 
   defp list_labels_error(request, expected_status, msg) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.list_labels(request)
 
     assert {:error, %{status: ^expected_status, message: ^msg}} = response
   end
 
   defp list_labels(request, expected_status, message \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.list_labels(request)
 
     assert {:ok, ll_response} = response
@@ -1058,14 +1058,14 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   end
 
   defp list_keyset_error(request, expected_status, msg) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.list_keyset(request)
 
     assert {:error, %{status: ^expected_status, message: ^msg}} = response
   end
 
   defp list_keyset(request, expected_status, message \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.list_keyset(request)
 
     assert {:ok, list_response} = response
@@ -1336,14 +1336,14 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   end
 
   defp list_workflows_error(request, expected_status, msg) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.list(request)
 
     assert {:error, %{status: ^expected_status, message: ^msg}} = response
   end
 
   defp list_workflows(request, expected_status, message \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.list(request)
 
     assert {:ok, list_response} = response
@@ -1407,7 +1407,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   defp get_id(list, index), do: list |> Enum.at(index) |> elem(2)
 
   defp assert_get_path_valid(request, expected_status) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.get_path(request)
 
     assert {:ok, path_response} = response
@@ -1485,7 +1485,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   end
 
   defp terminate_wf(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.terminate(request)
 
     assert {:ok, terminate_response} = response
@@ -1506,7 +1506,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
       }
       |> Proto.new(ScheduleExtensionRequest)
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.schedule_extension(request)
 
     assert {:ok, sch_ext_response} = response
@@ -1524,7 +1524,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
       %{ppl_id: ppl_id, request_token: UUID.uuid4()}
       |> Proto.new(PartialRebuildRequest)
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.partial_rebuild(request)
 
     assert {:ok, rebuild_response} = response
@@ -1542,7 +1542,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
       %{yaml_definition: definition, ppl_id: ppl_id}
       |> Proto.new(ValidateYamlRequest)
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.validate_yaml(request)
 
     assert {:ok, validate_response} = response
@@ -1729,7 +1729,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   defp delete_ppls_from_project(project_id) do
     {:ok, request} = Proto.deep_new(DeleteRequest, %{project_id: project_id, requester: "sudo"})
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> PipelineService.Stub.delete(request)
 
     assert {:ok, delete_response} = response
@@ -1755,7 +1755,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   end
 
   defp schedule_wf(request, expected_status) when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.schedule(request)
 
     assert {:ok, schedule_response} = response

@@ -11,7 +11,7 @@ defmodule Ppl.AnswersOfServicesTest do
   alias Test.Support.GrpcServerHelper
 
   defmodule Hooks do
-    use GRPC.Server, service: InternalApi.RepoProxy.RepoProxyService.Service
+    use GRPC.Server, service: InternalApi.RepoProxy.RepoProxyService.Service, codecs: [Plumber.Grpc.Messages]
 
     def describe(_request, _stream), do: Application.get_env(:ppl, :test_answer)
 
@@ -22,17 +22,17 @@ defmodule Ppl.AnswersOfServicesTest do
   end
 
   defmodule Users do
-    use GRPC.Server, service: InternalApi.User.UserService.Service
+    use GRPC.Server, service: InternalApi.User.UserService.Service, codecs: [Plumber.Grpc.Messages]
     def describe(_request, _stream), do: Application.get_env(:ppl, :test_answer)
   end
 
   defmodule Organizations do
-    use GRPC.Server, service: InternalApi.Organization.OrganizationService.Service
+    use GRPC.Server, service: InternalApi.Organization.OrganizationService.Service, codecs: [Plumber.Grpc.Messages]
     def fetch_organization_settings(_, _stream), do: Application.get_env(:ppl, :test_answer)
   end
 
   defmodule Checks do
-    use GRPC.Server, service: InternalApi.PreFlightChecksHub.PreFlightChecksService.Service
+    use GRPC.Server, service: InternalApi.PreFlightChecksHub.PreFlightChecksService.Service, codecs: [Plumber.Grpc.Messages]
 
     def describe(request, _stream) do
       send(:answers_test, {:request, request.__struct__.encode(request)})
@@ -41,12 +41,12 @@ defmodule Ppl.AnswersOfServicesTest do
   end
 
   defmodule Features do
-    use GRPC.Server, service: InternalApi.Feature.FeatureService.Service
+    use GRPC.Server, service: InternalApi.Feature.FeatureService.Service, codecs: [Plumber.Grpc.Messages]
     def list_organization_features(_, _stream), do: Application.get_env(:ppl, :test_answer)
   end
 
   defmodule Projects do
-    use GRPC.Server, service: InternalApi.Projecthub.ProjectService.Service
+    use GRPC.Server, service: InternalApi.Projecthub.ProjectService.Service, codecs: [Plumber.Grpc.Messages]
     def describe(_request, _stream), do: Application.get_env(:ppl, :test_answer)
   end
 

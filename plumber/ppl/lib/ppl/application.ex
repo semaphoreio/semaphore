@@ -5,7 +5,7 @@ defmodule Ppl.Application do
 
   use Application
 
-  import Supervisor.Spec, warn: false
+  alias Plumber.Grpc.{ErrorText, ExceptionLog}
 
   require Logger
 
@@ -17,10 +17,20 @@ defmodule Ppl.Application do
 
     init_feature_provider()
 
+    quiet_libraries()
+    ExceptionLog.attach()
+
     # See http://elixir-lang.org/docs/stable/elixir/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: Ppl.Supervisor, max_restarts: 1000]
     (children(get_env()) ++ grpc_supervisor(get_env())) |> Supervisor.start_link(opts)
+  end
+
+  # They write lines for each connection and call. A connection that fails is an error of the
+  # call, and logged there.
+  defp quiet_libraries do
+    Logger.put_application_level(:grpc, :info)
+    Logger.put_module_level(GRPC.Client.Adapters.Mint.ConnectionProcess, :none)
   end
 
   defp init_feature_provider() do
@@ -40,8 +50,8 @@ defmodule Ppl.Application do
         id: InFlightCounterList
       ),
       %{id: :feature_cache, start: {Cachex, :start_link, [:feature_cache, []]}},
-      supervisor(Ppl.Cache, []),
-      supervisor(Ppl.EctoRepo, [])
+      %{id: Ppl.Cache, start: {Ppl.Cache, :start_link, []}, type: :supervisor},
+      Ppl.EctoRepo
     ] ++ feature_provider_children()
   end
 
@@ -56,8 +66,22 @@ defmodule Ppl.Application do
     end
   end
 
-  defp grpc_supervisor(env),
-    do: [supervisor(GRPC.Server.Supervisor, [{grpc_servers(env), 50_053}])]
+  # The library refuses requests of more than 4 MB, and more than 100 at a time on one
+  # connection, if nothing else is set.
+  defp grpc_supervisor(env) do
+    [
+      {GRPC.Server.Supervisor,
+       servers: grpc_servers(env),
+       port: 50_053,
+       start_server: true,
+       max_body_size: 16 * 1024 * 1024,
+       adapter_opts: [
+         max_concurrent_streams: :infinity,
+         stream_handlers: [ErrorText, :grpc_stream_h]
+       ],
+       exception_log_filter: {ExceptionLog, :log_again?}}
+    ]
+  end
 
   defp grpc_servers(:test),
     do:
@@ -76,7 +100,7 @@ defmodule Ppl.Application do
   def children_ do
     [
       Ppl.Sup.STM,
-      worker(Ppl.OrgEventsConsumer, [])
+      worker(Ppl.OrgEventsConsumer)
     ]
     |> maybe_add_retention_workers()
   end
@@ -86,18 +110,18 @@ defmodule Ppl.Application do
     deleter_enabled = retention_deleter_enabled?()
 
     if policy_enabled or deleter_enabled do
-      children = children ++ [worker(Ppl.Retention.StateAgent, [])]
+      children = children ++ [worker(Ppl.Retention.StateAgent)]
 
       children =
         if policy_enabled do
-          children ++ [worker(Ppl.Retention.Policy.Worker, [])]
+          children ++ [worker(Ppl.Retention.Policy.Worker)]
         else
           Logger.info("[Retention] Policy.Worker disabled via config")
           children
         end
 
       if deleter_enabled do
-        children ++ [worker(Ppl.Retention.Deleter.Worker, [])]
+        children ++ [worker(Ppl.Retention.Deleter.Worker)]
       else
         Logger.info("[Retention] Deleter.Worker disabled via config")
         children
@@ -117,6 +141,8 @@ defmodule Ppl.Application do
     config = Application.get_env(:ppl, Ppl.Retention.Deleter.Worker, [])
     Keyword.get(config, :enabled, false)
   end
+
+  defp worker(module), do: %{id: module, start: {module, :start_link, []}}
 
   defp get_env, do: Application.get_env(:ppl, :environment)
 

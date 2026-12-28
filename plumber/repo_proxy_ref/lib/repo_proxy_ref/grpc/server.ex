@@ -2,7 +2,7 @@ defmodule RepoProxyRef.Grpc.Server do
   @test_commit_sha_1 "#{:crypto.strong_rand_bytes(20) |> Base.encode16(case: :lower)}"
   @test_commit_sha_2 "#{:crypto.strong_rand_bytes(20) |> Base.encode16(case: :lower)}"
   @test_commit_sha_3 "#{:crypto.strong_rand_bytes(20) |> Base.encode16(case: :lower)}"
-  use GRPC.Server, service: InternalApi.RepoProxy.RepoProxyService.Service
+  use GRPC.Server, service: InternalApi.RepoProxy.RepoProxyService.Service, codecs: [Plumber.Grpc.Messages]
 
   alias InternalApi.RepoProxy.DescribeResponse
   alias InternalApi.RepoProxy.CreateBlankResponse

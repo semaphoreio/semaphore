@@ -41,7 +41,7 @@ defmodule Block.Tasks.STMHandler.PendingState.PartitionFallback.Test do
     test_pid = self()
 
     with_mocks([
-      {GRPC.Stub, [:passthrough], [connect: fn _ -> {:ok, :fake_channel} end]},
+      {Plumber.Grpc.Connection, [:passthrough], [connect: fn _ -> {:ok, :fake_channel} end]},
       {TaskService.Stub, [],
        [schedule: fn _channel, request, _opts ->
           send(test_pid, {:schedule_request, request})
@@ -82,7 +82,7 @@ defmodule Block.Tasks.STMHandler.PendingState.PartitionFallback.Test do
     test_pid = self()
 
     with_mocks([
-      {GRPC.Stub, [:passthrough], [connect: fn _ -> {:ok, :fake_channel} end]},
+      {Plumber.Grpc.Connection, [:passthrough], [connect: fn _ -> {:ok, :fake_channel} end]},
       {TaskService.Stub, [],
        [schedule: fn _channel, request, _opts ->
           send(test_pid, {:schedule_request, request})

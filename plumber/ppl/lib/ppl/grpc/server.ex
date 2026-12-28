@@ -1,7 +1,7 @@
 defmodule Ppl.Grpc.Server do
   @moduledoc false
 
-  use GRPC.Server, service: InternalApi.Plumber.PipelineService.Service
+  use GRPC.Server, service: InternalApi.Plumber.PipelineService.Service, codecs: [Plumber.Grpc.Messages]
 
   alias Ppl.Actions
   alias Ppl.Actions.ListActivityImpl

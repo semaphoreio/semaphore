@@ -37,7 +37,7 @@ defmodule TaskApiReferent.GRPC.Server do
         jobs: [ctx.valid_job_1, ctx.valid_job_2]}
         |> Proto.deep_new!(ScheduleRequest)
 
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     assert {:ok, %{task: task = %Task{}}} = TaskService.Stub.schedule(channel, request)
 
     task = task |> Proto.to_map!()
@@ -59,7 +59,7 @@ defmodule TaskApiReferent.GRPC.Server do
         jobs: [ctx.env_vars_job_1, ctx.env_vars_job_2]}
         |> Proto.deep_new!(ScheduleRequest)
 
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     assert {:ok, %{task: task = %Task{}}} = TaskService.Stub.schedule(channel, request)
 
     task = task |> Proto.to_map!()
@@ -81,7 +81,7 @@ defmodule TaskApiReferent.GRPC.Server do
         jobs: [ctx.prologue_job, ctx.epilogue_job]}
         |> Proto.deep_new!(ScheduleRequest)
 
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     assert {:ok, %{task: task = %Task{}}} = TaskService.Stub.schedule(channel, request)
 
     task = task |> Proto.to_map!()
@@ -106,7 +106,7 @@ defmodule TaskApiReferent.GRPC.Server do
         jobs: [ctx.invalid_job]}
         |> Proto.deep_new!(ScheduleRequest)
 
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     assert {:ok, %{task: task = %Task{}}} = TaskService.Stub.schedule(channel, request)
 
     task = task |> Proto.to_map!()
@@ -123,7 +123,7 @@ defmodule TaskApiReferent.GRPC.Server do
   end
 
   test "gRPC schedule - raises INVALID_ARGUMENT error when request is invalid" do
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     assert {:error, error = %GRPC.RPCError{}}
        = TaskService.Stub.schedule(channel, Proto.new(ScheduleRequest))
     assert GRPC.Status.invalid_argument == error.status
@@ -136,7 +136,7 @@ defmodule TaskApiReferent.GRPC.Server do
         jobs: [ctx.stop_job]}
         |> Proto.deep_new!(ScheduleRequest)
 
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     assert {:ok, %{task: task_1 = %Task{}}} = TaskService.Stub.schedule(channel, request)
     assert {:ok, %{task: task_2 = %Task{}}} = TaskService.Stub.schedule(channel, request)
     assert task_1 |> Map.drop([:created_at, :finished_at])
@@ -151,7 +151,7 @@ defmodule TaskApiReferent.GRPC.Server do
         jobs: [ctx.stop_job]}
         |> Proto.deep_new!(ScheduleRequest)
 
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     assert {:ok, %{task: task_1 = %Task{}}} = TaskService.Stub.schedule(channel, request)
 
     request = %{task_id: task_1.id} |> Proto.new(DescribeRequest)
@@ -161,7 +161,7 @@ defmodule TaskApiReferent.GRPC.Server do
   end
 
   test "gRPC describe - raises NOT_FOUND when task with given task_id is not found" do
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     request = Proto.new(DescribeRequest, task_id: "not-found")
 
     assert {:error, error = %GRPC.RPCError{}}
@@ -179,7 +179,7 @@ defmodule TaskApiReferent.GRPC.Server do
         |> Proto.deep_new!(ScheduleRequest)
     request_2 = %{request | request_token: UUID.uuid4()}
 
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     assert {:ok, %{task: task_1 = %Task{}}} = TaskService.Stub.schedule(channel, request)
     assert {:ok, %{task: task_2 = %Task{}}} = TaskService.Stub.schedule(channel, request_2)
 
@@ -192,7 +192,7 @@ defmodule TaskApiReferent.GRPC.Server do
   end
 
   test "gRPC describe_many - raises NOT_FOUND when task with given task_id is not found" do
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     request = Proto.new(DescribeManyRequest, task_ids: ["not-found"])
 
     assert {:error, error = %GRPC.RPCError{}}
@@ -209,7 +209,7 @@ defmodule TaskApiReferent.GRPC.Server do
         jobs: [ctx.stop_job]}
         |> Proto.deep_new!(ScheduleRequest)
 
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     assert {:ok, %{task: task = %Task{}}} = TaskService.Stub.schedule(channel, request)
 
     request = Proto.new(TerminateRequest, task_id: task.id)
@@ -223,7 +223,7 @@ defmodule TaskApiReferent.GRPC.Server do
   end
 
   test "gRPC terminate - raises NOT_FOUND when task with given task_id is not found" do
-    assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    assert {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50051")
     request = Proto.new(TerminateRequest, task_id: "not-found")
 
     assert {:error, error = %GRPC.RPCError{}}

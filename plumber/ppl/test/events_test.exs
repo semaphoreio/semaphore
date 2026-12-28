@@ -4,6 +4,7 @@ defmodule Ppl.EventsTest do
   """
   use ExUnit.Case, async: true
 
+  alias Plumber.Grpc.Messages
   alias InternalApi.Plumber.{AfterPipelineEvent, PipelineBlockEvent, PipelineEvent}
 
   @timestamp ~U[2023-11-14 22:13:20.123456Z]
@@ -24,7 +25,7 @@ defmodule Ppl.EventsTest do
 
       assert event == <<10, 2, "id">> <> enum(16, number) <> <<26>> <> @encoded_timestamp
       assert %{exchange: "pipeline_state_exchange", routing_key: ^state} = exchange
-      assert %{pipeline_id: "id", state: ^number} = PipelineEvent.decode(event)
+      assert %{pipeline_id: "id", state: ^number} = Messages.decode(event, PipelineEvent)
     end
   end
 
@@ -43,7 +44,7 @@ defmodule Ppl.EventsTest do
                <<10, 2, "id", 18, 1, "b">> <> enum(24, number) <> <<34>> <> @encoded_timestamp
 
       assert %{exchange: "pipeline_block_state_exchange", routing_key: ^state} = exchange
-      assert %{block_id: "b", state: ^number} = PipelineBlockEvent.decode(event)
+      assert %{block_id: "b", state: ^number} = Messages.decode(event, PipelineBlockEvent)
     end
   end
 
@@ -54,7 +55,7 @@ defmodule Ppl.EventsTest do
 
       assert event == <<10, 2, "id">> <> enum(16, number) <> <<26>> <> @encoded_timestamp
       assert %{exchange: "after_pipeline_state_exchange", routing_key: ^state} = exchange
-      assert %{pipeline_id: "id", state: ^number} = AfterPipelineEvent.decode(event)
+      assert %{pipeline_id: "id", state: ^number} = Messages.decode(event, AfterPipelineEvent)
     end
   end
 

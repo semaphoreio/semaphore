@@ -6,7 +6,7 @@ defmodule TaskApiReferent.Grpc.Server do
   'terminate' method fot terminating task's execution.
   """
 
-  use GRPC.Server, service: InternalApi.Task.TaskService.Service
+  use GRPC.Server, service: InternalApi.Task.TaskService.Service, codecs: [Plumber.Grpc.Messages]
 
   alias Plumber.Proto
   alias Util.Metrics

@@ -4,6 +4,7 @@ defmodule Ppl.RepoProxyClient do
   """
 
   alias LogTee, as: LT
+  alias Plumber.Grpc.Connection
   alias Plumber.Proto
   alias Util.{Metrics, ToTuple}
 
@@ -34,7 +35,7 @@ defmodule Ppl.RepoProxyClient do
   def describe_hook(hook_id) do
     Metrics.benchmark("Ppl.RepoProxyClient.describe", fn ->
       request = Proto.new(DescribeRequest, hook_id: hook_id)
-      {:ok, channel} = GRPC.Stub.connect(old_url())
+      {:ok, channel} = Connection.connect(old_url())
 
       channel
       |> RepoProxyService.Stub.describe(request, @opts)
@@ -78,9 +79,9 @@ defmodule Ppl.RepoProxyClient do
 
       {:ok, channel} =
         if ppl_req.request_args |> Map.get("service", "") == "git_hub" do
-          GRPC.Stub.connect(old_url())
+          Connection.connect(old_url())
         else
-          GRPC.Stub.connect(new_url())
+          Connection.connect(new_url())
         end
 
       channel

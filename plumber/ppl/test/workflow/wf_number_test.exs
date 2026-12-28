@@ -84,7 +84,7 @@ defmodule Plumber.WorkflowAPI.WfNumber.Test do
   end
 
   defp reschedule_workflow(request, expected_status, message \\ "") when is_map(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
     response = channel |> WorkflowService.Stub.reschedule(request)
 
     assert {:ok, rsch_response} = response

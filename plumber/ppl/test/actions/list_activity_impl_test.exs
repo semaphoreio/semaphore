@@ -310,7 +310,7 @@ defmodule Ppl.Actions.ListActivityImpl.Test do
       %{organization_id: @org_id, page_token: "", page_size: 30}
       |> Plumber.Proto.deep_new!(InternalApi.Plumber.ListActivityRequest)
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50053")
+    {:ok, channel} = Plumber.Grpc.Connection.connect("localhost:50053")
 
     assert {:ok, response} =
              InternalApi.Plumber.PipelineService.Stub.list_activity(channel, request)

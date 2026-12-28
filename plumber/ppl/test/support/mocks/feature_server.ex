@@ -7,7 +7,7 @@ defmodule Test.Support.Mocks.FeatureServer do
   optimized checkout branch and the job-level copy partition branch.
   """
 
-  use GRPC.Server, service: InternalApi.Feature.FeatureService.Service
+  use GRPC.Server, service: InternalApi.Feature.FeatureService.Service, codecs: [Plumber.Grpc.Messages]
 
   alias Plumber.Proto
   alias InternalApi.Feature.{

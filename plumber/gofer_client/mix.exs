@@ -8,7 +8,7 @@ defmodule GoferClient.Mixfile do
     [
       app: :gofer_client,
       version: "0.2.0",
-      elixir: "~> 1.11",
+      elixir: "~> 1.18",
       build_embedded: Mix.env == :prod,
       start_permanent: Mix.env == :prod,
       deps: deps(),
@@ -39,12 +39,14 @@ defmodule GoferClient.Mixfile do
   # Type "mix help deps" for more examples and options
   defp deps do
     [
-      {:grpc, "~> 0.3"},
+      {:grpc, "~> 1.1.0"},
       {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
       {:uuid, "~> 1.1"},
       {:credo, "~> 1.4", only: [:dev, :test], runtime: false},
       {:proto, path: "../proto"},
-      {:util, github: "renderedtext/elixir-util"},
+      {:util, github: "renderedtext/elixir-util", ref: "7104e95"},
+      # util asks for it without a version
+      {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:junit_formatter, "~> 3.1", only: [:test]}
     ]
   end
