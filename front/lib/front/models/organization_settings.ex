@@ -34,7 +34,7 @@ defmodule Front.Models.OrganizationSettings do
   defp grpc_call(func, request) do
     endpoint = Application.fetch_env!(:front, :organization_api_grpc_endpoint)
 
-    with {:ok, channel} <- GRPC.Stub.connect(endpoint),
+    with {:ok, channel} <- Front.Grpc.connect(endpoint),
          {:ok, response} <- grpc_send(channel, func, request) do
       {:ok, from_api(response.settings)}
     else

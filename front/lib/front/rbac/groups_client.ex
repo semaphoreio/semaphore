@@ -1,6 +1,6 @@
 defmodule Front.RBAC.GroupsClient do
   def channel do
-    {:ok, ch} = GRPC.Stub.connect(api_endpoint())
+    {:ok, ch} = Front.Grpc.connect(api_endpoint())
     ch
   end
 

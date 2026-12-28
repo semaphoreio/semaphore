@@ -18,7 +18,7 @@ defmodule Front.Models.RepositoryIntegrator do
         )
 
       {:ok, channel} =
-        GRPC.Stub.connect(Application.fetch_env!(:front, :repository_integrator_grpc_endpoint))
+        Front.Grpc.connect(Application.fetch_env!(:front, :repository_integrator_grpc_endpoint))
 
       case InternalApi.RepositoryIntegrator.RepositoryIntegratorService.Stub.get_token(
              channel,
@@ -55,7 +55,9 @@ defmodule Front.Models.RepositoryIntegrator do
           organization: organization
         )
 
-      case GRPC.Stub.connect(Application.fetch_env!(:front, :repository_integrator_grpc_endpoint)) do
+      case Front.Grpc.connect(
+             Application.fetch_env!(:front, :repository_integrator_grpc_endpoint)
+           ) do
         {:ok, channel} ->
           try do
             send_refresh(channel, req)

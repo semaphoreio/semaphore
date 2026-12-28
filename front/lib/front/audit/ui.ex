@@ -75,7 +75,7 @@ defmodule Front.Audit.UI do
   def start_csv_stream(org_id, range \\ @no_range) do
     endpoint = Application.fetch_env!(:front, :audit_grpc_endpoint)
 
-    with {:ok, channel} <- GRPC.Stub.connect(endpoint),
+    with {:ok, channel} <- Front.Grpc.connect(endpoint),
          {:ok, response} <- fetch_page(channel, org_id, range, "") do
       {:ok, channel, response}
     end
@@ -148,7 +148,7 @@ defmodule Front.Audit.UI do
   end
 
   defp connect_for_page(endpoint) do
-    case GRPC.Stub.connect(endpoint) do
+    case Front.Grpc.connect(endpoint) do
       {:ok, channel} -> {:ok, channel}
       {:error, reason} -> {:error, {:connect, reason}}
     end
@@ -316,7 +316,7 @@ defmodule Front.Audit.UI do
         direction: direction(direction)
       )
 
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
+    {:ok, channel} = Front.Grpc.connect(endpoint)
     {:ok, res} = InternalApi.Audit.AuditService.Stub.paginated_list(channel, request)
 
     {EventsDecorator.decorate(res.events), res.next_page_token, res.previous_page_token}
@@ -333,7 +333,7 @@ defmodule Front.Audit.UI do
         direction: direction(direction)
       )
 
-    {:ok, channel} = GRPC.Stub.connect(endpoint)
+    {:ok, channel} = Front.Grpc.connect(endpoint)
     {:ok, res} = InternalApi.Audit.AuditService.Stub.list_stream_logs(channel, request)
 
     %{logs: res.stream_logs, next_page: res.next_page_token, prev_page: res.previous_page_token}
