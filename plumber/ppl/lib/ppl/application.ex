@@ -51,7 +51,9 @@ defmodule Ppl.Application do
       ),
       %{id: :feature_cache, start: {Cachex, :start_link, [:feature_cache, []]}},
       %{id: Ppl.Cache, start: {Ppl.Cache, :start_link, []}, type: :supervisor},
-      Ppl.EctoRepo
+      # Closed at once, so that nothing that still runs gets an error from it while the others
+      # stop, and takes that for a result.
+      Supervisor.child_spec(Ppl.EctoRepo, shutdown: :brutal_kill)
     ] ++ feature_provider_children()
   end
 

@@ -48,9 +48,9 @@ defmodule Block.Mixfile do
       # version patched against both. override needed because httpoison ~> 0.11
       # requests hackney ~> 1.8.
       {:hackney, "~> 1.24", override: true},
-      {:ecto_sql, "~> 3.10"},
-      {:postgrex, "~> 0.17"},
-      {:jason, "~> 1.0"},
+      {:ecto_sql, "~> 3.14.0"},
+      {:postgrex, "~> 0.23.1"},
+      {:jason, "~> 1.4.5"},
       # util asks for it without a version
       {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:definition_validator, path: "../definition_validator"},

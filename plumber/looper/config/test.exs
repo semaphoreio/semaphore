@@ -7,7 +7,7 @@ config :looper, Looper.Test.EctoRepo,
   password: System.get_env("POSTGRES_DB_PASSWORD"),
   hostname: System.get_env("POSTGRES_DB_HOST"),
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false,
+  ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none],
   parameters: [application_name: "plumber-looper"],
   loggers: [
     {Ecto.LogEntry, :log, [:debug]}

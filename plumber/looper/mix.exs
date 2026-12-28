@@ -33,9 +33,9 @@ defmodule Looper.Mixfile do
     [
       {:credo, "~> 1.4", only: [:dev, :test], runtime: false},
       {:mix_test_watch, "~> 1.1", only: :dev, runtime: false},
-      {:ecto_sql, "~> 3.10"},
-      {:postgrex, "~> 0.17"},
-      {:jason, "~> 1.0"},
+      {:ecto_sql, "~> 3.14.0"},
+      {:postgrex, "~> 0.23.1"},
+      {:jason, "~> 1.4.5"},
       {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
       {:uuid, "~> 1.1"},
       # util asks for it without a version

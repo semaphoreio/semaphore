@@ -6,7 +6,7 @@ config :ppl, Ppl.EctoRepo,
   password: System.get_env("POSTGRES_DB_PASSWORD"),
   hostname: System.get_env("POSTGRES_DB_HOST"),
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
-  ssl: System.get_env("POSTGRES_DB_SSL") == "true" || false
+  ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 
 # Encryption module config
 config :cloak, Cloak.AES.GCM,
@@ -22,7 +22,7 @@ config :block, Block.EctoRepo,
   password: System.get_env("BLOCK_POSTGRES_DB_PASSWORD"),
   hostname: System.get_env("BLOCK_POSTGRES_DB_HOST"),
   pool_size: String.to_integer(System.get_env("BLOCK_POSTGRES_DB_POOL_SIZE") || "1"),
-  ssl: System.get_env("BLOCK_POSTGRES_DB_SSL") == "true" || false
+  ssl: System.get_env("BLOCK_POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 
 {metric_channel, metrics_format} =
   System.get_env("ON_PREM")

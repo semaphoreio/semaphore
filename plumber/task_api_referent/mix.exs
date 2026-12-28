@@ -46,7 +46,7 @@ defmodule TaskApiReferent.Mixfile do
       {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
       {:uuid, "~> 1.1"},
-      {:jason, "~> 1.1"},
+      {:jason, "~> 1.4.5"},
       {:grpc, "~> 1.1.0"},
       {:protobuf, "~> 0.17.1"},
       {:junit_formatter, "~> 3.1", only: [:test]}

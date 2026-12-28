@@ -17,8 +17,10 @@ defmodule Block.Application do
   end
 
   def children(:test) do
+    # Closed at once, so that nothing that still runs gets an error from it while the others
+    # stop, and takes that for a result.
     [
-      Block.EctoRepo
+      Supervisor.child_spec(Block.EctoRepo, shutdown: :brutal_kill)
     ]
   end
 
