@@ -47,6 +47,6 @@ defmodule JobPage.Guard do
         {current, InternalApi.Guard.Resource.Type.value(current)}
       end)
 
-    defaults |> Keyword.merge(params) |> InternalApi.Guard.Resource.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Guard.Resource, &1))
   end
 end

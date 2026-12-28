@@ -155,7 +155,7 @@ defmodule Front.Models.Member do
       req =
         Keyword.merge(defaults, options)
         |> Enum.into(%{})
-        |> InternalApi.Organization.DeleteMemberRequest.new()
+        |> then(&struct(InternalApi.Organization.DeleteMemberRequest, &1))
 
       {:ok, channel} = Front.Grpc.connect(organization_api_endpoint())
 

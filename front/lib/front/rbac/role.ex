@@ -126,7 +126,7 @@ defmodule Front.RBAC.Role do
     |> Map.put(:maps_to, maps_to_to_api(model, extra_params))
     |> Map.put(:rbac_permissions, permissions_to_api(model, extra_params))
     |> Map.put(:org_id, extra_params[:org_id] || "")
-    |> InternalApi.RBAC.Role.new()
+    |> then(&struct(InternalApi.RBAC.Role, &1))
   end
 
   defp scope_to_api(%__MODULE__{scope: :organization}), do: :SCOPE_ORG

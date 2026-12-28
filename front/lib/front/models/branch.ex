@@ -26,7 +26,7 @@ defmodule Front.Models.Branch do
         defaults
         |> Keyword.merge(params)
         |> map_type_params()
-        |> ListRequest.new()
+        |> then(&struct(ListRequest, &1))
         |> Clients.Branch.list()
 
       if response.status.code == InternalApi.ResponseStatus.Code.value(:OK) do

@@ -63,7 +63,7 @@ defmodule Front.Audit do
         metadata: Poison.encode!(metadata),
         timestamp: %Google.Protobuf.Timestamp{seconds: :os.system_time(:seconds)}
       )
-      |> InternalApi.Audit.Event.new()
+      |> then(&struct(InternalApi.Audit.Event, &1))
       |> InternalApi.Audit.Event.encode()
 
     push_audit_log(message)

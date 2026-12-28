@@ -184,7 +184,7 @@ defmodule Front.Models.Workflow do
       page_size: 100
     ]
 
-    req = defaults |> Keyword.merge(params) |> ListRequest.new()
+    req = defaults |> Keyword.merge(params) |> then(&struct(ListRequest, &1))
 
     case pagination(options) do
       nil -> request_stream(req, tracing_headers, :one_page)
@@ -223,7 +223,7 @@ defmodule Front.Models.Workflow do
       defaults
       |> Keyword.merge(params)
       |> Keyword.merge(git_ref_types: ref_types)
-      |> ListKeysetRequest.new()
+      |> then(&struct(ListKeysetRequest, &1))
 
     case Clients.Workflow.list_keyset(req) do
       {:ok, response} ->
@@ -254,7 +254,7 @@ defmodule Front.Models.Workflow do
       defaults
       |> Keyword.merge(params)
       |> Keyword.merge(git_ref_types: ref_types, direction: direction)
-      |> ListLatestWorkflowsRequest.new()
+      |> then(&struct(ListLatestWorkflowsRequest, &1))
 
     case Clients.Workflow.list_latest_workflows(req) do
       {:ok, %InternalApi.PlumberWF.ListLatestWorkflowsResponse{} = response} ->
