@@ -92,7 +92,7 @@ defmodule Block.RefPattern do
   defp repair(_message, _pattern, _position), do: :error
 
   defp replace(pattern, position, old, new) do
-    if position in 0..(byte_size(pattern) - 1) and binary_part(pattern, position, 1) == old do
+    if position in 0..(byte_size(pattern) - 1)//1 and binary_part(pattern, position, 1) == old do
       rest = binary_part(pattern, position + 1, byte_size(pattern) - position - 1)
       {:ok, binary_part(pattern, 0, position) <> new <> rest}
     else

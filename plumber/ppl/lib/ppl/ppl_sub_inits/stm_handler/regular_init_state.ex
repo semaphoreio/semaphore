@@ -190,7 +190,7 @@ defmodule Ppl.PplSubInits.STMHandler.RegularInitState do
 
     case PplRequestsQueries.get_by_id(data.exit_transition.ppl_id) do
      {:ok, ppl_req} ->
-       0..(ppl_req.block_count - 1)
+       0..(ppl_req.block_count - 1)//1
        |> Enum.each(fn index ->
          trigger_block_looper(ppl_id, index)
        end)

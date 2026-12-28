@@ -88,7 +88,7 @@ defmodule Ppl.Ppls.STMHandler.Common do
 
      {:ok, ppl_req} ->
 
-       0..(ppl_req.block_count - 1)
+       0..(ppl_req.block_count - 1)//1
        |> Enum.each(fn index ->
          trigger_loopers(ppl_id, index)
        end)

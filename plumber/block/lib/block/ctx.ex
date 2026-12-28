@@ -21,7 +21,7 @@ defmodule Block.Ctx do
   defmacro warn(name) do
     quote do
       origin = Ctx.origin(__ENV__)
-      ctx |> var!() |> Ctx.event_printer(unquote(name), origin, :warn)
+      ctx |> var!() |> Ctx.event_printer(unquote(name), origin, :warning)
     end
   end
 

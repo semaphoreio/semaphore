@@ -55,7 +55,7 @@ defmodule Looper.StateResidency.Query do
   defp proces_response({:ok, response = %Postgrex.Result{}}, state) do
     response.columns
     |> length()
-    |> Range.new(1)
+    |> Range.new(1, -1)
     |> Enum.reduce(%{}, fn ind, acc ->
       key = response.columns |> Enum.at(ind - 1) |> String.to_atom()
       value = process_value(response.rows, ind, key, state)

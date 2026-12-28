@@ -70,7 +70,7 @@ defmodule TaskApiReferent.Actions do
     end)
 
     if String.length(output) > 1 do
-      String.slice(output, 0..-3) <> "]"
+      String.slice(output, 0..-3//1) <> "]"
     else
       output <> "]"
     end
@@ -84,7 +84,7 @@ defmodule TaskApiReferent.Actions do
     |> Enum.reduce("%{", fn({key, value}, acc) ->
         acc <> "#{key}: #{to_str(value)}, "
     end)
-    |> String.slice(0..-3)
+    |> String.slice(0..-3//1)
     |> Kernel.<>("}, ")
   end
 
@@ -93,7 +93,7 @@ defmodule TaskApiReferent.Actions do
     |> Enum.reduce("[", fn(elem, acc) ->
       acc <> "'#{to_str(elem)}', "
     end)
-    |> String.slice(0..-3)
+    |> String.slice(0..-3//1)
     |> Kernel.<>("]")
   end
   defp to_str(list) when is_list(list), do: "[]"
