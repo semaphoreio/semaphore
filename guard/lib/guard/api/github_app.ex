@@ -26,10 +26,10 @@ defmodule Guard.Api.GithubApp do
   # the request path below, which Tesla hands to hackney unencoded. GitHub's
   # manifest codes are plain tokens, so anything outside this set (CR/LF, `/`,
   # `?`, `#`, `%`, `.`, ...) is refused before a request is built.
-  @manifest_code_format ~r/\A[A-Za-z0-9_-]+\z/
+  defp manifest_code_format, do: ~r/\A[A-Za-z0-9_-]+\z/
 
   def fetch(code) when is_binary(code) do
-    if Regex.match?(@manifest_code_format, code) do
+    if Regex.match?(manifest_code_format(), code) do
       convert_manifest(code)
     else
       Logger.warning("[fetch] Refused a GitHub App manifest code with unsupported characters")

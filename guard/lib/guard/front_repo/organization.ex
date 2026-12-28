@@ -29,7 +29,7 @@ defmodule Guard.FrontRepo.Organization do
     timestamps(inserted_at: :created_at, updated_at: :updated_at, type: :utc_datetime_usec)
   end
 
-  @username_regexp ~r/\A(?!-)[a-z0-9\-]{3,}\z/
+  defp username_regexp, do: ~r/\A(?!-)[a-z0-9\-]{3,}\z/
 
   @doc false
   def changeset(organization, attrs) do
@@ -62,7 +62,7 @@ defmodule Guard.FrontRepo.Organization do
     )
     |> Ecto.Changeset.validate_length(:name, max: 62, message: "Too long")
     |> Ecto.Changeset.validate_length(:username, max: 62, message: "Too long")
-    |> Ecto.Changeset.validate_format(:username, @username_regexp,
+    |> Ecto.Changeset.validate_format(:username, username_regexp(),
       message:
         "Use min. 3 characters, only lowercase letters a-z, numbers 0-9 and dash, no spaces."
     )

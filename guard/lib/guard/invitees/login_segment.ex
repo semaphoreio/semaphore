@@ -34,7 +34,7 @@ defmodule Guard.Invitees.LoginSegment do
   accept `"radwo\\n"` and let a bare trailing LF through. `\\z` closes that.
   """
 
-  @allowed ~r/\A[A-Za-z0-9._-]+\z/
+  defp allowed, do: ~r/\A[A-Za-z0-9._-]+\z/
 
   @doc """
   `{:ok, login}` if `login` consists only of characters valid in a GitHub or
@@ -48,7 +48,7 @@ defmodule Guard.Invitees.LoginSegment do
     # `.` and `..` match the allowlist but are path segments, not usernames:
     # in the GitHub path they address `/users/` itself or its parent. Neither
     # provider allows them as a username.
-    if login not in ["", ".", ".."] and Regex.match?(@allowed, login) do
+    if login not in ["", ".", ".."] and Regex.match?(allowed(), login) do
       {:ok, login}
     else
       {:error, :invalid_login_segment}

@@ -2,7 +2,9 @@
 defmodule Guard.InstanceConfig.Models.InstallationDefaults do
   use Ecto.Schema
 
-  @url_regex ~r/^(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/
+  defp url_regex,
+    do: ~r/^(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/
+
   @required_fields [
     :organization_id,
     :installation_id,
@@ -31,6 +33,6 @@ defmodule Guard.InstanceConfig.Models.InstallationDefaults do
     installation_defaults
     |> Ecto.Changeset.cast(params, @required_fields)
     |> Ecto.Changeset.validate_required(@required_fields)
-    |> Ecto.Changeset.validate_format(:telemetry_endpoint, @url_regex)
+    |> Ecto.Changeset.validate_format(:telemetry_endpoint, url_regex())
   end
 end

@@ -10,6 +10,9 @@ defmodule Guard.FrontRepo.User do
   # since the generated token can be invalid.
   @max_token_retries 10
 
+  # What `\w` matches in an address up to OTP 27: also the bytes that are letters in Latin-1.
+  @word ~S(\w\xAA\xB5\xBA\xC0-\xD6\xD8-\xF6\xF8-\xFF)
+
   @type t :: %__MODULE__{
           authentication_token: String.t(),
           blocked_at: DateTime.t(),
@@ -79,7 +82,7 @@ defmodule Guard.FrontRepo.User do
     ])
     |> validate_required([:email, :name])
     |> validate_length(:name, max: 255, message: "Name cannot exceed 255 characters")
-    |> validate_format(:email, ~r/^([\w\.%\+\-]+)@([\w\-]+\.)+([\w]{2,})$/i,
+    |> validate_format(:email, ~r/^([#{@word}\.%\+\-]+)@([#{@word}\-]+\.)+([#{@word}]{2,})$/i,
       message: "is not a valid email"
     )
     |> unique_constraint(:email, name: :index_users_on_email)
@@ -341,7 +344,9 @@ defmodule Guard.FrontRepo.User do
     |> validate_length(:name, max: 255, message: "Name cannot exceed 255 characters")
     |> validate_inclusion(:creation_source, [:service_account])
     |> put_change(:single_org_user, true)
-    |> validate_format(:email, ~r/^[\w\-\.]+@service-accounts\.[\w\-\.]+\.#{escaped_domain}$/i,
+    |> validate_format(
+      :email,
+      ~r/^[#{@word}\-\.]+@service-accounts\.[#{@word}\-\.]+\.#{escaped_domain}$/i,
       message:
         "Service account email must follow the format: name@service-accounts.organization.#{base_domain}"
     )
