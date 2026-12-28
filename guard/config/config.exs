@@ -17,6 +17,9 @@ config :tentacat, :extra_headers, [
   {"Accept", "application/vnd.github.hellcat-preview+json"}
 ]
 
+# Signed tokens are read and written with the same library on every version of Erlang
+config :jose, json_module: Jason
+
 config :watchman,
   host: "0.0.0.0",
   port: 8125,
