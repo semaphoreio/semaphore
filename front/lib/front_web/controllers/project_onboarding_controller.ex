@@ -1130,7 +1130,7 @@ defmodule FrontWeb.ProjectOnboardingController do
   end
 
   defp atomize_integration_type(integration_type) do
-    InternalApi.RepositoryIntegrator.IntegrationType.key(integration_type)
+    Front.Proto.enum_key(integration_type, InternalApi.RepositoryIntegrator.IntegrationType)
   end
 
   defp maybe_filter_bitbucket(integration_types, org_id) do

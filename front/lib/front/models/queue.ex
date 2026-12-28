@@ -27,7 +27,7 @@ defmodule Front.Models.Queue do
 
       {:ok, response} = Stub.list_grouped(channel(), req, options())
 
-      case ResponseCode.key(response.response_status.code) do
+      case Front.Proto.enum_key(response.response_status.code, ResponseCode) do
         :OK ->
           Enum.map(response.pipelines, fn pipeline ->
             queue = construct(pipeline.queue, project_id)

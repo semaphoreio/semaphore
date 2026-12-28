@@ -157,7 +157,7 @@ defmodule Front.Models.Workflow do
   def find(id, :from_api) do
     {:ok, response} = Clients.Workflow.describe(%DescribeRequest{wf_id: id})
 
-    case Code.key(response.status.code) do
+    case Front.Proto.enum_key(response.status.code, Code) do
       :OK -> construct(response.workflow)
       :FAILED_PRECONDITION -> nil
       :NOT_FOUND -> nil
@@ -169,7 +169,7 @@ defmodule Front.Models.Workflow do
   def find_many(ids, :from_api) do
     {:ok, response} = Clients.Workflow.describe_many(%DescribeManyRequest{wf_ids: ids})
 
-    case Code.key(response.status.code) do
+    case Front.Proto.enum_key(response.status.code, Code) do
       :OK -> construct(response.workflows)
       :FAILED_PRECONDITION -> []
       :NOT_FOUND -> []
@@ -227,7 +227,7 @@ defmodule Front.Models.Workflow do
 
     case Clients.Workflow.list_keyset(req) do
       {:ok, response} ->
-        case Code.key(response.status.code) do
+        case Front.Proto.enum_key(response.status.code, Code) do
           :OK ->
             {construct(response.workflows), response.next_page_token,
              response.previous_page_token}
@@ -275,7 +275,7 @@ defmodule Front.Models.Workflow do
   defp request(req, _tracing_headers) do
     {:ok, response} = Clients.Workflow.list(req)
 
-    case Code.key(response.status.code) do
+    case Front.Proto.enum_key(response.status.code, Code) do
       :OK -> {:ok, construct(response.workflows), page(response), next_page(response), req}
       :BAD_PARAM -> {:error, nil, nil, nil, req}
     end
@@ -362,7 +362,7 @@ defmodule Front.Models.Workflow do
       hook_id: workflow.hook_id,
       requester_id: workflow.requester_id,
       created_at: DateTime.from_unix!(workflow.created_at.seconds),
-      triggered_by: TriggeredBy.key(workflow.triggered_by),
+      triggered_by: Front.Proto.enum_key(workflow.triggered_by, TriggeredBy),
       rerun_of: workflow.rerun_of,
       pipelines: []
     }

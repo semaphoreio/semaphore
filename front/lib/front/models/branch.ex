@@ -154,7 +154,7 @@ defmodule Front.Models.Branch do
   end
 
   defp map_type(type) do
-    case InternalApi.Branch.Branch.Type.key(type) do
+    case Front.Proto.enum_key(type, InternalApi.Branch.Branch.Type) do
       :PR -> "pull-request"
       :BRANCH -> "branch"
       :TAG -> "tag"

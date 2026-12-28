@@ -49,7 +49,7 @@ defmodule Front.RBAC.RoleManagement do
     do: list_existing_permissions(:SCOPE_UNSPECIFIED)
 
   def list_existing_permissions(scope_value) when is_integer(scope_value),
-    do: list_existing_permissions(InternalApi.RBAC.Scope.key(scope_value))
+    do: list_existing_permissions(Front.Proto.enum_key(scope_value, InternalApi.RBAC.Scope))
 
   def list_existing_permissions(scope) when is_atom(scope) do
     Watchman.benchmark("fetch_rbac_permissions.duration", fn ->

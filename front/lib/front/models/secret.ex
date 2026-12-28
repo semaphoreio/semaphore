@@ -270,7 +270,7 @@ defmodule Front.Models.Secret do
              },
            :ok <-
              is_authorized?(org_id, user_id, :update,
-               secret_level: ApiSecret.SecretLevel.key(secret.level),
+               secret_level: Front.Proto.enum_key(secret.level, ApiSecret.SecretLevel),
                project_id: secret.project_config.project_id
              ),
            {:ok, res} <- Stub.update(channel(), req),

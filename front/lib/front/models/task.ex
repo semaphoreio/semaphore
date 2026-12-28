@@ -26,15 +26,15 @@ defmodule Front.Models.Task do
     tasks
     |> Enum.map(fn task ->
       task
-      |> Map.put(:state, task.state |> Task.State.key())
-      |> Map.put(:result, task.result |> Task.Result.key())
+      |> Map.put(:state, task.state |> Front.Proto.enum_key(Task.State))
+      |> Map.put(:result, task.result |> Front.Proto.enum_key(Task.Result))
       |> Map.put(
         :jobs,
         task.jobs
         |> Enum.map(fn job ->
           job
-          |> Map.put(:state, job.state |> Task.Job.State.key())
-          |> Map.put(:result, job.result |> Task.Job.Result.key())
+          |> Map.put(:state, job.state |> Front.Proto.enum_key(Task.Job.State))
+          |> Map.put(:result, job.result |> Front.Proto.enum_key(Task.Job.Result))
         end)
       )
     end)

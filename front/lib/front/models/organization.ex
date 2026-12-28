@@ -250,7 +250,7 @@ defmodule Front.Models.Organization do
   defp construct_suspensions(suspensions) do
     suspensions
     |> Enum.map(fn sus ->
-      InternalApi.Organization.Suspension.Reason.key(sus.reason)
+      Front.Proto.enum_key(sus.reason, InternalApi.Organization.Suspension.Reason)
     end)
   end
 

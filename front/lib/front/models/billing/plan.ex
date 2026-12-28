@@ -144,7 +144,7 @@ defmodule Front.Models.Billing.Plan do
   @spec charging_type_from_grpc(GrpcChargingType.t()) :: charging_type()
   defp charging_type_from_grpc(value) do
     value
-    |> GrpcChargingType.key()
+    |> Front.Proto.enum_key(GrpcChargingType)
     |> case do
       :CHARGING_TYPE_PREPAID -> :prepaid
       :CHARGING_TYPE_POSTPAID -> :postpaid
@@ -167,7 +167,7 @@ defmodule Front.Models.Billing.Plan do
   @spec flag_from_grpc(GrpcSubscriptionFlag.t()) :: flag() | nil
   defp flag_from_grpc(flag) do
     flag
-    |> GrpcSubscriptionFlag.key()
+    |> Front.Proto.enum_key(GrpcSubscriptionFlag)
     |> case do
       :SUBSCRIPTION_FLAG_TRIAL -> :trial
       :SUBSCRIPTION_FLAG_TRANSFERABLE_CREDITS -> :transferable_credits
@@ -192,7 +192,7 @@ defmodule Front.Models.Billing.Plan do
   @spec suspension_from_grpc(GrpcSubscriptionSuspension.t()) :: suspension() | nil
   defp suspension_from_grpc(suspension) do
     suspension
-    |> GrpcSubscriptionSuspension.key()
+    |> Front.Proto.enum_key(GrpcSubscriptionSuspension)
     |> case do
       :SUBSCRIPTION_SUSPENSION_NO_PAYMENT_METHOD -> :no_payment_method
       :SUBSCRIPTION_SUSPENSION_MINER -> :miner

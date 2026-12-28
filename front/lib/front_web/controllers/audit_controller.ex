@@ -117,7 +117,7 @@ defmodule FrontWeb.AuditController do
         |> Map.get("provider", "0")
         |> Integer.parse()
         |> elem(0)
-        |> InternalApi.Audit.StreamProvider.key()
+        |> Front.Proto.enum_key(InternalApi.Audit.StreamProvider)
 
       maybe_stream = Async.run(fetch_stream(organization_id))
 

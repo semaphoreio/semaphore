@@ -261,7 +261,7 @@ defmodule Front.Models.ServiceAccount do
   @spec parse_role_source(InternalApi.RBAC.RoleBindingSource.t()) :: role_source
   defp parse_role_source(subject_role_source) do
     subject_role_source
-    |> InternalApi.RBAC.RoleBindingSource.key()
+    |> Front.Proto.enum_key(InternalApi.RBAC.RoleBindingSource)
     |> case do
       :ROLE_BINDING_SOURCE_MANUALLY ->
         :manual

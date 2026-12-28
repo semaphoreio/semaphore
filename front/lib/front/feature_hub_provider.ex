@@ -99,7 +99,7 @@ defmodule Front.FeatureHubProvider do
   defp machine_from_grpc(%OrganizationMachine{machine: machine, availability: availability}) do
     %FeatureProvider.Machine{
       type: machine.type,
-      platform: "#{Machine.Platform.key(machine.platform)}",
+      platform: "#{Front.Proto.enum_key(machine.platform, Machine.Platform)}",
       vcpu: machine.vcpu,
       ram: machine.ram,
       disk: machine.disk,
@@ -116,7 +116,7 @@ defmodule Front.FeatureHubProvider do
 
   defp state_from_availability(%Availability{state: state}) do
     state
-    |> Availability.State.key()
+    |> Front.Proto.enum_key(Availability.State)
     |> case do
       :ENABLED -> :enabled
       :HIDDEN -> :disabled

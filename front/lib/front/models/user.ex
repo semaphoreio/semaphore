@@ -425,12 +425,20 @@ defmodule Front.Models.User do
       :org_id => raw_user.org_id
     }
 
-    github = Enum.find(raw_user.repository_providers, fn rp -> Type.key(rp.type) == :GITHUB end)
+    github =
+      Enum.find(raw_user.repository_providers, fn rp ->
+        Front.Proto.enum_key(rp.type, Type) == :GITHUB
+      end)
 
     bitbucket =
-      Enum.find(raw_user.repository_providers, fn rp -> Type.key(rp.type) == :BITBUCKET end)
+      Enum.find(raw_user.repository_providers, fn rp ->
+        Front.Proto.enum_key(rp.type, Type) == :BITBUCKET
+      end)
 
-    gitlab = Enum.find(raw_user.repository_providers, fn rp -> Type.key(rp.type) == :GITLAB end)
+    gitlab =
+      Enum.find(raw_user.repository_providers, fn rp ->
+        Front.Proto.enum_key(rp.type, Type) == :GITLAB
+      end)
 
     user
     |> merge_provider(github, "github")
@@ -461,9 +469,20 @@ defmodule Front.Models.User do
       :org_id => user.user.org_id
     }
 
-    github = Enum.find(user.repository_providers, fn rp -> Type.key(rp.type) == :GITHUB end)
-    bitbucket = Enum.find(user.repository_providers, fn rp -> Type.key(rp.type) == :BITBUCKET end)
-    gitlab = Enum.find(user.repository_providers, fn rp -> Type.key(rp.type) == :GITLAB end)
+    github =
+      Enum.find(user.repository_providers, fn rp ->
+        Front.Proto.enum_key(rp.type, Type) == :GITHUB
+      end)
+
+    bitbucket =
+      Enum.find(user.repository_providers, fn rp ->
+        Front.Proto.enum_key(rp.type, Type) == :BITBUCKET
+      end)
+
+    gitlab =
+      Enum.find(user.repository_providers, fn rp ->
+        Front.Proto.enum_key(rp.type, Type) == :GITLAB
+      end)
 
     data
     |> merge_provider(github, "github")
@@ -492,7 +511,9 @@ defmodule Front.Models.User do
   end
 
   defp map_repository_provider_scope(nil), do: :NONE
-  defp map_repository_provider_scope(provider), do: RepositoryProvider.Scope.key(provider.scope)
+
+  defp map_repository_provider_scope(provider),
+    do: Front.Proto.enum_key(provider.scope, RepositoryProvider.Scope)
 
   defp map_repository_provider_login(nil), do: nil
   defp map_repository_provider_login(provider), do: provider.login

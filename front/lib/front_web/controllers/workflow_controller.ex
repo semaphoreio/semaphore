@@ -325,7 +325,7 @@ defmodule FrontWeb.WorkflowController do
     {:ok, response} = Stub.reschedule(channel, request, options)
     Logger.debug(fn -> "Received reschedule response #{inspect(response)}" end)
 
-    case Code.key(response.status.code) do
+    case Front.Proto.enum_key(response.status.code, Code) do
       :OK ->
         conn
         |> redirect(to: workflow_path(conn, :show, response.wf_id, pipeline_id: response.ppl_id))

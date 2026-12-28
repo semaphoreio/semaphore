@@ -21,10 +21,15 @@ defmodule FrontWeb.RolesView do
   end
 
   def organization_roles(roles),
-    do: roles |> Enum.filter(&(Scope.key(&1.scope) == :SCOPE_ORG)) |> sort_roles(:SCOPE_ORG)
+    do:
+      roles
+      |> Enum.filter(&(Front.Proto.enum_key(&1.scope, Scope) == :SCOPE_ORG))
+      |> sort_roles(:SCOPE_ORG)
 
   def project_roles(roles),
-    do: Enum.filter(roles, &(Scope.key(&1.scope) == :SCOPE_PROJECT)) |> sort_roles(:SCOPE_PROJECT)
+    do:
+      Enum.filter(roles, &(Front.Proto.enum_key(&1.scope, Scope) == :SCOPE_PROJECT))
+      |> sort_roles(:SCOPE_PROJECT)
 
   def role_mapping_options(roles),
     do: roles |> project_roles() |> Enum.map(&{&1.name, &1.id})

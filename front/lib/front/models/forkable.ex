@@ -223,7 +223,7 @@ defmodule Front.Models.Forkable do
 
   def map_integration_types(integration_type) do
     integration_type
-    |> InternalApi.RepositoryIntegrator.IntegrationType.key()
+    |> Front.Proto.enum_key(InternalApi.RepositoryIntegrator.IntegrationType)
     |> map_integration_types()
   end
 

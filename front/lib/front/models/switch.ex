@@ -39,7 +39,10 @@ defmodule Front.Models.Switch do
       if is_nil(target.deployment) || target.deployment.allowed? do
         {:ok, response} = Clients.Gofer.trigger(request)
 
-        case Gofer.ResponseStatus.ResponseCode.key(response.response_status.code) do
+        case Front.Proto.enum_key(
+               response.response_status.code,
+               Gofer.ResponseStatus.ResponseCode
+             ) do
           :OK -> {:ok, nil}
           :BAD_PARAM -> {:error, response.response_status.message}
         end
@@ -68,7 +71,7 @@ defmodule Front.Models.Switch do
 
     def construct(raw) do
       %__MODULE__{
-        result: TriggerEvent.ProcessingResult.key(raw.processing_result),
+        result: Front.Proto.enum_key(raw.processing_result, TriggerEvent.ProcessingResult),
         triggered_by: raw.triggered_by,
         pipeline_id: raw.scheduled_pipeline_id,
         processed: raw.processed,
@@ -86,7 +89,8 @@ defmodule Front.Models.Switch do
 
     with false <- Application.get_env(:front, :hide_promotions, false),
          {:ok, response} <- Clients.Gofer.describe(request),
-         :OK <- Gofer.ResponseStatus.ResponseCode.key(response.response_status.code) do
+         :OK <-
+           Front.Proto.enum_key(response.response_status.code, Gofer.ResponseStatus.ResponseCode) do
       construct(response)
     else
       _ -> nil
@@ -183,7 +187,7 @@ defmodule Front.Models.Switch do
 
     def construct(raw) do
       alias InternalApi.Gofer.DeploymentTargetDescription.Access.Reason
-      reason = Reason.key(raw.access.reason)
+      reason = Front.Proto.enum_key(raw.access.reason, Reason)
       message = raw.access.message
 
       %__MODULE__{

@@ -60,15 +60,15 @@ defmodule Front.Audit.EventsDecorator do
 
     struct!(__MODULE__.DecoratedEvent,
       description: event.description,
-      resource: Resource.key(event.resource),
-      operation: Operation.key(event.operation),
+      resource: Front.Proto.enum_key(event.resource, Resource),
+      operation: Front.Proto.enum_key(event.operation, Operation),
       user_id: event.user_id,
       username: event.username,
       resource_id: event.resource_id,
       resource_name: event.resource_name,
       ip_address: event.ip_address,
       timestamp: event.timestamp.seconds,
-      medium: Medium.key(event.medium),
+      medium: Front.Proto.enum_key(event.medium, Medium),
 
       # initialy setting it to false, later the preloader can change it
       has_project: false,

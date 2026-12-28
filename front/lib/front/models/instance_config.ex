@@ -54,8 +54,8 @@ defmodule Front.Models.InstanceConfig do
   defp parse_config(with_secrets) do
     fn config ->
       %{
-        type: config.type |> ConfigType.key(),
-        state: config.state |> State.key(),
+        type: config.type |> Front.Proto.enum_key(ConfigType),
+        state: config.state |> Front.Proto.enum_key(State),
         fields: flatten_fields(config.fields, with_secrets),
         instruction_fields: flatten_fields(config.instruction_fields, true)
       }

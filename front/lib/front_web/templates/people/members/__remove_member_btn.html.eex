@@ -1,4 +1,4 @@
-<%= if Enum.all?(Enum.map(@member.subject_role_bindings, &(InternalApi.RBAC.RoleBindingSource.key(&1.source))), &(&1 == :ROLE_BINDING_SOURCE_MANUALLY))  do %>
+<%= if Enum.all?(Enum.map(@member.subject_role_bindings, &(Front.Proto.enum_key(&1.source, InternalApi.RBAC.RoleBindingSource))), &(&1 == :ROLE_BINDING_SOURCE_MANUALLY))  do %>
   <button class="btn btn-secondary" name="remove-btn" user_id="<%= @member.id %>">
     ×
   </button>

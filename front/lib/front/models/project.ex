@@ -179,7 +179,7 @@ defmodule Front.Models.Project do
 
       {:ok, res} = Stub.fork_and_create(channel(), req, options())
 
-      case Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+      case Front.Proto.enum_key(res.metadata.status.code, Projecthub.ResponseMeta.Code) do
         :OK ->
           {:ok, construct(res.project)}
 
@@ -217,7 +217,7 @@ defmodule Front.Models.Project do
 
       {:ok, res} = Stub.create(channel(), req, options())
 
-      case Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+      case Front.Proto.enum_key(res.metadata.status.code, Projecthub.ResponseMeta.Code) do
         :OK ->
           {:ok, construct(res.project)}
 
@@ -292,7 +292,7 @@ defmodule Front.Models.Project do
            req_meta <- %RequestMeta{org_id: org_id, user_id: user_id},
            request <- %DestroyRequest{metadata: req_meta, id: project_id},
            {:ok, response} <- Stub.destroy(channel(), request, options()),
-           :OK <- Code.key(response.metadata.status.code) do
+           :OK <- Front.Proto.enum_key(response.metadata.status.code, Code) do
         Logger.info("Project deleted: p: #{project_id}, u: #{user_id}; o: #{org_id}")
 
         {:ok, response}
@@ -375,7 +375,9 @@ defmodule Front.Models.Project do
                omit_schedulers_and_tasks: true
              },
            {:ok, response} <- Stub.update(channel(), request, options()),
-           {:OK, _} <- {Code.key(response.metadata.status.code), response.metadata.status.message} do
+           {:OK, _} <-
+             {Front.Proto.enum_key(response.metadata.status.code, Code),
+              response.metadata.status.message} do
         Logger.info("Project updated: p: #{project_data.id}, u: #{user_id};")
 
         {:ok, response}
@@ -409,7 +411,7 @@ defmodule Front.Models.Project do
 
     {:ok, res} = Stub.change_project_owner(channel(), request, options())
 
-    case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+    case Front.Proto.enum_key(res.metadata.status.code, InternalApi.Projecthub.ResponseMeta.Code) do
       :OK -> {:ok, nil}
       _ -> {:error, res.metadata.status.message}
     end
@@ -650,7 +652,11 @@ defmodule Front.Models.Project do
              timeout: 30_000
            ) do
         {:ok, res} ->
-          scope = InternalApi.RepositoryIntegrator.IntegrationScope.key(res.integration_scope)
+          scope =
+            Front.Proto.enum_key(
+              res.integration_scope,
+              InternalApi.RepositoryIntegrator.IntegrationScope
+            )
 
           {:ok, %{valid: res.valid, scope: scope}}
 
@@ -670,7 +676,10 @@ defmodule Front.Models.Project do
       {:ok, res} =
         InternalApi.Projecthub.ProjectService.Stub.check_webhook(channel(), req, options())
 
-      case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+      case Front.Proto.enum_key(
+             res.metadata.status.code,
+             InternalApi.Projecthub.ResponseMeta.Code
+           ) do
         :OK ->
           hook = %{
             url: res.webhook.url
@@ -698,7 +707,10 @@ defmodule Front.Models.Project do
           options()
         )
 
-      case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+      case Front.Proto.enum_key(
+             res.metadata.status.code,
+             InternalApi.Projecthub.ResponseMeta.Code
+           ) do
         :OK ->
           hook = %{
             url: res.webhook.url
@@ -722,7 +734,10 @@ defmodule Front.Models.Project do
       {:ok, res} =
         InternalApi.Projecthub.ProjectService.Stub.check_deploy_key(channel(), req, options())
 
-      case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+      case Front.Proto.enum_key(
+             res.metadata.status.code,
+             InternalApi.Projecthub.ResponseMeta.Code
+           ) do
         :OK ->
           key = %{
             title: res.deploy_key.title,
@@ -753,7 +768,10 @@ defmodule Front.Models.Project do
           options()
         )
 
-      case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+      case Front.Proto.enum_key(
+             res.metadata.status.code,
+             InternalApi.Projecthub.ResponseMeta.Code
+           ) do
         :OK ->
           key = %{
             title: res.deploy_key.title,
@@ -841,14 +859,15 @@ defmodule Front.Models.Project do
       :allow_sem_approve_enable_cache => allow_sem_approve_enable_cache,
       :initial_pipeline_file => project.spec.repository.pipeline_file,
       :public => project.spec.visibility == Visibility.value(:PUBLIC),
-      :state => State.key(project.status.state),
+      :state => Front.Proto.enum_key(project.status.state, State),
       :state_reason => project.status.state_reason,
-      :cache_state => State.key(project.status.cache.state),
-      :artifact_store_state => State.key(project.status.artifact_store.state),
-      :repository_state => State.key(project.status.repository.state),
-      :permissions_state => State.key(project.status.permissions.state),
-      :analysis_state => State.key(project.status.analysis.state),
-      :integration_type => IntegrationType.key(project.spec.repository.integration_type),
+      :cache_state => Front.Proto.enum_key(project.status.cache.state, State),
+      :artifact_store_state => Front.Proto.enum_key(project.status.artifact_store.state, State),
+      :repository_state => Front.Proto.enum_key(project.status.repository.state, State),
+      :permissions_state => Front.Proto.enum_key(project.status.permissions.state, State),
+      :analysis_state => Front.Proto.enum_key(project.status.analysis.state, State),
+      :integration_type =>
+        Front.Proto.enum_key(project.spec.repository.integration_type, IntegrationType),
       :commit_status => project.spec.repository.status,
       :repo_connected => project.spec.repository.connected,
       :repo_id => project.spec.repository.id,
@@ -932,7 +951,7 @@ defmodule Front.Models.Project do
   defp describe_request(req) do
     {:ok, res} = InternalApi.Projecthub.ProjectService.Stub.describe(channel(), req, options())
 
-    case InternalApi.Projecthub.ResponseMeta.Code.key(res.metadata.status.code) do
+    case Front.Proto.enum_key(res.metadata.status.code, InternalApi.Projecthub.ResponseMeta.Code) do
       :OK -> construct(res.project)
       :NOT_FOUND -> nil
     end

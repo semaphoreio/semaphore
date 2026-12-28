@@ -50,7 +50,7 @@ defmodule Front.Models.RepoProxy do
 
         {:ok, response} = Stub.describe(channel(), request, options(tracing_headers))
 
-        case ResponseStatus.Code.key(response.status.code) do
+        case Front.Proto.enum_key(response.status.code, ResponseStatus.Code) do
           :OK ->
             {:ok, response.hook |> construct() |> encode()}
 
@@ -105,7 +105,7 @@ defmodule Front.Models.RepoProxy do
         {:ok, response} ->
           Utils.log_verbose("Received response from RepoProxy: #{inspect(response)}")
 
-          case ResponseStatus.Code.key(response.status.code) do
+          case Front.Proto.enum_key(response.status.code, ResponseStatus.Code) do
             :OK -> construct(response.hooks)
             _ -> nil
           end
@@ -127,7 +127,7 @@ defmodule Front.Models.RepoProxy do
         {:ok, response} ->
           Utils.log_verbose("Received response from RepoProxy: #{inspect(response)}")
 
-          case ResponseStatus.Code.key(response.status.code) do
+          case Front.Proto.enum_key(response.status.code, ResponseStatus.Code) do
             :OK -> {:ok, %{workflow_id: response.wf_id}}
             _ -> {:error, "Schedule Error"}
           end
@@ -147,7 +147,7 @@ defmodule Front.Models.RepoProxy do
 
   defp construct(proxy) do
     key =
-      InternalApi.RepoProxy.Hook.Type.key(proxy.git_ref_type)
+      Front.Proto.enum_key(proxy.git_ref_type, InternalApi.RepoProxy.Hook.Type)
       |> Atom.to_string()
       |> String.downcase()
 
@@ -258,7 +258,7 @@ defmodule Front.Models.RepoProxy do
       end)
 
       hooks =
-        case ResponseStatus.Code.key(response.status.code) do
+        case Front.Proto.enum_key(response.status.code, ResponseStatus.Code) do
           :OK -> construct(response.hooks)
         end
 

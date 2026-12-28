@@ -252,7 +252,7 @@ defmodule Front.Models.Pipeline do
 
     {:ok, response} = Clients.Pipeline.describe_many(request)
 
-    case ResponseCode.key(response.response_status.code) do
+    case Front.Proto.enum_key(response.response_status.code, ResponseCode) do
       :OK -> construct(response.pipelines)
       :BAD_PARAM -> nil
     end
@@ -322,7 +322,8 @@ defmodule Front.Models.Pipeline do
 
         {:ok, response} = Clients.Pipeline.describe_topology(request)
 
-        case {ResponseCode.key(response.status.code), Enum.empty?(response.blocks)} do
+        case {Front.Proto.enum_key(response.status.code, ResponseCode),
+              Enum.empty?(response.blocks)} do
           {:OK, false} ->
             {:ok, encode(construct_from_topology(response))}
 
@@ -344,7 +345,7 @@ defmodule Front.Models.Pipeline do
 
     {:ok, response} = Clients.Pipeline.terminate(request)
 
-    case ResponseCode.key(response.response_status.code) do
+    case Front.Proto.enum_key(response.response_status.code, ResponseCode) do
       :OK -> :ok
       :BAD_PARAM -> {:error, response.response_status.message}
     end
@@ -359,7 +360,7 @@ defmodule Front.Models.Pipeline do
 
     {:ok, response} = Clients.Pipeline.partial_rebuild(request)
 
-    case ResponseCode.key(response.response_status.code) do
+    case Front.Proto.enum_key(response.response_status.code, ResponseCode) do
       :OK -> {:ok, response.ppl_id}
       :BAD_PARAM -> {:error, response.response_status.message}
       _ -> {:error, "Failed to rebuild pipeline"}
@@ -373,7 +374,7 @@ defmodule Front.Models.Pipeline do
   defp request(request, _tracing_headers) do
     {:ok, response} = Clients.Pipeline.list(request)
 
-    case ResponseCode.key(response.response_status.code) do
+    case Front.Proto.enum_key(response.response_status.code, ResponseCode) do
       :OK -> {:ok, construct(response.pipelines), page(response), next_page(response), request}
       :BAD_PARAM -> {:error, nil, nil, nil, request}
     end
@@ -432,9 +433,10 @@ defmodule Front.Models.Pipeline do
       organization_id: describe_response.pipeline.organization_id,
       name: describe_response.pipeline.name,
       workflow_id: describe_response.pipeline.wf_id,
-      state: PipelineState.key(describe_response.pipeline.state),
-      result: PipelineResult.key(describe_response.pipeline.result),
-      result_reason: PipelineResultReason.key(describe_response.pipeline.result_reason),
+      state: Front.Proto.enum_key(describe_response.pipeline.state, PipelineState),
+      result: Front.Proto.enum_key(describe_response.pipeline.result, PipelineResult),
+      result_reason:
+        Front.Proto.enum_key(describe_response.pipeline.result_reason, PipelineResultReason),
       blocks: construct_blocks(describe_response.blocks),
       project_id: describe_response.pipeline.project_id,
       branch_id: describe_response.pipeline.branch_id,
@@ -492,9 +494,9 @@ defmodule Front.Models.Pipeline do
       organization_id: pipeline.organization_id,
       name: pipeline.name,
       workflow_id: pipeline.wf_id,
-      state: Pipeline.State.key(pipeline.state),
-      result: Pipeline.Result.key(pipeline.result),
-      result_reason: Pipeline.ResultReason.key(pipeline.result_reason),
+      state: Front.Proto.enum_key(pipeline.state, Pipeline.State),
+      result: Front.Proto.enum_key(pipeline.result, Pipeline.Result),
+      result_reason: Front.Proto.enum_key(pipeline.result_reason, Pipeline.ResultReason),
       timeline: %{
         created_at: pipeline.created_at.seconds,
         pending_at: pipeline.pending_at.seconds,
@@ -576,9 +578,9 @@ defmodule Front.Models.Pipeline do
       struct!(__MODULE__,
         id: block.block_id,
         name: block.name,
-        state: BlockState.key(block.state),
-        result: BlockResult.key(block.result),
-        result_reason: BlockResultReason.key(block.result_reason),
+        state: Front.Proto.enum_key(block.state, BlockState),
+        result: Front.Proto.enum_key(block.result, BlockResult),
+        result_reason: Front.Proto.enum_key(block.result_reason, BlockResultReason),
         build_request_id: block.build_req_id,
         skipped?: skipped?(block),
         dependencies: [],

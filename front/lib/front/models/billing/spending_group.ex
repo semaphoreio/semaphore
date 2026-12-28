@@ -45,7 +45,7 @@ defmodule Front.Models.Billing.SpendingGroup do
   @spec status_from_grpc(InternalApi.Billing.SpendingType.t()) :: spending_type()
   defp status_from_grpc(value) do
     value
-    |> InternalApi.Billing.SpendingType.key()
+    |> Front.Proto.enum_key(InternalApi.Billing.SpendingType)
     |> case do
       :SPENDING_TYPE_MACHINE_TIME -> :machine_time
       :SPENDING_TYPE_SEAT -> :seats

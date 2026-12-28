@@ -501,7 +501,7 @@ defmodule FrontWeb.SharedHelpers do
   end
 
   def map_repository_provider_key(key) do
-    InternalApi.User.RepositoryProvider.Type.key(key)
+    Front.Proto.enum_key(key, InternalApi.User.RepositoryProvider.Type)
     |> Atom.to_string()
     |> String.downcase()
   end

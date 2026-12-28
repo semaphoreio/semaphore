@@ -31,7 +31,7 @@ defmodule Front.Models.Billing.Credits do
     @spec type_from_grpc(InternalApi.Billing.CreditType.t()) :: credit_type()
     defp type_from_grpc(value) do
       value
-      |> InternalApi.Billing.CreditType.key()
+      |> Front.Proto.enum_key(InternalApi.Billing.CreditType)
       |> case do
         :CREDIT_TYPE_PREPAID -> :prepaid
         :CREDIT_TYPE_GIFT -> :gift
@@ -69,7 +69,7 @@ defmodule Front.Models.Billing.Credits do
     @spec type_from_grpc(InternalApi.Billing.CreditBalanceType.t()) :: balance_type()
     def type_from_grpc(value) do
       value
-      |> InternalApi.Billing.CreditBalanceType.key()
+      |> Front.Proto.enum_key(InternalApi.Billing.CreditBalanceType)
       |> case do
         :CREDIT_BALANCE_TYPE_CHARGE -> :charge
         :CREDIT_BALANCE_TYPE_DEPOSIT -> :deposit

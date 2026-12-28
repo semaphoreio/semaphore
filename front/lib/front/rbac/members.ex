@@ -165,7 +165,7 @@ defmodule Front.RBAC.Members do
       Enum.map(members, fn member ->
         subject_type =
           member.subject.subject_type
-          |> Type.key()
+          |> Front.Proto.enum_key(Type)
           |> Atom.to_string()
           |> String.downcase()
 

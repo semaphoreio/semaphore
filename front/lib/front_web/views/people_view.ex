@@ -8,7 +8,7 @@ defmodule FrontWeb.PeopleView do
       |> Enum.map(fn collaborator ->
         provider =
           collaborator.repository_provider.type
-          |> InternalApi.User.RepositoryProvider.Type.key()
+          |> Front.Proto.enum_key(InternalApi.User.RepositoryProvider.Type)
           |> Atom.to_string()
           |> String.downcase()
 
@@ -207,7 +207,7 @@ defmodule FrontWeb.PeopleView do
   end
 
   def construct_role_label(role_binding) do
-    binding_source = InternalApi.RBAC.RoleBindingSource.key(role_binding.source)
+    binding_source = Front.Proto.enum_key(role_binding.source, InternalApi.RBAC.RoleBindingSource)
 
     case binding_source do
       source
@@ -313,7 +313,7 @@ defmodule FrontWeb.PeopleView do
       if role_selected? do
         Enum.find(member.subject_role_bindings, &(&1.role.name == role.name))
         |> Map.get(:source)
-        |> InternalApi.RBAC.RoleBindingSource.key()
+        |> Front.Proto.enum_key(InternalApi.RBAC.RoleBindingSource)
       else
         nil
       end

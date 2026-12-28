@@ -36,7 +36,7 @@ defmodule Front.Models.Billing.Seat do
   @spec origin_from_grpc(InternalApi.Usage.SeatOrigin.t()) :: seat_origin()
   def origin_from_grpc(value) do
     value
-    |> InternalApi.Usage.SeatOrigin.key()
+    |> Front.Proto.enum_key(InternalApi.Usage.SeatOrigin)
     |> case do
       :SEAT_ORIGIN_SEMAPHORE -> :semaphore
       :SEAT_ORIGIN_GITHUB -> :github
@@ -49,7 +49,7 @@ defmodule Front.Models.Billing.Seat do
   @spec status_from_grpc(InternalApi.Usage.SeatStatus.t()) :: seat_status()
   def status_from_grpc(value) do
     value
-    |> InternalApi.Usage.SeatStatus.key()
+    |> Front.Proto.enum_key(InternalApi.Usage.SeatStatus)
     |> case do
       :SEAT_TYPE_ACTIVE_MEMBER -> :active_member
       :SEAT_TYPE_NON_ACTIVE_MEMBER -> :non_active_member

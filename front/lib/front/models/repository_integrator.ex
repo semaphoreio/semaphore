@@ -81,8 +81,9 @@ defmodule Front.Models.RepositoryIntegrator do
          ) do
       {:ok, res} ->
         state =
-          InternalApi.RepositoryIntegrator.RefreshRepositoriesResponse.SyncState.key(
-            res.sync_state
+          Front.Proto.enum_key(
+            res.sync_state,
+            InternalApi.RepositoryIntegrator.RefreshRepositoriesResponse.SyncState
           )
 
         {:ok, %{state: state, message: res.message}}

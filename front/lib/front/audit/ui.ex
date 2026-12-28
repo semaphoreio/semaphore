@@ -290,9 +290,9 @@ defmodule Front.Audit.UI do
 
   defp event_to_csv_row(e) do
     [
-      Resource.key(e.resource),
-      Operation.key(e.operation),
-      Medium.key(e.medium),
+      Front.Proto.enum_key(e.resource, Resource),
+      Front.Proto.enum_key(e.operation, Operation),
+      Front.Proto.enum_key(e.medium, Medium),
       e.user_id || "",
       e.username || "",
       e.resource_id || "",

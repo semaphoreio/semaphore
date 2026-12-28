@@ -196,16 +196,19 @@ defmodule Front.Models.Job do
 
   defp state(raw) do
     cond do
-      State.key(raw.state) == :STARTED ->
+      Front.Proto.enum_key(raw.state, State) == :STARTED ->
         "running"
 
-      State.key(raw.state) == :FINISHED and Result.key(raw.result) == :PASSED ->
+      Front.Proto.enum_key(raw.state, State) == :FINISHED and
+          Front.Proto.enum_key(raw.result, Result) == :PASSED ->
         "passed"
 
-      State.key(raw.state) == :FINISHED and Result.key(raw.result) == :FAILED ->
+      Front.Proto.enum_key(raw.state, State) == :FINISHED and
+          Front.Proto.enum_key(raw.result, Result) == :FAILED ->
         "failed"
 
-      State.key(raw.state) == :FINISHED and Result.key(raw.result) == :STOPPED ->
+      Front.Proto.enum_key(raw.state, State) == :FINISHED and
+          Front.Proto.enum_key(raw.result, Result) == :STOPPED ->
         "stopped"
 
       true ->

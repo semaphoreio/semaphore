@@ -127,7 +127,7 @@ defmodule Front.Models.OrganizationContacts do
   defp get_contact_type_from_enum(enum) do
     alias InternalApi.Organization.OrganizationContact.ContactType
 
-    ContactType.key(enum)
+    Front.Proto.enum_key(enum, ContactType)
     |> Atom.to_string()
     |> String.trim_leading("CONTACT_TYPE_")
     |> String.capitalize()

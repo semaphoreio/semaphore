@@ -138,7 +138,7 @@ defmodule Front.Models.Pipeline.Triggerer do
   end
 
   defp detect_scheduled_run_owner(triggerer) do
-    PplTriggeredBy.key(triggerer.ppl_triggered_by)
+    Front.Proto.enum_key(triggerer.ppl_triggered_by, PplTriggeredBy)
     |> case do
       :PROMOTION ->
         {:user, {triggerer.ppl_triggerer_user_id, ""}}
@@ -152,8 +152,8 @@ defmodule Front.Models.Pipeline.Triggerer do
   # # credo:disable-for-next-line Credo.Check.Refactor.CyclomaticComplexity
   defp detect_trigger(pipeline) do
     triggerer = pipeline.triggerer
-    wf_triggered_by = WfTriggeredBy.key(triggerer.wf_triggered_by)
-    ppl_triggered_by = PplTriggeredBy.key(triggerer.ppl_triggered_by)
+    wf_triggered_by = Front.Proto.enum_key(triggerer.wf_triggered_by, WfTriggeredBy)
+    ppl_triggered_by = Front.Proto.enum_key(triggerer.ppl_triggered_by, PplTriggeredBy)
 
     cond do
       ppl_triggered_by == :PARTIAL_RE_RUN ->
@@ -188,7 +188,7 @@ defmodule Front.Models.Pipeline.Triggerer do
   @spec detect_termination(InternalApi.Plumber.Pipeline.t()) :: {boolean(), user()}
   defp detect_termination(pipeline) do
     terminated_by = pipeline.terminated_by
-    pipeline_result = PplResult.key(pipeline.result)
+    pipeline_result = Front.Proto.enum_key(pipeline.result, PplResult)
 
     cond do
       terminated_by == "admin" or terminated_by == "branch deletion" ->

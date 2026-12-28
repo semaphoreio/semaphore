@@ -94,7 +94,7 @@ defmodule Front.RBAC.Role do
   end
 
   defp scope_from_api(%{scope: value}) when is_integer(value),
-    do: scope_from_api(InternalApi.RBAC.Scope.key(value))
+    do: scope_from_api(Front.Proto.enum_key(value, InternalApi.RBAC.Scope))
 
   defp scope_from_api(%{scope: value}) when is_atom(value),
     do: scope_from_api(value)
