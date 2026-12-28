@@ -28,6 +28,17 @@ defmodule Support.FakeServices.Loghub do
     }
   end
 
+  def get_log_events(%{job_id: "3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f"}, _stream) do
+    event =
+      ~s({"event":"cmd_output","timestamp":1739285892,"output":"caf) <> <<0xE9>> <> ~s( ok\\n"})
+
+    %GetLogEventsResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      events: [event],
+      final: true
+    }
+  end
+
   def get_log_events(req, _stream) do
     events =
       File.read!("test/support/loghub/events")
