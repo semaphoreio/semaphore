@@ -27,6 +27,7 @@ RUN mix local.hex --force --if-missing && \
 
 # install mix dependencies
 COPY gofer_client/mix.exs gofer_client/mix.lock ./
+COPY proto/mix.exs proto/mix.lock ../proto/
 RUN mix deps.get --only $MIX_ENV
 RUN mkdir config
 
@@ -34,13 +35,14 @@ RUN mkdir config
 # to ensure any relevant config change will trigger the dependencies
 # to be re-compiled.
 COPY gofer_client/config/config.exs gofer_client/config/${MIX_ENV}.exs config/
+COPY proto/config/config.exs ../proto/config/
 RUN mix deps.compile
 # copy the rest of the config files
 COPY gofer_client/config/ config/
 
 # Compile the release
 COPY gofer_client/lib lib
-COPY proto ../proto
+COPY proto/lib ../proto/lib
 
 FROM base AS dev
 
