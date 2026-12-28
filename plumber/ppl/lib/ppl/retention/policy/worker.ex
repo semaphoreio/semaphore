@@ -107,12 +107,9 @@ defmodule Ppl.Retention.Policy.Worker do
   defp parse_cutoff(%Timestamp{seconds: 0, nanos: 0}), do: {:error, :missing_cutoff}
   defp parse_cutoff(nil), do: {:error, :missing_cutoff}
 
-  defp parse_cutoff(%Timestamp{seconds: seconds, nanos: nanos}) do
-    {:ok, datetime} = DateTime.from_unix(seconds, :second)
-    micros = div(nanos, 1_000)
-    naive = datetime |> DateTime.add(micros, :microsecond) |> DateTime.to_naive()
-    {:ok, naive}
-  end
+  # Whole seconds, the fraction isn't used
+  defp parse_cutoff(%Timestamp{seconds: seconds}),
+    do: {:ok, seconds |> DateTime.from_unix!() |> DateTime.to_naive()}
 
   defp validate_org_id(nil), do: {:error, :missing_org_id}
   defp validate_org_id(""), do: {:error, :missing_org_id}

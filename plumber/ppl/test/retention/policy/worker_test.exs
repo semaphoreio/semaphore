@@ -48,6 +48,17 @@ defmodule Ppl.Retention.Policy.WorkerTest do
       assert get_expires_at(new_pipeline.id) == nil
     end
 
+    test "cutoff is a whole second, its fraction doesn't count" do
+      org_id = UUID.uuid4()
+      before = insert_pipeline(org_id, ~N[2025-06-01 11:59:59.999999])
+      same_second = insert_pipeline(org_id, ~N[2025-06-01 12:00:00.000000])
+
+      Worker.handle_message(encode_event(org_id, ~N[2025-06-01 12:00:00.900000]))
+
+      assert_expires_in_about_15_days(get_expires_at(before.id))
+      assert get_expires_at(same_second.id) == nil
+    end
+
     test "unmarks pipelines when cutoff moves backward" do
       org_id = UUID.uuid4()
       old_expires = ~N[2025-07-01 12:00:00.000000]
