@@ -73,7 +73,12 @@ defmodule Guard.NeighboursTest do
 
       assert Api.Project.destroy_all_projects_by_org_id(@org_id) == :ok
 
-      deleted = for _ <- 1..103, do: assert_receive({:deleted, id}) && id
+      deleted =
+        for _ <- 1..103 do
+          assert_receive {:deleted, id}
+          id
+        end
+
       assert Enum.sort(deleted) == Enum.sort(for n <- 1..103, do: "p#{n}")
       refute_received {:deleted, _}
     end
