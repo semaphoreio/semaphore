@@ -3,6 +3,7 @@ defmodule Ppl.AfterPplTasks.STMHandler.EventPublishing.Test do
 
   alias Test.Helpers
   alias Ppl.Actions
+  alias Ppl.AfterPplTasks.Model.AfterPplTasksQueries
   alias Ppl.Ppls.Model.PplsQueries
   alias InternalApi.Plumber.{ScheduleRequest, PipelineService}
 
@@ -77,7 +78,11 @@ defmodule Ppl.AfterPplTasks.STMHandler.EventPublishing.Test do
     :timer.sleep(1_000)
 
     {:ok, ppl} = PplsQueries.get_by_id(ppl_id)
-    ppl_execution_done_(ppl.state, ppl.result, ppl_id, loopers)
+
+    case AfterPplTasksQueries.get_by_id(ppl_id) do
+      {:ok, %{state: "done"}} -> ppl_execution_done_(ppl.state, ppl.result, ppl_id, loopers)
+      _not_done -> ppl_execution_done?(ppl_id, loopers)
+    end
   end
 
   defp ppl_execution_done_("done", "passed", _ppl_id, loopers) do
