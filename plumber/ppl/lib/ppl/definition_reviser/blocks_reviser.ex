@@ -1,5 +1,4 @@
 defmodule Ppl.DefinitionReviser.BlocksReviser do
-  require Logger
   @moduledoc """
   Module performs necessary transformations on raw block definition.
   """
@@ -235,7 +234,6 @@ defmodule Ppl.DefinitionReviser.BlocksReviser do
     put_in(block_def, ["build", "jobs"], jobs) |> ToTuple.ok()
   end
   defp merge_priorities({:ok, block_def}, _global_job_config), do: {:ok, block_def}
-  defp merge_priorities(error, _global_job_config), do: error
 
   defp merge_job_priority(job = %{"priority" => job_priorities}, global_priorities) do
     Map.put(job, "priority", job_priorities ++ global_priorities)

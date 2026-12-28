@@ -13,7 +13,8 @@ defmodule Ppl.OrgEventsConsumer do
     url: System.get_env("RABBITMQ_URL"),
     exchange: "organization_exchange",
     routing_key: "blocked",
-    service: "plumber"
+    service: "plumber",
+    dead_letter_queue: Application.get_env(:ppl, :dead_letter_queue, true)
 
 
   def handle_message(message)do

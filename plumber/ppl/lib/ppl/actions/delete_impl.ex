@@ -10,7 +10,6 @@ defmodule Ppl.Actions.DeleteImpl do
       {:ok, _dr} ->
         {:ok, "Pipelines from given project are scheduled for deletion."}
       {:error, _e} = error -> error
-      error -> {:error, error}
     end
   end
 end

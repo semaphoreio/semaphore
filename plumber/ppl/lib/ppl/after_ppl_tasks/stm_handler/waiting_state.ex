@@ -33,12 +33,9 @@ defmodule Ppl.AfterPplTasks.STMHandler.WaitingState do
           "done" -> {:ok, fn _, _ -> {:ok, %{state: "pending"}} end}
           _ -> {:ok, fn _, _ -> {:ok, %{state: "waiting"}} end}
         end
-      error -> handle_error(error)
+      e = {:error, _error} -> {:ok, fn _, _ -> e end}
     end
   end
 
   def terminate_request_handler(_after_ppl_task, _), do: {:ok, :continue}
-
-  defp handle_error(e = {:error, _error}), do: {:ok, fn _, _ -> e end}
-  defp handle_error(error), do: {:ok, fn _, _ -> {:error, error} end}
 end

@@ -8,7 +8,7 @@ defmodule Block.Mixfile do
     [
       app: :block,
       version: "0.1.0",
-      elixir: "~> 1.18",
+      elixir: "~> 1.20",
       start_permanent: Mix.env == :prod,
       deps: deps(),
       aliases: aliases()

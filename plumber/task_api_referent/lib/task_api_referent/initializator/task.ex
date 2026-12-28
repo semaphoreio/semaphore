@@ -8,16 +8,9 @@ defmodule TaskApiReferent.Initializator.Task do
 
   # Initialization of whole Task Struct
   def init(params, task_id) do
-    with jobs <- Map.get(params, :jobs),
-         {:ok, jobs_ids} <- Init.Job.init_jobs(jobs),
-         task_state <- form_task_state(params, task_id, jobs_ids)
-    do
-      Service.Task.set(task_id, task_state)
-      {:ok, jobs_ids}
-    else
-      _ ->
-        {:error, "Task initialization failed."}
-    end
+    {:ok, jobs_ids} = params |> Map.get(:jobs) |> Init.Job.init_jobs()
+    Service.Task.set(task_id, form_task_state(params, task_id, jobs_ids))
+    {:ok, jobs_ids}
   end
 
   defp form_task_state(params, task_id, jobs_ids) do

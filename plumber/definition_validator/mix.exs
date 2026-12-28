@@ -8,7 +8,7 @@ defmodule DefinitionValidator.Mixfile do
     [
      app: :definition_validator,
      version: "0.1.0",
-     elixir: "~> 1.18",
+     elixir: "~> 1.20",
      build_embedded: Mix.env == :prod,
      start_permanent: Mix.env == :prod,
      deps: deps(),

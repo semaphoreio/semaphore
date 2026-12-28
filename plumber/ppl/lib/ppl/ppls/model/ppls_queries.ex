@@ -273,9 +273,9 @@ defmodule Ppl.Ppls.Model.PplsQueries do
   be found using only the pipelines table.
   """
   def list_using_pipelines_only(params, page, page_size) do
-    with {:ok, result_page} <- list_using_pipelines_only_(params, page, page_size),
+    with {:ok, result_page = %Scrivener.Page{}} <- list_using_pipelines_only_(params, page, page_size),
          {:ok, pipelines}   <- get_details_for_all(result_page.entries),
-    do: {:ok, %Scrivener.Page{result_page | entries: pipelines}}
+    do: {:ok, %{result_page | entries: pipelines}}
   end
   def list_using_pipelines_only_(params, page, page_size) do
     Ppls
@@ -301,9 +301,9 @@ defmodule Ppl.Ppls.Model.PplsQueries do
   be found using only the pipeline_requests table.
   """
   def list_using_requests_only(params, page, page_size) do
-    with {:ok, result_page} <- list_using_requests_(params, page, page_size),
+    with {:ok, result_page = %Scrivener.Page{}} <- list_using_requests_(params, page, page_size),
           {:ok, pipelines}   <- get_details_for_all(result_page.entries),
-    do: {:ok, %Scrivener.Page{result_page | entries: pipelines}}
+    do: {:ok, %{result_page | entries: pipelines}}
   end
   def list_using_requests_(params, page, page_size) do
     from(PplRequests, as: :pr)

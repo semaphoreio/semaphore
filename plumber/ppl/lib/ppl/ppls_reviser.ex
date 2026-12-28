@@ -21,7 +21,7 @@ defmodule Ppl.PplsReviser do
     with {:ok, ppl}          <- PplsQueries.get_by_id(ppl_req.id),
          {:ok, name}         <- get_name(definition),
          ref_type            <- source_args |> Map.get("git_ref_type", ""),
-         ppl_args            <- make_ppl_args(source_args, ppl_req.request_args),
+         ppl_args            <- Map.merge(ppl_req.request_args, source_args),
          {:ok, fast_failing} <- decide_on_fail_fast(definition, ppl_args, ppl.label, ref_type),
          {:ok, time_limit}   <- get_exec_time_limit(definition),
          {:ok, auto_cancel}  <- set_auto_cancel(definition, ppl_args, ppl.label, ref_type),
@@ -38,11 +38,6 @@ defmodule Ppl.PplsReviser do
 
   defp get_name(definition),
     do: definition |> Map.get("name", "Pipeline") |> ToTuple.ok()
-
-  defp make_ppl_args(src_args, req_args)
-    when is_map(src_args) and is_map(req_args), do: Map.merge(req_args, src_args)
-  defp make_ppl_args(_src_args, req_args) when is_map(req_args), do: req_args
-  defp make_ppl_args(_src_args, _req_args), do: %{}
 
   defp set_queue(ppl, %{"queue" => queue_def}, ppl_args) do
     with {:ok, name, scope, in_parallel?, user_generated?}

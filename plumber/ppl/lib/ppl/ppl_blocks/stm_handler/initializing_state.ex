@@ -34,8 +34,6 @@ defmodule Ppl.PplBlocks.STMHandler.InitializingState do
          scheduling_handler_(ppl_blk)
       {:ok, ff_strategy} ->
          Common.do_fast_failing(ppl_blk, ff_strategy, "initializing")
-      error ->
-         {:ok, fn _, _ -> {:error, %{error_description: "#{inspect error}"}} end}
     end
   end
 

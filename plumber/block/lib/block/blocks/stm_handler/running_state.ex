@@ -93,11 +93,6 @@ defmodule Block.Blocks.STMHandler.RunningState do
   defp determin_state_transition({_, _, _}),
     do: {:ok, fn _, _ -> {:ok, %{state: "running"}} end}
 
-  defp determin_state_transition(error) do
-    error_desc = "Error: #{inspect error}"
-    {:ok, fn _, _ -> {:error, %{error_description: error_desc}} end}
-  end
-
 
   def epilogue_handler({:ok, data = %{user_exit_function: %{state: "done"}}}) do
     Common.notify_ppl_block_when_done(data)

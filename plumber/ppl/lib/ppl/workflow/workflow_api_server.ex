@@ -127,8 +127,6 @@ defmodule Plumber.WorkflowAPI.Server do
       else
         {:error, msg} ->
           respond(DescribeResponse, :FAILED_PRECONDITION, msg)
-        error ->
-          respond(DescribeResponse, :FAILED_PRECONDITION, error)
       end
     end)
   end
@@ -143,8 +141,6 @@ defmodule Plumber.WorkflowAPI.Server do
       else
         {:error, msg} ->
           respond(DescribeManyResponse, :FAILED_PRECONDITION, msg)
-        error ->
-          respond(DescribeManyResponse, :FAILED_PRECONDITION, error)
       end
     end)
   end

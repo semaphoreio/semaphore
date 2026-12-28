@@ -13,8 +13,6 @@ defmodule Ppl.Retention.Deleter.Queries do
   alias Ppl.PplRequests.Model.PplRequestsQueries
   alias Ppl.Retention.Events
 
-  @type record :: {pipeline_id :: String.t(), workflow_id :: String.t(), request_args :: map()}
-
   @doc """
   Deletes up to `limit` expired records and emits deletion events.
 

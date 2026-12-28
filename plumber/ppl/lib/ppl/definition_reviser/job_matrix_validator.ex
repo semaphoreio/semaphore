@@ -86,7 +86,6 @@ defmodule Ppl.DefinitionReviser.JobMatrixValidator do
       case validate_job_matrix(block_name, job_name, matrix_values, job) do
         {:ok, matrix_size} -> {:ok, matrix_size}
         {:error, _} = error -> error
-        nil -> nil
       end
     end
   end

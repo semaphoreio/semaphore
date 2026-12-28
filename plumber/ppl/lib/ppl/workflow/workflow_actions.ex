@@ -137,7 +137,6 @@ defmodule Ppl.WorkflowActions do
     case PplRequestsQueries.get_initial_wf_ppl(wf_id) do
       {:ok, initial_ppl_req} -> {:ok, %{wf_id: wf_id, wf_created_at: initial_ppl_req.inserted_at}}
       e = {:error, _msq} -> e
-      e -> {:error, e}
     end
   end
 end

@@ -22,8 +22,6 @@ defmodule GoferClient.RequestFormatter do
            transformations: %{GitRefType => {__MODULE__, :string_to_enum_atom}})
     else
       {:switch_defined, nil} -> {:ok, :switch_not_defined}
-      er = {:error, _e} -> er
-      error -> {:error, error}
     end
   end
 

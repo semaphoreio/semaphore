@@ -58,17 +58,12 @@ defmodule Block.Blocks.STMHandler.InitializingState do
   defp resolve_fail_fast_setting(build, req_args, src_args) do
     with ref_type         <- Map.get(src_args, "git_ref_type", ""),
          ppl_ff           <- Map.get(req_args, "ppl_fail_fast", "none"),
-         ppl_args         <- make_ppl_args(src_args, req_args),
+         ppl_args         <- Map.merge(req_args, src_args),
          {:ok, fail_fast} <- decide_on_fail_fast(build, ppl_args, ref_type, ppl_ff)
     do
       build |> Map.put("fail_fast", fail_fast) |> ToTuple.ok()
     end
   end
-
-  defp make_ppl_args(src_args, req_args)
-    when is_map(src_args) and is_map(req_args), do: Map.merge(req_args, src_args)
-  defp make_ppl_args(_src_args, req_args) when is_map(req_args), do: req_args
-  defp make_ppl_args(_src_args, _req_args), do: %{}
 
   defp decide_on_fail_fast(%{"fail_fast" => ff_settings}, ppl_args, ref_type, ppl_ff) do
     with {:ok, params}  <- when_params(ppl_args, ppl_args["label"], ref_type),

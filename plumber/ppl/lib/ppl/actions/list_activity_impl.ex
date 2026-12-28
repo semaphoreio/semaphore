@@ -80,7 +80,6 @@ defmodule Ppl.Actions.ListActivityImpl do
       {:ok, result}
     else
       e = {:error, _msg} -> e
-      error -> {:error, error}
     end
   end
 

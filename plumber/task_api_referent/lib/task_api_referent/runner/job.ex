@@ -13,7 +13,7 @@ defmodule TaskApiReferent.Runner.Job do
     |> Enum.map(&(Task.await(&1, 50_000)))
   end
 
-  @doc "Executes Job Setup, Commands and Conclusion. Sets appropriate Job Status."
+  # Executes Job Setup, Commands and Conclusion. Sets appropriate Job Status.
   def execute(job_id) when is_binary(job_id) do
     {:ok, prologue_commands_ids} = Service.Job.get_property(job_id, :prologue_commands)
     {:ok, always_cmd_ids} = Service.Job.get_property(job_id, :always_cmds)
@@ -83,10 +83,10 @@ defmodule TaskApiReferent.Runner.Job do
   defp not_stopped(job_id), do: Service.Job.get_property(job_id, :stopped) == {:ok, false}
 
   defp run_on_pass?(job_id, cmd_ids, env_vars, {:ok, _}), do: conclude(job_id, cmd_ids, env_vars)
-  defp run_on_pass?(job_id, cmd_ids, env_vars, _), do: :skip
+  defp run_on_pass?(_job_id, _cmd_ids, _env_vars, _), do: :skip
 
   defp run_on_fail?(job_id, cmd_ids, env_vars, :error), do: conclude(job_id, cmd_ids, env_vars)
-  defp run_on_fail?(job_id, cmd_ids, env_vars, _), do: :skip
+  defp run_on_fail?(_job_id, _cmd_ids, _env_vars, _), do: :skip
 
 
   # Sets appropriate job status depending on the execution results of all commands.

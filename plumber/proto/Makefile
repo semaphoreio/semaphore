@@ -10,7 +10,7 @@ INTERACTIVE_SESSION=\
           -e HOME=$(HOME_DIR) \
           -e MIX_ENV=test \
           --workdir=$(WORKDIR)/proto \
-          -it elixir:1.18-alpine \
+          -it elixir:1.20-alpine \
 
 INTERNAL_API_BRANCH?=master
 TMP_INTERNAL_REPO_DIR?=/tmp/internal_api

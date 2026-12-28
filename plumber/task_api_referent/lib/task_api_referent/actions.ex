@@ -40,7 +40,6 @@ defmodule TaskApiReferent.Actions do
       Runner.Task.start(params, task_id)
     else
       {:alredy_scheduled, id} -> Service.Task.get_description(id)
-      e -> e
     end
   end
 

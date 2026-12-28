@@ -10,7 +10,8 @@ defmodule Block.Tasks.TaskEventsConsumer do
     url: System.get_env("RABBITMQ_URL"),
     exchange: "task_state_exchange",
     routing_key: "finished",
-    service: "block"
+    service: "block",
+    dead_letter_queue: Application.get_env(:block, :dead_letter_queue, true)
 
 
   alias Block.Tasks.STMHandler.RunningState, as: TaskRunningState

@@ -38,7 +38,6 @@ defmodule Ppl.DeleteRequests.STMHandler.PendingState do
     else
       :wait_for_ppls_termination -> to_state("pending")
       {:error, message} -> to_done("failed", "internal", message)
-      error -> to_done("failed", "internal", error)
     end
   end
 

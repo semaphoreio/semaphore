@@ -27,7 +27,6 @@ defmodule JobMatrix.ParallelismHandler do
       :error -> {:error, {:malformed, "Missing #{inspect field_name} field."}}
     end
   end
-  defp fetch_entity(map, _), do: {:error, {:malformed, "#{inspect map} is not a Map."}}
 
   defp fetch_jobs(build) when is_map(build), do: {:ok, Map.get(build, "jobs", nil)}
   defp fetch_jobs(build), do: {:error, {:malformed, "#{inspect build} is not a Map."}}

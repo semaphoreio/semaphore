@@ -35,7 +35,6 @@ defmodule Ppl.DeleteRequests.STMHandler.QueueDeletingState do
       {:error, {:queue_not_found, _m}} -> to_done("passed")
 
       {:error, message} -> to_done("failed", "internal", message)
-      error -> to_done("failed", "internal", error)
     end
   end
 

@@ -144,8 +144,6 @@ defmodule Ppl.PplBlocks.STMHandler.WaitingState do
         end)
       {:ok, ff_strategy} ->
          Common.do_fast_failing(ppl_blk, ff_strategy, "waiting")
-      error ->
-         {:ok, fn _, _ -> {:error, %{error_description: "#{inspect error}"}} end}
     end
   end
 
@@ -193,7 +191,6 @@ defmodule Ppl.PplBlocks.STMHandler.WaitingState do
   defp make_ppl_args(src_args, req_args)
     when is_map(src_args) and is_map(req_args), do: Map.merge(req_args, src_args)
   defp make_ppl_args(_src_args, req_args) when is_map(req_args), do: req_args
-  defp make_ppl_args(_src_args, _req_args), do: %{}
 
   defp run_block(_ppl_req, _ppl_blk, _block_def, :skip),
     do: {:ok, "done", {"passed", "skipped"}}

@@ -5,7 +5,7 @@ defmodule RepoProxyRef.Application do
 
   use Application
 
-  def start(_type, args) do
+  def start(_type, _args) do
     services = [
       RepoProxyRef.Grpc.Server,
       RepoProxyRef.Grpc.HealthCheck

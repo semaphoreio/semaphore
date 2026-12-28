@@ -13,14 +13,9 @@ defmodule TaskApiReferent.Runner.Task do
 
   @doc "Initializes task data, starts async job runners."
   def start(params, task_id) do
-    with {:ok, jobs_ids} <- Init.Task.init(params, task_id),
-          _resp          <- spawn(__MODULE__, :run, [jobs_ids, task_id])
-    do
-      Service.Task.get_description(task_id)
-    else
-      {:error, message} ->
-        set_status(:error, message, task_id)
-    end
+    {:ok, jobs_ids} = Init.Task.init(params, task_id)
+    spawn(__MODULE__, :run, [jobs_ids, task_id])
+    Service.Task.get_description(task_id)
   end
 
   @doc """
@@ -48,10 +43,5 @@ defmodule TaskApiReferent.Runner.Task do
 
       true -> Service.Task.set_property(task_id, :result, :PASSED)
     end
-  end
-  defp set_status(:error, error_msg, task_id) do
-      Service.Task.set_property(task_id, :state, :FINISHED)
-      Service.Task.set_property(task_id, :result, :FAILED)
-      Service.Task.set_property(task_id, :error_msg, error_msg)
   end
 end

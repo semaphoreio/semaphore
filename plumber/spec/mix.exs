@@ -5,7 +5,7 @@ defmodule Spec.Mixfile do
     [
       app: :spec,
       version: "0.0.1",
-      elixir: "~> 1.18",
+      elixir: "~> 1.20",
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
       deps: deps(),

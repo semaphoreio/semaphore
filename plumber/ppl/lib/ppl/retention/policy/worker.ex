@@ -16,7 +16,8 @@ defmodule Ppl.Retention.Policy.Worker do
     url: System.get_env("RABBITMQ_URL"),
     exchange: "usage_internal_api",
     routing_key: "usage.apply_organization_policy",
-    service: "plumber-retention"
+    service: "plumber-retention",
+    dead_letter_queue: Application.get_env(:ppl, :dead_letter_queue, true)
 
   require Logger
 

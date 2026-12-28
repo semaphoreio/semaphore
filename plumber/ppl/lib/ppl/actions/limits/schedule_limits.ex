@@ -42,7 +42,6 @@ defmodule Ppl.Actions.Limits.ScheduleLimits do
         else
           {:ok}
         end
-      error -> error
     end
   end
 
