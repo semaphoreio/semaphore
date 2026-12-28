@@ -39,30 +39,22 @@ defmodule Block.Mixfile do
     [
       # grpc_mock asks for grpc 0.x, but works with 1.1
       {:grpc, "~> 1.1.0", override: true},
-      {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
+      {:log_tee, git: "https://github.com/renderedtext/log-tee.git", ref: "30c6970"},
       {:uuid, "~> 1.1"},
-      {:credo, "~> 1.4", only: [:dev, :test], runtime: false},
-      {:httpoison, "~> 0.11"},
-      # Pulled in transitively by httpoison; pinned forward to clear the hackney
-      # CVEs (GHSA-9fm9-hp7p-53mf, GHSA-vq52-99r9-h5pw). 1.24 is the first
-      # version patched against both. override needed because httpoison ~> 0.11
-      # requests hackney ~> 1.8.
-      {:hackney, "~> 1.24", override: true},
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:ecto_sql, "~> 3.14.0"},
       {:postgrex, "~> 0.23.1"},
       {:jason, "~> 1.4.5"},
       # util asks for it without a version
       {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:definition_validator, path: "../definition_validator"},
-      {:jsx, "~> 2.9", override: true},
       {:job_matrix, path: "../job_matrix"},
       {:looper, path: "../looper"},
-      {:cloak, "~> 0.5.0"},
-      {:mock, "~> 0.3.0", only: :test},
+      {:mock, "~> 0.3.9", only: :test},
       {:proto, path: "../proto"},
       {:when, github: "renderedtext/when", ref: "78b9669"},
       {:grpc_mock, github: "renderedtext/grpc-mock", ref: "f91407c", only: [:dev, :test]},
-      {:junit_formatter, "~> 3.3", only: [:test]}
+      {:junit_formatter, "~> 3.4", only: [:test]}
     ]
   end
 

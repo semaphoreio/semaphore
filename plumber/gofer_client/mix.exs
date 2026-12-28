@@ -40,14 +40,14 @@ defmodule GoferClient.Mixfile do
   defp deps do
     [
       {:grpc, "~> 1.1.0"},
-      {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
+      {:log_tee, git: "https://github.com/renderedtext/log-tee.git", ref: "30c6970"},
       {:uuid, "~> 1.1"},
-      {:credo, "~> 1.4", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:proto, path: "../proto"},
       {:util, github: "renderedtext/elixir-util", ref: "7104e95"},
       # util asks for it without a version
       {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
-      {:junit_formatter, "~> 3.1", only: [:test]}
+      {:junit_formatter, "~> 3.4", only: [:test]}
     ]
   end
 

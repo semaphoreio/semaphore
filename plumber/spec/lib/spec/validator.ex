@@ -30,10 +30,6 @@ defmodule SemaphoreYamlSpec.Validator do
     schema
     |> ExJsonSchema.Schema.resolve
     |> ExJsonSchema.Validator.validate(config)
-
-    # :jesse.validate_with_schema(schema, config)
-    # :jesse.validate_with_schema(schema, config, [allowed_errors: :infinity])
-    # :jesse.validate_with_schema(schema, config, [allowed_errors: 3])
   end
 
   def parse_yml_file(file) do

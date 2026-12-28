@@ -42,7 +42,7 @@ defmodule Proto.Mixfile do
       {:protobuf, "~> 0.17.1"},
       # Has Google.Rpc.Status and Google.Rpc.Code
       {:googleapis, "~> 0.1.0"},
-      {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
+      {:log_tee, git: "https://github.com/renderedtext/log-tee.git", ref: "30c6970"},
       {:uuid, "~> 1.1"}
     ]
   end

@@ -140,14 +140,6 @@ config :ppl, beholder_dr_threshold_sec: 20
 # Stuck delete_request can be recovered at most n times
 config :ppl, beholder_dr_threshold_count: 5
 
-# Encryption module config
-config :cloak, Cloak.AES.GCM,
-  default: true,
-  tag: "GCM",
-  keys: [
-    %{tag: <<1>>, key: {:system, "USER_CREDS_ENC_KEY_1"}, default: true}
-  ]
-
 # Block configuration
 
 config :block,

@@ -31,22 +31,22 @@ defmodule Looper.Mixfile do
 
   defp deps do
     [
-      {:credo, "~> 1.4", only: [:dev, :test], runtime: false},
-      {:mix_test_watch, "~> 1.1", only: :dev, runtime: false},
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
+      {:mix_test_watch, "~> 1.4", only: :dev, runtime: false},
       {:ecto_sql, "~> 3.14.0"},
       {:postgrex, "~> 0.23.1"},
       {:jason, "~> 1.4.5"},
-      {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
+      {:log_tee, git: "https://github.com/renderedtext/log-tee.git", ref: "30c6970"},
       {:uuid, "~> 1.1"},
       # util asks for it without a version
       {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:util, github: "renderedtext/elixir-util", ref: "7104e95"},
-      {:mock, "~> 0.3.0", only: :test},
+      {:mock, "~> 0.3.9", only: :test},
       # ex-tackle still asks for amqp 3
       {:amqp, "~> 4.1.1", override: true},
       {:amqp_client, "~> 4.2.1"},
       {:tackle, github: "renderedtext/ex-tackle", tag: "v0.4.1"},
-      {:junit_formatter, "~> 3.3", only: [:test]}
+      {:junit_formatter, "~> 3.4", only: [:test]}
     ]
   end
 

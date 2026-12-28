@@ -68,14 +68,6 @@ config :block, block_done_notification_callback: {IO, :inspect}
 config :block, compile_task_done_notification_callback: {IO, :inspect}
 config :block, after_ppl_task_done_notification_callback: {IO, :inspect}
 
-# Encryption module config
-config :cloak, Cloak.AES.GCM,
-  default: true,
-  tag: "GCM",
-  keys: [
-    %{tag: <<1>>, key: {:system, "USER_CREDS_ENC_KEY_1"}, default: true}
-  ]
-
 
 # disable logging of ecto queries
 config :logger, level: :info

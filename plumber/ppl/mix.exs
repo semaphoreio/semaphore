@@ -47,9 +47,9 @@ defmodule Ppl.Mixfile do
     [
       # grpc_mock asks for grpc 0.x, but works with 1.1
       {:grpc, "~> 1.1.0", override: true},
-      {:log_tee, git: "https://github.com/renderedtext/log-tee.git"},
+      {:log_tee, git: "https://github.com/renderedtext/log-tee.git", ref: "30c6970"},
       {:uuid, "~> 1.1"},
-      {:credo, "~> 1.4", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
       {:poison, "~> 3.1"},
       {:httpoison, "~> 0.11"},
       # Pulled in transitively by httpoison; pinned forward to clear the hackney
@@ -57,13 +57,15 @@ defmodule Ppl.Mixfile do
       # version patched against both. override needed because httpoison ~> 0.11
       # requests hackney ~> 1.8.
       {:hackney, "~> 1.24", override: true},
-      {:mix_test_watch, "~> 1.1", only: :dev, runtime: false},
-      {:mock, "~> 0.3.0", only: :test},
+      {:mix_test_watch, "~> 1.4", only: :dev, runtime: false},
+      {:mock, "~> 0.3.9", only: :test},
       {:ecto_sql, "~> 3.14.0"},
       {:postgrex, "~> 0.23.1"},
       {:jason, "~> 1.4.5"},
       {:scrivener_ecto, "~> 3.1"},
-      {:paginator, "~> 1.0"},
+      {:paginator, "~> 1.2.0"},
+      # paginator asks for 1.x, and uses one function that has not changed
+      {:plug_crypto, "~> 2.2.1", override: true},
       {:protobuf, "~> 0.17.1"},
       {:cachex, "~> 3.5"},
       {:definition_validator, path: "../definition_validator"},
@@ -71,7 +73,7 @@ defmodule Ppl.Mixfile do
       {:job_matrix, path: "../job_matrix"},
       {:feature_provider, path: "../../feature_provider"},
       {:env_var_policy, path: "../../env_var_policy"},
-      {:dialyxir, "~> 0.5", only: [:dev], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev], runtime: false},
       # ex-tackle still asks for amqp 3
       {:amqp, "~> 4.1.1", override: true},
       {:amqp_client, "~> 4.2.1"},
@@ -79,17 +81,15 @@ defmodule Ppl.Mixfile do
       # util asks for it without a version
       {:watchman, github: "renderedtext/ex-watchman", ref: "1ff788c", override: true},
       {:looper, path: "../looper"},
-      {:cloak, "~> 0.5.0"},
-      {:vmstats, "~> 2.2"},
+      {:vmstats, "~> 2.4"},
       {:observer_cli, "~> 1.7.1"},
       {:deep_merge, "~> 0.1.1"},
       {:proto, path: "../proto"},
       {:gofer_client, path: "../gofer_client"},
       {:when, github: "renderedtext/when", ref: "78b9669"},
       {:grpc_mock, github: "renderedtext/grpc-mock", ref: "f91407c", only: [:dev, :test]},
-      {:jsx, "~> 2.9", override: true},
-      {:timex, "~> 3.6"},
-      {:junit_formatter, "~> 3.1", only: [:test]}
+      {:timex, "~> 3.7.13"},
+      {:junit_formatter, "~> 3.4", only: [:test]}
     ]
   end
 

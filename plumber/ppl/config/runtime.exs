@@ -8,14 +8,6 @@ config :ppl, Ppl.EctoRepo,
   pool_size: String.to_integer(System.get_env("POSTGRES_DB_POOL_SIZE") || "1"),
   ssl: System.get_env("POSTGRES_DB_SSL") == "true" && [verify: :verify_none]
 
-# Encryption module config
-config :cloak, Cloak.AES.GCM,
-  default: true,
-  tag: "GCM",
-  keys: [
-    %{tag: <<1>>, key: {:system, "USER_CREDS_ENC_KEY_1"}, default: true}
-  ]
-
 config :block, Block.EctoRepo,
   database: System.get_env("BLOCK_POSTGRES_DB_NAME"),
   username: System.get_env("BLOCK_POSTGRES_DB_USER"),
