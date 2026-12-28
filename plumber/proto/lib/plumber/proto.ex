@@ -57,6 +57,24 @@ defmodule Plumber.Proto do
   def to_map!(message, opts) when is_struct(message), do: read(message, "", opts)
   def to_map!(other, _opts), do: raise("Not a valid Proto struct: #{inspect(other)}")
 
+  @doc """
+  Turns a message and all messages in it into maps with text as keys, as they are stored in the
+  database. Unlike in `to_map!/2`, enums stay numbers.
+  """
+  def to_stored_map(message = %module{}) do
+    for {_number, %{name_atom: name}} <- module.__message_props__().field_props, into: %{} do
+      {Atom.to_string(name), message |> Map.get(name) |> to_stored_value()}
+    end
+  end
+
+  @doc """
+  Returns the name for a number of an enum. Raises if there is none.
+  """
+  def enum_name!(enum, number) do
+    name = enum.key(number)
+    if is_atom(name), do: name, else: raise(ArgumentError, "no name for #{number} in #{inspect(enum)}")
+  end
+
   # Maps to messages
 
   defp build(module, values, name, opts) when is_list(values) or is_map(values) or is_nil(values) do
@@ -137,6 +155,10 @@ defmodule Plumber.Proto do
 
   # Messages to maps
 
+  defp to_stored_value(message) when is_struct(message), do: to_stored_map(message)
+  defp to_stored_value(values) when is_list(values), do: Enum.map(values, &to_stored_value/1)
+  defp to_stored_value(value), do: value
+
   defp read(message = %module{}, name, opts) do
     case transformation(module, opts) do
       nil -> read_fields(message, opts)
@@ -166,7 +188,7 @@ defmodule Plumber.Proto do
 
   defp enum_name(enum, name, value, opts) do
     case transformation(enum, opts) do
-      nil -> enum.key(value)
+      nil -> enum_name!(enum, value)
       function -> call(function, name, value)
     end
   end

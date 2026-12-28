@@ -44,7 +44,7 @@ defmodule Ppl.Grpc.Server do
   def schedule(schedule_request, _stream) do
     Metrics.benchmark("Ppl.schedule", __MODULE__,  fn ->
       with  {:ok, false}             <- project_deleted?(schedule_request.project_id),
-            request_map              <- string_keys(schedule_request),
+            request_map              <- Proto.to_stored_map(schedule_request),
             {:ok, schedule_params}   <- Actions.form_schedule_params(request_map),
             {:ok, %{ppl_id: ppl_id}} <- Actions.schedule(schedule_params, true, true)
       do
@@ -139,7 +139,7 @@ defmodule Ppl.Grpc.Server do
 
   def terminate(terminate_request, _stream) do
     Metrics.benchmark("Ppl.terminate", __MODULE__,  fn ->
-      with params            <- terminate_request |> string_keys(),
+      with params            <- terminate_request |> Proto.to_stored_map(),
            {:ok, message}    <- Actions.terminate(params)
       do
         map = %{response_status: %{code: :OK, message: message}}
@@ -398,10 +398,7 @@ defmodule Ppl.Grpc.Server do
   defp copy_wf_no(map, _initil_ppl), do: map
 
   defp transform_env_vars(env_vars) do
-    env_vars
-    |> Enum.map(fn proto_msg ->
-      proto_msg |> Map.from_struct() |> string_keys()
-    end)
+    env_vars |> Enum.map(&Proto.to_stored_map/1)
   end
 
   defp transform_secrets(secret_names) do
@@ -512,8 +509,6 @@ defmodule Ppl.Grpc.Server do
   defp verify_deployment_target_permission(%{request_args: %{"deployment_target_id" => deployment_target_id}}, _user_id) when is_binary(deployment_target_id) and deployment_target_id != "",
    do: {:error, {:deployment_target_permission_denied, "Missing label or git_ref_type"}}
   defp verify_deployment_target_permission(_, _), do: {:ok}
-
-  defp string_keys(map), do: map |> Poison.encode!() |> Poison.decode!()
 
   defp to_str(term) when is_binary(term), do: term
   defp to_str(term), do: ErrorText.format(term)

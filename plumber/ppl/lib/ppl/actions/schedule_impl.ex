@@ -19,6 +19,7 @@ defmodule Ppl.Actions.ScheduleImpl do
   alias InternalApi.Plumber.ScheduleRequest.ServiceType
   alias Ppl.LatestWfs.Model.{LatestWfs, LatestWfsQueries}
   alias Looper.STM.Publisher
+  alias Plumber.Proto
   alias Ppl.Ppls.STMHandler.Common
   alias Util.{ToTuple, Metrics}
 
@@ -68,7 +69,7 @@ defmodule Ppl.Actions.ScheduleImpl do
 
   defp get_service_type_key(value) when is_atom(value), do: {:ok, value}
   defp get_service_type_key(value) do
-    value |> ServiceType.key() |> ToTuple.ok()
+    ServiceType |> Proto.enum_name!(value) |> ToTuple.ok()
   rescue e ->
     {:error, {:invalid_enum_value, value, e}}
   end

@@ -146,5 +146,32 @@ defmodule Plumber.ProtoTest do
     end
   end
 
+  test "to_stored_map has text as keys and numbers for enums, on all levels" do
+    message = Proto.deep_new!(Pipeline, %{state: 3, created_at: %{seconds: 7}, env_vars: [%{name: "A"}]})
+
+    assert %{
+             "state" => 3,
+             "created_at" => %{"seconds" => 7, "nanos" => 0} = timestamp,
+             "done_at" => nil,
+             "env_vars" => [%{"name" => "A", "value" => ""} = env_var],
+             "with_after_task" => false
+           } = Proto.to_stored_map(message)
+
+    assert map_size(timestamp) == 2
+    assert map_size(env_var) == 2
+  end
+
+  test "enum_name! only returns names" do
+    assert Proto.enum_name!(Pipeline.State, 3) == :RUNNING
+    assert_raise_any(fn -> Proto.enum_name!(Pipeline.State, 99) end)
+  end
+
+  defp assert_raise_any(function) do
+    function.()
+    flunk("nothing was raised")
+  rescue
+    error -> assert error.__struct__ in [ArgumentError, FunctionClauseError]
+  end
+
   def upcase(:state, value), do: value |> String.upcase() |> String.to_atom()
 end
