@@ -5,6 +5,8 @@ defmodule Guard.CLIAuth.DeviceRateLimiterTest do
 
   setup do
     DeviceRateLimiter.reset()
+    # A limit that stays reached refuses the entries of the tests that follow.
+    on_exit(&DeviceRateLimiter.reset/0)
     :ok
   end
 
