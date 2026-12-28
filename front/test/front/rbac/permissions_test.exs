@@ -3,6 +3,9 @@ defmodule Front.RBAC.PermissionsTest do
 
   import Mock
 
+  # Other tests rely on the fake service as it was set up at the start.
+  setup do: on_exit(fn -> Support.Stubs.PermissionPatrol.Grpc.init() end)
+
   describe "has? with permission patrol" do
     setup do
       Application.put_env(:front, :use_rbac_api, false)
