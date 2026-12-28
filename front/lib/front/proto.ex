@@ -47,7 +47,7 @@ defmodule Front.Proto do
   defp plain(value, _name, _opts), do: value
 
   defp plain_field(field, value, opts) do
-    case type(field) do
+    case field.type do
       {:enum, enum} ->
         each(field, value, fn value ->
           transform(enum, field.name_atom, value, opts, &enum_key(&1, enum))
@@ -57,10 +57,6 @@ defmodule Front.Proto do
         plain(value, field.name_atom, opts)
     end
   end
-
-  # Generated code has one of two forms for an enum.
-  defp type(%{type: :enum, enum_type: enum}), do: {:enum, enum}
-  defp type(%{type: type}), do: type
 
   @doc """
   Builds the message, and the messages in it, from a map. Keys that are not a field are ignored,
@@ -92,7 +88,7 @@ defmodule Front.Proto do
   end
 
   defp build_field(%{repeated?: true}, nil), do: []
-  defp build_field(field, value), do: each(field, value, &build_value(type(field), &1, field))
+  defp build_field(field, value), do: each(field, value, &build_value(field.type, &1, field))
 
   defp build_value({:enum, _enum}, value, _field) when is_integer(value), do: value
 

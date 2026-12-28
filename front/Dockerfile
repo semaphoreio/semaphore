@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.14.5
-ARG OTP_VERSION=25.3.2.21
-ARG ALPINE_VERSION=3.22.2
+ARG ELIXIR_VERSION=1.18.4
+ARG OTP_VERSION=27.3.4.11
+ARG ALPINE_VERSION=3.22.4
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-alpine-${ALPINE_VERSION}"
 ARG RUNNER_IMAGE="alpine:${ALPINE_VERSION}"
 
@@ -91,10 +91,13 @@ HEALTHCHECK NONE
 
 # install runtime dependencies
 RUN apk update \
-    && apk add --no-cache libstdc++ openssl ncurses-libs \
+    && apk add --no-cache libstdc++ openssl ncurses-libs ca-certificates \
     && apk add --no-cache --upgrade busybox busybox-binsh ssl_client
 
 ENV USER="front"
+
+# The process table is allocated at the start. By default it takes four times as much memory.
+ENV ERL_AFLAGS="+P 262144"
 
 WORKDIR /home/front/app
 

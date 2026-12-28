@@ -66,12 +66,8 @@ defmodule Front.Models.Dashboard do
   end
 
   defp transform_to_maps(widgets) do
-    widgets
-    |> Enum.map(fn widget ->
-      widget
-      |> Map.from_struct()
-      |> Enum.map(fn {key, value} -> {Atom.to_string(key), value} end)
-      |> Enum.into(%{})
+    Enum.map(widgets, fn widget ->
+      %{"name" => widget.name, "type" => widget.type, "filters" => widget.filters}
     end)
   end
 

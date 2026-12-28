@@ -20,7 +20,7 @@ defmodule Support.Factories.Pipeline do
 
   def terminate_response do
     %TerminateResponse{
-      response_status: %ResponseStatus{}
+      response_status: %ResponseStatus{code: ResponseCode.value(:OK)}
     }
   end
 
@@ -216,6 +216,7 @@ defmodule Support.Factories.Pipeline do
         }
       ]
     }
+    |> Front.Grpc.Messages.enums_to_numbers()
   end
 
   def describe_response(ppl) do
@@ -302,6 +303,7 @@ defmodule Support.Factories.Pipeline do
         }
       ]
     }
+    |> Front.Grpc.Messages.enums_to_numbers()
   end
 
   def pipeline(params \\ []) do

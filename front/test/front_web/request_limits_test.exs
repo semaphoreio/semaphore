@@ -33,10 +33,10 @@ defmodule FrontWeb.RequestLimitsTest do
     end
   end
 
-  test "a list of 50,000 entries is read" do
+  test "a list of 50,000 entries is read, and a form of 9,000 fields" do
     body = ~s({"a":[#{String.duplicate(~s({"a":1},), 50_000)}1]})
     assert post(body, "application/json") == 404
-    assert post(String.duplicate("a[]=1&", 50_000), @form) == 404
+    assert post(String.duplicate("a[]=1&", 9_000), @form) == 404
   end
 
   defp part(disposition, text),

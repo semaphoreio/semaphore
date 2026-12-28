@@ -23,6 +23,23 @@ defmodule FrontWeb do
       import Plug.Conn
       import FrontWeb.Router.Helpers
       import FrontWeb.Gettext
+
+      def action(conn, _opts), do: FrontWeb.run_action(__MODULE__, conn)
+    end
+  end
+
+  @doc """
+  An action that refuses the visitor can return nil. Plug doesn't check the result of an action,
+  so this does, for the refusal to stay an error with an error page and a report.
+  """
+  def run_action(controller, conn) do
+    case apply(controller, Phoenix.Controller.action_name(conn), [conn, conn.params]) do
+      %Plug.Conn{} = conn ->
+        conn
+
+      other ->
+        raise "expected action/2 to return a Plug.Conn, all plugs must receive a connection " <>
+                "(conn) and return a connection, got: #{inspect(other)}"
     end
   end
 

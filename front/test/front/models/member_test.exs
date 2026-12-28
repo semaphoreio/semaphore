@@ -36,7 +36,8 @@ defmodule Front.Models.MemberTest do
         provider: %InternalApi.User.RepositoryProvider{
           login: "radwo",
           uid: "184065",
-          type: InternalApi.User.RepositoryProvider.Type.value(:GITHUB)
+          type: InternalApi.User.RepositoryProvider.Type.value(:GITHUB),
+          scope: InternalApi.User.RepositoryProvider.Scope.value(:NONE)
         }
       }
 
@@ -61,7 +62,8 @@ defmodule Front.Models.MemberTest do
         provider: %InternalApi.User.RepositoryProvider{
           login: "generic_user",
           uid: "111111",
-          type: InternalApi.User.RepositoryProvider.Type.value(:GITLAB)
+          type: InternalApi.User.RepositoryProvider.Type.value(:GITLAB),
+          scope: InternalApi.User.RepositoryProvider.Scope.value(:NONE)
         }
       }
 

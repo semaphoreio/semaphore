@@ -118,7 +118,8 @@ defmodule Support.Stubs.User do
       avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
       github_uid: "githubuid",
       github_login: "jane-doe",
-      single_org_user: false
+      single_org_user: false,
+      creation_source: InternalApi.User.User.CreationSource.value(:NOT_SET)
     ]
 
     defaults |> Keyword.merge(params) |> then(&struct(InternalApi.User.User, &1))

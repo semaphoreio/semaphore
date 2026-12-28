@@ -5,12 +5,20 @@
 # is restricted to this project.
 import Config
 
-config :phoenix, :json_library, Poison
+config :phoenix, :json_library, FrontWeb.Json
+
+# From Erlang 27 the library would take another module.
+config :jose, json_module: Jason
 
 # Configures the endpoint
 config :front, FrontWeb.Endpoint,
   url: [host: "localhost"],
-  http: [protocol_options: [max_request_line_length: 8192, max_header_value_length: 8192]],
+  http: [
+    protocol_options: [max_request_line_length: 8192, max_header_value_length: 8192],
+    # The server checks these lengths only when one read doesn't bring the whole line, so the
+    # size of a read decides what is refused.
+    transport_options: [socket_opts: [buffer: 1460]]
+  ],
   secret_key_base: System.get_env("SECRET_KEY_BASE"),
   render_errors: [view: FrontWeb.ErrorView, accepts: ~w(html json)],
   pubsub_server: Front.PubSub
@@ -23,6 +31,12 @@ config :logger, :console,
   metadata: [:user_id]
 
 config :logger, level: (System.get_env("LOG_LEVEL") || "debug") |> String.to_atom()
+
+# By default lines above 500 per second are dropped, without a message.
+config :logger, :default_handler, config: [burst_limit_enable: false]
+
+# A body that is too large raises in the server too, and the sender gets no reason.
+config :plug_cowboy, :log_exceptions_with_status_code, [413..413, 500..599]
 
 config :front,
   default_internal_api_request_timeout: 30_000

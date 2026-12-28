@@ -302,11 +302,7 @@ defmodule FrontWeb.BillingController do
           case error do
             %GRPC.RPCError{status: 9, message: message}
             when is_binary(message) and message != "" ->
-              try do
-                URI.decode(message)
-              rescue
-                ArgumentError -> message
-              end
+              message
 
             _ ->
               "Failed to update addon."

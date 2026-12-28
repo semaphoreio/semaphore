@@ -6,6 +6,7 @@ defmodule Front.Application do
 
   def start(_type, _args) do
     Logger.info("Running application in #{Application.get_env(:front, :environment)} environment")
+    quiet_libraries()
 
     provider = Application.fetch_env!(:front, :feature_provider)
     FeatureProvider.init(provider)
@@ -18,31 +19,50 @@ defmodule Front.Application do
 
     base_children = [
       {Phoenix.PubSub, [name: Front.PubSub, adapter: Phoenix.PubSub.PG2]},
-      FrontWeb.Endpoint,
       {Task.Supervisor, [name: Front.TaskSupervisor]},
       Front.Tracing.Store,
       Front.FeatureProviderInvalidatorWorker
     ]
 
+    # The web server starts last, so it stops first. A request needs all the others.
     children =
       base_children ++
         reactor() ++
         cache() ++
         telemetry() ++
         feature_provider(provider) ++
-        clients()
+        clients() ++
+        [FrontWeb.Endpoint]
 
     opts = [strategy: :one_for_one, name: Front.Supervisor, max_restarts: 1000]
 
-    unless Application.get_env(:front, :environment) in [:dev, :test] do
-      {:ok, _} = Logger.add_backend(Sentry.LoggerBackend)
-    end
+    unless Application.get_env(:front, :environment) in [:dev, :test], do: report_errors()
 
     Enum.each(children, fn c ->
       Logger.info("Starting: #{inspect(c)}")
     end)
 
     Supervisor.start_link(children, opts)
+  end
+
+  # They write lines for each connection and call. A connection that fails is an error of the
+  # call, and logged there.
+  defp quiet_libraries do
+    Logger.put_application_level(:grpc, :info)
+    Logger.put_module_level(GRPC.Client.Adapters.Mint.ConnectionProcess, :none)
+  end
+
+  def report_errors do
+    {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
+    only_errors = {&:logger_filters.level/2, {:stop, :lt, :error}}
+    :ok = :logger.add_handler_filter(LoggerBackends, :only_errors, only_errors)
+  end
+
+  # A release that stops can't send reports any more. Each try fails, and its failure would be
+  # reported too, again and again until the end.
+  def prep_stop(state) do
+    LoggerBackends.remove(Sentry.LoggerBackend)
+    state
   end
 
   def cache do

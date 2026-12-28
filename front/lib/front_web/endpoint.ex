@@ -40,7 +40,11 @@ defmodule FrontWeb.Endpoint do
 
   plug(
     Plug.Parsers,
-    parsers: [{:urlencoded, length: 10_000_000}, :multipart, :json],
+    parsers: [
+      {:urlencoded, length: 10_000_000},
+      {:multipart, length: 8_000_000, file_length: 8_000_000},
+      {:json, length: 8_000_000}
+    ],
     pass: ["*/*"],
     json_decoder: Poison
   )

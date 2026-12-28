@@ -137,6 +137,7 @@ defmodule Front.Models.Deployments do
         secret_data
         |> Map.take(~w(env_vars files)a)
         |> Front.Proto.deep_new!(API.Secret.Data)
+        |> Front.Grpc.Messages.check!()
         |> API.Secret.Data.encode()
 
       with {:ok, {key_id, public_key}} <- get_key(),

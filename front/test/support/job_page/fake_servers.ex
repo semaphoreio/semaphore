@@ -8,7 +8,7 @@ defmodule JobPage.FakeServers do
     ]
 
     spawn(fn ->
-      GRPC.Server.start(services, 50_052)
+      Support.FakeServices.Endpoint.start(services, 50_052)
     end)
 
     {:ok, _} = FunRegistry.start()
@@ -24,7 +24,7 @@ defmodule JobPage.FakeServers do
     ]
 
     # credo:disable-for-next-line
-    GRPC.Server.start(services, 50051)
+    Support.FakeServices.Endpoint.start(services, 50051)
   end
 
   def setup_responses_for_development do

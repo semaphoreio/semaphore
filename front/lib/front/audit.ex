@@ -64,6 +64,7 @@ defmodule Front.Audit do
         timestamp: %Google.Protobuf.Timestamp{seconds: :os.system_time(:seconds)}
       )
       |> then(&struct(InternalApi.Audit.Event, &1))
+      |> Front.Grpc.Messages.check!()
       |> InternalApi.Audit.Event.encode()
 
     push_audit_log(message)

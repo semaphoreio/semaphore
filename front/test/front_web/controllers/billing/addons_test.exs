@@ -116,11 +116,9 @@ defmodule FrontWeb.BillingController.AddonsTest do
              }
     end
 
-    test "decodes the percent-encoded reason billing's gRPC server sends", %{conn: conn} do
+    test "shows the reason billing's gRPC server sends", %{conn: conn} do
       GrpcMock.stub(BillingMock, :update_addon, fn _, _ ->
-        raise GRPC.RPCError,
-          status: 9,
-          message: "Connect%20a%20payment%20method%20to%20manage%20addons"
+        raise GRPC.RPCError, status: 9, message: "Connect a payment method to manage addons"
       end)
 
       conn =

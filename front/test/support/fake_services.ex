@@ -129,7 +129,7 @@ defmodule Support.FakeServices do
       |> Enum.reject(&Enum.member?(excluded_stubs, &1))
 
     spawn(fn ->
-      GRPC.Server.start(services, 50_052)
+      FS.Endpoint.start(services, 50_052)
     end)
 
     {:ok, _} = FunRegistry.start()
@@ -140,7 +140,7 @@ defmodule Support.FakeServices do
     ]
 
     spawn(fn ->
-      GRPC.Server.start(services, 50_051)
+      FS.Endpoint.start(services, 50_051)
     end)
   end
 
