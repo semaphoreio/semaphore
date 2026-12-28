@@ -1,5 +1,4 @@
 defmodule Front.Models.OrganizationTest do
-  require Logger
   use Front.TestCase
 
   alias Front.Models.Organization

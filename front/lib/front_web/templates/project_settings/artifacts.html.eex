@@ -5,7 +5,7 @@
 <h2 class="f3 f2-m mb0">Artifacts</h2>
 <p class="mb3">Control artifact usage on this project</p>
 
-<%# form managed by the ProjectArtifactsSettings javascript application %>
+<%!-- form managed by the ProjectArtifactsSettings javascript application --%>
 
 <%= if @permissions["project.artifacts.view_settings"] do %>
   <%= form_for @conn, project_settings_path(@conn, :update_artifact_settings, @project.name), [

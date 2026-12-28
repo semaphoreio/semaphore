@@ -79,15 +79,19 @@ defmodule Front.Pagination do
   #   => 6, 7, 8, 9, [10]
   #
   def page_range(current_page, page_count, max_link_count: n) when current_page < div(n, 2) + 1 do
-    Range.new(1, min(n, page_count))
+    range(1, min(n, page_count))
   end
 
   def page_range(current_page, page_count, max_link_count: n)
       when page_count - current_page < div(n, 2) + 1 do
-    Range.new(max(1, page_count - n + 1), page_count)
+    range(max(1, page_count - n + 1), page_count)
   end
 
   def page_range(current_page, _page_count, max_link_count: n) do
     Range.new(current_page - div(n, 2), current_page + div(n, 2))
   end
+
+  # Without any pages the range counts down: 1, 0
+  defp range(first, last) when last < first, do: Range.new(first, last, -1)
+  defp range(first, last), do: Range.new(first, last)
 end

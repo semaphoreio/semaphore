@@ -364,37 +364,6 @@ defmodule FrontWeb.DashboardController do
          user_id,
          org_id,
          dashboard,
-         nil,
-         _page,
-         _page_size,
-         from,
-         to
-       ) do
-    Watchman.benchmark("construct_widgets.duration", fn ->
-      widgets
-      |> Enum.map(fn widget -> Widgets.Factory.create(widget) end)
-      |> Enum.map(fn widget ->
-        Widgets.Fetcher.fetch(
-          widget,
-          dashboard,
-          nil,
-          user_id,
-          org_id,
-          nil,
-          nil,
-          from,
-          to
-        )
-      end)
-    end)
-  end
-
-  # credo:disable-for-next-line
-  defp decorate_widgets(
-         widgets,
-         user_id,
-         org_id,
-         dashboard,
          index,
          page,
          page_size,

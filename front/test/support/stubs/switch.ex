@@ -40,9 +40,7 @@ defmodule Support.Stubs.Switch do
   def add_parameter(target_name, params) do
     target = DB.find_by(:targets, :name, target_name)
 
-    target |> Map.merge(%{parameter_env_vars: params})
-
-    DB.update(:targets, target)
+    DB.update(:targets, Map.merge(target, %{parameter_env_vars: params}))
   end
 
   def add_trigger_event(target, params \\ []) do

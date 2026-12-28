@@ -194,7 +194,7 @@ defmodule Support.Stubs.PreFlightChecks do
         |> Map.get(subcontainer, %{})
         |> Map.get(:commands, [])
 
-      if length(commands) < 1,
+      if commands == [],
         do: {:error, "commands should have at least 1 item(s)"}
     end
 

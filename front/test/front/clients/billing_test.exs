@@ -29,7 +29,7 @@ defmodule Front.Clients.BillingTest do
 
       result = Billing.organization_status("12")
 
-      assert result == %{plan: "flat-annual", last_charge_in_dollars: 0.0}
+      assert result == %{plan: "flat-annual", last_charge_in_dollars: 0}
     end
   end
 end

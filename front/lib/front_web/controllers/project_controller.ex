@@ -293,7 +293,7 @@ defmodule FrontWeb.ProjectController do
      "We couldn't find any semaphore files for this workflow. So we are starting with an empty template."}
   end
 
-  defp extract_yamls(files, initial_yaml, _org_id) when length(files) > 0 do
+  defp extract_yamls(files = [_ | _], initial_yaml, _org_id) do
     files =
       files
       |> Enum.map(fn f -> {f.path, f.content} end)

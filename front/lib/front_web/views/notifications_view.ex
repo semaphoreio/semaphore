@@ -9,6 +9,6 @@ defmodule FrontWeb.NotificationsView do
       String.at(message, 0)
       |> String.capitalize()
 
-    capital_char <> String.slice(message, 1..-1)
+    capital_char <> String.slice(message, 1..-1//1)
   end
 end

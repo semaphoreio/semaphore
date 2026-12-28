@@ -131,7 +131,7 @@
     </div>
 
     <div id="users" class="scrollable-div">
-      <%# This div is managed by the add_to_project.js %>
+      <%!-- This div is managed by the add_to_project.js --%>
     </div>
 
     <%= if !Front.ce?() do %>

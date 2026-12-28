@@ -12,6 +12,6 @@
 <%= if @permissions["organization.okta.manage"] do %>
     <%= link "Set Up", to: organization_okta_path(@conn, :form), class: "btn btn-primary"%>
 <% else %>
-    <%# Dummy disabled button %>
+    <%!-- Dummy disabled button --%>
     <button class="btn btn-primary", disabled="true">Set Up</button>
 <% end %>

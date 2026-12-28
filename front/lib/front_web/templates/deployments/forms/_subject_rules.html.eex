@@ -28,14 +28,14 @@
                 <%= label @form, :roles, class: "db b" %>
                 <p class="measure f6 gray">Role you need to have to deploy to this target</p>
                 <%= multiple_select @form, :roles, options(@resources, :roles),
-                    'data-component': "roles-select", class: "form-control w-100 w-50-m" %>
+                    "data-component": "roles-select", class: "form-control w-100 w-50-m" %>
             </div>
 
             <div class="ml1 mv2">
                 <%= label @form, :people, class: "db b" %>
                 <p class="measure f6 gray">Allow individual people to deploy regardless of their role</p>
                 <%= multiple_select @form, :members, options(@resources, :members),
-                    'data-component': "people-select", class: "form-control w-100 w-50-m" %>
+                    "data-component": "people-select", class: "form-control w-100 w-50-m" %>
             </div>
 
             <div class="ml1 mv2">

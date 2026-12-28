@@ -85,7 +85,7 @@ defmodule Front.Models.Pipeline do
           }
         end)
 
-      struct!(__MODULE__, jobs: jobs, present?: length(jobs) > 0)
+      struct!(__MODULE__, jobs: jobs, present?: jobs != [])
     end
   end
 

@@ -1,6 +1,6 @@
 <script nonce="<%= @conn.assigns[:script_src_nonce] %>">
     window.InjectedDataByBackend.Tasks.Target = {
-        reference_type: "<%= @scheduler.reference_type || 'branch' %>",
+        reference_type: "<%= @scheduler.reference_type || "branch" %>",
         reference_name: "<%= @scheduler.reference_name %>",
         pipeline_file: "<%= @scheduler.pipeline_file %>"
     };
@@ -23,14 +23,14 @@
                 <%= radio_button @form, :reference_type, "branch",
                       checked: (@scheduler.reference_type || "branch") == "branch",
                       class: "mr2",
-                      'data-validation-input': "referenceType" %>
+                      "data-validation-input": "referenceType" %>
                 <span class="f6">Branch</span>
             </label>
             <label class="flex items-center">
                 <%= radio_button @form, :reference_type, "tag",
                       checked: @scheduler.reference_type == "tag",
                       class: "mr2",
-                      'data-validation-input': "referenceType" %>
+                      "data-validation-input": "referenceType" %>
                 <span class="f6">Tag</span>
             </label>
         </div>

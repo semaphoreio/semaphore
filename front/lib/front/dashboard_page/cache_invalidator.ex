@@ -102,7 +102,7 @@ defmodule Front.DashboardPage.CacheInvalidator do
       DashboardPage.Model.invalidate_org(organization_id)
     else
       reason ->
-        Logger.warn(
+        Logger.warning(
           "#{@log_prefix} [PIPELINE INVALIDATION SKIPPED] [pipeline_id=#{pipeline_id}] reason=#{inspect(reason)}"
         )
 

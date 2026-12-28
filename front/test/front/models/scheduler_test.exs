@@ -642,7 +642,10 @@ defmodule Front.Models.SchedulerTest do
       }
 
       with_mock Stub,
-        persist: fn _c, request, _o -> send(self(), {:persisted, request}) && {:ok, response} end do
+        persist: fn _c, request, _o ->
+          send(self(), {:persisted, request})
+          {:ok, response}
+        end do
         form_data = Map.put(@form_data, :skip_manual_run_notifications, true)
 
         assert {:ok, _} = Subject.persist(form_data, @context_data)

@@ -13,10 +13,10 @@
 
 <div class="flex items-center">
   <%= radio_button @form, :recurring, "true", checked: @scheduler.recurring,
-      'data-action': "changeRecurring", 'data-element': "recurringInput" %>
+      "data-action": "changeRecurring", "data-element": "recurringInput" %>
   <%= label @form, :recurring_true, "Scheduled", class: "ml2 mr4" %>
   <%= radio_button @form, :recurring, "false", checked: !@scheduler.recurring,
-      'data-action': "changeRecurring", 'data-element': "recurringInput" %>
+      "data-action": "changeRecurring", "data-element": "recurringInput" %>
   <%= label @form, :recurring_false, "Unscheduled", class: "ml2 mr4" %>
 </div>
 <div class="ml2 mv2" data-validation="cronExpression">
@@ -32,7 +32,7 @@
  *  *  *  *  *
   </div>
   <%= text_input @form, :at, name: "at", value: @scheduler.at,
-      'data-validation-input': "cronExpression",
+      "data-validation-input": "cronExpression",
       class: manage_field_class(:schedulers, @validation_errors, :at),
       placeholder: "Enter crontab value…", autocomplete: "off",
       data: [element: "cronInput", action: "changeCronExpression"] %>

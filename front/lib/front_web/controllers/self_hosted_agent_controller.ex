@@ -88,7 +88,7 @@ defmodule FrontWeb.SelfHostedAgentController do
          }
        ) do
     %{
-      name_suffix: String.slice(agent_type.name, 3..-1),
+      name_suffix: String.slice(agent_type.name, 3..-1//1),
       agent_name_assignment_origin: :ASSIGNMENT_ORIGIN_AGENT,
       aws_account: "",
       aws_role_patterns: "",
@@ -107,7 +107,7 @@ defmodule FrontWeb.SelfHostedAgentController do
          }
        ) do
     %{
-      name_suffix: String.slice(agent_type.name, 3..-1),
+      name_suffix: String.slice(agent_type.name, 3..-1//1),
       agent_name_assignment_origin: :ASSIGNMENT_ORIGIN_AWS_STS,
       aws_account: aws.account_id,
       aws_role_patterns: aws.role_name_patterns,

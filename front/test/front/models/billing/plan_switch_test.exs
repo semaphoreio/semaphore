@@ -97,7 +97,7 @@ defmodule Front.Models.Billing.PlanSwitchTest do
 
   defp stub_user_count(count) do
     members =
-      for _ <- 1..count do
+      for _ <- 1..count//1 do
         %InternalApi.RBAC.ListMembersResponse.Member{subject: %InternalApi.RBAC.Subject{}}
       end
 
@@ -110,7 +110,7 @@ defmodule Front.Models.Billing.PlanSwitchTest do
 
   def stub_agent_count(count) do
     agents =
-      for _ <- 1..count do
+      for _ <- 1..count//1 do
         %InternalApi.SelfHosted.Agent{}
       end
 

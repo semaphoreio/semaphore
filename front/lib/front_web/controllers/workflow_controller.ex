@@ -231,7 +231,7 @@ defmodule FrontWeb.WorkflowController do
      "We couldn't find any semaphore files for this workflow. So we are starting with an empty template."}
   end
 
-  defp extract_yamls(files, initial_yaml, _org_id) when length(files) > 0 do
+  defp extract_yamls(files = [_ | _], initial_yaml, _org_id) do
     files =
       files
       |> Enum.map(fn f -> {f.path, f.content} end)
@@ -249,11 +249,11 @@ defmodule FrontWeb.WorkflowController do
         {:error, workflow_files_error_message(error, hook)}
 
       {:ok, {:error, reason}} ->
-        Logger.warn("[workflow.edit] Unable to start fetching job: #{inspect(reason)}")
+        Logger.warning("[workflow.edit] Unable to start fetching job: #{inspect(reason)}")
         {:error, workflow_files_error_message(reason, hook)}
 
       {:exit, reason} ->
-        Logger.warn("[workflow.edit] Fetching job crashed: #{inspect(reason)}")
+        Logger.warning("[workflow.edit] Fetching job crashed: #{inspect(reason)}")
         {:error, workflow_files_error_message(reason, hook)}
     end
   end
@@ -268,11 +268,11 @@ defmodule FrontWeb.WorkflowController do
         {:error, workflow_files_error_message(error, hook)}
 
       {:ok, {:error, reason}} ->
-        Logger.warn("[workflow.edit] Unable to load workflow files: #{inspect(reason)}")
+        Logger.warning("[workflow.edit] Unable to load workflow files: #{inspect(reason)}")
         {:error, workflow_files_error_message(reason, hook)}
 
       {:exit, reason} ->
-        Logger.warn("[workflow.edit] Fetching workflow files crashed: #{inspect(reason)}")
+        Logger.warning("[workflow.edit] Fetching workflow files crashed: #{inspect(reason)}")
         {:error, workflow_files_error_message(reason, hook)}
     end
   end

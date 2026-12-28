@@ -538,7 +538,7 @@ defmodule Support.Stubs.Billing do
             end)
 
           items =
-            if length(group_items) > 0 do
+            if group_items != [] do
               rand_prices = RandomSum.generate(length(group_items), rand)
 
               Enum.zip(group_items, rand_prices)

@@ -151,7 +151,7 @@ defmodule Front.ProjectPage.CacheInvalidator do
 
     case Models.Project.find_by_id(pipeline.project_id) do
       nil ->
-        Logger.warn(
+        Logger.warning(
           "#{@log_prefix} [PIPELINE INVALIDATION SKIPPED] [pipeline_id=#{pipeline_id}] project not found"
         )
 

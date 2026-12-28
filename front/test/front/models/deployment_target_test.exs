@@ -1006,10 +1006,6 @@ defmodule Front.Models.DeploymentTargetTest do
   defp md5_checksum(value),
     do: value |> :erlang.md5() |> Base.encode16(case: :lower)
 
-  defp changeset_for(structure = %{__struct__: module}, params) when is_struct(structure) do
-    module.changeset(structure, params)
-  end
-
   defp changeset_for(module, params) when is_atom(module) do
     module.changeset(struct(module), params)
   end

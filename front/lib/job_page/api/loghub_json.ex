@@ -4,7 +4,7 @@ defmodule JobPage.Api.LoghubJSON do
 
   def fetch(_job_id, starting_line) do
     {:ok, str} = File.read("test/support/raw_logs.json")
-    events = Jason.decode!(str) |> Map.fetch!("events") |> Enum.slice(starting_line..-1)
+    events = Jason.decode!(str) |> Map.fetch!("events") |> Enum.slice(starting_line..-1//1)
 
     last_event = Enum.count(events) + starting_line
 

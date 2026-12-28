@@ -104,7 +104,7 @@
       </div>
 
       <div id="group-users" class="scrollable-div">
-        <%# This div is managed by the add_to_project.js %>
+        <%!-- This div is managed by the add_to_project.js --%>
       </div>
     </div>
 

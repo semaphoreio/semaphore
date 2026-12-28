@@ -60,5 +60,10 @@ defmodule Front.PaginationTest do
       assert Pagination.page_range(3, 3, max_link_count: 5) == 1..3
       assert Pagination.page_range(30, 30, max_link_count: 5) == 26..30
     end
+
+    test "without any pages the range counts down" do
+      assert Enum.to_list(Pagination.page_range(1, 0, max_link_count: 5)) == [1, 0]
+      assert Enum.to_list(Pagination.page_range(4, 0, max_link_count: 5)) == [1, 0]
+    end
   end
 end

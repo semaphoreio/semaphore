@@ -642,10 +642,8 @@ defmodule Front.ActivityMonitor.Repo do
     |> ok_err_tuple()
   end
 
-  defp get_users(list, tracing_headers) when is_list(list) and length(list) > 0,
-    do: User.find_many(list, tracing_headers)
-
-  defp get_users(_, _), do: []
+  defp get_users([], _tracing_headers), do: []
+  defp get_users(list, tracing_headers), do: User.find_many(list, tracing_headers)
 
   defp ok_err_tuple(nil), do: {:error, nil}
   defp ok_err_tuple(list), do: {:ok, list}
