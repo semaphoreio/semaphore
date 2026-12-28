@@ -8,6 +8,7 @@ defmodule Ppl.DefinitionReviser.WhenValidator do
   """
 
   alias Block.Conditions
+  alias DefinitionValidator.ErrorText
   alias Util.ToTuple
 
   @default_params %{
@@ -89,6 +90,6 @@ defmodule Ppl.DefinitionReviser.WhenValidator do
     Conditions.evaluate(when_expr, params, dry_run: true)
   rescue
     e in Regex.CompileError -> {:error, "Invalid regular expression: #{Exception.message(e)}."}
-    e -> {:error, "Invalid expression: #{Exception.message(e)}."}
+    e -> {:error, "Invalid expression: #{ErrorText.message(e)}."}
   end
 end

@@ -5,6 +5,7 @@ defmodule Ppl.Grpc.Server do
 
   alias Ppl.Actions
   alias Ppl.Actions.ListActivityImpl
+  alias DefinitionValidator.ErrorText
   alias Plumber.Proto
   alias Util.{Metrics, ToTuple}
   alias Ppl.Ppls.Model.PplsQueries
@@ -365,12 +366,12 @@ defmodule Ppl.Grpc.Server do
         {:error, {:BAD_PARAM, msg}} ->
           raise GRPC.RPCError,
             status: GRPC.Status.invalid_argument(),
-            message: "Listing requesters failed with: #{inspect(msg)}"
+            message: "Listing requesters failed with: #{ErrorText.format(msg)}"
 
         {:error, error} ->
           raise GRPC.RPCError,
             status: GRPC.Status.internal(),
-            message: "Listing requesters failed with: #{inspect(error)}"
+            message: "Listing requesters failed with: #{ErrorText.format(error)}"
       end
     end)
   end
@@ -429,15 +430,15 @@ defmodule Ppl.Grpc.Server do
         {:error, {:project_deleted, project_id}} ->
           responed_refused(PartialRebuildResponse, "Project with id #{project_id} was deleted.")
         {:error, {:deployment_target_permission_denied, reason}} ->
-          rebuild_error_resp("Access to deployment target denied: #{inspect reason}")
+          rebuild_error_resp("Access to deployment target denied: #{ErrorText.format(reason)}")
         {:error, message} ->
-          rebuild_error_resp("#{inspect message}")
+          rebuild_error_resp("#{ErrorText.format(message)}")
         {"done", "passed"} ->
           rebuild_error_resp("Pipelines which passed can not be partial rebuilt.")
         {state, _result} when is_binary(state) ->
           rebuild_error_resp("Only pipelines which are in done state can be partial rebuilt.")
         error ->
-          rebuild_error_resp("#{inspect error}")
+          rebuild_error_resp("#{ErrorText.format(error)}")
       end
     end)
   end
@@ -515,5 +516,5 @@ defmodule Ppl.Grpc.Server do
   defp string_keys(map), do: map |> Poison.encode!() |> Poison.decode!()
 
   defp to_str(term) when is_binary(term), do: term
-  defp to_str(term), do: inspect(term)
+  defp to_str(term), do: ErrorText.format(term)
 end

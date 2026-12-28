@@ -23,6 +23,7 @@ defmodule Block.Blocks.STMHandler.InitializingState do
   alias Block.BlockSubppls.Model.BlockSubpplsQueries
   alias Block.CommandsFileReader.DefinitionRefiner
   alias Block.Conditions
+  alias DefinitionValidator.ErrorText
   alias Block.Blocks.STMHandler.Common
   alias Ecto.Multi
   alias Block.Ctx
@@ -130,7 +131,7 @@ defmodule Block.Blocks.STMHandler.InitializingState do
   defp ff_do_cancel?(_ff_setting, _params), do: {:ok, false}
 
   defp handle_refinement({:error, {:malformed, msg}}) do
-    error_desc = "Error: #{inspect msg}"
+    error_desc = "Error: #{ErrorText.format(msg)}"
     {:ok, fn _, _ -> {:ok, %{error_description: error_desc, state: "done",
                           result: "failed", result_reason: "malformed"}} end}
   end

@@ -14,6 +14,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
   alias Ppl.PplSubInits.STMHandler.Compilation
   alias Ppl.DefinitionReviser.ReservedEnvVarsValidator
   alias Ppl.TaskClient
+  alias DefinitionValidator.ErrorText
   alias Block.CodeRepo
   alias Ppl.EctoRepo, as: Repo
 
@@ -149,7 +150,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
   end
 
   defp handle_error({:error, {:malformed, msg}}) do
-    desc = "Error: #{inspect(msg)}"
+    desc = "Error: #{ErrorText.format(msg)}"
     {:ok, fn _, _ ->
       {:ok, %{state: "done", error_description: desc, result: "failed", result_reason: "malformed"}}
     end}

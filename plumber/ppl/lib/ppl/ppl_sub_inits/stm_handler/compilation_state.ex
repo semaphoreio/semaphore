@@ -8,6 +8,7 @@ defmodule Ppl.PplSubInits.STMHandler.CompilationState do
 
   alias Ppl.PplSubInits.STMHandler.Compilation.{AtifactsClient}
   alias Ppl.TaskClient
+  alias DefinitionValidator.ErrorText
   alias Ppl.PplRequests.Model.PplRequestsQueries
   alias Ppl.PplOrigins.Model.PplOriginsQueries
   alias Ppl.PplSubInits.Model.PplSubInits
@@ -124,7 +125,7 @@ defmodule Ppl.PplSubInits.STMHandler.CompilationState do
   end
 
   defp handle_error({:error, {:malformed, msg}}) do
-    desc = "Error: #{inspect(msg)}"
+    desc = "Error: #{ErrorText.format(msg)}"
     {:ok, fn _, _ ->
       {:ok, %{state: "done", error_description: desc, result: "failed", result_reason: "malformed"}}
     end}

@@ -38,7 +38,7 @@ defmodule SemaphoreYamlSpec.Validator do
 
   def parse_yml_file(file) do
     try do
-      {:ok, YamlElixir.read_from_file(file)}
+      {:ok, SemaphoreYamlSpec.YamlReader.read_file(file)}
     rescue error ->
       {:error, {file, error}}
     catch a, b ->

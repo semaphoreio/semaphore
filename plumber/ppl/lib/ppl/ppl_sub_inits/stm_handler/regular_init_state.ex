@@ -8,6 +8,7 @@ defmodule Ppl.PplSubInits.STMHandler.RegularInitState do
 
   import Ecto.Query
 
+  alias DefinitionValidator.ErrorText
   alias Ppl.PplRequests.Model.PplRequestsQueries
   alias Ppl.PplOrigins.Model.PplOriginsQueries
   alias Ppl.PplSubInits.Model.PplSubInits
@@ -171,7 +172,7 @@ defmodule Ppl.PplSubInits.STMHandler.RegularInitState do
   end
 
   defp handle_validate({:error, {:malformed, msg}}) do
-    desc = "Error: #{inspect(msg)}"
+    desc = "Error: #{ErrorText.format(msg)}"
     {:ok, fn _, _ ->
       {:ok, %{state: "done", error_description: desc, result: "failed", result_reason: "malformed"}}
     end}

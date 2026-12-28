@@ -4,6 +4,7 @@ defmodule DefinitionValidator.YamlMapValidator.Impl do
   """
 
   alias DefinitionValidator.YamlMapValidator.Server
+  alias SemaphoreYamlSpec.YamlReader
 
   def validate(ppl_def, schemas, from) do
     case get_config_version(ppl_def) do
@@ -39,7 +40,7 @@ defmodule DefinitionValidator.YamlMapValidator.Impl do
   defp json_schema_dir, do: :code.priv_dir(:spec)
 
   defp parse_yml_file({:ok, file_name}) do
-    {:ok, YamlElixir.read_from_file(file_name)}
+    {:ok, YamlReader.read_file(file_name)}
   rescue error ->
     {:error, {:malformed, {file_name, error}}}
   catch a, b ->

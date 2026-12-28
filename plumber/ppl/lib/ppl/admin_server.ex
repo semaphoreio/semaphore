@@ -8,6 +8,7 @@ defmodule Ppl.Admin.Server do
   alias InternalApi.Plumber.{GetYamlResponse, TerminateAllResponse, ResponseStatus}
   alias InternalApi.Plumber.ResponseStatus.ResponseCode
   alias InternalApi.Plumber.TerminateAllRequest.Reason
+  alias DefinitionValidator.ErrorText
   alias Plumber.Proto
   alias Util.ToTuple
 
@@ -62,5 +63,5 @@ defmodule Ppl.Admin.Server do
     do: Proto.new(ResponseStatus, code: ResponseCode.value(:BAD_PARAM), message: to_str(message))
 
   defp to_str(term) when is_binary(term), do: term
-  defp to_str(term), do: inspect(term)
+  defp to_str(term), do: ErrorText.format(term)
 end

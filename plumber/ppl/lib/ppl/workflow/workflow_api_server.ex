@@ -8,6 +8,7 @@ defmodule Plumber.WorkflowAPI.Server do
   alias Ppl.Actions
   alias Ppl.{WorkflowActions, WorkflowQueries}
   alias Plumber.Proto
+  alias DefinitionValidator.ErrorText
   alias Util.{Metrics, ToTuple}
   alias Ppl.Ppls.Model.PplsQueries
   alias Ppl.PplRequests.Model.PplRequestsQueries
@@ -499,7 +500,7 @@ defmodule Plumber.WorkflowAPI.Server do
   defp id_present?(%{organization_id: id}, "organization_id")
     when is_binary(id) and id != "", do: {:ok, id}
   defp id_present?(request, id_name),
-    do: {:error, "Missing or invalid value of '#{id_name}' param in '#{inspect request}'.'"}
+    do: {:error, "Missing or invalid value of '#{id_name}' param in '#{ErrorText.format(request)}'.'"}
 
   defp project_deleted?(project_id) do
     case DeleteRequestsQueries.project_deletion_requested?(project_id) do
@@ -515,5 +516,5 @@ defmodule Plumber.WorkflowAPI.Server do
   end
 
   defp to_str(term) when is_binary(term), do: term
-  defp to_str(term), do: inspect(term)
+  defp to_str(term), do: ErrorText.format(term)
 end
