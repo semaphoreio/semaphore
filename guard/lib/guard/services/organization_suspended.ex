@@ -11,7 +11,7 @@ defmodule Guard.Services.OrganizationSuspended do
 
   def handle_message(message) do
     Watchman.benchmark("organization_suspened.duration", fn ->
-      event = InternalApi.Organization.OrganizationBlocked.decode(message)
+      event = Guard.Grpc.Messages.decode(message, InternalApi.Organization.OrganizationBlocked)
 
       Logger.info("[OrganizationSuspended] Processing: #{event.org_id}")
 

@@ -608,7 +608,7 @@ defmodule Guard.FrontRepo.RepoHostAccount do
   def update_profile(%__MODULE__{} = rha, attrs) when is_map(attrs) do
     rha
     |> Ecto.Changeset.cast(attrs, [:login, :name])
-    |> then(&Ecto.Changeset.validate_required(&1, Map.keys(&1.changes)))
+    |> then(&Ecto.Changeset.validate_required(&1, Enum.sort(Map.keys(&1.changes))))
     |> maybe_lock_on_updated_at()
     |> FrontRepo.update()
   rescue
@@ -1081,7 +1081,7 @@ defmodule Guard.FrontRepo.RepoHostAccount do
     # The full @required_on_write list is checked at create/reset time; on a
     # partial update (e.g., flipping :revoked) we must not refuse the write
     # because an *untouched* legacy field happens to be nil.
-    required_now = Map.keys(data) |> Enum.filter(&(&1 in @required_on_write))
+    required_now = data |> Map.keys() |> Enum.sort() |> Enum.filter(&(&1 in @required_on_write))
 
     changeset =
       account

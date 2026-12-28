@@ -1,5 +1,7 @@
 defmodule Guard.GrpcServers.Server do
-  use GRPC.Server, service: InternalApi.Guard.Guard.Service
+  use GRPC.Server,
+    service: InternalApi.Guard.Guard.Service,
+    codecs: [Guard.Grpc.Messages]
 
   import Guard.Utils, only: [grpc_error!: 2]
 
@@ -9,10 +11,10 @@ defmodule Guard.GrpcServers.Server do
     Watchman.benchmark("create_member", fn ->
       with {:ok, user, password} <- fetch_or_create_user(req.email, req.name, req.inviter_id),
            {:ok, message} <- assign_member_role(user.id, req.org_id) do
-        InternalApi.Guard.CreateMemberResponse.new(
+        %InternalApi.Guard.CreateMemberResponse{
           password: password,
           msg: message
-        )
+        }
       else
         {:error, error_msg} ->
           grpc_error!(:failed_precondition, error_msg)
@@ -51,10 +53,10 @@ defmodule Guard.GrpcServers.Server do
                  password_data: [password: password]
                ) do
             {:ok, _} ->
-              InternalApi.Guard.ResetPasswordResponse.new(
+              %InternalApi.Guard.ResetPasswordResponse{
                 password: password,
                 msg: "Password reset successfully"
-              )
+              }
 
             {:error, error} ->
               Logger.error(
@@ -79,10 +81,10 @@ defmodule Guard.GrpcServers.Server do
       Guard.User.Actions.change_email(req.user_id, req.email)
       |> case do
         {:ok, email} ->
-          InternalApi.Guard.ChangeEmailResponse.new(
+          %InternalApi.Guard.ChangeEmailResponse{
             email: email,
             msg: "Email changed successfully"
-          )
+          }
 
         {:error, error} ->
           Logger.error(
@@ -110,16 +112,17 @@ defmodule Guard.GrpcServers.Server do
            {:ok, invitations} <- Guard.Avatar.inject_avatar(invitations) do
         invitations =
           Enum.map(invitations, fn invitation ->
-            InternalApi.Guard.Invitation.new(
+            %InternalApi.Guard.Invitation{
               id: invitation.id,
               display_name: invitation.display_name,
               avatar_url: invitation.avatar_url,
-              invited_at:
-                Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(invitation.invited_at))
-            )
+              invited_at: %Google.Protobuf.Timestamp{
+                seconds: DateTime.to_unix(invitation.invited_at)
+              }
+            }
           end)
 
-        InternalApi.Guard.InvitationsResponse.new(invitations: invitations)
+        %InternalApi.Guard.InvitationsResponse{invitations: invitations}
       end
     end)
   end
@@ -133,19 +136,18 @@ defmodule Guard.GrpcServers.Server do
            {:ok, collaborators} <- Guard.Avatar.inject_avatar(collaborators) do
         collaborators =
           Enum.map(collaborators, fn collaborator ->
-            InternalApi.Guard.RepositoryCollaborator.new(
+            %InternalApi.Guard.RepositoryCollaborator{
               display_name: collaborator.display_name,
               avatar_url: collaborator.avatar_url,
-              repository_provider:
-                InternalApi.User.RepositoryProvider.new(
-                  type: map_repository_provider_type(collaborator.provider),
-                  login: collaborator.login,
-                  uid: collaborator.uid
-                )
-            )
+              repository_provider: %InternalApi.User.RepositoryProvider{
+                type: map_repository_provider_type(collaborator.provider),
+                login: collaborator.login,
+                uid: collaborator.uid
+              }
+            }
           end)
 
-        InternalApi.Guard.RepositoryCollaboratorsResponse.new(collaborators: collaborators)
+        %InternalApi.Guard.RepositoryCollaboratorsResponse{collaborators: collaborators}
       end
     end)
   end
@@ -167,18 +169,17 @@ defmodule Guard.GrpcServers.Server do
         invitees =
           members
           |> Enum.map(fn member ->
-            InternalApi.Guard.Invitee.new(
+            %InternalApi.Guard.Invitee{
               email: member.invite_email || "",
-              provider:
-                InternalApi.User.RepositoryProvider.new(
-                  type: map_repository_provider_type(member.repo_host),
-                  login: member.github_username,
-                  uid: member.github_uid
-                )
-            )
+              provider: %InternalApi.User.RepositoryProvider{
+                type: map_repository_provider_type(member.repo_host),
+                login: member.github_username,
+                uid: member.github_uid
+              }
+            }
           end)
 
-        InternalApi.Guard.InviteCollaboratorsResponse.new(invitees: invitees)
+        %InternalApi.Guard.InviteCollaboratorsResponse{invitees: invitees}
       else
         {:error, error_msg} ->
           raise(GRPC.RPCError,

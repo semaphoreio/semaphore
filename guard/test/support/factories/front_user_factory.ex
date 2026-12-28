@@ -22,10 +22,10 @@ defmodule Support.Factories.FrontUser do
   defp get_id(org_id), do: org_id
 
   defp get_email(nil),
-    do: for(_ <- 1..10, into: "", do: <<Enum.random('abcdefghijk')>>) <> "@example.com"
+    do: for(_ <- 1..10, into: "", do: <<Enum.random(~c"abcdefghijk")>>) <> "@example.com"
 
   defp get_email(email), do: email
 
-  defp get_name(nil), do: for(_ <- 1..10, into: "", do: <<Enum.random('abcdefghijk')>>)
+  defp get_name(nil), do: for(_ <- 1..10, into: "", do: <<Enum.random(~c"abcdefghijk")>>)
   defp get_name(name), do: name
 end

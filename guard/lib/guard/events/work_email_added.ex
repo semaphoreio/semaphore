@@ -4,15 +4,16 @@ defmodule Guard.Events.WorkEmailAdded do
   @spec publish(String.t(), String.t(), String.t()) :: :ok
   def publish(user, old_email, exchange_name) do
     event =
-      InternalApi.User.WorkEmailAdded.new(
+      %InternalApi.User.WorkEmailAdded{
         user_id: user.id,
-        timestamp:
-          Google.Protobuf.Timestamp.new(seconds: DateTime.utc_now() |> DateTime.to_unix(:second)),
+        timestamp: %Google.Protobuf.Timestamp{
+          seconds: DateTime.utc_now() |> DateTime.to_unix(:second)
+        },
         old_email: old_email,
         new_email: user.email
-      )
+      }
 
-    message = InternalApi.User.WorkEmailAdded.encode(event)
+    message = Guard.Grpc.Messages.to_binary(event)
     {:ok, channel} = AMQP.Application.get_channel(:user)
 
     Tackle.Exchange.create(channel, exchange_name)

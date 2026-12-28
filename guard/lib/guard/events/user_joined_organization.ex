@@ -13,13 +13,13 @@ defmodule Guard.Events.UserJoinedOrganization do
 
   def publish(user_id, org_id, join_time \\ DateTime.utc_now()) do
     event =
-      InternalApi.User.UserJoinedOrganization.new(
+      %InternalApi.User.UserJoinedOrganization{
         user_id: user_id,
         org_id: org_id,
-        timestamp: Google.Protobuf.Timestamp.new(seconds: join_time |> DateTime.to_unix(:second))
-      )
+        timestamp: %Google.Protobuf.Timestamp{seconds: join_time |> DateTime.to_unix(:second)}
+      }
 
-    message = InternalApi.User.UserJoinedOrganization.encode(event)
+    message = Guard.Grpc.Messages.to_binary(event)
 
     exchange_name = "user_exchange"
     routing_key = "user_joined_organization"

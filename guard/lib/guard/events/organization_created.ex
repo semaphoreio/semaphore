@@ -6,13 +6,14 @@ defmodule Guard.Events.OrganizationCreated do
   @spec publish(String.t()) :: :ok
   def publish(organization_id) do
     event =
-      InternalApi.Organization.OrganizationCreated.new(
+      %InternalApi.Organization.OrganizationCreated{
         org_id: organization_id,
-        timestamp:
-          Google.Protobuf.Timestamp.new(seconds: DateTime.utc_now() |> DateTime.to_unix(:second))
-      )
+        timestamp: %Google.Protobuf.Timestamp{
+          seconds: DateTime.utc_now() |> DateTime.to_unix(:second)
+        }
+      }
 
-    message = InternalApi.Organization.OrganizationCreated.encode(event)
+    message = Guard.Grpc.Messages.to_binary(event)
 
     exchange_name = "organization_exchange"
     routing_key = "created"

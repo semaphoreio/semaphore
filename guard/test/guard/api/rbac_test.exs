@@ -32,7 +32,7 @@ defmodule Guard.Api.RbacTest do
         |> Enum.map(&member/1)
 
       total_pages = div(total + @page_size - 1, @page_size)
-      {:ok, RBAC.ListMembersResponse.new(members: members, total_pages: total_pages)}
+      {:ok, %RBAC.ListMembersResponse{members: members, total_pages: total_pages}}
     end
   end
 
@@ -75,7 +75,7 @@ defmodule Guard.Api.RbacTest do
       members =
         if req.page.page_no == 0, do: Enum.map(1..3, fn _ -> member("user-1") end), else: []
 
-      {:ok, RBAC.ListMembersResponse.new(members: members, total_pages: 1)}
+      {:ok, %RBAC.ListMembersResponse{members: members, total_pages: 1}}
     end
 
     with_mock RBAC.RBAC.Stub, list_members: responder do
@@ -85,7 +85,7 @@ defmodule Guard.Api.RbacTest do
 
   test "org_owner_ids returns an error and warns when the Owner role cannot be resolved" do
     list_roles_without_owner = fn _channel, _req, _opts ->
-      {:ok, RBAC.ListRolesResponse.new(roles: [RBAC.Role.new(id: "role-admin", name: "Admin")])}
+      {:ok, %RBAC.ListRolesResponse{roles: [%RBAC.Role{id: "role-admin", name: "Admin"}]}}
     end
 
     log =
@@ -163,7 +163,7 @@ defmodule Guard.Api.RbacTest do
       groups_responder(%{"group-1" => ["user-alice"]}).(channel, req, [])
     end
 
-    with_mock GRPC.Stub, [:passthrough], connect: fn endpoint -> {:ok, {:channel, endpoint}} end do
+    with_mock Guard.Grpc.Connection, connect: fn endpoint -> {:ok, {:channel, endpoint}} end do
       with_mock RBAC.RBAC.Stub, list_roles: list_roles_with_owner_fn(), list_members: members do
         with_mock InternalApi.Groups.Groups.Stub, list_groups: groups do
           assert {:ok, ["user-alice"]} = Rbac.org_owner_ids(@org_id)
@@ -205,7 +205,7 @@ defmodule Guard.Api.RbacTest do
         end
 
       members = if req.page.page_no in [0, 1], do: Enum.map(ids, &member/1), else: []
-      {:ok, RBAC.ListMembersResponse.new(members: members, total_pages: 1)}
+      {:ok, %RBAC.ListMembersResponse{members: members, total_pages: 1}}
     end
   end
 
@@ -214,25 +214,25 @@ defmodule Guard.Api.RbacTest do
       groups =
         case Map.fetch(members_by_group, req.group_id) do
           {:ok, member_ids} ->
-            [InternalApi.Groups.Group.new(id: req.group_id, member_ids: member_ids)]
+            [%InternalApi.Groups.Group{id: req.group_id, member_ids: member_ids}]
 
           :error ->
             []
         end
 
-      {:ok, InternalApi.Groups.ListGroupsResponse.new(groups: groups)}
+      {:ok, %InternalApi.Groups.ListGroupsResponse{groups: groups}}
     end
   end
 
   defp list_roles_with_owner_fn do
     fn _channel, _req, _opts ->
-      {:ok, RBAC.ListRolesResponse.new(roles: [RBAC.Role.new(id: "role-owner", name: "Owner")])}
+      {:ok, %RBAC.ListRolesResponse{roles: [%RBAC.Role{id: "role-owner", name: "Owner"}]}}
     end
   end
 
   test "org_owner_ids returns an error when the owner lookup fails" do
     list_roles_with_owner = fn _channel, _req, _opts ->
-      {:ok, RBAC.ListRolesResponse.new(roles: [RBAC.Role.new(id: "role-owner", name: "Owner")])}
+      {:ok, %RBAC.ListRolesResponse{roles: [%RBAC.Role{id: "role-owner", name: "Owner"}]}}
     end
 
     failing_members = fn _channel, _req, _opts ->
@@ -252,8 +252,8 @@ defmodule Guard.Api.RbacTest do
   end
 
   defp member(id) do
-    RBAC.ListMembersResponse.Member.new(
-      subject: RBAC.Subject.new(subject_id: id, subject_type: RBAC.SubjectType.value(:USER))
-    )
+    %RBAC.ListMembersResponse.Member{
+      subject: %RBAC.Subject{subject_id: id, subject_type: RBAC.SubjectType.value(:USER)}
+    }
   end
 end

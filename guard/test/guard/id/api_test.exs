@@ -1540,10 +1540,10 @@ defmodule Guard.Id.Api.Test do
       FunRegistry.set!(
         Support.Fake.OrganizationService,
         :describe,
-        InternalApi.Organization.DescribeResponse.new(
+        %InternalApi.Organization.DescribeResponse{
           status: Support.Factories.status_ok(),
           organization: Support.Factories.organization()
-        )
+        }
       )
 
       {:ok, response} = send_login_request(query: %{org_id: Ecto.UUID.generate()})
@@ -1557,10 +1557,10 @@ defmodule Guard.Id.Api.Test do
       FunRegistry.set!(
         Support.Fake.OrganizationService,
         :describe,
-        InternalApi.Organization.DescribeResponse.new(
+        %InternalApi.Organization.DescribeResponse{
           status: Support.Factories.status_ok(),
           organization: organization
-        )
+        }
       )
 
       sso_url = "https://test_org.okta.com/asdf"
@@ -1589,7 +1589,7 @@ defmodule Guard.Id.Api.Test do
     end
 
     test "redirects to /login with query params preserved" do
-      {:ok, response} = send_login_request(path: "/", query: %{foo: "bar", baz: "qux"})
+      {:ok, response} = send_login_request(path: "/", query: [baz: "qux", foo: "bar"])
 
       assert response.status_code == 302
       {_, location} = Enum.find(response.headers, fn h -> elem(h, 0) == "location" end)

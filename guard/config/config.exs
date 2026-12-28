@@ -1,9 +1,5 @@
 import Config
 
-config :grpc,
-  start_server: true,
-  http2_client_adapter: GRPC.Adapter.Gun
-
 config :logger, level: (System.get_env("LOG_LEVEL") || "debug") |> String.to_atom()
 
 # Configures Elixir's Logger
@@ -19,6 +15,9 @@ config :tentacat, :extra_headers, [
 
 # Signed tokens are read and written with the same library on every version of Erlang
 config :jose, json_module: Jason
+
+# `use Tesla` is deprecated and still works
+config :tesla, disable_deprecated_builder_warning: true
 
 config :watchman,
   host: "0.0.0.0",

@@ -1,5 +1,7 @@
 defmodule Guard.GrpcServers.AuthServer do
-  use GRPC.Server, service: InternalApi.Auth.Authentication.Service
+  use GRPC.Server,
+    service: InternalApi.Auth.Authentication.Service,
+    codecs: [Guard.Grpc.Messages]
 
   require Logger
 
@@ -55,22 +57,22 @@ defmodule Guard.GrpcServers.AuthServer do
   end
 
   defp respond_false,
-    do: Auth.AuthenticateResponse.new(authenticated: false)
+    do: %Auth.AuthenticateResponse{authenticated: false}
 
   defp respond_false_with_reason(reason),
-    do: Auth.AuthenticateResponse.new(authenticated: false, error_reason: reason)
+    do: %Auth.AuthenticateResponse{authenticated: false, error_reason: reason}
 
   defp respond_with_user(user, id_provider, ip_address, user_agent) do
     Guard.FrontRepo.User.record_visit(user.id)
 
-    Auth.AuthenticateResponse.new(
+    %Auth.AuthenticateResponse{
       authenticated: true,
       name: user.name,
       user_id: user.id,
       id_provider: map_provider(id_provider),
       ip_address: ip_address,
       user_agent: user_agent
-    )
+    }
   end
 
   defp map_provider("GITHUB"), do: Auth.IdProvider.value(:ID_PROVIDER_GITHUB)

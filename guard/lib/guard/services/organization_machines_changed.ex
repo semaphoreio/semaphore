@@ -19,7 +19,7 @@ defmodule Guard.Services.OrganizationMachinesChanged do
   require Logger
 
   def handle_message(message) do
-    event = InternalApi.Feature.OrganizationFeaturesChanged.decode(message)
+    event = Guard.Grpc.Messages.decode(message, InternalApi.Feature.OrganizationFeaturesChanged)
     organization = Guard.FrontRepo.get(Guard.FrontRepo.Organization, event.org_id)
 
     case organization do

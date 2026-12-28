@@ -158,7 +158,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
 
   describe "authenticate" do
     test "return false for empty token" do
-      request = AuthenticateRequest.new(token: "")
+      request = %AuthenticateRequest{token: ""}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate(request)
@@ -167,7 +167,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
     end
 
     test "return false for invalid token" do
-      request = AuthenticateRequest.new(token: "invalid_token")
+      request = %AuthenticateRequest{token: "invalid_token"}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate(request)
@@ -176,7 +176,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
     end
 
     test "return false for valid token but blocked user", %{blocked_token: token} do
-      request = AuthenticateRequest.new(token: token)
+      request = %AuthenticateRequest{token: token}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate(request)
@@ -185,7 +185,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
     end
 
     test "return true for valid token", %{token: token, user: user} do
-      request = AuthenticateRequest.new(token: token)
+      request = %AuthenticateRequest{token: token}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate(request)
@@ -207,7 +207,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
 
       with_mock Watchman, [:passthrough], increment: fn _ -> :ok end do
         # Authenticate with service account token
-        request = AuthenticateRequest.new(token: token)
+        request = %AuthenticateRequest{token: token}
         {:ok, channel} = Support.Grpc.connect()
         {:ok, response} = channel |> Stub.authenticate(request)
 
@@ -222,7 +222,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
     test "does not log service account metric for regular users", %{token: token, user: user} do
       with_mock Watchman, [:passthrough], increment: fn _ -> :ok end do
         # Authenticate with regular user token
-        request = AuthenticateRequest.new(token: token)
+        request = %AuthenticateRequest{token: token}
         {:ok, channel} = Support.Grpc.connect()
         {:ok, response} = channel |> Stub.authenticate(request)
 
@@ -237,7 +237,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
 
   describe "authenticate_with_cookie" do
     test "return false for empty cookie" do
-      request = AuthenticateWithCookieRequest.new(cookie: "")
+      request = %AuthenticateWithCookieRequest{cookie: ""}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -246,7 +246,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
     end
 
     test "return false for invalid cookie" do
-      request = AuthenticateWithCookieRequest.new(cookie: "invalid_cookie")
+      request = %AuthenticateWithCookieRequest{cookie: "invalid_cookie"}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -256,7 +256,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
 
     test "return false for invalid session" do
       cookie = invalid_session()
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -266,7 +266,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
 
     test "return false for valid legacy cookie but blocked user", %{blocked: user} do
       cookie = legacy_session(user)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -279,7 +279,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
       blocked_session: session
     } do
       cookie = mixed_session(session, user, "OIDC")
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -292,7 +292,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
       blocked_session: session
     } do
       cookie = mixed_session(session, user, "GITHUB")
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -304,7 +304,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
       blocked_session: session
     } do
       cookie = oidc_session(session)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -314,7 +314,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
 
     test "return true for valid legacy cookie", %{user: user} do
       cookie = legacy_session(user)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -324,7 +324,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
 
     test "return true for valid oidc mixed cookie", %{user: user, session: session} do
       cookie = mixed_session(session, user, "OIDC")
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -334,7 +334,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
 
     test "return true for valid github mixed cookie", %{user: user, session: session} do
       cookie = mixed_session(session, user, "GITHUB")
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -344,7 +344,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
 
     test "return true for valid oidc cookie", %{user: user, session: session} do
       cookie = oidc_session(session)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -362,7 +362,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
       :ok = expect_fetch_token(bypass, client_id, session)
 
       cookie = oidc_session(session)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -383,7 +383,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
       {:ok, session} = Guard.Store.OIDCSession.expire(session)
 
       cookie = oidc_session(session)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -399,7 +399,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
     } do
       cookie = oidc_session(session)
       {:ok, _} = Guard.Store.OIDCSession.delete(session)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -415,7 +415,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
       {:ok, session} = Guard.Store.OIDCSession.expire(session)
       cookie = oidc_session(session)
       {:ok, _} = Guard.Store.OIDCSession.remove_refresh_token(session)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -433,7 +433,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
       {:ok, session} = Guard.Store.OIDCSession.expire(session)
       cookie = oidc_session(session)
       {:ok, _} = Guard.Store.OIDCSession.delete(session)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -451,7 +451,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
       refute session.refresh_token_enc == nil
 
       cookie = oidc_session(session)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -475,7 +475,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
       {:ok, session} = Guard.Store.OIDCSession.expire(session)
 
       cookie = oidc_session(session)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -504,7 +504,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
       {:ok, session} = Guard.Store.OIDCSession.expire(session)
 
       cookie = oidc_session(session)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -518,7 +518,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
 
     test "return false with okta expiration reason for expired okta session", %{user: user} do
       cookie = expired_session(user, "OKTA")
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -531,7 +531,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
       user: user
     } do
       cookie = legacy_okta_session(user)
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)
@@ -542,7 +542,7 @@ defmodule Guard.GrpcServers.AuthServerTest do
 
     test "return false with generic expiration reason for expired non-okta session", %{user: user} do
       cookie = expired_session(user, "GITHUB")
-      request = AuthenticateWithCookieRequest.new(cookie: cookie)
+      request = %AuthenticateWithCookieRequest{cookie: cookie}
 
       {:ok, channel} = Support.Grpc.connect()
       {:ok, response} = channel |> Stub.authenticate_with_cookie(request)

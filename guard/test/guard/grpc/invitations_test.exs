@@ -35,7 +35,7 @@ defmodule Guard.Grpc.InvitationsTest do
     test "returns invitations", %{org_id: org_id} do
       Support.Factories.Organization.insert!(id: org_id)
 
-      {:ok, response} = Request.new(org_id: org_id) |> make_request()
+      {:ok, response} = %Request{org_id: org_id} |> make_request()
 
       assert Enum.count(response.invitations) == 1
     end
@@ -44,14 +44,14 @@ defmodule Guard.Grpc.InvitationsTest do
       org_id = Ecto.UUID.generate()
       Support.Factories.Organization.insert!(id: org_id)
 
-      {:ok, response} = Request.new(org_id: org_id) |> make_request()
+      {:ok, response} = %Request{org_id: org_id} |> make_request()
 
       assert Enum.empty?(response.invitations)
     end
 
     test "returns an error if organization doesn't exist" do
       response =
-        Request.new(org_id: Ecto.UUID.generate())
+        %Request{org_id: Ecto.UUID.generate()}
         |> make_request()
 
       assert {:error, %GRPC.RPCError{message: "Organization not found", status: 5}} = response

@@ -6,13 +6,14 @@ defmodule Guard.Events.ConfigModified do
   @spec publish(InternalApi.InstanceConfig.ConfigType.t()) :: :ok
   def publish(type) do
     event =
-      InternalApi.InstanceConfig.ConfigModified.new(
+      %InternalApi.InstanceConfig.ConfigModified{
         type: type,
-        timestamp:
-          Google.Protobuf.Timestamp.new(seconds: DateTime.utc_now() |> DateTime.to_unix(:second))
-      )
+        timestamp: %Google.Protobuf.Timestamp{
+          seconds: DateTime.utc_now() |> DateTime.to_unix(:second)
+        }
+      }
 
-    message = InternalApi.InstanceConfig.ConfigModified.encode(event)
+    message = Guard.Grpc.Messages.to_binary(event)
 
     exchange_name = "instance_config_exchange"
     routing_key = "modified"

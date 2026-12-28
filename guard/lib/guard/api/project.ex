@@ -60,10 +60,10 @@ defmodule Guard.Api.Project do
 
   defp delete_project(channel, project_id, org_id, user_id) do
     req =
-      InternalApi.Projecthub.DestroyRequest.new(
+      %InternalApi.Projecthub.DestroyRequest{
         id: project_id,
-        metadata: InternalApi.Projecthub.RequestMeta.new(org_id: org_id, user_id: user_id)
-      )
+        metadata: %InternalApi.Projecthub.RequestMeta{org_id: org_id, user_id: user_id}
+      }
 
     case InternalApi.Projecthub.ProjectService.Stub.destroy(channel, req, timeout: 30_000) do
       {:ok, response} when response.metadata.status.code == 0 ->
@@ -84,18 +84,16 @@ defmodule Guard.Api.Project do
     do: build_list_request(owner_id: owner_id, page: page)
 
   def build_list_request(opts) do
-    InternalApi.Projecthub.ListRequest.new(
-      metadata:
-        InternalApi.Projecthub.RequestMeta.new(
-          user_id: opts[:owner_id] || "",
-          org_id: opts[:org_id] || ""
-        ),
-      pagination:
-        InternalApi.Projecthub.PaginationRequest.new(
-          page: opts[:page] || 1,
-          page_size: @project_page_size
-        ),
+    %InternalApi.Projecthub.ListRequest{
+      metadata: %InternalApi.Projecthub.RequestMeta{
+        user_id: opts[:owner_id] || "",
+        org_id: opts[:org_id] || ""
+      },
+      pagination: %InternalApi.Projecthub.PaginationRequest{
+        page: opts[:page] || 1,
+        page_size: @project_page_size
+      },
       owner_id: opts[:owner_id] || ""
-    )
+    }
   end
 end

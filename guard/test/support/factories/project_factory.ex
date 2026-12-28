@@ -12,7 +12,7 @@ defmodule Support.Factories.Project do
     |> Guard.Repo.insert()
   end
 
-  defp get_name(nil), do: for(_ <- 1..10, into: "", do: <<Enum.random('abcdefghijk')>>)
+  defp get_name(nil), do: for(_ <- 1..10, into: "", do: <<Enum.random(~c"abcdefghijk")>>)
   defp get_name(name), do: name
 
   defp get_id(nil), do: Ecto.UUID.generate()

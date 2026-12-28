@@ -114,7 +114,7 @@ defmodule Support.Factories.ServiceAccountFactory do
   defp get_creator_id_with_user(creator_id), do: creator_id
 
   defp get_name(nil) do
-    "test-service-account-" <> for(_ <- 1..8, into: "", do: <<Enum.random('abcdefghijk')>>)
+    "test-service-account-" <> for(_ <- 1..8, into: "", do: <<Enum.random(~c"abcdefghijk")>>)
   end
 
   defp get_name(name), do: name

@@ -1,5 +1,7 @@
 defmodule Support.Fake.RbacService do
-  use GRPC.Server, service: InternalApi.RBAC.RBAC.Service
+  use GRPC.Server,
+    service: InternalApi.RBAC.RBAC.Service,
+    codecs: [Guard.Grpc.Messages]
 
   def assign_role(req, stream) do
     FunRegistry.run!(__MODULE__, :assign_role, [req, stream])

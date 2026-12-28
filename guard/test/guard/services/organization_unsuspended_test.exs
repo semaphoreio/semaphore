@@ -26,7 +26,7 @@ defmodule Guard.Services.OrganizationUnsuspended.Test do
   #
 
   def publish_event do
-    event = InternalApi.Organization.OrganizationUnblocked.new(org_id: @org_id)
+    event = %InternalApi.Organization.OrganizationUnblocked{org_id: @org_id}
 
     message = InternalApi.Organization.OrganizationUnblocked.encode(event)
 

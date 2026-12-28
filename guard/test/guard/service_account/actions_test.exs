@@ -207,7 +207,8 @@ defmodule Guard.ServiceAccount.ActionsTest do
       org_id = "org-id"
       update_params = %{name: "Updated Name", description: "Updated Description"}
 
-      with_mock ServiceAccount, [:passthrough], update: fn _, _, _ -> {:error, :update_failed} end do
+      with_mock ServiceAccount, [:passthrough],
+        update: fn _, _, _ -> {:error, :update_failed} end do
         {:error, :update_failed} = Actions.update(service_account_id, org_id, update_params)
       end
     end

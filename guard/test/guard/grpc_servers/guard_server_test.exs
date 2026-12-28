@@ -30,17 +30,17 @@ defmodule Guard.GrpcServers.Server.Test do
       {:ok, user} = Support.Factories.RbacUser.insert()
 
       list_accessible_orgs =
-        InternalApi.RBAC.ListAccessibleOrgsResponse.new(org_ids: [ctx.org_id])
+        %InternalApi.RBAC.ListAccessibleOrgsResponse{org_ids: [ctx.org_id]}
 
       FunRegistry.set!(Support.Fake.RbacService, :list_accessible_orgs, list_accessible_orgs)
 
       req =
-        CreateMemberRequest.new(
+        %CreateMemberRequest{
           org_id: ctx.org_id,
           inviter_id: ctx.inviter_id,
           email: user.email,
           name: user.name
-        )
+        }
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.create_member(req)
@@ -54,12 +54,12 @@ defmodule Guard.GrpcServers.Server.Test do
       {:ok, user} = Support.Factories.RbacUser.insert()
 
       req =
-        CreateMemberRequest.new(
+        %CreateMemberRequest{
           org_id: ctx.org_id,
           inviter_id: ctx.inviter_id,
           email: user.email,
           name: user.name
-        )
+        }
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.create_member(req)
@@ -89,12 +89,12 @@ defmodule Guard.GrpcServers.Server.Test do
       assert Guard.Store.RbacUser.fetch_by_email(email) == {:error, :not_found}
 
       req =
-        CreateMemberRequest.new(
+        %CreateMemberRequest{
           org_id: ctx.org_id,
           inviter_id: ctx.inviter_id,
           email: email,
           name: name
-        )
+        }
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.create_member(req)
@@ -133,12 +133,12 @@ defmodule Guard.GrpcServers.Server.Test do
       assert Guard.Store.RbacUser.fetch_by_email(email) == {:error, :not_found}
 
       req =
-        CreateMemberRequest.new(
+        %CreateMemberRequest{
           org_id: ctx.org_id,
           inviter_id: ctx.inviter_id,
           email: email,
           name: name
-        )
+        }
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.create_member(req)
@@ -160,7 +160,7 @@ defmodule Guard.GrpcServers.Server.Test do
       user_id = Ecto.UUID.generate()
       requester_id = Ecto.UUID.generate()
 
-      req = Request.new(requester_id: requester_id, user_id: user_id)
+      req = %Request{requester_id: requester_id, user_id: user_id}
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.reset_password(req)
@@ -190,7 +190,7 @@ defmodule Guard.GrpcServers.Server.Test do
           {:error, "fooo"}
       end)
 
-      req = Request.new(requester_id: requester_id, user_id: user.id)
+      req = %Request{requester_id: requester_id, user_id: user.id}
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.reset_password(req)
@@ -226,7 +226,7 @@ defmodule Guard.GrpcServers.Server.Test do
           {:ok, resp}
       end)
 
-      req = Request.new(requester_id: requester_id, user_id: user.id)
+      req = %Request{requester_id: requester_id, user_id: user.id}
 
       {:ok, channel} = Support.Grpc.connect()
 
@@ -245,7 +245,7 @@ defmodule Guard.GrpcServers.Server.Test do
       user_id = Ecto.UUID.generate()
       requester_id = Ecto.UUID.generate()
 
-      req = Request.new(requester_id: requester_id, user_id: user_id, email: "test@semaphore.com")
+      req = %Request{requester_id: requester_id, user_id: user_id, email: "test@semaphore.com"}
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
@@ -279,7 +279,7 @@ defmodule Guard.GrpcServers.Server.Test do
           {:error, "fooo"}
       end)
 
-      req = Request.new(requester_id: requester_id, user_id: user.id, email: "test@semaphore.com")
+      req = %Request{requester_id: requester_id, user_id: user.id, email: "test@semaphore.com"}
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
@@ -303,7 +303,7 @@ defmodule Guard.GrpcServers.Server.Test do
       {:ok, _} =
         Support.Factories.FrontUser.insert(id: user.id, email: user.email, name: user.name)
 
-      req = Request.new(requester_id: requester_id, user_id: user.id, email: "semaphore.com")
+      req = %Request{requester_id: requester_id, user_id: user.id, email: "semaphore.com"}
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
@@ -324,7 +324,7 @@ defmodule Guard.GrpcServers.Server.Test do
 
       {:ok, _} = Guard.Store.OIDCUser.connect_user(oidc_user_id, user_id)
 
-      req = Request.new(requester_id: requester_id, user_id: user_id, email: "test@semaphore.com")
+      req = %Request{requester_id: requester_id, user_id: user_id, email: "test@semaphore.com"}
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
@@ -371,7 +371,7 @@ defmodule Guard.GrpcServers.Server.Test do
           {:ok, resp}
       end)
 
-      req = Request.new(requester_id: requester_id, user_id: user_id, email: "test@semaphore.com")
+      req = %Request{requester_id: requester_id, user_id: user_id, email: "test@semaphore.com"}
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
@@ -420,7 +420,7 @@ defmodule Guard.GrpcServers.Server.Test do
           {:ok, resp}
       end)
 
-      req = Request.new(requester_id: requester_id, user_id: user.id, email: "test@semaphore.com")
+      req = %Request{requester_id: requester_id, user_id: user.id, email: "test@semaphore.com"}
 
       {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
@@ -492,21 +492,20 @@ defmodule Guard.GrpcServers.Server.Test do
       channel: channel
     } do
       invitees = [
-        InternalApi.Guard.Invitee.new(
-          provider:
-            InternalApi.User.RepositoryProvider.new(
-              type: InternalApi.User.RepositoryProvider.Type.value(:GITHUB),
-              login: "inviting_github"
-            )
-        )
+        %InternalApi.Guard.Invitee{
+          provider: %InternalApi.User.RepositoryProvider{
+            type: InternalApi.User.RepositoryProvider.Type.value(:GITHUB),
+            login: "inviting_github"
+          }
+        }
       ]
 
       req =
-        Request.new(
+        %Request{
           inviter_id: inviter_id,
           org_id: org_id,
           invitees: invitees
-        )
+        }
 
       assert {:ok, response} = channel |> GuardService.Stub.invite_collaborators(req)
 
@@ -528,21 +527,20 @@ defmodule Guard.GrpcServers.Server.Test do
       channel: channel
     } do
       invitees = [
-        InternalApi.Guard.Invitee.new(
-          provider:
-            InternalApi.User.RepositoryProvider.new(
-              type: InternalApi.User.RepositoryProvider.Type.value(:GITLAB),
-              login: "inviting_gitlab"
-            )
-        )
+        %InternalApi.Guard.Invitee{
+          provider: %InternalApi.User.RepositoryProvider{
+            type: InternalApi.User.RepositoryProvider.Type.value(:GITLAB),
+            login: "inviting_gitlab"
+          }
+        }
       ]
 
       req =
-        Request.new(
+        %Request{
           inviter_id: inviter_id,
           org_id: org_id,
           invitees: invitees
-        )
+        }
 
       assert {:ok, response} = channel |> GuardService.Stub.invite_collaborators(req)
 

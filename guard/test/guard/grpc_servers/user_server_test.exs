@@ -75,7 +75,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel,
       user: user
     } do
-      request = User.DescribeRequest.new(user_id: user.id)
+      request = %User.DescribeRequest{user_id: user.id}
 
       {:ok, response} =
         channel
@@ -99,7 +99,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel,
       no_repo_user: no_repo_user
     } do
-      request = User.DescribeRequest.new(user_id: no_repo_user.id)
+      request = %User.DescribeRequest{user_id: no_repo_user.id}
 
       {:ok, response} =
         channel
@@ -138,7 +138,7 @@ defmodule Guard.GrpcServers.UserServerTest do
           user_id: user.id
         )
 
-      request = User.DescribeRequest.new(user_id: user.id)
+      request = %User.DescribeRequest{user_id: user.id}
 
       {:ok, response} =
         channel
@@ -163,7 +163,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel
     } do
       random_user_id = Ecto.UUID.generate()
-      request = User.DescribeRequest.new(user_id: random_user_id)
+      request = %User.DescribeRequest{user_id: random_user_id}
 
       {:error, grpc_error} =
         channel
@@ -187,7 +187,7 @@ defmodule Guard.GrpcServers.UserServerTest do
            user: user,
            repo_host_account: repo_host_account
          } do
-      request = User.DescribeByEmailRequest.new(email: user.email)
+      request = %User.DescribeByEmailRequest{email: user.email}
 
       {:ok, response} =
         channel
@@ -213,7 +213,7 @@ defmodule Guard.GrpcServers.UserServerTest do
          %{
            grpc_channel: channel
          } do
-      request = User.DescribeByEmailRequest.new(email: "foo@foo.foo")
+      request = %User.DescribeByEmailRequest{email: "foo@foo.foo"}
 
       {:error, grpc_error} =
         channel
@@ -238,13 +238,12 @@ defmodule Guard.GrpcServers.UserServerTest do
            repo_host_account: repo_host_account
          } do
       request =
-        User.DescribeByRepositoryProviderRequest.new(
-          provider:
-            User.RepositoryProvider.new(
-              type: User.RepositoryProvider.Type.value(:GITHUB),
-              uid: repo_host_account.github_uid
-            )
-        )
+        %User.DescribeByRepositoryProviderRequest{
+          provider: %User.RepositoryProvider{
+            type: User.RepositoryProvider.Type.value(:GITHUB),
+            uid: repo_host_account.github_uid
+          }
+        }
 
       {:ok, response} =
         channel
@@ -271,13 +270,12 @@ defmodule Guard.GrpcServers.UserServerTest do
            grpc_channel: channel
          } do
       request =
-        User.DescribeByRepositoryProviderRequest.new(
-          provider:
-            User.RepositoryProvider.new(
-              type: User.RepositoryProvider.Type.value(:GITHUB),
-              uid: "000000000"
-            )
-        )
+        %User.DescribeByRepositoryProviderRequest{
+          provider: %User.RepositoryProvider{
+            type: User.RepositoryProvider.Type.value(:GITHUB),
+            uid: "000000000"
+          }
+        }
 
       {:error, grpc_error} =
         channel
@@ -299,7 +297,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel,
       user: user
     } do
-      request = User.SearchUsersRequest.new(query: user.id, limit: 10)
+      request = %User.SearchUsersRequest{query: user.id, limit: 10}
 
       {:ok, response} = channel |> Stub.search_users(request)
 
@@ -314,7 +312,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel,
       another_user: another_user
     } do
-      request = User.SearchUsersRequest.new(query: another_user.name, limit: 10)
+      request = %User.SearchUsersRequest{query: another_user.name, limit: 10}
 
       {:ok, response} = channel |> Stub.search_users(request)
 
@@ -329,7 +327,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel,
       another_user: another_user
     } do
-      request = User.SearchUsersRequest.new(query: another_user.email, limit: 10)
+      request = %User.SearchUsersRequest{query: another_user.email, limit: 10}
 
       {:ok, response} = channel |> Stub.search_users(request)
 
@@ -344,7 +342,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel,
       no_repo_user: no_repo_user
     } do
-      request = User.SearchUsersRequest.new(query: no_repo_user.email, limit: 10)
+      request = %User.SearchUsersRequest{query: no_repo_user.email, limit: 10}
 
       {:ok, response} = channel |> Stub.search_users(request)
 
@@ -362,7 +360,7 @@ defmodule Guard.GrpcServers.UserServerTest do
     } do
       email_length = String.length(another_user.email)
       end_of_email = String.slice(another_user.email, email_length - 5, email_length)
-      request = User.SearchUsersRequest.new(query: end_of_email, limit: 10)
+      request = %User.SearchUsersRequest{query: end_of_email, limit: 10}
 
       {:ok, response} = channel |> Stub.search_users(request)
 
@@ -376,7 +374,7 @@ defmodule Guard.GrpcServers.UserServerTest do
     test "search_users should return a list with no users based on an empty query", %{
       grpc_channel: channel
     } do
-      request = User.SearchUsersRequest.new()
+      request = %User.SearchUsersRequest{}
 
       {:ok, response} = channel |> Stub.search_users(request)
 
@@ -387,7 +385,7 @@ defmodule Guard.GrpcServers.UserServerTest do
     test "search_users should return a list with no users based on a unmatching query", %{
       grpc_channel: channel
     } do
-      request = User.SearchUsersRequest.new(query: "unmathing_query", limit: 30)
+      request = %User.SearchUsersRequest{query: "unmathing_query", limit: 30}
 
       {:ok, response} = channel |> Stub.search_users(request)
 
@@ -404,7 +402,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       no_repo_user: no_repo_user
     } do
       user_ids = [user.id, another_user.id, no_repo_user.id]
-      request = User.DescribeManyRequest.new(user_ids: user_ids)
+      request = %User.DescribeManyRequest{user_ids: user_ids}
 
       {:ok, response} = channel |> Stub.describe_many(request)
 
@@ -427,7 +425,7 @@ defmodule Guard.GrpcServers.UserServerTest do
     test "describe_many should return a list an empty list if no params are given", %{
       grpc_channel: channel
     } do
-      request = User.DescribeManyRequest.new()
+      request = %User.DescribeManyRequest{}
 
       {:ok, response} = channel |> Stub.describe_many(request)
 
@@ -490,15 +488,14 @@ defmodule Guard.GrpcServers.UserServerTest do
       new_company = "Updated Company"
 
       request =
-        User.UpdateRequest.new(
-          user:
-            User.User.new(
-              id: user.id,
-              name: new_name,
-              email: new_email,
-              company: new_company
-            )
-        )
+        %User.UpdateRequest{
+          user: %User.User{
+            id: user.id,
+            name: new_name,
+            email: new_email,
+            company: new_company
+          }
+        }
 
       {:ok, response} =
         channel
@@ -510,7 +507,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       receive do
         {:user_updated_test, received_message} ->
-          user_updated = User.UserUpdated.decode(received_message)
+          user_updated = Guard.Grpc.Messages.decode(received_message, User.UserUpdated)
           assert user_updated.user_id == user.id
       after
         5000 -> flunk("Timeout: Message not received within 5 seconds")
@@ -518,7 +515,9 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       receive do
         {:user_work_email_added, received_message} ->
-          user_work_email_added = User.WorkEmailAdded.decode(received_message)
+          user_work_email_added =
+            Guard.Grpc.Messages.decode(received_message, User.WorkEmailAdded)
+
           assert user_work_email_added.user_id == user.id
           assert user_work_email_added.new_email == new_email
       after
@@ -529,8 +528,7 @@ defmodule Guard.GrpcServers.UserServerTest do
     test "update should return an error for invalid user_id", %{
       grpc_channel: channel
     } do
-      random_user_id = Ecto.UUID.generate()
-      request = User.UpdateRequest.new(user_id: random_user_id, name: "Updated Name")
+      request = %User.UpdateRequest{}
 
       {:error, grpc_error} =
         channel
@@ -588,19 +586,19 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       {:ok, member} = Support.Members.insert_member(github_uid: "123123")
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub,
         list: fn _channel, _req, _opts ->
           {:ok,
-           InternalApi.Projecthub.ListResponse.new(
-             metadata: InternalApi.Projecthub.ResponseMeta.new(status: %{code: 0}),
+           %InternalApi.Projecthub.ListResponse{
+             metadata: %InternalApi.Projecthub.ResponseMeta{status: %{code: 0}},
              projects: []
-           )}
+           }}
         end do
         with_mock InternalApi.RBAC.RBAC.Stub,
           list_accessible_orgs: fn _channel, _req, _opts ->
-            {:ok, InternalApi.RBAC.ListAccessibleOrgsResponse.new(org_ids: [])}
+            {:ok, %InternalApi.RBAC.ListAccessibleOrgsResponse{org_ids: []}}
           end do
           {:ok, response} = channel |> Stub.delete_with_owned_orgs(request)
 
@@ -614,7 +612,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
           receive do
             {:user_deleted_test, received_message} ->
-              user_deleted = User.UserDeleted.decode(received_message)
+              user_deleted = Guard.Grpc.Messages.decode(received_message, User.UserDeleted)
               assert user_deleted.user_id == user.id
           after
             5000 -> flunk("Timeout: Message not received within 5 seconds")
@@ -649,19 +647,19 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       {:ok, _member} = Support.Members.insert_member(github_uid: "123123")
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub,
         list: fn _channel, _req, _opts ->
           {:ok,
-           InternalApi.Projecthub.ListResponse.new(
-             metadata: InternalApi.Projecthub.ResponseMeta.new(status: %{code: 0}),
+           %InternalApi.Projecthub.ListResponse{
+             metadata: %InternalApi.Projecthub.ResponseMeta{status: %{code: 0}},
              projects: [
                %InternalApi.Projecthub.Project{
-                 metadata: InternalApi.Projecthub.RequestMeta.new(user_id: user.id)
+                 metadata: %InternalApi.Projecthub.RequestMeta{user_id: user.id}
                }
              ]
-           )}
+           }}
         end do
         {:error, grpc_error} = channel |> Stub.delete_with_owned_orgs(request)
 
@@ -676,7 +674,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel
     } do
       random_user_id = Ecto.UUID.generate()
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: random_user_id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: random_user_id}
 
       {:ok, response} =
         channel
@@ -698,7 +696,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       org = Support.Factories.Organization.insert!(name: "Acme", username: "acme-last-owner")
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub, list: projecthub_list_mock() do
         with_mock InternalApi.RBAC.RBAC.Stub,
@@ -732,7 +730,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       org = Support.Factories.Organization.insert!(name: "Acme", username: "acme-group-owner")
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub, list: projecthub_list_mock() do
         with_mock InternalApi.RBAC.RBAC.Stub,
@@ -765,7 +763,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       org = Support.Factories.Organization.insert!(name: "Shared", username: "group-coowner")
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub, list: projecthub_list_mock() do
         with_mock InternalApi.RBAC.RBAC.Stub,
@@ -798,7 +796,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       org_a = Support.Factories.Organization.insert!(name: "Acme", username: "plural-acme")
       org_b = Support.Factories.Organization.insert!(name: "Globex", username: "plural-globex")
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub, list: projecthub_list_mock() do
         with_mock InternalApi.RBAC.RBAC.Stub,
@@ -828,7 +826,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       org = Support.Factories.Organization.insert!(name: "Solo", username: "acme-sole")
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub, list: projecthub_list_mock() do
         # list_roles is intentionally not stubbed: a sole-member org must be
@@ -860,7 +858,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       org = Support.Factories.Organization.insert!(name: "Shared", username: "acme-coowner")
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub, list: projecthub_list_mock() do
         with_mock InternalApi.RBAC.RBAC.Stub,
@@ -890,7 +888,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       org = Support.Factories.Organization.insert!(name: "BigCo", username: "acme-plain-member")
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub, list: projecthub_list_mock() do
         with_mock InternalApi.RBAC.RBAC.Stub,
@@ -918,7 +916,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       org = Support.Factories.Organization.insert!(name: "Gone", username: "soft-del-only")
       soft_delete!(org)
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub, list: projecthub_list_mock() do
         with_mock InternalApi.RBAC.RBAC.Stub,
@@ -947,7 +945,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       gone = Support.Factories.Organization.insert!(name: "Gone", username: "mix-soft")
       soft_delete!(gone)
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub, list: projecthub_list_mock() do
         with_mock InternalApi.RBAC.RBAC.Stub,
@@ -978,7 +976,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       org = Support.Factories.Organization.insert!(name: "Mystery", username: "no-owner-role")
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       with_mock InternalApi.Projecthub.ProjectService.Stub, list: projecthub_list_mock() do
         with_mock InternalApi.RBAC.RBAC.Stub,
@@ -1007,7 +1005,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       org = Support.Factories.Organization.insert!(name: "Foggy", username: "rbac-unavailable")
 
-      request = User.DeleteWithOwnedOrgsRequest.new(user_id: user.id)
+      request = %User.DeleteWithOwnedOrgsRequest{user_id: user.id}
 
       rbac_unavailable = fn _channel, _req, _opts ->
         {:error, %GRPC.RPCError{status: 14, message: "unavailable"}}
@@ -1041,25 +1039,25 @@ defmodule Guard.GrpcServers.UserServerTest do
   defp projecthub_list_mock do
     fn _channel, _req, _opts ->
       {:ok,
-       InternalApi.Projecthub.ListResponse.new(
-         metadata: InternalApi.Projecthub.ResponseMeta.new(status: %{code: 0}),
+       %InternalApi.Projecthub.ListResponse{
+         metadata: %InternalApi.Projecthub.ResponseMeta{status: %{code: 0}},
          projects: []
-       )}
+       }}
     end
   end
 
   defp accessible_orgs_mock(org_ids) do
     fn _channel, _req, _opts ->
-      {:ok, InternalApi.RBAC.ListAccessibleOrgsResponse.new(org_ids: org_ids)}
+      {:ok, %InternalApi.RBAC.ListAccessibleOrgsResponse{org_ids: org_ids}}
     end
   end
 
   defp list_roles_mock do
     fn _channel, _req, _opts ->
       {:ok,
-       InternalApi.RBAC.ListRolesResponse.new(
-         roles: [InternalApi.RBAC.Role.new(id: @owner_role_id, name: "Owner")]
-       )}
+       %InternalApi.RBAC.ListRolesResponse{
+         roles: [%InternalApi.RBAC.Role{id: @owner_role_id, name: "Owner"}]
+       }}
     end
   end
 
@@ -1068,9 +1066,9 @@ defmodule Guard.GrpcServers.UserServerTest do
   defp list_roles_without_owner_mock do
     fn _channel, _req, _opts ->
       {:ok,
-       InternalApi.RBAC.ListRolesResponse.new(
-         roles: [InternalApi.RBAC.Role.new(id: "role-admin", name: "Admin")]
-       )}
+       %InternalApi.RBAC.ListRolesResponse{
+         roles: [%InternalApi.RBAC.Role{id: "role-admin", name: "Admin"}]
+       }}
     end
   end
 
@@ -1093,10 +1091,10 @@ defmodule Guard.GrpcServers.UserServerTest do
         end
 
       {:ok,
-       InternalApi.RBAC.ListMembersResponse.new(
+       %InternalApi.RBAC.ListMembersResponse{
          members: Enum.map(ids, &rbac_member/1),
          total_pages: 1
-       )}
+       }}
     end
   end
 
@@ -1105,24 +1103,23 @@ defmodule Guard.GrpcServers.UserServerTest do
       groups =
         case Map.fetch(members_by_group, req.group_id) do
           {:ok, member_ids} ->
-            [InternalApi.Groups.Group.new(id: req.group_id, member_ids: member_ids)]
+            [%InternalApi.Groups.Group{id: req.group_id, member_ids: member_ids}]
 
           :error ->
             []
         end
 
-      {:ok, InternalApi.Groups.ListGroupsResponse.new(groups: groups)}
+      {:ok, %InternalApi.Groups.ListGroupsResponse{groups: groups}}
     end
   end
 
   defp rbac_member(subject_id) do
-    InternalApi.RBAC.ListMembersResponse.Member.new(
-      subject:
-        InternalApi.RBAC.Subject.new(
-          subject_id: subject_id,
-          subject_type: InternalApi.RBAC.SubjectType.value(:USER)
-        )
-    )
+    %InternalApi.RBAC.ListMembersResponse.Member{
+      subject: %InternalApi.RBAC.Subject{
+        subject_id: subject_id,
+        subject_type: InternalApi.RBAC.SubjectType.value(:USER)
+      }
+    }
   end
 
   describe "regenerate_token" do
@@ -1130,7 +1127,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel,
       user: user
     } do
-      request = User.RegenerateTokenRequest.new(user_id: user.id)
+      request = %User.RegenerateTokenRequest{user_id: user.id}
 
       {:ok, response} = channel |> Stub.regenerate_token(request)
       digest = Guard.AuthenticationToken.hash_token(response.api_token)
@@ -1145,7 +1142,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel
     } do
       user_id = Ecto.UUID.generate()
-      request = User.RegenerateTokenRequest.new(user_id: user_id)
+      request = %User.RegenerateTokenRequest{user_id: user_id}
 
       {:error, response} = channel |> Stub.regenerate_token(request)
 
@@ -1179,10 +1176,10 @@ defmodule Guard.GrpcServers.UserServerTest do
         |> Enum.map(fn {:ok, favorite} -> favorite end)
 
       request =
-        User.ListFavoritesRequest.new(
+        %User.ListFavoritesRequest{
           user_id: user.id,
           organization_id: organization_id
-        )
+        }
 
       {:ok, response} = channel |> Stub.list_favorites(request)
 
@@ -1198,10 +1195,10 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel
     } do
       request =
-        User.ListFavoritesRequest.new(
+        %User.ListFavoritesRequest{
           user_id: "test",
           organization_id: "test"
-        )
+        }
 
       {:error, message} = channel |> Stub.list_favorites(request)
 
@@ -1231,12 +1228,12 @@ defmodule Guard.GrpcServers.UserServerTest do
       {:ok, _} = consumer_module.start_link()
 
       request =
-        User.Favorite.new(
+        %User.Favorite{
           kind: User.Favorite.Kind.value(:PROJECT),
           user_id: user.id,
           organization_id: Ecto.UUID.generate(),
           favorite_id: Ecto.UUID.generate()
-        )
+        }
 
       {:ok, response} = channel |> Stub.create_favorite(request)
 
@@ -1244,7 +1241,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       receive do
         {:favorite_created_test, received_message} ->
-          favorite_created = User.FavoriteCreated.decode(received_message)
+          favorite_created = Guard.Grpc.Messages.decode(received_message, User.FavoriteCreated)
           assert favorite_created.favorite == request
       after
         5000 -> flunk("Timeout: Message not received within 5 seconds")
@@ -1255,12 +1252,12 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel
     } do
       request =
-        User.Favorite.new(
+        %User.Favorite{
           kind: User.Favorite.Kind.value(:PROJECT),
           user_id: "test",
           organization_id: "test",
           favorite_id: "test"
-        )
+        }
 
       {:error, response} = channel |> Stub.create_favorite(request)
 
@@ -1292,20 +1289,20 @@ defmodule Guard.GrpcServers.UserServerTest do
       {:ok, favorite} = Support.Factories.Favorite.insert(%{user_id: user.id, kind: "PROJECT"})
 
       favorite_pb =
-        User.Favorite.new(
+        %User.Favorite{
           kind: User.Favorite.Kind.value(:PROJECT),
           user_id: favorite.user_id,
           organization_id: favorite.organization_id,
           favorite_id: favorite.favorite_id
-        )
+        }
 
       request =
-        User.Favorite.new(
+        %User.Favorite{
           kind: User.Favorite.Kind.value(:PROJECT),
           user_id: favorite.user_id,
           organization_id: favorite.organization_id,
           favorite_id: favorite.favorite_id
-        )
+        }
 
       {:ok, response} = channel |> Stub.delete_favorite(request)
 
@@ -1313,7 +1310,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       receive do
         {:favorite_deleted_test, received_message} ->
-          favorite_deleted = User.FavoriteDeleted.decode(received_message)
+          favorite_deleted = Guard.Grpc.Messages.decode(received_message, User.FavoriteDeleted)
           assert favorite_deleted.favorite == request
       after
         5000 -> flunk("Timeout: Message not received within 5 seconds")
@@ -1324,12 +1321,12 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel
     } do
       request =
-        User.Favorite.new(
+        %User.Favorite{
           kind: User.Favorite.Kind.value(:PROJECT),
           user_id: Ecto.UUID.generate(),
           organization_id: Ecto.UUID.generate(),
           favorite_id: Ecto.UUID.generate()
-        )
+        }
 
       {:error, response} = channel |> Stub.delete_favorite(request)
 
@@ -1354,7 +1351,7 @@ defmodule Guard.GrpcServers.UserServerTest do
           name: user.name
         )
 
-      request = User.BlockAccountRequest.new(user_id: user.id)
+      request = %User.BlockAccountRequest{user_id: user.id}
 
       {:ok, response} = channel |> Stub.block_account(request)
 
@@ -1367,7 +1364,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel
     } do
       random_user_id = Ecto.UUID.generate()
-      request = User.BlockAccountRequest.new(user_id: random_user_id)
+      request = %User.BlockAccountRequest{user_id: random_user_id}
 
       {:error, grpc_error} =
         channel
@@ -1397,7 +1394,7 @@ defmodule Guard.GrpcServers.UserServerTest do
           blocked_at: DateTime.utc_now() |> DateTime.truncate(:second)
         )
 
-      request = User.UnblockAccountRequest.new(user_id: user.id)
+      request = %User.UnblockAccountRequest{user_id: user.id}
 
       {:ok, response} = channel |> Stub.unblock_account(request)
 
@@ -1410,7 +1407,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel
     } do
       random_user_id = Ecto.UUID.generate()
-      request = User.UnblockAccountRequest.new(user_id: random_user_id)
+      request = %User.UnblockAccountRequest{user_id: random_user_id}
 
       {:error, grpc_error} =
         channel
@@ -1431,9 +1428,9 @@ defmodule Guard.GrpcServers.UserServerTest do
     test "get_repository_token should raise invalid_argument for unsupported integration type",
          %{grpc_channel: channel} do
       request =
-        User.GetRepositoryTokenRequest.new(
+        %User.GetRepositoryTokenRequest{
           integration_type: InternalApi.RepositoryIntegrator.IntegrationType.value(:GITHUB_APP)
-        )
+        }
 
       {:error, response} = channel |> Stub.get_repository_token(request)
 
@@ -1453,11 +1450,11 @@ defmodule Guard.GrpcServers.UserServerTest do
       {:ok, _} = Support.Members.insert_user(id: user.id, email: user.email, name: user.name)
 
       request =
-        User.GetRepositoryTokenRequest.new(
+        %User.GetRepositoryTokenRequest{
           user_id: user.id,
           integration_type:
             InternalApi.RepositoryIntegrator.IntegrationType.value(:GITHUB_OAUTH_TOKEN)
-        )
+        }
 
       {:error, response} = channel |> Stub.get_repository_token(request)
 
@@ -1479,11 +1476,11 @@ defmodule Guard.GrpcServers.UserServerTest do
       end)
 
       request =
-        User.GetRepositoryTokenRequest.new(
+        %User.GetRepositoryTokenRequest{
           user_id: user.id,
           integration_type:
             InternalApi.RepositoryIntegrator.IntegrationType.value(:GITHUB_OAUTH_TOKEN)
-        )
+        }
 
       {:ok, response} = channel |> Stub.get_repository_token(request)
 
@@ -1524,10 +1521,10 @@ defmodule Guard.GrpcServers.UserServerTest do
         )
 
       request =
-        User.GetRepositoryTokenRequest.new(
+        %User.GetRepositoryTokenRequest{
           user_id: user.id,
           integration_type: InternalApi.RepositoryIntegrator.IntegrationType.value(:BITBUCKET)
-        )
+        }
 
       {:ok, response} = channel |> Stub.get_repository_token(request)
 
@@ -1577,10 +1574,10 @@ defmodule Guard.GrpcServers.UserServerTest do
         )
 
       request =
-        User.GetRepositoryTokenRequest.new(
+        %User.GetRepositoryTokenRequest{
           user_id: user.id,
           integration_type: InternalApi.RepositoryIntegrator.IntegrationType.value(:GITLAB)
-        )
+        }
 
       {:ok, response} = channel |> Stub.get_repository_token(request)
 
@@ -1608,10 +1605,10 @@ defmodule Guard.GrpcServers.UserServerTest do
       end)
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:GITHUB)
-        )
+        }
 
       {:ok, response} =
         channel
@@ -1649,10 +1646,10 @@ defmodule Guard.GrpcServers.UserServerTest do
       end)
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:GITHUB)
-        )
+        }
 
       # A valid token must not resurrect the revoked link while another user
       # actively holds the uid — and the RPC must not fail over it.
@@ -1688,10 +1685,10 @@ defmodule Guard.GrpcServers.UserServerTest do
       end)
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:GITHUB)
-        )
+        }
 
       not_found = GRPC.Status.not_found()
 
@@ -1713,10 +1710,10 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       with_mock Guard.Events.UserUpdated, publish: fn _u, _e, _r -> :ok end do
         request =
-          User.RefreshRepositoryProviderRequest.new(
+          %User.RefreshRepositoryProviderRequest{
             user_id: user.id,
             type: User.RepositoryProvider.Type.value(:GITHUB)
-          )
+          }
 
         {:ok, response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -1745,10 +1742,10 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       with_mock Guard.Events.UserUpdated, publish: fn _u, _e, _r -> :ok end do
         request =
-          User.RefreshRepositoryProviderRequest.new(
+          %User.RefreshRepositoryProviderRequest{
             user_id: user.id,
             type: User.RepositoryProvider.Type.value(:GITHUB)
-          )
+          }
 
         {:ok, _response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -1775,10 +1772,10 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       with_mock Guard.Events.UserUpdated, publish: fn _u, _e, _r -> :ok end do
         request =
-          User.RefreshRepositoryProviderRequest.new(
+          %User.RefreshRepositoryProviderRequest{
             user_id: user.id,
             type: User.RepositoryProvider.Type.value(:GITHUB)
-          )
+          }
 
         {:ok, _response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -1804,10 +1801,10 @@ defmodule Guard.GrpcServers.UserServerTest do
         original_updated_at = rha.updated_at
 
         request =
-          User.RefreshRepositoryProviderRequest.new(
+          %User.RefreshRepositoryProviderRequest{
             user_id: user.id,
             type: User.RepositoryProvider.Type.value(:GITHUB)
-          )
+          }
 
         {:ok, response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -1835,10 +1832,10 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       with_mock Guard.Events.UserUpdated, publish: fn _u, _e, _r -> :ok end do
         request =
-          User.RefreshRepositoryProviderRequest.new(
+          %User.RefreshRepositoryProviderRequest{
             user_id: user.id,
             type: User.RepositoryProvider.Type.value(:GITHUB)
-          )
+          }
 
         {:ok, response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -1867,10 +1864,10 @@ defmodule Guard.GrpcServers.UserServerTest do
 
       with_mock Guard.Events.UserUpdated, publish: fn _u, _e, _r -> :ok end do
         request =
-          User.RefreshRepositoryProviderRequest.new(
+          %User.RefreshRepositoryProviderRequest{
             user_id: user.id,
             type: User.RepositoryProvider.Type.value(:GITHUB)
-          )
+          }
 
         {:ok, response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -1904,10 +1901,10 @@ defmodule Guard.GrpcServers.UserServerTest do
         {Guard.Events.UserUpdated, [], publish: fn _u, _e, _r -> :ok end}
       ]) do
         request =
-          User.RefreshRepositoryProviderRequest.new(
+          %User.RefreshRepositoryProviderRequest{
             user_id: user.id,
             type: User.RepositoryProvider.Type.value(:GITHUB)
-          )
+          }
 
         {:ok, response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -1936,10 +1933,10 @@ defmodule Guard.GrpcServers.UserServerTest do
       end)
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:GITHUB)
-        )
+        }
 
       {:error, _} = channel |> Stub.refresh_repository_provider(request)
 
@@ -1987,10 +1984,10 @@ defmodule Guard.GrpcServers.UserServerTest do
       end)
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:GITHUB)
-        )
+        }
 
       {:ok, _response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -2028,10 +2025,10 @@ defmodule Guard.GrpcServers.UserServerTest do
       original_updated_at = rha.updated_at
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:GITHUB)
-        )
+        }
 
       {:ok, _response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -2063,10 +2060,10 @@ defmodule Guard.GrpcServers.UserServerTest do
       end)
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:GITHUB)
-        )
+        }
 
       {:ok, _response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -2094,10 +2091,10 @@ defmodule Guard.GrpcServers.UserServerTest do
       end)
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:GITHUB)
-        )
+        }
 
       {:ok, _response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -2129,10 +2126,10 @@ defmodule Guard.GrpcServers.UserServerTest do
       end)
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:GITHUB)
-        )
+        }
 
       {:ok, _response} = channel |> Stub.refresh_repository_provider(request)
 
@@ -2187,10 +2184,10 @@ defmodule Guard.GrpcServers.UserServerTest do
         )
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:BITBUCKET)
-        )
+        }
 
       {:ok, response} =
         channel
@@ -2238,10 +2235,10 @@ defmodule Guard.GrpcServers.UserServerTest do
         )
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:BITBUCKET)
-        )
+        }
 
       {:ok, response} =
         channel
@@ -2286,10 +2283,10 @@ defmodule Guard.GrpcServers.UserServerTest do
         )
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:BITBUCKET)
-        )
+        }
 
       {:ok, response} =
         channel
@@ -2357,10 +2354,10 @@ defmodule Guard.GrpcServers.UserServerTest do
         )
 
       request =
-        User.RefreshRepositoryProviderRequest.new(
+        %User.RefreshRepositoryProviderRequest{
           user_id: user.id,
           type: User.RepositoryProvider.Type.value(:GITLAB)
-        )
+        }
 
       {:ok, response} =
         channel
@@ -2381,7 +2378,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       grpc_channel: channel
     } do
       random_user_id = Ecto.UUID.generate()
-      request = User.RefreshRepositoryProviderRequest.new(user_id: random_user_id)
+      request = %User.RefreshRepositoryProviderRequest{user_id: random_user_id}
 
       {:error, grpc_error} =
         channel
@@ -2405,7 +2402,7 @@ defmodule Guard.GrpcServers.UserServerTest do
         name = "New User"
         pswd = "securepassword123"
 
-        request = User.CreateRequest.new(email: email, name: name, password: pswd)
+        request = %User.CreateRequest{email: email, name: name, password: pswd}
         {:ok, response} = ch |> Stub.create(request)
 
         assert %User.User{email: ^email, name: ^name} = response
@@ -2418,11 +2415,11 @@ defmodule Guard.GrpcServers.UserServerTest do
 
     test "should return error with invalid email format", %{grpc_channel: ch} do
       request =
-        User.CreateRequest.new(
+        %User.CreateRequest{
           email: "invalid-email",
           name: "New User",
           password: "securepassword123"
-        )
+        }
 
       grpc_error = GRPC.Status.invalid_argument()
       assert {:error, %GRPC.RPCError{status: ^grpc_error}} = ch |> Stub.create(request)
@@ -2430,11 +2427,11 @@ defmodule Guard.GrpcServers.UserServerTest do
 
     test "should return error when email already exists", %{grpc_channel: ch, user: existing_user} do
       request =
-        User.CreateRequest.new(
+        %User.CreateRequest{
           email: existing_user.email,
           name: "New User",
           password: "securepassword123"
-        )
+        }
 
       grpc_error = GRPC.Status.invalid_argument()
       assert {:error, %GRPC.RPCError{status: ^grpc_error}} = ch |> Stub.create(request)
@@ -2446,11 +2443,11 @@ defmodule Guard.GrpcServers.UserServerTest do
       log =
         ExUnit.CaptureLog.capture_log(fn ->
           request =
-            User.CreateRequest.new(
+            %User.CreateRequest{
               email: existing_user.email,
               name: "New User",
               password: password
-            )
+            }
 
           grpc_error = GRPC.Status.invalid_argument()
           assert {:error, %GRPC.RPCError{status: ^grpc_error}} = ch |> Stub.create(request)
@@ -2466,7 +2463,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       {:ok, %{service_account: _service_account, user: user}} =
         Support.Factories.ServiceAccountFactory.insert()
 
-      request = User.DescribeRequest.new(user_id: user.id)
+      request = %User.DescribeRequest{user_id: user.id}
 
       {:ok, response} = channel |> Stub.describe(request)
 
@@ -2496,7 +2493,7 @@ defmodule Guard.GrpcServers.UserServerTest do
           description: "Test Description"
         )
 
-      request = User.DescribeRequest.new(user_id: user.id)
+      request = %User.DescribeRequest{user_id: user.id}
 
       {:ok, response} = channel |> Stub.describe(request)
 
@@ -2524,7 +2521,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       {:ok, %{service_account: _service_account, user: user}} =
         Support.Factories.ServiceAccountFactory.insert()
 
-      request = User.DescribeRequest.new(user_id: user.id)
+      request = %User.DescribeRequest{user_id: user.id}
 
       {:ok, response} = channel |> Stub.describe(request)
 
@@ -2542,7 +2539,7 @@ defmodule Guard.GrpcServers.UserServerTest do
 
     test "should handle service account not found", %{grpc_channel: channel} do
       non_existent_id = Ecto.UUID.generate()
-      request = User.DescribeRequest.new(user_id: non_existent_id)
+      request = %User.DescribeRequest{user_id: non_existent_id}
 
       {:error, grpc_error} = channel |> Stub.describe(request)
 
@@ -2560,7 +2557,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       {:ok, %{service_account: _service_account, user: user}} =
         Support.Factories.ServiceAccountFactory.insert()
 
-      request = User.DescribeByEmailRequest.new(email: user.email)
+      request = %User.DescribeByEmailRequest{email: user.email}
 
       {:ok, response} = channel |> Stub.describe_by_email(request)
 
@@ -2581,10 +2578,10 @@ defmodule Guard.GrpcServers.UserServerTest do
         Support.Factories.ServiceAccountFactory.insert(name: "SearchableServiceAccount")
 
       request =
-        User.SearchUsersRequest.new(
+        %User.SearchUsersRequest{
           query: "SearchableServiceAccount",
           limit: 10
-        )
+        }
 
       {:ok, response} = channel |> Stub.search_users(request)
 
@@ -2604,7 +2601,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       {:ok, %{service_account: _sa2, user: user2}} =
         Support.Factories.ServiceAccountFactory.insert(name: "SA2")
 
-      request = User.DescribeManyRequest.new(user_ids: [user1.id, user2.id])
+      request = %User.DescribeManyRequest{user_ids: [user1.id, user2.id]}
 
       {:ok, response} = channel |> Stub.describe_many(request)
 
@@ -2632,7 +2629,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       {:ok, %{service_account: _service_account, user: user}} =
         Support.Factories.ServiceAccountFactory.insert()
 
-      request = User.DescribeRequest.new(user_id: user.id)
+      request = %User.DescribeRequest{user_id: user.id}
 
       {:ok, response} = channel |> Stub.describe(request)
 

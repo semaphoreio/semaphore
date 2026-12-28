@@ -26,38 +26,34 @@ defmodule Guard.Store.OrganizationTest do
   describe "no_of_members" do
     test "counts number of members correctly", %{org_id: org_id} do
       list_members_response =
-        InternalApi.RBAC.ListMembersResponse.new(
+        %InternalApi.RBAC.ListMembersResponse{
           members: [
-            InternalApi.RBAC.ListMembersResponse.Member.new(
-              subject:
-                InternalApi.RBAC.Subject.new(
-                  subject_id: Ecto.UUID.generate(),
-                  subject_type: InternalApi.RBAC.SubjectType.value(:USER),
-                  display_name: "John Doe"
-                ),
+            %InternalApi.RBAC.ListMembersResponse.Member{
+              subject: %InternalApi.RBAC.Subject{
+                subject_id: Ecto.UUID.generate(),
+                subject_type: InternalApi.RBAC.SubjectType.value(:USER),
+                display_name: "John Doe"
+              },
               subject_role_bindings: [
-                InternalApi.RBAC.SubjectRoleBinding.new(
-                  role: InternalApi.RBAC.Role.new(id: Ecto.UUID.generate()),
-                  org_id: org_id
-                )
+                %InternalApi.RBAC.SubjectRoleBinding{
+                  role: %InternalApi.RBAC.Role{id: Ecto.UUID.generate()}
+                }
               ]
-            ),
-            InternalApi.RBAC.ListMembersResponse.Member.new(
-              subject:
-                InternalApi.RBAC.Subject.new(
-                  subject_id: Ecto.UUID.generate(),
-                  subject_type: InternalApi.RBAC.SubjectType.value(:USER),
-                  display_name: "John Doe"
-                ),
+            },
+            %InternalApi.RBAC.ListMembersResponse.Member{
+              subject: %InternalApi.RBAC.Subject{
+                subject_id: Ecto.UUID.generate(),
+                subject_type: InternalApi.RBAC.SubjectType.value(:USER),
+                display_name: "John Doe"
+              },
               subject_role_bindings: [
-                InternalApi.RBAC.SubjectRoleBinding.new(
-                  role: InternalApi.RBAC.Role.new(id: Ecto.UUID.generate()),
-                  org_id: org_id
-                )
+                %InternalApi.RBAC.SubjectRoleBinding{
+                  role: %InternalApi.RBAC.Role{id: Ecto.UUID.generate()}
+                }
               ]
-            )
+            }
           ]
-        )
+        }
 
       FunRegistry.set!(Support.Fake.RbacService, :list_members, list_members_response)
 
@@ -616,6 +612,7 @@ defmodule Guard.Store.OrganizationTest do
 
       errors =
         Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
+        |> Enum.sort()
         |> Enum.map_join(", ", fn {key, msgs} -> "#{key}: #{Enum.join(msgs, ", ")}" end)
 
       assert errors ==
@@ -635,6 +632,7 @@ defmodule Guard.Store.OrganizationTest do
 
       errors =
         Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
+        |> Enum.sort()
         |> Enum.map_join(", ", fn {key, msgs} -> "#{key}: #{Enum.join(msgs, ", ")}" end)
 
       assert errors == "username: Already taken"
@@ -688,6 +686,7 @@ defmodule Guard.Store.OrganizationTest do
 
       errors =
         Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
+        |> Enum.sort()
         |> Enum.map_join(", ", fn {key, msgs} -> "#{key}: #{Enum.join(msgs, ", ")}" end)
 
       assert errors ==
@@ -704,6 +703,7 @@ defmodule Guard.Store.OrganizationTest do
 
       errors =
         Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
+        |> Enum.sort()
         |> Enum.map_join(", ", fn {key, msgs} -> "#{key}: #{Enum.join(msgs, ", ")}" end)
 
       assert errors == "username: Already taken"

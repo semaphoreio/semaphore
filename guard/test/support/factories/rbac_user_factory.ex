@@ -10,5 +10,5 @@ defmodule Support.Factories.RbacUser do
     %RbacUser{id: user_id, name: name, email: email} |> Guard.Repo.insert()
   end
 
-  defp random_string, do: for(_ <- 1..10, into: "", do: <<Enum.random('abcdefghijk')>>)
+  defp random_string, do: for(_ <- 1..10, into: "", do: <<Enum.random(~c"abcdefghijk")>>)
 end

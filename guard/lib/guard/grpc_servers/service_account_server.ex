@@ -1,5 +1,7 @@
 defmodule Guard.GrpcServers.ServiceAccountServer do
-  use GRPC.Server, service: InternalApi.ServiceAccount.ServiceAccountService.Service
+  use GRPC.Server,
+    service: InternalApi.ServiceAccount.ServiceAccountService.Service,
+    codecs: [Guard.Grpc.Messages]
 
   require Logger
 
@@ -52,10 +54,10 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
 
             case Guard.ServiceAccount.Actions.create(params) do
               {:ok, %{service_account: service_account, api_token: api_token}} ->
-                ServiceAccountPB.CreateResponse.new(
+                %ServiceAccountPB.CreateResponse{
                   service_account: map_service_account(service_account),
                   api_token: api_token
-                )
+                }
 
               {:error, errors} ->
                 Logger.error("Failed to create service account: #{inspect(errors)}")
@@ -87,10 +89,10 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
 
         case ServiceAccount.find_by_org(org_id, effective_page_size, effective_page_token) do
           {:ok, %{service_accounts: service_accounts, next_page_token: next_page_token}} ->
-            ServiceAccountPB.ListResponse.new(
+            %ServiceAccountPB.ListResponse{
               service_accounts: Enum.map(service_accounts, &map_service_account/1),
               next_page_token: next_page_token || ""
-            )
+            }
 
           {:error, :invalid_org_id} ->
             grpc_error!(:invalid_argument, "Invalid organization ID")
@@ -121,9 +123,9 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
 
         case ServiceAccount.find(service_account_id, org_id) do
           {:ok, service_account} ->
-            ServiceAccountPB.DescribeResponse.new(
+            %ServiceAccountPB.DescribeResponse{
               service_account: map_service_account(service_account)
-            )
+            }
 
           {:error, :not_found} ->
             grpc_error!(:not_found, "Service account #{service_account_id} not found")
@@ -155,9 +157,9 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
 
         case ServiceAccount.find_many(sa_ids, org_id) do
           {:ok, service_accounts} ->
-            ServiceAccountPB.DescribeManyResponse.new(
+            %ServiceAccountPB.DescribeManyResponse{
               service_accounts: Enum.map(service_accounts, &map_service_account/1)
-            )
+            }
 
           {:error, reason} ->
             Logger.error("Failed to describe many service accounts: #{inspect(reason)}")
@@ -201,9 +203,9 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
 
         case Guard.ServiceAccount.Actions.update(service_account_id, org_id, params) do
           {:ok, service_account} ->
-            ServiceAccountPB.UpdateResponse.new(
+            %ServiceAccountPB.UpdateResponse{
               service_account: map_service_account(service_account)
-            )
+            }
 
           {:error, :not_found} ->
             grpc_error!(:not_found, "Service account #{service_account_id} not found")
@@ -237,7 +239,7 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
 
         case Guard.ServiceAccount.Actions.deactivate(service_account_id, org_id) do
           {:ok, :deactivated} ->
-            ServiceAccountPB.DeactivateResponse.new()
+            %ServiceAccountPB.DeactivateResponse{}
 
           {:error, :not_found} ->
             grpc_error!(:not_found, "Service account #{service_account_id} not found")
@@ -271,7 +273,7 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
 
         case Guard.ServiceAccount.Actions.reactivate(service_account_id, org_id) do
           {:ok, :reactivated} ->
-            ServiceAccountPB.ReactivateResponse.new()
+            %ServiceAccountPB.ReactivateResponse{}
 
           {:error, :not_found} ->
             grpc_error!(:not_found, "Service account #{service_account_id} not found")
@@ -302,7 +304,7 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
 
         case Guard.ServiceAccount.Actions.destroy(service_account_id, org_id) do
           {:ok, :destroyed} ->
-            ServiceAccountPB.DestroyResponse.new()
+            %ServiceAccountPB.DestroyResponse{}
 
           {:error, :not_found} ->
             grpc_error!(:not_found, "Service account #{service_account_id} not found")
@@ -345,7 +347,7 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
                requester_id
              ) do
           {:ok, api_token} ->
-            ServiceAccountPB.RegenerateTokenResponse.new(api_token: api_token)
+            %ServiceAccountPB.RegenerateTokenResponse{api_token: api_token}
 
           {:error, :not_found} ->
             grpc_error!(:not_found, "Service account #{service_account_id} not found")
@@ -393,9 +395,9 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
 
         case Guard.ServiceAccount.Actions.set_owner(service_account_id, org_id, owner_id) do
           {:ok, service_account} ->
-            ServiceAccountPB.SetOwnerResponse.new(
+            %ServiceAccountPB.SetOwnerResponse{
               service_account: map_service_account(service_account)
-            )
+            }
 
           {:error, :not_found} ->
             grpc_error!(:not_found, "Service account #{service_account_id} not found")
@@ -441,9 +443,9 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
                requester_id
              ) do
           {:ok, service_account} ->
-            ServiceAccountPB.ReleaseOwnerResponse.new(
+            %ServiceAccountPB.ReleaseOwnerResponse{
               service_account: map_service_account(service_account)
-            )
+            }
 
           {:error, :not_found} ->
             grpc_error!(:not_found, "Service account #{service_account_id} not found")
@@ -465,7 +467,7 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
   # Helper functions
 
   def map_service_account(service_account) do
-    ServiceAccountPB.ServiceAccount.new(
+    %ServiceAccountPB.ServiceAccount{
       id: service_account.id,
       name: service_account.name,
       description: service_account.description || "",
@@ -476,7 +478,7 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
       deactivated: service_account.deactivated || false,
       owner_id: Map.get(service_account, :owner_id) || "",
       owner_active: Map.get(service_account, :owner_active) || false
-    )
+    }
   end
 
   defp grpc_timestamp(nil), do: nil
@@ -486,11 +488,11 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
       value
       |> DateTime.to_unix(:second)
 
-    Timestamp.new(seconds: unix_timestamp)
+    %Timestamp{seconds: unix_timestamp}
   end
 
   defp grpc_timestamp(value) when is_number(value) do
-    Timestamp.new(seconds: value)
+    %Timestamp{seconds: value}
   end
 
   defp grpc_timestamp(_), do: nil

@@ -379,7 +379,7 @@ defmodule Guard.Utils.Http do
     url =
       url
       |> URI.parse()
-      |> URI.append_query(URI.encode_query(query))
+      |> URI.append_query(query |> Enum.sort() |> URI.encode_query())
       |> URI.to_string()
       |> String.trim_trailing("?")
       |> String.trim_trailing("&")

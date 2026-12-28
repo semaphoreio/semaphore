@@ -2,14 +2,15 @@ defmodule Guard.Events.UserCreated do
   @spec publish(String.t(), boolean) :: :ok
   def publish(user_id, invited) do
     event =
-      InternalApi.User.UserCreated.new(
+      %InternalApi.User.UserCreated{
         user_id: user_id,
         invited: invited,
-        timestamp:
-          Google.Protobuf.Timestamp.new(seconds: DateTime.utc_now() |> DateTime.to_unix(:second))
-      )
+        timestamp: %Google.Protobuf.Timestamp{
+          seconds: DateTime.utc_now() |> DateTime.to_unix(:second)
+        }
+      }
 
-    message = InternalApi.User.UserCreated.encode(event)
+    message = Guard.Grpc.Messages.to_binary(event)
 
     exchange_name = "user_exchange"
     routing_key = "created"

@@ -3,5 +3,5 @@ defmodule Support.Grpc do
   Connects a test to the gRPC server of this service.
   """
 
-  def connect, do: GRPC.Stub.connect("localhost:50051")
+  def connect, do: Guard.Grpc.Connection.connect("localhost:50051")
 end

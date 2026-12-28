@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.14.3
-ARG OTP_VERSION=25.3.2
-ARG UBUNTU_VERSION=jammy-20230126
+ARG ELIXIR_VERSION=1.18.4
+ARG OTP_VERSION=27.3.4.11
+ARG UBUNTU_VERSION=noble-20260410
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-ubuntu-${UBUNTU_VERSION}"
 ARG RUNNER_IMAGE="ubuntu:${UBUNTU_VERSION}"
@@ -70,7 +70,9 @@ LABEL org.opencontainers.image.source https://github.com/semaphoreio/semaphore
 
 HEALTHCHECK NONE
 
-RUN apt-get update -y && apt-get install --no-install-recommends -y libstdc++6 openssl libncurses5 locales openssh-client \
+# ca-certificates: the RabbitMQ client reads the system's certificates for every TLS connection,
+# also when the certificate isn't verified, and can't connect without them.
+RUN apt-get update -y && apt-get install --no-install-recommends -y libstdc++6 openssl libncurses6 locales ca-certificates openssh-client \
   && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
 # Set the locale

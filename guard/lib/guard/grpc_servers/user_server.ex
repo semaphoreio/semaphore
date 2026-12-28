@@ -1,5 +1,7 @@
 defmodule Guard.GrpcServers.UserServer do
-  use GRPC.Server, service: InternalApi.User.UserService.Service
+  use GRPC.Server,
+    service: InternalApi.User.UserService.Service,
+    codecs: [Guard.Grpc.Messages]
 
   require Logger
 
@@ -25,7 +27,7 @@ defmodule Guard.GrpcServers.UserServer do
           grpc_error!(:not_found, "User with id #{user_id} not found")
 
         user ->
-          User.DescribeResponse.new(user_describe_ok_response(user))
+          struct(User.DescribeResponse, user_describe_ok_response(user))
       end
     end)
   end
@@ -85,7 +87,7 @@ defmodule Guard.GrpcServers.UserServer do
           |> Enum.map(&map_user/1)
         end
 
-      User.SearchUsersResponse.new(users: users)
+      %User.SearchUsersResponse{users: users}
     end)
   end
 
@@ -206,7 +208,7 @@ defmodule Guard.GrpcServers.UserServer do
         favorites =
           FrontRepo.Favorite.list_favorite_by_user_id(user_id, organization_id: organization_id)
 
-        User.ListFavoritesResponse.new(favorites: Enum.map(favorites, &map_favorite/1))
+        %User.ListFavoritesResponse{favorites: Enum.map(favorites, &map_favorite/1)}
       end
     )
   end
@@ -297,8 +299,8 @@ defmodule Guard.GrpcServers.UserServer do
         {:ok, existing_user} ->
           Guard.Events.UserUpdated.publish(user.id, @user_exchange, @updated_routing_key)
           Guard.Events.WorkEmailAdded.publish(existing_user, old_email, @user_exchange)
-          status = Google.Rpc.Status.new(code: Google.Rpc.Code.value(:OK))
-          User.UpdateResponse.new(user: map_simple_user(existing_user), status: status)
+          status = %Google.Rpc.Status{code: Google.Rpc.Code.value(:OK)}
+          %User.UpdateResponse{user: map_simple_user(existing_user), status: status}
 
         {:error, :user_not_found} ->
           grpc_error!(:not_found, "User #{user.id} not found.")
@@ -320,7 +322,7 @@ defmodule Guard.GrpcServers.UserServer do
       case Front.find(user_id) do
         {:error, :not_found} ->
           Logger.info("User: #{user_id} already doesn't exist")
-          User.User.new(id: user_id)
+          %User.User{id: user_id}
 
         {:ok, user} ->
           if Guard.Api.Project.user_has_any_project?(user_id) do
@@ -448,10 +450,10 @@ defmodule Guard.GrpcServers.UserServer do
           map_provider(account)
       end
 
-    User.RefreshRepositoryProviderResponse.new(
+    %User.RefreshRepositoryProviderResponse{
       user_id: user.id,
       repository_provider: repository_provider
-    )
+    }
   end
 
   defp handle_validate_token(user, repo_account, token) do
@@ -506,7 +508,7 @@ defmodule Guard.GrpcServers.UserServer do
     case Front.delete_user(user_id) do
       {:ok, _} ->
         Guard.Events.UserDeleted.publish(user_id, @user_exchange, @deleted_routing_key)
-        User.User.new(id: user_id)
+        %User.User{id: user_id}
 
       {:error, _} ->
         message = "Error while deleting user: #{user_id}"
@@ -570,7 +572,7 @@ defmodule Guard.GrpcServers.UserServer do
         params
       end
 
-    User.User.new(params)
+    struct(User.User, params)
   end
 
   defp map_favorite(favorite) do
@@ -580,33 +582,33 @@ defmodule Guard.GrpcServers.UserServer do
       |> String.to_atom()
       |> User.Favorite.Kind.value()
 
-    User.Favorite.new(
+    %User.Favorite{
       user_id: favorite.user_id,
       favorite_id: favorite.favorite_id,
       kind: kind,
       organization_id: favorite.organization_id
-    )
+    }
   end
 
   defp handle_describe_many_response([]) do
     code = InternalApi.ResponseStatus.Code.value(:OK)
-    status = InternalApi.ResponseStatus.new(code: code)
+    status = %InternalApi.ResponseStatus{code: code}
 
-    User.DescribeManyResponse.new(
+    %User.DescribeManyResponse{
       status: status,
       users: []
-    )
+    }
   end
 
   defp handle_describe_many_response(user_ids) do
     users = Front.fetch_users_with_repo_account_details(user_ids)
     code = InternalApi.ResponseStatus.Code.value(:OK)
-    status = InternalApi.ResponseStatus.new(code: code)
+    status = %InternalApi.ResponseStatus{code: code}
 
-    User.DescribeManyResponse.new(
+    %User.DescribeManyResponse{
       status: status,
       users: Enum.map(users, &map_user/1)
-    )
+    }
   end
 
   defp user_describe_ok_response(user) do
@@ -626,7 +628,7 @@ defmodule Guard.GrpcServers.UserServer do
     avatar_url = provider_avatar(parsed_first)
 
     code = InternalApi.ResponseStatus.Code.value(:OK)
-    status = InternalApi.ResponseStatus.new(code: code)
+    status = %InternalApi.ResponseStatus{code: code}
 
     params = %{
       status: status,
@@ -638,11 +640,10 @@ defmodule Guard.GrpcServers.UserServer do
       company: user.company || "",
       blocked_at: grpc_timestamp(user.blocked_at),
       repository_providers: Enum.map(providers, &map_provider/1),
-      repository_scopes:
-        User.RepositoryScopes.new(
-          github: repository_scope(github),
-          bitbucket: repository_scope(bitbucket)
-        ),
+      repository_scopes: %User.RepositoryScopes{
+        github: repository_scope(github),
+        bitbucket: repository_scope(bitbucket)
+      },
       user: map_user(user)
     }
 
@@ -666,11 +667,11 @@ defmodule Guard.GrpcServers.UserServer do
   defp repository_scope(nil), do: nil
 
   defp repository_scope(%{"login" => login, "uid" => uid, "scope" => scope, "revoked" => revoked}) do
-    User.RepositoryScopes.RepositoryScope.new(
+    %User.RepositoryScopes.RepositoryScope{
       scope: scope(scope, revoked),
       login: to_string(login),
       uid: to_string(uid)
-    )
+    }
   end
 
   defp scope(scope, revoked) do
@@ -738,7 +739,7 @@ defmodule Guard.GrpcServers.UserServer do
       deactivated: user[:deactivated] || false
     }
 
-    User.User.new(params)
+    struct(User.User, params)
   end
 
   defp map_creation_source(user) do
@@ -750,21 +751,21 @@ defmodule Guard.GrpcServers.UserServer do
   end
 
   defp map_provider(%FrontRepo.RepoHostAccount{} = rha) do
-    User.RepositoryProvider.new(
+    %User.RepositoryProvider{
       type: provider_type(rha.repo_host),
       scope: provider_scope(rha.permission_scope || "", rha.revoked || false),
       login: rha.login || "",
       uid: rha.github_uid || ""
-    )
+    }
   end
 
   defp map_provider(provider) do
-    User.RepositoryProvider.new(
+    %User.RepositoryProvider{
       type: provider_type(provider["provider"]),
       scope: provider_scope(provider["scope"] || "", provider["revoked"] || false),
       login: to_string(provider["login"]),
       uid: to_string(provider["uid"])
-    )
+    }
   end
 
   defp provider_avatar(provider) do
@@ -831,7 +832,7 @@ defmodule Guard.GrpcServers.UserServer do
 
         {token, expires_at} = get_token(repo_host_account, user_id: user_id)
 
-        User.GetRepositoryTokenResponse.new(token: token, expires_at: grpc_timestamp(expires_at))
+        %User.GetRepositoryTokenResponse{token: token, expires_at: grpc_timestamp(expires_at)}
       end
     )
   end
@@ -850,10 +851,10 @@ defmodule Guard.GrpcServers.UserServer do
 
       case FrontRepo.User.reset_auth_token(user) do
         {:ok, new_token} ->
-          User.RegenerateTokenResponse.new(
-            status: Google.Rpc.Status.new(code: Google.Rpc.Code.value(:OK)),
+          %User.RegenerateTokenResponse{
+            status: %Google.Rpc.Status{code: Google.Rpc.Code.value(:OK)},
             api_token: new_token
-          )
+          }
 
         {:error, message} ->
           grpc_error!(:resource_exhausted, message)
@@ -966,11 +967,11 @@ defmodule Guard.GrpcServers.UserServer do
       value
       |> DateTime.to_unix(:second)
 
-    Timestamp.new(seconds: unix_timestamp)
+    %Timestamp{seconds: unix_timestamp}
   end
 
   defp grpc_timestamp(value) when is_number(value) do
-    Timestamp.new(seconds: value)
+    %Timestamp{seconds: value}
   end
 
   defp grpc_timestamp(_), do: nil

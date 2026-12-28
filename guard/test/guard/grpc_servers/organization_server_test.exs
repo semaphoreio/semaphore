@@ -15,7 +15,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
 
   describe "describe" do
     test "returns an organization by id", %{grpc_channel: channel, organization: organization} do
-      request = Organization.DescribeRequest.new(org_id: organization.id)
+      request = %Organization.DescribeRequest{org_id: organization.id}
 
       {:ok, response} =
         channel
@@ -36,7 +36,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       grpc_channel: channel,
       organization: organization
     } do
-      request = Organization.DescribeRequest.new(org_username: organization.username)
+      request = %Organization.DescribeRequest{org_username: organization.username}
 
       {:ok, response} =
         channel
@@ -59,7 +59,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
     } do
       {:ok, organization} = Guard.Store.Organization.soft_destroy(organization)
 
-      request = Organization.DescribeRequest.new(org_id: organization.id, soft_deleted: true)
+      request = %Organization.DescribeRequest{org_id: organization.id, soft_deleted: true}
 
       {:ok, response} =
         channel
@@ -83,7 +83,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       {:ok, organization} = Guard.Store.Organization.soft_destroy(organization)
 
       request =
-        Organization.DescribeRequest.new(org_username: organization.username, soft_deleted: true)
+        %Organization.DescribeRequest{org_username: organization.username, soft_deleted: true}
 
       {:ok, response} =
         channel
@@ -102,7 +102,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
 
     test "returns an error if the organization is not found", %{grpc_channel: channel} do
       org_id = Ecto.UUID.generate()
-      request = Organization.DescribeRequest.new(org_id: org_id)
+      request = %Organization.DescribeRequest{org_id: org_id}
 
       assert {:error, %GRPC.RPCError{message: message}} = Stub.describe(channel, request)
 
@@ -115,7 +115,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
     } do
       {:ok, organization} = Guard.Store.Organization.soft_destroy(organization)
 
-      request = Organization.DescribeRequest.new(org_id: organization.id, soft_deleted: false)
+      request = %Organization.DescribeRequest{org_id: organization.id, soft_deleted: false}
 
       assert {:error, %GRPC.RPCError{message: message, status: status}} =
                Stub.describe(channel, request)
@@ -128,7 +128,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       grpc_channel: channel,
       organization: organization
     } do
-      request = Organization.DescribeRequest.new(org_id: organization.id, soft_deleted: true)
+      request = %Organization.DescribeRequest{org_id: organization.id, soft_deleted: true}
 
       assert {:error, %GRPC.RPCError{message: message, status: status}} =
                Stub.describe(channel, request)
@@ -143,7 +143,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       org1 = Support.Factories.Organization.insert!(name: "A", username: "abc")
       org2 = Support.Factories.Organization.insert!(name: "B", username: "bcd")
 
-      request = Organization.DescribeManyRequest.new(org_ids: [org1.id, org2.id])
+      request = %Organization.DescribeManyRequest{org_ids: [org1.id, org2.id]}
 
       {:ok, response} =
         channel
@@ -167,10 +167,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       {:ok, _} = Guard.Store.Organization.soft_destroy(org3)
 
       request =
-        Organization.DescribeManyRequest.new(
+        %Organization.DescribeManyRequest{
           org_ids: [org1.id, org2.id, org3.id],
           soft_deleted: false
-        )
+        }
 
       {:ok, response} =
         channel
@@ -188,10 +188,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       {:ok, _} = Guard.Store.Organization.soft_destroy(org3)
 
       request =
-        Organization.DescribeManyRequest.new(
+        %Organization.DescribeManyRequest{
           org_ids: [org1.id, org2.id, org3.id],
           soft_deleted: true
-        )
+        }
 
       {:ok, response} =
         channel
@@ -201,7 +201,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
     end
 
     test "filters out invalid UUIDs", %{grpc_channel: channel, organization: organization} do
-      request = Organization.DescribeManyRequest.new(org_ids: [organization.id, "not-a-uuid"])
+      request = %Organization.DescribeManyRequest{org_ids: [organization.id, "not-a-uuid"]}
 
       {:ok, response} =
         channel
@@ -218,7 +218,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       organization: organization
     } do
       non_existent_id = Ecto.UUID.generate()
-      request = Organization.DescribeManyRequest.new(org_ids: [organization.id, non_existent_id])
+      request = %Organization.DescribeManyRequest{org_ids: [organization.id, non_existent_id]}
 
       {:ok, response} =
         channel
@@ -230,7 +230,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
     end
 
     test "handles empty list of ids", %{grpc_channel: channel} do
-      request = Organization.DescribeManyRequest.new(org_ids: [])
+      request = %Organization.DescribeManyRequest{org_ids: []}
 
       {:ok, response} =
         channel
@@ -254,7 +254,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
           }
         })
 
-      request = Organization.FetchOrganizationSettingsRequest.new(org_id: organization.id)
+      request = %Organization.FetchOrganizationSettingsRequest{org_id: organization.id}
 
       {:ok, response} =
         channel
@@ -279,7 +279,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       grpc_channel: channel,
       organization: organization
     } do
-      request = Organization.FetchOrganizationSettingsRequest.new(org_id: organization.id)
+      request = %Organization.FetchOrganizationSettingsRequest{org_id: organization.id}
 
       {:ok, response} =
         channel
@@ -294,7 +294,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
 
     test "returns an error if the organization is not found", %{grpc_channel: channel} do
       org_id = Ecto.UUID.generate()
-      request = Organization.FetchOrganizationSettingsRequest.new(org_id: org_id)
+      request = %Organization.FetchOrganizationSettingsRequest{org_id: org_id}
 
       assert {:error, %GRPC.RPCError{message: message}} =
                Stub.fetch_organization_settings(channel, request)
@@ -451,7 +451,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       channel: channel,
       orgs: [org1, org2, org3 | _rest]
     } do
-      request = Organization.ListRequest.new()
+      request = %Organization.ListRequest{}
 
       {:ok, response} = channel |> Stub.list(request)
 
@@ -469,7 +469,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       channel: channel,
       orgs: [_org1, _org2, _org3, org4, org5]
     } do
-      request = Organization.ListRequest.new(soft_deleted: true)
+      request = %Organization.ListRequest{soft_deleted: true}
 
       {:ok, response} = channel |> Stub.list(request)
 
@@ -488,7 +488,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       orgs: [org1, org2, org3 | _rest]
     } do
       # First page
-      request = Organization.ListRequest.new(page_size: 2)
+      request = %Organization.ListRequest{page_size: 2}
 
       {:ok, response} = channel |> Stub.list(request)
 
@@ -502,7 +502,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       assert next_token != ""
 
       # Second page
-      request = Organization.ListRequest.new(page_size: 2, page_token: next_token)
+      request = %Organization.ListRequest{page_size: 2, page_token: next_token}
 
       {:ok, response} = channel |> Stub.list(request)
 
@@ -519,9 +519,9 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       orgs: [org1, org2, org3 | _rest]
     } do
       request =
-        Organization.ListRequest.new(
+        %Organization.ListRequest{
           order: Organization.ListRequest.Order.value(:BY_CREATION_TIME_ASC)
-        )
+        }
 
       {:ok, response} = channel |> Stub.list(request)
 
@@ -539,12 +539,12 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       one_day_ago = DateTime.add(now, -25, :hour)
 
       request =
-        Organization.ListRequest.new(
+        %Organization.ListRequest{
           created_at_gt: %Google.Protobuf.Timestamp{
             seconds: DateTime.to_unix(one_day_ago),
             nanos: 0
           }
-        )
+        }
 
       {:ok, response} = channel |> Stub.list(request)
 
@@ -557,7 +557,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
     test "handles empty result set", %{channel: channel} do
       Guard.FrontRepo.delete_all(Guard.FrontRepo.Organization)
 
-      request = Organization.ListRequest.new()
+      request = %Organization.ListRequest{}
 
       {:ok, response} = channel |> Stub.list(request)
 
@@ -590,7 +590,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
           phone: "+1234567890"
         )
 
-      request = Organization.FetchOrganizationContactsRequest.new(org_id: organization.id)
+      request = %Organization.FetchOrganizationContactsRequest{org_id: organization.id}
 
       {:ok, response} =
         channel
@@ -615,7 +615,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
 
     test "handles non-existent organization", %{grpc_channel: channel} do
       non_existent_id = Ecto.UUID.generate()
-      request = Organization.FetchOrganizationContactsRequest.new(org_id: non_existent_id)
+      request = %Organization.FetchOrganizationContactsRequest{org_id: non_existent_id}
 
       assert {:error, %GRPC.RPCError{message: message}} =
                Stub.fetch_organization_contacts(channel, request)
@@ -627,7 +627,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       grpc_channel: channel,
       organization: organization
     } do
-      request = Organization.FetchOrganizationContactsRequest.new(org_id: organization.id)
+      request = %Organization.FetchOrganizationContactsRequest{org_id: organization.id}
 
       {:ok, response} =
         channel
@@ -637,7 +637,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
     end
 
     test "handles invalid UUID", %{grpc_channel: channel} do
-      request = Organization.FetchOrganizationContactsRequest.new(org_id: "not-a-uuid")
+      request = %Organization.FetchOrganizationContactsRequest{org_id: "not-a-uuid"}
 
       assert {:error, %GRPC.RPCError{message: message}} =
                Stub.fetch_organization_contacts(channel, request)
@@ -658,7 +658,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         phone: "+1234567890"
       }
 
-      request = Organization.ModifyOrganizationContactRequest.new(org_contact: contact)
+      request = %Organization.ModifyOrganizationContactRequest{org_contact: contact}
 
       {:ok, response} = Stub.modify_organization_contact(channel, request)
 
@@ -694,7 +694,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         phone: "+1234567890"
       }
 
-      request = Organization.ModifyOrganizationContactRequest.new(org_contact: contact)
+      request = %Organization.ModifyOrganizationContactRequest{org_contact: contact}
 
       {:ok, response} = Stub.modify_organization_contact(channel, request)
 
@@ -733,7 +733,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         phone: ""
       }
 
-      request = Organization.ModifyOrganizationContactRequest.new(org_contact: contact)
+      request = %Organization.ModifyOrganizationContactRequest{org_contact: contact}
 
       {:ok, response} = Stub.modify_organization_contact(channel, request)
 
@@ -759,7 +759,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         phone: "+1234567890"
       }
 
-      request = Organization.ModifyOrganizationContactRequest.new(org_contact: contact)
+      request = %Organization.ModifyOrganizationContactRequest{org_contact: contact}
 
       assert {:error, %GRPC.RPCError{message: message}} =
                Stub.modify_organization_contact(channel, request)
@@ -778,7 +778,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         phone: "+1234567890"
       }
 
-      request = Organization.ModifyOrganizationContactRequest.new(org_contact: contact)
+      request = %Organization.ModifyOrganizationContactRequest{org_contact: contact}
 
       assert {:error, %GRPC.RPCError{message: message}} =
                Stub.modify_organization_contact(channel, request)
@@ -800,10 +800,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       ]
 
       request =
-        Organization.ModifyOrganizationSettingsRequest.new(
+        %Organization.ModifyOrganizationSettingsRequest{
           org_id: organization.id,
           settings: settings
-        )
+        }
 
       {:ok, response} = Stub.modify_organization_settings(channel, request)
 
@@ -843,10 +843,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       ]
 
       request =
-        Organization.ModifyOrganizationSettingsRequest.new(
+        %Organization.ModifyOrganizationSettingsRequest{
           org_id: organization.id,
           settings: settings
-        )
+        }
 
       {:ok, response} = Stub.modify_organization_settings(channel, request)
 
@@ -892,10 +892,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       ]
 
       request =
-        Organization.ModifyOrganizationSettingsRequest.new(
+        %Organization.ModifyOrganizationSettingsRequest{
           org_id: organization.id,
           settings: settings
-        )
+        }
 
       {:ok, response} = Stub.modify_organization_settings(channel, request)
 
@@ -922,10 +922,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       ]
 
       request =
-        Organization.ModifyOrganizationSettingsRequest.new(
+        %Organization.ModifyOrganizationSettingsRequest{
           org_id: non_existent_id,
           settings: settings
-        )
+        }
 
       assert {:error, %GRPC.RPCError{message: message}} =
                Stub.modify_organization_settings(channel, request)
@@ -954,7 +954,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
           description: "Terms of service violation"
         )
 
-      request = Organization.ListSuspensionsRequest.new(org_id: organization.id)
+      request = %Organization.ListSuspensionsRequest{org_id: organization.id}
       {:ok, response} = Stub.list_suspensions(channel, request)
 
       assert %Organization.ListSuspensionsResponse{
@@ -992,7 +992,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       grpc_channel: channel,
       organization: organization
     } do
-      request = Organization.ListSuspensionsRequest.new(org_id: organization.id)
+      request = %Organization.ListSuspensionsRequest{org_id: organization.id}
       {:ok, response} = Stub.list_suspensions(channel, request)
 
       assert %Organization.ListSuspensionsResponse{
@@ -1003,7 +1003,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
 
     test "handles non-existent organization", %{grpc_channel: channel} do
       non_existent_id = Ecto.UUID.generate()
-      request = Organization.ListSuspensionsRequest.new(org_id: non_existent_id)
+      request = %Organization.ListSuspensionsRequest{org_id: non_existent_id}
 
       assert {:error, %GRPC.RPCError{message: message}} = Stub.list_suspensions(channel, request)
       assert message =~ "Organization '#{non_existent_id}' not found."
@@ -1016,12 +1016,12 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       organization: organization
     } do
       request =
-        Organization.SuspendRequest.new(
+        %Organization.SuspendRequest{
           org_id: organization.id,
           reason: InternalApi.Organization.Suspension.Reason.value(:INSUFFICIENT_FUNDS),
           origin: "billing",
           description: "Account has insufficient funds"
-        )
+        }
 
       {:ok, response} = channel |> Organization.OrganizationService.Stub.suspend(request)
       assert response.status.code == 0
@@ -1030,7 +1030,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       {:ok, list_response} =
         channel
         |> Organization.OrganizationService.Stub.list_suspensions(
-          Organization.ListSuspensionsRequest.new(org_id: organization.id)
+          %Organization.ListSuspensionsRequest{org_id: organization.id}
         )
 
       assert length(list_response.suspensions) == 1
@@ -1047,12 +1047,12 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       non_existent_id = Ecto.UUID.generate()
 
       request =
-        Organization.SuspendRequest.new(
+        %Organization.SuspendRequest{
           org_id: non_existent_id,
           reason: InternalApi.Organization.Suspension.Reason.value(:INSUFFICIENT_FUNDS),
           origin: "billing",
           description: "Account has insufficient funds"
-        )
+        }
 
       assert {:error, %GRPC.RPCError{message: message}} = Stub.suspend(channel, request)
       assert message =~ "Organization '#{non_existent_id}' not found."
@@ -1072,10 +1072,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         })
 
       request =
-        Organization.UnsuspendRequest.new(
+        %Organization.UnsuspendRequest{
           org_id: organization.id,
           reason: InternalApi.Organization.Suspension.Reason.value(suspension.reason)
-        )
+        }
 
       {:ok, response} = channel |> Organization.OrganizationService.Stub.unsuspend(request)
       assert response.status.code == 0
@@ -1102,10 +1102,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         })
 
       request =
-        Organization.UnsuspendRequest.new(
+        %Organization.UnsuspendRequest{
           org_id: organization.id,
           reason: InternalApi.Organization.Suspension.Reason.value(suspension1.reason)
-        )
+        }
 
       {:ok, response} = channel |> Organization.OrganizationService.Stub.unsuspend(request)
       assert response.status.code == 0
@@ -1127,10 +1127,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         )
 
       request =
-        Organization.UnsuspendRequest.new(
+        %Organization.UnsuspendRequest{
           org_id: organization.id,
           reason: InternalApi.Organization.Suspension.Reason.value(suspension.reason)
-        )
+        }
 
       {:ok, response} = channel |> Organization.OrganizationService.Stub.unsuspend(request)
       assert response.status.code == 0
@@ -1144,10 +1144,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       non_existent_id = Ecto.UUID.generate()
 
       request =
-        Organization.UnsuspendRequest.new(
+        %Organization.UnsuspendRequest{
           org_id: non_existent_id,
           reason: InternalApi.Organization.Suspension.Reason.value(:INSUFFICIENT_FUNDS)
-        )
+        }
 
       assert {:error, %GRPC.RPCError{message: message}} = Stub.unsuspend(channel, request)
       assert message =~ "Organization '#{non_existent_id}' not found."
@@ -1158,10 +1158,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       organization: organization
     } do
       request =
-        Organization.UnsuspendRequest.new(
+        %Organization.UnsuspendRequest{
           org_id: organization.id,
           reason: InternalApi.Organization.Suspension.Reason.value(:INSUFFICIENT_FUNDS)
-        )
+        }
 
       {:ok, response} = channel |> Organization.OrganizationService.Stub.unsuspend(request)
       assert response.status.code == 0
@@ -1179,10 +1179,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         )
 
       request =
-        Organization.UnsuspendRequest.new(
+        %Organization.UnsuspendRequest{
           org_id: organization.id,
           reason: InternalApi.Organization.Suspension.Reason.value(suspension.reason)
-        )
+        }
 
       {:ok, response} = channel |> Organization.OrganizationService.Stub.unsuspend(request)
       assert response.status.code == 0
@@ -1196,7 +1196,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
     } do
       refute organization.verified
 
-      request = Organization.VerifyRequest.new(org_id: organization.id)
+      request = %Organization.VerifyRequest{org_id: organization.id}
 
       {:ok, response} = channel |> Organization.OrganizationService.Stub.verify(request)
 
@@ -1211,7 +1211,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
     test "returns error when organization doesn't exist", %{grpc_channel: channel} do
       non_existent_id = Ecto.UUID.generate()
 
-      request = Organization.VerifyRequest.new(org_id: non_existent_id)
+      request = %Organization.VerifyRequest{org_id: non_existent_id}
 
       assert {:error, %GRPC.RPCError{message: message}} = Stub.verify(channel, request)
       assert message =~ "Organization '#{non_existent_id}' not found."
@@ -1230,8 +1230,8 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         restricted: false,
         open_source: false,
         verified: false,
-        ip_allow_list: "",
-        allowed_id_providers: "",
+        ip_allow_list: [],
+        allowed_id_providers: [],
         deny_member_workflows: false,
         deny_non_member_workflows: false
       }
@@ -1252,8 +1252,8 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         restricted: false,
         open_source: false,
         verified: false,
-        ip_allow_list: "",
-        allowed_id_providers: "",
+        ip_allow_list: [],
+        allowed_id_providers: [],
         deny_member_workflows: false,
         deny_non_member_workflows: false
       }
@@ -1281,8 +1281,8 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         restricted: false,
         open_source: false,
         verified: false,
-        ip_allow_list: "",
-        allowed_id_providers: "",
+        ip_allow_list: [],
+        allowed_id_providers: [],
         deny_member_workflows: false,
         deny_non_member_workflows: false
       }
@@ -1308,8 +1308,8 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         restricted: false,
         open_source: false,
         verified: false,
-        ip_allow_list: "",
-        allowed_id_providers: "",
+        ip_allow_list: [],
+        allowed_id_providers: [],
         deny_member_workflows: false,
         deny_non_member_workflows: false
       }
@@ -1332,8 +1332,8 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         restricted: false,
         open_source: false,
         verified: false,
-        ip_allow_list: "",
-        allowed_id_providers: "",
+        ip_allow_list: [],
+        allowed_id_providers: [],
         deny_member_workflows: false,
         deny_non_member_workflows: false
       }
@@ -1352,7 +1352,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       organization: organization
     } do
       with_mocks [{Guard.Events.OrganizationDeleted, [], [publish: fn _, _ -> :ok end]}] do
-        request = Organization.DestroyRequest.new(org_id: organization.id)
+        request = %Organization.DestroyRequest{org_id: organization.id}
 
         {:ok, _} = channel |> Organization.OrganizationService.Stub.destroy(request)
 
@@ -1378,7 +1378,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
     test "returns error for non-existent organization", %{grpc_channel: channel} do
       with_mocks [{Guard.Events.OrganizationDeleted, [], [publish: fn _, _ -> :ok end]}] do
         non_existent_id = Ecto.UUID.generate()
-        request = Organization.DestroyRequest.new(org_id: non_existent_id)
+        request = %Organization.DestroyRequest{org_id: non_existent_id}
 
         assert {:error, %GRPC.RPCError{message: message}} = Stub.destroy(channel, request)
         assert message =~ "Organization '#{non_existent_id}' not found."
@@ -1392,7 +1392,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       {:ok, organization} = Guard.Store.Organization.soft_destroy(organization)
 
       with_mocks [{Guard.Events.OrganizationRestored, [], [publish: fn _ -> :ok end]}] do
-        request = Organization.RestoreRequest.new(org_id: organization.id)
+        request = %Organization.RestoreRequest{org_id: organization.id}
 
         {:ok, _} = channel |> Organization.OrganizationService.Stub.restore(request)
 
@@ -1408,7 +1408,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       grpc_channel: channel,
       organization: organization
     } do
-      request = Organization.RestoreRequest.new(org_id: organization.id)
+      request = %Organization.RestoreRequest{org_id: organization.id}
 
       assert {:error, %GRPC.RPCError{message: message, status: status}} =
                Stub.restore(channel, request)
@@ -1424,11 +1424,11 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         owner_id = Ecto.UUID.generate()
 
         request =
-          Organization.CreateRequest.new(
+          %Organization.CreateRequest{
             organization_name: "Test Organization",
             organization_username: "test-org-create",
             creator_id: owner_id
-          )
+          }
 
         {:ok, response} = channel |> Organization.OrganizationService.Stub.create(request)
 
@@ -1449,11 +1449,11 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
     test "returns error with invalid params", %{grpc_channel: channel} do
       with_mocks [{Guard.Events.OrganizationCreated, [], [publish: fn _ -> :ok end]}] do
         request =
-          Organization.CreateRequest.new(
+          %Organization.CreateRequest{
             organization_name: "",
             organization_username: "",
             creator_id: ""
-          )
+          }
 
         {:error, response} = channel |> Organization.OrganizationService.Stub.create(request)
 
@@ -1475,11 +1475,11 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         org = Support.Factories.Organization.insert!(username: "test-org")
 
         request =
-          Organization.CreateRequest.new(
+          %Organization.CreateRequest{
             organization_name: "Test Organization",
             organization_username: org.username,
             creator_id: Ecto.UUID.generate()
-          )
+          }
 
         {:error, response} = channel |> Organization.OrganizationService.Stub.create(request)
 
@@ -1501,17 +1501,16 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       organization: organization
     } do
       request =
-        Organization.UpdateRequest.new(
-          organization:
-            Organization.Organization.new(
-              org_id: organization.id,
-              name: "Updated Organization",
-              org_username: "updated-org",
-              deny_non_member_workflows: true,
-              deny_member_workflows: true,
-              ip_allow_list: ["192.168.1.1", "192.168.1.2"]
-            )
-        )
+        %Organization.UpdateRequest{
+          organization: %Organization.Organization{
+            org_id: organization.id,
+            name: "Updated Organization",
+            org_username: "updated-org",
+            deny_non_member_workflows: true,
+            deny_member_workflows: true,
+            ip_allow_list: ["192.168.1.1", "192.168.1.2"]
+          }
+        }
 
       {:ok, response} = channel |> Organization.OrganizationService.Stub.update(request)
 
@@ -1537,15 +1536,14 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       assert organization.allowed_id_providers == "api_token,oidc"
 
       req =
-        Organization.UpdateRequest.new(
-          organization:
-            Organization.Organization.new(
-              org_id: organization.id,
-              name: organization.name,
-              org_username: organization.username,
-              allowed_id_providers: ["okta"]
-            )
-        )
+        %Organization.UpdateRequest{
+          organization: %Organization.Organization{
+            org_id: organization.id,
+            name: organization.name,
+            org_username: organization.username,
+            allowed_id_providers: ["okta"]
+          }
+        }
 
       {:ok, response} = channel |> Organization.OrganizationService.Stub.update(req)
 
@@ -1563,14 +1561,13 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
 
       # Update with empty allowed_id_providers
       request =
-        Organization.UpdateRequest.new(
-          organization:
-            Organization.Organization.new(
-              org_id: organization.id,
-              name: "Updated Organization",
-              org_username: "updated-org"
-            )
-        )
+        %Organization.UpdateRequest{
+          organization: %Organization.Organization{
+            org_id: organization.id,
+            name: "Updated Organization",
+            org_username: "updated-org"
+          }
+        }
 
       {:ok, response} = channel |> Organization.OrganizationService.Stub.update(request)
 
@@ -1584,14 +1581,13 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       organization: organization
     } do
       request =
-        Organization.UpdateRequest.new(
-          organization:
-            Organization.Organization.new(
-              org_id: organization.id,
-              name: "",
-              org_username: ""
-            )
-        )
+        %Organization.UpdateRequest{
+          organization: %Organization.Organization{
+            org_id: organization.id,
+            name: "",
+            org_username: ""
+          }
+        }
 
       {:error, response} = channel |> Organization.OrganizationService.Stub.update(request)
 
@@ -1611,14 +1607,13 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       existing_org = Support.Factories.Organization.insert!(username: "taken-username")
 
       request =
-        Organization.UpdateRequest.new(
-          organization:
-            Organization.Organization.new(
-              org_id: organization.id,
-              name: organization.name,
-              org_username: existing_org.username
-            )
-        )
+        %Organization.UpdateRequest{
+          organization: %Organization.Organization{
+            org_id: organization.id,
+            name: organization.name,
+            org_username: existing_org.username
+          }
+        }
 
       {:error, response} = channel |> Organization.OrganizationService.Stub.update(request)
 
@@ -1634,13 +1629,12 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       non_existent_id = Ecto.UUID.generate()
 
       request =
-        Organization.UpdateRequest.new(
-          organization:
-            Organization.Organization.new(
-              org_id: non_existent_id,
-              name: "Updated Organization"
-            )
-        )
+        %Organization.UpdateRequest{
+          organization: %Organization.Organization{
+            org_id: non_existent_id,
+            name: "Updated Organization"
+          }
+        }
 
       {:error, response} = channel |> Organization.OrganizationService.Stub.update(request)
 
@@ -1664,10 +1658,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         )
 
       request =
-        Organization.DeleteMemberRequest.new(
+        %Organization.DeleteMemberRequest{
           org_id: organization.id,
           user_id: user.id
-        )
+        }
 
       {:ok, _response} = channel |> Stub.delete_member(request)
 
@@ -1679,10 +1673,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       {:ok, member} = Support.Members.insert_member(organization_id: organization.id)
 
       request =
-        Organization.DeleteMemberRequest.new(
+        %Organization.DeleteMemberRequest{
           org_id: organization.id,
           membership_id: member.id
-        )
+        }
 
       {:ok, _response} = channel |> Stub.delete_member(request)
 
@@ -1693,10 +1687,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       non_existent_org_id = Ecto.UUID.generate()
 
       request =
-        Organization.DeleteMemberRequest.new(
+        %Organization.DeleteMemberRequest{
           org_id: non_existent_org_id,
           user_id: Ecto.UUID.generate()
-        )
+        }
 
       assert {:error, %GRPC.RPCError{message: message}} = Stub.delete_member(channel, request)
       assert message =~ "Organization '#{non_existent_org_id}' not found."
@@ -1707,20 +1701,20 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       organization: organization
     } do
       request =
-        Organization.DeleteMemberRequest.new(
+        %Organization.DeleteMemberRequest{
           org_id: organization.id,
           membership_id: Ecto.UUID.generate()
-        )
+        }
 
       {:ok, _response} = channel |> Stub.delete_member(request)
     end
 
     test "succeeds when user doesn't exist", %{grpc_channel: channel, organization: organization} do
       request =
-        Organization.DeleteMemberRequest.new(
+        %Organization.DeleteMemberRequest{
           org_id: organization.id,
           user_id: Ecto.UUID.generate()
-        )
+        }
 
       {:ok, _response} = channel |> Stub.delete_member(request)
     end
@@ -1754,10 +1748,10 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
         )
 
       request =
-        Organization.DeleteMemberRequest.new(
+        %Organization.DeleteMemberRequest{
           org_id: organization.id,
           user_id: user1.id
-        )
+        }
 
       {:ok, _response} = channel |> Stub.delete_member(request)
 

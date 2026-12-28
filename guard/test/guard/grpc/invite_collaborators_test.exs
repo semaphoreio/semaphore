@@ -21,19 +21,16 @@ defmodule Guard.Grpc.InviteCollaboratorsTest do
     FunRegistry.set!(
       Support.Fake.OrganizationService,
       :describe,
-      InternalApi.Organization.DescribeResponse.new(
+      %InternalApi.Organization.DescribeResponse{
         status: status,
         organization: org
-      )
+      }
     )
 
     FunRegistry.set!(
       Support.Fake.UserService,
       :describe,
-      InternalApi.User.DescribeResponse.new(
-        status: status,
-        organization: org
-      )
+      %InternalApi.User.DescribeResponse{status: status}
     )
 
     org_id = org.org_id
@@ -50,15 +47,15 @@ defmodule Guard.Grpc.InviteCollaboratorsTest do
       Support.Factories.Organization.insert!(id: org_id)
 
       invitees = [
-        InternalApi.Guard.Invitee.new(
+        %InternalApi.Guard.Invitee{
           email: "",
           name: "",
-          provider: InternalApi.User.RepositoryProvider.new()
-        )
+          provider: %InternalApi.User.RepositoryProvider{}
+        }
       ]
 
       assert {:error, %GRPC.RPCError{status: 9, message: "empty login not allowed"}} =
-               Request.new(inviter_id: user_id, org_id: org_id, invitees: invitees)
+               %Request{inviter_id: user_id, org_id: org_id, invitees: invitees}
                |> make_request()
     end
 
@@ -81,22 +78,21 @@ defmodule Guard.Grpc.InviteCollaboratorsTest do
           )
 
         invitees = [
-          InternalApi.Guard.Invitee.new(
+          %InternalApi.Guard.Invitee{
             email: "",
             name: "",
-            provider:
-              InternalApi.User.RepositoryProvider.new(
-                login: "radwo",
-                type: InternalApi.User.RepositoryProvider.Type.value(:GITHUB)
-              )
-          )
+            provider: %InternalApi.User.RepositoryProvider{
+              login: "radwo",
+              type: InternalApi.User.RepositoryProvider.Type.value(:GITHUB)
+            }
+          }
         ]
 
         {:ok, u} = Guard.Store.User.Front.find(user.id)
         refute u.blocked_at == nil
 
         {:ok, response} =
-          Request.new(inviter_id: user_id, org_id: org_id, invitees: invitees) |> make_request()
+          %Request{inviter_id: user_id, org_id: org_id, invitees: invitees} |> make_request()
 
         [invitee] = response.invitees
 
@@ -110,7 +106,7 @@ defmodule Guard.Grpc.InviteCollaboratorsTest do
 
     test "returns an error if organization doesn't exist" do
       response =
-        Request.new(org_id: Ecto.UUID.generate())
+        %Request{org_id: Ecto.UUID.generate()}
         |> make_request()
 
       assert {:error, %GRPC.RPCError{message: "Organization not found", status: 5}} = response
@@ -120,7 +116,7 @@ defmodule Guard.Grpc.InviteCollaboratorsTest do
       Support.Factories.Organization.insert!(id: org_id)
 
       with_mock FeatureProvider, feature_quota: fn :max_people_in_org, _ -> 0 end do
-        {:error, %{status: 9, message: error_msg}} = Request.new(org_id: org_id) |> make_request()
+        {:error, %{status: 9, message: error_msg}} = %Request{org_id: org_id} |> make_request()
 
         assert error_msg =~ "maximum number"
       end

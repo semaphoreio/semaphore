@@ -31,7 +31,7 @@ defmodule Guard.Services.OrganizationMachinesChanged.Test do
              default_os_image: "ubuntu2204"
            }}
         end do
-        event = InternalApi.Feature.OrganizationMachinesChanged.new(org_id: organization.id)
+        event = %InternalApi.Feature.OrganizationMachinesChanged{org_id: organization.id}
         message = InternalApi.Feature.OrganizationMachinesChanged.encode(event)
         Guard.Services.OrganizationMachinesChanged.handle_message(message)
       end
@@ -60,7 +60,7 @@ defmodule Guard.Services.OrganizationMachinesChanged.Test do
              default_os_image: "ubuntu2204"
            }}
         end do
-        event = InternalApi.Feature.OrganizationMachinesChanged.new(org_id: organization.id)
+        event = %InternalApi.Feature.OrganizationMachinesChanged{org_id: organization.id}
         message = InternalApi.Feature.OrganizationMachinesChanged.encode(event)
         Guard.Services.OrganizationMachinesChanged.handle_message(message)
       end

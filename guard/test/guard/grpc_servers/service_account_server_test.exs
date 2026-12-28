@@ -43,12 +43,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.CreateRequest.new(
+          %ServiceAccount.CreateRequest{
             org_id: org_id,
             name: "Test Service Account",
             description: "Test Description",
             creator_id: creator_id
-          )
+          }
 
         {:ok, response} = channel |> Stub.create(request)
 
@@ -70,12 +70,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
         {Guard.Api.Organization, [:passthrough], [fetch: fn _ -> nil end]}
       ]) do
         request =
-          ServiceAccount.CreateRequest.new(
+          %ServiceAccount.CreateRequest{
             org_id: org_id,
             name: "Test Service Account",
             description: "Test Description",
             creator_id: creator_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} = channel |> Stub.create(request)
 
@@ -89,12 +89,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
 
       with_mock Guard.Utils, [:passthrough], validate_uuid!: fn _ -> :ok end do
         request =
-          ServiceAccount.CreateRequest.new(
+          %ServiceAccount.CreateRequest{
             org_id: org_id,
             name: "   ",
             description: "Test Description",
             creator_id: creator_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 3, message: message}} = channel |> Stub.create(request)
 
@@ -106,12 +106,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
       creator_id = Ecto.UUID.generate()
 
       request =
-        ServiceAccount.CreateRequest.new(
+        %ServiceAccount.CreateRequest{
           org_id: "invalid-uuid",
           name: "Test Service Account",
           description: "Test Description",
           creator_id: creator_id
-        )
+        }
 
       {:error, %GRPC.RPCError{status: 3}} = channel |> Stub.create(request)
     end
@@ -120,12 +120,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
       org_id = Ecto.UUID.generate()
 
       request =
-        ServiceAccount.CreateRequest.new(
+        %ServiceAccount.CreateRequest{
           org_id: org_id,
           name: "Test Service Account",
           description: "Test Description",
           creator_id: "invalid-uuid"
-        )
+        }
 
       {:error, %GRPC.RPCError{status: 3}} = channel |> Stub.create(request)
     end
@@ -143,12 +143,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.CreateRequest.new(
+          %ServiceAccount.CreateRequest{
             org_id: org_id,
             name: "Test Service Account",
             description: "Test Description",
             creator_id: creator_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 3, message: message}} = channel |> Stub.create(request)
 
@@ -196,11 +196,11 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.ListRequest.new(
+          %ServiceAccount.ListRequest{
             org_id: org_id,
             page_size: 10,
             page_token: ""
-          )
+          }
 
         {:ok, response} = channel |> Stub.list(request)
 
@@ -228,12 +228,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.ListRequest.new(
+          %ServiceAccount.ListRequest{
             org_id: org_id,
             # Invalid, should use default
             page_size: 0,
             page_token: ""
-          )
+          }
 
         {:ok, response} = channel |> Stub.list(request)
         assert response.service_accounts == []
@@ -255,12 +255,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.ListRequest.new(
+          %ServiceAccount.ListRequest{
             org_id: org_id,
             # Over limit, should use default
             page_size: 200,
             page_token: ""
-          )
+          }
 
         {:ok, _response} = channel |> Stub.list(request)
       end
@@ -275,11 +275,11 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.ListRequest.new(
+          %ServiceAccount.ListRequest{
             org_id: "invalid-org-id",
             page_size: 10,
             page_token: ""
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 3, message: message}} = channel |> Stub.list(request)
 
@@ -298,11 +298,11 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.ListRequest.new(
+          %ServiceAccount.ListRequest{
             org_id: org_id,
             page_size: 10,
             page_token: ""
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 13, message: message}} = channel |> Stub.list(request)
 
@@ -339,10 +339,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DescribeRequest.new(
+          %ServiceAccount.DescribeRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:ok, response} = channel |> Stub.describe(request)
 
@@ -373,10 +373,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
         # SA created in owner_org_id, queried with a different org_id
 
         request =
-          ServiceAccount.DescribeRequest.new(
+          %ServiceAccount.DescribeRequest{
             service_account_id: service_account_id,
             org_id: other_org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} = channel |> Stub.describe(request)
 
@@ -388,10 +388,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
       service_account_id = Ecto.UUID.generate()
 
       request =
-        ServiceAccount.DescribeRequest.new(
+        %ServiceAccount.DescribeRequest{
           service_account_id: service_account_id,
           org_id: ""
-        )
+        }
 
       {:error, %GRPC.RPCError{status: 3}} = channel |> Stub.describe(request)
     end
@@ -408,10 +408,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DescribeRequest.new(
+          %ServiceAccount.DescribeRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} = channel |> Stub.describe(request)
 
@@ -431,10 +431,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DescribeRequest.new(
+          %ServiceAccount.DescribeRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 13, message: message}} = channel |> Stub.describe(request)
 
@@ -498,7 +498,7 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DescribeManyRequest.new(sa_ids: [sa1_id, sa2_id, sa3_id], org_id: org_id)
+          %ServiceAccount.DescribeManyRequest{sa_ids: [sa1_id, sa2_id, sa3_id], org_id: org_id}
 
         {:ok, response} = channel |> Stub.describe_many(request)
 
@@ -557,10 +557,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DescribeManyRequest.new(
+          %ServiceAccount.DescribeManyRequest{
             sa_ids: [sa_in_owner_org, sa_in_other_org],
             org_id: other_org_id
-          )
+          }
 
         {:ok, response} = channel |> Stub.describe_many(request)
 
@@ -573,7 +573,7 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
     test "rejects empty org_id with invalid_argument", %{grpc_channel: channel} do
       sa_id = Ecto.UUID.generate()
 
-      request = ServiceAccount.DescribeManyRequest.new(sa_ids: [sa_id], org_id: "")
+      request = %ServiceAccount.DescribeManyRequest{sa_ids: [sa_id], org_id: ""}
 
       {:error, %GRPC.RPCError{status: 3}} = channel |> Stub.describe_many(request)
     end
@@ -594,7 +594,7 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
            end
          ]}
       ]) do
-        request = ServiceAccount.DescribeManyRequest.new(sa_ids: [sa1_id, sa2_id], org_id: org_id)
+        request = %ServiceAccount.DescribeManyRequest{sa_ids: [sa1_id, sa2_id], org_id: org_id}
 
         {:ok, response} = channel |> Stub.describe_many(request)
 
@@ -635,10 +635,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DescribeManyRequest.new(
+          %ServiceAccount.DescribeManyRequest{
             sa_ids: [existing_id, non_existent_id],
             org_id: org_id
-          )
+          }
 
         {:ok, response} = channel |> Stub.describe_many(request)
 
@@ -661,7 +661,7 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
            end
          ]}
       ]) do
-        request = ServiceAccount.DescribeManyRequest.new(sa_ids: [], org_id: org_id)
+        request = %ServiceAccount.DescribeManyRequest{sa_ids: [], org_id: org_id}
 
         {:ok, response} = channel |> Stub.describe_many(request)
 
@@ -674,10 +674,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
       org_id = Ecto.UUID.generate()
 
       request =
-        ServiceAccount.DescribeManyRequest.new(
+        %ServiceAccount.DescribeManyRequest{
           sa_ids: [valid_id, "invalid-uuid"],
           org_id: org_id
-        )
+        }
 
       {:error, %GRPC.RPCError{status: 3}} = channel |> Stub.describe_many(request)
     end
@@ -693,7 +693,7 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
            find_many: fn _, _ -> {:error, :database_error} end
          ]}
       ]) do
-        request = ServiceAccount.DescribeManyRequest.new(sa_ids: [sa_id], org_id: org_id)
+        request = %ServiceAccount.DescribeManyRequest{sa_ids: [sa_id], org_id: org_id}
 
         {:error, %GRPC.RPCError{status: 13, message: message}} =
           channel |> Stub.describe_many(request)
@@ -735,7 +735,7 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
            end
          ]}
       ]) do
-        request = ServiceAccount.DescribeManyRequest.new(sa_ids: ids, org_id: org_id)
+        request = %ServiceAccount.DescribeManyRequest{sa_ids: ids, org_id: org_id}
 
         {:ok, response} = channel |> Stub.describe_many(request)
 
@@ -774,12 +774,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.UpdateRequest.new(
+          %ServiceAccount.UpdateRequest{
             service_account_id: service_account_id,
             name: "Updated Name",
             description: "Updated Description",
             org_id: org_id
-          )
+          }
 
         {:ok, response} = channel |> Stub.update(request)
 
@@ -807,12 +807,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.UpdateRequest.new(
+          %ServiceAccount.UpdateRequest{
             service_account_id: service_account_id,
             name: "Updated Name",
             description: "Updated Description",
             org_id: other_org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} = channel |> Stub.update(request)
 
@@ -824,12 +824,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
       service_account_id = Ecto.UUID.generate()
 
       request =
-        ServiceAccount.UpdateRequest.new(
+        %ServiceAccount.UpdateRequest{
           service_account_id: service_account_id,
           name: "Updated Name",
           description: "Updated Description",
           org_id: ""
-        )
+        }
 
       {:error, %GRPC.RPCError{status: 3}} = channel |> Stub.update(request)
     end
@@ -840,12 +840,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
 
       with_mock Guard.Utils, [:passthrough], validate_uuid!: fn _ -> :ok end do
         request =
-          ServiceAccount.UpdateRequest.new(
+          %ServiceAccount.UpdateRequest{
             service_account_id: service_account_id,
             name: "   ",
             description: "Updated Description",
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 3, message: message}} = channel |> Stub.update(request)
 
@@ -865,12 +865,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.UpdateRequest.new(
+          %ServiceAccount.UpdateRequest{
             service_account_id: service_account_id,
             name: "Updated Name",
             description: "Updated Description",
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} = channel |> Stub.update(request)
 
@@ -890,12 +890,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.UpdateRequest.new(
+          %ServiceAccount.UpdateRequest{
             service_account_id: service_account_id,
             name: "Updated Name",
             description: "Updated Description",
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 3, message: message}} = channel |> Stub.update(request)
 
@@ -921,10 +921,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DeactivateRequest.new(
+          %ServiceAccount.DeactivateRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:ok, _response} = channel |> Stub.deactivate(request)
       end
@@ -948,10 +948,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DeactivateRequest.new(
+          %ServiceAccount.DeactivateRequest{
             service_account_id: service_account_id,
             org_id: other_org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} =
           channel |> Stub.deactivate(request)
@@ -964,10 +964,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
       service_account_id = Ecto.UUID.generate()
 
       request =
-        ServiceAccount.DeactivateRequest.new(
+        %ServiceAccount.DeactivateRequest{
           service_account_id: service_account_id,
           org_id: ""
-        )
+        }
 
       {:error, %GRPC.RPCError{status: 3}} = channel |> Stub.deactivate(request)
     end
@@ -984,10 +984,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DeactivateRequest.new(
+          %ServiceAccount.DeactivateRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} =
           channel |> Stub.deactivate(request)
@@ -1008,10 +1008,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DeactivateRequest.new(
+          %ServiceAccount.DeactivateRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 13, message: message}} =
           channel |> Stub.deactivate(request)
@@ -1038,10 +1038,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.ReactivateRequest.new(
+          %ServiceAccount.ReactivateRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:ok, _response} = channel |> Stub.reactivate(request)
       end
@@ -1065,10 +1065,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.ReactivateRequest.new(
+          %ServiceAccount.ReactivateRequest{
             service_account_id: service_account_id,
             org_id: other_org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} =
           channel |> Stub.reactivate(request)
@@ -1081,10 +1081,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
       service_account_id = Ecto.UUID.generate()
 
       request =
-        ServiceAccount.ReactivateRequest.new(
+        %ServiceAccount.ReactivateRequest{
           service_account_id: service_account_id,
           org_id: ""
-        )
+        }
 
       {:error, %GRPC.RPCError{status: 3}} = channel |> Stub.reactivate(request)
     end
@@ -1101,10 +1101,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.ReactivateRequest.new(
+          %ServiceAccount.ReactivateRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} =
           channel |> Stub.reactivate(request)
@@ -1125,10 +1125,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.ReactivateRequest.new(
+          %ServiceAccount.ReactivateRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 13, message: message}} =
           channel |> Stub.reactivate(request)
@@ -1155,10 +1155,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DestroyRequest.new(
+          %ServiceAccount.DestroyRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:ok, _response} = channel |> Stub.destroy(request)
       end
@@ -1182,10 +1182,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DestroyRequest.new(
+          %ServiceAccount.DestroyRequest{
             service_account_id: service_account_id,
             org_id: other_org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} = channel |> Stub.destroy(request)
 
@@ -1197,10 +1197,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
       service_account_id = Ecto.UUID.generate()
 
       request =
-        ServiceAccount.DestroyRequest.new(
+        %ServiceAccount.DestroyRequest{
           service_account_id: service_account_id,
           org_id: ""
-        )
+        }
 
       {:error, %GRPC.RPCError{status: 3}} = channel |> Stub.destroy(request)
     end
@@ -1217,10 +1217,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DestroyRequest.new(
+          %ServiceAccount.DestroyRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} = channel |> Stub.destroy(request)
 
@@ -1240,10 +1240,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.DestroyRequest.new(
+          %ServiceAccount.DestroyRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 13, message: message}} = channel |> Stub.destroy(request)
 
@@ -1269,10 +1269,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.RegenerateTokenRequest.new(
+          %ServiceAccount.RegenerateTokenRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:ok, response} = channel |> Stub.regenerate_token(request)
 
@@ -1296,11 +1296,11 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.RegenerateTokenRequest.new(
+          %ServiceAccount.RegenerateTokenRequest{
             service_account_id: service_account_id,
             org_id: org_id,
             requester_id: requester_id
-          )
+          }
 
         assert {:ok, _response} = channel |> Stub.regenerate_token(request)
       end
@@ -1323,10 +1323,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.RegenerateTokenRequest.new(
+          %ServiceAccount.RegenerateTokenRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         assert {:ok, _response} = channel |> Stub.regenerate_token(request)
       end
@@ -1350,10 +1350,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.RegenerateTokenRequest.new(
+          %ServiceAccount.RegenerateTokenRequest{
             service_account_id: service_account_id,
             org_id: other_org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} =
           channel |> Stub.regenerate_token(request)
@@ -1366,10 +1366,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
       service_account_id = Ecto.UUID.generate()
 
       request =
-        ServiceAccount.RegenerateTokenRequest.new(
+        %ServiceAccount.RegenerateTokenRequest{
           service_account_id: service_account_id,
           org_id: ""
-        )
+        }
 
       {:error, %GRPC.RPCError{status: 3}} = channel |> Stub.regenerate_token(request)
     end
@@ -1386,10 +1386,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.RegenerateTokenRequest.new(
+          %ServiceAccount.RegenerateTokenRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 5, message: message}} =
           channel |> Stub.regenerate_token(request)
@@ -1410,10 +1410,10 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.RegenerateTokenRequest.new(
+          %ServiceAccount.RegenerateTokenRequest{
             service_account_id: service_account_id,
             org_id: org_id
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 13, message: message}} =
           channel |> Stub.regenerate_token(request)
@@ -1431,12 +1431,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          [set_owner: fn _, _, _ -> flunk("should not have reached the store") end]}
       ]) do
         request =
-          ServiceAccount.SetOwnerRequest.new(
+          %ServiceAccount.SetOwnerRequest{
             service_account_id: Ecto.UUID.generate(),
             org_id: Ecto.UUID.generate(),
             owner_id: Ecto.UUID.generate(),
             requester_id: Ecto.UUID.generate()
-          )
+          }
 
         {:error, %GRPC.RPCError{status: 7, message: message}} = channel |> Stub.set_owner(request)
 
@@ -1475,12 +1475,12 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
          ]}
       ]) do
         request =
-          ServiceAccount.SetOwnerRequest.new(
+          %ServiceAccount.SetOwnerRequest{
             service_account_id: service_account_id,
             org_id: org_id,
             owner_id: member_id,
             requester_id: member_id
-          )
+          }
 
         {:ok, response} = channel |> Stub.set_owner(request)
 

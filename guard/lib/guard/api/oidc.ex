@@ -339,17 +339,8 @@ defmodule Guard.Api.OIDC do
     }
   end
 
-  defp map_federated_identities([]), do: []
-
-  defp map_federated_identities([head | tail]) do
-    mapped_identity = map_federated_identity(head)
-    rest_mapped_identities = map_federated_identities(tail)
-
-    case mapped_identity do
-      nil -> rest_mapped_identities
-      _ -> [mapped_identity | rest_mapped_identities]
-    end
-  end
+  defp map_federated_identities(identities),
+    do: Enum.map(identities, &map_federated_identity/1)
 
   defp map_federated_identity(%{identityProvider: "gitlab"} = identity), do: identity
 
@@ -440,6 +431,6 @@ defmodule Guard.Api.OIDC do
   end
 
   defp base_url do
-    Application.get_env(:guard, :oidc)[:manage_url]
+    Application.get_env(:guard, :oidc)[:manage_url] || ""
   end
 end

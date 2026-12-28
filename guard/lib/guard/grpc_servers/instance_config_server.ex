@@ -1,5 +1,8 @@
 defmodule Guard.GrpcServers.InstanceConfigServer do
-  use GRPC.Server, service: InternalApi.InstanceConfig.InstanceConfigService.Service
+  use GRPC.Server,
+    service: InternalApi.InstanceConfig.InstanceConfigService.Service,
+    codecs: [Guard.Grpc.Messages]
+
   require Logger
 
   alias InternalApi.InstanceConfig, as: Api
@@ -142,7 +145,7 @@ defmodule Guard.GrpcServers.InstanceConfigServer do
   end
 
   defp fields_to_proto(config_fields),
-    do: config_fields |> Map.from_struct() |> Map.to_list() |> Enum.map(&config_field_to_proto/1)
+    do: config_fields |> Map.from_struct() |> Enum.sort() |> Enum.map(&config_field_to_proto/1)
 
   defp instruction_fields(type),
     do: instruction_fields_(type) |> Enum.map(&config_field_to_proto/1)
@@ -164,7 +167,7 @@ defmodule Guard.GrpcServers.InstanceConfigServer do
   defp instruction_fields_(:CONFIG_TYPE_GITHUB_APP) do
     Guard.InstanceConfig.GithubApp.manifest()
     |> Map.take([:url, :callback_urls, :setup_url, :hook_attributes, :default_permissions])
-    |> Map.to_list()
+    |> Enum.sort()
     |> Enum.map(fn
       {:hook_attributes, %{url: webhook_url}} ->
         {:webhook_url, webhook_url}
@@ -172,6 +175,7 @@ defmodule Guard.GrpcServers.InstanceConfigServer do
       {:default_permissions, permissions} ->
         {:permissions,
          permissions
+         |> Enum.sort()
          |> Enum.map_join(",", fn {scope, permission} ->
            "#{scope}:#{permission}"
          end)}
@@ -190,6 +194,7 @@ defmodule Guard.GrpcServers.InstanceConfigServer do
     config_field_to_proto(
       {key,
        value
+       |> Enum.sort()
        |> Enum.map_join(",", fn {scope, permission} ->
          "#{scope}:#{permission}"
        end)}

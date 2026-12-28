@@ -15,13 +15,14 @@ defmodule Guard.Events.OrganizationDeleted do
 
   defp do_publish(organization_id, routing_key) do
     event =
-      InternalApi.Organization.OrganizationDeleted.new(
+      %InternalApi.Organization.OrganizationDeleted{
         org_id: organization_id,
-        timestamp:
-          Google.Protobuf.Timestamp.new(seconds: DateTime.utc_now() |> DateTime.to_unix(:second))
-      )
+        timestamp: %Google.Protobuf.Timestamp{
+          seconds: DateTime.utc_now() |> DateTime.to_unix(:second)
+        }
+      }
 
-    message = InternalApi.Organization.OrganizationDeleted.encode(event)
+    message = Guard.Grpc.Messages.to_binary(event)
 
     {:ok, channel} = AMQP.Application.get_channel(:organization)
     :ok = AMQP.Basic.publish(channel, "organization_exchange", routing_key, message)

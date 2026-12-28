@@ -2,11 +2,15 @@ defmodule Guard.Application do
   @moduledoc false
 
   use Application
+  alias Guard.Grpc.{ErrorText, ExceptionLog, HealthCheck}
   alias Guard.Services
 
   require Logger
 
   @guard_env Application.compile_env!(:guard, :environment)
+
+  # The server refuses requests of more than 4 MB by default
+  @max_body_size 16 * 1024 * 1024
 
   def start(_type, _args) do
     Logger.info("Running application in #{@guard_env} environment")
@@ -21,6 +25,10 @@ defmodule Guard.Application do
       {&:logger_filters.domain/2, {:stop, :equal, [:progress]}}
     )
 
+    # The client writes two lines per call at the debug level
+    Logger.put_application_level(:grpc, :info)
+    ExceptionLog.attach()
+
     services = [Guard.Repo, Guard.FrontRepo] ++ start_instance_config()
 
     children = add_api_servers(services)
@@ -28,12 +36,23 @@ defmodule Guard.Application do
 
     children = children ++ caches()
 
-    if @guard_env == :prod do
-      {:ok, _} = Logger.add_backend(Sentry.LoggerBackend)
-    end
+    if @guard_env == :prod, do: report_errors()
 
     opts = [strategy: :one_for_one, name: Guard.Supervisor, max_restarts: 1000]
     Supervisor.start_link(children, opts)
+  end
+
+  def report_errors do
+    {:ok, _} = LoggerBackends.add(Sentry.LoggerBackend)
+    only_errors = {&:logger_filters.level/2, {:stop, :lt, :error}}
+    :ok = :logger.add_handler_filter(LoggerBackends, :only_errors, only_errors)
+  end
+
+  # A release that stops can't send reports any more. Each try fails, and its failure would be
+  # reported too, again and again until the end.
+  def prep_stop(state) do
+    LoggerBackends.remove(Sentry.LoggerBackend)
+    state
   end
 
   defp start_fun_registry?(env) when env in [:test, :dev], do: true
@@ -100,9 +119,7 @@ defmodule Guard.Application do
   defp add_grpc_service(services, "true") do
     services ++
       [
-        Supervisor.child_spec({GRPC.Server.Supervisor, {grpc_services(), 50_051}},
-          id: :grpc_supervisor
-        )
+        grpc_server(:grpc_supervisor, grpc_services(), 50_051)
       ]
   end
 
@@ -111,13 +128,27 @@ defmodule Guard.Application do
   defp add_test_grpc_service(services, "true", :test) do
     services ++
       [
-        Supervisor.child_spec({GRPC.Server.Supervisor, {fake_grpc_services(), 50_052}},
-          id: :fake_grpc_supervisor
-        )
+        grpc_server(:fake_grpc_supervisor, fake_grpc_services(), 50_052)
       ]
   end
 
   defp add_test_grpc_service(services, _, _), do: services
+
+  defp grpc_server(id, services, port) do
+    options = [
+      servers: services,
+      port: port,
+      start_server: true,
+      max_body_size: @max_body_size,
+      adapter_opts: [
+        max_concurrent_streams: :infinity,
+        stream_handlers: [ErrorText, :grpc_stream_h]
+      ],
+      exception_log_filter: {ExceptionLog, :log_again?}
+    ]
+
+    Supervisor.child_spec({GRPC.Server.Supervisor, options}, id: id)
+  end
 
   defp add_id_service(services, "true") do
     services ++
@@ -217,7 +248,7 @@ defmodule Guard.Application do
   defp grpc_services do
     select_active([
       %{
-        worker: GrpcHealthCheck.Server,
+        worker: HealthCheck,
         active: System.get_env("START_GPRC_HEALTH_CHECK") == "true"
       },
       %{

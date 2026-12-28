@@ -17,7 +17,7 @@ defmodule Guard.Services.FeatureProviderInvalidatorWorker do
     ]
 
   def handle_message(message) do
-    event = InternalApi.Feature.OrganizationFeaturesChanged.decode(message)
+    event = Guard.Grpc.Messages.decode(message, InternalApi.Feature.OrganizationFeaturesChanged)
     FeatureProvider.list_features(invalidate: true, reload: true, param: event.org_id)
     :ok
   end

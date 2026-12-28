@@ -6,13 +6,14 @@ defmodule Guard.Events.FavoriteCreated do
   @spec publish(InternalApi.User.Favorite.t(), String.t()) :: :ok
   def publish(favorite, exchange_name) do
     event =
-      InternalApi.User.FavoriteCreated.new(
+      %InternalApi.User.FavoriteCreated{
         favorite: favorite,
-        timestamp:
-          Google.Protobuf.Timestamp.new(seconds: DateTime.utc_now() |> DateTime.to_unix(:second))
-      )
+        timestamp: %Google.Protobuf.Timestamp{
+          seconds: DateTime.utc_now() |> DateTime.to_unix(:second)
+        }
+      }
 
-    message = InternalApi.User.FavoriteCreated.encode(event)
+    message = Guard.Grpc.Messages.to_binary(event)
 
     {:ok, channel} = AMQP.Application.get_channel(:user)
 

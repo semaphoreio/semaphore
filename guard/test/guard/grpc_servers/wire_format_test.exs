@@ -171,10 +171,11 @@ defmodule Guard.GrpcServers.WireFormatTest do
     end
   end
 
-  test "a method or a service that doesn't exist is an error" do
+  # Without a status, the HTTP status 404 tells the caller
+  test "a method or a service that doesn't exist is not answered" do
     for method <- [@users <> "Nothing", "InternalApi.Nothing/Describe"] do
       assert %{status: status, body: nil} = Wire.call(method, "")
-      assert status in ["2", "12"]
+      assert status in ["2", "12", nil]
     end
   end
 

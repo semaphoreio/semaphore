@@ -1,5 +1,7 @@
 defmodule Guard.GrpcServers.OrganizationServer do
-  use GRPC.Server, service: InternalApi.Organization.OrganizationService.Service
+  use GRPC.Server,
+    service: InternalApi.Organization.OrganizationService.Service,
+    codecs: [Guard.Grpc.Messages]
 
   require Logger
   alias InternalApi.Organization
@@ -203,6 +205,7 @@ defmodule Guard.GrpcServers.OrganizationServer do
             {:error, {:invalid_params, changeset}} ->
               errors =
                 Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
+                |> Enum.sort()
                 |> Enum.map_join(", ", fn {key, msgs} -> "#{key}: #{Enum.join(msgs, ", ")}" end)
 
               grpc_error!(:invalid_argument, "Invalid contact parameters: #{errors}")
@@ -236,6 +239,7 @@ defmodule Guard.GrpcServers.OrganizationServer do
             {:error, {:invalid_params, changeset}} ->
               errors =
                 Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
+                |> Enum.sort()
                 |> Enum.map_join(", ", fn {key, msgs} -> "#{key}: #{Enum.join(msgs, ", ")}" end)
 
               grpc_error!(:invalid_argument, "Invalid settings parameters: #{errors}")
@@ -373,16 +377,16 @@ defmodule Guard.GrpcServers.OrganizationServer do
              creator_id: request.owner_id
            }) do
         :ok ->
-          Organization.IsValidResponse.new(
+          %Organization.IsValidResponse{
             is_valid: true,
             errors: ""
-          )
+          }
 
         {:error, errors} ->
-          Organization.IsValidResponse.new(
+          %Organization.IsValidResponse{
             is_valid: false,
             errors: errors
-          )
+          }
       end
     end)
   end

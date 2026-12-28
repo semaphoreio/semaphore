@@ -22,7 +22,9 @@ defmodule Guard.FrontRepo.Organization do
     has_many(:contacts, Guard.FrontRepo.OrganizationContact, on_delete: :delete_all)
     has_many(:suspensions, Guard.FrontRepo.OrganizationSuspension, on_delete: :delete_all)
 
-    has_many(:active_suspensions, Guard.FrontRepo.OrganizationSuspension, where: [deleted_at: nil])
+    has_many(:active_suspensions, Guard.FrontRepo.OrganizationSuspension,
+      where: [deleted_at: nil]
+    )
 
     timestamps(inserted_at: :created_at, updated_at: :updated_at, type: :utc_datetime_usec)
   end

@@ -135,24 +135,22 @@ defmodule Guard.Store.MembersTest do
       {:ok, user} = Support.Members.insert_user(name: "John")
 
       list_members_response =
-        InternalApi.RBAC.ListMembersResponse.new(
+        %InternalApi.RBAC.ListMembersResponse{
           members: [
-            InternalApi.RBAC.ListMembersResponse.Member.new(
-              subject:
-                InternalApi.RBAC.Subject.new(
-                  subject_id: user.id,
-                  subject_type: InternalApi.RBAC.SubjectType.value(:USER),
-                  display_name: user.name
-                ),
+            %InternalApi.RBAC.ListMembersResponse.Member{
+              subject: %InternalApi.RBAC.Subject{
+                subject_id: user.id,
+                subject_type: InternalApi.RBAC.SubjectType.value(:USER),
+                display_name: user.name
+              },
               subject_role_bindings: [
-                InternalApi.RBAC.SubjectRoleBinding.new(
-                  role: InternalApi.RBAC.Role.new(id: Ecto.UUID.generate()),
-                  org_id: org_id
-                )
+                %InternalApi.RBAC.SubjectRoleBinding{
+                  role: %InternalApi.RBAC.Role{id: Ecto.UUID.generate()}
+                }
               ]
-            )
+            }
           ]
-        )
+        }
 
       FunRegistry.set!(Support.Fake.RbacService, :list_members, list_members_response)
 

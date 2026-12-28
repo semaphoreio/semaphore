@@ -14,18 +14,17 @@ defmodule Guard.Events.Authorization do
       date_time = DateTime.utc_now()
 
       event =
-        InternalApi.Guard.AuthorizationEvent.new(
+        %InternalApi.Guard.AuthorizationEvent{
           org_id: org_id,
           project_id: project_id,
           user_id: user_id,
-          timestamp:
-            Google.Protobuf.Timestamp.new(
-              seconds: date_time |> seconds(),
-              nanos: date_time |> nanos()
-            )
-        )
+          timestamp: %Google.Protobuf.Timestamp{
+            seconds: date_time |> seconds(),
+            nanos: date_time |> nanos()
+          }
+        }
 
-      message = InternalApi.Guard.AuthorizationEvent.encode(event)
+      message = Guard.Grpc.Messages.to_binary(event)
 
       exchange_name = "guard_exchange"
       {:ok, channel} = AMQP.Application.get_channel(:authorization)

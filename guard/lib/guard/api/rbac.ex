@@ -75,7 +75,7 @@ defmodule Guard.Api.Rbac do
   end
 
   defp group_member_ids(org_id, group_id) do
-    req = InternalApi.Groups.ListGroupsRequest.new(org_id: org_id, group_id: group_id)
+    req = %InternalApi.Groups.ListGroupsRequest{org_id: org_id, group_id: group_id}
 
     {:ok, response} =
       InternalApi.Groups.Groups.Stub.list_groups(groups_channel(), req, timeout: 30_000)
@@ -122,17 +122,16 @@ defmodule Guard.Api.Rbac do
   end
 
   defp build_list_members_request(org_id, project_id, role_id, page, member_type) do
-    InternalApi.RBAC.ListMembersRequest.new(
+    %InternalApi.RBAC.ListMembersRequest{
       org_id: org_id,
       project_id: project_id,
       member_has_role: role_id,
       member_type: InternalApi.RBAC.SubjectType.value(member_type),
-      page:
-        InternalApi.RBAC.ListMembersRequest.Page.new(
-          page_no: page,
-          page_size: @list_page_size
-        )
-    )
+      page: %InternalApi.RBAC.ListMembersRequest.Page{
+        page_no: page,
+        page_size: @list_page_size
+      }
+    }
   end
 
   def assign_org_role_by_name(org_id, user_id, role_name) do
@@ -145,7 +144,7 @@ defmodule Guard.Api.Rbac do
   end
 
   def list_accessible_org_ids(user_id) do
-    req = InternalApi.RBAC.ListAccessibleOrgsRequest.new(user_id: user_id)
+    req = %InternalApi.RBAC.ListAccessibleOrgsRequest{user_id: user_id}
 
     {:ok, response} =
       InternalApi.RBAC.RBAC.Stub.list_accessible_orgs(channel(), req, timeout: 30_000)
@@ -166,10 +165,10 @@ defmodule Guard.Api.Rbac do
 
   defp list_roles(org_id, scope) do
     req =
-      InternalApi.RBAC.ListRolesRequest.new(
+      %InternalApi.RBAC.ListRolesRequest{
         org_id: org_id,
         scope: InternalApi.RBAC.Scope.value(scope)
-      )
+      }
 
     {:ok, response} = InternalApi.RBAC.RBAC.Stub.list_roles(channel(), req, timeout: 30_000)
     response.roles
@@ -177,11 +176,11 @@ defmodule Guard.Api.Rbac do
 
   def list_user_permissions(user_id, org_id, project_id \\ "") do
     req =
-      InternalApi.RBAC.ListUserPermissionsRequest.new(
+      %InternalApi.RBAC.ListUserPermissionsRequest{
         org_id: org_id,
         user_id: user_id,
         project_id: project_id
-      )
+      }
 
     {:ok, response} =
       InternalApi.RBAC.RBAC.Stub.list_user_permissions(channel(), req, timeout: 30_000)
@@ -190,7 +189,7 @@ defmodule Guard.Api.Rbac do
   end
 
   def list_accessible_projects(org_id, user_id) do
-    req = InternalApi.RBAC.ListAccessibleProjectsRequest.new(org_id: org_id, user_id: user_id)
+    req = %InternalApi.RBAC.ListAccessibleProjectsRequest{org_id: org_id, user_id: user_id}
 
     {:ok, response} =
       InternalApi.RBAC.RBAC.Stub.list_accessible_projects(channel(), req, timeout: 30_000)
@@ -202,19 +201,17 @@ defmodule Guard.Api.Rbac do
     org = Guard.Api.Organization.fetch(org_id)
 
     req =
-      InternalApi.RBAC.AssignRoleRequest.new(
+      %InternalApi.RBAC.AssignRoleRequest{
         requester_id: org.owner_id,
-        role_assignment:
-          InternalApi.RBAC.RoleAssignment.new(
-            subject:
-              InternalApi.RBAC.Subject.new(
-                subject_id: user_id,
-                subject_type: InternalApi.RBAC.SubjectType.value(:USER)
-              ),
-            org_id: org_id,
-            role_id: role_id
-          )
-      )
+        role_assignment: %InternalApi.RBAC.RoleAssignment{
+          subject: %InternalApi.RBAC.Subject{
+            subject_id: user_id,
+            subject_type: InternalApi.RBAC.SubjectType.value(:USER)
+          },
+          org_id: org_id,
+          role_id: role_id
+        }
+      }
 
     {:ok, _response} = InternalApi.RBAC.RBAC.Stub.assign_role(channel(), req, timeout: 30_000)
 

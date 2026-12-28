@@ -11,10 +11,10 @@ defmodule Guard.GRPCEncryptor do
   def encrypt(raw, associated_data, opts) do
     Watchman.benchmark("guard.encryption", fn ->
       req =
-        EncryptRequest.new(
+        %EncryptRequest{
           raw: raw,
           associated_data: associated_data
-        )
+        }
 
       with {:ok, url} <- fetch_url(opts),
            {:ok, channel} <- Guard.Grpc.Connection.connect(url),
@@ -35,10 +35,10 @@ defmodule Guard.GRPCEncryptor do
   def decrypt(cypher, associated_data, opts) do
     Watchman.benchmark("guard.decryption", fn ->
       req =
-        DecryptRequest.new(
+        %DecryptRequest{
           cypher: cypher,
           associated_data: associated_data
-        )
+        }
 
       with {:ok, url} <- fetch_url(opts),
            {:ok, channel} <- Guard.Grpc.Connection.connect(url),

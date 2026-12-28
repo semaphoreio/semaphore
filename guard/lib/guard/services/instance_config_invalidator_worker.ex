@@ -19,7 +19,7 @@ defmodule Guard.Services.InstanceConfigInvalidatorWorker do
     ]
 
   def handle_message(message) do
-    event = InternalApi.InstanceConfig.ConfigModified.decode(message)
+    event = Guard.Grpc.Messages.decode(message, InternalApi.InstanceConfig.ConfigModified)
 
     cache_key =
       InternalApi.InstanceConfig.ConfigType.key(event.type)

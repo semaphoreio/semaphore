@@ -1,149 +1,129 @@
-defmodule InternalApi.Groups.ListGroupsRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          group_id: String.t(),
-          page: InternalApi.Groups.ListGroupsRequest.Page.t()
-        }
-
-  defstruct [:org_id, :group_id, :page]
-  field(:org_id, 1, type: :string)
-  field(:group_id, 2, type: :string)
-  field(:page, 3, type: InternalApi.Groups.ListGroupsRequest.Page)
-end
-
 defmodule InternalApi.Groups.ListGroupsRequest.Page do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          page_no: integer,
-          page_size: integer
-        }
+  use Protobuf,
+    full_name: "InternalApi.Groups.ListGroupsRequest.Page",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:page_no, :page_size]
-  field(:page_no, 1, type: :int32)
-  field(:page_size, 2, type: :int32)
+  field(:page_no, 1, type: :int32, json_name: "pageNo")
+  field(:page_size, 2, type: :int32, json_name: "pageSize")
+end
+
+defmodule InternalApi.Groups.ListGroupsRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Groups.ListGroupsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:group_id, 2, type: :bytes, json_name: "groupId")
+  field(:page, 3, type: InternalApi.Groups.ListGroupsRequest.Page)
 end
 
 defmodule InternalApi.Groups.ListGroupsResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          groups: [InternalApi.Groups.Group.t()],
-          total_pages: integer
-        }
+  use Protobuf,
+    full_name: "InternalApi.Groups.ListGroupsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:groups, :total_pages]
   field(:groups, 1, repeated: true, type: InternalApi.Groups.Group)
-  field(:total_pages, 2, type: :int32)
+  field(:total_pages, 2, type: :int32, json_name: "totalPages")
 end
 
 defmodule InternalApi.Groups.CreateGroupRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          group: InternalApi.Groups.Group.t(),
-          org_id: String.t(),
-          requester_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.Groups.CreateGroupRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:group, :org_id, :requester_id]
   field(:group, 1, type: InternalApi.Groups.Group)
-  field(:org_id, 2, type: :string)
-  field(:requester_id, 3, type: :string)
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.Groups.CreateGroupResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          group: InternalApi.Groups.Group.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.Groups.CreateGroupResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:group]
   field(:group, 1, type: InternalApi.Groups.Group)
 end
 
 defmodule InternalApi.Groups.DestroyGroupRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          group_id: String.t(),
-          requester_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.Groups.DestroyGroupRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:group_id, :requester_id]
-  field(:group_id, 1, type: :string)
-  field(:requester_id, 2, type: :string)
+  field(:group_id, 1, type: :bytes, json_name: "groupId")
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.Groups.DestroyGroupResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  defstruct []
+  use Protobuf,
+    full_name: "InternalApi.Groups.DestroyGroupResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Groups.ModifyGroupRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          group: InternalApi.Groups.Group.t(),
-          org_id: String.t(),
-          requester_id: String.t(),
-          members_to_add: [String.t()],
-          members_to_remove: [String.t()]
-        }
+  use Protobuf,
+    full_name: "InternalApi.Groups.ModifyGroupRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:group, :org_id, :requester_id, :members_to_add, :members_to_remove]
   field(:group, 1, type: InternalApi.Groups.Group)
-  field(:org_id, 2, type: :string)
-  field(:requester_id, 3, type: :string)
-  field(:members_to_add, 4, repeated: true, type: :string)
-  field(:members_to_remove, 5, repeated: true, type: :string)
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
+  field(:members_to_add, 4, repeated: true, type: :bytes, json_name: "membersToAdd")
+  field(:members_to_remove, 5, repeated: true, type: :bytes, json_name: "membersToRemove")
 end
 
 defmodule InternalApi.Groups.ModifyGroupResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          group: InternalApi.Groups.Group.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.Groups.ModifyGroupResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:group]
   field(:group, 1, type: InternalApi.Groups.Group)
 end
 
 defmodule InternalApi.Groups.Group do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t(),
-          name: String.t(),
-          description: String.t(),
-          member_ids: [String.t()]
-        }
+  use Protobuf,
+    full_name: "InternalApi.Groups.Group",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct [:id, :name, :description, :member_ids]
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:description, 3, type: :string)
-  field(:member_ids, 4, repeated: true, type: :string)
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
+  field(:member_ids, 4, repeated: true, type: :bytes, json_name: "memberIds")
 end
 
 defmodule InternalApi.Groups.Groups.Service do
   @moduledoc false
-  use GRPC.Service, name: "InternalApi.Groups.Groups"
+
+  use GRPC.Service, name: "InternalApi.Groups.Groups", protoc_gen_elixir_version: "0.17.1"
 
   rpc(:ListGroups, InternalApi.Groups.ListGroupsRequest, InternalApi.Groups.ListGroupsResponse)
 
@@ -160,5 +140,6 @@ end
 
 defmodule InternalApi.Groups.Groups.Stub do
   @moduledoc false
+
   use GRPC.Stub, service: InternalApi.Groups.Groups.Service
 end

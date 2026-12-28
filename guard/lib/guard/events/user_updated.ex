@@ -4,13 +4,14 @@ defmodule Guard.Events.UserUpdated do
   @spec publish(String.t(), String.t(), String.t()) :: :ok
   def publish(user_id, exchange_name, routing_key \\ @routing_key) do
     event =
-      InternalApi.User.UserUpdated.new(
+      %InternalApi.User.UserUpdated{
         user_id: user_id,
-        timestamp:
-          Google.Protobuf.Timestamp.new(seconds: DateTime.utc_now() |> DateTime.to_unix(:second))
-      )
+        timestamp: %Google.Protobuf.Timestamp{
+          seconds: DateTime.utc_now() |> DateTime.to_unix(:second)
+        }
+      }
 
-    message = InternalApi.User.UserUpdated.encode(event)
+    message = Guard.Grpc.Messages.to_binary(event)
     {:ok, channel} = AMQP.Application.get_channel(:user)
     Tackle.Exchange.create(channel, exchange_name)
     :ok = Tackle.Exchange.publish(channel, exchange_name, message, routing_key)

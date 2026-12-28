@@ -254,6 +254,7 @@ defmodule Guard.User.Actions do
         error_string =
           changeset_errors
           |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+          |> Enum.sort()
           |> Enum.map_join(". ", fn {field, changeset_errors} ->
             errors =
               changeset_errors

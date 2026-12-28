@@ -6,14 +6,15 @@ defmodule Guard.Events.OrganizationBlocked do
   @spec publish(String.t(), atom()) :: :ok
   def publish(organization_id, reason) do
     event =
-      InternalApi.Organization.OrganizationBlocked.new(
+      %InternalApi.Organization.OrganizationBlocked{
         org_id: organization_id,
         reason: InternalApi.Organization.Suspension.Reason.value(reason),
-        timestamp:
-          Google.Protobuf.Timestamp.new(seconds: DateTime.utc_now() |> DateTime.to_unix(:second))
-      )
+        timestamp: %Google.Protobuf.Timestamp{
+          seconds: DateTime.utc_now() |> DateTime.to_unix(:second)
+        }
+      }
 
-    message = InternalApi.Organization.OrganizationBlocked.encode(event)
+    message = Guard.Grpc.Messages.to_binary(event)
 
     exchange_name = "organization_exchange"
     routing_key = "blocked"

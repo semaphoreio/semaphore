@@ -5,7 +5,7 @@ defmodule Guard.Api.Okta do
   def fetch_for_org(org_id) do
     Logger.info("Fetching Okta integrations for organization #{org_id}")
 
-    req = Okta.ListRequest.new(org_id: org_id)
+    req = %Okta.ListRequest{org_id: org_id}
 
     case Okta.Okta.Stub.list(channel(), req, timeout: 30_000) do
       {:ok, res} -> res.integrations

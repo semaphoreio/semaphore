@@ -5,6 +5,7 @@ defmodule Guard.InstanceConfig.Models.Utils do
         opts |> Keyword.get(String.to_existing_atom(key), key) |> to_string()
       end)
     end)
+    |> Enum.sort()
     |> Enum.map_join(
       ", ",
       fn {key, messages} ->
