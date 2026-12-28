@@ -128,7 +128,7 @@ defmodule Guard.Grpc.InviteCollaboratorsTest do
   end
 
   defp make_request(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
 
     InternalApi.Guard.Guard.Stub.invite_collaborators(channel, request)
   end

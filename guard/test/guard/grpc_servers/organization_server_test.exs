@@ -8,7 +8,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
 
   setup do
     organization = Support.Factories.Organization.insert!(username: "test-org-0")
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
 
     %{grpc_channel: channel, organization: organization}
   end
@@ -443,7 +443,7 @@ defmodule Guard.GrpcServers.OrganizationServerTest do
       {:ok, _} = Guard.Store.Organization.soft_destroy(org4)
       {:ok, _} = Guard.Store.Organization.soft_destroy(org5)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       [orgs: [org1, org2, org3, org4, org5], now: now, channel: channel]
     end
 

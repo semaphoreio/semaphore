@@ -42,7 +42,7 @@ defmodule Guard.GrpcServers.Server.Test do
           name: user.name
         )
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.create_member(req)
 
       assert {:ok, create_member_response} = response
@@ -61,7 +61,7 @@ defmodule Guard.GrpcServers.Server.Test do
           name: user.name
         )
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.create_member(req)
 
       assert {:ok, create_member_response} = response
@@ -96,7 +96,7 @@ defmodule Guard.GrpcServers.Server.Test do
           name: name
         )
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.create_member(req)
 
       assert Guard.Store.RbacUser.fetch_by_email(email) == {:error, :not_found}
@@ -140,7 +140,7 @@ defmodule Guard.GrpcServers.Server.Test do
           name: name
         )
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.create_member(req)
 
       {:ok, user} = Guard.Store.RbacUser.fetch_by_email(email)
@@ -162,7 +162,7 @@ defmodule Guard.GrpcServers.Server.Test do
 
       req = Request.new(requester_id: requester_id, user_id: user_id)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.reset_password(req)
 
       assert {:error, error} = response
@@ -192,7 +192,7 @@ defmodule Guard.GrpcServers.Server.Test do
 
       req = Request.new(requester_id: requester_id, user_id: user.id)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.reset_password(req)
 
       assert {:error, error} = response
@@ -228,7 +228,7 @@ defmodule Guard.GrpcServers.Server.Test do
 
       req = Request.new(requester_id: requester_id, user_id: user.id)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       response = channel |> GuardService.Stub.reset_password(req)
 
@@ -247,7 +247,7 @@ defmodule Guard.GrpcServers.Server.Test do
 
       req = Request.new(requester_id: requester_id, user_id: user_id, email: "test@semaphore.com")
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
 
       assert {:error, error} = response
@@ -281,7 +281,7 @@ defmodule Guard.GrpcServers.Server.Test do
 
       req = Request.new(requester_id: requester_id, user_id: user.id, email: "test@semaphore.com")
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
 
       assert {:error, error} = response
@@ -305,7 +305,7 @@ defmodule Guard.GrpcServers.Server.Test do
 
       req = Request.new(requester_id: requester_id, user_id: user.id, email: "semaphore.com")
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
 
       assert {:error, error} = response
@@ -326,7 +326,7 @@ defmodule Guard.GrpcServers.Server.Test do
 
       req = Request.new(requester_id: requester_id, user_id: user_id, email: "test@semaphore.com")
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
       assert {:error, _} = response
 
@@ -373,7 +373,7 @@ defmodule Guard.GrpcServers.Server.Test do
 
       req = Request.new(requester_id: requester_id, user_id: user_id, email: "test@semaphore.com")
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
       assert {:error, _} = response
 
@@ -422,7 +422,7 @@ defmodule Guard.GrpcServers.Server.Test do
 
       req = Request.new(requester_id: requester_id, user_id: user.id, email: "test@semaphore.com")
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
       response = channel |> GuardService.Stub.change_email(req)
 
       assert {:ok, rsp} = response
@@ -475,7 +475,7 @@ defmodule Guard.GrpcServers.Server.Test do
         )
       end)
 
-      {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+      {:ok, channel} = Support.Grpc.connect()
 
       %{
         org_id: org_id,

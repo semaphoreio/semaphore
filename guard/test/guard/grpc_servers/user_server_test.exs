@@ -58,7 +58,7 @@ defmodule Guard.GrpcServers.UserServerTest do
         permission_scope: "repo"
       )
 
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
 
     {:ok,
      %{

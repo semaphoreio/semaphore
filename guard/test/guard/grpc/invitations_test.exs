@@ -59,7 +59,7 @@ defmodule Guard.Grpc.InvitationsTest do
   end
 
   defp make_request(request) do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
 
     InternalApi.Guard.Guard.Stub.invitations(channel, request)
   end

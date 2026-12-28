@@ -9,7 +9,7 @@ defmodule Guard.GrpcServers.ServiceAccountServerTest do
   alias Guard.GrpcServers.ServiceAccountServer
 
   setup do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     {:ok, %{grpc_channel: channel}}
   end
 

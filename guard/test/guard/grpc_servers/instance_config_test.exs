@@ -9,7 +9,7 @@ defmodule Guard.GrpcServers.InstanceConfigServerTest do
   @invalid_argument GRPC.Status.invalid_argument()
 
   setup do
-    {:ok, channel} = GRPC.Stub.connect("localhost:50051")
+    {:ok, channel} = Support.Grpc.connect()
     Guard.Mocks.GithubAppApi.github_app_api()
     Guard.InstanceConfigRepo.delete_all(Guard.InstanceConfig.Models.Config)
 
