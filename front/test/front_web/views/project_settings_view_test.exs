@@ -25,7 +25,9 @@ defmodule FrontWeb.ProjectSettingsViewTest do
       assert ProjectSettingsView.repository_provider_name(%{integration_type: :GITLAB}) ==
                "GitLab"
 
-      assert ProjectSettingsView.repository_provider_name(%{integration_type: :GITHUB_OAUTH_TOKEN}) ==
+      assert ProjectSettingsView.repository_provider_name(%{
+               integration_type: :GITHUB_OAUTH_TOKEN
+             }) ==
                "GitHub"
 
       assert ProjectSettingsView.repository_provider_name(%{integration_type: :GIT}) ==

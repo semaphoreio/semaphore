@@ -613,7 +613,9 @@ defmodule Front.JobMetrics.Analysis do
 
     series
     |> Map.take(~w(t cpu mem rx tx dr dw))
-    |> Map.new(fn {k, vals} -> {k, vals |> Enum.chunk_every(step) |> Enum.map(&bucket(&1, k))} end)
+    |> Map.new(fn {k, vals} ->
+      {k, vals |> Enum.chunk_every(step) |> Enum.map(&bucket(&1, k))}
+    end)
   end
 
   defp bucket(chunk, k) do
