@@ -1,7 +1,4 @@
 defmodule Guard.TemplateRenderer do
-  require EEx
-  require Logger
-
   @templates_path "templates/"
 
   def render_template(assigns, template) do

@@ -1,6 +1,4 @@
 defmodule Guard.OIDC.User do
-  require Logger
-
   def find_user_by_oidc_id(oidc_user_id) do
     case Guard.Store.RbacUser.fetch_by_oidc_id(oidc_user_id) do
       {:ok, user} -> {:ok, user}

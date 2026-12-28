@@ -9,6 +9,7 @@ defmodule Guard.Services.OrganizationMachinesChanged do
     exchange: "feature_exchange",
     routing_key: "organization_machines_changed",
     service: "guard",
+    dead_letter_queue: Application.get_env(:guard, :dead_letter_queue, true),
     queue: :dynamic,
     queue_opts: [
       durable: false,

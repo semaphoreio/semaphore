@@ -249,9 +249,6 @@ defmodule Guard.GrpcServers.AuthServer do
         {:ok, _} = Guard.Store.OIDCSession.remove_refresh_token(session)
         Guard.Store.OIDCSession.expire(session)
         {:error, :session_process_error}
-
-      {:error, :session_update_error} ->
-        {:error, :session_process_error}
     end
   end
 

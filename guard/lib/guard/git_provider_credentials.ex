@@ -20,9 +20,6 @@ defmodule Guard.GitProviderCredentials do
 
         {:error, :not_found} ->
           {:error, :not_found}
-
-        error ->
-          {:error, error}
       end
     else
       credentials = Application.fetch_env!(:guard, provider)

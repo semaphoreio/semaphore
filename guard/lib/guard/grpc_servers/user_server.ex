@@ -481,9 +481,6 @@ defmodule Guard.GrpcServers.UserServer do
         )
 
         {:ok, repo_account}
-
-      {:error, _} ->
-        grpc_error!(:internal, "Error while validating token for #{user.id}.")
     end
   end
 

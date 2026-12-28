@@ -7,7 +7,8 @@ defmodule Guard.Services.OrganizationUnsuspended do
     url: Application.get_env(:guard, :amqp_url),
     exchange: "organization_exchange",
     routing_key: "unblocked",
-    service: "guard.organization_unsuspened"
+    service: "guard.organization_unsuspened",
+    dead_letter_queue: Application.get_env(:guard, :dead_letter_queue, true)
 
   def handle_message(message) do
     Watchman.benchmark("organization_unsuspened.duration", fn ->

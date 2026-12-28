@@ -1,6 +1,4 @@
 defmodule Guard.Api.Organization do
-  require Logger
-
   @list_page_size 10
 
   def list do

@@ -11,6 +11,7 @@ defmodule Guard.Services.InstanceConfigInvalidatorWorker do
     exchange: "instance_config_exchange",
     routing_key: "modified",
     service: "guard",
+    dead_letter_queue: Application.get_env(:guard, :dead_letter_queue, true),
     queue: :dynamic,
     queue_opts: [
       durable: false,

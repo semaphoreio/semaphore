@@ -1,6 +1,4 @@
 defmodule Guard.Store.Suspension do
-  require Logger
-
   alias Guard.Repo
   import Ecto.Query
 

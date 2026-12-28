@@ -6,8 +6,6 @@ defmodule Guard.McpOAuth.Authorize do
   to the grant selection UI for user consent.
   """
 
-  require Logger
-
   alias Guard.McpOAuth.Computers
   alias Guard.Store.McpOAuthClient
 

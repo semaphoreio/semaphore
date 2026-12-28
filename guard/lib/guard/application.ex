@@ -15,7 +15,7 @@ defmodule Guard.Application do
   def start(_type, _args) do
     Logger.info("Running application in #{@guard_env} environment")
 
-    if start_fun_registry?(@guard_env) do
+    if @guard_env in [:test, :dev] do
       {:ok, _} = FunRegistry.start()
     end
 
@@ -51,9 +51,6 @@ defmodule Guard.Application do
     LoggerBackends.remove(Sentry.LoggerBackend)
     state
   end
-
-  defp start_fun_registry?(env) when env in [:test, :dev], do: true
-  defp start_fun_registry?(_env), do: false
 
   # The pool would close its connections one by one while the application stops. A message that is
   # processed at that time must not meet a closing pool: it stays unacknowledged and is delivered again.

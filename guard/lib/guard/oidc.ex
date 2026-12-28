@@ -1,6 +1,4 @@
 defmodule Guard.OIDC do
-  require Logger
-
   @default_id_token_expires_in 300
 
   def enabled? do

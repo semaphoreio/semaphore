@@ -1,7 +1,5 @@
 # TODO deprecated, should be removed once we migrate invitations to Guard
 defmodule Guard.Store.Members do
-  require Logger
-
   alias Guard.FrontRepo
 
   import Ecto.Query

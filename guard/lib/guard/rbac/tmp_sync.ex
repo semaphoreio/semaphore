@@ -3,7 +3,6 @@ defmodule Guard.Rbac.TempSync do
     Temporary module for syncing changes in old role management system
     and new rbac system
   """
-  require Logger
   import Ecto.Query
 
   def sync_new_user_with_members_table(user_id) do
