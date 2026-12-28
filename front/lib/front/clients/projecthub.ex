@@ -42,5 +42,5 @@ defmodule Front.Clients.Projecthub do
 
   defp grpc_send({:ok, channel}, method, request),
     do: apply(Stub, method, [channel, request]),
-    after: GRPC.Stub.disconnect(channel)
+    after: Front.Grpc.disconnect(channel)
 end

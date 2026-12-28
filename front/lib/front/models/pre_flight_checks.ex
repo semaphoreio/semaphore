@@ -438,7 +438,7 @@ defmodule Front.Models.PreFlightChecks do
 
   defp grpc_send(channel, func, request),
     do: func.(channel, request),
-    after: GRPC.Stub.disconnect(channel)
+    after: Front.Grpc.disconnect(channel)
 
   #
   # Watchman callbacks

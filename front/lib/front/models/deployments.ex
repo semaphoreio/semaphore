@@ -114,7 +114,7 @@ defmodule Front.Models.Deployments do
 
     defp do_grpc_send(channel, request),
       do: request_to_func(request).(channel, request, timeout: @grpc_timeout),
-      after: GRPC.Stub.disconnect(channel)
+      after: Front.Grpc.disconnect(channel)
 
     defp request_to_func(%API.ListRequest{}), do: &API.DeploymentTargets.Stub.list/3
     defp request_to_func(%API.DescribeRequest{}), do: &API.DeploymentTargets.Stub.describe/3
@@ -304,5 +304,5 @@ defmodule Front.Models.Deployments do
 
   defp grpc_send(channel, func, request),
     do: func.(channel, request),
-    after: GRPC.Stub.disconnect(channel)
+    after: Front.Grpc.disconnect(channel)
 end

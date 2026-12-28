@@ -142,7 +142,7 @@ defmodule Front.Audit.UI do
           progressed?: false
         })
       after
-        GRPC.Stub.disconnect(channel)
+        Front.Grpc.disconnect(channel)
       end
     end
   end

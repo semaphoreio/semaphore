@@ -60,7 +60,7 @@ defmodule Front.Models.RepositoryIntegrator do
           try do
             send_refresh(channel, req)
           after
-            GRPC.Stub.disconnect(channel)
+            Front.Grpc.disconnect(channel)
           end
 
         {:error, reason} ->
