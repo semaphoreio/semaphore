@@ -5,8 +5,6 @@ defmodule Guard.GrpcServers.Server.Test do
   alias InternalApi.Guard.Guard, as: GuardService
   alias InternalApi.Guard.CreateMemberRequest
 
-  require Logger
-
   setup do
     FunRegistry.clear!()
     FakeServers.setup_responses_for_development()

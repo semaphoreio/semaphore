@@ -38,7 +38,7 @@ defmodule Guard.Grpc.ErrorText do
 
   defp readable_command(command), do: command
 
-  defp readable_text(headers = %{@header => text}),
+  defp readable_text(%{@header => text} = headers),
     do: %{headers | @header => text |> URI.decode() |> encode()}
 
   defp readable_text(headers), do: headers

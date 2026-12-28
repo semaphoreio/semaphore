@@ -1,6 +1,5 @@
 defmodule Guard.InstanceConfig.ApiTest do
   use Guard.RepoCase, async: false
-  require Logger
 
   @port 4004
   @host "http://localhost:#{@port}"
@@ -174,6 +173,5 @@ defmodule Guard.InstanceConfig.ApiTest do
     |> Base.encode64()
   end
 
-  defp parse_query_params(nil), do: ""
   defp parse_query_params(params), do: "?#{URI.encode_query(params)}"
 end

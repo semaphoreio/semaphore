@@ -1,6 +1,5 @@
 defmodule Guard.GrpcServers.ServiceAccountServerTest do
   use Guard.RepoCase, async: false
-  require Logger
 
   import Mock
 

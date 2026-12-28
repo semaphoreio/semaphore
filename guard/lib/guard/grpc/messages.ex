@@ -32,7 +32,7 @@ defmodule Guard.Grpc.Messages do
     convert(message, &is_map_key(@bits, &1), &fit/2)
   end
 
-  defp validate!(message = %module{}) do
+  defp validate!(%module{} = message) do
     props = module.__message_props__()
 
     for {_number, field} <- props.field_props,
@@ -106,7 +106,7 @@ defmodule Guard.Grpc.Messages do
 
   # Applies the function to all values of the chosen types, also in lists and in messages in the
   # message.
-  defp convert(message = %module{}, type?, fun) do
+  defp convert(%module{} = message, type?, fun) do
     props = module.__message_props__()
 
     fields =

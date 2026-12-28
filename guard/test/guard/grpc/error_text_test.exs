@@ -25,4 +25,11 @@ defmodule Guard.Grpc.ErrorTextTest do
     state = {[{:headers, 200, %{"a" => "%20"}}, {:data, :nofin, "%20"}, :stop], :next}
     assert ErrorText.readable(state) == state
   end
+
+  test "a printed error shows its details only when it has some" do
+    error = %GRPC.RPCError{status: 5, message: "no"}
+
+    assert inspect(error) == ~s(%GRPC.RPCError{status: 5, message: "no"})
+    assert inspect(%{error | details: [1]}) =~ "details: [1]"
+  end
 end

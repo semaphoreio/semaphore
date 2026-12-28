@@ -53,7 +53,7 @@ defmodule Guard.Store.ServiceAccount do
     # Filter out invalid UUIDs
     valid_ids = Enum.filter(service_account_ids, &valid_uuid?/1)
 
-    if length(valid_ids) > 0 and valid_uuid?(org_id) do
+    if valid_ids != [] and valid_uuid?(org_id) do
       query =
         build_service_account_query()
         |> where([sa, u], sa.id in ^valid_ids)
@@ -383,12 +383,7 @@ defmodule Guard.Store.ServiceAccount do
                  FrontRepo.rollback(:not_found)
 
                _service_account ->
-                 with {:ok, _} <- destroy_service_account_record(service_account_id),
-                      {:ok, _} <- destroy_user_record(service_account_id) do
-                   :destroyed
-                 else
-                   {:error, _reason} -> FrontRepo.rollback(:internal_error)
-                 end
+                 destroy_records(service_account_id)
              end
            end) do
         {:ok, :destroyed} -> {:ok, :destroyed}
@@ -404,6 +399,15 @@ defmodule Guard.Store.ServiceAccount do
       )
 
       {:error, :internal_error}
+  end
+
+  defp destroy_records(service_account_id) do
+    with {:ok, _} <- destroy_service_account_record(service_account_id),
+         {:ok, _} <- destroy_user_record(service_account_id) do
+      :destroyed
+    else
+      {:error, _reason} -> FrontRepo.rollback(:internal_error)
+    end
   end
 
   @doc """

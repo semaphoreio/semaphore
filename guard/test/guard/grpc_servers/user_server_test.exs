@@ -1,6 +1,5 @@
 defmodule Guard.GrpcServers.UserServerTest do
   use Guard.RepoCase, async: false
-  require Logger
 
   alias InternalApi.User
   alias InternalApi.User.UserService.Stub
@@ -319,7 +318,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       first_user = Enum.at(response.users, 0)
 
       assert %InternalApi.User.SearchUsersResponse{users: _} = response
-      assert length(response.users) > 0
+      assert response.users != []
       assert first_user.name == another_user.name
     end
 
@@ -334,7 +333,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       first_user = Enum.at(response.users, 0)
 
       assert %InternalApi.User.SearchUsersResponse{users: _} = response
-      assert length(response.users) > 0
+      assert response.users != []
       assert first_user.email == another_user.email
     end
 
@@ -349,7 +348,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       first_user = Enum.at(response.users, 0)
 
       assert %InternalApi.User.SearchUsersResponse{users: _} = response
-      assert length(response.users) > 0
+      assert response.users != []
       assert first_user.email == no_repo_user.email
       assert first_user.avatar_url == Guard.Avatar.default_provider_avatar()
     end
@@ -367,7 +366,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       first_user = Enum.at(response.users, 0)
 
       assert %InternalApi.User.SearchUsersResponse{users: _} = response
-      assert length(response.users) > 0
+      assert response.users != []
       assert String.ends_with?(first_user.email, end_of_email)
     end
 
@@ -2586,7 +2585,7 @@ defmodule Guard.GrpcServers.UserServerTest do
       {:ok, response} = channel |> Stub.search_users(request)
 
       assert %User.SearchUsersResponse{users: users} = response
-      assert length(users) >= 1
+      assert users != []
 
       service_account_user = Enum.find(users, fn u -> u.id == user.id end)
       assert service_account_user != nil

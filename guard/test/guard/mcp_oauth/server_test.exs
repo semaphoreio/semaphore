@@ -330,7 +330,7 @@ defmodule Guard.McpOAuth.Server.Test do
       body = Jason.decode!(response.body)
       assert is_binary(body["resource"])
       assert is_list(body["authorization_servers"])
-      assert length(body["authorization_servers"]) > 0
+      assert body["authorization_servers"] != []
     end
   end
 

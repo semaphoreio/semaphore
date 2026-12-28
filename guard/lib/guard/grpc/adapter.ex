@@ -22,7 +22,7 @@ defmodule Guard.Grpc.Adapter do
     do: Mint.connect(channel, Keyword.put(opts, :client_settings, @client_settings))
 
   @impl GRPC.Client.Adapter
-  def send_request(stream = %{channel: channel, path: path}, message, opts) do
+  def send_request(%{channel: channel, path: path} = stream, message, opts) do
     {:ok, body, _size} = GRPC.Message.to_data(message, opts)
     headers = GRPC.Transport.HTTP2.client_headers_without_reserved(stream, opts)
 
@@ -61,7 +61,7 @@ defmodule Guard.Grpc.Adapter do
 
   # Headers, trailers, an error or the end. The connection doesn't wait for the reader, which
   # needs a while to decode a large answer.
-  def handle_call(message = {:consume_response, _other}, from, {reader, pieces}) do
+  def handle_call({:consume_response, _other} = message, from, {reader, pieces}) do
     GenServer.reply(from, :ok)
 
     if pieces != [] do

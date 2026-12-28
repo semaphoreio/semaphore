@@ -158,7 +158,7 @@ defmodule Guard.GrpcServers.Server do
     Watchman.benchmark("invite_collaborators.duration", fn ->
       with :ok <- organization_exists!(org_id),
            {:ok, _} <- Guard.Store.Organization.can_add_new_member?(org_id),
-           invitees <- Enum.map(invitees, fn invitee -> Util.Proto.to_map!(invitee) end),
+           invitees <- Enum.map(invitees, &invitee_params/1),
            {:ok, invitees} <- Guard.Invitees.inject_provider_uid(invitees, inviter_id),
            {:ok, members} <- Guard.Store.Invitations.create(invitees, org_id),
            user_ids <- Guard.Store.Members.extract_user_id(members) do
@@ -191,6 +191,15 @@ defmodule Guard.GrpcServers.Server do
           raise(GRPC.RPCError, status: GRPC.Status.failed_precondition())
       end
     end)
+  end
+
+  defp invitee_params(%{email: email, name: name, provider: provider}),
+    do: %{email: email, name: name, provider: provider && provider_params(provider)}
+
+  defp provider_params(%{type: type, scope: scope, login: login, uid: uid}) do
+    alias InternalApi.User.RepositoryProvider.{Scope, Type}
+
+    %{type: Type.key(type), scope: Scope.key(scope), login: login, uid: uid}
   end
 
   defp organization_exists!(org_id) do

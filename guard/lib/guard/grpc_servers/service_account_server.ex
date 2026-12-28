@@ -94,8 +94,12 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
               next_page_token: next_page_token || ""
             }
 
-          {:error, :invalid_org_id} ->
-            grpc_error!(:invalid_argument, "Invalid organization ID")
+          {:error, reason} ->
+            if reason == :invalid_org_id,
+              do: grpc_error!(:invalid_argument, "Invalid organization ID")
+
+            Logger.error("Failed to list service accounts for org #{org_id}: #{inspect(reason)}")
+            grpc_error!(:internal, "Failed to list service accounts")
         end
       end
     )
@@ -123,8 +127,15 @@ defmodule Guard.GrpcServers.ServiceAccountServer do
               service_account: map_service_account(service_account)
             }
 
-          {:error, :not_found} ->
-            grpc_error!(:not_found, "Service account #{service_account_id} not found")
+          {:error, reason} ->
+            if reason == :not_found,
+              do: grpc_error!(:not_found, "Service account #{service_account_id} not found")
+
+            Logger.error(
+              "Failed to describe service account #{service_account_id}: #{inspect(reason)}"
+            )
+
+            grpc_error!(:internal, "Failed to describe service account")
         end
       end
     )
