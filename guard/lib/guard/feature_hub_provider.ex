@@ -175,7 +175,7 @@ defmodule Guard.FeatureHubProvider do
     end
     |> case do
       {:ok, endpoint} ->
-        GRPC.Stub.connect(endpoint)
+        Guard.Grpc.Connection.connect(endpoint)
 
       other ->
         other

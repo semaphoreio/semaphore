@@ -79,7 +79,9 @@ defmodule Guard.Models.InstanceConfig do
     request = %API.ListConfigsRequest{types: Enum.map(types, &API.ConfigType.value/1)}
 
     {:ok, channel} =
-      GRPC.Stub.connect(Application.fetch_env!(:guard, :instance_config_grpc_endpoint))
+      Guard.Grpc.Connection.connect(
+        Application.fetch_env!(:guard, :instance_config_grpc_endpoint)
+      )
 
     API.InstanceConfigService.Stub.list_configs(channel, request)
   end

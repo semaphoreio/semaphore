@@ -17,10 +17,10 @@ defmodule Guard.GRPCEncryptor do
         )
 
       with {:ok, url} <- fetch_url(opts),
-           {:ok, channel} <- GRPC.Stub.connect(url),
+           {:ok, channel} <- Guard.Grpc.Connection.connect(url),
            {:ok, response} <-
              InternalApi.Encryptor.Encryptor.Stub.encrypt(channel, req, timeout: 5_000),
-           _ <- GRPC.Stub.disconnect(channel) do
+           _ <- Guard.Grpc.Connection.disconnect(channel) do
         {:ok, response.cypher}
       else
         e ->
@@ -41,10 +41,10 @@ defmodule Guard.GRPCEncryptor do
         )
 
       with {:ok, url} <- fetch_url(opts),
-           {:ok, channel} <- GRPC.Stub.connect(url),
+           {:ok, channel} <- Guard.Grpc.Connection.connect(url),
            {:ok, response} <-
              InternalApi.Encryptor.Encryptor.Stub.decrypt(channel, req, timeout: 5_000),
-           _ <- GRPC.Stub.disconnect(channel) do
+           _ <- Guard.Grpc.Connection.disconnect(channel) do
         {:ok, response.raw}
       else
         e ->

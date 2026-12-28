@@ -40,7 +40,7 @@ defmodule Guard.Api.Organization do
 
   defp channel do
     {:ok, channel} =
-      GRPC.Stub.connect(Application.fetch_env!(:guard, :organization_grpc_endpoint))
+      Guard.Grpc.Connection.connect(Application.fetch_env!(:guard, :organization_grpc_endpoint))
 
     channel
   end

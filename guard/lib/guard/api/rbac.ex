@@ -222,14 +222,16 @@ defmodule Guard.Api.Rbac do
   end
 
   defp channel do
-    {:ok, channel} = GRPC.Stub.connect(Application.fetch_env!(:guard, :rbac_grpc_endpoint))
+    {:ok, channel} =
+      Guard.Grpc.Connection.connect(Application.fetch_env!(:guard, :rbac_grpc_endpoint))
 
     channel
   end
 
   # The Groups API is served by its own deployment, not by the RBAC endpoint.
   defp groups_channel do
-    {:ok, channel} = GRPC.Stub.connect(Application.fetch_env!(:guard, :groups_grpc_endpoint))
+    {:ok, channel} =
+      Guard.Grpc.Connection.connect(Application.fetch_env!(:guard, :groups_grpc_endpoint))
 
     channel
   end

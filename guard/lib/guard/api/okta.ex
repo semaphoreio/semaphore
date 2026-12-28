@@ -21,7 +21,9 @@ defmodule Guard.Api.Okta do
   end
 
   defp channel do
-    {:ok, channel} = GRPC.Stub.connect(Application.fetch_env!(:guard, :okta_grpc_endpoint))
+    {:ok, channel} =
+      Guard.Grpc.Connection.connect(Application.fetch_env!(:guard, :okta_grpc_endpoint))
+
     channel
   end
 end

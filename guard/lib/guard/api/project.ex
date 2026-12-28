@@ -8,7 +8,7 @@ defmodule Guard.Api.Project do
   def destroy_all_projects_by_org_id(org_id) do
     Watchman.benchmark("destroy_all_projects_by_org_id.duration", fn ->
       {:ok, channel} =
-        GRPC.Stub.connect(Application.fetch_env!(:guard, :projecthub_grpc_endpoint))
+        Guard.Grpc.Connection.connect(Application.fetch_env!(:guard, :projecthub_grpc_endpoint))
 
       delete_all_projects_by_org_id(channel, org_id, 1, [])
     end)
@@ -44,7 +44,8 @@ defmodule Guard.Api.Project do
   end
 
   def user_has_any_project?(user_id) do
-    {:ok, channel} = GRPC.Stub.connect(Application.fetch_env!(:guard, :projecthub_grpc_endpoint))
+    {:ok, channel} =
+      Guard.Grpc.Connection.connect(Application.fetch_env!(:guard, :projecthub_grpc_endpoint))
 
     req = build_list_by_owner_id_request(user_id, 1)
 
