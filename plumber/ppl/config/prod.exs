@@ -13,4 +13,4 @@ config :ppl, Ppl.Cache.OrganizationSettings,
   size_limit: 1_000,
   reclaim_coef: 0.25
 
-config :logger, :console, format: "$time $metadata[$level] $message\n"
+config :logger, :default_formatter, format: "$time $metadata[$level] $message\n"

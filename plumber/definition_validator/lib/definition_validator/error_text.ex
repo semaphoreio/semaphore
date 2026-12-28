@@ -9,6 +9,9 @@ defmodule DefinitionValidator.ErrorText do
 
   @limit 50
 
+  # Not part of what a struct says: marks of the language and of the protobuf library
+  @hidden_fields [:__struct__, :__exception__, :__protobuf__, :__unknown_fields__]
+
   def format(error), do: error |> print(@limit) |> IO.iodata_to_binary()
 
   @doc """
@@ -37,7 +40,7 @@ defmodule DefinitionValidator.ErrorText do
 
   defp print(%name{} = struct, limit) do
     if Inspect.impl_for(struct) == Inspect.Any,
-      do: ["%", inspect(name), struct |> Map.drop([:__struct__, :__exception__]) |> print_map(limit)],
+      do: ["%", inspect(name), struct |> Map.drop(@hidden_fields) |> print_map(limit)],
       else: inspect(struct, limit: limit)
   end
 

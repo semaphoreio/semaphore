@@ -19,8 +19,11 @@ config :watchman,
     external_only: System.get_env("METRICS_HOST") != "",
     prefix: "block.k8s-staging"
 
-# Number of log lines per second
-config :logger, :console, max_buffer: 100
+# Without this the log handler drops, silently, what comes after 500 lines in a second.
+config :logger, :default_handler, config: [burst_limit_enable: false]
+
+# How long a call waits for a free connection before the pool starts to refuse, in ms.
+config :block, Block.EctoRepo, queue_interval: 1_000
 
 # Mappings to function definitions for functions available in when condition DSL
 config :when, change_in: {Block.ChangeInResolver, :change_in, [1, 2]}

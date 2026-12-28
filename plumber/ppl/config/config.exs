@@ -39,8 +39,12 @@ config :ppl,
 # Mappings to function definitions for functions available in when condition DSL
 config :when, change_in: {Block.ChangeInResolver, :change_in, [1, 2]}
 
-# Number of log lines per second
-config :logger, :console, max_buffer: 100
+# Without this the log handler drops, silently, what comes after 500 lines in a second.
+config :logger, :default_handler, config: [burst_limit_enable: false]
+
+# How long a call waits for a free connection before the pool starts to refuse, in ms.
+config :ppl, Ppl.EctoRepo, queue_interval: 1_000
+config :block, Block.EctoRepo, queue_interval: 1_000
 
 # Time to wait for gofer response
 config :gofer_client, gofer_grpc_timeout: 4_567

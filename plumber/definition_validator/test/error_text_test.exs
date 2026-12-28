@@ -3,6 +3,13 @@ defmodule DefinitionValidator.ErrorTextTest do
 
   alias DefinitionValidator.ErrorText
 
+  defmodule Reply do
+    use Protobuf, syntax: :proto3
+
+    field :text, 1, type: :string
+    field :parts, 2, repeated: true, type: Reply
+  end
+
   @texts [
     {"text \"quoted\" and 'quoted' \n \#{} žć", ~S|"text \"quoted\" and 'quoted' \n \#{} žć"|},
     {String.to_charlist("doesn't \"match\" \\ \n"), ~S|'doesn\'t "match" \\ \n'|},
@@ -32,6 +39,13 @@ defmodule DefinitionValidator.ErrorTextTest do
     for {term, text} <- @texts do
       assert ErrorText.format(term) == text
     end
+  end
+
+  test "messages of other services show only their own fields" do
+    reply = %Reply{text: "a", parts: [%Reply{text: ~c"b"}]}
+
+    assert ErrorText.format({:error, reply}) ==
+             "{:error, %#{inspect(Reply)}{parts: [%#{inspect(Reply)}{parts: [], text: 'b'}], text: \"a\"}}"
   end
 
   test "long errors are cut after 50 elements, no matter how large the elements are" do
