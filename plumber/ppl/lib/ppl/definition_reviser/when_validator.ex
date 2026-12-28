@@ -7,6 +7,7 @@ defmodule Ppl.DefinitionReviser.WhenValidator do
   state.
   """
 
+  alias Block.Conditions
   alias Util.ToTuple
 
   @default_params %{
@@ -81,11 +82,11 @@ defmodule Ppl.DefinitionReviser.WhenValidator do
     end
   end
 
-  # When.evaluate/3 raises, instead of returning an error, on some invalid expressions
+  # Conditions.evaluate/3 raises, instead of returning an error, on some invalid expressions
   # (a regex that does not compile, a non-boolean operand of 'and'). A dry run calls no
   # functions, so any raise here means the expression itself is invalid.
   defp dry_run(when_expr, params) do
-    When.evaluate(when_expr, params, dry_run: true)
+    Conditions.evaluate(when_expr, params, dry_run: true)
   rescue
     e in Regex.CompileError -> {:error, "Invalid regular expression: #{Exception.message(e)}."}
     e -> {:error, "Invalid expression: #{Exception.message(e)}."}

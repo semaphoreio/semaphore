@@ -22,6 +22,7 @@ defmodule Block.Blocks.STMHandler.InitializingState do
   alias Block.Tasks.Model.TasksQueries
   alias Block.BlockSubppls.Model.BlockSubpplsQueries
   alias Block.CommandsFileReader.DefinitionRefiner
+  alias Block.Conditions
   alias Block.Blocks.STMHandler.Common
   alias Ecto.Multi
   alias Block.Ctx
@@ -114,7 +115,7 @@ defmodule Block.Blocks.STMHandler.InitializingState do
 
   defp ff_do_stop?(%{"stop" => %{"when" => condition}}, params)
     when is_binary(condition) do
-      When.evaluate(condition, params)
+      Conditions.evaluate(condition, params)
   end
   defp ff_do_stop?(%{"stop" => %{"when" => bool}}, _params)
     when is_boolean(bool), do: {:ok, bool}
@@ -122,7 +123,7 @@ defmodule Block.Blocks.STMHandler.InitializingState do
 
   defp ff_do_cancel?(%{"cancel" => %{"when" => condition}}, params)
     when is_binary(condition) do
-      When.evaluate(condition, params)
+      Conditions.evaluate(condition, params)
   end
   defp ff_do_cancel?(%{"cancel" => %{"when" => bool}}, _params)
     when is_boolean(bool), do: {:ok, bool}

@@ -6,6 +6,7 @@ defmodule Block.TaskApiClient.ScheduleRequestFormatter do
 
   alias Plumber.Proto
   alias Util.ToTuple
+  alias Block.Conditions
   alias Block.Tasks.Model.TasksQueries
   alias InternalApi.Task.ScheduleRequest
   alias InternalApi.Task.ScheduleRequest.FailFast
@@ -188,7 +189,7 @@ defmodule Block.TaskApiClient.ScheduleRequestFormatter do
     with ref_type      <- ppl_args |> Map.get("git_ref_type", ""),
          label         <- ppl_args |> Map.get("label", ""),
          {:ok, params} <- when_params(ppl_args, label, ref_type),
-    do: When.evaluate(when_expr, params)
+    do: Conditions.evaluate(when_expr, params)
   end
 
   defp when_params(ppl_args, label, ref_type) when ref_type in ["branch", "tag", "pr"] do

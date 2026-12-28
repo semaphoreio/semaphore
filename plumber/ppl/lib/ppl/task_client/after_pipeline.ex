@@ -5,6 +5,7 @@ defmodule Ppl.TaskClient.AfterPipeline do
 
   alias JobMatrix.Handler, as: JobMatrixHandler
   alias JobMatrix.ParallelismHandler, as: ParallelismHandler
+  alias Block.Conditions
   alias Util.ToTuple
 
   def start(
@@ -213,7 +214,7 @@ defmodule Ppl.TaskClient.AfterPipeline do
     with ref_type <- ppl_args |> Map.get("git_ref_type", ""),
          label <- ppl_args |> Map.get("label", ""),
          {:ok, params} <- when_params(ppl_args, label, ref_type),
-         do: When.evaluate(when_expr, params)
+         do: Conditions.evaluate(when_expr, params)
   end
 
   defp when_params(ppl_args, label, ref_type) when ref_type in ["branch", "tag", "pr"] do

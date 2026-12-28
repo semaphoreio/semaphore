@@ -18,6 +18,7 @@ defmodule Ppl.PplBlocks.STMHandler.WaitingState do
   alias Ppl.PplBlocks.Model.{PplBlocks, PplBlocksQueries, WaitingStateScheduling}
   alias Ppl.PplBlocks.STMHandler.Common
   alias Ppl.PplBlocks.WaitingDrain
+  alias Block.{Conditions, RefPattern}
   alias LogTee, as: LT
   alias Util.{ToTuple, Metrics}
 
@@ -229,7 +230,7 @@ defmodule Ppl.PplBlocks.STMHandler.WaitingState do
     when is_binary(when_expr) do
       with ref_type      <- ppl_args |> Map.get("git_ref_type", ""),
            {:ok, params} <- when_params(ppl_args, label, ref_type),
-           do: When.evaluate(when_expr, params)
+           do: Conditions.evaluate(when_expr, params)
   end
   def skip_block?(%{"skip" => %{"when" => bool_value}}, _branch, _ppl_args)
     when is_boolean(bool_value), do: {:ok, bool_value}
@@ -239,7 +240,7 @@ defmodule Ppl.PplBlocks.STMHandler.WaitingState do
     when is_binary(when_expr) do
       with ref_type      <- ppl_args |> Map.get("git_ref_type", ""),
            {:ok, params} <- when_params(ppl_args, label, ref_type),
-           do: When.evaluate(when_expr, params)
+           do: Conditions.evaluate(when_expr, params)
   end
   def run_block?(%{"run" => %{"when" => bool_value}}, _branch, _ppl_args)
     when is_boolean(bool_value), do: {:ok, bool_value}
@@ -277,7 +278,7 @@ defmodule Ppl.PplBlocks.STMHandler.WaitingState do
 
   defp filter_match(%{"label" => value}, branch) when value == branch, do: true
   defp filter_match(%{"label_pattern" => pattern}, branch),
-    do: Regex.match?(~r/#{pattern}/, branch)
+    do: RefPattern.matches?(pattern, branch)
   defp filter_match(_filter, _branch), do: false
 
   def schedule_block(ppl_req, ppl_blk, block_def) do

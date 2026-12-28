@@ -5,6 +5,7 @@ defmodule Ppl.PplsReviser do
 
   alias Ppl.Ppls.Model.{Ppls, PplsQueries}
   alias Ppl.Queues.Model.QueuesQueries
+  alias Block.Conditions
   alias Util.ToTuple
   alias Ppl.EctoRepo, as: Repo
 
@@ -141,7 +142,7 @@ defmodule Ppl.PplsReviser do
   end
 
   defp evaluate_when_(%{"when" => condition}, params) when is_binary(condition) do
-      When.evaluate(condition, params)
+      Conditions.evaluate(condition, params)
   end
   defp evaluate_when_(%{"when" => bool}, _p) when is_boolean(bool), do: {:ok, bool}
   defp evaluate_when_(_condition, _params), do: {:ok, false}
