@@ -1,1730 +1,11 @@
-defmodule InternalApi.Billing.AcknowledgeTrialEndRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t()
-        }
-  defstruct org_id: ""
-
-  field(:org_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.AcknowledgeTrialEndResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  defstruct []
-end
-
-defmodule InternalApi.Billing.CanSetupOrganizationRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          owner_id: String.t(),
-          reserve: boolean
-        }
-  defstruct owner_id: "", reserve: false
-
-  field(:owner_id, 1, type: :string)
-  field(:reserve, 2, type: :bool)
-end
-
-defmodule InternalApi.Billing.CanSetupOrganizationResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          allowed: boolean,
-          errors: [String.t()]
-        }
-  defstruct allowed: false, errors: []
-
-  field(:allowed, 1, type: :bool)
-  field(:errors, 2, repeated: true, type: :string)
-end
-
-defmodule InternalApi.Billing.CanUpgradePlanRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          plan_slug: String.t()
-        }
-  defstruct org_id: "", plan_slug: ""
-
-  field(:org_id, 1, type: :string)
-  field(:plan_slug, 2, type: :string)
-end
-
-defmodule InternalApi.Billing.CanUpgradePlanResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          allowed: boolean,
-          errors: [String.t()]
-        }
-  defstruct allowed: false, errors: []
-
-  field(:allowed, 1, type: :bool)
-  field(:errors, 2, repeated: true, type: :string)
-end
-
-defmodule InternalApi.Billing.ListProjectsRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          from_date: Google.Protobuf.Timestamp.t(),
-          to_date: Google.Protobuf.Timestamp.t()
-        }
-  defstruct org_id: "", from_date: nil, to_date: nil
-
-  field(:org_id, 1, type: :string)
-  field(:from_date, 2, type: Google.Protobuf.Timestamp)
-  field(:to_date, 3, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.ListProjectsResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          projects: [InternalApi.Billing.Project.t()]
-        }
-  defstruct projects: []
-
-  field(:projects, 1, repeated: true, type: InternalApi.Billing.Project)
-end
-
-defmodule InternalApi.Billing.DescribeProjectRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          project_id: String.t(),
-          from_date: Google.Protobuf.Timestamp.t(),
-          to_date: Google.Protobuf.Timestamp.t()
-        }
-  defstruct project_id: "", from_date: nil, to_date: nil
-
-  field(:project_id, 1, type: :string)
-  field(:from_date, 2, type: Google.Protobuf.Timestamp)
-  field(:to_date, 3, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.DescribeProjectResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          project: InternalApi.Billing.Project.t(),
-          costs: [InternalApi.Billing.ProjectCost.t()]
-        }
-  defstruct project: nil, costs: []
-
-  field(:project, 1, type: InternalApi.Billing.Project)
-  field(:costs, 2, repeated: true, type: InternalApi.Billing.ProjectCost)
-end
-
-defmodule InternalApi.Billing.Project do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          id: String.t(),
-          name: String.t(),
-          cost: InternalApi.Billing.ProjectCost.t()
-        }
-  defstruct id: "", name: "", cost: nil
-
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:cost, 3, type: InternalApi.Billing.ProjectCost)
-end
-
-defmodule InternalApi.Billing.ProjectCost do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          from_date: Google.Protobuf.Timestamp.t(),
-          to_date: Google.Protobuf.Timestamp.t(),
-          total_price: String.t(),
-          workflow_count: integer,
-          spending_groups: [InternalApi.Billing.SpendingGroup.t()],
-          workflow_trends: [InternalApi.Billing.SpendingTrend.t()]
-        }
-  defstruct from_date: nil,
-            to_date: nil,
-            total_price: "",
-            workflow_count: 0,
-            spending_groups: [],
-            workflow_trends: []
-
-  field(:from_date, 1, type: Google.Protobuf.Timestamp)
-  field(:to_date, 2, type: Google.Protobuf.Timestamp)
-  field(:total_price, 3, type: :string)
-  field(:workflow_count, 4, type: :int32)
-  field(:spending_groups, 5, repeated: true, type: InternalApi.Billing.SpendingGroup)
-  field(:workflow_trends, 6, repeated: true, type: InternalApi.Billing.SpendingTrend)
-end
-
-defmodule InternalApi.Billing.SetupOrganizationRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          organization_username: String.t(),
-          organization_owner_id: String.t(),
-          plan: integer,
-          force_creation: boolean,
-          plan_type_slug: String.t()
-        }
-  defstruct organization_username: "",
-            organization_owner_id: "",
-            plan: 0,
-            force_creation: false,
-            plan_type_slug: ""
-
-  field(:organization_username, 1, type: :string)
-  field(:organization_owner_id, 2, type: :string)
-  field(:plan, 3, type: InternalApi.Billing.PlanType, enum: true)
-  field(:force_creation, 4, type: :bool)
-  field(:plan_type_slug, 5, type: :string)
-end
-
-defmodule InternalApi.Billing.SetupOrganizationResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          organization_id: String.t()
-        }
-  defstruct organization_id: ""
-
-  field(:organization_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.PlanStatusRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          org_username: String.t()
-        }
-  defstruct org_id: "", org_username: ""
-
-  field(:org_id, 1, type: :string)
-  field(:org_username, 2, type: :string)
-end
-
-defmodule InternalApi.Billing.PlanStatusResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          status: Google.Rpc.Status.t(),
-          for_owner: String.t(),
-          for_owner_mobile: String.t(),
-          for_member: String.t(),
-          for_member_mobile: String.t()
-        }
-  defstruct status: nil,
-            for_owner: "",
-            for_owner_mobile: "",
-            for_member: "",
-            for_member_mobile: ""
-
-  field(:status, 1, type: Google.Rpc.Status)
-  field(:for_owner, 2, type: :string)
-  field(:for_owner_mobile, 3, type: :string)
-  field(:for_member, 4, type: :string)
-  field(:for_member_mobile, 5, type: :string)
-end
-
-defmodule InternalApi.Billing.PlanStateRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          org_username: String.t()
-        }
-  defstruct org_id: "", org_username: ""
-
-  field(:org_id, 1, type: :string)
-  field(:org_username, 2, type: :string)
-end
-
-defmodule InternalApi.Billing.PlanStateResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          plan_type: integer,
-          plan_badge: String.t(),
-          actionable_header: String.t(),
-          non_actionable_header: String.t(),
-          plan_type_slug: String.t(),
-          segment: String.t()
-        }
-  defstruct plan_type: 0,
-            plan_badge: "",
-            actionable_header: "",
-            non_actionable_header: "",
-            plan_type_slug: "",
-            segment: ""
-
-  field(:plan_type, 1, type: InternalApi.Billing.PlanType, enum: true)
-  field(:plan_badge, 2, type: :string)
-  field(:actionable_header, 3, type: :string)
-  field(:non_actionable_header, 4, type: :string)
-  field(:plan_type_slug, 5, type: :string)
-  field(:segment, 6, type: :string)
-end
-
-defmodule InternalApi.Billing.OrganizationStatusRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t()
-        }
-  defstruct org_id: ""
-
-  field(:org_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.OrganizationStatusResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          plan: integer,
-          last_charge_without_tax_amount_in_cents: integer,
-          plan_type_slug: String.t()
-        }
-  defstruct plan: 0, last_charge_without_tax_amount_in_cents: 0, plan_type_slug: ""
-
-  field(:plan, 1, type: InternalApi.Billing.PlanType, enum: true)
-  field(:last_charge_without_tax_amount_in_cents, 2, type: :int32)
-  field(:plan_type_slug, 3, type: :string)
-end
-
-defmodule InternalApi.Billing.ListPlansRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t()
-        }
-  defstruct org_id: ""
-
-  field(:org_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.ListPlansResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          plans: [InternalApi.Billing.Plan.t()]
-        }
-  defstruct plans: []
-
-  field(:plans, 1, repeated: true, type: InternalApi.Billing.Plan)
-end
-
-defmodule InternalApi.Billing.Plan do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          id: String.t(),
-          name: String.t(),
-          price: integer,
-          credits: integer,
-          charge: boolean,
-          block: boolean,
-          created_at: Google.Protobuf.Timestamp.t(),
-          updated_at: Google.Protobuf.Timestamp.t()
-        }
-  defstruct id: "",
-            name: "",
-            price: 0,
-            credits: 0,
-            charge: false,
-            block: false,
-            created_at: nil,
-            updated_at: nil
-
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:price, 3, type: :int32)
-  field(:credits, 4, type: :int32)
-  field(:charge, 5, type: :bool)
-  field(:block, 6, type: :bool)
-  field(:created_at, 7, type: Google.Protobuf.Timestamp)
-  field(:updated_at, 8, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.ListFeaturesRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          target: InternalApi.Billing.FeatureTarget.t()
-        }
-  defstruct target: nil
-
-  field(:target, 1, type: InternalApi.Billing.FeatureTarget)
-end
-
-defmodule InternalApi.Billing.ListFeaturesResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          features: [InternalApi.Billing.FeatureWithValues.t()]
-        }
-  defstruct features: []
-
-  field(:features, 1, repeated: true, type: InternalApi.Billing.FeatureWithValues)
-end
-
-defmodule InternalApi.Billing.FeatureWithValues do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          feature: InternalApi.Billing.Feature.t(),
-          fallback_value: InternalApi.Billing.FeatureValue.t(),
-          value: InternalApi.Billing.FeatureValue.t()
-        }
-  defstruct feature: nil, fallback_value: nil, value: nil
-
-  field(:feature, 1, type: InternalApi.Billing.Feature)
-  field(:fallback_value, 2, type: InternalApi.Billing.FeatureValue)
-  field(:value, 3, type: InternalApi.Billing.FeatureValue)
-end
-
-defmodule InternalApi.Billing.Feature do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          type: String.t(),
-          name: String.t(),
-          description: String.t()
-        }
-  defstruct type: "", name: "", description: ""
-
-  field(:type, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:description, 3, type: :string)
-end
-
-defmodule InternalApi.Billing.FeatureValue do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          availability: InternalApi.Feature.Availability.t()
-        }
-  defstruct availability: nil
-
-  field(:availability, 1, type: InternalApi.Feature.Availability)
-end
-
-defmodule InternalApi.Billing.ListMachinesRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          target: InternalApi.Billing.FeatureTarget.t()
-        }
-  defstruct target: nil
-
-  field(:target, 1, type: InternalApi.Billing.FeatureTarget)
-end
-
-defmodule InternalApi.Billing.ListMachinesResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          machines: [InternalApi.Billing.MachineWithValues.t()]
-        }
-  defstruct machines: []
-
-  field(:machines, 1, repeated: true, type: InternalApi.Billing.MachineWithValues)
-end
-
-defmodule InternalApi.Billing.MachineWithValues do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          machine: InternalApi.Billing.Machine.t(),
-          fallback_value: InternalApi.Billing.MachineValue.t(),
-          value: InternalApi.Billing.MachineValue.t()
-        }
-  defstruct machine: nil, fallback_value: nil, value: nil
-
-  field(:machine, 1, type: InternalApi.Billing.Machine)
-  field(:fallback_value, 2, type: InternalApi.Billing.MachineValue)
-  field(:value, 3, type: InternalApi.Billing.MachineValue)
-end
-
-defmodule InternalApi.Billing.Machine do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          type: String.t(),
-          platform: integer,
-          vcpu: String.t(),
-          ram: String.t(),
-          disk: String.t()
-        }
-  defstruct type: "", platform: 0, vcpu: "", ram: "", disk: ""
-
-  field(:type, 1, type: :string)
-  field(:platform, 3, type: InternalApi.Feature.Machine.Platform, enum: true)
-  field(:vcpu, 4, type: :string)
-  field(:ram, 5, type: :string)
-  field(:disk, 6, type: :string)
-end
-
-defmodule InternalApi.Billing.MachineValue do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          availability: InternalApi.Feature.Availability.t(),
-          default_os_image: String.t(),
-          os_images: [String.t()]
-        }
-  defstruct availability: nil, default_os_image: "", os_images: []
-
-  field(:availability, 1, type: InternalApi.Feature.Availability)
-  field(:default_os_image, 2, type: :string)
-  field(:os_images, 3, repeated: true, type: :string)
-end
-
-defmodule InternalApi.Billing.UpdateFeaturesRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          target: InternalApi.Billing.FeatureTarget.t(),
-          requester_id: String.t(),
-          updates: [InternalApi.Billing.FeatureWithValues.t()],
-          removes: [InternalApi.Billing.Feature.t()]
-        }
-  defstruct target: nil, requester_id: "", updates: [], removes: []
-
-  field(:target, 1, type: InternalApi.Billing.FeatureTarget)
-  field(:requester_id, 2, type: :string)
-  field(:updates, 3, repeated: true, type: InternalApi.Billing.FeatureWithValues)
-  field(:removes, 4, repeated: true, type: InternalApi.Billing.Feature)
-end
-
-defmodule InternalApi.Billing.UpdateFeaturesResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  defstruct []
-end
-
-defmodule InternalApi.Billing.UpdateMachinesRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          target: InternalApi.Billing.FeatureTarget.t(),
-          requester_id: String.t(),
-          updates: [InternalApi.Billing.MachineWithValues.t()],
-          removes: [InternalApi.Billing.Machine.t()]
-        }
-  defstruct target: nil, requester_id: "", updates: [], removes: []
-
-  field(:target, 1, type: InternalApi.Billing.FeatureTarget)
-  field(:requester_id, 2, type: :string)
-  field(:updates, 3, repeated: true, type: InternalApi.Billing.MachineWithValues)
-  field(:removes, 4, repeated: true, type: InternalApi.Billing.Machine)
-end
-
-defmodule InternalApi.Billing.UpdateMachinesResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  defstruct []
-end
-
-defmodule InternalApi.Billing.FeatureTarget do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          plan_id: String.t()
-        }
-  defstruct org_id: "", plan_id: ""
-
-  field(:org_id, 1, type: :string)
-  field(:plan_id, 2, type: :string)
-end
-
-defmodule InternalApi.Billing.CreditCardAdded do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          for_plan: integer,
-          plan_type_slug: String.t()
-        }
-  defstruct org_id: "", timestamp: nil, for_plan: 0, plan_type_slug: ""
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:for_plan, 3, type: InternalApi.Billing.PlanType, enum: true)
-  field(:plan_type_slug, 4, type: :string)
-end
-
-defmodule InternalApi.Billing.CreditCardReconnected do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t()
-        }
-  defstruct org_id: "", timestamp: nil
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.SpendingUpdated do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          current_billing_cycle: String.t(),
-          current_spending_in_cents: integer,
-          total_spending_in_cents: integer,
-          timestamp: Google.Protobuf.Timestamp.t(),
-          previous_spending_in_cents: integer,
-          last_charge_amount_in_cents: integer,
-          last_charge_without_tax_amount_in_cents: integer,
-          last_charge_date: String.t(),
-          total_charge_amount_in_cents: integer,
-          current_discount_in_cents: integer,
-          current_mac_spending_in_cents: integer,
-          total_mac_spending_in_cents: integer,
-          current_linux_spending_in_cents: integer,
-          total_linux_spending_in_cents: integer,
-          second_last_charge_amount_in_cents: integer,
-          second_last_charge_without_tax_amount_in_cents: integer,
-          second_last_charge_date: String.t(),
-          monthly_budget_in_cents: String.t(),
-          charge_history: [InternalApi.Billing.MonthlyCharge.t()],
-          payment_method: String.t()
-        }
-  defstruct org_id: "",
-            current_billing_cycle: "",
-            current_spending_in_cents: 0,
-            total_spending_in_cents: 0,
-            timestamp: nil,
-            previous_spending_in_cents: 0,
-            last_charge_amount_in_cents: 0,
-            last_charge_without_tax_amount_in_cents: 0,
-            last_charge_date: "",
-            total_charge_amount_in_cents: 0,
-            current_discount_in_cents: 0,
-            current_mac_spending_in_cents: 0,
-            total_mac_spending_in_cents: 0,
-            current_linux_spending_in_cents: 0,
-            total_linux_spending_in_cents: 0,
-            second_last_charge_amount_in_cents: 0,
-            second_last_charge_without_tax_amount_in_cents: 0,
-            second_last_charge_date: "",
-            monthly_budget_in_cents: "",
-            charge_history: [],
-            payment_method: ""
-
-  field(:org_id, 1, type: :string)
-  field(:current_billing_cycle, 2, type: :string)
-  field(:current_spending_in_cents, 3, type: :int32)
-  field(:total_spending_in_cents, 4, type: :int32)
-  field(:timestamp, 5, type: Google.Protobuf.Timestamp)
-  field(:previous_spending_in_cents, 6, type: :int32)
-  field(:last_charge_amount_in_cents, 7, type: :int32)
-  field(:last_charge_without_tax_amount_in_cents, 17, type: :int32)
-  field(:last_charge_date, 8, type: :string)
-  field(:total_charge_amount_in_cents, 9, type: :int32)
-  field(:current_discount_in_cents, 10, type: :int32)
-  field(:current_mac_spending_in_cents, 11, type: :int32)
-  field(:total_mac_spending_in_cents, 12, type: :int32)
-  field(:current_linux_spending_in_cents, 13, type: :int32)
-  field(:total_linux_spending_in_cents, 14, type: :int32)
-  field(:second_last_charge_amount_in_cents, 15, type: :int32)
-  field(:second_last_charge_without_tax_amount_in_cents, 18, type: :int32)
-  field(:second_last_charge_date, 16, type: :string)
-  field(:monthly_budget_in_cents, 19, type: :string)
-  field(:charge_history, 20, repeated: true, type: InternalApi.Billing.MonthlyCharge)
-  field(:payment_method, 21, type: :string)
-end
-
-defmodule InternalApi.Billing.MonthlyCharge do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          month_name: String.t(),
-          charge_in_cents: integer
-        }
-  defstruct month_name: "", charge_in_cents: 0
-
-  field(:month_name, 1, type: :string)
-  field(:charge_in_cents, 2, type: :int32)
-end
-
-defmodule InternalApi.Billing.ChargeSuccess do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          amount_charged_in_cents: integer
-        }
-  defstruct org_id: "", timestamp: nil, amount_charged_in_cents: 0
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:amount_charged_in_cents, 3, type: :int32)
-end
-
-defmodule InternalApi.Billing.FirstChargeSuccess do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          amount_charged_in_cents: integer,
-          without_tax_amount_charged_in_cents: integer
-        }
-  defstruct org_id: "",
-            timestamp: nil,
-            amount_charged_in_cents: 0,
-            without_tax_amount_charged_in_cents: 0
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:amount_charged_in_cents, 3, type: :int32)
-  field(:without_tax_amount_charged_in_cents, 4, type: :int32)
-end
-
-defmodule InternalApi.Billing.ChargeFailure do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          amount_charged_in_cents: integer
-        }
-  defstruct org_id: "", timestamp: nil, amount_charged_in_cents: 0
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:amount_charged_in_cents, 3, type: :int32)
-end
-
-defmodule InternalApi.Billing.PaymentSuccess do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          amount_charged_in_cents: integer,
-          reason: String.t(),
-          method: integer
-        }
-  defstruct org_id: "", timestamp: nil, amount_charged_in_cents: 0, reason: "", method: 0
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:amount_charged_in_cents, 3, type: :int32)
-  field(:reason, 4, type: :string)
-  field(:method, 5, type: InternalApi.Billing.PaymentMethod, enum: true)
-end
-
-defmodule InternalApi.Billing.PaymentFailure do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          amount_charged_in_cents: integer,
-          reason: String.t(),
-          method: integer
-        }
-  defstruct org_id: "", timestamp: nil, amount_charged_in_cents: 0, reason: "", method: 0
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:amount_charged_in_cents, 3, type: :int32)
-  field(:reason, 4, type: :string)
-  field(:method, 5, type: InternalApi.Billing.PaymentMethod, enum: true)
-end
-
-defmodule InternalApi.Billing.SubscriptionCanceled do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          subscription_on_fastspring: String.t(),
-          for_plan: integer,
-          plan_type_slug: String.t()
-        }
-  defstruct org_id: "",
-            timestamp: nil,
-            subscription_on_fastspring: "",
-            for_plan: 0,
-            plan_type_slug: ""
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:subscription_on_fastspring, 3, type: :string)
-  field(:for_plan, 4, type: InternalApi.Billing.PlanType, enum: true)
-  field(:plan_type_slug, 5, type: :string)
-end
-
-defmodule InternalApi.Billing.PlanChanged do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          new_plan: String.t()
-        }
-  defstruct org_id: "", timestamp: nil, new_plan: ""
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:new_plan, 3, type: :string)
-end
-
-defmodule InternalApi.Billing.SegmentChanged do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          new_segment: String.t()
-        }
-  defstruct org_id: "", timestamp: nil, new_segment: ""
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:new_segment, 3, type: :string)
-end
-
-defmodule InternalApi.Billing.TrialStarted do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          days_left_in_trial: integer
-        }
-  defstruct org_id: "", timestamp: nil, days_left_in_trial: 0
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:days_left_in_trial, 3, type: :int32)
-end
-
-defmodule InternalApi.Billing.TrialStatusUpdate do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          days_left_in_trial: integer
-        }
-  defstruct org_id: "", timestamp: nil, days_left_in_trial: 0
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-  field(:days_left_in_trial, 3, type: :int32)
-end
-
-defmodule InternalApi.Billing.TrialExpired do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t()
-        }
-  defstruct org_id: "", timestamp: nil
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.TrialAbandoned do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t()
-        }
-  defstruct org_id: "", timestamp: nil
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.NoteChanged do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          note: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t()
-        }
-  defstruct org_id: "", note: "", timestamp: nil
-
-  field(:org_id, 1, type: :string)
-  field(:note, 2, type: :string)
-  field(:timestamp, 3, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.BudgetAlert do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          spending_amount: String.t(),
-          spending_limit: String.t(),
-          email: String.t(),
-          percentage_threshold: integer,
-          from_date: Google.Protobuf.Timestamp.t(),
-          to_date: Google.Protobuf.Timestamp.t()
-        }
-  defstruct org_id: "",
-            spending_amount: "",
-            spending_limit: "",
-            email: "",
-            percentage_threshold: 0,
-            from_date: nil,
-            to_date: nil
-
-  field(:org_id, 1, type: :string)
-  field(:spending_amount, 2, type: :string)
-  field(:spending_limit, 3, type: :string)
-  field(:email, 4, type: :string)
-  field(:percentage_threshold, 5, type: :int32)
-  field(:from_date, 6, type: Google.Protobuf.Timestamp)
-  field(:to_date, 7, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.TrialOwnerOnboarded do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          user_id: String.t(),
-          position_in_company: String.t(),
-          company_team_size: String.t(),
-          company_previous_tool: String.t(),
-          company_ci_goal: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t(),
-          user_name: String.t(),
-          company_name: String.t(),
-          learned_from: String.t()
-        }
-  defstruct user_id: "",
-            position_in_company: "",
-            company_team_size: "",
-            company_previous_tool: "",
-            company_ci_goal: "",
-            timestamp: nil,
-            user_name: "",
-            company_name: "",
-            learned_from: ""
-
-  field(:user_id, 1, type: :string)
-  field(:position_in_company, 2, type: :string)
-  field(:company_team_size, 3, type: :string)
-  field(:company_previous_tool, 4, type: :string)
-  field(:company_ci_goal, 5, type: :string)
-  field(:timestamp, 6, type: Google.Protobuf.Timestamp)
-  field(:user_name, 7, type: :string)
-  field(:company_name, 8, type: :string)
-  field(:learned_from, 9, type: :string)
-end
-
-defmodule InternalApi.Billing.PaidOwnerOnboarded do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          user_id: String.t(),
-          feedback: String.t(),
-          requested_concierge_onboarding: boolean,
-          timestamp: Google.Protobuf.Timestamp.t()
-        }
-  defstruct user_id: "", feedback: "", requested_concierge_onboarding: false, timestamp: nil
-
-  field(:user_id, 1, type: :string)
-  field(:feedback, 2, type: :string)
-  field(:requested_concierge_onboarding, 3, type: :bool)
-  field(:timestamp, 4, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.CreditsChanged do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          timestamp: Google.Protobuf.Timestamp.t()
-        }
-  defstruct org_id: "", timestamp: nil
-
-  field(:org_id, 1, type: :string)
-  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.ListSpendingsRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t()
-        }
-  defstruct org_id: ""
-
-  field(:org_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.ListSpendingsResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          spendings: [InternalApi.Billing.Spending.t()]
-        }
-  defstruct spendings: []
-
-  field(:spendings, 1, repeated: true, type: InternalApi.Billing.Spending)
-end
-
-defmodule InternalApi.Billing.CurrentSpendingRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t()
-        }
-  defstruct org_id: ""
-
-  field(:org_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.CurrentSpendingResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          spending: InternalApi.Billing.Spending.t()
-        }
-  defstruct spending: nil
-
-  field(:spending, 1, type: InternalApi.Billing.Spending)
-end
-
-defmodule InternalApi.Billing.Spending do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          id: String.t(),
-          display_name: String.t(),
-          from_date: Google.Protobuf.Timestamp.t(),
-          to_date: Google.Protobuf.Timestamp.t(),
-          summary: InternalApi.Billing.SpendingSummary.t(),
-          plan_summary: InternalApi.Billing.PlanSummary.t(),
-          groups: [InternalApi.Billing.SpendingGroup.t()]
-        }
-  defstruct id: "",
-            display_name: "",
-            from_date: nil,
-            to_date: nil,
-            summary: nil,
-            plan_summary: nil,
-            groups: []
-
-  field(:id, 1, type: :string)
-  field(:display_name, 2, type: :string)
-  field(:from_date, 3, type: Google.Protobuf.Timestamp)
-  field(:to_date, 4, type: Google.Protobuf.Timestamp)
-  field(:summary, 5, type: InternalApi.Billing.SpendingSummary)
-  field(:plan_summary, 6, type: InternalApi.Billing.PlanSummary)
-  field(:groups, 7, repeated: true, type: InternalApi.Billing.SpendingGroup)
-end
-
-defmodule InternalApi.Billing.SpendingSummary do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          total_bill: String.t(),
-          subscription_total: String.t(),
-          usage_total: String.t(),
-          usage_used: String.t(),
-          credits_total: String.t(),
-          credits_used: String.t(),
-          credits_starting: String.t(),
-          discount: String.t(),
-          discount_amount: String.t()
-        }
-  defstruct total_bill: "",
-            subscription_total: "",
-            usage_total: "",
-            usage_used: "",
-            credits_total: "",
-            credits_used: "",
-            credits_starting: "",
-            discount: "",
-            discount_amount: ""
-
-  field(:total_bill, 1, type: :string)
-  field(:subscription_total, 2, type: :string)
-  field(:usage_total, 3, type: :string)
-  field(:usage_used, 4, type: :string)
-  field(:credits_total, 5, type: :string)
-  field(:credits_used, 6, type: :string)
-  field(:credits_starting, 7, type: :string)
-  field(:discount, 8, type: :string)
-  field(:discount_amount, 9, type: :string)
-end
-
-defmodule InternalApi.Billing.PlanSummary do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          id: String.t(),
-          name: String.t(),
-          details: [InternalApi.Billing.PlanSummary.Detail.t()],
-          charging_type: integer,
-          subscription_starts_on: Google.Protobuf.Timestamp.t(),
-          subscription_ends_on: Google.Protobuf.Timestamp.t(),
-          suspensions: [integer],
-          flags: [integer],
-          payment_method_url: String.t(),
-          slug: String.t()
-        }
-  defstruct id: "",
-            name: "",
-            details: [],
-            charging_type: 0,
-            subscription_starts_on: nil,
-            subscription_ends_on: nil,
-            suspensions: [],
-            flags: [],
-            payment_method_url: "",
-            slug: ""
-
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:details, 3, repeated: true, type: InternalApi.Billing.PlanSummary.Detail)
-  field(:charging_type, 4, type: InternalApi.Billing.ChargingType, enum: true)
-  field(:subscription_starts_on, 5, type: Google.Protobuf.Timestamp)
-  field(:subscription_ends_on, 6, type: Google.Protobuf.Timestamp)
-
-  field(:suspensions, 7,
-    repeated: true,
-    type: InternalApi.Billing.SubscriptionSuspension,
-    enum: true
-  )
-
-  field(:flags, 8, repeated: true, type: InternalApi.Billing.SubscriptionFlag, enum: true)
-  field(:payment_method_url, 9, type: :string)
-  field(:slug, 10, type: :string)
-end
-
-defmodule InternalApi.Billing.PlanSummary.Detail do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          id: String.t(),
-          display_name: String.t(),
-          display_description: String.t(),
-          display_value: String.t()
-        }
-  defstruct id: "", display_name: "", display_description: "", display_value: ""
-
-  field(:id, 1, type: :string)
-  field(:display_name, 2, type: :string)
-  field(:display_description, 3, type: :string)
-  field(:display_value, 4, type: :string)
-end
-
-defmodule InternalApi.Billing.DescribeSpendingRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          spending_id: String.t()
-        }
-  defstruct spending_id: ""
-
-  field(:spending_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.DescribeSpendingResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          spending: InternalApi.Billing.Spending.t()
-        }
-  defstruct spending: nil
-
-  field(:spending, 1, type: InternalApi.Billing.Spending)
-end
-
-defmodule InternalApi.Billing.SpendingGroup do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          type: integer,
-          items: [InternalApi.Billing.SpendingItem.t()],
-          total_price: String.t(),
-          trends: [InternalApi.Billing.SpendingTrend.t()]
-        }
-  defstruct type: 0, items: [], total_price: "", trends: []
-
-  field(:type, 1, type: InternalApi.Billing.SpendingType, enum: true)
-  field(:items, 2, repeated: true, type: InternalApi.Billing.SpendingItem)
-  field(:total_price, 3, type: :string)
-  field(:trends, 4, repeated: true, type: InternalApi.Billing.SpendingTrend)
-end
-
-defmodule InternalApi.Billing.SpendingItem do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          display_name: String.t(),
-          display_description: String.t(),
-          units: integer,
-          unit_price: String.t(),
-          total_price: String.t(),
-          name: String.t(),
-          trends: [InternalApi.Billing.SpendingTrend.t()],
-          enabled: boolean
-        }
-  defstruct display_name: "",
-            display_description: "",
-            units: 0,
-            unit_price: "",
-            total_price: "",
-            name: "",
-            trends: [],
-            enabled: false
-
-  field(:display_name, 1, type: :string)
-  field(:display_description, 2, type: :string)
-  field(:units, 3, type: :int64)
-  field(:unit_price, 4, type: :string)
-  field(:total_price, 5, type: :string)
-  field(:name, 6, type: :string)
-  field(:trends, 7, repeated: true, type: InternalApi.Billing.SpendingTrend)
-  field(:enabled, 8, type: :bool)
-end
-
-defmodule InternalApi.Billing.SpendingTrend do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          name: String.t(),
-          units: integer,
-          price: String.t()
-        }
-  defstruct name: "", units: 0, price: ""
-
-  field(:name, 1, type: :string)
-  field(:units, 2, type: :int64)
-  field(:price, 3, type: :string)
-end
-
-defmodule InternalApi.Billing.ListDailyCostsRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          spending_id: String.t()
-        }
-  defstruct spending_id: ""
-
-  field(:spending_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.ListDailyCostsResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          costs: [InternalApi.Billing.DailyCost.t()]
-        }
-  defstruct costs: []
-
-  field(:costs, 1, repeated: true, type: InternalApi.Billing.DailyCost)
-end
-
-defmodule InternalApi.Billing.DailyCost do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          type: integer,
-          price_for_the_day: String.t(),
-          price_up_to_the_day: String.t(),
-          day: Google.Protobuf.Timestamp.t(),
-          prediction: boolean,
-          items: [InternalApi.Billing.SpendingItem.t()]
-        }
-  defstruct type: 0,
-            price_for_the_day: "",
-            price_up_to_the_day: "",
-            day: nil,
-            prediction: false,
-            items: []
-
-  field(:type, 1, type: InternalApi.Billing.SpendingType, enum: true)
-  field(:price_for_the_day, 2, type: :string)
-  field(:price_up_to_the_day, 3, type: :string)
-  field(:day, 4, type: Google.Protobuf.Timestamp)
-  field(:prediction, 5, type: :bool)
-  field(:items, 6, repeated: true, type: InternalApi.Billing.SpendingItem)
-end
-
-defmodule InternalApi.Billing.ListSpendingSeatsRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          spending_id: String.t()
-        }
-  defstruct spending_id: ""
-
-  field(:spending_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.ListSpendingSeatsResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          seats: [InternalApi.Usage.Seat.t()]
-        }
-  defstruct seats: []
-
-  field(:seats, 1, repeated: true, type: InternalApi.Usage.Seat)
-end
-
-defmodule InternalApi.Billing.ListInvoicesRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t()
-        }
-  defstruct org_id: ""
-
-  field(:org_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.ListInvoicesResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          invoices: [InternalApi.Billing.Invoice.t()]
-        }
-  defstruct invoices: []
-
-  field(:invoices, 1, repeated: true, type: InternalApi.Billing.Invoice)
-end
-
-defmodule InternalApi.Billing.Invoice do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          display_name: String.t(),
-          total_bill: String.t(),
-          total_bill_no_tax: String.t(),
-          pdf_download_url: String.t()
-        }
-  defstruct display_name: "", total_bill: "", total_bill_no_tax: "", pdf_download_url: ""
-
-  field(:display_name, 1, type: :string)
-  field(:total_bill, 2, type: :string)
-  field(:total_bill_no_tax, 3, type: :string)
-  field(:pdf_download_url, 4, type: :string)
-end
-
-defmodule InternalApi.Billing.GetBudgetRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t()
-        }
-  defstruct org_id: ""
-
-  field(:org_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.GetBudgetResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          budget: InternalApi.Billing.Budget.t()
-        }
-  defstruct budget: nil
-
-  field(:budget, 1, type: InternalApi.Billing.Budget)
-end
-
-defmodule InternalApi.Billing.SetBudgetRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          budget: InternalApi.Billing.Budget.t()
-        }
-  defstruct org_id: "", budget: nil
-
-  field(:org_id, 1, type: :string)
-  field(:budget, 2, type: InternalApi.Billing.Budget)
-end
-
-defmodule InternalApi.Billing.SetBudgetResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          budget: InternalApi.Billing.Budget.t()
-        }
-  defstruct budget: nil
-
-  field(:budget, 1, type: InternalApi.Billing.Budget)
-end
-
-defmodule InternalApi.Billing.Budget do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          limit: String.t(),
-          email: String.t()
-        }
-  defstruct limit: "", email: ""
-
-  field(:limit, 1, type: :string)
-  field(:email, 2, type: :string)
-end
-
-defmodule InternalApi.Billing.CreditsUsageRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t()
-        }
-  defstruct org_id: ""
-
-  field(:org_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.CreditsUsageResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          credits_available: [InternalApi.Billing.CreditAvailable.t()],
-          credits_balance: [InternalApi.Billing.CreditBalance.t()]
-        }
-  defstruct credits_available: [], credits_balance: []
-
-  field(:credits_available, 1, repeated: true, type: InternalApi.Billing.CreditAvailable)
-  field(:credits_balance, 2, repeated: true, type: InternalApi.Billing.CreditBalance)
-end
-
-defmodule InternalApi.Billing.CreditBalance do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          type: integer,
-          description: String.t(),
-          amount: String.t(),
-          occured_at: Google.Protobuf.Timestamp.t()
-        }
-  defstruct type: 0, description: "", amount: "", occured_at: nil
-
-  field(:type, 1, type: InternalApi.Billing.CreditBalanceType, enum: true)
-  field(:description, 2, type: :string)
-  field(:amount, 3, type: :string)
-  field(:occured_at, 4, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.CreditAvailable do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          type: integer,
-          amount: String.t(),
-          given_at: Google.Protobuf.Timestamp.t(),
-          expires_at: Google.Protobuf.Timestamp.t()
-        }
-  defstruct type: 0, amount: "", given_at: nil, expires_at: nil
-
-  field(:type, 1, type: InternalApi.Billing.CreditType, enum: true)
-  field(:amount, 2, type: :string)
-  field(:given_at, 3, type: Google.Protobuf.Timestamp)
-  field(:expires_at, 4, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.UpgradePlanRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          plan_slug: String.t()
-        }
-  defstruct org_id: "", plan_slug: ""
-
-  field(:org_id, 1, type: :string)
-  field(:plan_slug, 2, type: :string)
-end
-
-defmodule InternalApi.Billing.UpgradePlanResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          spending_id: String.t(),
-          errors: [String.t()],
-          payment_method_url: String.t()
-        }
-  defstruct spending_id: "", errors: [], payment_method_url: ""
-
-  field(:spending_id, 1, type: :string)
-  field(:errors, 2, repeated: true, type: :string)
-  field(:payment_method_url, 3, type: :string)
-end
-
-defmodule InternalApi.Billing.ListAddonsRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t()
-        }
-  defstruct org_id: ""
-
-  field(:org_id, 1, type: :string)
-end
-
-defmodule InternalApi.Billing.ListAddonsResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          addons: [InternalApi.Billing.Addon.t()],
-          groups: [InternalApi.Billing.AddonGroup.t()]
-        }
-  defstruct addons: [], groups: []
-
-  field(:addons, 1, repeated: true, type: InternalApi.Billing.Addon)
-  field(:groups, 2, repeated: true, type: InternalApi.Billing.AddonGroup)
-end
-
-defmodule InternalApi.Billing.Addon do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          name: String.t(),
-          display_name: String.t(),
-          description: String.t(),
-          price: String.t(),
-          enabled: boolean,
-          modifiable: boolean,
-          last_modified_at: Google.Protobuf.Timestamp.t(),
-          self_service: boolean
-        }
-  defstruct name: "",
-            display_name: "",
-            description: "",
-            price: "",
-            enabled: false,
-            modifiable: false,
-            last_modified_at: nil,
-            self_service: false
-
-  field(:name, 1, type: :string)
-  field(:display_name, 2, type: :string)
-  field(:description, 3, type: :string)
-  field(:price, 4, type: :string)
-  field(:enabled, 5, type: :bool)
-  field(:modifiable, 6, type: :bool)
-  field(:last_modified_at, 7, type: Google.Protobuf.Timestamp)
-  field(:self_service, 8, type: :bool)
-end
-
-defmodule InternalApi.Billing.AddonGroup do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          name: String.t(),
-          display_name: String.t(),
-          description: String.t(),
-          type: integer,
-          addons: [InternalApi.Billing.Addon.t()],
-          disabling_is_final: boolean,
-          on_cooldown: boolean
-        }
-  defstruct name: "",
-            display_name: "",
-            description: "",
-            type: 0,
-            addons: [],
-            disabling_is_final: false,
-            on_cooldown: false
-
-  field(:name, 1, type: :string)
-  field(:display_name, 2, type: :string)
-  field(:description, 3, type: :string)
-  field(:type, 4, type: InternalApi.Billing.AddonGroupType, enum: true)
-  field(:addons, 5, repeated: true, type: InternalApi.Billing.Addon)
-  field(:disabling_is_final, 6, type: :bool)
-  field(:on_cooldown, 7, type: :bool)
-end
-
-defmodule InternalApi.Billing.UpdateAddonRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          addon_name: String.t(),
-          enabled: boolean
-        }
-  defstruct org_id: "", addon_name: "", enabled: false
-
-  field(:org_id, 1, type: :string)
-  field(:addon_name, 2, type: :string)
-  field(:enabled, 3, type: :bool)
-end
-
-defmodule InternalApi.Billing.UpdateAddonResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  defstruct []
-end
-
-defmodule InternalApi.Billing.EmailRule do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          pattern: String.t(),
-          match: integer,
-          kind: integer,
-          description: String.t(),
-          created_at: Google.Protobuf.Timestamp.t(),
-          updated_at: Google.Protobuf.Timestamp.t()
-        }
-  defstruct pattern: "", match: 0, kind: 0, description: "", created_at: nil, updated_at: nil
-
-  field(:pattern, 1, type: :string)
-  field(:match, 2, type: InternalApi.Billing.EmailRuleMatch, enum: true)
-  field(:kind, 3, type: InternalApi.Billing.EmailRuleKind, enum: true)
-  field(:description, 4, type: :string)
-  field(:created_at, 5, type: Google.Protobuf.Timestamp)
-  field(:updated_at, 6, type: Google.Protobuf.Timestamp)
-end
-
-defmodule InternalApi.Billing.ListEmailRulesRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          kind: integer
-        }
-  defstruct kind: 0
-
-  field(:kind, 1, type: InternalApi.Billing.EmailRuleKind, enum: true)
-end
-
-defmodule InternalApi.Billing.ListEmailRulesResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          rules: [InternalApi.Billing.EmailRule.t()]
-        }
-  defstruct rules: []
-
-  field(:rules, 1, repeated: true, type: InternalApi.Billing.EmailRule)
-end
-
 defmodule InternalApi.Billing.PlanType do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Billing.PlanType",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:FREE, 0)
   field(:PAID, 1)
@@ -1738,7 +19,12 @@ end
 
 defmodule InternalApi.Billing.PaymentMethod do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Billing.PaymentMethod",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:CREDIT_CARD, 0)
   field(:WIRE, 1)
@@ -1746,7 +32,12 @@ end
 
 defmodule InternalApi.Billing.SubscriptionFlag do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Billing.SubscriptionFlag",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:SUBSCRIPTION_FLAG_UNSPECIFIED, 0)
   field(:SUBSCRIPTION_FLAG_TRIAL, 1)
@@ -1760,7 +51,12 @@ end
 
 defmodule InternalApi.Billing.SubscriptionSuspension do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Billing.SubscriptionSuspension",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:SUBSCRIPTION_SUSPENSION_UNSPECIFIED, 0)
   field(:SUBSCRIPTION_SUSPENSION_NO_PAYMENT_METHOD, 1)
@@ -1774,7 +70,12 @@ end
 
 defmodule InternalApi.Billing.ChargingType do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Billing.ChargingType",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:CHARGING_TYPE_UNSPECIFIED, 0)
   field(:CHARGING_TYPE_NONE, 1)
@@ -1786,7 +87,12 @@ end
 
 defmodule InternalApi.Billing.SpendingType do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Billing.SpendingType",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:SPENDING_TYPE_UNSPECIFIED, 0)
   field(:SPENDING_TYPE_MACHINE_TIME, 1)
@@ -1798,7 +104,12 @@ end
 
 defmodule InternalApi.Billing.CreditType do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Billing.CreditType",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:CREDIT_TYPE_UNSPECIFIED, 0)
   field(:CREDIT_TYPE_PREPAID, 1)
@@ -1809,7 +120,12 @@ end
 
 defmodule InternalApi.Billing.CreditBalanceType do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Billing.CreditBalanceType",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:CREDIT_BALANCE_TYPE_UNSPECIFIED, 0)
   field(:CREDIT_BALANCE_TYPE_CHARGE, 1)
@@ -1818,7 +134,12 @@ end
 
 defmodule InternalApi.Billing.AddonGroupType do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Billing.AddonGroupType",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:ADDON_GROUP_TYPE_UNSPECIFIED, 0)
   field(:ADDON_GROUP_TYPE_EXCLUSIVE, 1)
@@ -1827,7 +148,12 @@ end
 
 defmodule InternalApi.Billing.EmailRuleKind do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Billing.EmailRuleKind",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:EMAIL_RULE_KIND_UNSPECIFIED, 0)
   field(:EMAIL_RULE_KIND_BLOCK, 1)
@@ -1836,7 +162,12 @@ end
 
 defmodule InternalApi.Billing.EmailRuleMatch do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Billing.EmailRuleMatch",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:EMAIL_RULE_MATCH_UNSPECIFIED, 0)
   field(:EMAIL_RULE_MATCH_DOMAIN, 1)
@@ -1844,9 +175,1393 @@ defmodule InternalApi.Billing.EmailRuleMatch do
   field(:EMAIL_RULE_MATCH_REGEX, 3)
 end
 
+defmodule InternalApi.Billing.AcknowledgeTrialEndRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.AcknowledgeTrialEndRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+end
+
+defmodule InternalApi.Billing.AcknowledgeTrialEndResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.AcknowledgeTrialEndResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+end
+
+defmodule InternalApi.Billing.CanSetupOrganizationRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CanSetupOrganizationRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:owner_id, 1, type: :bytes, json_name: "ownerId")
+  field(:reserve, 2, type: :bool)
+end
+
+defmodule InternalApi.Billing.CanSetupOrganizationResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CanSetupOrganizationResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:allowed, 1, type: :bool)
+  field(:errors, 2, repeated: true, type: :bytes)
+end
+
+defmodule InternalApi.Billing.CanUpgradePlanRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CanUpgradePlanRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:plan_slug, 2, type: :bytes, json_name: "planSlug")
+end
+
+defmodule InternalApi.Billing.CanUpgradePlanResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CanUpgradePlanResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:allowed, 1, type: :bool)
+  field(:errors, 2, repeated: true, type: :bytes)
+end
+
+defmodule InternalApi.Billing.ListProjectsRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListProjectsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:from_date, 2, type: Google.Protobuf.Timestamp, json_name: "fromDate")
+  field(:to_date, 3, type: Google.Protobuf.Timestamp, json_name: "toDate")
+end
+
+defmodule InternalApi.Billing.ListProjectsResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListProjectsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:projects, 1, repeated: true, type: InternalApi.Billing.Project)
+end
+
+defmodule InternalApi.Billing.DescribeProjectRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.DescribeProjectRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:from_date, 2, type: Google.Protobuf.Timestamp, json_name: "fromDate")
+  field(:to_date, 3, type: Google.Protobuf.Timestamp, json_name: "toDate")
+end
+
+defmodule InternalApi.Billing.DescribeProjectResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.DescribeProjectResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:project, 1, type: InternalApi.Billing.Project)
+  field(:costs, 2, repeated: true, type: InternalApi.Billing.ProjectCost)
+end
+
+defmodule InternalApi.Billing.Project do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.Project",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:cost, 3, type: InternalApi.Billing.ProjectCost)
+end
+
+defmodule InternalApi.Billing.ProjectCost do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ProjectCost",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:from_date, 1, type: Google.Protobuf.Timestamp, json_name: "fromDate")
+  field(:to_date, 2, type: Google.Protobuf.Timestamp, json_name: "toDate")
+  field(:total_price, 3, type: :bytes, json_name: "totalPrice")
+  field(:workflow_count, 4, type: :int32, json_name: "workflowCount")
+
+  field(:spending_groups, 5,
+    repeated: true,
+    type: InternalApi.Billing.SpendingGroup,
+    json_name: "spendingGroups"
+  )
+
+  field(:workflow_trends, 6,
+    repeated: true,
+    type: InternalApi.Billing.SpendingTrend,
+    json_name: "workflowTrends"
+  )
+end
+
+defmodule InternalApi.Billing.SetupOrganizationRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.SetupOrganizationRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:organization_username, 1, type: :bytes, json_name: "organizationUsername")
+  field(:organization_owner_id, 2, type: :bytes, json_name: "organizationOwnerId")
+  field(:plan, 3, type: InternalApi.Billing.PlanType, enum: true)
+  field(:force_creation, 4, type: :bool, json_name: "forceCreation")
+  field(:plan_type_slug, 5, type: :bytes, json_name: "planTypeSlug")
+end
+
+defmodule InternalApi.Billing.SetupOrganizationResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.SetupOrganizationResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:organization_id, 1, type: :bytes, json_name: "organizationId")
+end
+
+defmodule InternalApi.Billing.PlanStatusRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.PlanStatusRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:org_username, 2, type: :bytes, json_name: "orgUsername")
+end
+
+defmodule InternalApi.Billing.PlanStatusResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.PlanStatusResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:status, 1, type: Google.Rpc.Status)
+  field(:for_owner, 2, type: :bytes, json_name: "forOwner")
+  field(:for_owner_mobile, 3, type: :bytes, json_name: "forOwnerMobile")
+  field(:for_member, 4, type: :bytes, json_name: "forMember")
+  field(:for_member_mobile, 5, type: :bytes, json_name: "forMemberMobile")
+end
+
+defmodule InternalApi.Billing.PlanStateRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.PlanStateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:org_username, 2, type: :bytes, json_name: "orgUsername")
+end
+
+defmodule InternalApi.Billing.PlanStateResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.PlanStateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:plan_type, 1, type: InternalApi.Billing.PlanType, json_name: "planType", enum: true)
+  field(:plan_badge, 2, type: :bytes, json_name: "planBadge")
+  field(:actionable_header, 3, type: :bytes, json_name: "actionableHeader")
+  field(:non_actionable_header, 4, type: :bytes, json_name: "nonActionableHeader")
+  field(:plan_type_slug, 5, type: :bytes, json_name: "planTypeSlug")
+  field(:segment, 6, type: :bytes)
+end
+
+defmodule InternalApi.Billing.OrganizationStatusRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.OrganizationStatusRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+end
+
+defmodule InternalApi.Billing.OrganizationStatusResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.OrganizationStatusResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:plan, 1, type: InternalApi.Billing.PlanType, enum: true)
+
+  field(:last_charge_without_tax_amount_in_cents, 2,
+    type: :int32,
+    json_name: "lastChargeWithoutTaxAmountInCents"
+  )
+
+  field(:plan_type_slug, 3, type: :bytes, json_name: "planTypeSlug")
+end
+
+defmodule InternalApi.Billing.ListPlansRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListPlansRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+end
+
+defmodule InternalApi.Billing.ListPlansResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListPlansResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:plans, 1, repeated: true, type: InternalApi.Billing.Plan)
+end
+
+defmodule InternalApi.Billing.Plan do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.Plan",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:price, 3, type: :int32)
+  field(:credits, 4, type: :int32)
+  field(:charge, 5, type: :bool)
+  field(:block, 6, type: :bool)
+  field(:created_at, 7, type: Google.Protobuf.Timestamp, json_name: "createdAt")
+  field(:updated_at, 8, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
+end
+
+defmodule InternalApi.Billing.ListFeaturesRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListFeaturesRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:target, 1, type: InternalApi.Billing.FeatureTarget)
+end
+
+defmodule InternalApi.Billing.ListFeaturesResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListFeaturesResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:features, 1, repeated: true, type: InternalApi.Billing.FeatureWithValues)
+end
+
+defmodule InternalApi.Billing.FeatureWithValues do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.FeatureWithValues",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:feature, 1, type: InternalApi.Billing.Feature)
+  field(:fallback_value, 2, type: InternalApi.Billing.FeatureValue, json_name: "fallbackValue")
+  field(:value, 3, type: InternalApi.Billing.FeatureValue)
+end
+
+defmodule InternalApi.Billing.Feature do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.Feature",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:type, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
+end
+
+defmodule InternalApi.Billing.FeatureValue do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.FeatureValue",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:availability, 1, type: InternalApi.Feature.Availability)
+end
+
+defmodule InternalApi.Billing.ListMachinesRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListMachinesRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:target, 1, type: InternalApi.Billing.FeatureTarget)
+end
+
+defmodule InternalApi.Billing.ListMachinesResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListMachinesResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:machines, 1, repeated: true, type: InternalApi.Billing.MachineWithValues)
+end
+
+defmodule InternalApi.Billing.MachineWithValues do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.MachineWithValues",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:machine, 1, type: InternalApi.Billing.Machine)
+  field(:fallback_value, 2, type: InternalApi.Billing.MachineValue, json_name: "fallbackValue")
+  field(:value, 3, type: InternalApi.Billing.MachineValue)
+end
+
+defmodule InternalApi.Billing.Machine do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.Machine",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:type, 1, type: :bytes)
+  field(:platform, 3, type: InternalApi.Feature.Machine.Platform, enum: true)
+  field(:vcpu, 4, type: :bytes)
+  field(:ram, 5, type: :bytes)
+  field(:disk, 6, type: :bytes)
+end
+
+defmodule InternalApi.Billing.MachineValue do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.MachineValue",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:availability, 1, type: InternalApi.Feature.Availability)
+  field(:default_os_image, 2, type: :bytes, json_name: "defaultOsImage")
+  field(:os_images, 3, repeated: true, type: :bytes, json_name: "osImages")
+end
+
+defmodule InternalApi.Billing.UpdateFeaturesRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.UpdateFeaturesRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:target, 1, type: InternalApi.Billing.FeatureTarget)
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
+  field(:updates, 3, repeated: true, type: InternalApi.Billing.FeatureWithValues)
+  field(:removes, 4, repeated: true, type: InternalApi.Billing.Feature)
+end
+
+defmodule InternalApi.Billing.UpdateFeaturesResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.UpdateFeaturesResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+end
+
+defmodule InternalApi.Billing.UpdateMachinesRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.UpdateMachinesRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:target, 1, type: InternalApi.Billing.FeatureTarget)
+  field(:requester_id, 2, type: :bytes, json_name: "requesterId")
+  field(:updates, 3, repeated: true, type: InternalApi.Billing.MachineWithValues)
+  field(:removes, 4, repeated: true, type: InternalApi.Billing.Machine)
+end
+
+defmodule InternalApi.Billing.UpdateMachinesResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.UpdateMachinesResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+end
+
+defmodule InternalApi.Billing.FeatureTarget do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.FeatureTarget",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:plan_id, 2, type: :bytes, json_name: "planId")
+end
+
+defmodule InternalApi.Billing.CreditCardAdded do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CreditCardAdded",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+  field(:for_plan, 3, type: InternalApi.Billing.PlanType, json_name: "forPlan", enum: true)
+  field(:plan_type_slug, 4, type: :bytes, json_name: "planTypeSlug")
+end
+
+defmodule InternalApi.Billing.CreditCardReconnected do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CreditCardReconnected",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+end
+
+defmodule InternalApi.Billing.SpendingUpdated do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.SpendingUpdated",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:current_billing_cycle, 2, type: :bytes, json_name: "currentBillingCycle")
+  field(:current_spending_in_cents, 3, type: :int32, json_name: "currentSpendingInCents")
+  field(:total_spending_in_cents, 4, type: :int32, json_name: "totalSpendingInCents")
+  field(:timestamp, 5, type: Google.Protobuf.Timestamp)
+  field(:previous_spending_in_cents, 6, type: :int32, json_name: "previousSpendingInCents")
+  field(:last_charge_amount_in_cents, 7, type: :int32, json_name: "lastChargeAmountInCents")
+
+  field(:last_charge_without_tax_amount_in_cents, 17,
+    type: :int32,
+    json_name: "lastChargeWithoutTaxAmountInCents"
+  )
+
+  field(:last_charge_date, 8, type: :bytes, json_name: "lastChargeDate")
+  field(:total_charge_amount_in_cents, 9, type: :int32, json_name: "totalChargeAmountInCents")
+  field(:current_discount_in_cents, 10, type: :int32, json_name: "currentDiscountInCents")
+  field(:current_mac_spending_in_cents, 11, type: :int32, json_name: "currentMacSpendingInCents")
+  field(:total_mac_spending_in_cents, 12, type: :int32, json_name: "totalMacSpendingInCents")
+
+  field(:current_linux_spending_in_cents, 13,
+    type: :int32,
+    json_name: "currentLinuxSpendingInCents"
+  )
+
+  field(:total_linux_spending_in_cents, 14, type: :int32, json_name: "totalLinuxSpendingInCents")
+
+  field(:second_last_charge_amount_in_cents, 15,
+    type: :int32,
+    json_name: "secondLastChargeAmountInCents"
+  )
+
+  field(:second_last_charge_without_tax_amount_in_cents, 18,
+    type: :int32,
+    json_name: "secondLastChargeWithoutTaxAmountInCents"
+  )
+
+  field(:second_last_charge_date, 16, type: :bytes, json_name: "secondLastChargeDate")
+  field(:monthly_budget_in_cents, 19, type: :bytes, json_name: "monthlyBudgetInCents")
+
+  field(:charge_history, 20,
+    repeated: true,
+    type: InternalApi.Billing.MonthlyCharge,
+    json_name: "chargeHistory"
+  )
+
+  field(:payment_method, 21, type: :bytes, json_name: "paymentMethod")
+end
+
+defmodule InternalApi.Billing.MonthlyCharge do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.MonthlyCharge",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:month_name, 1, type: :bytes, json_name: "monthName")
+  field(:charge_in_cents, 2, type: :int32, json_name: "chargeInCents")
+end
+
+defmodule InternalApi.Billing.ChargeSuccess do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ChargeSuccess",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+  field(:amount_charged_in_cents, 3, type: :int32, json_name: "amountChargedInCents")
+end
+
+defmodule InternalApi.Billing.FirstChargeSuccess do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.FirstChargeSuccess",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+  field(:amount_charged_in_cents, 3, type: :int32, json_name: "amountChargedInCents")
+
+  field(:without_tax_amount_charged_in_cents, 4,
+    type: :int32,
+    json_name: "withoutTaxAmountChargedInCents"
+  )
+end
+
+defmodule InternalApi.Billing.ChargeFailure do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ChargeFailure",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+  field(:amount_charged_in_cents, 3, type: :int32, json_name: "amountChargedInCents")
+end
+
+defmodule InternalApi.Billing.PaymentSuccess do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.PaymentSuccess",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+  field(:amount_charged_in_cents, 3, type: :int32, json_name: "amountChargedInCents")
+  field(:reason, 4, type: :bytes)
+  field(:method, 5, type: InternalApi.Billing.PaymentMethod, enum: true)
+end
+
+defmodule InternalApi.Billing.PaymentFailure do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.PaymentFailure",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+  field(:amount_charged_in_cents, 3, type: :int32, json_name: "amountChargedInCents")
+  field(:reason, 4, type: :bytes)
+  field(:method, 5, type: InternalApi.Billing.PaymentMethod, enum: true)
+end
+
+defmodule InternalApi.Billing.SubscriptionCanceled do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.SubscriptionCanceled",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+  field(:subscription_on_fastspring, 3, type: :bytes, json_name: "subscriptionOnFastspring")
+  field(:for_plan, 4, type: InternalApi.Billing.PlanType, json_name: "forPlan", enum: true)
+  field(:plan_type_slug, 5, type: :bytes, json_name: "planTypeSlug")
+end
+
+defmodule InternalApi.Billing.PlanChanged do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.PlanChanged",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+  field(:new_plan, 3, type: :bytes, json_name: "newPlan")
+end
+
+defmodule InternalApi.Billing.SegmentChanged do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.SegmentChanged",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+  field(:new_segment, 3, type: :bytes, json_name: "newSegment")
+end
+
+defmodule InternalApi.Billing.TrialStarted do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.TrialStarted",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+  field(:days_left_in_trial, 3, type: :int32, json_name: "daysLeftInTrial")
+end
+
+defmodule InternalApi.Billing.TrialStatusUpdate do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.TrialStatusUpdate",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+  field(:days_left_in_trial, 3, type: :int32, json_name: "daysLeftInTrial")
+end
+
+defmodule InternalApi.Billing.TrialExpired do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.TrialExpired",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+end
+
+defmodule InternalApi.Billing.TrialAbandoned do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.TrialAbandoned",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+end
+
+defmodule InternalApi.Billing.NoteChanged do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.NoteChanged",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:note, 2, type: :bytes)
+  field(:timestamp, 3, type: Google.Protobuf.Timestamp)
+end
+
+defmodule InternalApi.Billing.BudgetAlert do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.BudgetAlert",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:spending_amount, 2, type: :bytes, json_name: "spendingAmount")
+  field(:spending_limit, 3, type: :bytes, json_name: "spendingLimit")
+  field(:email, 4, type: :bytes)
+  field(:percentage_threshold, 5, type: :int32, json_name: "percentageThreshold")
+  field(:from_date, 6, type: Google.Protobuf.Timestamp, json_name: "fromDate")
+  field(:to_date, 7, type: Google.Protobuf.Timestamp, json_name: "toDate")
+end
+
+defmodule InternalApi.Billing.TrialOwnerOnboarded do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.TrialOwnerOnboarded",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:position_in_company, 2, type: :bytes, json_name: "positionInCompany")
+  field(:company_team_size, 3, type: :bytes, json_name: "companyTeamSize")
+  field(:company_previous_tool, 4, type: :bytes, json_name: "companyPreviousTool")
+  field(:company_ci_goal, 5, type: :bytes, json_name: "companyCiGoal")
+  field(:timestamp, 6, type: Google.Protobuf.Timestamp)
+  field(:user_name, 7, type: :bytes, json_name: "userName")
+  field(:company_name, 8, type: :bytes, json_name: "companyName")
+  field(:learned_from, 9, type: :bytes, json_name: "learnedFrom")
+end
+
+defmodule InternalApi.Billing.PaidOwnerOnboarded do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.PaidOwnerOnboarded",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:user_id, 1, type: :bytes, json_name: "userId")
+  field(:feedback, 2, type: :bytes)
+
+  field(:requested_concierge_onboarding, 3,
+    type: :bool,
+    json_name: "requestedConciergeOnboarding"
+  )
+
+  field(:timestamp, 4, type: Google.Protobuf.Timestamp)
+end
+
+defmodule InternalApi.Billing.CreditsChanged do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CreditsChanged",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:timestamp, 2, type: Google.Protobuf.Timestamp)
+end
+
+defmodule InternalApi.Billing.ListSpendingsRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListSpendingsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+end
+
+defmodule InternalApi.Billing.ListSpendingsResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListSpendingsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:spendings, 1, repeated: true, type: InternalApi.Billing.Spending)
+end
+
+defmodule InternalApi.Billing.CurrentSpendingRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CurrentSpendingRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+end
+
+defmodule InternalApi.Billing.CurrentSpendingResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CurrentSpendingResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:spending, 1, type: InternalApi.Billing.Spending)
+end
+
+defmodule InternalApi.Billing.Spending do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.Spending",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:id, 1, type: :bytes)
+  field(:display_name, 2, type: :bytes, json_name: "displayName")
+  field(:from_date, 3, type: Google.Protobuf.Timestamp, json_name: "fromDate")
+  field(:to_date, 4, type: Google.Protobuf.Timestamp, json_name: "toDate")
+  field(:summary, 5, type: InternalApi.Billing.SpendingSummary)
+  field(:plan_summary, 6, type: InternalApi.Billing.PlanSummary, json_name: "planSummary")
+  field(:groups, 7, repeated: true, type: InternalApi.Billing.SpendingGroup)
+end
+
+defmodule InternalApi.Billing.SpendingSummary do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.SpendingSummary",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:total_bill, 1, type: :bytes, json_name: "totalBill")
+  field(:subscription_total, 2, type: :bytes, json_name: "subscriptionTotal")
+  field(:usage_total, 3, type: :bytes, json_name: "usageTotal")
+  field(:usage_used, 4, type: :bytes, json_name: "usageUsed")
+  field(:credits_total, 5, type: :bytes, json_name: "creditsTotal")
+  field(:credits_used, 6, type: :bytes, json_name: "creditsUsed")
+  field(:credits_starting, 7, type: :bytes, json_name: "creditsStarting")
+  field(:discount, 8, type: :bytes)
+  field(:discount_amount, 9, type: :bytes, json_name: "discountAmount")
+end
+
+defmodule InternalApi.Billing.PlanSummary.Detail do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.PlanSummary.Detail",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:id, 1, type: :bytes)
+  field(:display_name, 2, type: :bytes, json_name: "displayName")
+  field(:display_description, 3, type: :bytes, json_name: "displayDescription")
+  field(:display_value, 4, type: :bytes, json_name: "displayValue")
+end
+
+defmodule InternalApi.Billing.PlanSummary do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.PlanSummary",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:details, 3, repeated: true, type: InternalApi.Billing.PlanSummary.Detail)
+
+  field(:charging_type, 4,
+    type: InternalApi.Billing.ChargingType,
+    json_name: "chargingType",
+    enum: true
+  )
+
+  field(:subscription_starts_on, 5,
+    type: Google.Protobuf.Timestamp,
+    json_name: "subscriptionStartsOn"
+  )
+
+  field(:subscription_ends_on, 6,
+    type: Google.Protobuf.Timestamp,
+    json_name: "subscriptionEndsOn"
+  )
+
+  field(:suspensions, 7,
+    repeated: true,
+    type: InternalApi.Billing.SubscriptionSuspension,
+    enum: true
+  )
+
+  field(:flags, 8, repeated: true, type: InternalApi.Billing.SubscriptionFlag, enum: true)
+  field(:payment_method_url, 9, type: :bytes, json_name: "paymentMethodUrl")
+  field(:slug, 10, type: :bytes)
+end
+
+defmodule InternalApi.Billing.DescribeSpendingRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.DescribeSpendingRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:spending_id, 1, type: :bytes, json_name: "spendingId")
+end
+
+defmodule InternalApi.Billing.DescribeSpendingResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.DescribeSpendingResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:spending, 1, type: InternalApi.Billing.Spending)
+end
+
+defmodule InternalApi.Billing.SpendingGroup do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.SpendingGroup",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:type, 1, type: InternalApi.Billing.SpendingType, enum: true)
+  field(:items, 2, repeated: true, type: InternalApi.Billing.SpendingItem)
+  field(:total_price, 3, type: :bytes, json_name: "totalPrice")
+  field(:trends, 4, repeated: true, type: InternalApi.Billing.SpendingTrend)
+end
+
+defmodule InternalApi.Billing.SpendingItem do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.SpendingItem",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:display_name, 1, type: :bytes, json_name: "displayName")
+  field(:display_description, 2, type: :bytes, json_name: "displayDescription")
+  field(:units, 3, type: :int64)
+  field(:unit_price, 4, type: :bytes, json_name: "unitPrice")
+  field(:total_price, 5, type: :bytes, json_name: "totalPrice")
+  field(:name, 6, type: :bytes)
+  field(:trends, 7, repeated: true, type: InternalApi.Billing.SpendingTrend)
+  field(:enabled, 8, type: :bool)
+end
+
+defmodule InternalApi.Billing.SpendingTrend do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.SpendingTrend",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:name, 1, type: :bytes)
+  field(:units, 2, type: :int64)
+  field(:price, 3, type: :bytes)
+end
+
+defmodule InternalApi.Billing.ListDailyCostsRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListDailyCostsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:spending_id, 1, type: :bytes, json_name: "spendingId")
+end
+
+defmodule InternalApi.Billing.ListDailyCostsResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListDailyCostsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:costs, 1, repeated: true, type: InternalApi.Billing.DailyCost)
+end
+
+defmodule InternalApi.Billing.DailyCost do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.DailyCost",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:type, 1, type: InternalApi.Billing.SpendingType, enum: true)
+  field(:price_for_the_day, 2, type: :bytes, json_name: "priceForTheDay")
+  field(:price_up_to_the_day, 3, type: :bytes, json_name: "priceUpToTheDay")
+  field(:day, 4, type: Google.Protobuf.Timestamp)
+  field(:prediction, 5, type: :bool)
+  field(:items, 6, repeated: true, type: InternalApi.Billing.SpendingItem)
+end
+
+defmodule InternalApi.Billing.ListSpendingSeatsRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListSpendingSeatsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:spending_id, 1, type: :bytes, json_name: "spendingId")
+end
+
+defmodule InternalApi.Billing.ListSpendingSeatsResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListSpendingSeatsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:seats, 1, repeated: true, type: InternalApi.Usage.Seat)
+end
+
+defmodule InternalApi.Billing.ListInvoicesRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListInvoicesRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+end
+
+defmodule InternalApi.Billing.ListInvoicesResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListInvoicesResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:invoices, 1, repeated: true, type: InternalApi.Billing.Invoice)
+end
+
+defmodule InternalApi.Billing.Invoice do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.Invoice",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:display_name, 1, type: :bytes, json_name: "displayName")
+  field(:total_bill, 2, type: :bytes, json_name: "totalBill")
+  field(:total_bill_no_tax, 3, type: :bytes, json_name: "totalBillNoTax")
+  field(:pdf_download_url, 4, type: :bytes, json_name: "pdfDownloadUrl")
+end
+
+defmodule InternalApi.Billing.GetBudgetRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.GetBudgetRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+end
+
+defmodule InternalApi.Billing.GetBudgetResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.GetBudgetResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:budget, 1, type: InternalApi.Billing.Budget)
+end
+
+defmodule InternalApi.Billing.SetBudgetRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.SetBudgetRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:budget, 2, type: InternalApi.Billing.Budget)
+end
+
+defmodule InternalApi.Billing.SetBudgetResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.SetBudgetResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:budget, 1, type: InternalApi.Billing.Budget)
+end
+
+defmodule InternalApi.Billing.Budget do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.Budget",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:limit, 1, type: :bytes)
+  field(:email, 2, type: :bytes)
+end
+
+defmodule InternalApi.Billing.CreditsUsageRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CreditsUsageRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+end
+
+defmodule InternalApi.Billing.CreditsUsageResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CreditsUsageResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:credits_available, 1,
+    repeated: true,
+    type: InternalApi.Billing.CreditAvailable,
+    json_name: "creditsAvailable"
+  )
+
+  field(:credits_balance, 2,
+    repeated: true,
+    type: InternalApi.Billing.CreditBalance,
+    json_name: "creditsBalance"
+  )
+end
+
+defmodule InternalApi.Billing.CreditBalance do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CreditBalance",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:type, 1, type: InternalApi.Billing.CreditBalanceType, enum: true)
+  field(:description, 2, type: :bytes)
+  field(:amount, 3, type: :bytes)
+  field(:occured_at, 4, type: Google.Protobuf.Timestamp, json_name: "occuredAt")
+end
+
+defmodule InternalApi.Billing.CreditAvailable do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.CreditAvailable",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:type, 1, type: InternalApi.Billing.CreditType, enum: true)
+  field(:amount, 2, type: :bytes)
+  field(:given_at, 3, type: Google.Protobuf.Timestamp, json_name: "givenAt")
+  field(:expires_at, 4, type: Google.Protobuf.Timestamp, json_name: "expiresAt")
+end
+
+defmodule InternalApi.Billing.UpgradePlanRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.UpgradePlanRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:plan_slug, 2, type: :bytes, json_name: "planSlug")
+end
+
+defmodule InternalApi.Billing.UpgradePlanResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.UpgradePlanResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:spending_id, 1, type: :bytes, json_name: "spendingId")
+  field(:errors, 2, repeated: true, type: :bytes)
+  field(:payment_method_url, 3, type: :bytes, json_name: "paymentMethodUrl")
+end
+
+defmodule InternalApi.Billing.ListAddonsRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListAddonsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+end
+
+defmodule InternalApi.Billing.ListAddonsResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListAddonsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:addons, 1, repeated: true, type: InternalApi.Billing.Addon)
+  field(:groups, 2, repeated: true, type: InternalApi.Billing.AddonGroup)
+end
+
+defmodule InternalApi.Billing.Addon do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.Addon",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:name, 1, type: :bytes)
+  field(:display_name, 2, type: :bytes, json_name: "displayName")
+  field(:description, 3, type: :bytes)
+  field(:price, 4, type: :bytes)
+  field(:enabled, 5, type: :bool)
+  field(:modifiable, 6, type: :bool)
+  field(:last_modified_at, 7, type: Google.Protobuf.Timestamp, json_name: "lastModifiedAt")
+  field(:self_service, 8, type: :bool, json_name: "selfService")
+end
+
+defmodule InternalApi.Billing.AddonGroup do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.AddonGroup",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:name, 1, type: :bytes)
+  field(:display_name, 2, type: :bytes, json_name: "displayName")
+  field(:description, 3, type: :bytes)
+  field(:type, 4, type: InternalApi.Billing.AddonGroupType, enum: true)
+  field(:addons, 5, repeated: true, type: InternalApi.Billing.Addon)
+  field(:disabling_is_final, 6, type: :bool, json_name: "disablingIsFinal")
+  field(:on_cooldown, 7, type: :bool, json_name: "onCooldown")
+end
+
+defmodule InternalApi.Billing.UpdateAddonRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.UpdateAddonRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:addon_name, 2, type: :bytes, json_name: "addonName")
+  field(:enabled, 3, type: :bool)
+end
+
+defmodule InternalApi.Billing.UpdateAddonResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.UpdateAddonResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+end
+
+defmodule InternalApi.Billing.EmailRule do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.EmailRule",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:pattern, 1, type: :bytes)
+  field(:match, 2, type: InternalApi.Billing.EmailRuleMatch, enum: true)
+  field(:kind, 3, type: InternalApi.Billing.EmailRuleKind, enum: true)
+  field(:description, 4, type: :bytes)
+  field(:created_at, 5, type: Google.Protobuf.Timestamp, json_name: "createdAt")
+  field(:updated_at, 6, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
+end
+
+defmodule InternalApi.Billing.ListEmailRulesRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListEmailRulesRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:kind, 1, type: InternalApi.Billing.EmailRuleKind, enum: true)
+end
+
+defmodule InternalApi.Billing.ListEmailRulesResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Billing.ListEmailRulesResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:rules, 1, repeated: true, type: InternalApi.Billing.EmailRule)
+end
+
 defmodule InternalApi.Billing.BillingService.Service do
   @moduledoc false
-  use GRPC.Service, name: "InternalApi.Billing.BillingService"
+
+  use GRPC.Service,
+    name: "InternalApi.Billing.BillingService",
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc(
     :CanSetupOrganization,
@@ -1869,6 +1584,7 @@ defmodule InternalApi.Billing.BillingService.Service do
   )
 
   rpc(:PlanState, InternalApi.Billing.PlanStateRequest, InternalApi.Billing.PlanStateResponse)
+
   rpc(:ListPlans, InternalApi.Billing.ListPlansRequest, InternalApi.Billing.ListPlansResponse)
 
   rpc(
@@ -1932,6 +1648,7 @@ defmodule InternalApi.Billing.BillingService.Service do
   )
 
   rpc(:SetBudget, InternalApi.Billing.SetBudgetRequest, InternalApi.Billing.SetBudgetResponse)
+
   rpc(:GetBudget, InternalApi.Billing.GetBudgetRequest, InternalApi.Billing.GetBudgetResponse)
 
   rpc(
@@ -1987,5 +1704,6 @@ end
 
 defmodule InternalApi.Billing.BillingService.Stub do
   @moduledoc false
+
   use GRPC.Stub, service: InternalApi.Billing.BillingService.Service
 end

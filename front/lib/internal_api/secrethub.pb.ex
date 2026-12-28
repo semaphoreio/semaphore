@@ -1,233 +1,39 @@
-defmodule InternalApi.Secrethub.RequestMeta do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          api_version: String.t(),
-          kind: String.t(),
-          req_id: String.t(),
-          org_id: String.t(),
-          user_id: String.t()
-        }
-  defstruct api_version: "", kind: "", req_id: "", org_id: "", user_id: ""
-
-  field(:api_version, 1, type: :string)
-  field(:kind, 2, type: :string)
-  field(:req_id, 3, type: :string)
-  field(:org_id, 4, type: :string)
-  field(:user_id, 5, type: :string)
-end
-
-defmodule InternalApi.Secrethub.ResponseMeta do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          api_version: String.t(),
-          kind: String.t(),
-          req_id: String.t(),
-          org_id: String.t(),
-          user_id: String.t(),
-          status: InternalApi.Secrethub.ResponseMeta.Status.t()
-        }
-  defstruct api_version: "", kind: "", req_id: "", org_id: "", user_id: "", status: nil
-
-  field(:api_version, 1, type: :string)
-  field(:kind, 2, type: :string)
-  field(:req_id, 3, type: :string)
-  field(:org_id, 4, type: :string)
-  field(:user_id, 5, type: :string)
-  field(:status, 6, type: InternalApi.Secrethub.ResponseMeta.Status)
-end
-
-defmodule InternalApi.Secrethub.ResponseMeta.Status do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          code: integer,
-          message: String.t()
-        }
-  defstruct code: 0, message: ""
-
-  field(:code, 1, type: InternalApi.Secrethub.ResponseMeta.Code, enum: true)
-  field(:message, 2, type: :string)
-end
-
 defmodule InternalApi.Secrethub.ResponseMeta.Code do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Secrethub.ResponseMeta.Code",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:OK, 0)
   field(:NOT_FOUND, 2)
   field(:FAILED_PRECONDITION, 3)
 end
 
-defmodule InternalApi.Secrethub.PaginationRequest do
+defmodule InternalApi.Secrethub.Secret.SecretLevel do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          page: integer,
-          page_size: integer
-        }
-  defstruct page: 0, page_size: 0
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Secrethub.Secret.SecretLevel",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:page, 1, type: :int32)
-  field(:page_size, 2, type: :int32)
-end
-
-defmodule InternalApi.Secrethub.PaginationResponse do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          page_number: integer,
-          page_size: integer,
-          total_entries: integer,
-          total_pages: integer
-        }
-  defstruct page_number: 0, page_size: 0, total_entries: 0, total_pages: 0
-
-  field(:page_number, 1, type: :int32)
-  field(:page_size, 2, type: :int32)
-  field(:total_entries, 3, type: :int32)
-  field(:total_pages, 4, type: :int32)
-end
-
-defmodule InternalApi.Secrethub.Secret do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.Secret.Metadata.t(),
-          data: InternalApi.Secrethub.Secret.Data.t(),
-          org_config: InternalApi.Secrethub.Secret.OrgConfig.t(),
-          project_config: InternalApi.Secrethub.Secret.ProjectConfig.t(),
-          dt_config: InternalApi.Secrethub.Secret.DTConfig.t()
-        }
-  defstruct metadata: nil, data: nil, org_config: nil, project_config: nil, dt_config: nil
-
-  field(:metadata, 1, type: InternalApi.Secrethub.Secret.Metadata)
-  field(:data, 2, type: InternalApi.Secrethub.Secret.Data)
-  field(:org_config, 3, type: InternalApi.Secrethub.Secret.OrgConfig)
-  field(:project_config, 4, type: InternalApi.Secrethub.Secret.ProjectConfig)
-  field(:dt_config, 5, type: InternalApi.Secrethub.Secret.DTConfig)
-end
-
-defmodule InternalApi.Secrethub.Secret.Metadata do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          name: String.t(),
-          id: String.t(),
-          org_id: String.t(),
-          level: integer,
-          created_by: String.t(),
-          updated_by: String.t(),
-          last_checkout: InternalApi.Secrethub.CheckoutMetadata.t(),
-          created_at: Google.Protobuf.Timestamp.t(),
-          updated_at: Google.Protobuf.Timestamp.t(),
-          checkout_at: Google.Protobuf.Timestamp.t(),
-          description: String.t()
-        }
-  defstruct name: "",
-            id: "",
-            org_id: "",
-            level: 0,
-            created_by: "",
-            updated_by: "",
-            last_checkout: nil,
-            created_at: nil,
-            updated_at: nil,
-            checkout_at: nil,
-            description: ""
-
-  field(:name, 1, type: :string)
-  field(:id, 2, type: :string)
-  field(:org_id, 3, type: :string)
-  field(:level, 4, type: InternalApi.Secrethub.Secret.SecretLevel, enum: true)
-  field(:created_by, 5, type: :string)
-  field(:updated_by, 6, type: :string)
-  field(:last_checkout, 7, type: InternalApi.Secrethub.CheckoutMetadata)
-  field(:created_at, 8, type: Google.Protobuf.Timestamp)
-  field(:updated_at, 9, type: Google.Protobuf.Timestamp)
-  field(:checkout_at, 10, type: Google.Protobuf.Timestamp)
-  field(:description, 11, type: :string)
-end
-
-defmodule InternalApi.Secrethub.Secret.EnvVar do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          name: String.t(),
-          value: String.t()
-        }
-  defstruct name: "", value: ""
-
-  field(:name, 1, type: :string)
-  field(:value, 2, type: :string)
-end
-
-defmodule InternalApi.Secrethub.Secret.File do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          path: String.t(),
-          content: String.t()
-        }
-  defstruct path: "", content: ""
-
-  field(:path, 1, type: :string)
-  field(:content, 2, type: :string)
-end
-
-defmodule InternalApi.Secrethub.Secret.Data do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          env_vars: [InternalApi.Secrethub.Secret.EnvVar.t()],
-          files: [InternalApi.Secrethub.Secret.File.t()]
-        }
-  defstruct env_vars: [], files: []
-
-  field(:env_vars, 1, repeated: true, type: InternalApi.Secrethub.Secret.EnvVar)
-  field(:files, 2, repeated: true, type: InternalApi.Secrethub.Secret.File)
-end
-
-defmodule InternalApi.Secrethub.Secret.OrgConfig do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          projects_access: integer,
-          project_ids: [String.t()],
-          debug_access: integer,
-          attach_access: integer
-        }
-  defstruct projects_access: 0, project_ids: [], debug_access: 0, attach_access: 0
-
-  field(:projects_access, 1,
-    type: InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess,
-    enum: true
-  )
-
-  field(:project_ids, 2, repeated: true, type: :string)
-  field(:debug_access, 3, type: InternalApi.Secrethub.Secret.OrgConfig.JobDebugAccess, enum: true)
-
-  field(:attach_access, 4,
-    type: InternalApi.Secrethub.Secret.OrgConfig.JobAttachAccess,
-    enum: true
-  )
+  field(:ORGANIZATION, 0)
+  field(:PROJECT, 1)
+  field(:DEPLOYMENT_TARGET, 2)
 end
 
 defmodule InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:ALL, 0)
   field(:ALLOWED, 1)
@@ -236,7 +42,12 @@ end
 
 defmodule InternalApi.Secrethub.Secret.OrgConfig.JobAttachAccess do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Secrethub.Secret.OrgConfig.JobAttachAccess",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:JOB_ATTACH_YES, 0)
   field(:JOB_ATTACH_NO, 2)
@@ -244,91 +55,277 @@ end
 
 defmodule InternalApi.Secrethub.Secret.OrgConfig.JobDebugAccess do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Secrethub.Secret.OrgConfig.JobDebugAccess",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:JOB_DEBUG_YES, 0)
   field(:JOB_DEBUG_NO, 2)
 end
 
+defmodule InternalApi.Secrethub.ListKeysetRequest.Order do
+  @moduledoc false
+
+  use Protobuf,
+    enum: true,
+    full_name: "InternalApi.Secrethub.ListKeysetRequest.Order",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:BY_NAME_ASC, 0)
+  field(:BY_CREATE_TIME_ASC, 1)
+end
+
+defmodule InternalApi.Secrethub.RequestMeta do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.RequestMeta",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:api_version, 1, type: :bytes, json_name: "apiVersion")
+  field(:kind, 2, type: :bytes)
+  field(:req_id, 3, type: :bytes, json_name: "reqId")
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:user_id, 5, type: :bytes, json_name: "userId")
+end
+
+defmodule InternalApi.Secrethub.ResponseMeta.Status do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.ResponseMeta.Status",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:code, 1, type: InternalApi.Secrethub.ResponseMeta.Code, enum: true)
+  field(:message, 2, type: :bytes)
+end
+
+defmodule InternalApi.Secrethub.ResponseMeta do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.ResponseMeta",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:api_version, 1, type: :bytes, json_name: "apiVersion")
+  field(:kind, 2, type: :bytes)
+  field(:req_id, 3, type: :bytes, json_name: "reqId")
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:user_id, 5, type: :bytes, json_name: "userId")
+  field(:status, 6, type: InternalApi.Secrethub.ResponseMeta.Status)
+end
+
+defmodule InternalApi.Secrethub.PaginationRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.PaginationRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:page, 1, type: :int32)
+  field(:page_size, 2, type: :int32, json_name: "pageSize")
+end
+
+defmodule InternalApi.Secrethub.PaginationResponse do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.PaginationResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:page_number, 1, type: :int32, json_name: "pageNumber")
+  field(:page_size, 2, type: :int32, json_name: "pageSize")
+  field(:total_entries, 3, type: :int32, json_name: "totalEntries")
+  field(:total_pages, 4, type: :int32, json_name: "totalPages")
+end
+
+defmodule InternalApi.Secrethub.Secret.Metadata do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.Secret.Metadata",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:name, 1, type: :bytes)
+  field(:id, 2, type: :bytes)
+  field(:org_id, 3, type: :bytes, json_name: "orgId")
+  field(:level, 4, type: InternalApi.Secrethub.Secret.SecretLevel, enum: true)
+  field(:created_by, 5, type: :bytes, json_name: "createdBy")
+  field(:updated_by, 6, type: :bytes, json_name: "updatedBy")
+
+  field(:last_checkout, 7,
+    type: InternalApi.Secrethub.CheckoutMetadata,
+    json_name: "lastCheckout"
+  )
+
+  field(:created_at, 8, type: Google.Protobuf.Timestamp, json_name: "createdAt")
+  field(:updated_at, 9, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
+  field(:checkout_at, 10, type: Google.Protobuf.Timestamp, json_name: "checkoutAt")
+  field(:description, 11, type: :bytes)
+end
+
+defmodule InternalApi.Secrethub.Secret.EnvVar do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.Secret.EnvVar",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:name, 1, type: :bytes)
+  field(:value, 2, type: :bytes)
+end
+
+defmodule InternalApi.Secrethub.Secret.File do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.Secret.File",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:path, 1, type: :bytes)
+  field(:content, 2, type: :bytes)
+end
+
+defmodule InternalApi.Secrethub.Secret.Data do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.Secret.Data",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:env_vars, 1,
+    repeated: true,
+    type: InternalApi.Secrethub.Secret.EnvVar,
+    json_name: "envVars"
+  )
+
+  field(:files, 2, repeated: true, type: InternalApi.Secrethub.Secret.File)
+end
+
+defmodule InternalApi.Secrethub.Secret.OrgConfig do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.Secret.OrgConfig",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:projects_access, 1,
+    type: InternalApi.Secrethub.Secret.OrgConfig.ProjectsAccess,
+    json_name: "projectsAccess",
+    enum: true
+  )
+
+  field(:project_ids, 2, repeated: true, type: :bytes, json_name: "projectIds")
+
+  field(:debug_access, 3,
+    type: InternalApi.Secrethub.Secret.OrgConfig.JobDebugAccess,
+    json_name: "debugAccess",
+    enum: true
+  )
+
+  field(:attach_access, 4,
+    type: InternalApi.Secrethub.Secret.OrgConfig.JobAttachAccess,
+    json_name: "attachAccess",
+    enum: true
+  )
+end
+
 defmodule InternalApi.Secrethub.Secret.ProjectConfig do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          project_id: String.t()
-        }
-  defstruct project_id: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.Secret.ProjectConfig",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:project_id, 1, type: :string)
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Secrethub.Secret.DTConfig do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          deployment_target_id: String.t()
-        }
-  defstruct deployment_target_id: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.Secret.DTConfig",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:deployment_target_id, 1, type: :string)
+  field(:deployment_target_id, 1, type: :bytes, json_name: "deploymentTargetId")
 end
 
-defmodule InternalApi.Secrethub.Secret.SecretLevel do
+defmodule InternalApi.Secrethub.Secret do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
 
-  field(:ORGANIZATION, 0)
-  field(:PROJECT, 1)
-  field(:DEPLOYMENT_TARGET, 2)
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.Secret",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:metadata, 1, type: InternalApi.Secrethub.Secret.Metadata)
+  field(:data, 2, type: InternalApi.Secrethub.Secret.Data)
+  field(:org_config, 3, type: InternalApi.Secrethub.Secret.OrgConfig, json_name: "orgConfig")
+
+  field(:project_config, 4,
+    type: InternalApi.Secrethub.Secret.ProjectConfig,
+    json_name: "projectConfig"
+  )
+
+  field(:dt_config, 5, type: InternalApi.Secrethub.Secret.DTConfig, json_name: "dtConfig")
 end
 
 defmodule InternalApi.Secrethub.EncryptedData do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          key_id: String.t(),
-          aes256_key: String.t(),
-          init_vector: String.t(),
-          payload: String.t()
-        }
-  defstruct key_id: "", aes256_key: "", init_vector: "", payload: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.EncryptedData",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:key_id, 1, type: :string)
-  field(:aes256_key, 2, type: :string)
-  field(:init_vector, 3, type: :string)
-  field(:payload, 4, type: :string)
+  field(:key_id, 1, type: :bytes, json_name: "keyId")
+  field(:aes256_key, 2, type: :bytes, json_name: "aes256Key")
+  field(:init_vector, 3, type: :bytes, json_name: "initVector")
+  field(:payload, 4, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.ListRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.RequestMeta.t(),
-          pagination: InternalApi.Secrethub.PaginationRequest.t(),
-          project_id: String.t(),
-          secret_level: integer
-        }
-  defstruct metadata: nil, pagination: nil, project_id: "", secret_level: 0
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.ListRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:pagination, 2, type: InternalApi.Secrethub.PaginationRequest)
-  field(:project_id, 3, type: :string)
-  field(:secret_level, 4, type: InternalApi.Secrethub.Secret.SecretLevel, enum: true)
+  field(:project_id, 3, type: :bytes, json_name: "projectId")
+
+  field(:secret_level, 4,
+    type: InternalApi.Secrethub.Secret.SecretLevel,
+    json_name: "secretLevel",
+    enum: true
+  )
 end
 
 defmodule InternalApi.Secrethub.ListResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.ResponseMeta.t(),
-          pagination: InternalApi.Secrethub.PaginationResponse.t(),
-          secrets: [InternalApi.Secrethub.Secret.t()]
-        }
-  defstruct metadata: nil, pagination: nil, secrets: []
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.ListResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:pagination, 2, type: InternalApi.Secrethub.PaginationResponse)
@@ -337,97 +334,70 @@ end
 
 defmodule InternalApi.Secrethub.ListKeysetRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.RequestMeta.t(),
-          page_size: integer,
-          page_token: String.t(),
-          order: integer,
-          secret_level: integer,
-          project_id: String.t(),
-          deployment_target_id: String.t(),
-          ignore_contents: boolean
-        }
-  defstruct metadata: nil,
-            page_size: 0,
-            page_token: "",
-            order: 0,
-            secret_level: 0,
-            project_id: "",
-            deployment_target_id: "",
-            ignore_contents: false
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.ListKeysetRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
-  field(:page_size, 2, type: :int32)
-  field(:page_token, 3, type: :string)
+  field(:page_size, 2, type: :int32, json_name: "pageSize")
+  field(:page_token, 3, type: :bytes, json_name: "pageToken")
   field(:order, 4, type: InternalApi.Secrethub.ListKeysetRequest.Order, enum: true)
-  field(:secret_level, 5, type: InternalApi.Secrethub.Secret.SecretLevel, enum: true)
-  field(:project_id, 6, type: :string)
-  field(:deployment_target_id, 7, type: :string)
-  field(:ignore_contents, 8, type: :bool)
-end
 
-defmodule InternalApi.Secrethub.ListKeysetRequest.Order do
-  @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+  field(:secret_level, 5,
+    type: InternalApi.Secrethub.Secret.SecretLevel,
+    json_name: "secretLevel",
+    enum: true
+  )
 
-  field(:BY_NAME_ASC, 0)
-  field(:BY_CREATE_TIME_ASC, 1)
+  field(:project_id, 6, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 7, type: :bytes, json_name: "deploymentTargetId")
+  field(:ignore_contents, 8, type: :bool, json_name: "ignoreContents")
 end
 
 defmodule InternalApi.Secrethub.ListKeysetResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.ResponseMeta.t(),
-          secrets: [InternalApi.Secrethub.Secret.t()],
-          next_page_token: String.t()
-        }
-  defstruct metadata: nil, secrets: [], next_page_token: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.ListKeysetResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secrets, 2, repeated: true, type: InternalApi.Secrethub.Secret)
-  field(:next_page_token, 3, type: :string)
+  field(:next_page_token, 3, type: :bytes, json_name: "nextPageToken")
 end
 
 defmodule InternalApi.Secrethub.DescribeRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.RequestMeta.t(),
-          id: String.t(),
-          name: String.t(),
-          secret_level: integer,
-          project_id: String.t(),
-          deployment_target_id: String.t()
-        }
-  defstruct metadata: nil,
-            id: "",
-            name: "",
-            secret_level: 0,
-            project_id: "",
-            deployment_target_id: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
-  field(:id, 2, type: :string)
-  field(:name, 3, type: :string)
-  field(:secret_level, 4, type: InternalApi.Secrethub.Secret.SecretLevel, enum: true)
-  field(:project_id, 5, type: :string)
-  field(:deployment_target_id, 6, type: :string)
+  field(:id, 2, type: :bytes)
+  field(:name, 3, type: :bytes)
+
+  field(:secret_level, 4,
+    type: InternalApi.Secrethub.Secret.SecretLevel,
+    json_name: "secretLevel",
+    enum: true
+  )
+
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 6, type: :bytes, json_name: "deploymentTargetId")
 end
 
 defmodule InternalApi.Secrethub.DescribeResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.ResponseMeta.t(),
-          secret: InternalApi.Secrethub.Secret.t()
-        }
-  defstruct metadata: nil, secret: nil
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -435,59 +405,47 @@ end
 
 defmodule InternalApi.Secrethub.CheckoutMetadata do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          job_id: String.t(),
-          pipeline_id: String.t(),
-          workflow_id: String.t(),
-          hook_id: String.t(),
-          project_id: String.t(),
-          user_id: String.t()
-        }
-  defstruct job_id: "", pipeline_id: "", workflow_id: "", hook_id: "", project_id: "", user_id: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.CheckoutMetadata",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:job_id, 1, type: :string)
-  field(:pipeline_id, 2, type: :string)
-  field(:workflow_id, 3, type: :string)
-  field(:hook_id, 4, type: :string)
-  field(:project_id, 5, type: :string)
-  field(:user_id, 6, type: :string)
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
+  field(:pipeline_id, 2, type: :bytes, json_name: "pipelineId")
+  field(:workflow_id, 3, type: :bytes, json_name: "workflowId")
+  field(:hook_id, 4, type: :bytes, json_name: "hookId")
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
+  field(:user_id, 6, type: :bytes, json_name: "userId")
 end
 
 defmodule InternalApi.Secrethub.CheckoutRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.RequestMeta.t(),
-          checkout_metadata: InternalApi.Secrethub.CheckoutMetadata.t(),
-          name: String.t(),
-          project_id: String.t(),
-          deployment_target_id: String.t()
-        }
-  defstruct metadata: nil,
-            checkout_metadata: nil,
-            name: "",
-            project_id: "",
-            deployment_target_id: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.CheckoutRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
-  field(:checkout_metadata, 2, type: InternalApi.Secrethub.CheckoutMetadata)
-  field(:name, 3, type: :string)
-  field(:project_id, 4, type: :string)
-  field(:deployment_target_id, 5, type: :string)
+
+  field(:checkout_metadata, 2,
+    type: InternalApi.Secrethub.CheckoutMetadata,
+    json_name: "checkoutMetadata"
+  )
+
+  field(:name, 3, type: :bytes)
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 5, type: :bytes, json_name: "deploymentTargetId")
 end
 
 defmodule InternalApi.Secrethub.CheckoutResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.ResponseMeta.t(),
-          secret: InternalApi.Secrethub.Secret.t()
-        }
-  defstruct metadata: nil, secret: nil
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.CheckoutResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -495,37 +453,31 @@ end
 
 defmodule InternalApi.Secrethub.CheckoutManyRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.RequestMeta.t(),
-          checkout_metadata: InternalApi.Secrethub.CheckoutMetadata.t(),
-          names: [String.t()],
-          project_id: String.t(),
-          deployment_target_id: String.t()
-        }
-  defstruct metadata: nil,
-            checkout_metadata: nil,
-            names: [],
-            project_id: "",
-            deployment_target_id: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.CheckoutManyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
-  field(:checkout_metadata, 2, type: InternalApi.Secrethub.CheckoutMetadata)
-  field(:names, 3, repeated: true, type: :string)
-  field(:project_id, 4, type: :string)
-  field(:deployment_target_id, 5, type: :string)
+
+  field(:checkout_metadata, 2,
+    type: InternalApi.Secrethub.CheckoutMetadata,
+    json_name: "checkoutMetadata"
+  )
+
+  field(:names, 3, repeated: true, type: :bytes)
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 5, type: :bytes, json_name: "deploymentTargetId")
 end
 
 defmodule InternalApi.Secrethub.CheckoutManyResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.ResponseMeta.t(),
-          secrets: [InternalApi.Secrethub.Secret.t()]
-        }
-  defstruct metadata: nil, secrets: []
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.CheckoutManyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secrets, 2, repeated: true, type: InternalApi.Secrethub.Secret)
@@ -533,40 +485,32 @@ end
 
 defmodule InternalApi.Secrethub.DescribeManyRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.RequestMeta.t(),
-          ids: [String.t()],
-          names: [String.t()],
-          project_id: String.t(),
-          deployment_target_id: String.t(),
-          secret_level: integer
-        }
-  defstruct metadata: nil,
-            ids: [],
-            names: [],
-            project_id: "",
-            deployment_target_id: "",
-            secret_level: 0
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.DescribeManyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
-  field(:ids, 2, repeated: true, type: :string)
-  field(:names, 3, repeated: true, type: :string)
-  field(:project_id, 4, type: :string)
-  field(:deployment_target_id, 5, type: :string)
-  field(:secret_level, 6, type: InternalApi.Secrethub.Secret.SecretLevel, enum: true)
+  field(:ids, 2, repeated: true, type: :bytes)
+  field(:names, 3, repeated: true, type: :bytes)
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 5, type: :bytes, json_name: "deploymentTargetId")
+
+  field(:secret_level, 6,
+    type: InternalApi.Secrethub.Secret.SecretLevel,
+    json_name: "secretLevel",
+    enum: true
+  )
 end
 
 defmodule InternalApi.Secrethub.DescribeManyResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.ResponseMeta.t(),
-          secrets: [InternalApi.Secrethub.Secret.t()]
-        }
-  defstruct metadata: nil, secrets: []
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.DescribeManyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secrets, 2, repeated: true, type: InternalApi.Secrethub.Secret)
@@ -574,13 +518,11 @@ end
 
 defmodule InternalApi.Secrethub.CreateRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.RequestMeta.t(),
-          secret: InternalApi.Secrethub.Secret.t()
-        }
-  defstruct metadata: nil, secret: nil
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.CreateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -588,13 +530,11 @@ end
 
 defmodule InternalApi.Secrethub.CreateResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.ResponseMeta.t(),
-          secret: InternalApi.Secrethub.Secret.t()
-        }
-  defstruct metadata: nil, secret: nil
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.CreateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -602,13 +542,11 @@ end
 
 defmodule InternalApi.Secrethub.UpdateRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.RequestMeta.t(),
-          secret: InternalApi.Secrethub.Secret.t()
-        }
-  defstruct metadata: nil, secret: nil
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.UpdateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -616,13 +554,11 @@ end
 
 defmodule InternalApi.Secrethub.UpdateResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.ResponseMeta.t(),
-          secret: InternalApi.Secrethub.Secret.t()
-        }
-  defstruct metadata: nil, secret: nil
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.UpdateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
@@ -630,305 +566,226 @@ end
 
 defmodule InternalApi.Secrethub.DestroyRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.RequestMeta.t(),
-          id: String.t(),
-          name: String.t(),
-          secret_level: integer,
-          project_id: String.t(),
-          deployment_target_id: String.t()
-        }
-  defstruct metadata: nil,
-            id: "",
-            name: "",
-            secret_level: 0,
-            project_id: "",
-            deployment_target_id: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.DestroyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
-  field(:id, 2, type: :string)
-  field(:name, 3, type: :string)
-  field(:secret_level, 4, type: InternalApi.Secrethub.Secret.SecretLevel, enum: true)
-  field(:project_id, 5, type: :string)
-  field(:deployment_target_id, 6, type: :string)
+  field(:id, 2, type: :bytes)
+  field(:name, 3, type: :bytes)
+
+  field(:secret_level, 4,
+    type: InternalApi.Secrethub.Secret.SecretLevel,
+    json_name: "secretLevel",
+    enum: true
+  )
+
+  field(:project_id, 5, type: :bytes, json_name: "projectId")
+  field(:deployment_target_id, 6, type: :bytes, json_name: "deploymentTargetId")
 end
 
 defmodule InternalApi.Secrethub.DestroyResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.ResponseMeta.t(),
-          id: String.t()
-        }
-  defstruct metadata: nil, id: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.DestroyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
-  field(:id, 2, type: :string)
+  field(:id, 2, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.GenerateOpenIDConnectTokenRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          expires_in: integer,
-          subject: String.t(),
-          project_id: String.t(),
-          workflow_id: String.t(),
-          pipeline_id: String.t(),
-          job_id: String.t(),
-          repository_name: String.t(),
-          user_id: String.t(),
-          git_tag: String.t(),
-          git_ref: String.t(),
-          git_ref_type: String.t(),
-          git_branch_name: String.t(),
-          git_pull_request_number: String.t(),
-          org_username: String.t(),
-          job_type: String.t(),
-          git_pull_request_branch: String.t(),
-          repo_slug: String.t(),
-          triggerer: String.t(),
-          project_name: String.t()
-        }
-  defstruct org_id: "",
-            expires_in: 0,
-            subject: "",
-            project_id: "",
-            workflow_id: "",
-            pipeline_id: "",
-            job_id: "",
-            repository_name: "",
-            user_id: "",
-            git_tag: "",
-            git_ref: "",
-            git_ref_type: "",
-            git_branch_name: "",
-            git_pull_request_number: "",
-            org_username: "",
-            job_type: "",
-            git_pull_request_branch: "",
-            repo_slug: "",
-            triggerer: "",
-            project_name: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.GenerateOpenIDConnectTokenRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:org_id, 1, type: :string)
-  field(:expires_in, 2, type: :int64)
-  field(:subject, 3, type: :string)
-  field(:project_id, 4, type: :string)
-  field(:workflow_id, 5, type: :string)
-  field(:pipeline_id, 6, type: :string)
-  field(:job_id, 7, type: :string)
-  field(:repository_name, 8, type: :string)
-  field(:user_id, 9, type: :string)
-  field(:git_tag, 10, type: :string)
-  field(:git_ref, 11, type: :string)
-  field(:git_ref_type, 12, type: :string)
-  field(:git_branch_name, 13, type: :string)
-  field(:git_pull_request_number, 14, type: :string)
-  field(:org_username, 15, type: :string)
-  field(:job_type, 16, type: :string)
-  field(:git_pull_request_branch, 17, type: :string)
-  field(:repo_slug, 18, type: :string)
-  field(:triggerer, 19, type: :string)
-  field(:project_name, 20, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:expires_in, 2, type: :int64, json_name: "expiresIn")
+  field(:subject, 3, type: :bytes)
+  field(:project_id, 4, type: :bytes, json_name: "projectId")
+  field(:workflow_id, 5, type: :bytes, json_name: "workflowId")
+  field(:pipeline_id, 6, type: :bytes, json_name: "pipelineId")
+  field(:job_id, 7, type: :bytes, json_name: "jobId")
+  field(:repository_name, 8, type: :bytes, json_name: "repositoryName")
+  field(:user_id, 9, type: :bytes, json_name: "userId")
+  field(:git_tag, 10, type: :bytes, json_name: "gitTag")
+  field(:git_ref, 11, type: :bytes, json_name: "gitRef")
+  field(:git_ref_type, 12, type: :bytes, json_name: "gitRefType")
+  field(:git_branch_name, 13, type: :bytes, json_name: "gitBranchName")
+  field(:git_pull_request_number, 14, type: :bytes, json_name: "gitPullRequestNumber")
+  field(:org_username, 15, type: :bytes, json_name: "orgUsername")
+  field(:job_type, 16, type: :bytes, json_name: "jobType")
+  field(:git_pull_request_branch, 17, type: :bytes, json_name: "gitPullRequestBranch")
+  field(:repo_slug, 18, type: :bytes, json_name: "repoSlug")
+  field(:triggerer, 19, type: :bytes)
+  field(:project_name, 20, type: :bytes, json_name: "projectName")
 end
 
 defmodule InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          token: String.t()
-        }
-  defstruct token: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.GenerateOpenIDConnectTokenResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:token, 1, type: :string)
+  field(:token, 1, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.GetKeyRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  defstruct []
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.GetKeyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.Secrethub.GetKeyResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t(),
-          key: String.t()
-        }
-  defstruct id: "", key: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.GetKeyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:id, 1, type: :string)
-  field(:key, 2, type: :string)
+  field(:id, 1, type: :bytes)
+  field(:key, 2, type: :bytes)
 end
 
 defmodule InternalApi.Secrethub.CreateEncryptedRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.RequestMeta.t(),
-          secret: InternalApi.Secrethub.Secret.t(),
-          encrypted_data: InternalApi.Secrethub.EncryptedData.t()
-        }
-  defstruct metadata: nil, secret: nil, encrypted_data: nil
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.CreateEncryptedRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
-  field(:encrypted_data, 3, type: InternalApi.Secrethub.EncryptedData)
+  field(:encrypted_data, 3, type: InternalApi.Secrethub.EncryptedData, json_name: "encryptedData")
 end
 
 defmodule InternalApi.Secrethub.CreateEncryptedResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.ResponseMeta.t(),
-          secret: InternalApi.Secrethub.Secret.t(),
-          encrypted_data: InternalApi.Secrethub.EncryptedData.t()
-        }
-  defstruct metadata: nil, secret: nil, encrypted_data: nil
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.CreateEncryptedResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
-  field(:encrypted_data, 3, type: InternalApi.Secrethub.EncryptedData)
+  field(:encrypted_data, 3, type: InternalApi.Secrethub.EncryptedData, json_name: "encryptedData")
 end
 
 defmodule InternalApi.Secrethub.UpdateEncryptedRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.RequestMeta.t(),
-          secret: InternalApi.Secrethub.Secret.t(),
-          encrypted_data: InternalApi.Secrethub.EncryptedData.t()
-        }
-  defstruct metadata: nil, secret: nil, encrypted_data: nil
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.UpdateEncryptedRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.RequestMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
-  field(:encrypted_data, 3, type: InternalApi.Secrethub.EncryptedData)
+  field(:encrypted_data, 3, type: InternalApi.Secrethub.EncryptedData, json_name: "encryptedData")
 end
 
 defmodule InternalApi.Secrethub.UpdateEncryptedResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          metadata: InternalApi.Secrethub.ResponseMeta.t(),
-          secret: InternalApi.Secrethub.Secret.t(),
-          encrypted_data: InternalApi.Secrethub.EncryptedData.t()
-        }
-  defstruct metadata: nil, secret: nil, encrypted_data: nil
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.UpdateEncryptedResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:metadata, 1, type: InternalApi.Secrethub.ResponseMeta)
   field(:secret, 2, type: InternalApi.Secrethub.Secret)
-  field(:encrypted_data, 3, type: InternalApi.Secrethub.EncryptedData)
+  field(:encrypted_data, 3, type: InternalApi.Secrethub.EncryptedData, json_name: "encryptedData")
 end
 
 defmodule InternalApi.Secrethub.GetJWTConfigRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          project_id: String.t()
-        }
-  defstruct org_id: "", project_id: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.GetJWTConfigRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:org_id, 1, type: :string)
-  field(:project_id, 2, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Secrethub.GetJWTConfigResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          project_id: String.t(),
-          claims: [InternalApi.Secrethub.ClaimConfig.t()],
-          is_active: boolean
-        }
-  defstruct org_id: "", project_id: "", claims: [], is_active: false
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.GetJWTConfigResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:org_id, 1, type: :string)
-  field(:project_id, 2, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
   field(:claims, 3, repeated: true, type: InternalApi.Secrethub.ClaimConfig)
-  field(:is_active, 4, type: :bool)
+  field(:is_active, 4, type: :bool, json_name: "isActive")
 end
 
 defmodule InternalApi.Secrethub.UpdateJWTConfigRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          project_id: String.t(),
-          claims: [InternalApi.Secrethub.ClaimConfig.t()],
-          is_active: boolean
-        }
-  defstruct org_id: "", project_id: "", claims: [], is_active: false
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.UpdateJWTConfigRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:org_id, 1, type: :string)
-  field(:project_id, 2, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
   field(:claims, 3, repeated: true, type: InternalApi.Secrethub.ClaimConfig)
-  field(:is_active, 4, type: :bool)
+  field(:is_active, 4, type: :bool, json_name: "isActive")
 end
 
 defmodule InternalApi.Secrethub.UpdateJWTConfigResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          project_id: String.t()
-        }
-  defstruct org_id: "", project_id: ""
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.UpdateJWTConfigResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:org_id, 1, type: :string)
-  field(:project_id, 2, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:project_id, 2, type: :bytes, json_name: "projectId")
 end
 
 defmodule InternalApi.Secrethub.ClaimConfig do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          name: String.t(),
-          description: String.t(),
-          is_active: boolean,
-          is_mandatory: boolean,
-          is_aws_tag: boolean,
-          is_system_claim: boolean
-        }
-  defstruct name: "",
-            description: "",
-            is_active: false,
-            is_mandatory: false,
-            is_aws_tag: false,
-            is_system_claim: false
+  use Protobuf,
+    full_name: "InternalApi.Secrethub.ClaimConfig",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:name, 1, type: :string)
-  field(:description, 2, type: :string)
-  field(:is_active, 3, type: :bool)
-  field(:is_mandatory, 4, type: :bool)
-  field(:is_aws_tag, 5, type: :bool)
-  field(:is_system_claim, 6, type: :bool)
+  field(:name, 1, type: :bytes)
+  field(:description, 2, type: :bytes)
+  field(:is_active, 3, type: :bool, json_name: "isActive")
+  field(:is_mandatory, 4, type: :bool, json_name: "isMandatory")
+  field(:is_aws_tag, 5, type: :bool, json_name: "isAwsTag")
+  field(:is_system_claim, 6, type: :bool, json_name: "isSystemClaim")
 end
 
 defmodule InternalApi.Secrethub.SecretService.Service do
   @moduledoc false
-  use GRPC.Service, name: "InternalApi.Secrethub.SecretService"
+
+  use GRPC.Service,
+    name: "InternalApi.Secrethub.SecretService",
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc(:List, InternalApi.Secrethub.ListRequest, InternalApi.Secrethub.ListResponse)
 
@@ -947,7 +804,9 @@ defmodule InternalApi.Secrethub.SecretService.Service do
   )
 
   rpc(:Create, InternalApi.Secrethub.CreateRequest, InternalApi.Secrethub.CreateResponse)
+
   rpc(:Update, InternalApi.Secrethub.UpdateRequest, InternalApi.Secrethub.UpdateResponse)
+
   rpc(:Destroy, InternalApi.Secrethub.DestroyRequest, InternalApi.Secrethub.DestroyResponse)
 
   rpc(
@@ -969,6 +828,7 @@ defmodule InternalApi.Secrethub.SecretService.Service do
   )
 
   rpc(:GetKey, InternalApi.Secrethub.GetKeyRequest, InternalApi.Secrethub.GetKeyResponse)
+
   rpc(:Checkout, InternalApi.Secrethub.CheckoutRequest, InternalApi.Secrethub.CheckoutResponse)
 
   rpc(
@@ -992,5 +852,6 @@ end
 
 defmodule InternalApi.Secrethub.SecretService.Stub do
   @moduledoc false
+
   use GRPC.Stub, service: InternalApi.Secrethub.SecretService.Service
 end

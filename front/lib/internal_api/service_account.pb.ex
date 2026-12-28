@@ -1,339 +1,312 @@
 defmodule InternalApi.ServiceAccount.CreateRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          name: String.t(),
-          description: String.t(),
-          creator_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.CreateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct org_id: "", name: "", description: "", creator_id: ""
-  field(:org_id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:description, 3, type: :string)
-  field(:creator_id, 4, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:name, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
+  field(:creator_id, 4, type: :bytes, json_name: "creatorId")
 end
 
 defmodule InternalApi.ServiceAccount.CreateResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account: InternalApi.ServiceAccount.ServiceAccount.t(),
-          api_token: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.CreateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account: nil, api_token: ""
-  field(:service_account, 1, type: InternalApi.ServiceAccount.ServiceAccount)
-  field(:api_token, 2, type: :string)
+  field(:service_account, 1,
+    type: InternalApi.ServiceAccount.ServiceAccount,
+    json_name: "serviceAccount"
+  )
+
+  field(:api_token, 2, type: :bytes, json_name: "apiToken")
 end
 
 defmodule InternalApi.ServiceAccount.ListRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          org_id: String.t(),
-          page_size: integer,
-          page_token: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ListRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct org_id: "", page_size: 0, page_token: ""
-  field(:org_id, 1, type: :string)
-  field(:page_size, 2, type: :int32)
-  field(:page_token, 3, type: :string)
+  field(:org_id, 1, type: :bytes, json_name: "orgId")
+  field(:page_size, 2, type: :int32, json_name: "pageSize")
+  field(:page_token, 3, type: :bytes, json_name: "pageToken")
 end
 
 defmodule InternalApi.ServiceAccount.ListResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_accounts: [InternalApi.ServiceAccount.ServiceAccount.t()],
-          next_page_token: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ListResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_accounts: [], next_page_token: ""
-  field(:service_accounts, 1, repeated: true, type: InternalApi.ServiceAccount.ServiceAccount)
-  field(:next_page_token, 2, type: :string)
+  field(:service_accounts, 1,
+    repeated: true,
+    type: InternalApi.ServiceAccount.ServiceAccount,
+    json_name: "serviceAccounts"
+  )
+
+  field(:next_page_token, 2, type: :bytes, json_name: "nextPageToken")
 end
 
 defmodule InternalApi.ServiceAccount.DescribeRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account_id: String.t(),
-          org_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DescribeRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account_id: "", org_id: ""
-  field(:service_account_id, 1, type: :string)
-  field(:org_id, 2, type: :string)
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.DescribeResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account: InternalApi.ServiceAccount.ServiceAccount.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DescribeResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account: nil
-  field(:service_account, 1, type: InternalApi.ServiceAccount.ServiceAccount)
+  field(:service_account, 1,
+    type: InternalApi.ServiceAccount.ServiceAccount,
+    json_name: "serviceAccount"
+  )
 end
 
 defmodule InternalApi.ServiceAccount.DescribeManyRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          sa_ids: [String.t()],
-          org_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DescribeManyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct sa_ids: [], org_id: ""
-  field(:sa_ids, 1, repeated: true, type: :string)
-  field(:org_id, 2, type: :string)
+  field(:sa_ids, 1, repeated: true, type: :bytes, json_name: "saIds")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.DescribeManyResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_accounts: [InternalApi.ServiceAccount.ServiceAccount.t()]
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DescribeManyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_accounts: []
-  field(:service_accounts, 1, repeated: true, type: InternalApi.ServiceAccount.ServiceAccount)
+  field(:service_accounts, 1,
+    repeated: true,
+    type: InternalApi.ServiceAccount.ServiceAccount,
+    json_name: "serviceAccounts"
+  )
 end
 
 defmodule InternalApi.ServiceAccount.UpdateRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account_id: String.t(),
-          name: String.t(),
-          description: String.t(),
-          org_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.UpdateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account_id: "", name: "", description: "", org_id: ""
-  field(:service_account_id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:description, 3, type: :string)
-  field(:org_id, 4, type: :string)
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:name, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.UpdateResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account: InternalApi.ServiceAccount.ServiceAccount.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.UpdateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account: nil
-  field(:service_account, 1, type: InternalApi.ServiceAccount.ServiceAccount)
+  field(:service_account, 1,
+    type: InternalApi.ServiceAccount.ServiceAccount,
+    json_name: "serviceAccount"
+  )
 end
 
 defmodule InternalApi.ServiceAccount.DeactivateRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account_id: String.t(),
-          org_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DeactivateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account_id: "", org_id: ""
-  field(:service_account_id, 1, type: :string)
-  field(:org_id, 2, type: :string)
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.DeactivateResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  defstruct []
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DeactivateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.ServiceAccount.ReactivateRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account_id: String.t(),
-          org_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ReactivateRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account_id: "", org_id: ""
-  field(:service_account_id, 1, type: :string)
-  field(:org_id, 2, type: :string)
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.ReactivateResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  defstruct []
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ReactivateResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.ServiceAccount.DestroyRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account_id: String.t(),
-          org_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DestroyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account_id: "", org_id: ""
-  field(:service_account_id, 1, type: :string)
-  field(:org_id, 2, type: :string)
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
 end
 
 defmodule InternalApi.ServiceAccount.DestroyResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  defstruct []
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.DestroyResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule InternalApi.ServiceAccount.RegenerateTokenRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account_id: String.t(),
-          org_id: String.t(),
-          requester_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.RegenerateTokenRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account_id: "", org_id: "", requester_id: ""
-  field(:service_account_id, 1, type: :string)
-  field(:org_id, 2, type: :string)
-  field(:requester_id, 3, type: :string)
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.ServiceAccount.RegenerateTokenResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          api_token: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.RegenerateTokenResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct api_token: ""
-  field(:api_token, 1, type: :string)
+  field(:api_token, 1, type: :bytes, json_name: "apiToken")
 end
 
 defmodule InternalApi.ServiceAccount.SetOwnerRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account_id: String.t(),
-          org_id: String.t(),
-          owner_id: String.t(),
-          requester_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.SetOwnerRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account_id: "", org_id: "", owner_id: "", requester_id: ""
-  field(:service_account_id, 1, type: :string)
-  field(:org_id, 2, type: :string)
-  field(:owner_id, 3, type: :string)
-  field(:requester_id, 4, type: :string)
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:owner_id, 3, type: :bytes, json_name: "ownerId")
+  field(:requester_id, 4, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.ServiceAccount.SetOwnerResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account: InternalApi.ServiceAccount.ServiceAccount.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.SetOwnerResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account: nil
-  field(:service_account, 1, type: InternalApi.ServiceAccount.ServiceAccount)
+  field(:service_account, 1,
+    type: InternalApi.ServiceAccount.ServiceAccount,
+    json_name: "serviceAccount"
+  )
 end
 
 defmodule InternalApi.ServiceAccount.ReleaseOwnerRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account_id: String.t(),
-          org_id: String.t(),
-          requester_id: String.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ReleaseOwnerRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account_id: "", org_id: "", requester_id: ""
-  field(:service_account_id, 1, type: :string)
-  field(:org_id, 2, type: :string)
-  field(:requester_id, 3, type: :string)
+  field(:service_account_id, 1, type: :bytes, json_name: "serviceAccountId")
+  field(:org_id, 2, type: :bytes, json_name: "orgId")
+  field(:requester_id, 3, type: :bytes, json_name: "requesterId")
 end
 
 defmodule InternalApi.ServiceAccount.ReleaseOwnerResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          service_account: InternalApi.ServiceAccount.ServiceAccount.t()
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ReleaseOwnerResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct service_account: nil
-  field(:service_account, 1, type: InternalApi.ServiceAccount.ServiceAccount)
+  field(:service_account, 1,
+    type: InternalApi.ServiceAccount.ServiceAccount,
+    json_name: "serviceAccount"
+  )
 end
 
 defmodule InternalApi.ServiceAccount.ServiceAccount do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          id: String.t(),
-          name: String.t(),
-          description: String.t(),
-          org_id: String.t(),
-          creator_id: String.t(),
-          created_at: Google.Protobuf.Timestamp.t(),
-          updated_at: Google.Protobuf.Timestamp.t(),
-          deactivated: boolean,
-          owner_id: String.t(),
-          owner_active: boolean
-        }
+  use Protobuf,
+    full_name: "InternalApi.ServiceAccount.ServiceAccount",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  defstruct id: "",
-            name: "",
-            description: "",
-            org_id: "",
-            creator_id: "",
-            created_at: nil,
-            updated_at: nil,
-            deactivated: false,
-            owner_id: "",
-            owner_active: false
-
-  field(:id, 1, type: :string)
-  field(:name, 2, type: :string)
-  field(:description, 3, type: :string)
-  field(:org_id, 4, type: :string)
-  field(:creator_id, 5, type: :string)
-  field(:created_at, 6, type: Google.Protobuf.Timestamp)
-  field(:updated_at, 7, type: Google.Protobuf.Timestamp)
+  field(:id, 1, type: :bytes)
+  field(:name, 2, type: :bytes)
+  field(:description, 3, type: :bytes)
+  field(:org_id, 4, type: :bytes, json_name: "orgId")
+  field(:creator_id, 5, type: :bytes, json_name: "creatorId")
+  field(:created_at, 6, type: Google.Protobuf.Timestamp, json_name: "createdAt")
+  field(:updated_at, 7, type: Google.Protobuf.Timestamp, json_name: "updatedAt")
   field(:deactivated, 8, type: :bool)
-  field(:owner_id, 9, type: :string)
-  field(:owner_active, 10, type: :bool)
+  field(:owner_id, 9, type: :bytes, json_name: "ownerId")
+  field(:owner_active, 10, type: :bool, json_name: "ownerActive")
 end
 
 defmodule InternalApi.ServiceAccount.ServiceAccountService.Service do
   @moduledoc false
-  use GRPC.Service, name: "InternalApi.ServiceAccount.ServiceAccountService"
+
+  use GRPC.Service,
+    name: "InternalApi.ServiceAccount.ServiceAccountService",
+    protoc_gen_elixir_version: "0.17.1"
 
   rpc(
     :Create,
@@ -400,5 +373,6 @@ end
 
 defmodule InternalApi.ServiceAccount.ServiceAccountService.Stub do
   @moduledoc false
+
   use GRPC.Stub, service: InternalApi.ServiceAccount.ServiceAccountService.Service
 end

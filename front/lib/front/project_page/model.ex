@@ -49,7 +49,8 @@ defmodule Front.ProjectPage.Model do
   @workflow_timeout_error_message "Loading workflows timed out. Please try again in a moment."
   @workflow_fetch_error_message "We couldn't load workflows right now. Please try again in a moment."
   # Used to update the model cache version, when there is no change in the model file
-  # @cache_hidden_version = "2"
+  # 3: the messages in the model have more fields, which a version before can't decode.
+  # @cache_hidden_version = "3"
 
   def encode(model), do: :erlang.term_to_binary(model)
   def decode(model), do: Plug.Crypto.non_executable_binary_to_term(model, [:safe])

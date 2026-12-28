@@ -1,4 +1,5 @@
 [
+  import_deps: [:grpc, :grpc_server, :protobuf],
   inputs: [
     "config/**/*.exs",
     "lib/**/*.{ex,exs}",

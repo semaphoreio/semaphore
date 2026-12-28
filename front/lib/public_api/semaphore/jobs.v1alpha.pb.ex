@@ -1,235 +1,11 @@
-defmodule Semaphore.Jobs.V1alpha.Job do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          metadata: Semaphore.Jobs.V1alpha.Job.Metadata.t(),
-          spec: Semaphore.Jobs.V1alpha.Job.Spec.t(),
-          status: Semaphore.Jobs.V1alpha.Job.Status.t()
-        }
-  defstruct metadata: nil, spec: nil, status: nil
-
-  field(:metadata, 1, type: Semaphore.Jobs.V1alpha.Job.Metadata)
-  field(:spec, 2, type: Semaphore.Jobs.V1alpha.Job.Spec)
-  field(:status, 3, type: Semaphore.Jobs.V1alpha.Job.Status)
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Metadata do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          name: String.t(),
-          id: String.t(),
-          create_time: integer,
-          update_time: integer,
-          start_time: integer,
-          finish_time: integer
-        }
-  defstruct name: "", id: "", create_time: 0, update_time: 0, start_time: 0, finish_time: 0
-
-  field(:name, 1, type: :string)
-  field(:id, 2, type: :string)
-  field(:create_time, 3, type: :int64)
-  field(:update_time, 4, type: :int64)
-  field(:start_time, 5, type: :int64)
-  field(:finish_time, 6, type: :int64)
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Spec do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          project_id: String.t(),
-          agent: Semaphore.Jobs.V1alpha.Job.Spec.Agent.t(),
-          secrets: [Semaphore.Jobs.V1alpha.Job.Spec.Secret.t()],
-          env_vars: [Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.t()],
-          files: [Semaphore.Jobs.V1alpha.Job.Spec.File.t()],
-          commands: [String.t()],
-          epilogue_commands: [String.t()],
-          epilogue_always_commands: [String.t()],
-          epilogue_on_pass_commands: [String.t()],
-          epilogue_on_fail_commands: [String.t()]
-        }
-  defstruct project_id: "",
-            agent: nil,
-            secrets: [],
-            env_vars: [],
-            files: [],
-            commands: [],
-            epilogue_commands: [],
-            epilogue_always_commands: [],
-            epilogue_on_pass_commands: [],
-            epilogue_on_fail_commands: []
-
-  field(:project_id, 1, type: :string)
-  field(:agent, 2, type: Semaphore.Jobs.V1alpha.Job.Spec.Agent)
-  field(:secrets, 3, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Spec.Secret)
-  field(:env_vars, 4, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Spec.EnvVar)
-  field(:files, 5, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Spec.File)
-  field(:commands, 6, repeated: true, type: :string)
-  field(:epilogue_commands, 7, repeated: true, type: :string)
-  field(:epilogue_always_commands, 8, repeated: true, type: :string)
-  field(:epilogue_on_pass_commands, 9, repeated: true, type: :string)
-  field(:epilogue_on_fail_commands, 10, repeated: true, type: :string)
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          machine: Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine.t(),
-          containers: [Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container.t()],
-          image_pull_secrets: [Semaphore.Jobs.V1alpha.Job.Spec.Agent.ImagePullSecret.t()]
-        }
-  defstruct machine: nil, containers: [], image_pull_secrets: []
-
-  field(:machine, 1, type: Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine)
-  field(:containers, 2, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container)
-
-  field(:image_pull_secrets, 3,
-    repeated: true,
-    type: Semaphore.Jobs.V1alpha.Job.Spec.Agent.ImagePullSecret
-  )
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          type: String.t(),
-          os_image: String.t()
-        }
-  defstruct type: "", os_image: ""
-
-  field(:type, 1, type: :string)
-  field(:os_image, 2, type: :string)
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          name: String.t(),
-          image: String.t(),
-          command: String.t(),
-          env_vars: [Semaphore.Jobs.V1alpha.Job.Spec.EnvVar.t()],
-          secrets: [Semaphore.Jobs.V1alpha.Job.Spec.Secret.t()]
-        }
-  defstruct name: "", image: "", command: "", env_vars: [], secrets: []
-
-  field(:name, 1, type: :string)
-  field(:image, 2, type: :string)
-  field(:command, 3, type: :string)
-  field(:env_vars, 4, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Spec.EnvVar)
-  field(:secrets, 5, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Spec.Secret)
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent.ImagePullSecret do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          name: String.t()
-        }
-  defstruct name: ""
-
-  field(:name, 1, type: :string)
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Spec.Secret do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          name: String.t()
-        }
-  defstruct name: ""
-
-  field(:name, 1, type: :string)
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Spec.EnvVar do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          name: String.t(),
-          value: String.t()
-        }
-  defstruct name: "", value: ""
-
-  field(:name, 1, type: :string)
-  field(:value, 2, type: :string)
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Spec.File do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          path: String.t(),
-          content: String.t()
-        }
-  defstruct path: "", content: ""
-
-  field(:path, 1, type: :string)
-  field(:content, 2, type: :string)
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Status do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          result: integer,
-          state: integer,
-          agent: Semaphore.Jobs.V1alpha.Job.Status.Agent.t()
-        }
-  defstruct result: 0, state: 0, agent: nil
-
-  field(:result, 1, type: Semaphore.Jobs.V1alpha.Job.Status.Result, enum: true)
-  field(:state, 2, type: Semaphore.Jobs.V1alpha.Job.Status.State, enum: true)
-  field(:agent, 3, type: Semaphore.Jobs.V1alpha.Job.Status.Agent)
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Status.Agent do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          ip: String.t(),
-          ports: [Semaphore.Jobs.V1alpha.Job.Status.Agent.Port.t()],
-          name: String.t()
-        }
-  defstruct ip: "", ports: [], name: ""
-
-  field(:ip, 1, type: :string)
-  field(:ports, 2, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Status.Agent.Port)
-  field(:name, 3, type: :string)
-end
-
-defmodule Semaphore.Jobs.V1alpha.Job.Status.Agent.Port do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          name: String.t(),
-          number: integer
-        }
-  defstruct name: "", number: 0
-
-  field(:name, 1, type: :string)
-  field(:number, 2, type: :int32)
-end
-
 defmodule Semaphore.Jobs.V1alpha.Job.Status.Result do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "semaphore.jobs.v1alpha.Job.Status.Result",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:NONE, 0)
   field(:PASSED, 1)
@@ -239,7 +15,12 @@ end
 
 defmodule Semaphore.Jobs.V1alpha.Job.Status.State do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "semaphore.jobs.v1alpha.Job.Status.State",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:PENDING, 0)
   field(:QUEUED, 1)
@@ -247,135 +28,334 @@ defmodule Semaphore.Jobs.V1alpha.Job.Status.State do
   field(:FINISHED, 3)
 end
 
-defmodule Semaphore.Jobs.V1alpha.ListJobsRequest do
-  @moduledoc false
-  use Protobuf, syntax: :proto3
-
-  @type t :: %__MODULE__{
-          page_size: integer,
-          page_token: String.t(),
-          order: integer,
-          states: [integer]
-        }
-  defstruct page_size: 0, page_token: "", order: 0, states: []
-
-  field(:page_size, 1, type: :int32)
-  field(:page_token, 2, type: :string)
-  field(:order, 3, type: Semaphore.Jobs.V1alpha.ListJobsRequest.Order, enum: true)
-  field(:states, 4, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Status.State, enum: true)
-end
-
 defmodule Semaphore.Jobs.V1alpha.ListJobsRequest.Order do
   @moduledoc false
-  use Protobuf, enum: true, syntax: :proto3
+
+  use Protobuf,
+    enum: true,
+    full_name: "semaphore.jobs.v1alpha.ListJobsRequest.Order",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:BY_CREATE_TIME_DESC, 0)
 end
 
+defmodule Semaphore.Jobs.V1alpha.Job.Metadata do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Metadata",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:name, 1, type: :bytes)
+  field(:id, 2, type: :bytes)
+  field(:create_time, 3, type: :int64, json_name: "createTime")
+  field(:update_time, 4, type: :int64, json_name: "updateTime")
+  field(:start_time, 5, type: :int64, json_name: "startTime")
+  field(:finish_time, 6, type: :int64, json_name: "finishTime")
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Spec.Agent.Machine",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:type, 1, type: :bytes)
+  field(:os_image, 2, type: :bytes, json_name: "osImage")
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Spec.Agent.Container",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:name, 1, type: :bytes)
+  field(:image, 2, type: :bytes)
+  field(:command, 3, type: :bytes)
+
+  field(:env_vars, 4,
+    repeated: true,
+    type: Semaphore.Jobs.V1alpha.Job.Spec.EnvVar,
+    json_name: "envVars"
+  )
+
+  field(:secrets, 5, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Spec.Secret)
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent.ImagePullSecret do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Spec.Agent.ImagePullSecret",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:name, 1, type: :bytes)
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job.Spec.Agent do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Spec.Agent",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:machine, 1, type: Semaphore.Jobs.V1alpha.Job.Spec.Agent.Machine)
+  field(:containers, 2, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Spec.Agent.Container)
+
+  field(:image_pull_secrets, 3,
+    repeated: true,
+    type: Semaphore.Jobs.V1alpha.Job.Spec.Agent.ImagePullSecret,
+    json_name: "imagePullSecrets"
+  )
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job.Spec.Secret do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Spec.Secret",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:name, 1, type: :bytes)
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job.Spec.EnvVar do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Spec.EnvVar",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:name, 1, type: :bytes)
+  field(:value, 2, type: :bytes)
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job.Spec.File do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Spec.File",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:path, 1, type: :bytes)
+  field(:content, 2, type: :bytes)
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job.Spec do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Spec",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:project_id, 1, type: :bytes, json_name: "projectId")
+  field(:agent, 2, type: Semaphore.Jobs.V1alpha.Job.Spec.Agent)
+  field(:secrets, 3, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Spec.Secret)
+
+  field(:env_vars, 4,
+    repeated: true,
+    type: Semaphore.Jobs.V1alpha.Job.Spec.EnvVar,
+    json_name: "envVars"
+  )
+
+  field(:files, 5, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Spec.File)
+  field(:commands, 6, repeated: true, type: :bytes)
+  field(:epilogue_commands, 7, repeated: true, type: :bytes, json_name: "epilogueCommands")
+
+  field(:epilogue_always_commands, 8,
+    repeated: true,
+    type: :bytes,
+    json_name: "epilogueAlwaysCommands"
+  )
+
+  field(:epilogue_on_pass_commands, 9,
+    repeated: true,
+    type: :bytes,
+    json_name: "epilogueOnPassCommands"
+  )
+
+  field(:epilogue_on_fail_commands, 10,
+    repeated: true,
+    type: :bytes,
+    json_name: "epilogueOnFailCommands"
+  )
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job.Status.Agent.Port do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Status.Agent.Port",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:name, 1, type: :bytes)
+  field(:number, 2, type: :int32)
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job.Status.Agent do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Status.Agent",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:ip, 1, type: :bytes)
+  field(:ports, 2, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Status.Agent.Port)
+  field(:name, 3, type: :bytes)
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job.Status do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job.Status",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:result, 1, type: Semaphore.Jobs.V1alpha.Job.Status.Result, enum: true)
+  field(:state, 2, type: Semaphore.Jobs.V1alpha.Job.Status.State, enum: true)
+  field(:agent, 3, type: Semaphore.Jobs.V1alpha.Job.Status.Agent)
+end
+
+defmodule Semaphore.Jobs.V1alpha.Job do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Job",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:metadata, 1, type: Semaphore.Jobs.V1alpha.Job.Metadata)
+  field(:spec, 2, type: Semaphore.Jobs.V1alpha.Job.Spec)
+  field(:status, 3, type: Semaphore.Jobs.V1alpha.Job.Status)
+end
+
+defmodule Semaphore.Jobs.V1alpha.ListJobsRequest do
+  @moduledoc false
+
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.ListJobsRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
+
+  field(:page_size, 1, type: :int32, json_name: "pageSize")
+  field(:page_token, 2, type: :bytes, json_name: "pageToken")
+  field(:order, 3, type: Semaphore.Jobs.V1alpha.ListJobsRequest.Order, enum: true)
+  field(:states, 4, repeated: true, type: Semaphore.Jobs.V1alpha.Job.Status.State, enum: true)
+end
+
 defmodule Semaphore.Jobs.V1alpha.ListJobsResponse do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          jobs: [Semaphore.Jobs.V1alpha.Job.t()],
-          next_page_token: String.t()
-        }
-  defstruct jobs: [], next_page_token: ""
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.ListJobsResponse",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
   field(:jobs, 1, repeated: true, type: Semaphore.Jobs.V1alpha.Job)
-  field(:next_page_token, 2, type: :string)
+  field(:next_page_token, 2, type: :bytes, json_name: "nextPageToken")
 end
 
 defmodule Semaphore.Jobs.V1alpha.GetJobRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          job_id: String.t()
-        }
-  defstruct job_id: ""
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.GetJobRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:job_id, 1, type: :string)
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
 end
 
 defmodule Semaphore.Jobs.V1alpha.StopJobRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          job_id: String.t()
-        }
-  defstruct job_id: ""
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.StopJobRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:job_id, 1, type: :string)
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
 end
 
 defmodule Semaphore.Jobs.V1alpha.Empty do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  defstruct []
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.Empty",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 end
 
 defmodule Semaphore.Jobs.V1alpha.GetJobDebugSSHKeyRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          job_id: String.t()
-        }
-  defstruct job_id: ""
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.GetJobDebugSSHKeyRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:job_id, 1, type: :string)
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
 end
 
 defmodule Semaphore.Jobs.V1alpha.JobDebugSSHKey do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          key: String.t()
-        }
-  defstruct key: ""
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.JobDebugSSHKey",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:key, 1, type: :string)
+  field(:key, 1, type: :bytes)
 end
 
 defmodule Semaphore.Jobs.V1alpha.CreateDebugJobRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          job_id: String.t(),
-          duration: integer
-        }
-  defstruct job_id: "", duration: 0
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.CreateDebugJobRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:job_id, 1, type: :string)
+  field(:job_id, 1, type: :bytes, json_name: "jobId")
   field(:duration, 2, type: :int32)
 end
 
 defmodule Semaphore.Jobs.V1alpha.CreateDebugProjectRequest do
   @moduledoc false
-  use Protobuf, syntax: :proto3
 
-  @type t :: %__MODULE__{
-          project_id_or_name: String.t(),
-          duration: integer,
-          machine_type: String.t()
-        }
-  defstruct project_id_or_name: "", duration: 0, machine_type: ""
+  use Protobuf,
+    full_name: "semaphore.jobs.v1alpha.CreateDebugProjectRequest",
+    protoc_gen_elixir_version: "0.17.1",
+    syntax: :proto3
 
-  field(:project_id_or_name, 1, type: :string)
+  field(:project_id_or_name, 1, type: :bytes, json_name: "projectIdOrName")
   field(:duration, 2, type: :int32)
-  field(:machine_type, 3, type: :string)
+  field(:machine_type, 3, type: :bytes, json_name: "machineType")
 end
 
 defmodule Semaphore.Jobs.V1alpha.JobsApi.Service do
   @moduledoc false
-  use GRPC.Service, name: "semaphore.jobs.v1alpha.JobsApi"
+
+  use GRPC.Service, name: "semaphore.jobs.v1alpha.JobsApi", protoc_gen_elixir_version: "0.17.1"
 
   rpc(:ListJobs, Semaphore.Jobs.V1alpha.ListJobsRequest, Semaphore.Jobs.V1alpha.ListJobsResponse)
+
   rpc(:GetJob, Semaphore.Jobs.V1alpha.GetJobRequest, Semaphore.Jobs.V1alpha.Job)
 
   rpc(
@@ -385,6 +365,7 @@ defmodule Semaphore.Jobs.V1alpha.JobsApi.Service do
   )
 
   rpc(:CreateJob, Semaphore.Jobs.V1alpha.Job, Semaphore.Jobs.V1alpha.Job)
+
   rpc(:CreateDebugJob, Semaphore.Jobs.V1alpha.CreateDebugJobRequest, Semaphore.Jobs.V1alpha.Job)
 
   rpc(
@@ -398,5 +379,6 @@ end
 
 defmodule Semaphore.Jobs.V1alpha.JobsApi.Stub do
   @moduledoc false
+
   use GRPC.Stub, service: Semaphore.Jobs.V1alpha.JobsApi.Service
 end
