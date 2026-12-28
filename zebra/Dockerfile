@@ -1,6 +1,6 @@
-ARG ELIXIR_VERSION=1.18.4
-ARG OTP_VERSION=27.3.4.11
-ARG UBUNTU_VERSION=noble-20260410
+ARG ELIXIR_VERSION=1.20.5
+ARG OTP_VERSION=28.5.0.11
+ARG UBUNTU_VERSION=noble-20261214
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-ubuntu-${UBUNTU_VERSION}"
 ARG RUNNER_IMAGE="ubuntu:${UBUNTU_VERSION}"
 
@@ -83,6 +83,10 @@ RUN chown nobody /app
 COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/${APP_NAME} ./
 
 USER nobody
+
+# The process table takes memory from the start. By default it has room for four times as many
+# processes as before.
+ENV ERL_AFLAGS="+P 262144"
 
 # We don't need Docker health checks, since these containers
 # are intended to run in Kubernetes pods, which have probes.

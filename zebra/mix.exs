@@ -5,11 +5,13 @@ defmodule Zebra.Mixfile do
     [
       app: :zebra,
       version: "0.0.1",
-      elixir: "~> 1.18",
+      elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
-      deps: deps()
+      deps: deps(),
+      # The name of this file doesn't end in _test.exs, so it isn't part of the suite
+      test_ignore_filters: [~r"/agent/hosted_agent\.exs$"]
     ]
   end
 
