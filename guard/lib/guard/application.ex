@@ -2,7 +2,7 @@ defmodule Guard.Application do
   @moduledoc false
 
   use Application
-  alias Guard.Grpc.{ErrorText, ExceptionLog, HealthCheck}
+  alias Guard.Grpc.{Endpoint, ErrorText, ExceptionLog, HealthCheck}
   alias Guard.Services
 
   require Logger
@@ -117,7 +117,7 @@ defmodule Guard.Application do
   defp add_grpc_service(services, "true") do
     services ++
       [
-        grpc_server(:grpc_supervisor, grpc_services(), 50_051)
+        grpc_server(:grpc_supervisor, Endpoint, grpc_services(), 50_051)
       ]
   end
 
@@ -126,17 +126,14 @@ defmodule Guard.Application do
   defp add_test_grpc_service(services, "true") do
     services ++
       [
-        grpc_server(:fake_grpc_supervisor, fake_grpc_services(), 50_052)
+        grpc_server(:fake_grpc_supervisor, nil, fake_grpc_services(), 50_052)
       ]
   end
 
   defp add_test_grpc_service(services, _), do: services
 
-  defp grpc_server(id, services, port) do
+  defp grpc_server(id, endpoint, services, port) do
     options = [
-      servers: services,
-      port: port,
-      start_server: true,
       max_body_size: @max_body_size,
       adapter_opts: [
         max_concurrent_streams: :infinity,
@@ -145,7 +142,11 @@ defmodule Guard.Application do
       exception_log_filter: {ExceptionLog, :log_again?}
     ]
 
-    Supervisor.child_spec({GRPC.Server.Supervisor, options}, id: id)
+    services = GRPC.Server.servers_to_map(services)
+
+    endpoint
+    |> GRPC.Server.Adapters.Cowboy.child_spec(services, port, options)
+    |> Supervisor.child_spec(id: id)
   end
 
   defp add_id_service(services, "true") do
