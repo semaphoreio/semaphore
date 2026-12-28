@@ -7,6 +7,8 @@ defmodule Guard.Mixfile do
       version: "0.1.0",
       elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
+      # Only the fake services for development use them, and a release doesn't have them
+      elixirc_options: [no_warn_undefined: [FunRegistry, Support.StubbedProvider]],
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases()

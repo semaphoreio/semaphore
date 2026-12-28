@@ -90,7 +90,7 @@ defmodule Guard.Application do
 
     services
     |> add_grpc_service(grpc)
-    |> add_test_grpc_service(grpc, @guard_env)
+    |> add_test_grpc_service(if(@guard_env == :test, do: grpc))
     |> add_id_service(id)
     |> add_instance_config_api(instance_config_api)
     |> add_rabbit_workers(rabbit)
@@ -123,14 +123,14 @@ defmodule Guard.Application do
 
   defp add_grpc_service(services, _), do: services
 
-  defp add_test_grpc_service(services, "true", :test) do
+  defp add_test_grpc_service(services, "true") do
     services ++
       [
         grpc_server(:fake_grpc_supervisor, fake_grpc_services(), 50_052)
       ]
   end
 
-  defp add_test_grpc_service(services, _, _), do: services
+  defp add_test_grpc_service(services, _), do: services
 
   defp grpc_server(id, services, port) do
     options = [
