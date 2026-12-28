@@ -767,7 +767,7 @@ defmodule FrontWeb.SchedulersController do
   end
 
   defp check_regex_match(pv, pattern, value, source) do
-    case Util.SafeRegex.match(pattern, value) do
+    case Front.InputPattern.match(pattern, value) do
       {:ok, true} ->
         nil
 

@@ -84,10 +84,7 @@ defmodule Front.Models.DeploymentTarget do
     end
 
     defp validate_regex(:pattern, pattern) do
-      case Regex.compile(pattern) do
-        {:ok, _regex} -> []
-        {:error, _reason} -> [pattern: "must be regex"]
-      end
+      if Front.InputPattern.valid?(pattern), do: [], else: [pattern: "must be regex"]
     end
   end
 

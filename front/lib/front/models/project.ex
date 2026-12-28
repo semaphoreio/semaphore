@@ -120,7 +120,8 @@ defmodule Front.Models.Project do
     project
     |> cast(params, @required_fields ++ @optional_fields)
     |> validate_required(@required_fields, message: "Cannot be empty")
-    |> validate_format(:name, ~r/\A[\w\-\.]+\z/,
+    # The bytes are the Latin-1 letters, which `\w` stands for only in older Erlang versions
+    |> validate_format(:name, ~r/\A[\w\xAA\xB5\xBA\xC0-\xD6\xD8-\xF6\xF8-\xFF\-\.]+\z/,
       message: "Project name can have only alphanumeric characters, underscore and dash"
     )
     |> validate_run_on_table
