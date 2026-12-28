@@ -100,7 +100,7 @@ defmodule Support.Stubs.PermissionPatrol do
           acc <> permissions
         end)
 
-      InternalApi.PermissionPatrol.HasPermissionsResponse.new(
+      %InternalApi.PermissionPatrol.HasPermissionsResponse{
         has_permissions:
           Enum.reduce(permissions, %{}, fn permission, acc ->
             if Application.get_env(:front, :environment) == :dev do
@@ -109,7 +109,7 @@ defmodule Support.Stubs.PermissionPatrol do
               Map.put(acc, permission, all_permissions =~ permission)
             end
           end)
-      )
+      }
     end
 
     ###

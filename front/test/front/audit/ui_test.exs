@@ -38,7 +38,7 @@ defmodule Front.Audit.UI.Test do
           username: "shiroyasha",
           ip_address: "189.0.12.2",
           operation_id: UUID.gen(),
-          timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_259),
+          timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_259},
           resource_id: UUID.gen(),
           resource_name: "my-secret",
           metadata: Poison.encode!(%{"hello" => "world"}),
@@ -56,17 +56,17 @@ defmodule Front.Audit.UI.Test do
     insert_event(org_id,
       operation: Operation.value(:Removed),
       medium: Medium.value(:Web),
-      timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_000)
+      timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_000}
     )
 
     GrpcMock.stub(AuditMock, :paginated_list, fn _req, _ ->
       events = DB.all(:audit_events) |> Enum.map(&Support.Stubs.AuditLog.Grpc.serialize_event/1)
 
-      InternalApi.Audit.PaginatedListResponse.new(
+      %InternalApi.Audit.PaginatedListResponse{
         events: events,
         next_page_token: "",
         previous_page_token: ""
-      )
+      }
     end)
 
     conn = get(conn, "/audit/csv")
@@ -91,7 +91,7 @@ defmodule Front.Audit.UI.Test do
     insert_event(org_id,
       operation: Operation.value(:Removed),
       medium: Medium.value(:Web),
-      timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_000)
+      timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_000}
     )
 
     {:ok, counter} = Agent.start_link(fn -> 0 end)
@@ -102,18 +102,18 @@ defmodule Front.Audit.UI.Test do
 
       case Agent.get_and_update(counter, fn n -> {n, n + 1} end) do
         0 ->
-          InternalApi.Audit.PaginatedListResponse.new(
+          %InternalApi.Audit.PaginatedListResponse{
             events: [first],
             next_page_token: "page-2",
             previous_page_token: ""
-          )
+          }
 
         _ ->
-          InternalApi.Audit.PaginatedListResponse.new(
+          %InternalApi.Audit.PaginatedListResponse{
             events: [second],
             next_page_token: "",
             previous_page_token: ""
-          )
+          }
       end
     end)
 
@@ -145,11 +145,11 @@ defmodule Front.Audit.UI.Test do
     GrpcMock.stub(AuditMock, :paginated_list, fn _req, _ ->
       case Agent.get_and_update(counter, fn n -> {n, n + 1} end) do
         0 ->
-          InternalApi.Audit.PaginatedListResponse.new(
+          %InternalApi.Audit.PaginatedListResponse{
             events: [],
             next_page_token: "page-2",
             previous_page_token: ""
-          )
+          }
 
         _ ->
           raise GRPC.RPCError, status: GRPC.Status.unavailable(), message: "boom"
@@ -163,11 +163,11 @@ defmodule Front.Audit.UI.Test do
 
   test "GET /audit/csv aborts when pagination token does not advance", %{conn: conn} do
     GrpcMock.stub(AuditMock, :paginated_list, fn _req, _ ->
-      InternalApi.Audit.PaginatedListResponse.new(
+      %InternalApi.Audit.PaginatedListResponse{
         events: [],
         next_page_token: "stuck",
         previous_page_token: ""
-      )
+      }
     end)
 
     assert_raise RuntimeError, ~r/audit_csv_export_pagination_stalled/, fn ->
@@ -182,7 +182,7 @@ defmodule Front.Audit.UI.Test do
       GrpcMock.stub(AuditMock, :paginated_list, fn req, _ ->
         Agent.update(requests, &[req | &1])
 
-        InternalApi.Audit.PaginatedListResponse.new(
+        %InternalApi.Audit.PaginatedListResponse{
           events: [],
           next_page_token:
             case req.page_token do
@@ -191,7 +191,7 @@ defmodule Front.Audit.UI.Test do
               _ -> ""
             end,
           previous_page_token: ""
-        )
+        }
       end)
 
       [requests: requests]
@@ -344,24 +344,24 @@ defmodule Front.Audit.UI.Test do
             do: Enum.map((offset + 1)..last, &fake_event/1),
             else: []
 
-        InternalApi.Audit.PaginatedListResponse.new(
+        %InternalApi.Audit.PaginatedListResponse{
           events: events,
           next_page_token: if(last < count, do: "p#{last}", else: ""),
           previous_page_token: ""
-        )
+        }
       end)
 
       requests
     end
 
     defp fake_event(i) do
-      InternalApi.Audit.Event.new(
+      %InternalApi.Audit.Event{
         resource: Resource.value(:Secret),
         operation: Operation.value(:Added),
         medium: Medium.value(:API),
         description: "event-#{i}",
-        timestamp: Google.Protobuf.Timestamp.new(seconds: 1_800_000_000 - i)
-      )
+        timestamp: %Google.Protobuf.Timestamp{seconds: 1_800_000_000 - i}
+      }
     end
 
     defp sent(requests), do: requests |> Agent.get(& &1) |> Enum.reverse()
@@ -592,10 +592,10 @@ defmodule Front.Audit.UI.Test do
           0 ->
             assert req.page_token == ""
 
-            InternalApi.Audit.PaginatedListResponse.new(
+            %InternalApi.Audit.PaginatedListResponse{
               events: [fake_event(1), fake_event(2)],
               next_page_token: "p2"
-            )
+            }
 
           _ ->
             raise GRPC.RPCError, status: GRPC.Status.unavailable(), message: "boom"
@@ -611,7 +611,7 @@ defmodule Front.Audit.UI.Test do
 
     test "a cursor that does not advance is a 502, not an endless export", %{conn: conn} do
       GrpcMock.stub(AuditMock, :paginated_list, fn _req, _ ->
-        InternalApi.Audit.PaginatedListResponse.new(events: [], next_page_token: "stuck")
+        %InternalApi.Audit.PaginatedListResponse{events: [], next_page_token: "stuck"}
       end)
 
       conn = get(conn, "/audit/csv/page", %{"cursor" => "stuck"})

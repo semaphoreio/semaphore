@@ -4,19 +4,18 @@ defmodule Front.Models.EnvironmentVariableTest do
 
   describe ".construct_list" do
     test "it constructs a list of envs from raw data" do
-      raw_data =
-        InternalApi.Secrethub.Secret.Data.new(
-          env_vars: [
-            InternalApi.Secrethub.Secret.EnvVar.new(
-              name: "AWS_KEY",
-              value: "123"
-            ),
-            InternalApi.Secrethub.Secret.EnvVar.new(
-              name: "AWS_SECRET",
-              value: "456"
-            )
-          ]
-        )
+      raw_data = %InternalApi.Secrethub.Secret.Data{
+        env_vars: [
+          %InternalApi.Secrethub.Secret.EnvVar{
+            name: "AWS_KEY",
+            value: "123"
+          },
+          %InternalApi.Secrethub.Secret.EnvVar{
+            name: "AWS_SECRET",
+            value: "456"
+          }
+        ]
+      }
 
       vars = EnvironmentVariable.construct_list(raw_data)
 

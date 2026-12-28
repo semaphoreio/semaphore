@@ -61,7 +61,7 @@ defmodule Support.Stubs.Okta do
 
       serialized = serialize(integration)
 
-      resp = InternalApi.Okta.SetUpResponse.new(integration: serialized)
+      resp = %InternalApi.Okta.SetUpResponse{integration: serialized}
 
       Logger.info("[stub] Created Okta integration: #{inspect(resp)}")
 
@@ -72,7 +72,7 @@ defmodule Support.Stubs.Okta do
       integrations = DB.find_all_by(:okta_integrations, :org_id, req.org_id)
       serialized = Enum.map(integrations, &serialize/1)
 
-      InternalApi.Okta.ListResponse.new(integrations: serialized)
+      %InternalApi.Okta.ListResponse{integrations: serialized}
     end
 
     def list_users(req, _) do
@@ -81,13 +81,13 @@ defmodule Support.Stubs.Okta do
         |> Enum.map(& &1.user_id)
         |> Enum.filter(&(!is_nil(&1)))
 
-      InternalApi.Okta.ListUsersResponse.new(user_ids: okta_users)
+      %InternalApi.Okta.ListUsersResponse{user_ids: okta_users}
     end
 
     def generate_scim_token(_req, _) do
       token = :crypto.strong_rand_bytes(64) |> Base.url_encode64() |> binary_part(0, 64)
 
-      InternalApi.Okta.GenerateScimTokenResponse.new(token: token)
+      %InternalApi.Okta.GenerateScimTokenResponse{token: token}
     end
 
     def describe_mapping(req, _) do
@@ -98,31 +98,31 @@ defmodule Support.Stubs.Okta do
       if mapping do
         group_mappings =
           Enum.map(mapping.group_mappings || [], fn mapping ->
-            InternalApi.Okta.GroupMapping.new(
+            %InternalApi.Okta.GroupMapping{
               semaphore_group_id: mapping.semaphore_group_id,
               okta_group_id: mapping.okta_group_id
-            )
+            }
           end)
 
         role_mappings =
           Enum.map(mapping.role_mappings || [], fn mapping ->
-            InternalApi.Okta.RoleMapping.new(
+            %InternalApi.Okta.RoleMapping{
               semaphore_role_id: mapping.semaphore_role_id,
               okta_role_id: mapping.okta_role_id
-            )
+            }
           end)
 
-        InternalApi.Okta.DescribeMappingResponse.new(
+        %InternalApi.Okta.DescribeMappingResponse{
           default_role_id: mapping.default_role_id,
           group_mapping: group_mappings,
           role_mapping: role_mappings
-        )
+        }
       else
-        InternalApi.Okta.DescribeMappingResponse.new(
+        %InternalApi.Okta.DescribeMappingResponse{
           default_role_id: "",
           group_mapping: [],
           role_mapping: []
-        )
+        }
       end
     end
 
@@ -157,11 +157,11 @@ defmodule Support.Stubs.Okta do
 
       Logger.info("[stub] Set up Okta mappings for org: #{org_id}")
 
-      InternalApi.Okta.SetUpMappingResponse.new()
+      %InternalApi.Okta.SetUpMappingResponse{}
     end
 
     defp serialize(integration) do
-      InternalApi.Okta.OktaIntegration.new(
+      %InternalApi.Okta.OktaIntegration{
         id: integration.id,
         org_id: integration.org_id,
         creator_id: integration.creator_id,
@@ -169,7 +169,7 @@ defmodule Support.Stubs.Okta do
         sso_url: integration.sso_url,
         jit_provisioning_enabled: integration.jit_provisioning_enabled,
         session_expiration_minutes: integration.session_expiration_minutes
-      )
+      }
     end
   end
 end

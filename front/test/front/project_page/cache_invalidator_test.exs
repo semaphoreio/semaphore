@@ -49,10 +49,10 @@ defmodule Front.ProjectPage.CacheInvalidatorTest do
       assert Cacheman.exists?(:front, branch_cache_key)
       assert Cacheman.exists?(:front, all_git_refs_cache_key)
 
-      InternalApi.Plumber.PipelineEvent.new(
+      %InternalApi.Plumber.PipelineEvent{
         pipeline_id: pipeline.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Plumber.PipelineEvent.encode()
       |> CacheInvalidator.pipeline_event()
 
@@ -116,13 +116,12 @@ defmodule Front.ProjectPage.CacheInvalidatorTest do
         set_preheat(@preheat)
 
         FunRegistry.set!(Support.FakeServices.RepoProxyService, :describe, fn _, _ ->
-          InternalApi.RepoProxy.DescribeResponse.new(
-            status:
-              InternalApi.ResponseStatus.new(
-                code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM),
-                message: "Hook not found"
-              )
-          )
+          %InternalApi.RepoProxy.DescribeResponse{
+            status: %InternalApi.ResponseStatus{
+              code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM),
+              message: "Hook not found"
+            }
+          }
         end)
 
         ctx.workflow
@@ -153,10 +152,10 @@ defmodule Front.ProjectPage.CacheInvalidatorTest do
         pipeline =
           Support.Stubs.Pipeline.create(ctx.workflow, project_id: ctx.project.id, hook_id: "")
 
-        InternalApi.Velocity.PipelineSummaryAvailableEvent.new(
+        %InternalApi.Velocity.PipelineSummaryAvailableEvent{
           pipeline_id: pipeline.id,
           timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-        )
+        }
         |> InternalApi.Velocity.PipelineSummaryAvailableEvent.encode()
         |> CacheInvalidator.pipeline_summary_event()
 
@@ -167,15 +166,13 @@ defmodule Front.ProjectPage.CacheInvalidatorTest do
 
     test "projecthub error other than not found still raises so the event is retried", ctx do
       GrpcMock.stub(ProjecthubMock, :describe, fn _, _ ->
-        InternalApi.Projecthub.DescribeResponse.new(
-          metadata:
-            InternalApi.Projecthub.ResponseMeta.new(
-              status:
-                InternalApi.Projecthub.ResponseMeta.Status.new(
-                  code: InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION)
-                )
-            )
-        )
+        %InternalApi.Projecthub.DescribeResponse{
+          metadata: %InternalApi.Projecthub.ResponseMeta{
+            status: %InternalApi.Projecthub.ResponseMeta.Status{
+              code: InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION)
+            }
+          }
+        }
       end)
 
       pipeline =
@@ -221,10 +218,10 @@ defmodule Front.ProjectPage.CacheInvalidatorTest do
   end
 
   defp send_pipeline_event(pipeline) do
-    InternalApi.Plumber.PipelineEvent.new(
+    %InternalApi.Plumber.PipelineEvent{
       pipeline_id: pipeline.id,
       timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-    )
+    }
     |> InternalApi.Plumber.PipelineEvent.encode()
     |> CacheInvalidator.pipeline_event()
   end
@@ -278,11 +275,11 @@ defmodule Front.ProjectPage.CacheInvalidatorTest do
         "test content"
       )
 
-      InternalApi.Projecthub.ProjectUpdated.new(
+      %InternalApi.Projecthub.ProjectUpdated{
         project_id: project.id,
         org_id: organization.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Projecthub.ProjectUpdated.encode()
       |> CacheInvalidator.project_updated()
 

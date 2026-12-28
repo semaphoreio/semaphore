@@ -51,7 +51,7 @@ defmodule FrontWeb.ProjectControllerTest do
       GrpcMock.stub(
         RBACMock,
         :list_accessible_projects,
-        InternalApi.RBAC.ListAccessibleProjectsResponse.new(project_ids: [project.id])
+        %InternalApi.RBAC.ListAccessibleProjectsResponse{project_ids: [project.id]}
       )
 
       conn =
@@ -318,11 +318,10 @@ defmodule FrontWeb.ProjectControllerTest do
       Support.Stubs.PermissionPatrol.allow_everything(organization.id, user.id)
 
       FunRegistry.set!(Support.FakeServices.RepoProxyService, :list_blocked_hooks, fn _, _ ->
-        InternalApi.RepoProxy.ListBlockedHooksResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+        %InternalApi.RepoProxy.ListBlockedHooksResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
           hooks: [Support.Factories.RepoProxy.hook("<b>x</b>")]
-        )
+        }
       end)
 
       html = conn |> get("/projects/#{project.name}/branches/blocked") |> html_response(200)

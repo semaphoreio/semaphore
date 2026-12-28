@@ -308,13 +308,12 @@ defmodule FrontWeb.AccountControllerTest do
       GrpcMock.stub(
         UserMock,
         :update,
-        InternalApi.User.UpdateResponse.new(
-          status:
-            Google.Rpc.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Oops! Something went wrong with the name field."
-            )
-        )
+        %InternalApi.User.UpdateResponse{
+          status: %Google.Rpc.Status{
+            code: Google.Rpc.Code.value(:INTERNAL),
+            message: "Oops! Something went wrong with the name field."
+          }
+        }
       )
 
       conn =
@@ -332,13 +331,12 @@ defmodule FrontWeb.AccountControllerTest do
       GrpcMock.stub(
         UserMock,
         :update,
-        InternalApi.User.UpdateResponse.new(
-          status:
-            Google.Rpc.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Oops! Something went wrong."
-            )
-        )
+        %InternalApi.User.UpdateResponse{
+          status: %Google.Rpc.Status{
+            code: Google.Rpc.Code.value(:INTERNAL),
+            message: "Oops! Something went wrong."
+          }
+        }
       )
 
       conn =
@@ -356,13 +354,12 @@ defmodule FrontWeb.AccountControllerTest do
       GrpcMock.stub(
         UserMock,
         :regenerate_token,
-        InternalApi.User.RegenerateTokenResponse.new(
-          status:
-            Google.Rpc.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Oops! Something went wrong."
-            )
-        )
+        %InternalApi.User.RegenerateTokenResponse{
+          status: %Google.Rpc.Status{
+            code: Google.Rpc.Code.value(:INTERNAL),
+            message: "Oops! Something went wrong."
+          }
+        }
       )
 
       conn =

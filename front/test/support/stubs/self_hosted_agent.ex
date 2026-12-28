@@ -29,14 +29,13 @@ defmodule Support.Stubs.SelfHostedAgent do
       id: UUID.gen(),
       org_id: org_id,
       name: name,
-      name_settings:
-        InternalApi.SelfHosted.AgentNameSettings.new(
-          assignment_origin:
-            InternalApi.SelfHosted.AgentNameSettings.AssignmentOrigin.value(
-              :ASSIGNMENT_ORIGIN_AGENT
-            ),
-          release_after: 0
-        )
+      name_settings: %InternalApi.SelfHosted.AgentNameSettings{
+        assignment_origin:
+          InternalApi.SelfHosted.AgentNameSettings.AssignmentOrigin.value(
+            :ASSIGNMENT_ORIGIN_AGENT
+          ),
+        release_after: 0
+      }
     })
   end
 
@@ -129,11 +128,11 @@ defmodule Support.Stubs.SelfHostedAgent do
 
       agent_type = SH.create(req.organization_id, req.name, req.agent_name_settings)
 
-      CreateResponse.new(
+      %CreateResponse{
         agent_type: serialize(agent_type),
         agent_registration_token:
           "31162eb3befd59ed1f601044ce76529c31162eb3befd59ed1f601044ce76529c"
-      )
+      }
     end
 
     def update(req, _) do
@@ -149,34 +148,34 @@ defmodule Support.Stubs.SelfHostedAgent do
           name_settings: req.agent_type.agent_name_settings
         })
 
-      UpdateResponse.new(agent_type: serialize(new))
+      %UpdateResponse{agent_type: serialize(new)}
     end
 
     def describe(req, _) do
       agent_type = SH.find(req.organization_id, req.name)
 
-      InternalApi.SelfHosted.DescribeResponse.new(agent_type: serialize(agent_type))
+      %InternalApi.SelfHosted.DescribeResponse{agent_type: serialize(agent_type)}
     end
 
     def list(req, _) do
       agent_types = SH.list(req.organization_id)
 
-      InternalApi.SelfHosted.ListResponse.new(
+      %InternalApi.SelfHosted.ListResponse{
         agent_types: serialize_many(agent_types),
         total_pages: 1,
         page: 1
-      )
+      }
     end
 
     def list_agents(req, _) do
       agents = SH.list_agents(req.organization_id, req.agent_type_name)
 
-      InternalApi.SelfHosted.ListAgentsResponse.new(
+      %InternalApi.SelfHosted.ListAgentsResponse{
         agents: serialize_agents(agents),
         total_pages: 1,
         page: 1,
         cursor: ""
-      )
+      }
     end
 
     def delete_agent_type(req, _) do
@@ -184,7 +183,7 @@ defmodule Support.Stubs.SelfHostedAgent do
         at.name == req.name && at.org_id == req.organization_id
       end)
 
-      InternalApi.SelfHosted.DeleteAgentTypeResponse.new()
+      %InternalApi.SelfHosted.DeleteAgentTypeResponse{}
     end
 
     def disable_agent(req, _) do
@@ -198,13 +197,13 @@ defmodule Support.Stubs.SelfHostedAgent do
         |> Map.put(:disabled_at, Time.now())
 
       DB.update(:self_hosted_agents, agent)
-      InternalApi.SelfHosted.DisableAgentResponse.new()
+      %InternalApi.SelfHosted.DisableAgentResponse{}
     end
 
     def reset_token(_, _) do
-      InternalApi.SelfHosted.ResetTokenResponse.new(
+      %InternalApi.SelfHosted.ResetTokenResponse{
         token: "31162eb3befd59ed1f601044ce76529c31162eb3befd59ed1f601044ce76529c"
-      )
+      }
     end
 
     def disable_all_agents(req, _) do
@@ -226,7 +225,7 @@ defmodule Support.Stubs.SelfHostedAgent do
       |> Enum.map(fn x -> Map.put(x, :disabled_at, Time.now()) end)
       |> Enum.each(fn x -> DB.update(:self_hosted_agents, x) end)
 
-      InternalApi.SelfHosted.DisableAllAgentsResponse.new()
+      %InternalApi.SelfHosted.DisableAllAgentsResponse{}
     end
 
     defp serialize_many(agent_types) do
@@ -236,12 +235,12 @@ defmodule Support.Stubs.SelfHostedAgent do
     defp serialize(agent_type) do
       alias InternalApi.SelfHosted.AgentType
 
-      AgentType.new(
+      %AgentType{
         organization_id: agent_type.org_id,
         name: agent_type.name,
         agent_name_settings: agent_type.name_settings,
         total_agent_count: length(SH.list_agents(agent_type.org_id, agent_type.name))
-      )
+      }
     end
 
     defp serialize_agents(agents) do
@@ -249,7 +248,7 @@ defmodule Support.Stubs.SelfHostedAgent do
     end
 
     defp serialize_agent(agent) do
-      InternalApi.SelfHosted.Agent.new(
+      %InternalApi.SelfHosted.Agent{
         name: agent.name,
         version: agent.version,
         os: agent.os,
@@ -259,7 +258,7 @@ defmodule Support.Stubs.SelfHostedAgent do
         pid: agent.pid,
         user_agent: agent.user_agent,
         connected_at: agent.connected_at
-      )
+      }
     end
   end
 end

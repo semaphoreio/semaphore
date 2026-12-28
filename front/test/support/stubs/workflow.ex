@@ -67,7 +67,7 @@ defmodule Support.Stubs.Workflow do
 
     params = defaults |> Keyword.merge(params)
 
-    InternalApi.PlumberWF.WorkflowDetails.new(
+    %InternalApi.PlumberWF.WorkflowDetails{
       wf_id: params[:wf_id],
       initial_ppl_id: params[:initial_ppl_id],
       project_id: hook.project_id,
@@ -76,10 +76,10 @@ defmodule Support.Stubs.Workflow do
       branch_id: hook.branch_id,
       branch_name: "master",
       commit_sha: hook.api_model.head_commit_sha,
-      created_at: Google.Protobuf.Timestamp.new(seconds: params[:created_at]),
+      created_at: %Google.Protobuf.Timestamp{seconds: params[:created_at]},
       triggered_by: 0,
       rerun_of: ""
-    )
+    }
   end
 
   defmodule Grpc do
@@ -101,9 +101,9 @@ defmodule Support.Stubs.Workflow do
       path =
         DB.find_all_by(:pipelines, :id, req.last_ppl_id)
         |> Enum.map(fn p -> [ppl_id: p.id, switch_id: p.api_model.switch_id] end)
-        |> Enum.map(fn p -> Response.PathElement.new(p) end)
+        |> Enum.map(fn p -> struct(Response.PathElement, p) end)
 
-      Response.new(path: path)
+      %Response{path: path}
     end
 
     def list(req, _) do
@@ -114,7 +114,7 @@ defmodule Support.Stubs.Workflow do
         |> Enum.filter(fn w -> w.api_model.project_id == req.project_id end)
         |> DB.extract(:api_model)
 
-      Response.new(status: ok(), workflows: wfs)
+      %Response{status: ok(), workflows: wfs}
     end
 
     def describe(req, _) do
@@ -122,13 +122,13 @@ defmodule Support.Stubs.Workflow do
 
       case find(req) do
         {:ok, workflow} ->
-          DescribeResponse.new(status: InternalApi.Status.new(), workflow: workflow.api_model)
+          %DescribeResponse{status: %InternalApi.Status{}, workflow: workflow.api_model}
 
         {:error, nil} ->
-          DescribeResponse.new(
-            status: InternalApi.Status.new(code: Google.Rpc.Code.value(:NOT_FOUND)),
+          %DescribeResponse{
+            status: %InternalApi.Status{code: Google.Rpc.Code.value(:NOT_FOUND)},
             workflow: nil
-          )
+          }
       end
     end
 
@@ -140,7 +140,7 @@ defmodule Support.Stubs.Workflow do
         |> Stream.filter(&Enum.member?(req.wf_ids, &1.id))
         |> Enum.into([], & &1.api_model)
 
-      DescribeManyResponse.new(status: InternalApi.Status.new(), workflows: workflows)
+      %DescribeManyResponse{status: %InternalApi.Status{}, workflows: workflows}
     end
 
     def list_latest(req, _) do
@@ -151,18 +151,18 @@ defmodule Support.Stubs.Workflow do
         |> Enum.filter(fn w -> w.api_model.project_id == req.project_id end)
         |> DB.extract(:api_model)
 
-      Response.new(workflows: wfs)
+      %Response{workflows: wfs}
     end
 
     def list_keyset(_req, _) do
       wfs = DB.all(:workflows) |> DB.extract(:api_model)
 
-      InternalApi.PlumberWF.ListKeysetResponse.new(
+      %InternalApi.PlumberWF.ListKeysetResponse{
         workflows: wfs,
         next_page_token: "",
         previous_page_token: "",
         status: ok()
-      )
+      }
     end
 
     def reschedule(_req, _) do
@@ -171,11 +171,11 @@ defmodule Support.Stubs.Workflow do
 
       new_workflow = Support.Stubs.Workflow.create(hook, user)
 
-      InternalApi.PlumberWF.ScheduleResponse.new(
+      %InternalApi.PlumberWF.ScheduleResponse{
         wf_id: new_workflow.id,
         ppl_id: "",
         status: ok()
-      )
+      }
     end
 
     defp find(req) do
@@ -189,7 +189,7 @@ defmodule Support.Stubs.Workflow do
     end
 
     def ok do
-      InternalApi.Status.new(code: Google.Rpc.Code.value(:OK), message: "")
+      %InternalApi.Status{code: Google.Rpc.Code.value(:OK), message: ""}
     end
   end
 end

@@ -71,10 +71,10 @@ defmodule Front.Models.UserTest do
   describe ".regenerate_token" do
     test "when the response is successful => it returns the ok response", %{user: user} do
       GrpcMock.stub(UserMock, :regenerate_token, fn _, _ ->
-        InternalApi.User.RegenerateTokenResponse.new(
-          status: Google.Rpc.Status.new(code: Google.Rpc.Code.value(:OK)),
+        %InternalApi.User.RegenerateTokenResponse{
+          status: %Google.Rpc.Status{code: Google.Rpc.Code.value(:OK)},
           api_token: "token"
-        )
+        }
       end)
 
       {:ok, new_token} = User.regenerate_token(user.id)
@@ -84,13 +84,12 @@ defmodule Front.Models.UserTest do
 
     test "when the response is unsuccesfull => it returns the error response", %{user: user} do
       GrpcMock.stub(UserMock, :regenerate_token, fn _, _ ->
-        InternalApi.User.RegenerateTokenResponse.new(
-          status:
-            Google.Rpc.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Oops"
-            )
-        )
+        %InternalApi.User.RegenerateTokenResponse{
+          status: %Google.Rpc.Status{
+            code: Google.Rpc.Code.value(:INTERNAL),
+            message: "Oops"
+          }
+        }
       end)
 
       assert User.regenerate_token(user.id) == {:error, "Oops"}

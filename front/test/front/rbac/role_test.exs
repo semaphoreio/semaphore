@@ -323,17 +323,15 @@ defmodule Front.RBAC.RoleTest do
     {:ok,
      %{
        api_role:
-         Util.Proto.to_map!(
-           InternalApi.RBAC.Role.new(
-             id: UUID.uuid4(),
-             name: "custom_role",
-             description: "custom role description",
-             scope: InternalApi.RBAC.Scope.value(:SCOPE_UNSPECIFIED),
-             maps_to: InternalApi.RBAC.Role.new(id: ctx.maps_to_id),
-             rbac_permissions:
-               ctx.permissions |> Enum.take(2) |> Enum.map(&InternalApi.RBAC.Role.new/1)
-           )
-         )
+         Util.Proto.to_map!(%InternalApi.RBAC.Role{
+           id: UUID.uuid4(),
+           name: "custom_role",
+           description: "custom role description",
+           scope: InternalApi.RBAC.Scope.value(:SCOPE_UNSPECIFIED),
+           maps_to: %InternalApi.RBAC.Role{id: ctx.maps_to_id},
+           rbac_permissions:
+             ctx.permissions |> Enum.take(2) |> Enum.map(&struct(InternalApi.RBAC.Role, &1))
+         })
      }}
   end
 

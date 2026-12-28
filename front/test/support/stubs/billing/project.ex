@@ -13,11 +13,11 @@ defmodule Support.Stubs.Billing.Project do
     name = Keyword.get(opts, :name, "Project #{id}")
     cost = Keyword.get(opts, :cost, project_cost())
 
-    Project.new(
+    %Project{
       id: id,
       name: name,
       cost: cost
-    )
+    }
   end
 
   def project_with_costs(project, opts \\ []) do
@@ -88,12 +88,11 @@ defmodule Support.Stubs.Billing.Project do
             nil
 
           _day_no ->
-            ProjectCost.new(
-              from_date: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(day)),
-              to_date:
-                Google.Protobuf.Timestamp.new(
-                  seconds: Timex.shift(day, days: 1) |> Timex.to_unix()
-                ),
+            %ProjectCost{
+              from_date: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(day)},
+              to_date: %Google.Protobuf.Timestamp{
+                seconds: Timex.shift(day, days: 1) |> Timex.to_unix()
+              },
               workflow_count: workflow_count,
               workflow_trends: [],
               total_price:
@@ -102,7 +101,7 @@ defmodule Support.Stubs.Billing.Project do
                 machine_time_group,
                 storage_group
               ]
-            )
+            }
         end
       end)
       |> Enum.filter(& &1)
@@ -117,8 +116,8 @@ defmodule Support.Stubs.Billing.Project do
 
     cost = %{
       cost
-      | from_date: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(from_date)),
-        to_date: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(to_date))
+      | from_date: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(from_date)},
+        to_date: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(to_date)}
     }
 
     {%{project | cost: cost}, costs}
@@ -211,14 +210,14 @@ defmodule Support.Stubs.Billing.Project do
     workflow_trends = Keyword.get(opts, :workflow_trends, [])
     spending_groups = Keyword.get(opts, :spending_groups, [])
 
-    ProjectCost.new(
-      from_date: Google.Protobuf.Timestamp.new(seconds: from_date.second),
-      to_date: Google.Protobuf.Timestamp.new(seconds: to_date.second),
+    %ProjectCost{
+      from_date: %Google.Protobuf.Timestamp{seconds: from_date.second},
+      to_date: %Google.Protobuf.Timestamp{seconds: to_date.second},
       total_price: total_price,
       workflow_count: workflow_count,
       workflow_trends: workflow_trends,
       spending_groups: spending_groups
-    )
+    }
   end
 
   defp interval_from_opts(opts) do

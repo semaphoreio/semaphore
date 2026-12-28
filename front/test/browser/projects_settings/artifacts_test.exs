@@ -33,20 +33,19 @@ defmodule Front.Browser.ProjectSettings.ArtifactsTest do
     |> add_policy(@job_policies, "/hello/**/*", "1 month")
     |> save()
 
-    expected_policy =
-      Policy.new(
-        project_level_retention_policies: [
-          Rule.new(selector: "/test-results/**/*", age: 7 * 24 * 3600)
-        ],
-        workflow_level_retention_policies: [
-          Rule.new(selector: "/**/*", age: 30 * 24 * 3600),
-          Rule.new(selector: "/hello/**/*", age: 365 * 24 * 3600),
-          Rule.new(selector: "/hello-world/**/*", age: 5 * 365 * 24 * 3600)
-        ],
-        job_level_retention_policies: [
-          Rule.new(selector: "/hello/**/*", age: 30 * 24 * 3600)
-        ]
-      )
+    expected_policy = %Policy{
+      project_level_retention_policies: [
+        %Rule{selector: "/test-results/**/*", age: 7 * 24 * 3600}
+      ],
+      workflow_level_retention_policies: [
+        %Rule{selector: "/**/*", age: 30 * 24 * 3600},
+        %Rule{selector: "/hello/**/*", age: 365 * 24 * 3600},
+        %Rule{selector: "/hello-world/**/*", age: 5 * 365 * 24 * 3600}
+      ],
+      job_level_retention_policies: [
+        %Rule{selector: "/hello/**/*", age: 30 * 24 * 3600}
+      ]
+    }
 
     assert_policy_saved(expected_policy)
 
@@ -55,19 +54,18 @@ defmodule Front.Browser.ProjectSettings.ArtifactsTest do
     |> remove_policy(@workflow_policies, index: 0)
     |> save()
 
-    expected_policy =
-      Policy.new(
-        project_level_retention_policies: [
-          Rule.new(selector: "/test-results/**/*", age: 7 * 24 * 3600)
-        ],
-        workflow_level_retention_policies: [
-          Rule.new(selector: "/hello/**/*", age: 365 * 24 * 3600),
-          Rule.new(selector: "/hello-world/**/*", age: 5 * 365 * 24 * 3600)
-        ],
-        job_level_retention_policies: [
-          Rule.new(selector: "/hello/**/*", age: 30 * 24 * 3600)
-        ]
-      )
+    expected_policy = %Policy{
+      project_level_retention_policies: [
+        %Rule{selector: "/test-results/**/*", age: 7 * 24 * 3600}
+      ],
+      workflow_level_retention_policies: [
+        %Rule{selector: "/hello/**/*", age: 365 * 24 * 3600},
+        %Rule{selector: "/hello-world/**/*", age: 5 * 365 * 24 * 3600}
+      ],
+      job_level_retention_policies: [
+        %Rule{selector: "/hello/**/*", age: 30 * 24 * 3600}
+      ]
+    }
 
     assert_policy_saved(expected_policy)
   end
@@ -89,12 +87,11 @@ defmodule Front.Browser.ProjectSettings.ArtifactsTest do
     |> remove_policy(@project_policies, index: 0)
     |> save()
 
-    expected_policy =
-      Policy.new(
-        project_level_retention_policies: [],
-        workflow_level_retention_policies: [],
-        job_level_retention_policies: []
-      )
+    expected_policy = %Policy{
+      project_level_retention_policies: [],
+      workflow_level_retention_policies: [],
+      job_level_retention_policies: []
+    }
 
     assert_policy_saved(expected_policy)
   end
@@ -114,18 +111,17 @@ defmodule Front.Browser.ProjectSettings.ArtifactsTest do
     |> add_policy(@job_policies, "/hello/**/*", "1 month")
     |> save()
 
-    expected_policy =
-      Policy.new(
-        project_level_retention_policies: [
-          Rule.new(selector: "/test-results/**/*", age: 7 * 24 * 3600)
-        ],
-        workflow_level_retention_policies: [
-          Rule.new(selector: "/hello/**/*", age: 365 * 24 * 3600)
-        ],
-        job_level_retention_policies: [
-          Rule.new(selector: "/hello/**/*", age: 30 * 24 * 3600)
-        ]
-      )
+    expected_policy = %Policy{
+      project_level_retention_policies: [
+        %Rule{selector: "/test-results/**/*", age: 7 * 24 * 3600}
+      ],
+      workflow_level_retention_policies: [
+        %Rule{selector: "/hello/**/*", age: 365 * 24 * 3600}
+      ],
+      job_level_retention_policies: [
+        %Rule{selector: "/hello/**/*", age: 30 * 24 * 3600}
+      ]
+    }
 
     assert_policy_saved(expected_policy)
   end

@@ -20,57 +20,51 @@ defmodule Support.Factories.Pipeline do
 
   def terminate_response do
     %TerminateResponse{
-      response_status: ResponseStatus.new()
+      response_status: %ResponseStatus{}
     }
   end
 
   def partial_rebuild_response do
     %PartialRebuildResponse{
-      response_status: ResponseStatus.new(code: ResponseCode.value(:OK)),
+      response_status: %ResponseStatus{code: ResponseCode.value(:OK)},
       ppl_id: "new-pipeline-id-#{:rand.uniform(10000)}"
     }
   end
 
   def list_response do
-    InternalApi.Plumber.ListResponse.new(
-      response_status: InternalApi.Plumber.ResponseStatus.new(),
+    %InternalApi.Plumber.ListResponse{
+      response_status: %InternalApi.Plumber.ResponseStatus{},
       pipelines: [
-        InternalApi.Plumber.Pipeline.new(
+        %InternalApi.Plumber.Pipeline{
           ppl_id: "554b24bd-9b74-47a0-94c4-5d1063259cf4",
           name: "Build & Test",
           project_id: "2ad5b94e-fdcc-4950-bccb-f4f4880b53fc",
           branch_name: "master",
           commit_sha: "9298cf2c57d18abfeb6868853a7bcc032c936e0d",
-          created_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_198_130,
-              nanos: 846_654_000
-            ),
-          pending_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_198_133,
-              nanos: 807_023_000
-            ),
-          queuing_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_198_133,
-              nanos: 905_261_000
-            ),
-          running_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_198_133,
-              nanos: 984_316_000
-            ),
-          stopping_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 0,
-              nanos: 0
-            ),
-          done_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_198_145,
-              nanos: 104_241_000
-            ),
+          created_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_198_130,
+            nanos: 846_654_000
+          },
+          pending_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_198_133,
+            nanos: 807_023_000
+          },
+          queuing_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_198_133,
+            nanos: 905_261_000
+          },
+          running_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_198_133,
+            nanos: 984_316_000
+          },
+          stopping_at: %Google.Protobuf.Timestamp{
+            seconds: 0,
+            nanos: 0
+          },
+          done_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_198_145,
+            nanos: 104_241_000
+          },
           state: PipelineState.value(:DONE),
           result: PipelineResult.value(:PASSED),
           result_reason: PipelineResultReason.value(:TEST),
@@ -84,43 +78,37 @@ defmodule Support.Factories.Pipeline do
           terminated_by: "",
           snapshot_id: "",
           terminate_request: ""
-        ),
-        InternalApi.Plumber.Pipeline.new(
+        },
+        %InternalApi.Plumber.Pipeline{
           ppl_id: "bf2a81cf-5c93-43bf-8304-a9e35ebd7714",
           name: "Build & Test",
           project_id: "2ad5b94e-fdcc-4950-bccb-f4f4880b53fc",
           branch_name: "master",
           commit_sha: "51de1acc9a50991354e889330b9206b2b9e5a6f7",
-          created_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_198_036,
-              nanos: 206_153_000
-            ),
-          pending_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_198_038,
-              nanos: 929_046_000
-            ),
-          queuing_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_198_038,
-              nanos: 974_680_000
-            ),
-          running_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_198_039,
-              nanos: 70_236_000
-            ),
-          stopping_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 0,
-              nanos: 0
-            ),
-          done_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_198_049,
-              nanos: 4_705_000
-            ),
+          created_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_198_036,
+            nanos: 206_153_000
+          },
+          pending_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_198_038,
+            nanos: 929_046_000
+          },
+          queuing_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_198_038,
+            nanos: 974_680_000
+          },
+          running_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_198_039,
+            nanos: 70_236_000
+          },
+          stopping_at: %Google.Protobuf.Timestamp{
+            seconds: 0,
+            nanos: 0
+          },
+          done_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_198_049,
+            nanos: 4_705_000
+          },
           state: PipelineState.value(:DONE),
           result: PipelineResult.value(:PASSED),
           result_reason: PipelineResultReason.value(:TEST),
@@ -134,43 +122,37 @@ defmodule Support.Factories.Pipeline do
           terminated_by: "",
           snapshot_id: "",
           terminate_request: ""
-        ),
-        InternalApi.Plumber.Pipeline.new(
+        },
+        %InternalApi.Plumber.Pipeline{
           ppl_id: "4811b969-ca40-4d50-b0b4-ff484a4a71da",
           name: "Build & Test",
           project_id: "2ad5b94e-fdcc-4950-bccb-f4f4880b53fc",
           branch_name: "master",
           commit_sha: "0a04a1d88a34c620b8de5ec53507de3339f5be89",
-          created_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_038_114,
-              nanos: 956_036_000
-            ),
-          pending_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_038_119,
-              nanos: 876_956_000
-            ),
-          queuing_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_038_119,
-              nanos: 975_578_000
-            ),
-          running_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_038_120,
-              nanos: 511_647_000
-            ),
-          stopping_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 0,
-              nanos: 0
-            ),
-          done_at:
-            Google.Protobuf.Timestamp.new(
-              seconds: 1_542_038_133,
-              nanos: 672_039_000
-            ),
+          created_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_038_114,
+            nanos: 956_036_000
+          },
+          pending_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_038_119,
+            nanos: 876_956_000
+          },
+          queuing_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_038_119,
+            nanos: 975_578_000
+          },
+          running_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_038_120,
+            nanos: 511_647_000
+          },
+          stopping_at: %Google.Protobuf.Timestamp{
+            seconds: 0,
+            nanos: 0
+          },
+          done_at: %Google.Protobuf.Timestamp{
+            seconds: 1_542_038_133,
+            nanos: 672_039_000
+          },
           state: PipelineState.value(:DONE),
           result: PipelineResult.value(:PASSED),
           result_reason: PipelineResultReason.value(:TEST),
@@ -184,13 +166,13 @@ defmodule Support.Factories.Pipeline do
           error_description: "",
           snapshot_id: "",
           terminate_request: ""
-        )
+        }
       ],
       page_number: 1,
       page_size: 3,
       total_entries: 18,
       total_pages: 6
-    )
+    }
   end
 
   def describe_topology_response do
@@ -210,84 +192,83 @@ defmodule Support.Factories.Pipeline do
   end
 
   def describe_response do
-    DescribeResponse.new(
-      response_status: ResponseStatus.new(code: ResponseCode.value(:OK)),
+    %DescribeResponse{
+      response_status: %ResponseStatus{code: ResponseCode.value(:OK)},
       pipeline: pipeline(),
       blocks: [
-        Block.new(
+        %Block{
           block_id: "1",
           name: "Block 1",
           build_req_id: "1",
           state: Block.State.value(:RUNNING)
-        ),
-        Block.new(
+        },
+        %Block{
           block_id: "2",
           name: "Block 2",
           build_req_id: "1",
           state: Block.State.value(:RUNNING)
-        ),
-        Block.new(
+        },
+        %Block{
           block_id: "3",
           name: "Block 3",
           build_req_id: "1",
           state: Block.State.value(:RUNNING)
-        )
+        }
       ]
-    )
+    }
   end
 
   def describe_response(ppl) do
-    DescribeResponse.new(
-      response_status: ResponseStatus.new(code: ResponseCode.value(:OK)),
-      pipeline:
-        Pipeline.new(
-          name: ppl |> Map.get(:name, "My First Pipeline"),
-          ppl_id: ppl.id,
-          project_id: "7e5ea0ae-3477-4d15-b3e9-768db905b9a2",
-          branch_id: "7e5ea0ae-3477-4d15-b3e9-768db905b9a2",
-          hook_id: "7e5ea0ae-3477-4d15-b3e9-768db905b9a2",
-          branch_name: "master",
-          commit_sha: "1234567",
-          state: Pipeline.State.value(ppl.state),
-          result: Pipeline.Result.value(ppl.result),
-          created_at: Timestamp.new(seconds: ppl |> Map.get(:created_at, 0)),
-          pending_at: Timestamp.new(seconds: ppl |> Map.get(:pending_at, 0)),
-          queuing_at: Timestamp.new(seconds: ppl |> Map.get(:queuing_at, 0)),
-          running_at: Timestamp.new(seconds: ppl |> Map.get(:running_at, 0)),
-          stopping_at: Timestamp.new(seconds: ppl |> Map.get(:stopping_at, 0)),
-          done_at: Timestamp.new(seconds: ppl |> Map.get(:done_at, 0)),
-          switch_id: ppl.switch_id,
-          error_description: ppl |> Map.get(:error_description, ""),
-          terminated_by: ppl |> Map.get(:terminated_by, "")
-        ),
+    %DescribeResponse{
+      response_status: %ResponseStatus{code: ResponseCode.value(:OK)},
+      pipeline: %Pipeline{
+        name: ppl |> Map.get(:name, "My First Pipeline"),
+        ppl_id: ppl.id,
+        project_id: "7e5ea0ae-3477-4d15-b3e9-768db905b9a2",
+        branch_id: "7e5ea0ae-3477-4d15-b3e9-768db905b9a2",
+        hook_id: "7e5ea0ae-3477-4d15-b3e9-768db905b9a2",
+        branch_name: "master",
+        commit_sha: "1234567",
+        state: Pipeline.State.value(ppl.state),
+        result: Pipeline.Result.value(ppl.result),
+        created_at: %Timestamp{seconds: ppl |> Map.get(:created_at, 0)},
+        pending_at: %Timestamp{seconds: ppl |> Map.get(:pending_at, 0)},
+        queuing_at: %Timestamp{seconds: ppl |> Map.get(:queuing_at, 0)},
+        running_at: %Timestamp{seconds: ppl |> Map.get(:running_at, 0)},
+        stopping_at: %Timestamp{seconds: ppl |> Map.get(:stopping_at, 0)},
+        done_at: %Timestamp{seconds: ppl |> Map.get(:done_at, 0)},
+        switch_id: ppl.switch_id,
+        error_description: ppl |> Map.get(:error_description, ""),
+        terminated_by: ppl |> Map.get(:terminated_by, "")
+      },
       blocks: [
-        Block.new(
+        %Block{
           block_id: "1",
           name: "Block 1",
           build_req_id: "1",
           state: Block.State.value(:RUNNING)
-        ),
-        Block.new(
+        },
+        %Block{
           block_id: "2",
           name: "Block 2",
           build_req_id: "1",
           state: Block.State.value(:RUNNING)
-        ),
-        Block.new(
+        },
+        %Block{
           block_id: "3",
           name: "Block 3",
           build_req_id: "1",
           state: Block.State.value(:RUNNING)
-        )
+        }
       ]
-    )
+    }
   end
 
   def describe_many_response do
-    Plumber.DescribeManyResponse.new(
-      response_status: Plumber.ResponseStatus.new(code: 0),
+    %Plumber.DescribeManyResponse{
+      response_status: %Plumber.ResponseStatus{code: 0},
       pipelines: [
-        Pipeline.new(
+        %Pipeline{
           name: "My First Pipeline",
           ppl_id: "7e5ea0ae-3477-4d15-b3e9-768db905b9a2",
           project_id: "7e5ea0ae-3477-4d15-b3e9-768db905b9a2",
@@ -302,8 +283,8 @@ defmodule Support.Factories.Pipeline do
           running_at: %Google.Protobuf.Timestamp{nanos: 0, seconds: 0},
           stopping_at: %Google.Protobuf.Timestamp{nanos: 0, seconds: 0},
           done_at: %Google.Protobuf.Timestamp{nanos: 0, seconds: 0}
-        ),
-        Pipeline.new(
+        },
+        %Pipeline{
           name: "My Second Pipeline",
           ppl_id: "7e5ea0ae-3477-4d15-b3e9-768db905b9a2",
           project_id: "7e5ea0ae-3477-4d15-b3e9-768db905b9a2",
@@ -318,9 +299,9 @@ defmodule Support.Factories.Pipeline do
           running_at: %Google.Protobuf.Timestamp{nanos: 0, seconds: 0},
           stopping_at: %Google.Protobuf.Timestamp{nanos: 0, seconds: 0},
           done_at: %Google.Protobuf.Timestamp{nanos: 0, seconds: 3}
-        )
+        }
       ]
-    )
+    }
   end
 
   def pipeline(params \\ []) do
@@ -334,12 +315,12 @@ defmodule Support.Factories.Pipeline do
       name: "Pipeline Name",
       commit_sha: "1234567",
       hook_id: "21212121-be8a-465a-b9cd-81970fb802c6",
-      created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_000),
-      running_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_100),
-      pending_at: Google.Protobuf.Timestamp.new(seconds: 0),
-      queuing_at: Google.Protobuf.Timestamp.new(seconds: 0),
-      stopping_at: Google.Protobuf.Timestamp.new(seconds: 0),
-      done_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_220),
+      created_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_000},
+      running_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_100},
+      pending_at: %Google.Protobuf.Timestamp{seconds: 0},
+      queuing_at: %Google.Protobuf.Timestamp{seconds: 0},
+      stopping_at: %Google.Protobuf.Timestamp{seconds: 0},
+      done_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_220},
       state: Pipeline.State.value(:RUNNING),
       wf_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
       working_directory: ".semaphore",
@@ -351,7 +332,7 @@ defmodule Support.Factories.Pipeline do
       triggerer: Support.Factories.pipeline_triggerer()
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.Plumber.Pipeline.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Plumber.Pipeline, &1))
   end
 
   def pending_pipeline(params \\ []) do
@@ -360,13 +341,13 @@ defmodule Support.Factories.Pipeline do
       project_id: "78114608-be8a-465a-b9cd-81970fb802c6",
       branch_name: "master",
       hook_id: "21212121-be8a-465a-b9cd-81970fb802c6",
-      created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_259),
-      done_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_300),
+      created_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_259},
+      done_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_300},
       state: Pipeline.State.value(:PENDING),
       triggerer: Support.Factories.pipeline_triggerer()
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.Plumber.Pipeline.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Plumber.Pipeline, &1))
   end
 
   def running_pipeline(params \\ []) do
@@ -375,23 +356,23 @@ defmodule Support.Factories.Pipeline do
       project_id: "78114608-be8a-465a-b9cd-81970fb802c6",
       branch_name: "master",
       hook_id: "21212121-be8a-465a-b9cd-81970fb802c6",
-      created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_259),
-      running_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_260),
-      pending_at: Google.Protobuf.Timestamp.new(seconds: 0),
-      queuing_at: Google.Protobuf.Timestamp.new(seconds: 0),
-      stopping_at: Google.Protobuf.Timestamp.new(seconds: 0),
-      done_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_300),
+      created_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_259},
+      running_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_260},
+      pending_at: %Google.Protobuf.Timestamp{seconds: 0},
+      queuing_at: %Google.Protobuf.Timestamp{seconds: 0},
+      stopping_at: %Google.Protobuf.Timestamp{seconds: 0},
+      done_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_300},
       state: Pipeline.State.value(:RUNNING),
       triggerer: Support.Factories.pipeline_triggerer()
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.Plumber.Pipeline.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Plumber.Pipeline, &1))
   end
 
   def finished_pipeline do
     pipeline(
       ppl_id: "3fd07895-e15b-43c4-8ee2-0ad18ce75508",
-      done_at: Google.Protobuf.Timestamp.new(seconds: 1_522_757_858),
+      done_at: %Google.Protobuf.Timestamp{seconds: 1_522_757_858},
       state: Pipeline.State.value(:DONE),
       result: Pipeline.Result.value(:PASSED)
     )

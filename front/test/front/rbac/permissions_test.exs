@@ -32,12 +32,12 @@ defmodule Front.RBAC.PermissionsTest do
       GrpcMock.stub(PermissionPatrolMock, :has_permissions, fn req, _stream ->
         :timer.sleep(5_000)
 
-        InternalApi.PermissionPatrol.HasPermissionsResponse.new(
+        %InternalApi.PermissionPatrol.HasPermissionsResponse{
           has_permissions:
             Enum.reduce(req.permissions, %{}, fn permission, acc ->
               Map.put(acc, permission, true)
             end)
-        )
+        }
       end)
 
       user_id = Ecto.UUID.generate()
@@ -55,12 +55,12 @@ defmodule Front.RBAC.PermissionsTest do
 
     test "One permission is present, another isn't" do
       GrpcMock.stub(PermissionPatrolMock, :has_permissions, fn _req, _stream ->
-        InternalApi.PermissionPatrol.HasPermissionsResponse.new(
+        %InternalApi.PermissionPatrol.HasPermissionsResponse{
           has_permissions: %{
             "organization.view" => true,
             "organization.delete" => false
           }
-        )
+        }
       end)
 
       user_id = Ecto.UUID.generate()
@@ -75,11 +75,11 @@ defmodule Front.RBAC.PermissionsTest do
 
     test "Only one permission is asked for" do
       GrpcMock.stub(PermissionPatrolMock, :has_permissions, fn _req, _stream ->
-        InternalApi.PermissionPatrol.HasPermissionsResponse.new(
+        %InternalApi.PermissionPatrol.HasPermissionsResponse{
           has_permissions: %{
             "organization.view" => true
           }
-        )
+        }
       end)
 
       user_id = Ecto.UUID.generate()
@@ -143,9 +143,9 @@ defmodule Front.RBAC.PermissionsTest do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _, _ ->
         :timer.sleep(5_000)
 
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: ["organization.view", "organization.delete"]
-        )
+        }
       end)
 
       user_id = Ecto.UUID.generate()
@@ -163,7 +163,7 @@ defmodule Front.RBAC.PermissionsTest do
 
     test "One permission is present, another isn't" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _req, _stream ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(permissions: ["organization.view"])
+        %InternalApi.RBAC.ListUserPermissionsResponse{permissions: ["organization.view"]}
       end)
 
       user_id = Ecto.UUID.generate()
@@ -178,9 +178,9 @@ defmodule Front.RBAC.PermissionsTest do
 
     test "Only one permission is asked for" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _req, _stream ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: ["organization.view", "organization.delete"]
-        )
+        }
       end)
 
       user_id = Ecto.UUID.generate()
@@ -194,9 +194,9 @@ defmodule Front.RBAC.PermissionsTest do
 
     test "No permission is asked for -> all permissions in RBAC response are used" do
       GrpcMock.stub(RBACMock, :list_user_permissions, fn _req, _stream ->
-        InternalApi.RBAC.ListUserPermissionsResponse.new(
+        %InternalApi.RBAC.ListUserPermissionsResponse{
           permissions: ["organization.view", "organization.delete"]
-        )
+        }
       end)
 
       user_id = Ecto.UUID.generate()

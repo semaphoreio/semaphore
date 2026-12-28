@@ -119,28 +119,26 @@ defmodule Front.Models.TestSummaryTest do
 
     setup do
       gen_job_summary = fn summary ->
-        JobSummary.new(
+        %JobSummary{
           job_id: Ecto.UUID.generate(),
           pipeline_id: Ecto.UUID.generate(),
           summary: summary
-        )
+        }
       end
 
       [
-        empty: JobSummary.new(),
+        empty: %JobSummary{},
         correct:
-          gen_job_summary.(
-            Summary.new(
-              total: 15,
-              passed: 1,
-              skipped: 3,
-              error: 4,
-              failed: 2,
-              disabled: 5,
-              duration: 6
-            )
-          ),
-        with_missing_fields: gen_job_summary.(Summary.new(total: 2))
+          gen_job_summary.(%Summary{
+            total: 15,
+            passed: 1,
+            skipped: 3,
+            error: 4,
+            failed: 2,
+            disabled: 5,
+            duration: 6
+          }),
+        with_missing_fields: gen_job_summary.(%Summary{total: 2})
       ]
     end
 
@@ -185,27 +183,25 @@ defmodule Front.Models.TestSummaryTest do
 
     setup do
       gen_pipeline_summary = fn summary ->
-        PipelineSummary.new(
+        %PipelineSummary{
           pipeline_id: Ecto.UUID.generate(),
           summary: summary
-        )
+        }
       end
 
       [
-        empty: PipelineSummary.new(),
+        empty: %PipelineSummary{},
         correct:
-          gen_pipeline_summary.(
-            Summary.new(
-              total: 15,
-              passed: 1,
-              skipped: 3,
-              error: 4,
-              failed: 2,
-              disabled: 5,
-              duration: 6
-            )
-          ),
-        with_missing_fields: gen_pipeline_summary.(Summary.new(total: 2))
+          gen_pipeline_summary.(%Summary{
+            total: 15,
+            passed: 1,
+            skipped: 3,
+            error: 4,
+            failed: 2,
+            disabled: 5,
+            duration: 6
+          }),
+        with_missing_fields: gen_pipeline_summary.(%Summary{total: 2})
       ]
     end
 

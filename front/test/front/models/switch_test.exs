@@ -161,15 +161,13 @@ defmodule Front.Models.SwitchTest do
         ]
       }
 
-      user_describe_many_response =
-        InternalApi.User.DescribeManyResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          users: [
-            Support.Factories.user(id: "9865c64d-783a-46e1-b659-2194b1d69494"),
-            Support.Factories.user(id: "78114608-be8a-465a-b9cd-81970fb802c7")
-          ]
-        )
+      user_describe_many_response = %InternalApi.User.DescribeManyResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        users: [
+          Support.Factories.user(id: "9865c64d-783a-46e1-b659-2194b1d69494"),
+          Support.Factories.user(id: "78114608-be8a-465a-b9cd-81970fb802c7")
+        ]
+      }
 
       GrpcMock.stub(UserMock, :describe_many, user_describe_many_response)
 
@@ -247,15 +245,14 @@ defmodule Front.Models.SwitchTest do
         ]
       }
 
-      describe_many_response =
-        Plumber.DescribeManyResponse.new(
-          response_status: Plumber.ResponseStatus.new(code: 0),
-          pipelines: [
-            Support.Factories.Pipeline.pipeline(ppl_id: "9865c64d-783a-46e1-b659-2194b1d69494"),
-            Support.Factories.Pipeline.pipeline(ppl_id: "78114608-be8a-465a-b9cd-81970fb802c7"),
-            Support.Factories.Pipeline.pipeline(ppl_id: "3837d7j3-be8a-465a-b9cd-81970fb802c7")
-          ]
-        )
+      describe_many_response = %Plumber.DescribeManyResponse{
+        response_status: %Plumber.ResponseStatus{code: 0},
+        pipelines: [
+          Support.Factories.Pipeline.pipeline(ppl_id: "9865c64d-783a-46e1-b659-2194b1d69494"),
+          Support.Factories.Pipeline.pipeline(ppl_id: "78114608-be8a-465a-b9cd-81970fb802c7"),
+          Support.Factories.Pipeline.pipeline(ppl_id: "3837d7j3-be8a-465a-b9cd-81970fb802c7")
+        ]
+      }
 
       GrpcMock.stub(PipelineMock, :describe_many, describe_many_response)
 

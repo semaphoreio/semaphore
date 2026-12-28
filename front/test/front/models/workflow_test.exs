@@ -29,13 +29,12 @@ defmodule Front.Models.WorkflowTest do
     end
 
     test "when the workflow is not found => returns nil" do
-      workflow_describe_response =
-        InternalApi.PlumberWF.DescribeResponse.new(
-          status: %InternalApi.Status{
-            code: Google.Rpc.Code.value(:NOT_FOUND),
-            message: ""
-          }
-        )
+      workflow_describe_response = %InternalApi.PlumberWF.DescribeResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:NOT_FOUND),
+          message: ""
+        }
+      }
 
       GrpcMock.stub(WorkflowMock, :describe, workflow_describe_response)
 
@@ -43,13 +42,12 @@ defmodule Front.Models.WorkflowTest do
     end
 
     test "when the workflow request had a failed precondition => returns nil" do
-      workflow_describe_response =
-        InternalApi.PlumberWF.DescribeResponse.new(
-          status: %InternalApi.Status{
-            code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
-            message: ""
-          }
-        )
+      workflow_describe_response = %InternalApi.PlumberWF.DescribeResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
+          message: ""
+        }
+      }
 
       GrpcMock.stub(WorkflowMock, :describe, workflow_describe_response)
       refute Workflow.find("123")
@@ -57,13 +55,12 @@ defmodule Front.Models.WorkflowTest do
 
     test "when there is another result error on the backend => raises an error" do
       assert_raise CaseClauseError, fn ->
-        workflow_describe_response =
-          InternalApi.PlumberWF.DescribeResponse.new(
-            status: %InternalApi.Status{
-              code: Google.Rpc.Code.value(:UNKNOWN),
-              message: ""
-            }
-          )
+        workflow_describe_response = %InternalApi.PlumberWF.DescribeResponse{
+          status: %InternalApi.Status{
+            code: Google.Rpc.Code.value(:UNKNOWN),
+            message: ""
+          }
+        }
 
         GrpcMock.stub(WorkflowMock, :describe, workflow_describe_response)
 
@@ -83,13 +80,12 @@ defmodule Front.Models.WorkflowTest do
     end
 
     test "when the workflow is not found => returns empty list" do
-      workflow_describe_response =
-        InternalApi.PlumberWF.DescribeManyResponse.new(
-          status: %InternalApi.Status{
-            code: Google.Rpc.Code.value(:NOT_FOUND),
-            message: ""
-          }
-        )
+      workflow_describe_response = %InternalApi.PlumberWF.DescribeManyResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:NOT_FOUND),
+          message: ""
+        }
+      }
 
       GrpcMock.stub(WorkflowMock, :describe_many, workflow_describe_response)
 
@@ -97,13 +93,12 @@ defmodule Front.Models.WorkflowTest do
     end
 
     test "when the workflow request had a failed precondition => returns empty list" do
-      workflow_describe_response =
-        InternalApi.PlumberWF.DescribeManyResponse.new(
-          status: %InternalApi.Status{
-            code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
-            message: ""
-          }
-        )
+      workflow_describe_response = %InternalApi.PlumberWF.DescribeManyResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
+          message: ""
+        }
+      }
 
       GrpcMock.stub(WorkflowMock, :describe_many, workflow_describe_response)
       assert Enum.empty?(Workflow.find_many(["123"]))
@@ -111,13 +106,12 @@ defmodule Front.Models.WorkflowTest do
 
     test "when there is another result error on the backend => raises an error" do
       assert_raise CaseClauseError, fn ->
-        workflow_describe_response =
-          InternalApi.PlumberWF.DescribeManyResponse.new(
-            status: %InternalApi.Status{
-              code: Google.Rpc.Code.value(:UNKNOWN),
-              message: ""
-            }
-          )
+        workflow_describe_response = %InternalApi.PlumberWF.DescribeManyResponse{
+          status: %InternalApi.Status{
+            code: Google.Rpc.Code.value(:UNKNOWN),
+            message: ""
+          }
+        }
 
         GrpcMock.stub(WorkflowMock, :describe_many, workflow_describe_response)
 
@@ -130,13 +124,12 @@ defmodule Front.Models.WorkflowTest do
     test "returns last created workflow from the list of workflows" do
       workflow = Support.Factories.workflow()
 
-      workflow_list_response =
-        InternalApi.PlumberWF.ListResponse.new(
-          workflows: [workflow],
-          status: Support.Factories.internal_api_status_ok(),
-          page_number: 1,
-          total_pages: 1
-        )
+      workflow_list_response = %InternalApi.PlumberWF.ListResponse{
+        workflows: [workflow],
+        status: Support.Factories.internal_api_status_ok(),
+        page_number: 1,
+        total_pages: 1
+      }
 
       GrpcMock.stub(WorkflowMock, :list, workflow_list_response)
       FunRegistry.set!(FS.RepoProxyService, :describe, sample_hook())
@@ -146,13 +139,12 @@ defmodule Front.Models.WorkflowTest do
     end
 
     test "returns nil when there are no workflows on the branch" do
-      workflow_list_response =
-        InternalApi.PlumberWF.ListResponse.new(
-          workflows: [],
-          status: Support.Factories.internal_api_status_ok(),
-          page_number: 1,
-          total_pages: 1
-        )
+      workflow_list_response = %InternalApi.PlumberWF.ListResponse{
+        workflows: [],
+        status: Support.Factories.internal_api_status_ok(),
+        page_number: 1,
+        total_pages: 1
+      }
 
       GrpcMock.stub(WorkflowMock, :list, workflow_list_response)
 
@@ -218,7 +210,7 @@ defmodule Front.Models.WorkflowTest do
   end
 
   defp sample_hook_model do
-    InternalApi.RepoProxy.Hook.new(
+    %InternalApi.RepoProxy.Hook{
       branch_name: "ms/describing-preloading-commit-data",
       commit_message: "wip",
       commit_author: "radwo",
@@ -245,6 +237,6 @@ defmodule Front.Models.WorkflowTest do
       user_id: "test",
       approval_include_secrets: false,
       approval_enable_cache: false
-    )
+    }
   end
 end

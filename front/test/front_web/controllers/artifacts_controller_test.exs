@@ -3,7 +3,7 @@ defmodule FrontWeb.ArtifactsControllerTest do
 
   alias Support.Stubs.{DB, PermissionPatrol}
 
-  @empty_list_response InternalApi.Artifacthub.ListPathResponse.new(items: [])
+  @empty_list_response %InternalApi.Artifacthub.ListPathResponse{items: []}
 
   setup %{conn: conn} do
     Cacheman.clear(:front)

@@ -6,12 +6,12 @@ defmodule Support.Factories do
   alias InternalApi.PlumberWF.TriggeredBy, as: WfTriggeredBy
 
   def branch_describe_response do
-    BranchDescribeResponse.new(
-      status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+    %BranchDescribeResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
       branch_id: "61c862c3-1ad0-4ce2-95c2-eaf9f472b985",
       branch_name: "dummy-branch",
       project_id: "2"
-    )
+    }
   end
 
   def notification(name \\ "test-notification") do
@@ -102,7 +102,7 @@ defmodule Support.Factories do
       name: "Production"
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.Plumber.Queue.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Plumber.Queue, &1))
   end
 
   def pipeline(params \\ []) do
@@ -117,12 +117,12 @@ defmodule Support.Factories do
       branch_name: "master",
       name: "Pipeline Name",
       hook_id: "21212121-be8a-465a-b9cd-81970fb802c6",
-      created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_000),
-      pending_at: Google.Protobuf.Timestamp.new(seconds: 0),
-      queuing_at: Google.Protobuf.Timestamp.new(seconds: 0),
-      stopping_at: Google.Protobuf.Timestamp.new(seconds: 0),
-      running_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_100),
-      done_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_220),
+      created_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_000},
+      pending_at: %Google.Protobuf.Timestamp{seconds: 0},
+      queuing_at: %Google.Protobuf.Timestamp{seconds: 0},
+      stopping_at: %Google.Protobuf.Timestamp{seconds: 0},
+      running_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_100},
+      done_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_220},
       state: Pipeline.State.value(:RUNNING),
       wf_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
       working_directory: ".semaphore",
@@ -131,7 +131,7 @@ defmodule Support.Factories do
       triggerer: pipeline_triggerer(triggerer_params)
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.Plumber.Pipeline.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Plumber.Pipeline, &1))
   end
 
   def internal_api_status_ok do
@@ -145,38 +145,36 @@ defmodule Support.Factories do
         debug_id \\ "debug_session_id",
         debugged_job_id \\ "debugged_job_id"
       ) do
-    InternalApi.ServerFarm.Job.DebugSession.new(
+    %InternalApi.ServerFarm.Job.DebugSession{
       debug_session: job(debug_id),
       type: InternalApi.ServerFarm.Job.DebugSessionType.value(:JOB),
       debug_user_id: "user_id",
       debugged_job: job(debugged_job_id)
-    )
+    }
   end
 
   def job(
         job_id \\ "21212121-be8a-465a-b9cd-81970fb802c6",
         project_id \\ "78114608-be8a-465a-b9cd-81970fb802c6"
       ) do
-    InternalApi.ServerFarm.Job.Job.new(
+    %InternalApi.ServerFarm.Job.Job{
       id: job_id,
       project_id: project_id,
       branch_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
       hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
       name: "RSpec 342/708",
       ppl_id: "78114608-be8a-465a-b9cd-81970fb802c6",
-      timeline:
-        InternalApi.ServerFarm.Job.Job.Timeline.new(
-          created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_259),
-          enqueued_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_260),
-          started_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_261),
-          finished_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_262)
-        ),
+      timeline: %InternalApi.ServerFarm.Job.Job.Timeline{
+        created_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_259},
+        enqueued_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_260},
+        started_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_261},
+        finished_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_262}
+      },
       state: InternalApi.ServerFarm.Job.Job.State.value(:FINISHED),
       result: InternalApi.ServerFarm.Job.Job.Result.value(:PASSED),
       failure_reason: "",
-      build_server: "127.0.0.1",
       self_hosted: false
-    )
+    }
   end
 
   def get_signed_url do
@@ -199,94 +197,91 @@ defmodule Support.Factories do
       triggered_by: 0
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.PlumberWF.WorkflowDetails.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.PlumberWF.WorkflowDetails, &1))
   end
 
   def organizations do
     [
-      Organization.new(
+      %Organization{
         org_id: "1",
         name: "RT1",
         org_username: "rt1",
         avatar_url: "avatar.com",
-        created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
+        created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543},
         open_source: false,
         owner_id: "1"
-      ),
-      Organization.new(
+      },
+      %Organization{
         org_id: "2",
         name: "RT2",
         org_username: "rt2",
         avatar_url: "avatar.com",
-        created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
+        created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543},
         open_source: false,
         owner_id: "2"
-      ),
-      Organization.new(
+      },
+      %Organization{
         org_id: "3",
         name: "RT3",
         org_username: "rt3",
         avatar_url: "avatar.com",
-        created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
+        created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543},
         open_source: false,
         owner_id: "3"
-      ),
-      Organization.new(
+      },
+      %Organization{
         org_id: "92be62c2-9cf4-4dad-b168-d6efa6aa5e21",
         name: "Semaphore",
         org_username: "semaphore",
         avatar_url: "avatar.com",
-        created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
+        created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543},
         open_source: false,
         owner_id: "4"
-      )
+      }
     ]
   end
 
   def switch_describe_response(_options \\ []) do
-    target_prod =
-      InternalApi.Gofer.TargetDescription.new(
-        name: "Deploy to prod",
-        trigger_events: [
-          InternalApi.Gofer.TriggerEvent.new(
-            processing_result: InternalApi.Gofer.TriggerEvent.ProcessingResult.value(:FAILED),
-            triggered_by: "9865c64d-783a-46e1-b659-2194b1d69494",
-            triggered_at: Google.Protobuf.Timestamp.new(seconds: 999),
-            scheduled_pipeline_id: "1fd07895-e15b-43c4-8ee2-0ad18ce75507",
-            processed: true
-          ),
-          InternalApi.Gofer.TriggerEvent.new(
-            processing_result: InternalApi.Gofer.TriggerEvent.ProcessingResult.value(:PASSED),
-            triggered_by: "78114608-be8a-465a-b9cd-81970fb802c7",
-            triggered_at: Google.Protobuf.Timestamp.new(seconds: 999),
-            scheduled_pipeline_id: "2fd07895-e15b-43c4-8ee2-0ad18ce75507",
-            processed: false
-          ),
-          InternalApi.Gofer.TriggerEvent.new(
-            processing_result: InternalApi.Gofer.TriggerEvent.ProcessingResult.value(:PASSED),
-            triggered_by: "78114608-be8a-465a-b9cd-81970fb802c7",
-            triggered_at: Google.Protobuf.Timestamp.new(seconds: 999),
-            scheduled_pipeline_id: "3fd07895-e15b-43c4-8ee2-0ad18ce75507",
-            processed: true
-          )
-        ]
-      )
+    target_prod = %InternalApi.Gofer.TargetDescription{
+      name: "Deploy to prod",
+      trigger_events: [
+        %InternalApi.Gofer.TriggerEvent{
+          processing_result: InternalApi.Gofer.TriggerEvent.ProcessingResult.value(:FAILED),
+          triggered_by: "9865c64d-783a-46e1-b659-2194b1d69494",
+          triggered_at: %Google.Protobuf.Timestamp{seconds: 999},
+          scheduled_pipeline_id: "1fd07895-e15b-43c4-8ee2-0ad18ce75507",
+          processed: true
+        },
+        %InternalApi.Gofer.TriggerEvent{
+          processing_result: InternalApi.Gofer.TriggerEvent.ProcessingResult.value(:PASSED),
+          triggered_by: "78114608-be8a-465a-b9cd-81970fb802c7",
+          triggered_at: %Google.Protobuf.Timestamp{seconds: 999},
+          scheduled_pipeline_id: "2fd07895-e15b-43c4-8ee2-0ad18ce75507",
+          processed: false
+        },
+        %InternalApi.Gofer.TriggerEvent{
+          processing_result: InternalApi.Gofer.TriggerEvent.ProcessingResult.value(:PASSED),
+          triggered_by: "78114608-be8a-465a-b9cd-81970fb802c7",
+          triggered_at: %Google.Protobuf.Timestamp{seconds: 999},
+          scheduled_pipeline_id: "3fd07895-e15b-43c4-8ee2-0ad18ce75507",
+          processed: true
+        }
+      ]
+    }
 
-    target_stg =
-      InternalApi.Gofer.TargetDescription.new(
-        name: "Deploy to stg",
-        trigger_events: []
-      )
+    target_stg = %InternalApi.Gofer.TargetDescription{
+      name: "Deploy to stg",
+      trigger_events: []
+    }
 
-    InternalApi.Gofer.DescribeResponse.new(
-      response_status:
-        InternalApi.Gofer.ResponseStatus.new(
-          code: InternalApi.Gofer.ResponseStatus.ResponseCode.value(:OK)
-        ),
+    %InternalApi.Gofer.DescribeResponse{
+      response_status: %InternalApi.Gofer.ResponseStatus{
+        code: InternalApi.Gofer.ResponseStatus.ResponseCode.value(:OK)
+      },
       ppl_id: "cb8e7d32-85fd-4945-bd80-5578e891fac9",
       switch_id: "c6e4c82e-df20-4bed-b700-f385720af9e2",
       targets: [target_prod, target_stg]
-    )
+    }
   end
 
   def branch(params \\ []) do
@@ -299,7 +294,7 @@ defmodule Support.Factories do
       display_name: "master"
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.Branch.Branch.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Branch.Branch, &1))
   end
 
   def projecthub_api_described_project(meta \\ [], public \\ true) do
@@ -308,91 +303,82 @@ defmodule Support.Factories do
       name: "clean-code-javascript",
       owner_id: "78114608-be8a-465a-b9cd-81970fb802c7",
       description: "🛁 Clean Code concepts adapted for JavaScript",
-      created_at: Google.Protobuf.Timestamp.new(seconds: 1_580_654_045)
+      created_at: %Google.Protobuf.Timestamp{seconds: 1_580_654_045}
     ]
 
-    meta = Keyword.merge(meta_def, meta) |> InternalApi.Projecthub.Project.Metadata.new()
+    meta =
+      Keyword.merge(meta_def, meta) |> then(&struct(InternalApi.Projecthub.Project.Metadata, &1))
 
     spec =
       %{
-        repository:
-          InternalApi.Projecthub.Project.Spec.Repository.new(
-            url: "git@github.com:ryanmcdermott/clean-code-javascript.git",
-            name: "clean-code-javascript",
-            owner: "ryanmcdermott",
-            run_on: [
-              InternalApi.Projecthub.Project.Spec.Repository.RunType.value(:TAGS),
-              InternalApi.Projecthub.Project.Spec.Repository.RunType.value(:FORKED_PULL_REQUESTS),
-              InternalApi.Projecthub.Project.Spec.Repository.RunType.value(:DRAFT_PULL_REQUESTS)
-            ],
-            forked_pull_requests:
-              InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests.new(
-                allowed_secrets: ["secret-1", "secret-2"]
-              ),
-            whitelist:
-              InternalApi.Projecthub.Project.Spec.Repository.Whitelist.new(
-                branches: [],
-                tags: ["/v.*/", "foo"]
-              ),
-            pipeline_file: ".semaphore/semaphore.yml",
-            public: false
-          ),
+        repository: %InternalApi.Projecthub.Project.Spec.Repository{
+          url: "git@github.com:ryanmcdermott/clean-code-javascript.git",
+          name: "clean-code-javascript",
+          owner: "ryanmcdermott",
+          run_on: [
+            InternalApi.Projecthub.Project.Spec.Repository.RunType.value(:TAGS),
+            InternalApi.Projecthub.Project.Spec.Repository.RunType.value(:FORKED_PULL_REQUESTS),
+            InternalApi.Projecthub.Project.Spec.Repository.RunType.value(:DRAFT_PULL_REQUESTS)
+          ],
+          forked_pull_requests:
+            %InternalApi.Projecthub.Project.Spec.Repository.ForkedPullRequests{
+              allowed_secrets: ["secret-1", "secret-2"]
+            },
+          whitelist: %InternalApi.Projecthub.Project.Spec.Repository.Whitelist{
+            branches: [],
+            tags: ["/v.*/", "foo"]
+          },
+          pipeline_file: ".semaphore/semaphore.yml",
+          public: false
+        },
         visibility: visibility(public),
         cache_id: "65a16553-69d9-480f-b52b-c56e6b12063e",
         artifact_store_id: "118dcd98-97cc-4b31-8690-9c897b0adf46"
       }
-      |> InternalApi.Projecthub.Project.Spec.new()
+      |> then(&struct(InternalApi.Projecthub.Project.Spec, &1))
 
-    status =
-      InternalApi.Projecthub.Project.Status.new(
-        state: InternalApi.Projecthub.Project.Status.State.value(:READY),
-        cache:
-          InternalApi.Projecthub.Project.Status.Cache.new(
-            state: InternalApi.Projecthub.Project.Status.State.value(:READY)
-          ),
-        artifact_store:
-          InternalApi.Projecthub.Project.Status.ArtifactStore.new(
-            state: InternalApi.Projecthub.Project.Status.State.value(:READY)
-          ),
-        repository:
-          InternalApi.Projecthub.Project.Status.Repository.new(
-            state: InternalApi.Projecthub.Project.Status.State.value(:READY)
-          ),
-        analysis:
-          InternalApi.Projecthub.Project.Status.Analysis.new(
-            state: InternalApi.Projecthub.Project.Status.State.value(:READY)
-          ),
-        permissions:
-          InternalApi.Projecthub.Project.Status.Permissions.new(
-            state: InternalApi.Projecthub.Project.Status.State.value(:READY)
-          )
-      )
+    status = %InternalApi.Projecthub.Project.Status{
+      state: InternalApi.Projecthub.Project.Status.State.value(:READY),
+      cache: %InternalApi.Projecthub.Project.Status.Cache{
+        state: InternalApi.Projecthub.Project.Status.State.value(:READY)
+      },
+      artifact_store: %InternalApi.Projecthub.Project.Status.ArtifactStore{
+        state: InternalApi.Projecthub.Project.Status.State.value(:READY)
+      },
+      repository: %InternalApi.Projecthub.Project.Status.Repository{
+        state: InternalApi.Projecthub.Project.Status.State.value(:READY)
+      },
+      analysis: %InternalApi.Projecthub.Project.Status.Analysis{
+        state: InternalApi.Projecthub.Project.Status.State.value(:READY)
+      },
+      permissions: %InternalApi.Projecthub.Project.Status.Permissions{
+        state: InternalApi.Projecthub.Project.Status.State.value(:READY)
+      }
+    }
 
-    InternalApi.Projecthub.Project.new(metadata: meta, spec: spec, status: status)
+    %InternalApi.Projecthub.Project{metadata: meta, spec: spec, status: status}
   end
 
   defp visibility(true), do: InternalApi.Projecthub.Project.Spec.Visibility.value(:PUBLIC)
   defp visibility(false), do: InternalApi.Projecthub.Project.Spec.Visibility.value(:PRIVATE)
 
   def organization_describe_response do
-    InternalApi.Organization.DescribeResponse.new(
+    %InternalApi.Organization.DescribeResponse{
       status: status_ok(),
-      organization:
-        InternalApi.Organization.Organization.new(
-          org_username: "fake-organization",
-          name: "Fake Org",
-          org_id: "9865c64d-783a-46e1-b659-2194b1d69494",
-          created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
-          quotas: []
-        )
-    )
+      organization: %InternalApi.Organization.Organization{
+        org_username: "fake-organization",
+        name: "Fake Org",
+        org_id: "9865c64d-783a-46e1-b659-2194b1d69494",
+        created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543}
+      }
+    }
   end
 
   def organization(params \\ []) do
     defaults = [
       name: "Rendered Text",
       org_username: "renderedtext",
-      created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_495_543),
+      created_at: %Google.Protobuf.Timestamp{seconds: 1_522_495_543},
       avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
       org_id: "78114608-be8a-465a-b9cd-81970fb802c7",
       owner_id: "78114608-be8a-465a-b9cd-81970fb802c7",
@@ -401,7 +387,7 @@ defmodule Support.Factories do
       deny_non_member_workflows: false
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.Organization.Organization.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Organization.Organization, &1))
   end
 
   def listed_project(params \\ []) do
@@ -414,9 +400,9 @@ defmodule Support.Factories do
     metadata =
       defaults
       |> Keyword.merge(params)
-      |> InternalApi.Projecthub.Project.Metadata.new()
+      |> then(&struct(InternalApi.Projecthub.Project.Metadata, &1))
 
-    InternalApi.Projecthub.Project.new(metadata: metadata)
+    %InternalApi.Projecthub.Project{metadata: metadata}
   end
 
   def member(params \\ []) do
@@ -424,14 +410,14 @@ defmodule Support.Factories do
       user_id: "78114608-be8a-465a-b9cd-81970fb802c4",
       screen_name: "jane-doe",
       avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
-      invited_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_259),
+      invited_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_259},
       role: InternalApi.Organization.Member.Role.value(:MEMBER),
       membership_id: "id",
       github_username: "jane-doe",
       github_uid: "20469"
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.Organization.Member.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Organization.Member, &1))
   end
 
   # AMIRE pAZI
@@ -446,7 +432,7 @@ defmodule Support.Factories do
       github_login: "jane-doe"
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.User.User.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.User.User, &1))
   end
 
   def github_project_user(params \\ []) do
@@ -457,28 +443,27 @@ defmodule Support.Factories do
       email: "m@t.c"
     ]
 
-    defaults |> Keyword.merge(params) |> InternalApi.Guard.ListResponse.User.new()
+    defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Guard.ListResponse.User, &1))
   end
 
   def status_ok do
-    InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+    %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
   end
 
   def status_not_ok(message \\ "") do
-    InternalApi.ResponseStatus.new(
+    %InternalApi.ResponseStatus{
       code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM),
       message: message
-    )
+    }
   end
 
   def response_meta(code \\ :OK, message \\ "") do
-    InternalApi.Projecthub.ResponseMeta.new(
-      status:
-        InternalApi.Projecthub.ResponseMeta.Status.new(
-          code: InternalApi.Projecthub.ResponseMeta.Code.value(code),
-          message: message
-        )
-    )
+    %InternalApi.Projecthub.ResponseMeta{
+      status: %InternalApi.Projecthub.ResponseMeta.Status{
+        code: InternalApi.Projecthub.ResponseMeta.Code.value(code),
+        message: message
+      }
+    }
   end
 
   def repositories(count), do: repositories() |> Enum.take_random(count)
@@ -3096,7 +3081,7 @@ defmodule Support.Factories do
       workflow_rerun_of: ""
     ]
     |> Keyword.merge(params)
-    |> Triggerer.new()
+    |> then(&struct(Triggerer, &1))
   end
 
   def pipeline_with_trigger(trigger_type \\ nil) do

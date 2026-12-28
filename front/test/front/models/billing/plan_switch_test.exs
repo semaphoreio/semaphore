@@ -98,26 +98,26 @@ defmodule Front.Models.Billing.PlanSwitchTest do
   defp stub_user_count(count) do
     members =
       for _ <- 1..count do
-        InternalApi.RBAC.ListMembersResponse.Member.new(subject: InternalApi.RBAC.Subject.new())
+        %InternalApi.RBAC.ListMembersResponse.Member{subject: %InternalApi.RBAC.Subject{}}
       end
 
     GrpcMock.stub(
       RBACMock,
       :list_members,
-      InternalApi.RBAC.ListMembersResponse.new(members: members)
+      %InternalApi.RBAC.ListMembersResponse{members: members}
     )
   end
 
   def stub_agent_count(count) do
     agents =
       for _ <- 1..count do
-        InternalApi.SelfHosted.Agent.new()
+        %InternalApi.SelfHosted.Agent{}
       end
 
     GrpcMock.stub(
       SelfHostedAgentsMock,
       :list_agents,
-      InternalApi.SelfHosted.ListAgentsResponse.new(total_count: count, agents: agents)
+      %InternalApi.SelfHosted.ListAgentsResponse{total_count: count, agents: agents}
     )
   end
 
@@ -127,7 +127,7 @@ defmodule Front.Models.Billing.PlanSwitchTest do
       BillingMock,
       :can_upgrade_plan,
       fn %{plan_slug: ""}, _ ->
-        InternalApi.Billing.CanUpgradePlanResponse.new(allowed: errors == [], errors: errors)
+        %InternalApi.Billing.CanUpgradePlanResponse{allowed: errors == [], errors: errors}
       end
     )
   end

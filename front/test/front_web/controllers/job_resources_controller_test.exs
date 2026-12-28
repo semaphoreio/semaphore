@@ -46,30 +46,27 @@ defmodule FrontWeb.JobResourcesControllerTest do
       task = DB.find(:tasks, job.task_id)
       task_job = job |> DB.extract(:api_model)
 
-      DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        job:
-          Job.new(
-            id: task_job.id,
-            project_id: task.project_id,
-            branch_id: task.branch_id,
-            hook_id: task.api_model.hook_id,
-            ppl_id: task.api_model.ppl_id,
-            timeline:
-              Job.Timeline.new(
-                started_at: Google.Protobuf.Timestamp.new(seconds: @t0),
-                finished_at:
-                  Google.Protobuf.Timestamp.new(seconds: opts[:finished_at] || @t0 + 20)
-              ),
-            state: Job.State.value(opts[:state]),
-            result: Job.Result.value(:PASSED),
-            machine_type: "f1-standard-2",
-            self_hosted: opts[:self_hosted],
-            name: task_job.name,
-            index: task_job.index,
-            original_job_id: opts[:original_job_id] || ""
-          )
-      )
+      %DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        job: %Job{
+          id: task_job.id,
+          project_id: task.project_id,
+          branch_id: task.branch_id,
+          hook_id: task.api_model.hook_id,
+          ppl_id: task.api_model.ppl_id,
+          timeline: %Job.Timeline{
+            started_at: %Google.Protobuf.Timestamp{seconds: @t0},
+            finished_at: %Google.Protobuf.Timestamp{seconds: opts[:finished_at] || @t0 + 20}
+          },
+          state: Job.State.value(opts[:state]),
+          result: Job.Result.value(:PASSED),
+          machine_type: "f1-standard-2",
+          self_hosted: opts[:self_hosted],
+          name: task_job.name,
+          index: task_job.index,
+          original_job_id: opts[:original_job_id] || ""
+        }
+      }
     end)
   end
 

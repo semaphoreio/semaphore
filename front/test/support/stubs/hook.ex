@@ -19,7 +19,7 @@ defmodule Support.Stubs.Hook do
   end
 
   def build(branch) do
-    InternalApi.RepoProxy.Hook.new(
+    %InternalApi.RepoProxy.Hook{
       hook_id: UUID.gen(),
       head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
       commit_message: "Pull new workflows on the branch page",
@@ -35,7 +35,7 @@ defmodule Support.Stubs.Hook do
       pr_branch_name: branch.name,
       pr_number: "5",
       git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:BRANCH)
-    )
+    }
   end
 
   defmodule Grpc do
@@ -53,7 +53,7 @@ defmodule Support.Stubs.Hook do
     def describe(req, _) do
       hook = DB.find_by(:hooks, :id, req.hook_id)
 
-      DescribeResponse.new(status: ok(), hook: hook.api_model)
+      %DescribeResponse{status: ok(), hook: hook.api_model}
     end
 
     def describe_many(req, _) do
@@ -62,11 +62,11 @@ defmodule Support.Stubs.Hook do
         |> Enum.filter(fn h -> Enum.member?(req.hook_ids, h.id) end)
         |> DB.extract(:api_model)
 
-      DescribeManyResponse.new(status: ok(), hooks: hooks)
+      %DescribeManyResponse{status: ok(), hooks: hooks}
     end
 
     defp ok do
-      InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
+      %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
     end
   end
 end

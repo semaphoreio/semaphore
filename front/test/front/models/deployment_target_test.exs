@@ -394,7 +394,7 @@ defmodule Front.Models.DeploymentTargetTest do
 
     test "maps empty credentials", ctx do
       alias InternalApi.Secrethub.Secret
-      api_secret_data = Util.Proto.to_map!(Secret.Data.new())
+      api_secret_data = Util.Proto.to_map!(%Secret.Data{})
       assert target = %Target{} = Target.from_api(ctx.api_target, api_secret_data)
 
       assert [] = target.env_vars
@@ -1093,19 +1093,17 @@ defmodule Front.Models.DeploymentTargetTest do
      api_role_id: role_id,
      api_user_id: user_id,
      api_target:
-       Util.Proto.to_map!(
-         API.DeploymentTarget.new(
-           id: UUID.uuid4(),
-           name: "Staging",
-           description: "Staging environment",
-           url: "https://staging.rtx.com",
-           subject_rules: [
-             API.SubjectRule.new(type: 0, subject_id: user_id),
-             API.SubjectRule.new(type: 1, subject_id: role_id)
-           ],
-           object_rules: []
-         )
-       )}
+       Util.Proto.to_map!(%API.DeploymentTarget{
+         id: UUID.uuid4(),
+         name: "Staging",
+         description: "Staging environment",
+         url: "https://staging.rtx.com",
+         subject_rules: [
+           %API.SubjectRule{type: 0, subject_id: user_id},
+           %API.SubjectRule{type: 1, subject_id: role_id}
+         ],
+         object_rules: []
+       })}
   end
 
   defp prepare_api_secret_data(_ctx) do
@@ -1113,17 +1111,15 @@ defmodule Front.Models.DeploymentTargetTest do
 
     {:ok,
      api_secret_data:
-       Util.Proto.to_map!(
-         Secret.Data.new(
-           env_vars: [
-             Secret.EnvVar.new(name: "EV1", value: "V1"),
-             Secret.EnvVar.new(name: "EV2", value: "V2")
-           ],
-           files: [
-             Secret.File.new(path: "F1", content: "C1"),
-             Secret.File.new(path: "F2", content: "C2")
-           ]
-         )
-       )}
+       Util.Proto.to_map!(%Secret.Data{
+         env_vars: [
+           %Secret.EnvVar{name: "EV1", value: "V1"},
+           %Secret.EnvVar{name: "EV2", value: "V2"}
+         ],
+         files: [
+           %Secret.File{path: "F1", content: "C1"},
+           %Secret.File{path: "F2", content: "C2"}
+         ]
+       })}
   end
 end

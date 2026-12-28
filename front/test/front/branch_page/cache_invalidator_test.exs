@@ -36,10 +36,10 @@ defmodule Front.BranchPage.CacheInvalidatorTest do
 
       assert Cacheman.exists?(:front, cache_key)
 
-      InternalApi.Plumber.PipelineEvent.new(
+      %InternalApi.Plumber.PipelineEvent{
         pipeline_id: pipeline.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Plumber.PipelineEvent.encode()
       |> CacheInvalidator.pipeline_event()
 

@@ -8,13 +8,13 @@ defmodule Front.Clients.WorkflowTest do
 
   describe ".list_keyset" do
     test "returns ListKeysetResponse for ListKeysetRequest" do
-      request = ListKeysetRequest.new()
+      request = %ListKeysetRequest{}
 
       assert {:ok, %InternalApi.PlumberWF.ListKeysetResponse{}} = Workflow.list_keyset(request)
     end
 
     test "returns an error when grpc connection times out" do
-      request = ListKeysetRequest.new()
+      request = %ListKeysetRequest{}
 
       with_mock GRPC.Stub, [:passthrough],
         connect: fn _ -> {:error, "Error when opening connection: :timeout"} end do

@@ -58,29 +58,26 @@ defmodule Front.Models.RepoProxyTest do
 
   describe ".find when ID is provided" do
     test "returns a repo proxy model => when the response is ok" do
-      repo_proxy_describe_response =
-        InternalApi.RepoProxy.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          hook:
-            InternalApi.RepoProxy.Hook.new(
-              hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
-              head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
-              commit_message: "Pull new workflows on the branch page",
-              repo_host_url: "",
-              semaphore_email: "",
-              repo_host_username: "jane",
-              repo_host_email: "",
-              user_id: "",
-              repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
-              branch_name: "master",
-              tag_name: "v1.2.3",
-              pr_name: "Update README.md",
-              pr_branch_name: "master",
-              pr_number: "5",
-              git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
-            )
-        )
+      repo_proxy_describe_response = %InternalApi.RepoProxy.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        hook: %InternalApi.RepoProxy.Hook{
+          hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
+          head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
+          commit_message: "Pull new workflows on the branch page",
+          repo_host_url: "",
+          semaphore_email: "",
+          repo_host_username: "jane",
+          repo_host_email: "",
+          user_id: "",
+          repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
+          branch_name: "master",
+          tag_name: "v1.2.3",
+          pr_name: "Update README.md",
+          pr_branch_name: "master",
+          pr_number: "5",
+          git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
+        }
+      }
 
       FunRegistry.set!(
         FS.RepoProxyService,
@@ -147,29 +144,26 @@ defmodule Front.Models.RepoProxyTest do
                RepoProxy.cache_key("2cb61a21-c759-4d50-a45a-1e1eaba8c1bf")
              )
 
-      repo_proxy_describe_response =
-        InternalApi.RepoProxy.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          hook:
-            InternalApi.RepoProxy.Hook.new(
-              hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
-              head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
-              commit_message: "Pull new workflows on the branch page",
-              repo_host_url: "",
-              semaphore_email: "",
-              repo_host_username: "jane",
-              repo_host_email: "",
-              user_id: "",
-              repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
-              branch_name: "master",
-              tag_name: "v1.2.3",
-              pr_name: "Update README.md",
-              pr_branch_name: "master",
-              pr_number: "5",
-              git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
-            )
-        )
+      repo_proxy_describe_response = %InternalApi.RepoProxy.DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        hook: %InternalApi.RepoProxy.Hook{
+          hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
+          head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
+          commit_message: "Pull new workflows on the branch page",
+          repo_host_url: "",
+          semaphore_email: "",
+          repo_host_username: "jane",
+          repo_host_email: "",
+          user_id: "",
+          repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
+          branch_name: "master",
+          tag_name: "v1.2.3",
+          pr_name: "Update README.md",
+          pr_branch_name: "master",
+          pr_number: "5",
+          git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
+        }
+      }
 
       FunRegistry.set!(
         FS.RepoProxyService,
@@ -186,13 +180,11 @@ defmodule Front.Models.RepoProxyTest do
     end
 
     test "returns nil => when the response is not ok" do
-      repo_proxy_describe_response =
-        InternalApi.RepoProxy.DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(
-              code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
-            )
-        )
+      repo_proxy_describe_response = %InternalApi.RepoProxy.DescribeResponse{
+        status: %InternalApi.ResponseStatus{
+          code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
+        }
+      }
 
       FunRegistry.set!(
         FS.RepoProxyService,
@@ -211,30 +203,28 @@ defmodule Front.Models.RepoProxyTest do
 
   describe ".find when list of IDs is provided" do
     test "when the response is ok => it returns a list of repo_proxy models" do
-      repo_proxy_describe_many_response =
-        InternalApi.RepoProxy.DescribeManyResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          hooks: [
-            InternalApi.RepoProxy.Hook.new(
-              hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
-              head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
-              commit_message: "Pull new workflows on the branch page",
-              repo_host_url: "",
-              semaphore_email: "",
-              repo_host_username: "jane",
-              repo_host_email: "",
-              user_id: "",
-              repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
-              branch_name: "master",
-              tag_name: "v1.2.3",
-              pr_name: "Update README.md",
-              pr_branch_name: "master",
-              pr_number: "5",
-              git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
-            )
-          ]
-        )
+      repo_proxy_describe_many_response = %InternalApi.RepoProxy.DescribeManyResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        hooks: [
+          %InternalApi.RepoProxy.Hook{
+            hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
+            head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
+            commit_message: "Pull new workflows on the branch page",
+            repo_host_url: "",
+            semaphore_email: "",
+            repo_host_username: "jane",
+            repo_host_email: "",
+            user_id: "",
+            repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
+            branch_name: "master",
+            tag_name: "v1.2.3",
+            pr_name: "Update README.md",
+            pr_branch_name: "master",
+            pr_number: "5",
+            git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
+          }
+        ]
+      }
 
       FunRegistry.set!(
         FS.RepoProxyService,
@@ -278,47 +268,45 @@ defmodule Front.Models.RepoProxyTest do
         refute Cacheman.exists?(:front, RepoProxy.cache_key(id))
       end)
 
-      repo_proxy_describe_many_response =
-        InternalApi.RepoProxy.DescribeManyResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          hooks: [
-            InternalApi.RepoProxy.Hook.new(
-              hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
-              head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
-              commit_message: "Pull new workflows on the branch page",
-              repo_host_url: "",
-              semaphore_email: "",
-              repo_host_username: "jane",
-              repo_host_email: "",
-              user_id: "",
-              repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
-              branch_name: "master",
-              tag_name: "v1.2.3",
-              pr_name: "Update README.md",
-              pr_branch_name: "master",
-              pr_number: "5",
-              git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
-            ),
-            InternalApi.RepoProxy.Hook.new(
-              hook_id: "d0360f48-5bfc-4360-83e4-57b6d5ecbfcb",
-              head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
-              commit_message: "Pull new workflows on the branch page",
-              repo_host_url: "",
-              semaphore_email: "",
-              repo_host_username: "jane",
-              repo_host_email: "",
-              user_id: "",
-              repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
-              branch_name: "master",
-              tag_name: "v1.2.3",
-              pr_name: "Update README.md",
-              pr_branch_name: "master",
-              pr_number: "5",
-              git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
-            )
-          ]
-        )
+      repo_proxy_describe_many_response = %InternalApi.RepoProxy.DescribeManyResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        hooks: [
+          %InternalApi.RepoProxy.Hook{
+            hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
+            head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
+            commit_message: "Pull new workflows on the branch page",
+            repo_host_url: "",
+            semaphore_email: "",
+            repo_host_username: "jane",
+            repo_host_email: "",
+            user_id: "",
+            repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
+            branch_name: "master",
+            tag_name: "v1.2.3",
+            pr_name: "Update README.md",
+            pr_branch_name: "master",
+            pr_number: "5",
+            git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
+          },
+          %InternalApi.RepoProxy.Hook{
+            hook_id: "d0360f48-5bfc-4360-83e4-57b6d5ecbfcb",
+            head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
+            commit_message: "Pull new workflows on the branch page",
+            repo_host_url: "",
+            semaphore_email: "",
+            repo_host_username: "jane",
+            repo_host_email: "",
+            user_id: "",
+            repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
+            branch_name: "master",
+            tag_name: "v1.2.3",
+            pr_name: "Update README.md",
+            pr_branch_name: "master",
+            pr_number: "5",
+            git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
+          }
+        ]
+      }
 
       FunRegistry.set!(
         FS.RepoProxyService,
@@ -347,11 +335,10 @@ defmodule Front.Models.RepoProxyTest do
       FunRegistry.set!(
         FS.RepoProxyService,
         :describe_many,
-        InternalApi.RepoProxy.DescribeManyResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+        %InternalApi.RepoProxy.DescribeManyResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
           hooks: [
-            InternalApi.RepoProxy.Hook.new(
+            %InternalApi.RepoProxy.Hook{
               hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
               head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
               commit_message: "Pull new workflows on the branch page",
@@ -367,8 +354,8 @@ defmodule Front.Models.RepoProxyTest do
               pr_branch_name: "master",
               pr_number: "5",
               git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
-            ),
-            InternalApi.RepoProxy.Hook.new(
+            },
+            %InternalApi.RepoProxy.Hook{
               hook_id: "d0360f48-5bfc-4360-83e4-57b6d5ecbfcb",
               head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
               commit_message: "Pull new workflows on the branch page",
@@ -384,9 +371,9 @@ defmodule Front.Models.RepoProxyTest do
               pr_branch_name: "master",
               pr_number: "5",
               git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
-            )
+            }
           ]
-        )
+        }
       )
 
       RepoProxy.find(ids)
@@ -399,11 +386,10 @@ defmodule Front.Models.RepoProxyTest do
       FunRegistry.set!(
         FS.RepoProxyService,
         :describe_many,
-        InternalApi.RepoProxy.DescribeManyResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+        %InternalApi.RepoProxy.DescribeManyResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
           hooks: [
-            InternalApi.RepoProxy.Hook.new(
+            %InternalApi.RepoProxy.Hook{
               hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
               head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
               commit_message: "Pull new workflows on the branch page",
@@ -419,8 +405,8 @@ defmodule Front.Models.RepoProxyTest do
               pr_branch_name: "master",
               pr_number: "5",
               git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
-            ),
-            InternalApi.RepoProxy.Hook.new(
+            },
+            %InternalApi.RepoProxy.Hook{
               hook_id: "d0360f48-5bfc-4360-83e4-57b6d5ecbfcb",
               head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
               commit_message: "Pull new workflows on the branch page",
@@ -436,8 +422,8 @@ defmodule Front.Models.RepoProxyTest do
               pr_branch_name: "master",
               pr_number: "5",
               git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
-            ),
-            InternalApi.RepoProxy.Hook.new(
+            },
+            %InternalApi.RepoProxy.Hook{
               hook_id: "9678a5ef-fda9-4168-983c-ad589eb72029",
               head_commit_sha: "474488cb82e4784b8de8a91d3e58ed188fea4dbd",
               commit_message: "Pull new workflows on the branch page",
@@ -453,9 +439,9 @@ defmodule Front.Models.RepoProxyTest do
               pr_branch_name: "master",
               pr_number: "5",
               git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG)
-            )
+            }
           ]
-        )
+        }
       )
 
       RepoProxy.find(ids ++ ["9678a5ef-fda9-4168-983c-ad589eb72029"])
@@ -464,13 +450,11 @@ defmodule Front.Models.RepoProxyTest do
     end
 
     test "when the response is not ok => it raises an error" do
-      repo_proxy_describe_many_response =
-        InternalApi.RepoProxy.DescribeManyResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(
-              code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
-            )
-        )
+      repo_proxy_describe_many_response = %InternalApi.RepoProxy.DescribeManyResponse{
+        status: %InternalApi.ResponseStatus{
+          code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
+        }
+      }
 
       FunRegistry.set!(
         FS.RepoProxyService,

@@ -17,10 +17,9 @@ defmodule Support.Stubs.Scouter do
       project_id: Map.get(context, :project_id, "")
     }
 
-    occured_at =
-      Google.Protobuf.Timestamp.new(%{
-        seconds: Timex.to_unix(occured_at || Timex.now())
-      })
+    occured_at = %Google.Protobuf.Timestamp{
+      seconds: Timex.to_unix(occured_at || Timex.now())
+    }
 
     DB.insert(:events, %{
       event_id: event_id,
@@ -53,10 +52,9 @@ defmodule Support.Stubs.Scouter do
         DB.insert(:events, %{
           event_id: req.event_id,
           context: req.context,
-          occured_at:
-            Google.Protobuf.Timestamp.new(%{
-              seconds: Timex.to_unix(Timex.now())
-            })
+          occured_at: %Google.Protobuf.Timestamp{
+            seconds: Timex.to_unix(Timex.now())
+          }
         })
 
       %API.SignalResponse{

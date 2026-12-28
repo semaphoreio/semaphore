@@ -53,24 +53,24 @@ defmodule Support.Stubs.Pipeline do
       wf_id: workflow.id,
       after_task_id: "",
       with_after_task: false,
-      triggerer:
-        Triggerer.new(%{
-          wf_triggered_by: workflow.api_model.triggered_by,
-          wf_triggerer_id: workflow.api_model.hook_id,
-          wf_triggerer_user_id: workflow.api_model.requester_id,
-          wf_triggerer_provider_login: "",
-          wf_triggerer_provider_uid: "provider_uid",
-          wf_triggerer_provider_avatar: "",
-          ppl_triggered_by: TriggeredBy.value(:WORKFLOW),
-          ppl_triggerer_id: workflow.id,
-          ppl_triggerer_user_id: workflow.api_model.requester_id,
-          workflow_rerun_of: workflow.api_model.rerun_of
-        })
+      triggerer: %Triggerer{
+        wf_triggered_by: workflow.api_model.triggered_by,
+        wf_triggerer_id: workflow.api_model.hook_id,
+        wf_triggerer_user_id: workflow.api_model.requester_id,
+        wf_triggerer_provider_login: "",
+        wf_triggerer_provider_uid: "provider_uid",
+        wf_triggerer_provider_avatar: "",
+        ppl_triggered_by: TriggeredBy.value(:WORKFLOW),
+        ppl_triggerer_id: workflow.id,
+        ppl_triggerer_user_id: workflow.api_model.requester_id,
+        workflow_rerun_of: workflow.api_model.rerun_of
+      }
     ]
 
-    api_model = defaults |> Keyword.merge(params) |> InternalApi.Plumber.Pipeline.new()
+    api_model =
+      defaults |> Keyword.merge(params) |> then(&struct(InternalApi.Plumber.Pipeline, &1))
 
-    after_pipeline = InternalApi.Plumber.DescribeTopologyResponse.AfterPipeline.new()
+    after_pipeline = %InternalApi.Plumber.DescribeTopologyResponse.AfterPipeline{}
 
     api_model =
       if api_model.state == State.value(:DONE) do
@@ -159,8 +159,9 @@ defmodule Support.Stubs.Pipeline do
           {"", job_params |> Enum.map(& &1[:name])}
       end
 
-    after_pipeline =
-      InternalApi.Plumber.DescribeTopologyResponse.AfterPipeline.new(jobs: after_pipeline_jobs)
+    after_pipeline = %InternalApi.Plumber.DescribeTopologyResponse.AfterPipeline{
+      jobs: after_pipeline_jobs
+    }
 
     api_model =
       pipeline.api_model
@@ -198,20 +199,18 @@ defmodule Support.Stubs.Pipeline do
     state = Map.get(params, :state, :RUNNING)
     job_names = Map.get(params, :job_names, ["job 1", "job 2", "job 3"])
 
-    block =
-      Block.new(
-        block_id: UUID.gen(),
-        name: name,
-        build_req_id: UUID.gen(),
-        state: Block.State.value(state)
-      )
+    block = %Block{
+      block_id: UUID.gen(),
+      name: name,
+      build_req_id: UUID.gen(),
+      state: Block.State.value(state)
+    }
 
-    topology =
-      DescribeTopologyResponse.Block.new(
-        name: name,
-        jobs: job_names,
-        dependencies: params[:dependencies] || []
-      )
+    topology = %DescribeTopologyResponse.Block{
+      name: name,
+      jobs: job_names,
+      dependencies: params[:dependencies] || []
+    }
 
     DB.insert(:blocks, %{
       id: block.block_id,
@@ -303,28 +302,28 @@ defmodule Support.Stubs.Pipeline do
     end
 
     def terminate(_req, _) do
-      InternalApi.Plumber.TerminateResponse.new(response_status: ok())
+      %InternalApi.Plumber.TerminateResponse{response_status: ok()}
     end
 
     def partial_rebuild(_req, _) do
       # Create a new pipeline for the partial rebuild
       new_pipeline_id = Support.Stubs.UUID.gen()
 
-      InternalApi.Plumber.PartialRebuildResponse.new(
+      %InternalApi.Plumber.PartialRebuildResponse{
         response_status: ok(),
         ppl_id: new_pipeline_id
-      )
+      }
     end
 
     def describe(req, _) do
       case DB.find(:pipelines, req.ppl_id) do
         nil ->
-          DescribeResponse.new(response_status: bad_param())
+          %DescribeResponse{response_status: bad_param()}
 
         ppl ->
           blocks = DB.find_all_by(:blocks, :ppl_id, req.ppl_id) |> DB.extract(:api_model)
 
-          DescribeResponse.new(response_status: ok(), pipeline: ppl.api_model, blocks: blocks)
+          %DescribeResponse{response_status: ok(), pipeline: ppl.api_model, blocks: blocks}
       end
     end
 
@@ -334,13 +333,13 @@ defmodule Support.Stubs.Pipeline do
         |> DB.extract(:api_model)
         |> filter(req)
 
-      ListResponse.new(response_status: ok(), pipelines: pipelines)
+      %ListResponse{response_status: ok(), pipelines: pipelines}
     end
 
     def list_keyset(_req, _) do
       pipelines = DB.all(:pipelines) |> DB.extract(:api_model)
 
-      ListKeysetResponse.new(pipelines: pipelines, next_page_token: "", previous_page_token: "")
+      %ListKeysetResponse{pipelines: pipelines, next_page_token: "", previous_page_token: ""}
     end
 
     def describe_many(req, _) do
@@ -353,7 +352,7 @@ defmodule Support.Stubs.Pipeline do
           Map.update(ppl, :blocks, blocks, fn _ -> blocks end)
         end)
 
-      DescribeManyResponse.new(response_status: ok(), pipelines: pipelines)
+      %DescribeManyResponse{response_status: ok(), pipelines: pipelines}
     end
 
     def describe_topology(req, _) do
@@ -361,26 +360,26 @@ defmodule Support.Stubs.Pipeline do
       after_pipeline = pipeline.after_pipeline
 
       if Support.Stubs.Pipeline.initializing?(pipeline) do
-        DescribeTopologyResponse.new(status: ok(), blocks: [], after_pipeline: after_pipeline)
+        %DescribeTopologyResponse{status: ok(), blocks: [], after_pipeline: after_pipeline}
       else
         topology = DB.find_all_by(:blocks, :ppl_id, req.ppl_id) |> DB.extract(:topology)
 
-        DescribeTopologyResponse.new(
+        %DescribeTopologyResponse{
           status: ok(),
           blocks: topology,
           after_pipeline: after_pipeline
-        )
+        }
       end
     end
 
     defp ok do
       code = InternalApi.Plumber.ResponseStatus.ResponseCode.value(:OK)
-      InternalApi.Plumber.ResponseStatus.new(code: code)
+      %InternalApi.Plumber.ResponseStatus{code: code}
     end
 
     defp bad_param do
       code = InternalApi.Plumber.ResponseStatus.ResponseCode.value(:BAD_PARAM)
-      InternalApi.Plumber.ResponseStatus.new(code: code)
+      %InternalApi.Plumber.ResponseStatus{code: code}
     end
 
     defp filter(pipelines, req) do

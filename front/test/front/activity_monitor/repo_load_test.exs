@@ -234,7 +234,7 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
           Enum.flat_map(req.ppl_ids, fn ppl_id ->
             [
               job(ppl_id, "Job 1", 0),
-              Job.new(
+              %Job{
                 id: "#{ppl_id}-job_1",
                 ppl_id: ppl_id,
                 name: "Job 2",
@@ -242,16 +242,15 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
                 machine_type: "s1-own",
                 self_hosted: true,
                 state: Job.State.value(:SCHEDULED)
-              )
+              }
             ]
           end)
 
-        InternalApi.ServerFarm.Job.ListResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+        %InternalApi.ServerFarm.Job.ListResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
           jobs: jobs,
           next_page_token: ""
-        )
+        }
       end)
 
       assert {:ok, data} = Repo.load(@org_id, "admin", %{})
@@ -414,20 +413,20 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
       GrpcMock.stub(OrganizationMock, :describe, fn _req, _stream ->
         :timer.sleep(1_000)
 
-        InternalApi.Organization.DescribeResponse.new(
+        %InternalApi.Organization.DescribeResponse{
           status: Support.Factories.status_ok(),
           organization: Support.Factories.organization()
-        )
+        }
       end)
 
       GrpcMock.stub(ProjecthubMock, :list, fn _req, _stream ->
         :timer.sleep(1_000)
 
-        InternalApi.Projecthub.ListResponse.new(
+        %InternalApi.Projecthub.ListResponse{
           metadata: Support.Factories.response_meta(),
           projects: [Support.Factories.listed_project(name: "front", id: "pr_1")],
-          pagination: InternalApi.Projecthub.PaginationResponse.new(total_pages: 1)
-        )
+          pagination: %InternalApi.Projecthub.PaginationResponse{total_pages: 1}
+        }
       end)
 
       test_pid = self()
@@ -467,22 +466,20 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
       GrpcMock.stub(UserMock, :describe_many, fn _req, _stream ->
         :atomics.put(users_requested, 1, 1)
 
-        InternalApi.User.DescribeManyResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          users: [InternalApi.User.User.new(id: "user_1", name: "octocat")]
-        )
+        %InternalApi.User.DescribeManyResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          users: [%InternalApi.User.User{id: "user_1", name: "octocat"}]
+        }
       end)
 
       GrpcMock.stub(InternalJobMock, :list, fn req, _stream ->
         send(test_pid, {:users_seen_by_zebra, wait_for_flag(users_requested, 40)})
 
-        InternalApi.ServerFarm.Job.ListResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+        %InternalApi.ServerFarm.Job.ListResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
           jobs: [job(hd(req.ppl_ids), "Job 1", 0)],
           next_page_token: ""
-        )
+        }
       end)
 
       assert {:ok, _} = Repo.load(@org_id, "admin", %{})
@@ -527,11 +524,11 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
       send(test_pid, {:backend_call, :zebra})
       :timer.sleep(delay)
 
-      InternalApi.ServerFarm.Job.ListResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+      %InternalApi.ServerFarm.Job.ListResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
         jobs: [job(hd(req.ppl_ids ++ ["none"]), "Job 1", 0)],
         next_page_token: "next-#{System.unique_integer([:positive])}"
-      )
+      }
     end)
   end
 
@@ -657,10 +654,10 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
     GrpcMock.stub(
       OrganizationMock,
       :describe,
-      InternalApi.Organization.DescribeResponse.new(
+      %InternalApi.Organization.DescribeResponse{
         status: Support.Factories.status_ok(),
         organization: Support.Factories.organization()
-      )
+      }
     )
   end
 
@@ -668,14 +665,14 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
     GrpcMock.stub(
       ProjecthubMock,
       :list,
-      InternalApi.Projecthub.ListResponse.new(
+      %InternalApi.Projecthub.ListResponse{
         metadata: Support.Factories.response_meta(),
         projects: [
           Support.Factories.listed_project(name: "front", id: "pr_1"),
           Support.Factories.listed_project(name: "zebra", id: "pr_2")
         ],
-        pagination: InternalApi.Projecthub.PaginationResponse.new(total_pages: 1)
-      )
+        pagination: %InternalApi.Projecthub.PaginationResponse{total_pages: 1}
+      }
     )
   end
 
@@ -690,7 +687,7 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
           _ -> []
         end
 
-      InternalApi.RBAC.ListAccessibleProjectsResponse.new(project_ids: project_ids)
+      %InternalApi.RBAC.ListAccessibleProjectsResponse{project_ids: project_ids}
     end)
   end
 
@@ -731,11 +728,11 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
           [job(ppl_id, "Job 1", 0), job(ppl_id, "Job 2", 1)]
         end)
 
-      InternalApi.ServerFarm.Job.ListResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+      %InternalApi.ServerFarm.Job.ListResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
         jobs: jobs,
         next_page_token: ""
-      )
+      }
     end)
   end
 
@@ -743,11 +740,11 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
     GrpcMock.stub(
       InternalJobMock,
       :list_debug_sessions,
-      InternalApi.ServerFarm.Job.ListDebugSessionsResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+      %InternalApi.ServerFarm.Job.ListDebugSessionsResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
         debug_sessions: [],
         next_page_token: ""
-      )
+      }
     )
   end
 
@@ -755,15 +752,15 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
     GrpcMock.stub(
       UserMock,
       :describe_many,
-      InternalApi.User.DescribeManyResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        users: [InternalApi.User.User.new(id: "user_1", name: "octocat")]
-      )
+      %InternalApi.User.DescribeManyResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        users: [%InternalApi.User.User{id: "user_1", name: "octocat"}]
+      }
     )
   end
 
   defp job(ppl_id, name, index) do
-    Job.new(
+    %Job{
       id: "#{ppl_id}-job_#{index}",
       ppl_id: ppl_id,
       project_id: "pr_1",
@@ -771,7 +768,7 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
       index: index,
       machine_type: "e1-standard-2",
       state: Job.State.value(:STARTED)
-    )
+    }
   end
 
   defp pipeline(index) do
@@ -812,20 +809,20 @@ defmodule Front.ActivityMonitor.RepoLoadTest do
       for _ <- 1..count do
         n = System.unique_integer([:positive])
 
-        Job.new(
+        %Job{
           id: "#{ppl_id}-job_#{n}",
           ppl_id: ppl_id,
           name: "Job #{n}",
           index: n,
           machine_type: "e1-standard-2",
           state: Job.State.value(:STARTED)
-        )
+        }
       end
 
-    InternalApi.ServerFarm.Job.ListResponse.new(
-      status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+    %InternalApi.ServerFarm.Job.ListResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
       jobs: jobs,
       next_page_token: next_page_token
-    )
+    }
   end
 end

@@ -9,7 +9,7 @@ defmodule Front.RBAC.MembersTest do
       GrpcMock.stub(
         RBACMock,
         :list_accessible_projects,
-        ListAccessibleProjectsResponse.new(project_ids: [])
+        %ListAccessibleProjectsResponse{project_ids: []}
       )
 
       assert Members.list_accessible_projects(Ecto.UUID.generate(), Ecto.UUID.generate()) ==
@@ -24,7 +24,7 @@ defmodule Front.RBAC.MembersTest do
       GrpcMock.stub(
         RBACMock,
         :list_accessible_projects,
-        ListAccessibleProjectsResponse.new(project_ids: [project_id])
+        %ListAccessibleProjectsResponse{project_ids: [project_id]}
       )
 
       assert Members.list_accessible_projects(org_id, user_id) == {:ok, [project_id]}
@@ -54,7 +54,7 @@ defmodule Front.RBAC.MembersTest do
       GrpcMock.stub(
         RBACMock,
         :list_accessible_projects,
-        ListAccessibleProjectsResponse.new(project_ids: [id1, id2])
+        %ListAccessibleProjectsResponse{project_ids: [id1, id2]}
       )
 
       all_projects = [

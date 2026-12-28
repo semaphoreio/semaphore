@@ -182,16 +182,16 @@ defmodule Front.RBAC.RoleManagementTest do
   end
 
   defp test_role do
-    Role.new(
+    %Role{
       id: UUID.uuid4(),
       name: "orgadmin",
       scope: Scope.value(:SCOPE_ORG),
       org_id: UUID.uuid4(),
       description: "admin role",
       rbac_permissions: [
-        Permission.new(id: UUID.uuid4(), name: "create_user", scope: Scope.value(:SCOPE_ORG)),
-        Permission.new(id: UUID.uuid4(), name: "delete_user", scope: Scope.value(:SCOPE_ORG))
+        %Permission{id: UUID.uuid4(), name: "create_user", scope: Scope.value(:SCOPE_ORG)},
+        %Permission{id: UUID.uuid4(), name: "delete_user", scope: Scope.value(:SCOPE_ORG)}
       ]
-    )
+    }
   end
 end

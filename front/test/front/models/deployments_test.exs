@@ -572,7 +572,7 @@ defmodule Front.Models.DeploymentsTest do
 
   defp setup_invalid_key do
     alias InternalApi.Secrethub.GetKeyResponse, as: Response
-    GrpcMock.expect(SecretMock, :get_key, Response.new(id: "123456789", key: "foo"))
+    GrpcMock.expect(SecretMock, :get_key, %Response{id: "123456789", key: "foo"})
     on_exit(fn -> Support.Stubs.Secret.Keys.init() end)
   end
 

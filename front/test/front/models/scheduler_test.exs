@@ -61,14 +61,12 @@ defmodule Front.Models.SchedulerTest do
 
   describe ".list" do
     test "when list request fails, it returns an error" do
-      response =
-        ListResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Internal error message"
-            )
-        )
+      response = %ListResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INTERNAL),
+          message: "Internal error message"
+        }
+      }
 
       with_mock Stub, list: fn _c, _r, _o -> {:ok, response} end do
         assert Subject.list(@project_id) == {:error, :grpc_req_failed}
@@ -76,34 +74,30 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "list action returns schedulers and triggers data when gRPC response is valid" do
-      response_scheduler =
-        ListResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: ""
-            ),
-          periodics: [
-            scheduler_desc(1),
-            scheduler_desc(2),
-            scheduler_desc(3),
-            scheduler_desc(4)
-          ]
-        )
+      response_scheduler = %ListResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: ""
+        },
+        periodics: [
+          scheduler_desc(1),
+          scheduler_desc(2),
+          scheduler_desc(3),
+          scheduler_desc(4)
+        ]
+      }
 
-      response_triggers =
-        LatestTriggersResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: ""
-            ),
-          triggers: [
-            trigger_desc(1),
-            trigger_desc(2),
-            trigger_desc(4)
-          ]
-        )
+      response_triggers = %LatestTriggersResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: ""
+        },
+        triggers: [
+          trigger_desc(1),
+          trigger_desc(2),
+          trigger_desc(4)
+        ]
+      }
 
       with_mock Stub,
         list: fn _c, _r, _o -> {:ok, response_scheduler} end,
@@ -114,52 +108,46 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "list action returns schedulers with JustRun related fields" do
-      response_scheduler =
-        ListResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: ""
-            ),
-          periodics: [
-            scheduler_desc(1,
-              recurring: false,
-              at: "",
-              reference: "",
-              pipeline_file: "",
-              parameters: [
-                %{
-                  name: "param1",
-                  options: ["value1", "value2"],
-                  required: true,
-                  default_value: "value1"
-                }
-              ]
-            )
-          ]
-        )
+      response_scheduler = %ListResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: ""
+        },
+        periodics: [
+          scheduler_desc(1,
+            recurring: false,
+            at: "",
+            reference: "",
+            pipeline_file: "",
+            parameters: [
+              %{
+                name: "param1",
+                options: ["value1", "value2"],
+                required: true,
+                default_value: "value1"
+              }
+            ]
+          )
+        ]
+      }
 
-      response_triggers =
-        LatestTriggersResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: ""
-            ),
-          triggers: [
-            trigger_desc(1)
-          ]
-        )
+      response_triggers = %LatestTriggersResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: ""
+        },
+        triggers: [
+          trigger_desc(1)
+        ]
+      }
 
-      workflow_response =
-        InternalApi.PlumberWF.DescribeManyResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: ""
-            ),
-          workflows: []
-        )
+      workflow_response = %InternalApi.PlumberWF.DescribeManyResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: ""
+        },
+        workflows: []
+      }
 
       with_mocks([
         {Stub, [],
@@ -268,18 +256,18 @@ defmodule Front.Models.SchedulerTest do
   end
 
   defp trigger_desc(ind) do
-    Trigger.new(
-      triggered_at: Timestamp.new(seconds: 0),
+    %Trigger{
+      triggered_at: %Timestamp{seconds: 0},
       project_id: "Test",
       reference: "refs/heads/master",
       pipeline_file: "tests.yaml",
       scheduling_status: status(ind),
       periodic_id: "id-#{ind}",
       scheduled_workflow_id: wf_id(ind),
-      scheduled_at: Timestamp.new(seconds: 0),
+      scheduled_at: %Timestamp{seconds: 0},
       error_description: "",
       run_now_requester_id: requester(ind)
-    )
+    }
   end
 
   defp status(4), do: "failed"
@@ -305,10 +293,10 @@ defmodule Front.Models.SchedulerTest do
       suspended: suspended(ind),
       paused: paused(ind),
       pause_toggled_by: ptb(ind),
-      pause_toggled_at: Timestamp.new(seconds: 0) |> Map.take([:seconds, :nanos]),
+      pause_toggled_at: %Timestamp{seconds: 0} |> Map.take([:seconds, :nanos]),
       reference: "refs/heads/master",
-      updated_at: Timestamp.new(seconds: 0) |> Map.take([:seconds, :nanos]),
-      inserted_at: Timestamp.new(seconds: 0) |> Map.take([:seconds, :nanos]),
+      updated_at: %Timestamp{seconds: 0} |> Map.take([:seconds, :nanos]),
+      inserted_at: %Timestamp{seconds: 0} |> Map.take([:seconds, :nanos]),
       parameters: []
     ]
 
@@ -326,16 +314,14 @@ defmodule Front.Models.SchedulerTest do
 
   describe ".find" do
     test "find action returns scheduler and latest trigger data when gRPC response is valid" do
-      response =
-        DescribeResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: ""
-            ),
-          periodic: scheduler_desc(1),
-          triggers: [trigger_desc(1)]
-        )
+      response = %DescribeResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: ""
+        },
+        periodic: scheduler_desc(1),
+        triggers: [trigger_desc(1)]
+      }
 
       with_mock Stub, describe: fn _c, _r, _o -> {:ok, response} end do
         assert {:ok, scheduler} = Subject.find(@scheduler_id)
@@ -344,12 +330,11 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "find action maps the notification skip flags" do
-      response =
-        DescribeResponse.new(
-          status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK), message: ""),
-          periodic: scheduler_desc(1, skip_scheduled_run_notifications: true),
-          triggers: [trigger_desc(1)]
-        )
+      response = %DescribeResponse{
+        status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK), message: ""},
+        periodic: scheduler_desc(1, skip_scheduled_run_notifications: true),
+        triggers: [trigger_desc(1)]
+      }
 
       with_mock Stub, describe: fn _c, _r, _o -> {:ok, response} end do
         assert {:ok, scheduler} = Subject.find(@scheduler_id)
@@ -359,30 +344,28 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "find action returns JustRun scheduler and latest trigger data when gRPC response is valid" do
-      response =
-        DescribeResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: ""
-            ),
-          periodic:
-            scheduler_desc(1,
-              recurring: false,
-              at: "",
-              reference: "refs/heads/master",
-              pipeline_file: "",
-              parameters: [
-                %{
-                  name: "param1",
-                  options: ["value1", "value2"],
-                  required: true,
-                  default_value: "value1"
-                }
-              ]
-            ),
-          triggers: [trigger_desc(1)]
-        )
+      response = %DescribeResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: ""
+        },
+        periodic:
+          scheduler_desc(1,
+            recurring: false,
+            at: "",
+            reference: "refs/heads/master",
+            pipeline_file: "",
+            parameters: [
+              %{
+                name: "param1",
+                options: ["value1", "value2"],
+                required: true,
+                default_value: "value1"
+              }
+            ]
+          ),
+        triggers: [trigger_desc(1)]
+      }
 
       with_mock Stub, describe: fn _c, _r, _o -> {:ok, response} end do
         assert {:ok, scheduler} = Subject.find(@scheduler_id)
@@ -411,32 +394,30 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "find action surfaces regex_pattern and validate_input_format on parameters" do
-      response =
-        DescribeResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: ""
-            ),
-          periodic:
-            scheduler_desc(1,
-              recurring: false,
-              at: "",
-              reference: "refs/heads/master",
-              pipeline_file: "",
-              parameters: [
-                %{
-                  name: "VERSION",
-                  options: [],
-                  required: true,
-                  default_value: "1.0.0",
-                  regex_pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$",
-                  validate_input_format: true
-                }
-              ]
-            ),
-          triggers: [trigger_desc(1)]
-        )
+      response = %DescribeResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: ""
+        },
+        periodic:
+          scheduler_desc(1,
+            recurring: false,
+            at: "",
+            reference: "refs/heads/master",
+            pipeline_file: "",
+            parameters: [
+              %{
+                name: "VERSION",
+                options: [],
+                required: true,
+                default_value: "1.0.0",
+                regex_pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+                validate_input_format: true
+              }
+            ]
+          ),
+        triggers: [trigger_desc(1)]
+      }
 
       with_mock Stub, describe: fn _c, _r, _o -> {:ok, response} end do
         assert {:ok, scheduler} = Subject.find(@scheduler_id)
@@ -456,14 +437,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "when find request fails, it returns an error" do
-      response =
-        DescribeResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Internal error message"
-            )
-        )
+      response = %DescribeResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INTERNAL),
+          message: "Internal error message"
+        }
+      }
 
       with_mock Stub, describe: fn _c, _r, _o -> {:ok, response} end do
         assert Subject.find(@scheduler_id) == {:error, :grpc_req_failed}
@@ -473,15 +452,13 @@ defmodule Front.Models.SchedulerTest do
 
   describe ".latest_trigger" do
     test "returns latest trigger data when gRPC response is valid" do
-      response =
-        LatestTriggersResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: ""
-            ),
-          triggers: [trigger_desc(1)]
-        )
+      response = %LatestTriggersResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: ""
+        },
+        triggers: [trigger_desc(1)]
+      }
 
       with_mock Stub, latest_triggers: fn _c, _r, _o -> {:ok, response} end do
         assert %Subject.Trigger{workflow_id: "wf_1"} = Subject.latest_trigger(@scheduler_id)
@@ -489,14 +466,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "when find request fails, it returns nil" do
-      response =
-        LatestTriggersResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Internal error message"
-            )
-        )
+      response = %LatestTriggersResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INTERNAL),
+          message: "Internal error message"
+        }
+      }
 
       with_mock Stub, latest_triggers: fn _c, _r, _o -> {:ok, response} end do
         assert Subject.latest_trigger(@scheduler_id) == nil
@@ -506,15 +481,13 @@ defmodule Front.Models.SchedulerTest do
 
   describe ".history" do
     test "history action returns list of triggers data when gRPC response is valid" do
-      response =
-        HistoryResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: ""
-            ),
-          triggers: [trigger_desc(1)]
-        )
+      response = %HistoryResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: ""
+        },
+        triggers: [trigger_desc(1)]
+      }
 
       with_mock Stub, history: fn _c, _r, _o -> {:ok, response} end do
         assert {:ok, %Subject.HistoryPage{triggers: triggers}} = Subject.history(@scheduler_id)
@@ -524,14 +497,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "when history request fails, it returns an error" do
-      response =
-        HistoryResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Internal error message"
-            )
-        )
+      response = %HistoryResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INTERNAL),
+          message: "Internal error message"
+        }
+      }
 
       with_mock Stub, history: fn _c, _r, _o -> {:ok, response} end do
         assert Subject.history(@scheduler_id) == {:error, :grpc_req_failed}
@@ -541,14 +512,12 @@ defmodule Front.Models.SchedulerTest do
 
   describe ".pause" do
     test "pause returns :ok when when gRPC response is valid" do
-      response =
-        PauseResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: "Success"
-            )
-        )
+      response = %PauseResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: "Success"
+        }
+      }
 
       with_mock Stub, pause: fn _c, _r, _o -> {:ok, response} end do
         assert Subject.pause(@scheduler_id, @user_id) == {:ok, "Success"}
@@ -556,14 +525,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "when pause request fails, it returns an error" do
-      response =
-        PauseResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Internal error message"
-            )
-        )
+      response = %PauseResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INTERNAL),
+          message: "Internal error message"
+        }
+      }
 
       with_mock Stub, pause: fn _c, _r, _o -> {:ok, response} end do
         assert Subject.pause(@scheduler_id, @user_id) == {:error, :grpc_req_failed}
@@ -573,14 +540,12 @@ defmodule Front.Models.SchedulerTest do
 
   describe ".unpause" do
     test "unpause returns :ok when when gRPC response is valid" do
-      response =
-        UnpauseResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: "Success"
-            )
-        )
+      response = %UnpauseResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: "Success"
+        }
+      }
 
       with_mock Stub, unpause: fn _c, _r, _o -> {:ok, response} end do
         assert Subject.unpause(@scheduler_id, @user_id) == {:ok, "Success"}
@@ -588,14 +553,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "when unpause request fails, it returns an error" do
-      response =
-        UnpauseResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Internal error message"
-            )
-        )
+      response = %UnpauseResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INTERNAL),
+          message: "Internal error message"
+        }
+      }
 
       with_mock Stub, unpause: fn _c, _r, _o -> {:ok, response} end do
         assert Subject.unpause(@scheduler_id, @user_id) == {:error, :grpc_req_failed}
@@ -605,16 +568,14 @@ defmodule Front.Models.SchedulerTest do
 
   describe ".run_now" do
     test "run_now returns scheduler and new trigger data when when gRPC response is valid" do
-      response =
-        RunNowResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:OK),
-              message: ""
-            ),
-          periodic: scheduler_desc(1),
-          triggers: [trigger_desc(1)]
-        )
+      response = %RunNowResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:OK),
+          message: ""
+        },
+        periodic: scheduler_desc(1),
+        triggers: [trigger_desc(1)]
+      }
 
       with_mock Stub, run_now: fn _c, _r, _o -> {:ok, response} end do
         assert {:ok, scheduler} = Subject.run_now(@scheduler_id, @user_id)
@@ -623,14 +584,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "when run_now request fails, it returns an error" do
-      response =
-        RunNowResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Internal error message"
-            )
-        )
+      response = %RunNowResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INTERNAL),
+          message: "Internal error message"
+        }
+      }
 
       with_mock Stub, run_now: fn _c, _r, _o -> {:ok, response} end do
         assert Subject.run_now(@scheduler_id, @user_id) ==
@@ -639,14 +598,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "when run_now request fails with an empty message, it returns a generic error" do
-      response =
-        RunNowResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
-              message: "   "
-            )
-        )
+      response = %RunNowResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
+          message: "   "
+        }
+      }
 
       with_mock Stub, run_now: fn _c, _r, _o -> {:ok, response} end do
         assert Subject.run_now(@scheduler_id, @user_id) ==
@@ -655,14 +612,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "retruns RESOURCE_EXHAUSTED error in special way so controller can process it correctly" do
-      response =
-        RunNowResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:RESOURCE_EXHAUSTED),
-              message: "Too many pipelines in the queue."
-            )
-        )
+      response = %RunNowResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:RESOURCE_EXHAUSTED),
+          message: "Too many pipelines in the queue."
+        }
+      }
 
       with_mock Stub, run_now: fn _c, _r, _o -> {:ok, response} end do
         assert {:error, {:resource_exhausted, message}} = Subject.run_now(@scheduler_id, @user_id)
@@ -681,11 +636,10 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "persist always sends both notification skip flags" do
-      response =
-        PersistResponse.new(
-          status: InternalApi.Status.new(code: Google.Rpc.Code.value(:OK), message: ""),
-          periodic: scheduler_desc(1)
-        )
+      response = %PersistResponse{
+        status: %InternalApi.Status{code: Google.Rpc.Code.value(:OK), message: ""},
+        periodic: scheduler_desc(1)
+      }
 
       with_mock Stub,
         persist: fn _c, request, _o -> send(self(), {:persisted, request}) && {:ok, response} end do
@@ -700,14 +654,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "when update request fails, it returns an error" do
-      response =
-        PersistResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Internal error message"
-            )
-        )
+      response = %PersistResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INTERNAL),
+          message: "Internal error message"
+        }
+      }
 
       with_mock Stub, persist: fn _, _, _ -> {:ok, response} end do
         assert Subject.persist(@form_data, @context_data) ==
@@ -716,14 +668,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "when the periodic scheduler precondition fails on the server, it returns an error in expected form" do
-      response =
-        PersistResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
-              message: "Unparsable message"
-            )
-        )
+      response = %PersistResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
+          message: "Unparsable message"
+        }
+      }
 
       with_mock Stub, persist: fn _, _, _ -> {:ok, response} end do
         assert Subject.persist(@form_data, @context_data) ==
@@ -735,15 +685,13 @@ defmodule Front.Models.SchedulerTest do
                   }}
       end
 
-      response =
-        PersistResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
-              message:
-                "At least one regular workflow run on targeted branch is needed before periodic can be created."
-            )
-        )
+      response = %PersistResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
+          message:
+            "At least one regular workflow run on targeted branch is needed before periodic can be created."
+        }
+      }
 
       with_mock Stub, persist: fn _, _, _ -> {:ok, response} end do
         assert Subject.persist(@form_data, @context_data) ==
@@ -756,15 +704,13 @@ defmodule Front.Models.SchedulerTest do
                   }}
       end
 
-      response =
-        PersistResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
-              message:
-                "Invalid cron expression in 'at' field: {:error, \"Can't parse x as interval minute.\"}"
-            )
-        )
+      response = %PersistResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
+          message:
+            "Invalid cron expression in 'at' field: {:error, \"Can't parse x as interval minute.\"}"
+        }
+      }
 
       with_mock Stub, persist: fn _, _, _ -> {:ok, response} end do
         assert Subject.persist(@form_data, @context_data) ==
@@ -777,15 +723,13 @@ defmodule Front.Models.SchedulerTest do
                   }}
       end
 
-      response =
-        PersistResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
-              message:
-                "Periodic with name 'new_cache_server_test' already exists for project 'new_cache_test'."
-            )
-        )
+      response = %PersistResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
+          message:
+            "Periodic with name 'new_cache_server_test' already exists for project 'new_cache_test'."
+        }
+      }
 
       with_mock Stub, persist: fn _, _, _ -> {:ok, response} end do
         assert Subject.persist(@form_data, @context_data) ==
@@ -807,14 +751,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "surfaces parameter regex_pattern errors as a parameters error" do
-      response =
-        PersistResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
-              message: "Parameter 'VERSION' regex_pattern is not a valid regex."
-            )
-        )
+      response = %PersistResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
+          message: "Parameter 'VERSION' regex_pattern is not a valid regex."
+        }
+      }
 
       with_mock Stub, persist: fn _, _, _ -> {:ok, response} end do
         assert Subject.persist(@form_data, @context_data) ==
@@ -828,14 +770,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "routes \"The 'name' parameter\" errors to the name field" do
-      response =
-        PersistResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
-              message: "The 'name' parameter can not be empty string."
-            )
-        )
+      response = %PersistResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
+          message: "The 'name' parameter can not be empty string."
+        }
+      }
 
       with_mock Stub, persist: fn _, _, _ -> {:ok, response} end do
         assert Subject.persist(@form_data, @context_data) ==
@@ -849,14 +789,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "routes \"The 'reference' parameter\" errors to the reference field" do
-      response =
-        PersistResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
-              message: "The 'reference' parameter can not be empty string."
-            )
-        )
+      response = %PersistResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
+          message: "The 'reference' parameter can not be empty string."
+        }
+      }
 
       with_mock Stub, persist: fn _, _, _ -> {:ok, response} end do
         assert Subject.persist(@form_data, @context_data) ==
@@ -870,14 +808,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "routes \"Parameter 'name' is required.\" to the parameters bucket" do
-      response =
-        PersistResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
-              message: "Parameter 'name' is required."
-            )
-        )
+      response = %PersistResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
+          message: "Parameter 'name' is required."
+        }
+      }
 
       with_mock Stub, persist: fn _, _, _ -> {:ok, response} end do
         assert Subject.persist(@form_data, @context_data) ==
@@ -891,14 +827,12 @@ defmodule Front.Models.SchedulerTest do
     end
 
     test "routes \"Parameter 'foo' name can't be blank.\" to the parameters bucket" do
-      response =
-        PersistResponse.new(
-          status:
-            InternalApi.Status.new(
-              code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
-              message: "Parameter 'foo' name can't be blank."
-            )
-        )
+      response = %PersistResponse{
+        status: %InternalApi.Status{
+          code: Google.Rpc.Code.value(:INVALID_ARGUMENT),
+          message: "Parameter 'foo' name can't be blank."
+        }
+      }
 
       with_mock Stub, persist: fn _, _, _ -> {:ok, response} end do
         assert Subject.persist(@form_data, @context_data) ==

@@ -444,19 +444,10 @@ defmodule Support.Stubs.RBAC do
 
       Enum.each(for_removal, fn srb -> DB.delete(:subject_role_bindings, srb.id) end)
 
-      InternalApi.RBAC.RetractRoleResponse.new()
+      %InternalApi.RBAC.RetractRoleResponse{}
     end
 
-    def count_members(%{org_id: org_id}, _) do
-      alias InternalApi.RBAC
-
-      org_subject_role_bindings_count =
-        DB.find_all_by(:subject_role_bindings, :org_id, org_id)
-        |> Stream.filter(fn binding -> binding.project_id == nil end)
-        |> Enum.count()
-
-      RBAC.CountMembersResponse.new(count: org_subject_role_bindings_count)
-    end
+    def count_members(_req, _), do: %InternalApi.RBAC.CountMembersResponse{}
 
     def list_members(
           %{
@@ -492,27 +483,25 @@ defmodule Support.Stubs.RBAC do
           if !is_nil(user) and
                (member_name_contains == "" ||
                   String.downcase(user.name) =~ String.downcase(member_name_contains)) do
-            RBAC.ListMembersResponse.Member.new(
-              subject:
-                RBAC.Subject.new(
-                  subject_type: member_type,
-                  subject_id: user.id,
-                  display_name: user.name
-                ),
+            %RBAC.ListMembersResponse.Member{
+              subject: %RBAC.Subject{
+                subject_type: member_type,
+                subject_id: user.id,
+                display_name: user.name
+              },
               subject_role_bindings:
                 Enum.map(bindings, fn binding ->
                   role = DB.find_by(:rbac_roles, :id, binding.role_id)
 
-                  RBAC.SubjectRoleBinding.new(
-                    role:
-                      RBAC.Role.new(
-                        id: role.id,
-                        name: role.name
-                      ),
+                  %RBAC.SubjectRoleBinding{
+                    role: %RBAC.Role{
+                      id: role.id,
+                      name: role.name
+                    },
                     source: RBAC.RoleBindingSource.value(:ROLE_BINDING_SOURCE_MANUALLY)
-                  )
+                  }
                 end)
-            )
+            }
           else
             nil
           end
@@ -525,13 +514,13 @@ defmodule Support.Stubs.RBAC do
         |> Enum.chunk_every(page_size)
         |> Enum.at(page.page_no, [])
 
-      RBAC.ListMembersResponse.new(
+      %RBAC.ListMembersResponse{
         members: paginated_members,
         total_pages:
           (length(members) / page_size)
           |> Float.ceil()
           |> round()
-      )
+      }
     end
 
     def list_roles(req, _) do
@@ -554,7 +543,7 @@ defmodule Support.Stubs.RBAC do
         end
 
       grpc_roles = generate_internal_api_roles(roles)
-      InternalApi.RBAC.ListRolesResponse.new(roles: grpc_roles)
+      %InternalApi.RBAC.ListRolesResponse{roles: grpc_roles}
     end
 
     def describe_role(req, _) do
@@ -566,7 +555,7 @@ defmodule Support.Stubs.RBAC do
           message: "Role not found"
         )
       else
-        InternalApi.RBAC.DescribeRoleResponse.new(role: to_api_role(role))
+        %InternalApi.RBAC.DescribeRoleResponse{role: to_api_role(role)}
       end
     end
 
@@ -595,12 +584,12 @@ defmodule Support.Stubs.RBAC do
           readonly: false
         })
 
-      InternalApi.RBAC.ModifyRoleResponse.new(role: to_api_role(role))
+      %InternalApi.RBAC.ModifyRoleResponse{role: to_api_role(role)}
     end
 
     def destroy_role(req, _) do
       DB.delete(:rbac_roles, req.role_id)
-      InternalApi.RBAC.DestroyRoleResponse.new(role_id: req.role_id)
+      %InternalApi.RBAC.DestroyRoleResponse{role_id: req.role_id}
     end
 
     def list_existing_permissions(req, _) do
@@ -618,9 +607,9 @@ defmodule Support.Stubs.RBAC do
             DB.find_all_by(:permissions, :scope_id, Stub.scope_id_from_name("project_scope"))
         end
 
-      InternalApi.RBAC.ListExistingPermissionsResponse.new(
+      %InternalApi.RBAC.ListExistingPermissionsResponse{
         permissions: Enum.map(permissions, &to_api_permission/1)
-      )
+      }
     end
 
     def assign_role(req, _) do
@@ -657,7 +646,7 @@ defmodule Support.Stubs.RBAC do
           role_id: req.role_assignment.role_id
         })
 
-        InternalApi.RBAC.AssignRoleResponse.new()
+        %InternalApi.RBAC.AssignRoleResponse{}
       end
     end
 
@@ -666,9 +655,9 @@ defmodule Support.Stubs.RBAC do
         DB.find_all_by(:subject_role_bindings, :subject_id, req.user_id)
         |> Enum.filter(fn binding -> binding.project_id == nil end)
 
-      InternalApi.RBAC.ListAccessibleOrgsResponse.new(
+      %InternalApi.RBAC.ListAccessibleOrgsResponse{
         org_ids: Enum.map(subject_role_bindings, & &1.org_id)
-      )
+      }
     rescue
       _ ->
         reraise GRPC.RPCError, status: GRPC.Status.invalid_argument(), message: "Bad request"
@@ -679,16 +668,16 @@ defmodule Support.Stubs.RBAC do
         DB.find_all_by(:subject_role_bindings, :subject_id, req.user_id)
         |> Enum.filter(fn binding -> binding.project_id != nil end)
 
-      InternalApi.RBAC.ListAccessibleProjectsResponse.new(
+      %InternalApi.RBAC.ListAccessibleProjectsResponse{
         project_ids: Enum.map(subject_role_bindings, & &1.project_id)
-      )
+      }
     rescue
       _ ->
         reraise GRPC.RPCError, status: GRPC.Status.invalid_argument(), message: "Bad request"
     end
 
     def refresh_collaborators(_req, _) do
-      InternalApi.RBAC.RefreshCollaboratorsResponse.new()
+      %InternalApi.RBAC.RefreshCollaboratorsResponse{}
     end
 
     ###
@@ -708,7 +697,7 @@ defmodule Support.Stubs.RBAC do
       maps_to_role = DB.find(:rbac_roles, role.maps_to_id)
       permissions = DB.find_many(:permissions, role.permission_ids)
 
-      InternalApi.RBAC.Role.new(
+      %InternalApi.RBAC.Role{
         id: role.id,
         name: role.name,
         org_id: role.org_id,
@@ -717,26 +706,26 @@ defmodule Support.Stubs.RBAC do
         scope: scope_to_api(role.scope_id),
         rbac_permissions:
           Enum.into(permissions, [], fn permission ->
-            InternalApi.RBAC.Permission.new(
+            %InternalApi.RBAC.Permission{
               id: permission.id,
               name: permission.name,
               description: permission.description,
               scope: scope_to_api(permission.scope_id)
-            )
+            }
           end),
         readonly: role.readonly
-      )
+      }
     end
 
     defp to_api_permission(nil), do: nil
 
     defp to_api_permission(permission) do
-      InternalApi.RBAC.Permission.new(
+      %InternalApi.RBAC.Permission{
         id: permission.id,
         name: permission.name,
         description: permission.description,
         scope: scope_to_api(permission.scope_id)
-      )
+      }
     end
 
     defp scope_to_api(scope_id) do

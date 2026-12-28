@@ -78,7 +78,7 @@ defmodule Front.Widgets.FetcherTest do
 
       GrpcMock.stub(RBACMock, :list_accessible_projects, fn req, _ ->
         send(test_pid, {:accessible_projects, req})
-        ListAccessibleProjectsResponse.new(project_ids: [ctx.project.id])
+        %ListAccessibleProjectsResponse{project_ids: [ctx.project.id]}
       end)
 
       filters = %{"project_id" => ctx.project.id}
@@ -199,7 +199,7 @@ defmodule Front.Widgets.FetcherTest do
 
   defp grant_access(project_ids) do
     GrpcMock.stub(RBACMock, :list_accessible_projects, fn _, _ ->
-      ListAccessibleProjectsResponse.new(project_ids: project_ids)
+      %ListAccessibleProjectsResponse{project_ids: project_ids}
     end)
   end
 

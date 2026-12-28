@@ -6,18 +6,18 @@ defmodule FrontWeb.Views.RolesViewTest do
   setup_all do
     {:ok,
      roles: [
-       Role.new(id: "or1", name: "org_role_1", scope: Scope.value(:SCOPE_ORG)),
-       Role.new(id: "or2", name: "org_role_2", scope: Scope.value(:SCOPE_ORG)),
-       Role.new(id: "pr1", name: "project_role_1", scope: Scope.value(:SCOPE_PROJECT)),
-       Role.new(id: "pr2", name: "project_role_2", scope: Scope.value(:SCOPE_PROJECT))
+       %Role{id: "or1", name: "org_role_1", scope: Scope.value(:SCOPE_ORG)},
+       %Role{id: "or2", name: "org_role_2", scope: Scope.value(:SCOPE_ORG)},
+       %Role{id: "pr1", name: "project_role_1", scope: Scope.value(:SCOPE_PROJECT)},
+       %Role{id: "pr2", name: "project_role_2", scope: Scope.value(:SCOPE_PROJECT)}
      ]}
   end
 
   describe "organization_roles/1" do
     test "filters for organization roles", ctx do
       assert FrontWeb.RolesView.organization_roles(ctx.roles) == [
-               Role.new(id: "or1", name: "org_role_1", scope: Scope.value(:SCOPE_ORG)),
-               Role.new(id: "or2", name: "org_role_2", scope: Scope.value(:SCOPE_ORG))
+               %Role{id: "or1", name: "org_role_1", scope: Scope.value(:SCOPE_ORG)},
+               %Role{id: "or2", name: "org_role_2", scope: Scope.value(:SCOPE_ORG)}
              ]
     end
   end
@@ -25,8 +25,8 @@ defmodule FrontWeb.Views.RolesViewTest do
   describe "project_roles/1" do
     test "filters for project roles", ctx do
       assert FrontWeb.RolesView.project_roles(ctx.roles) == [
-               Role.new(id: "pr1", name: "project_role_1", scope: Scope.value(:SCOPE_PROJECT)),
-               Role.new(id: "pr2", name: "project_role_2", scope: Scope.value(:SCOPE_PROJECT))
+               %Role{id: "pr1", name: "project_role_1", scope: Scope.value(:SCOPE_PROJECT)},
+               %Role{id: "pr2", name: "project_role_2", scope: Scope.value(:SCOPE_PROJECT)}
              ]
     end
   end

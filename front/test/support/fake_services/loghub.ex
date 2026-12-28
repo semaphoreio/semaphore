@@ -9,11 +9,11 @@ defmodule Support.FakeServices.Loghub do
       |> Enum.map(&String.trim/1)
       |> Enum.to_list()
 
-    GetLogEventsResponse.new(
-      status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+    %GetLogEventsResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
       events: events,
       final: true
-    )
+    }
   end
 
   def get_log_events(%{job_id: "9e0a1b2c-3d4e-4f5a-8b6c-7d8e9f0a1b2c"}, _stream) do
@@ -21,11 +21,11 @@ defmodule Support.FakeServices.Loghub do
       ~s({"event":"cmd_output","timestamp":1739285892,"output":"log-of-the-original-job\\n"})
     ]
 
-    GetLogEventsResponse.new(
-      status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+    %GetLogEventsResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
       events: events,
       final: true
-    )
+    }
   end
 
   def get_log_events(req, _stream) do
@@ -36,10 +36,10 @@ defmodule Support.FakeServices.Loghub do
       |> Enum.drop(req.starting_line)
       |> Enum.map(fn event -> Poison.encode!(event) end)
 
-    GetLogEventsResponse.new(
-      status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+    %GetLogEventsResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
       events: events,
       final: true
-    )
+    }
   end
 end

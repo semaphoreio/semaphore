@@ -301,7 +301,7 @@ defmodule FrontWeb.DashboardControllerTest do
       other_project = Support.Stubs.Project.create(organization, user, name: "other-project")
 
       GrpcMock.stub(RBACMock, :list_accessible_projects, fn _, _ ->
-        InternalApi.RBAC.ListAccessibleProjectsResponse.new(project_ids: [project.id])
+        %InternalApi.RBAC.ListAccessibleProjectsResponse{project_ids: [project.id]}
       end)
 
       test_pid = self()
@@ -524,14 +524,14 @@ defmodule FrontWeb.DashboardControllerTest do
 
     widgets =
       for type <- ["list_pipelines", "list_workflows", "duration_pipelines", "ratio_pipelines"] do
-        Dashboard.Spec.Widget.new(
+        %Dashboard.Spec.Widget{
           name: type,
           type: type,
           filters: %{"project_id" => project_id}
-        )
+        }
       end
 
-    api_model = %{dashboard.api_model | spec: Dashboard.Spec.new(widgets: widgets)}
+    api_model = %{dashboard.api_model | spec: %Dashboard.Spec{widgets: widgets}}
 
     DB.update(:dashboards, %{dashboard | api_model: api_model})
   end

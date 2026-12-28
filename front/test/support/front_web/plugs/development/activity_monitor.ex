@@ -27,27 +27,24 @@ defmodule FrontWeb.Plugs.Development.ActivityMonitor do
     active_pipelines = active_pipelines()
     active_jobs = jobs()
 
-    active_debug_session =
-      InternalApi.ServerFarm.Job.ListDebugSessionsResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
-      )
+    active_debug_session = %InternalApi.ServerFarm.Job.ListDebugSessionsResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
+    }
 
     GrpcMock.stub(PipelineMock, :list_activity, active_pipelines)
     GrpcMock.stub(InternalJobMock, :list_debug_sessions, active_debug_session)
 
-    accessible_projects =
-      InternalApi.Projecthub.ListResponse.new(
-        metadata: Support.Factories.response_meta(:OK),
-        projects:
-          Enum.map(active_pipelines.pipelines, fn p ->
-            Support.Factories.listed_project(id: p.project_id)
-          end),
-        pagination:
-          InternalApi.Projecthub.PaginationResponse.new(
-            total_pages: 3,
-            total_entries: 20
-          )
-      )
+    accessible_projects = %InternalApi.Projecthub.ListResponse{
+      metadata: Support.Factories.response_meta(:OK),
+      projects:
+        Enum.map(active_pipelines.pipelines, fn p ->
+          Support.Factories.listed_project(id: p.project_id)
+        end),
+      pagination: %InternalApi.Projecthub.PaginationResponse{
+        total_pages: 3,
+        total_entries: 20
+      }
+    }
 
     GrpcMock.stub(PipelineMock, :list_activity, active_pipelines)
     GrpcMock.stub(InternalJobMock, :list, active_jobs)
@@ -61,36 +58,35 @@ defmodule FrontWeb.Plugs.Development.ActivityMonitor do
     GrpcMock.stub(
       RBACMock,
       :list_accessible_projects,
-      InternalApi.RBAC.ListAccessibleProjectsResponse.new(
+      %InternalApi.RBAC.ListAccessibleProjectsResponse{
         project_ids: [Map.get(Support.Stubs.DB.first(:projects), :id)]
-      )
+      }
     )
   end
 
   def self_hosted_agent_types do
-    InternalApi.SelfHosted.ListResponse.new(
+    %InternalApi.SelfHosted.ListResponse{
       agent_types: [
-        InternalApi.SelfHosted.AgentType.new(
+        %InternalApi.SelfHosted.AgentType{
           name: "s1-small",
           total_agent_count: 4
-        ),
-        InternalApi.SelfHosted.AgentType.new(
+        },
+        %InternalApi.SelfHosted.AgentType{
           name: "s1-medium",
           total_agent_count: 0
-        ),
-        InternalApi.SelfHosted.AgentType.new(
+        },
+        %InternalApi.SelfHosted.AgentType{
           name: "s1-large",
           total_agent_count: 10
-        )
+        }
       ]
-    )
+    }
   end
 
   def active_pipelines do
-    InternalApi.Plumber.ListActivityResponse.new(
-      status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+    %InternalApi.Plumber.ListActivityResponse{
       pipelines: [
-        InternalApi.Plumber.ActivePipeline.new(
+        %InternalApi.Plumber.ActivePipeline{
           name: "Build & Test Queuing",
           commit_message: "Release Activity Monitor",
           created_at: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1},
@@ -99,23 +95,23 @@ defmodule FrontWeb.Plugs.Development.ActivityMonitor do
           requester_id: Map.get(Support.Stubs.DB.first(:users), :id),
           state: InternalApi.Plumber.Pipeline.State.value(:QUEUING),
           blocks: [
-            InternalApi.Plumber.BlockDetails.new(
+            %InternalApi.Plumber.BlockDetails{
               jobs: [
-                InternalApi.Plumber.BlockDetails.JobDetails.new(
+                %InternalApi.Plumber.BlockDetails.JobDetails{
                   index: 0,
                   name: "Rspec",
                   status: "scheduled"
-                ),
-                InternalApi.Plumber.BlockDetails.JobDetails.new(
+                },
+                %InternalApi.Plumber.BlockDetails.JobDetails{
                   index: 1,
                   name: "RSpec",
                   status: "scheduled"
-                )
+                }
               ]
-            )
+            }
           ]
-        ),
-        InternalApi.Plumber.ActivePipeline.new(
+        },
+        %InternalApi.Plumber.ActivePipeline{
           name: "Build & Test",
           commit_message: "Release Activity Monitor",
           created_at: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1},
@@ -124,23 +120,23 @@ defmodule FrontWeb.Plugs.Development.ActivityMonitor do
           requester_id: Map.get(Support.Stubs.DB.first(:users), :id),
           state: InternalApi.Plumber.Pipeline.State.value(:RUNNING),
           blocks: [
-            InternalApi.Plumber.BlockDetails.new(
+            %InternalApi.Plumber.BlockDetails{
               jobs: [
-                InternalApi.Plumber.BlockDetails.JobDetails.new(
+                %InternalApi.Plumber.BlockDetails.JobDetails{
                   index: 0,
                   name: "Rspec",
                   status: "scheduled"
-                ),
-                InternalApi.Plumber.BlockDetails.JobDetails.new(
+                },
+                %InternalApi.Plumber.BlockDetails.JobDetails{
                   index: 1,
                   name: "RSpec",
                   status: "scheduled"
-                )
+                }
               ]
-            )
+            }
           ]
-        ),
-        InternalApi.Plumber.ActivePipeline.new(
+        },
+        %InternalApi.Plumber.ActivePipeline{
           name: "Build & Test 3",
           commit_message: "Release Activity Monitor",
           created_at: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1},
@@ -149,24 +145,24 @@ defmodule FrontWeb.Plugs.Development.ActivityMonitor do
           requester_id: Map.get(Support.Stubs.DB.first(:users), :id),
           state: InternalApi.Plumber.Pipeline.State.value(:RUNNING),
           blocks: [
-            InternalApi.Plumber.BlockDetails.new(
+            %InternalApi.Plumber.BlockDetails{
               jobs: [
-                InternalApi.Plumber.BlockDetails.JobDetails.new(
+                %InternalApi.Plumber.BlockDetails.JobDetails{
                   index: 0,
                   name: "Rspec",
                   status: "scheduled"
-                ),
-                InternalApi.Plumber.BlockDetails.JobDetails.new(
+                },
+                %InternalApi.Plumber.BlockDetails.JobDetails{
                   index: 1,
                   name: "RSpec",
                   status: "scheduled"
-                )
+                }
               ]
-            )
+            }
           ]
-        )
+        }
       ]
-    )
+    }
   end
 
   def running_pipelines do
@@ -177,10 +173,10 @@ defmodule FrontWeb.Plugs.Development.ActivityMonitor do
   end
 
   def jobs do
-    InternalApi.ServerFarm.Job.ListResponse.new(
-      status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+    %InternalApi.ServerFarm.Job.ListResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
       jobs: create_jobs(running_pipelines())
-    )
+    }
   end
 
   def create_jobs(pipelines) do
@@ -260,13 +256,12 @@ defmodule FrontWeb.Plugs.Development.ActivityMonitor do
       hook_id: "2cb61a21-c759-4d50-a45a-1e1eaba8c1bf",
       name: "RSpec 342/708",
       ppl_id: "78114608-be8a-465a-b9cd-81970fb802c6",
-      timeline:
-        InternalApi.ServerFarm.Job.Job.Timeline.new(
-          created_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_259),
-          enqueued_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_260),
-          started_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_261),
-          finished_at: Google.Protobuf.Timestamp.new(seconds: 1_522_754_262)
-        ),
+      timeline: %InternalApi.ServerFarm.Job.Job.Timeline{
+        created_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_259},
+        enqueued_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_260},
+        started_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_261},
+        finished_at: %Google.Protobuf.Timestamp{seconds: 1_522_754_262}
+      },
       state: InternalApi.ServerFarm.Job.Job.State.value(:FINISHED),
       result: InternalApi.ServerFarm.Job.Job.Result.value(:PASSED),
       failure_reason: "",
@@ -274,7 +269,7 @@ defmodule FrontWeb.Plugs.Development.ActivityMonitor do
       machine_type: "e1-standard-2"
     ]
 
-    InternalApi.ServerFarm.Job.Job.new(Keyword.merge(defaults, params))
+    struct(InternalApi.ServerFarm.Job.Job, Keyword.merge(defaults, params))
   end
 
   def hook_describe do
@@ -370,11 +365,10 @@ defmodule FrontWeb.Plugs.Development.ActivityMonitor do
 
   def pipeline_describe_many do
     GrpcMock.stub(PipelineMock, :describe_many, fn _req, _stream ->
-      InternalApi.Plumber.DescribeManyResponse.new(
-        response_status:
-          InternalApi.Plumber.ResponseStatus.new(
-            code: InternalApi.Plumber.ResponseStatus.ResponseCode.value(:OK)
-          ),
+      %InternalApi.Plumber.DescribeManyResponse{
+        response_status: %InternalApi.Plumber.ResponseStatus{
+          code: InternalApi.Plumber.ResponseStatus.ResponseCode.value(:OK)
+        },
         pipelines: [
           Factories.Pipeline.pipeline(
             ppl_id: "running",
@@ -408,13 +402,13 @@ defmodule FrontWeb.Plugs.Development.ActivityMonitor do
             terminated_by: "8d76e1a5-b1db-45db-818e-ecab3c9a9904"
           )
         ]
-      )
+      }
     end)
   end
 
   def pipeline_list do
     GrpcMock.stub(PipelineMock, :list, fn _req, _stream ->
-      InternalApi.Plumber.ListResponse.new(
+      %InternalApi.Plumber.ListResponse{
         pipelines: [
           Factories.Pipeline.pipeline(
             id: "running",
@@ -441,11 +435,10 @@ defmodule FrontWeb.Plugs.Development.ActivityMonitor do
             switch_id: ""
           )
         ],
-        response_status:
-          InternalApi.Plumber.ResponseStatus.new(
-            code: InternalApi.Plumber.ResponseStatus.ResponseCode.value(:OK)
-          )
-      )
+        response_status: %InternalApi.Plumber.ResponseStatus{
+          code: InternalApi.Plumber.ResponseStatus.ResponseCode.value(:OK)
+        }
+      }
     end)
   end
 end

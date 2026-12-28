@@ -144,14 +144,12 @@ defmodule Front.Models.PipelineTest do
 
   describe ".list" do
     test "when response is BAD => returns []" do
-      response =
-        InternalApi.Plumber.ListResponse.new(
-          response_status:
-            InternalApi.Plumber.ResponseStatus.new(
-              code: InternalApi.Plumber.ResponseStatus.ResponseCode.value(:BAD_PARAM)
-            ),
-          pipelines: []
-        )
+      response = %InternalApi.Plumber.ListResponse{
+        response_status: %InternalApi.Plumber.ResponseStatus{
+          code: InternalApi.Plumber.ResponseStatus.ResponseCode.value(:BAD_PARAM)
+        },
+        pipelines: []
+      }
 
       GrpcMock.stub(PipelineMock, :list, response)
 

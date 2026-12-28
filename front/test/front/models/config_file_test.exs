@@ -4,19 +4,18 @@ defmodule Front.Models.ConfigFileTest do
 
   describe ".construct_list" do
     test "it constructs a list of files from raw data" do
-      data =
-        InternalApi.Secrethub.Secret.Data.new(
-          files: [
-            InternalApi.Secrethub.Secret.File.new(
-              path: "/var/",
-              content: "123"
-            ),
-            InternalApi.Secrethub.Secret.File.new(
-              path: "/tmp",
-              content: "456"
-            )
-          ]
-        )
+      data = %InternalApi.Secrethub.Secret.Data{
+        files: [
+          %InternalApi.Secrethub.Secret.File{
+            path: "/var/",
+            content: "123"
+          },
+          %InternalApi.Secrethub.Secret.File{
+            path: "/tmp",
+            content: "456"
+          }
+        ]
+      }
 
       files = ConfigFile.construct_list(data)
 

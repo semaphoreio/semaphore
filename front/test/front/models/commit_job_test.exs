@@ -146,18 +146,18 @@ defmodule Front.Models.CommitJobTest do
         target_branch: "master",
         commit_message: "Update Semaphore configuration",
         changes: [
-          Change.new(
+          %Change{
             action: Change.Action.value(:ADD_FILE),
-            file: File.new(path: ".semaphore/deploy.yaml", content: "first line\nsecond line")
-          ),
-          Change.new(
+            file: %File{path: ".semaphore/deploy.yaml", content: "first line\nsecond line"}
+          },
+          %Change{
             action: Change.Action.value(:MODIFY_FILE),
-            file: File.new(path: ".semaphore/semaphore.yaml", content: "first line\nsecond line")
-          ),
-          Change.new(
+            file: %File{path: ".semaphore/semaphore.yaml", content: "first line\nsecond line"}
+          },
+          %Change{
             action: Change.Action.value(:DELETE_FILE),
-            file: File.new(path: ".semaphore/staging.yaml", content: "")
-          )
+            file: %File{path: ".semaphore/staging.yaml", content: ""}
+          }
         ]
       }
 

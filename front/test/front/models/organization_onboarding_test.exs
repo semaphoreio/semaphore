@@ -16,17 +16,19 @@ defmodule Front.Models.OrganizationOnboardingTest do
     test_pid = self()
 
     GrpcMock.stub(OrganizationMock, :is_valid, fn _req, _ ->
-      IsValidResponse.new(is_valid: true)
+      %IsValidResponse{is_valid: true}
     end)
 
     GrpcMock.stub(OrganizationMock, :create, fn req, _ ->
       send(test_pid, {:create, req})
 
-      CreateResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        organization:
-          Organization.new(org_id: Ecto.UUID.generate(), org_username: req.organization_username)
-      )
+      %CreateResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        organization: %Organization{
+          org_id: Ecto.UUID.generate(),
+          org_username: req.organization_username
+        }
+      }
     end)
 
     :ok
@@ -43,7 +45,7 @@ defmodule Front.Models.OrganizationOnboardingTest do
 
   describe "create_organization/1" do
     test "sends reserve: true when checking billing before creating" do
-      stub_billing(CanSetupOrganizationResponse.new(allowed: true, errors: []))
+      stub_billing(%CanSetupOrganizationResponse{allowed: true, errors: []})
 
       assert {:ok, model} =
                %{"url" => "new-org", "user_id" => @user_id}
@@ -58,7 +60,7 @@ defmodule Front.Models.OrganizationOnboardingTest do
     end
 
     test "does not create the organization when billing refuses" do
-      stub_billing(CanSetupOrganizationResponse.new(allowed: false, errors: ["limit reached"]))
+      stub_billing(%CanSetupOrganizationResponse{allowed: false, errors: ["limit reached"]})
 
       assert {:error, "limit reached"} =
                %{"url" => "new-org", "user_id" => @user_id}
@@ -72,7 +74,7 @@ defmodule Front.Models.OrganizationOnboardingTest do
 
   describe "FrontWeb.BillingView.can_create_organization?/1" do
     test "does not set reserve" do
-      stub_billing(CanSetupOrganizationResponse.new(allowed: true, errors: []))
+      stub_billing(%CanSetupOrganizationResponse{allowed: true, errors: []})
 
       conn = %Plug.Conn{assigns: %{user_id: @user_id}}
       assert FrontWeb.BillingView.can_create_organization?(conn)

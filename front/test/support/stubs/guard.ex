@@ -21,10 +21,10 @@ defmodule Support.Stubs.Guard do
     end
 
     def reset_password(%{requester_id: _, user_id: _}, _) do
-      InternalApi.Guard.ResetPasswordResponse.new(
+      %InternalApi.Guard.ResetPasswordResponse{
         password: :crypto.strong_rand_bytes(20) |> Base.url_encode64() |> binary_part(0, 20),
         msg: "Password reset"
-      )
+      }
     end
 
     def create_member(%{org_id: _, inviter_id: _, email: _, name: "fail"}, _) do
@@ -34,67 +34,65 @@ defmodule Support.Stubs.Guard do
     end
 
     def create_member(%{org_id: _, inviter_id: _, email: _, name: "existing"}, _) do
-      InternalApi.Guard.CreateMemberResponse.new(
+      %InternalApi.Guard.CreateMemberResponse{
         password: "",
         msg: "User is already a member"
-      )
+      }
     end
 
     def create_member(%{org_id: _, inviter_id: _, email: _, name: _}, _) do
-      InternalApi.Guard.CreateMemberResponse.new(
+      %InternalApi.Guard.CreateMemberResponse{
         password: :crypto.strong_rand_bytes(20) |> Base.url_encode64() |> binary_part(0, 20),
         msg: "User added to the organization"
-      )
+      }
     end
 
     def invite_collaborators(%{inviter_id: _, org_id: _, invitees: invitees}, _) do
-      InternalApi.Guard.InviteCollaboratorsResponse.new(invitees: invitees)
+      %InternalApi.Guard.InviteCollaboratorsResponse{invitees: invitees}
     end
 
     def invitations(_, _) do
       invitations = [
-        InternalApi.Guard.Invitation.new(
+        %InternalApi.Guard.Invitation{
           id: Support.Stubs.UUID.gen(),
           invited_at: Support.Stubs.Time.now(),
           display_name: "Frank",
           avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4"
-        )
+        }
       ]
 
-      InternalApi.Guard.InvitationsResponse.new(invitations: invitations)
+      %InternalApi.Guard.InvitationsResponse{invitations: invitations}
     end
 
     def repository_collaborators(_, _) do
       collaborators = [
-        InternalApi.Guard.RepositoryCollaborator.new(
+        %InternalApi.Guard.RepositoryCollaborator{
           display_name: "radwo",
           avatar_url: "https://avatars.githubusercontent.com/u/0?v=4",
-          repository_provider:
-            InternalApi.User.RepositoryProvider.new(
-              login: "radwo",
-              uid: "184065",
-              type: InternalApi.User.RepositoryProvider.Type.value(:GITHUB)
-            )
-        ),
-        InternalApi.Guard.RepositoryCollaborator.new(
+          repository_provider: %InternalApi.User.RepositoryProvider{
+            login: "radwo",
+            uid: "184065",
+            type: InternalApi.User.RepositoryProvider.Type.value(:GITHUB)
+          }
+        },
+        %InternalApi.Guard.RepositoryCollaborator{
           display_name: "radwo",
           avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
-          repository_provider:
-            InternalApi.User.RepositoryProvider.new(
-              login: "radwo",
-              uid: "{babc48bc-fc2c-46f8-aae0-34c5ec255ffb}",
-              type: InternalApi.User.RepositoryProvider.Type.value(:BITBUCKET)
-            )
-        )
+          repository_provider: %InternalApi.User.RepositoryProvider{
+            login: "radwo",
+            uid: "{babc48bc-fc2c-46f8-aae0-34c5ec255ffb}",
+            type: InternalApi.User.RepositoryProvider.Type.value(:BITBUCKET)
+          }
+        }
       ]
 
-      InternalApi.Guard.RepositoryCollaboratorsResponse.new(collaborators: collaborators)
+      %InternalApi.Guard.RepositoryCollaboratorsResponse{collaborators: collaborators}
     end
 
     def refresh(_, _) do
-      InternalApi.Guard.RefreshResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
-      )
+      %InternalApi.Guard.RefreshResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
+      }
     end
 
     def change_email(req, _) do
@@ -106,10 +104,10 @@ defmodule Support.Stubs.Guard do
             message: "Failed to change email"
 
         _ ->
-          InternalApi.Guard.ChangeEmailResponse.new(
+          %InternalApi.Guard.ChangeEmailResponse{
             email: req.email,
             msg: "Updated email"
-          )
+          }
       end
     end
   end

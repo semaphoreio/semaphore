@@ -10,11 +10,10 @@ defmodule Front.ActivityMonitor.Repo.Test do
   end
 
   test "describe_organization() returns valid org details" do
-    organization_describe_response =
-      InternalApi.Organization.DescribeResponse.new(
-        status: Support.Factories.status_ok(),
-        organization: Support.Factories.organization()
-      )
+    organization_describe_response = %InternalApi.Organization.DescribeResponse{
+      status: Support.Factories.status_ok(),
+      organization: Support.Factories.organization()
+    }
 
     GrpcMock.stub(OrganizationMock, :describe, organization_describe_response)
 
@@ -32,12 +31,11 @@ defmodule Front.ActivityMonitor.Repo.Test do
   end
 
   test "list_active_debugs() returns active debug sessions data" do
-    debugs_list_resp =
-      InternalApi.ServerFarm.Job.ListDebugSessionsResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        debug_sessions: [Support.Factories.debug_session(), Support.Factories.debug_session()],
-        next_page_token: ""
-      )
+    debugs_list_resp = %InternalApi.ServerFarm.Job.ListDebugSessionsResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      debug_sessions: [Support.Factories.debug_session(), Support.Factories.debug_session()],
+      next_page_token: ""
+    }
 
     GrpcMock.stub(InternalJobMock, :list_debug_sessions, debugs_list_resp)
 
@@ -52,20 +50,18 @@ defmodule Front.ActivityMonitor.Repo.Test do
     GrpcMock.stub(InternalJobMock, :list_debug_sessions, fn req, _stream ->
       case req.page_token do
         "" ->
-          InternalApi.ServerFarm.Job.ListDebugSessionsResponse.new(
-            status:
-              InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+          %InternalApi.ServerFarm.Job.ListDebugSessionsResponse{
+            status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
             debug_sessions: [Support.Factories.debug_session()],
             next_page_token: "page_2"
-          )
+          }
 
         "page_2" ->
-          InternalApi.ServerFarm.Job.ListDebugSessionsResponse.new(
-            status:
-              InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+          %InternalApi.ServerFarm.Job.ListDebugSessionsResponse{
+            status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
             debug_sessions: [Support.Factories.debug_session()],
             next_page_token: ""
-          )
+          }
       end
     end)
 
@@ -74,17 +70,16 @@ defmodule Front.ActivityMonitor.Repo.Test do
   end
 
   test "list_authors_of() returns users that are requesters or promoters of given pipelines" do
-    user_describe_many_response =
-      InternalApi.User.DescribeManyResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        users: [
-          InternalApi.User.User.new(
-            id: "9865c64d-783a-46e1-b659-2194b1d69494",
-            name: "octocat",
-            avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4"
-          )
-        ]
-      )
+    user_describe_many_response = %InternalApi.User.DescribeManyResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      users: [
+        %InternalApi.User.User{
+          id: "9865c64d-783a-46e1-b659-2194b1d69494",
+          name: "octocat",
+          avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4"
+        }
+      ]
+    }
 
     GrpcMock.stub(UserMock, :describe_many, user_describe_many_response)
 
@@ -131,12 +126,11 @@ defmodule Front.ActivityMonitor.Repo.Test do
   end
 
   test "list_active_jobs() returns valid jobs when the response from Zebra is valid" do
-    job_list_resp =
-      InternalApi.ServerFarm.Job.ListResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        jobs: [Support.Factories.job(), Support.Factories.job()],
-        next_page_token: ""
-      )
+    job_list_resp = %InternalApi.ServerFarm.Job.ListResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      jobs: [Support.Factories.job(), Support.Factories.job()],
+      next_page_token: ""
+    }
 
     GrpcMock.stub(InternalJobMock, :list, job_list_resp)
 
@@ -148,20 +142,18 @@ defmodule Front.ActivityMonitor.Repo.Test do
     GrpcMock.stub(InternalJobMock, :list, fn req, _stream ->
       case req.page_token do
         "" ->
-          InternalApi.ServerFarm.Job.ListResponse.new(
-            status:
-              InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+          %InternalApi.ServerFarm.Job.ListResponse{
+            status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
             jobs: [Support.Factories.job()],
             next_page_token: "page_2"
-          )
+          }
 
         "page_2" ->
-          InternalApi.ServerFarm.Job.ListResponse.new(
-            status:
-              InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+          %InternalApi.ServerFarm.Job.ListResponse{
+            status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
             jobs: [Support.Factories.job()],
             next_page_token: ""
-          )
+          }
       end
     end)
 
@@ -177,11 +169,11 @@ defmodule Front.ActivityMonitor.Repo.Test do
           "page_" <> n -> String.to_integer(n)
         end
 
-      InternalApi.ServerFarm.Job.ListResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+      %InternalApi.ServerFarm.Job.ListResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
         jobs: [Support.Factories.job()],
         next_page_token: "page_#{page_number + 1}"
-      )
+      }
     end)
 
     assert {:ok, jobs} = Repo.list_active_jobs(%{}, "org_1", ["ppl_1"])
@@ -189,18 +181,16 @@ defmodule Front.ActivityMonitor.Repo.Test do
   end
 
   test "stop_job() returns response from the server" do
-    job_stop_resp =
-      InternalApi.ServerFarm.Job.StopResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
-      )
+    job_stop_resp = %InternalApi.ServerFarm.Job.StopResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
+    }
 
     GrpcMock.stub(InternalJobMock, :stop, job_stop_resp)
 
-    request =
-      InternalApi.ServerFarm.Job.StopRequest.new(
-        job_id: "job_id 1",
-        requester_id: "user_id_1"
-      )
+    request = %InternalApi.ServerFarm.Job.StopRequest{
+      job_id: "job_id 1",
+      requester_id: "user_id_1"
+    }
 
     assert {:ok, %{status: %{code: 0, message: ""}}} = Repo.stop_job(request)
   end
@@ -248,11 +238,10 @@ defmodule Front.ActivityMonitor.Repo.Test do
   test "when ListActivity returns an empty set Repo returns empty Data struct" do
     # Organization
 
-    organization_describe_response =
-      InternalApi.Organization.DescribeResponse.new(
-        status: Support.Factories.status_ok(),
-        organization: Support.Factories.organization()
-      )
+    organization_describe_response = %InternalApi.Organization.DescribeResponse{
+      status: Support.Factories.status_ok(),
+      organization: Support.Factories.organization()
+    }
 
     GrpcMock.stub(OrganizationMock, :describe, organization_describe_response)
 
@@ -263,21 +252,20 @@ defmodule Front.ActivityMonitor.Repo.Test do
       Support.Factories.listed_project(name: "hello-world", id: "123")
     ]
 
-    project_list_response =
-      InternalApi.Projecthub.ListResponse.new(
-        metadata: Support.Factories.response_meta(),
-        projects: projects,
-        pagination: InternalApi.Projecthub.PaginationResponse.new(total_pages: 3)
-      )
+    project_list_response = %InternalApi.Projecthub.ListResponse{
+      metadata: Support.Factories.response_meta(),
+      projects: projects,
+      pagination: %InternalApi.Projecthub.PaginationResponse{total_pages: 3}
+    }
 
     GrpcMock.stub(ProjecthubMock, :list, project_list_response)
 
     GrpcMock.stub(
       RBACMock,
       :list_accessible_projects,
-      InternalApi.RBAC.ListAccessibleProjectsResponse.new(
+      %InternalApi.RBAC.ListAccessibleProjectsResponse{
         project_ids: [Support.Factories.listed_project().metadata.id]
-      )
+      }
     )
 
     # Pipelines
@@ -287,23 +275,21 @@ defmodule Front.ActivityMonitor.Repo.Test do
       |> Util.Proto.deep_new!(InternalApi.Plumber.ListActivityResponse)
     end)
 
-    debugs_list_resp =
-      InternalApi.ServerFarm.Job.ListDebugSessionsResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        debug_sessions: [],
-        next_page_token: ""
-      )
+    debugs_list_resp = %InternalApi.ServerFarm.Job.ListDebugSessionsResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      debug_sessions: [],
+      next_page_token: ""
+    }
 
     GrpcMock.stub(InternalJobMock, :list_debug_sessions, debugs_list_resp)
 
     # Jobs
 
-    job_list_resp =
-      InternalApi.ServerFarm.Job.ListResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        jobs: [],
-        next_page_token: ""
-      )
+    job_list_resp = %InternalApi.ServerFarm.Job.ListResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      jobs: [],
+      next_page_token: ""
+    }
 
     GrpcMock.stub(InternalJobMock, :list, job_list_resp)
 
@@ -324,11 +310,11 @@ defmodule Front.ActivityMonitor.Repo.Test do
     GrpcMock.stub(
       InternalJobMock,
       :list,
-      InternalApi.ServerFarm.Job.ListResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+      %InternalApi.ServerFarm.Job.ListResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
         jobs: [],
         next_page_token: ""
-      )
+      }
     )
   end
 

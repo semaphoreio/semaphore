@@ -84,7 +84,7 @@ defmodule Front.AuthTest do
       GrpcMock.stub(RBACMock, :refresh_collaborators, fn req, _stream ->
         assert req.org_id == "123"
 
-        InternalApi.RBAC.RefreshCollaboratorsResponse.new()
+        %InternalApi.RBAC.RefreshCollaboratorsResponse{}
       end)
 
       assert Front.Auth.refresh_people("123") == {:ok, true}

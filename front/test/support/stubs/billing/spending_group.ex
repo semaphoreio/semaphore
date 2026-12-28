@@ -12,33 +12,33 @@ defmodule Support.Stubs.Billing.SpendingGroup do
         {"dedicated-cache", "Dedicated cache", "500 GB, 10 GB/s", "$300.00", 1, "$300.00"}
       ]
       |> Enum.map(fn {name, display_name, description, unit_price, units, total_price} ->
-        SpendingItem.new(
+        %SpendingItem{
           name: name,
           display_name: display_name,
           display_description: description,
           unit_price: unit_price,
           units: units,
           total_price: total_price
-        )
+        }
       end)
 
     items = Keyword.get(opts, :items, default_items)
 
-    SpendingGroup.new(
+    %SpendingGroup{
       type: SpendingType.value(:SPENDING_TYPE_ADDON),
       items: items,
       total_price: calculate_total(items),
       trends: [
-        SpendingTrend.new(
+        %SpendingTrend{
           name: "01-01-2022",
           price: "$ 300.00"
-        ),
-        SpendingTrend.new(
+        },
+        %SpendingTrend{
           name: "01-02-2022",
           price: "$ 250.00"
-        )
+        }
       ]
-    )
+    }
   end
 
   def machine_time(opts \\ []) do
@@ -61,33 +61,33 @@ defmodule Support.Stubs.Billing.SpendingGroup do
         {"s1-standard-x", "Paid", "", "$ 0.0075", 6_341, "$ 47.56"}
       ]
       |> Enum.map(fn {name, display_name, description, unit_price, units, total_price} ->
-        SpendingItem.new(
+        %SpendingItem{
           name: name,
           display_name: display_name,
           display_description: description,
           unit_price: unit_price,
           units: units,
           total_price: total_price
-        )
+        }
       end)
 
     items = Keyword.get(opts, :items, default_items)
 
-    SpendingGroup.new(
+    %SpendingGroup{
       type: SpendingType.value(:SPENDING_TYPE_MACHINE_TIME),
       items: items,
       total_price: calculate_total(items),
       trends: [
-        SpendingTrend.new(
+        %SpendingTrend{
           name: "01-01-2022",
           price: "$ 1267.66"
-        ),
-        SpendingTrend.new(
+        },
+        %SpendingTrend{
           name: "01-02-2022",
           price: "$ 1468.66"
-        )
+        }
       ]
-    )
+    }
   end
 
   def machine_capacity(opts \\ []) do
@@ -104,23 +104,23 @@ defmodule Support.Stubs.Billing.SpendingGroup do
         {"s1-standard-x", "s1-standard-x", "SELF-HOSTED", "$ 0.00", 12_341, "$ 0.00"}
       ]
       |> Enum.map(fn {name, display_name, description, unit_price, units, total_price} ->
-        SpendingItem.new(
+        %SpendingItem{
           name: name,
           display_name: display_name,
           display_description: description,
           unit_price: unit_price,
           units: units,
           total_price: total_price
-        )
+        }
       end)
 
     items = Keyword.get(opts, :items, default_items)
 
-    SpendingGroup.new(
+    %SpendingGroup{
       type: SpendingType.value(:SPENDING_TYPE_MACHINE_CAPACITY),
       items: items,
       total_price: calculate_total(items)
-    )
+    }
   end
 
   def seats(opts \\ []) do
@@ -130,23 +130,23 @@ defmodule Support.Stubs.Billing.SpendingGroup do
         {"Paid", "", "$ 5.00", 23, "$ 115.00"}
       ]
       |> Enum.map(fn {name, description, unit_price, units, total_price} ->
-        SpendingItem.new(
+        %SpendingItem{
           name: "seats",
           display_name: name,
           display_description: description,
           unit_price: unit_price,
           units: units,
           total_price: total_price
-        )
+        }
       end)
 
     items = Keyword.get(opts, :items, default_items)
 
-    SpendingGroup.new(
+    %SpendingGroup{
       type: SpendingType.value(:SPENDING_TYPE_SEAT),
       items: items,
       total_price: calculate_total(items)
-    )
+    }
   end
 
   def storage(opts \\ []) do
@@ -161,33 +161,33 @@ defmodule Support.Stubs.Billing.SpendingGroup do
         {"cache-egress", "Cache Egress", "", "$0.005", 745, "$3.50"}
       ]
       |> Enum.map(fn {name, display_name, description, unit_price, units, total_price} ->
-        SpendingItem.new(
+        %SpendingItem{
           name: name,
           display_name: display_name,
           display_description: description,
           unit_price: unit_price,
           units: units,
           total_price: total_price
-        )
+        }
       end)
 
     items = Keyword.get(opts, :items, default_items)
 
-    SpendingGroup.new(
+    %SpendingGroup{
       type: SpendingType.value(:SPENDING_TYPE_STORAGE),
       items: items,
       total_price: calculate_total(items),
       trends: [
-        SpendingTrend.new(
+        %SpendingTrend{
           name: "01-01-2022",
           price: "$ 22.66"
-        ),
-        SpendingTrend.new(
+        },
+        %SpendingTrend{
           name: "01-02-2022",
           price: "$ 25.66"
-        )
+        }
       ]
-    )
+    }
   end
 
   def item(opts) do
@@ -209,7 +209,7 @@ defmodule Support.Stubs.Billing.SpendingGroup do
       ]
       |> Keyword.merge(params)
 
-    SpendingItem.new(params)
+    struct(SpendingItem, params)
   end
 
   @spec calculate_total([SpendingItem.t()]) :: String.t()

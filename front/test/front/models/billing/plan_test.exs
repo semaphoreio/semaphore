@@ -67,11 +67,11 @@ defmodule Front.Models.Billing.PlanTest do
     defaults = [
       name: "Plan Name",
       details: [
-        GrpcPlanSummary.Detail.new(
+        %GrpcPlanSummary.Detail{
           display_name: "Display Name",
           display_description: "Display Description",
           display_value: "Display Value"
-        )
+        }
       ],
       subscription_ends_on: %{seconds: ~U[2020-01-01 00:00:00Z] |> DateTime.to_unix()},
       subscription_starts_on: %{seconds: ~U[2020-01-01 00:00:00Z] |> DateTime.to_unix()}
@@ -79,6 +79,6 @@ defmodule Front.Models.Billing.PlanTest do
 
     defaults
     |> Keyword.merge(params)
-    |> GrpcPlanSummary.new()
+    |> then(&struct(GrpcPlanSummary, &1))
   end
 end

@@ -1,3 +1,4 @@
+# credo:disable-for-this-file Credo.Check.Design.DuplicatedCode
 defmodule FrontWeb.JobControllerTest do
   use FrontWeb.ConnCase
 
@@ -28,24 +29,23 @@ defmodule FrontWeb.JobControllerTest do
       task = DB.find(:tasks, job.task_id)
       task_job = job |> DB.extract(:api_model)
 
-      DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        job:
-          Job.new(
-            id: task_job.id,
-            project_id: task.project_id,
-            branch_id: task.branch_id,
-            hook_id: task.api_model.hook_id,
-            ppl_id: task.api_model.ppl_id,
-            timeline: Job.Timeline.new(),
-            state: Job.State.value(:STARTED),
-            machine_type: "e1-standard-2",
-            self_hosted: false,
-            name: task_job.name,
-            index: task_job.index,
-            is_debug_job: task_job.id == debug_job.id
-          )
-      )
+      %DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        job: %Job{
+          id: task_job.id,
+          project_id: task.project_id,
+          branch_id: task.branch_id,
+          hook_id: task.api_model.hook_id,
+          ppl_id: task.api_model.ppl_id,
+          timeline: %Job.Timeline{},
+          state: Job.State.value(:STARTED),
+          machine_type: "e1-standard-2",
+          self_hosted: false,
+          name: task_job.name,
+          index: task_job.index,
+          is_debug_job: task_job.id == debug_job.id
+        }
+      }
     end)
 
     {:ok,
@@ -75,29 +75,26 @@ defmodule FrontWeb.JobControllerTest do
         task = DB.find(:tasks, found.task_id)
         task_job = found |> DB.extract(:api_model)
 
-        DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          job:
-            Job.new(
-              id: task_job.id,
-              project_id: task.project_id,
-              branch_id: task.branch_id,
-              hook_id: task.api_model.hook_id,
-              ppl_id: task.api_model.ppl_id,
-              timeline:
-                Job.Timeline.new(
-                  started_at: Google.Protobuf.Timestamp.new(seconds: started_at),
-                  finished_at: Google.Protobuf.Timestamp.new(seconds: started_at + 19)
-                ),
-              state: Job.State.value(:FINISHED),
-              machine_type: "e1-standard-2",
-              self_hosted: false,
-              name: task_job.name,
-              index: task_job.index,
-              is_debug_job: false
-            )
-        )
+        %DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          job: %Job{
+            id: task_job.id,
+            project_id: task.project_id,
+            branch_id: task.branch_id,
+            hook_id: task.api_model.hook_id,
+            ppl_id: task.api_model.ppl_id,
+            timeline: %Job.Timeline{
+              started_at: %Google.Protobuf.Timestamp{seconds: started_at},
+              finished_at: %Google.Protobuf.Timestamp{seconds: started_at + 19}
+            },
+            state: Job.State.value(:FINISHED),
+            machine_type: "e1-standard-2",
+            self_hosted: false,
+            name: task_job.name,
+            index: task_job.index,
+            is_debug_job: false
+          }
+        }
       end)
 
       html = conn |> get(job_path(conn, :show, job.id)) |> html_response(200)
@@ -114,26 +111,23 @@ defmodule FrontWeb.JobControllerTest do
         task = DB.find(:tasks, found.task_id)
         task_job = found |> DB.extract(:api_model)
 
-        DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          job:
-            Job.new(
-              id: task_job.id,
-              project_id: task.project_id,
-              branch_id: task.branch_id,
-              hook_id: task.api_model.hook_id,
-              ppl_id: task.api_model.ppl_id,
-              timeline:
-                Job.Timeline.new(created_at: Google.Protobuf.Timestamp.new(seconds: created_at)),
-              state: Job.State.value(:PENDING),
-              machine_type: "e1-standard-2",
-              self_hosted: false,
-              name: task_job.name,
-              index: task_job.index,
-              is_debug_job: false
-            )
-        )
+        %DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          job: %Job{
+            id: task_job.id,
+            project_id: task.project_id,
+            branch_id: task.branch_id,
+            hook_id: task.api_model.hook_id,
+            ppl_id: task.api_model.ppl_id,
+            timeline: %Job.Timeline{created_at: %Google.Protobuf.Timestamp{seconds: created_at}},
+            state: Job.State.value(:PENDING),
+            machine_type: "e1-standard-2",
+            self_hosted: false,
+            name: task_job.name,
+            index: task_job.index,
+            is_debug_job: false
+          }
+        }
       end)
 
       html = conn |> get(job_path(conn, :show, job.id)) |> html_response(200)
@@ -162,26 +156,24 @@ defmodule FrontWeb.JobControllerTest do
         task = DB.find(:tasks, job.task_id)
         task_job = job |> DB.extract(:api_model)
 
-        DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          job:
-            Job.new(
-              id: task_job.id,
-              project_id: task.project_id,
-              branch_id: task.branch_id,
-              hook_id: task.api_model.hook_id,
-              ppl_id: task.api_model.ppl_id,
-              timeline: Job.Timeline.new(),
-              state: Job.State.value(:FINISHED),
-              result: Job.Result.value(:PASSED),
-              machine_type: "e1-standard-2",
-              self_hosted: false,
-              name: task_job.name,
-              index: task_job.index,
-              original_job_id: original_job_id
-            )
-        )
+        %DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          job: %Job{
+            id: task_job.id,
+            project_id: task.project_id,
+            branch_id: task.branch_id,
+            hook_id: task.api_model.hook_id,
+            ppl_id: task.api_model.ppl_id,
+            timeline: %Job.Timeline{},
+            state: Job.State.value(:FINISHED),
+            result: Job.Result.value(:PASSED),
+            machine_type: "e1-standard-2",
+            self_hosted: false,
+            name: task_job.name,
+            index: task_job.index,
+            original_job_id: original_job_id
+          }
+        }
       end)
 
       conn = get(conn, job_path(conn, :show, job.id))
@@ -198,28 +190,26 @@ defmodule FrontWeb.JobControllerTest do
         job = DB.find(:jobs, req.job_id)
         task = DB.find(:tasks, job.task_id)
         task_job = job |> DB.extract(:api_model)
-        ts = Google.Protobuf.Timestamp.new(seconds: 1_739_285_890)
+        ts = %Google.Protobuf.Timestamp{seconds: 1_739_285_890}
 
-        DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          job:
-            Job.new(
-              id: task_job.id,
-              project_id: task.project_id,
-              branch_id: task.branch_id,
-              hook_id: task.api_model.hook_id,
-              ppl_id: task.api_model.ppl_id,
-              timeline: Job.Timeline.new(created_at: ts, started_at: ts, finished_at: ts),
-              state: Job.State.value(:FINISHED),
-              result: Job.Result.value(:PASSED),
-              machine_type: "e1-standard-2",
-              self_hosted: false,
-              name: task_job.name,
-              index: task_job.index,
-              original_job_id: original_job_id
-            )
-        )
+        %DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          job: %Job{
+            id: task_job.id,
+            project_id: task.project_id,
+            branch_id: task.branch_id,
+            hook_id: task.api_model.hook_id,
+            ppl_id: task.api_model.ppl_id,
+            timeline: %Job.Timeline{created_at: ts, started_at: ts, finished_at: ts},
+            state: Job.State.value(:FINISHED),
+            result: Job.Result.value(:PASSED),
+            machine_type: "e1-standard-2",
+            self_hosted: false,
+            name: task_job.name,
+            index: task_job.index,
+            original_job_id: original_job_id
+          }
+        }
       end)
 
       conn = get(conn, job_path(conn, :plain_logs, job.id))
@@ -269,7 +259,7 @@ defmodule FrontWeb.JobControllerTest do
       Support.Stubs.PermissionPatrol.allow_everything(organization.id, denied_user.id)
 
       GrpcMock.stub(InternalJobMock, :can_attach, fn req, _ ->
-        InternalApi.ServerFarm.Job.CanAttachResponse.new(allowed: req.user_id == allowed_user.id)
+        %InternalApi.ServerFarm.Job.CanAttachResponse{allowed: req.user_id == allowed_user.id}
       end)
 
       assert conn |> get(job_path(conn, :status, job.id)) |> html_response(200) =~
@@ -310,27 +300,25 @@ defmodule FrontWeb.JobControllerTest do
         found = DB.find(:jobs, req.job_id)
         task_job = found |> DB.extract(:api_model)
 
-        DescribeResponse.new(
-          status:
-            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-          job:
-            Job.new(
-              id: task_job.id,
-              project_id: task.project_id,
-              branch_id: task.branch_id,
-              hook_id: task.api_model.hook_id,
-              ppl_id: task.api_model.ppl_id,
-              timeline: Job.Timeline.new(),
-              state: Job.State.value(:FINISHED),
-              result: Job.Result.value(:FAILED),
-              failure_reason: "Secret <b>x</b> not found",
-              machine_type: "e1-standard-2",
-              self_hosted: false,
-              name: "<b>y</b>",
-              index: task_job.index,
-              is_debug_job: false
-            )
-        )
+        %DescribeResponse{
+          status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+          job: %Job{
+            id: task_job.id,
+            project_id: task.project_id,
+            branch_id: task.branch_id,
+            hook_id: task.api_model.hook_id,
+            ppl_id: task.api_model.ppl_id,
+            timeline: %Job.Timeline{},
+            state: Job.State.value(:FINISHED),
+            result: Job.Result.value(:FAILED),
+            failure_reason: "Secret <b>x</b> not found",
+            machine_type: "e1-standard-2",
+            self_hosted: false,
+            name: "<b>y</b>",
+            index: task_job.index,
+            is_debug_job: false
+          }
+        }
       end)
 
       %{project: DB.find(:projects, task.project_id)}
@@ -383,7 +371,7 @@ defmodule FrontWeb.JobControllerTest do
 
   defp stub_can_debug(allowed) do
     GrpcMock.stub(InternalJobMock, :can_debug, fn _, _ ->
-      InternalApi.ServerFarm.Job.CanDebugResponse.new(allowed: allowed)
+      %InternalApi.ServerFarm.Job.CanDebugResponse{allowed: allowed}
     end)
   end
 
@@ -393,25 +381,24 @@ defmodule FrontWeb.JobControllerTest do
       task = DB.find(:tasks, found.task_id)
       task_job = found |> DB.extract(:api_model)
 
-      DescribeResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        job:
-          Job.new(
-            id: task_job.id,
-            project_id: task.project_id,
-            branch_id: task.branch_id,
-            hook_id: task.api_model.hook_id,
-            ppl_id: task.api_model.ppl_id,
-            timeline: Job.Timeline.new(),
-            state: Job.State.value(:FINISHED),
-            result: Job.Result.value(:PASSED),
-            machine_type: "e1-standard-2",
-            self_hosted: false,
-            name: task_job.name,
-            index: task_job.index,
-            is_debug_job: false
-          )
-      )
+      %DescribeResponse{
+        status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+        job: %Job{
+          id: task_job.id,
+          project_id: task.project_id,
+          branch_id: task.branch_id,
+          hook_id: task.api_model.hook_id,
+          ppl_id: task.api_model.ppl_id,
+          timeline: %Job.Timeline{},
+          state: Job.State.value(:FINISHED),
+          result: Job.Result.value(:PASSED),
+          machine_type: "e1-standard-2",
+          self_hosted: false,
+          name: task_job.name,
+          index: task_job.index,
+          is_debug_job: false
+        }
+      }
     end)
   end
 end

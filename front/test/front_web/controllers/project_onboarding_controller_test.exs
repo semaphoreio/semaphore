@@ -58,15 +58,13 @@ defmodule FrontWeb.ProjectOnboardingControllerTest do
   describe "POST create" do
     test "provides helpful default error message when project creation fails", %{conn: conn} do
       GrpcMock.stub(ProjecthubMock, :create, fn _, _ ->
-        InternalApi.Projecthub.CreateResponse.new(
-          metadata:
-            InternalApi.Projecthub.ResponseMeta.new(
-              status:
-                InternalApi.Projecthub.ResponseMeta.Status.new(
-                  code: InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION)
-                )
-            )
-        )
+        %InternalApi.Projecthub.CreateResponse{
+          metadata: %InternalApi.Projecthub.ResponseMeta{
+            status: %InternalApi.Projecthub.ResponseMeta.Status{
+              code: InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION)
+            }
+          }
+        }
       end)
 
       conn =
@@ -83,16 +81,14 @@ defmodule FrontWeb.ProjectOnboardingControllerTest do
 
     test "provides helpful error message when project creation fails", %{conn: conn} do
       GrpcMock.stub(ProjecthubMock, :create, fn _, _ ->
-        InternalApi.Projecthub.CreateResponse.new(
-          metadata:
-            InternalApi.Projecthub.ResponseMeta.new(
-              status:
-                InternalApi.Projecthub.ResponseMeta.Status.new(
-                  code: InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION),
-                  message: "Error from projecthub"
-                )
-            )
-        )
+        %InternalApi.Projecthub.CreateResponse{
+          metadata: %InternalApi.Projecthub.ResponseMeta{
+            status: %InternalApi.Projecthub.ResponseMeta.Status{
+              code: InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION),
+              message: "Error from projecthub"
+            }
+          }
+        }
       end)
 
       conn =
@@ -145,10 +141,10 @@ defmodule FrontWeb.ProjectOnboardingControllerTest do
       GrpcMock.stub(
         RepositoryIntegratorMock,
         :refresh_repositories,
-        RefreshRepositoriesResponse.new(
+        %RefreshRepositoriesResponse{
           sync_state: RefreshRepositoriesResponse.SyncState.value(state),
           message: message
-        )
+        }
       )
     end
 
@@ -199,10 +195,10 @@ defmodule FrontWeb.ProjectOnboardingControllerTest do
       GrpcMock.stub(RepositoryIntegratorMock, :refresh_repositories, fn req, _ ->
         send(test_pid, {:refresh_request, req})
 
-        RefreshRepositoriesResponse.new(
+        %RefreshRepositoriesResponse{
           sync_state: RefreshRepositoriesResponse.SyncState.value(:STARTED),
           message: "Refreshing octo/repo from GitHub."
-        )
+        }
       end)
 
       params = %{integration_type: "github_app", repository_slug: "octo/repo"}
@@ -267,10 +263,10 @@ defmodule FrontWeb.ProjectOnboardingControllerTest do
       GrpcMock.stub(RepositoryIntegratorMock, :refresh_repositories, fn req, _ ->
         send(test_pid, {:refresh_request, req})
 
-        RefreshRepositoriesResponse.new(
+        %RefreshRepositoriesResponse{
           sync_state: RefreshRepositoriesResponse.SyncState.value(:STARTED),
           message: "Repository sync started for acme."
-        )
+        }
       end)
 
       params = %{integration_type: "github_app", organization: "acme"}
@@ -406,10 +402,10 @@ defmodule FrontWeb.ProjectOnboardingControllerTest do
       GrpcMock.stub(RepositoryIntegratorMock, :refresh_repositories, fn _req, _ ->
         send(test_pid, :rpc_called)
 
-        RefreshRepositoriesResponse.new(
+        %RefreshRepositoriesResponse{
           sync_state: RefreshRepositoriesResponse.SyncState.value(:FAILED),
           message: "The GitHub App has no access to acme. Grant access on GitHub first."
-        )
+        }
       end)
 
       params = %{integration_type: "github_app", organization: "acme"}

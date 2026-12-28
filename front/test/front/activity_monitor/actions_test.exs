@@ -31,15 +31,13 @@ defmodule Front.ActivityMonitor.Actions.Test do
     response = Factories.Pipeline.terminate_response()
     GrpcMock.stub(PipelineMock, :terminate, response)
 
-    response =
-      InternalApi.Plumber.DescribeResponse.new(
-        pipeline: Support.Factories.pipeline(ppl_id: ppl_id, project_id: project_id),
-        response_status:
-          InternalApi.Plumber.ResponseStatus.new(
-            code: InternalApi.Plumber.ResponseStatus.ResponseCode.value(:OK)
-          ),
-        blocks: []
-      )
+    response = %InternalApi.Plumber.DescribeResponse{
+      pipeline: Support.Factories.pipeline(ppl_id: ppl_id, project_id: project_id),
+      response_status: %InternalApi.Plumber.ResponseStatus{
+        code: InternalApi.Plumber.ResponseStatus.ResponseCode.value(:OK)
+      },
+      blocks: []
+    }
 
     GrpcMock.stub(PipelineMock, :describe, response)
 
@@ -54,18 +52,16 @@ defmodule Front.ActivityMonitor.Actions.Test do
   } do
     Support.Stubs.PermissionPatrol.allow_everything(org_id, user_id)
 
-    job_stop_resp =
-      InternalApi.ServerFarm.Job.StopResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
-      )
+    job_stop_resp = %InternalApi.ServerFarm.Job.StopResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
+    }
 
     GrpcMock.stub(InternalJobMock, :stop, job_stop_resp)
 
-    job_desc_resp =
-      InternalApi.ServerFarm.Job.DescribeResponse.new(
-        job: Support.Factories.job(job_id, project_id),
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK))
-      )
+    job_desc_resp = %InternalApi.ServerFarm.Job.DescribeResponse{
+      job: Support.Factories.job(job_id, project_id),
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)}
+    }
 
     GrpcMock.stub(InternalJobMock, :describe, job_desc_resp)
 

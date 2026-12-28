@@ -30,17 +30,15 @@ defmodule Front.Models.MemberTest do
         "provider" => "github"
       }
 
-      invitee =
-        InternalApi.Guard.Invitee.new(
-          email: "",
-          name: "",
-          provider:
-            InternalApi.User.RepositoryProvider.new(
-              login: "radwo",
-              uid: "184065",
-              type: InternalApi.User.RepositoryProvider.Type.value(:GITHUB)
-            )
-        )
+      invitee = %InternalApi.Guard.Invitee{
+        email: "",
+        name: "",
+        provider: %InternalApi.User.RepositoryProvider{
+          login: "radwo",
+          uid: "184065",
+          type: InternalApi.User.RepositoryProvider.Type.value(:GITHUB)
+        }
+      }
 
       assert Member.invite([invitee_data], org_id, user_id) == {:ok, [invitee]}
     end
@@ -57,17 +55,15 @@ defmodule Front.Models.MemberTest do
         "provider" => "gitlab"
       }
 
-      invitee =
-        InternalApi.Guard.Invitee.new(
-          email: "",
-          name: "",
-          provider:
-            InternalApi.User.RepositoryProvider.new(
-              login: "generic_user",
-              uid: "111111",
-              type: InternalApi.User.RepositoryProvider.Type.value(:GITLAB)
-            )
-        )
+      invitee = %InternalApi.Guard.Invitee{
+        email: "",
+        name: "",
+        provider: %InternalApi.User.RepositoryProvider{
+          login: "generic_user",
+          uid: "111111",
+          type: InternalApi.User.RepositoryProvider.Type.value(:GITLAB)
+        }
+      }
 
       assert Member.invite([invitee_data], org_id, user_id) == {:ok, [invitee]}
     end
@@ -115,10 +111,9 @@ defmodule Front.Models.MemberTest do
 
   describe ".destroy" do
     test "when the response is succesfull => it returns an ok response" do
-      response =
-        InternalApi.Organization.DeleteMemberResponse.new(
-          status: Google.Rpc.Status.new(code: Google.Rpc.Code.value(:OK))
-        )
+      response = %InternalApi.Organization.DeleteMemberResponse{
+        status: %Google.Rpc.Status{code: Google.Rpc.Code.value(:OK)}
+      }
 
       GrpcMock.stub(OrganizationMock, :delete_member, fn req, _stream ->
         assert req.membership_id == "123"
@@ -131,14 +126,12 @@ defmodule Front.Models.MemberTest do
     end
 
     test "when the response is unsuccesfull => it returns an error response" do
-      response =
-        InternalApi.Organization.DeleteMemberResponse.new(
-          status:
-            Google.Rpc.Status.new(
-              code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
-              message: "Oops"
-            )
-        )
+      response = %InternalApi.Organization.DeleteMemberResponse{
+        status: %Google.Rpc.Status{
+          code: Google.Rpc.Code.value(:FAILED_PRECONDITION),
+          message: "Oops"
+        }
+      }
 
       GrpcMock.stub(OrganizationMock, :delete_member, response)
 

@@ -122,11 +122,10 @@ defmodule JobPageWeb.JobControllerTest do
          find: fn _id, _ -> Front.Models.Workflow.find(ids().workflow) end
        ]}
     ]) do
-      public_project =
-        InternalApi.Projecthub.DescribeResponse.new(
-          metadata: Support.Factories.response_meta(),
-          project: Support.Factories.projecthub_api_described_project([], true)
-        )
+      public_project = %InternalApi.Projecthub.DescribeResponse{
+        metadata: Support.Factories.response_meta(),
+        project: Support.Factories.projecthub_api_described_project([], true)
+      }
 
       GrpcMock.stub(ProjecthubMock, :describe, public_project)
 

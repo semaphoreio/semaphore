@@ -10,7 +10,7 @@ defmodule Front.Browser.AccountTest do
     org = Stubs.DB.first(:organizations)
     org_id = Map.get(org, :id)
 
-    resp = InternalApi.RBAC.ListAccessibleOrgsResponse.new(org_ids: [org_id])
+    resp = %InternalApi.RBAC.ListAccessibleOrgsResponse{org_ids: [org_id]}
     GrpcMock.stub(RBACMock, :list_accessible_orgs, resp)
 
     page_url = "http://me.localhost:4001/account/welcome/okta"

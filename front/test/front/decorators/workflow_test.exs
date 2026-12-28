@@ -13,81 +13,76 @@ defmodule Front.Decorators.WorkflowTest do
     project = DB.first(:projects)
 
     GrpcMock.stub(PipelineMock, :list, fn _req, _stream ->
-      InternalApi.Plumber.ListResponse.new(
+      %InternalApi.Plumber.ListResponse{
         pipelines: [],
-        response_status:
-          InternalApi.Plumber.ResponseStatus.new(
-            code: InternalApi.Plumber.ResponseStatus.ResponseCode.value(:OK)
-          )
-      )
+        response_status: %InternalApi.Plumber.ResponseStatus{
+          code: InternalApi.Plumber.ResponseStatus.ResponseCode.value(:OK)
+        }
+      }
     end)
 
-    tag_hook =
-      InternalApi.RepoProxy.Hook.new(
-        hook_id: "af363c47-9b8a-46fc-a1f3-02e17d1bf063",
-        head_commit_sha: "6b962d30e851eeaaa344c08ab5fc1a849d4fa892",
-        commit_message: "Dummy semaphore yml update",
-        repo_host_url: "https://github.com/octocat/vampyri-bot",
-        repo_host_username: "octocat",
-        repo_host_email: "octocat@github.com",
-        repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
-        tag_name: "v0.1",
-        git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG),
-        branch_name: "refs/tags/v0.1",
-        repo_slug: "octocat/vampyri-bot",
-        git_ref: "refs/tags/v0.1",
-        commit_author: "octocat"
-      )
+    tag_hook = %InternalApi.RepoProxy.Hook{
+      hook_id: "af363c47-9b8a-46fc-a1f3-02e17d1bf063",
+      head_commit_sha: "6b962d30e851eeaaa344c08ab5fc1a849d4fa892",
+      commit_message: "Dummy semaphore yml update",
+      repo_host_url: "https://github.com/octocat/vampyri-bot",
+      repo_host_username: "octocat",
+      repo_host_email: "octocat@github.com",
+      repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
+      tag_name: "v0.1",
+      git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:TAG),
+      branch_name: "refs/tags/v0.1",
+      repo_slug: "octocat/vampyri-bot",
+      git_ref: "refs/tags/v0.1",
+      commit_author: "octocat"
+    }
 
-    pr_hook =
-      InternalApi.RepoProxy.Hook.new(
-        hook_id: "4ab71575-2bcb-4fdb-9248-d922d1670719",
-        head_commit_sha: "0b9995d5de71603dc2793d07914f0de16873159c",
-        commit_message: "dummy pr",
-        repo_host_url: "https://github.com/octocat/vampyri-bot",
-        repo_host_username: "octocat",
-        repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
-        pr_name: "dummy pr",
-        pr_number: "8",
-        git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:PR),
-        branch_name: "master",
-        repo_slug: "octocat/vampyri-bot",
-        pr_slug: "octocat/vampyri-bot",
-        pr_sha: "6b962d30e851eeaaa344c08ab5fc1a849d4fa892",
-        git_ref: "refs/semaphoreci/0b9995d5de71603dc2793d07914f0de16873159c",
-        commit_range:
-          "89e7f39e45e803721d9e2eabcb1d1faed74df6e0...6b962d30e851eeaaa344c08ab5fc1a849d4fa892",
-        pr_mergeable: true,
-        pr_branch_name: "ms/branch-with-pr",
-        commit_author: "octocat"
-      )
+    pr_hook = %InternalApi.RepoProxy.Hook{
+      hook_id: "4ab71575-2bcb-4fdb-9248-d922d1670719",
+      head_commit_sha: "0b9995d5de71603dc2793d07914f0de16873159c",
+      commit_message: "dummy pr",
+      repo_host_url: "https://github.com/octocat/vampyri-bot",
+      repo_host_username: "octocat",
+      repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
+      pr_name: "dummy pr",
+      pr_number: "8",
+      git_ref_type: InternalApi.RepoProxy.Hook.Type.value(:PR),
+      branch_name: "master",
+      repo_slug: "octocat/vampyri-bot",
+      pr_slug: "octocat/vampyri-bot",
+      pr_sha: "6b962d30e851eeaaa344c08ab5fc1a849d4fa892",
+      git_ref: "refs/semaphoreci/0b9995d5de71603dc2793d07914f0de16873159c",
+      commit_range:
+        "89e7f39e45e803721d9e2eabcb1d1faed74df6e0...6b962d30e851eeaaa344c08ab5fc1a849d4fa892",
+      pr_mergeable: true,
+      pr_branch_name: "ms/branch-with-pr",
+      commit_author: "octocat"
+    }
 
-    commit_hook =
-      InternalApi.RepoProxy.Hook.new(
-        hook_id: "935d121b-024b-471d-b03a-704851723f81",
-        head_commit_sha: "60695a8784636328f4fce3c1359f962b6943568f",
-        commit_message: "Dummy commit",
-        repo_host_url: "https://github.com/octocat/vampyri-bot",
-        repo_host_username: "octocat",
-        repo_host_email: "octocat@github.com",
-        repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
-        branch_name: "test1",
-        repo_slug: "octocat/vampyri-bot",
-        git_ref: "refs/heads/test1",
-        commit_range:
-          "60695a8784636328f4fce3c1359f962b6943568f^...60695a8784636328f4fce3c1359f962b6943568f",
-        commit_author: "octocat"
-      )
+    commit_hook = %InternalApi.RepoProxy.Hook{
+      hook_id: "935d121b-024b-471d-b03a-704851723f81",
+      head_commit_sha: "60695a8784636328f4fce3c1359f962b6943568f",
+      commit_message: "Dummy commit",
+      repo_host_url: "https://github.com/octocat/vampyri-bot",
+      repo_host_username: "octocat",
+      repo_host_email: "octocat@github.com",
+      repo_host_avatar_url: "https://avatars3.githubusercontent.com/u/0?v=4",
+      branch_name: "test1",
+      repo_slug: "octocat/vampyri-bot",
+      git_ref: "refs/heads/test1",
+      commit_range:
+        "60695a8784636328f4fce3c1359f962b6943568f^...60695a8784636328f4fce3c1359f962b6943568f",
+      commit_author: "octocat"
+    }
 
-    repo_proxy_describe_many_response =
-      InternalApi.RepoProxy.DescribeManyResponse.new(
-        status: InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
-        hooks: [
-          tag_hook,
-          pr_hook,
-          commit_hook
-        ]
-      )
+    repo_proxy_describe_many_response = %InternalApi.RepoProxy.DescribeManyResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      hooks: [
+        tag_hook,
+        pr_hook,
+        commit_hook
+      ]
+    }
 
     FunRegistry.set!(FS.RepoProxyService, :describe_many, repo_proxy_describe_many_response)
 

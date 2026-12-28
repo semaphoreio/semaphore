@@ -15,7 +15,7 @@ defmodule Front.Clients.PipelineTest do
 
   describe ".describe" do
     test "returns DescribeResponse for DescribeRequest" do
-      request = DescribeRequest.new()
+      request = %DescribeRequest{}
       response = Factories.Pipeline.describe_response()
 
       GrpcMock.stub(PipelineMock, :describe, response)
@@ -25,7 +25,7 @@ defmodule Front.Clients.PipelineTest do
 
   describe "describe_many" do
     test "returns DescribeManyResponse for DescribeManyRequest" do
-      request = DescribeManyRequest.new()
+      request = %DescribeManyRequest{}
       response = Factories.Pipeline.describe_many_response()
 
       GrpcMock.stub(PipelineMock, :describe_many, response)
@@ -35,7 +35,7 @@ defmodule Front.Clients.PipelineTest do
 
   describe "describe_topology" do
     test "returns DescribeTopologyResponse for DescribeTopologyRequest" do
-      request = DescribeTopologyRequest.new()
+      request = %DescribeTopologyRequest{}
 
       response = Factories.Pipeline.describe_topology_response()
       GrpcMock.stub(PipelineMock, :describe_topology, response)
@@ -46,7 +46,7 @@ defmodule Front.Clients.PipelineTest do
 
   describe "terminate" do
     test "returns TerminateResponse for TerminateRequest" do
-      request = TerminateRequest.new()
+      request = %TerminateRequest{}
 
       response = Factories.Pipeline.terminate_response()
       GrpcMock.stub(PipelineMock, :terminate, response)
@@ -57,7 +57,7 @@ defmodule Front.Clients.PipelineTest do
 
   describe "partial_rebuild" do
     test "returns PartialRebuildResponse for PartialRebuildRequest" do
-      request = PartialRebuildRequest.new()
+      request = %PartialRebuildRequest{}
 
       response = Factories.Pipeline.partial_rebuild_response()
       GrpcMock.stub(PipelineMock, :partial_rebuild, response)

@@ -60,21 +60,19 @@ defmodule Front.Browser.WorkflowEditor.CommitDialogTest do
   def create_fake_workflow(_branch, commit_sha) do
     alias Support.FakeServices, as: FS
 
-    workflow =
-      InternalApi.PlumberWF.WorkflowDetails.new(
-        wf_id: "9a22a11e-6479-4740-8666-939795c842e9",
-        branch_name: "develop",
-        commit_sha: commit_sha,
-        created_at: Google.Protobuf.Timestamp.new(seconds: 1, nanos: 2)
-      )
+    workflow = %InternalApi.PlumberWF.WorkflowDetails{
+      wf_id: "9a22a11e-6479-4740-8666-939795c842e9",
+      branch_name: "develop",
+      commit_sha: commit_sha,
+      created_at: %Google.Protobuf.Timestamp{seconds: 1, nanos: 2}
+    }
 
-    workflow_list_response =
-      InternalApi.PlumberWF.ListResponse.new(
-        workflows: [workflow],
-        status: Support.Factories.internal_api_status_ok(),
-        page_number: 1,
-        total_pages: 1
-      )
+    workflow_list_response = %InternalApi.PlumberWF.ListResponse{
+      workflows: [workflow],
+      status: Support.Factories.internal_api_status_ok(),
+      page_number: 1,
+      total_pages: 1
+    }
 
     FunRegistry.set!(FS.WorkflowService, :list, workflow_list_response)
   end

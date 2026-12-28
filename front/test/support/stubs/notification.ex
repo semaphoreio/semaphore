@@ -14,83 +14,73 @@ defmodule Support.Stubs.Notification do
   def create(org) do
     alias Semaphore.Notifications.V1alpha.Notification
 
-    meta =
-      Notification.Metadata.new(
-        name: "Notification #1",
-        id: UUID.gen(),
-        create_time: 1_549_885_252,
-        update_time: 1_549_885_252
-      )
+    meta = %Notification.Metadata{
+      name: "Notification #1",
+      id: UUID.gen(),
+      create_time: 1_549_885_252,
+      update_time: 1_549_885_252
+    }
 
-    spec =
-      Notification.Spec.new(
-        rules: [
-          Notification.Spec.Rule.new(
-            name: "First Rule",
-            filter:
-              Notification.Spec.Rule.Filter.new(
-                blocks: [],
-                branches: ["development"],
-                pipelines: [],
-                projects: ["about-some-switches"],
-                results: ["failed"],
-                states: []
-              ),
-            notify:
-              Notification.Spec.Rule.Notify.new(
-                email:
-                  Notification.Spec.Rule.Notify.Email.new(
-                    bcc: [],
-                    cc: [],
-                    content: "",
-                    subject: "",
-                    status: Notification.Spec.Rule.Notify.Status.value(:ACTIVE)
-                  ),
-                slack:
-                  Notification.Spec.Rule.Notify.Slack.new(
-                    channels: ["@octocat"],
-                    endpoint: "https://hooks.slack.com/services/xxxx",
-                    message: "",
-                    status: Notification.Spec.Rule.Notify.Status.value(:ACTIVE)
-                  ),
-                webhook: nil
-              )
-          ),
-          Notification.Spec.Rule.new(
-            filter:
-              Notification.Spec.Rule.Filter.new(
-                blocks: [],
-                branches: ["master"],
-                pipelines: [],
-                projects: ["test-switch", "all-about-switches"],
-                results: ["passed"],
-                states: []
-              ),
-            name: "Second Rule",
-            notify:
-              Notification.Spec.Rule.Notify.new(
-                email:
-                  Notification.Spec.Rule.Notify.Email.new(
-                    bcc: [],
-                    cc: [],
-                    content: "",
-                    subject: "",
-                    status: Notification.Spec.Rule.Notify.Status.value(:ACTIVE)
-                  ),
-                slack:
-                  Notification.Spec.Rule.Notify.Slack.new(
-                    channels: ["@bmarkons"],
-                    endpoint: "https://hooks.slack.com/services/xxxx",
-                    message: "",
-                    status: Notification.Spec.Rule.Notify.Status.value(:ACTIVE)
-                  ),
-                webhook: nil
-              )
-          )
-        ]
-      )
+    spec = %Notification.Spec{
+      rules: [
+        %Notification.Spec.Rule{
+          name: "First Rule",
+          filter: %Notification.Spec.Rule.Filter{
+            blocks: [],
+            branches: ["development"],
+            pipelines: [],
+            projects: ["about-some-switches"],
+            results: ["failed"],
+            states: []
+          },
+          notify: %Notification.Spec.Rule.Notify{
+            email: %Notification.Spec.Rule.Notify.Email{
+              bcc: [],
+              cc: [],
+              content: "",
+              subject: "",
+              status: Notification.Spec.Rule.Notify.Status.value(:ACTIVE)
+            },
+            slack: %Notification.Spec.Rule.Notify.Slack{
+              channels: ["@octocat"],
+              endpoint: "https://hooks.slack.com/services/xxxx",
+              message: "",
+              status: Notification.Spec.Rule.Notify.Status.value(:ACTIVE)
+            },
+            webhook: nil
+          }
+        },
+        %Notification.Spec.Rule{
+          filter: %Notification.Spec.Rule.Filter{
+            blocks: [],
+            branches: ["master"],
+            pipelines: [],
+            projects: ["test-switch", "all-about-switches"],
+            results: ["passed"],
+            states: []
+          },
+          name: "Second Rule",
+          notify: %Notification.Spec.Rule.Notify{
+            email: %Notification.Spec.Rule.Notify.Email{
+              bcc: [],
+              cc: [],
+              content: "",
+              subject: "",
+              status: Notification.Spec.Rule.Notify.Status.value(:ACTIVE)
+            },
+            slack: %Notification.Spec.Rule.Notify.Slack{
+              channels: ["@bmarkons"],
+              endpoint: "https://hooks.slack.com/services/xxxx",
+              message: "",
+              status: Notification.Spec.Rule.Notify.Status.value(:ACTIVE)
+            },
+            webhook: nil
+          }
+        }
+      ]
+    }
 
-    api_model = Notification.new(metadata: meta, spec: spec)
+    api_model = %Notification{metadata: meta, spec: spec}
 
     DB.insert(:notifications, %{
       id: meta.id,
@@ -114,10 +104,10 @@ defmodule Support.Stubs.Notification do
 
       notifications = org_notifications(org_id) |> DB.extract(:api_model)
 
-      Semaphore.Notifications.V1alpha.ListNotificationsResponse.new(
+      %Semaphore.Notifications.V1alpha.ListNotificationsResponse{
         notifications: notifications,
         next_page_token: ""
-      )
+      }
     end
 
     def get_notification(req, call) do
@@ -185,7 +175,7 @@ defmodule Support.Stubs.Notification do
         {:ok, notification} ->
           DB.delete(:notifications, notification.id)
 
-          Semaphore.Notifications.V1alpha.Empty.new()
+          %Semaphore.Notifications.V1alpha.Empty{}
 
         {:error, message} ->
           raise GRPC.RPCError, status: 5, message: message

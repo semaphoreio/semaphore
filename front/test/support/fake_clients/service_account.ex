@@ -292,6 +292,6 @@ defmodule Support.FakeClients.ServiceAccount do
 
   defp now_proto_timestamp do
     seconds = DateTime.utc_now() |> DateTime.to_unix()
-    Google.Protobuf.Timestamp.new(seconds: seconds)
+    %Google.Protobuf.Timestamp{seconds: seconds}
   end
 end

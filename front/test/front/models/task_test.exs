@@ -6,18 +6,18 @@ defmodule Front.Models.TaskTest do
   describe ".find_many" do
     test "returns tasks => when API returns response" do
       GrpcMock.stub(TaskMock, :describe_many, fn _, _ ->
-        InternalApi.Task.DescribeManyResponse.new(
+        %InternalApi.Task.DescribeManyResponse{
           tasks: [
-            InternalApi.Task.Task.new(),
-            InternalApi.Task.Task.new()
+            %InternalApi.Task.Task{},
+            %InternalApi.Task.Task{}
           ]
-        )
+        }
       end)
 
       assert Models.Task.describe_many([]) ==
                [
-                 InternalApi.Task.Task.new(),
-                 InternalApi.Task.Task.new()
+                 %InternalApi.Task.Task{},
+                 %InternalApi.Task.Task{}
                ]
                |> Models.Task.atomify_enums()
     end
@@ -38,27 +38,24 @@ defmodule Front.Models.TaskTest do
     def create_tasks(longest_waiting_secs) do
       now = DateTime.utc_now() |> DateTime.to_unix()
 
-      running_job =
-        InternalApi.Task.Task.Job.new(
-          state: InternalApi.Task.Task.Job.State.value(:RUNNING),
-          enqueued_at: Google.Protobuf.Timestamp.new(seconds: now - 80)
-        )
+      running_job = %InternalApi.Task.Task.Job{
+        state: InternalApi.Task.Task.Job.State.value(:RUNNING),
+        enqueued_at: %Google.Protobuf.Timestamp{seconds: now - 80}
+      }
 
-      waiting_short =
-        InternalApi.Task.Task.Job.new(
-          state: InternalApi.Task.Task.Job.State.value(:ENQUEUED),
-          enqueued_at: Google.Protobuf.Timestamp.new(seconds: now - 1)
-        )
+      waiting_short = %InternalApi.Task.Task.Job{
+        state: InternalApi.Task.Task.Job.State.value(:ENQUEUED),
+        enqueued_at: %Google.Protobuf.Timestamp{seconds: now - 1}
+      }
 
-      waiting_long =
-        InternalApi.Task.Task.Job.new(
-          state: InternalApi.Task.Task.Job.State.value(:ENQUEUED),
-          enqueued_at: Google.Protobuf.Timestamp.new(seconds: now - longest_waiting_secs)
-        )
+      waiting_long = %InternalApi.Task.Task.Job{
+        state: InternalApi.Task.Task.Job.State.value(:ENQUEUED),
+        enqueued_at: %Google.Protobuf.Timestamp{seconds: now - longest_waiting_secs}
+      }
 
       [
-        InternalApi.Task.Task.new(jobs: [running_job, waiting_short]),
-        InternalApi.Task.Task.new(jobs: [waiting_long])
+        %InternalApi.Task.Task{jobs: [running_job, waiting_short]},
+        %InternalApi.Task.Task{jobs: [waiting_long]}
       ]
       |> Front.Models.Task.atomify_enums()
     end

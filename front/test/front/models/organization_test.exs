@@ -11,11 +11,10 @@ defmodule Front.Models.OrganizationTest do
     test "when the response is successful => it returns an organization model instance" do
       organization = Support.Factories.organization()
 
-      response =
-        InternalApi.Organization.DescribeResponse.new(
-          status: Support.Factories.status_ok(),
-          organization: organization
-        )
+      response = %InternalApi.Organization.DescribeResponse{
+        status: Support.Factories.status_ok(),
+        organization: organization
+      }
 
       GrpcMock.stub(OrganizationMock, :describe, response)
 
@@ -35,8 +34,9 @@ defmodule Front.Models.OrganizationTest do
     end
 
     test "when the response is unsuccessful => it returns nil" do
-      response =
-        InternalApi.Organization.DescribeResponse.new(status: Support.Factories.status_not_ok())
+      response = %InternalApi.Organization.DescribeResponse{
+        status: Support.Factories.status_not_ok()
+      }
 
       GrpcMock.stub(OrganizationMock, :describe, response)
 
@@ -48,11 +48,10 @@ defmodule Front.Models.OrganizationTest do
     test "when the response is successful => it returns an organization model instance" do
       organization = Support.Factories.organization()
 
-      response =
-        InternalApi.Organization.CreateResponse.new(
-          status: Support.Factories.status_ok(),
-          organization: organization
-        )
+      response = %InternalApi.Organization.CreateResponse{
+        status: Support.Factories.status_ok(),
+        organization: organization
+      }
 
       GrpcMock.stub(OrganizationMock, :create, response)
 
@@ -75,11 +74,10 @@ defmodule Front.Models.OrganizationTest do
     test "when we create org with iterator and name of org is uniq => it returns created org" do
       organization = Support.Factories.organization()
 
-      response =
-        InternalApi.Organization.CreateResponse.new(
-          status: Support.Factories.status_ok(),
-          organization: organization
-        )
+      response = %InternalApi.Organization.CreateResponse{
+        status: Support.Factories.status_ok(),
+        organization: organization
+      }
 
       GrpcMock.stub(OrganizationMock, :create, response)
 
@@ -114,15 +112,15 @@ defmodule Front.Models.OrganizationTest do
 
       GrpcMock.stub(OrganizationMock, :create, fn req, _stream ->
         if req.organization_username |> String.ends_with?(Front.Sufix.on_position(1)) do
-          InternalApi.Organization.CreateResponse.new(
+          %InternalApi.Organization.CreateResponse{
             status: Support.Factories.status_ok(),
             organization: Support.Factories.organization(org_username: req.organization_username)
-          )
+          }
         else
-          InternalApi.Organization.CreateResponse.new(
+          %InternalApi.Organization.CreateResponse{
             status: Support.Factories.status_not_ok("Already taken"),
             organization: Support.Factories.organization(org_username: req.organization_username)
-          )
+          }
         end
       end)
 
@@ -156,10 +154,10 @@ defmodule Front.Models.OrganizationTest do
       organization = Support.Factories.organization()
 
       GrpcMock.stub(OrganizationMock, :create, fn req, _stream ->
-        InternalApi.Organization.CreateResponse.new(
+        %InternalApi.Organization.CreateResponse{
           status: Support.Factories.status_not_ok("Already taken"),
           organization: Support.Factories.organization(org_username: req.organization_username)
-        )
+        }
       end)
 
       assert {:error, "Already taken", _} =
@@ -175,11 +173,10 @@ defmodule Front.Models.OrganizationTest do
     end
 
     test "when the response is unsuccessful => it returns error tuple" do
-      response =
-        InternalApi.Organization.CreateResponse.new(
-          status: Support.Factories.status_not_ok(),
-          organization: Support.Factories.organization()
-        )
+      response = %InternalApi.Organization.CreateResponse{
+        status: Support.Factories.status_not_ok(),
+        organization: Support.Factories.organization()
+      }
 
       GrpcMock.stub(OrganizationMock, :create, response)
 
@@ -197,15 +194,14 @@ defmodule Front.Models.OrganizationTest do
     test "when the response is successful => it returns the ok response" do
       organization = %Organization{id: "123", name: "Rendered Text"}
 
-      response =
-        InternalApi.Organization.UpdateResponse.new(
-          organization:
-            Support.Factories.organization(
-              name: "Uber",
-              org_username: "uber",
-              ip_allow_list: []
-            )
-        )
+      response = %InternalApi.Organization.UpdateResponse{
+        organization:
+          Support.Factories.organization(
+            name: "Uber",
+            org_username: "uber",
+            ip_allow_list: []
+          )
+      }
 
       GrpcMock.stub(OrganizationMock, :update, response)
 
@@ -248,7 +244,7 @@ defmodule Front.Models.OrganizationTest do
       GrpcMock.stub(OrganizationMock, :destroy, fn req, _ ->
         assert req.org_id == "123"
 
-        Google.Protobuf.Empty.new()
+        %Google.Protobuf.Empty{}
       end)
 
       org = %Organization{id: "123"}
@@ -269,15 +265,13 @@ defmodule Front.Models.OrganizationTest do
 
   describe ".list" do
     test "when the response is successful => it returns the list of organizations" do
-      response_org =
-        InternalApi.Organization.DescribeManyResponse.new(
-          organizations: Support.Factories.organizations()
-        )
+      response_org = %InternalApi.Organization.DescribeManyResponse{
+        organizations: Support.Factories.organizations()
+      }
 
-      response_rbac =
-        InternalApi.RBAC.ListAccessibleOrgsResponse.new(
-          org_ids: ["1", "2,", "3", "92be62c2-9cf4-4dad-b168-d6efa6aa5e21"]
-        )
+      response_rbac = %InternalApi.RBAC.ListAccessibleOrgsResponse{
+        org_ids: ["1", "2,", "3", "92be62c2-9cf4-4dad-b168-d6efa6aa5e21"]
+      }
 
       GrpcMock.stub(OrganizationMock, :describe_many, response_org)
       GrpcMock.stub(RBACMock, :list_accessible_orgs, response_rbac)
@@ -342,7 +336,7 @@ defmodule Front.Models.OrganizationTest do
       GrpcMock.stub(
         RBACMock,
         :list_accessible_orgs,
-        InternalApi.RBAC.ListAccessibleOrgsResponse.new()
+        %InternalApi.RBAC.ListAccessibleOrgsResponse{}
       )
 
       with_mock InternalApi.Organization.OrganizationService.Stub,
@@ -370,14 +364,12 @@ defmodule Front.Models.OrganizationTest do
     end
 
     test "when the request fails => returns nil" do
-      response =
-        InternalApi.Organization.ListSuspensionsResponse.new(
-          status:
-            Google.Rpc.Status.new(
-              code: Google.Rpc.Code.value(:INTERNAL),
-              message: "Something went wrong"
-            )
-        )
+      response = %InternalApi.Organization.ListSuspensionsResponse{
+        status: %Google.Rpc.Status{
+          code: Google.Rpc.Code.value(:INTERNAL),
+          message: "Something went wrong"
+        }
+      }
 
       GrpcMock.stub(OrganizationMock, :list_suspensions, response)
 

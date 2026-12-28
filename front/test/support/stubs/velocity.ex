@@ -151,7 +151,7 @@ defmodule Support.Stubs.Velocity do
           Timex.today()
           |> Timex.to_datetime()
           |> Timex.to_unix()
-          |> then(&Google.Protobuf.Timestamp.new(seconds: &1))
+          |> then(&%Google.Protobuf.Timestamp{seconds: &1})
       },
       %API.FlakyTestsFilter{
         id: "9c08e6e3-a548-4d85-9d2b-75a6fb9e9a60",
@@ -164,7 +164,7 @@ defmodule Support.Stubs.Velocity do
           |> Timex.shift(days: -1)
           |> Timex.to_datetime()
           |> Timex.to_unix()
-          |> then(&Google.Protobuf.Timestamp.new(seconds: &1))
+          |> then(&%Google.Protobuf.Timestamp{seconds: &1})
       }
     ]
     |> Enum.each(fn filter ->
@@ -205,7 +205,7 @@ defmodule Support.Stubs.Velocity do
       Timex.today()
       |> Timex.to_datetime()
       |> Timex.to_unix()
-      |> then(&Google.Protobuf.Timestamp.new(seconds: &1))
+      |> then(&%Google.Protobuf.Timestamp{seconds: &1})
 
     id = Ecto.UUID.generate()
 
@@ -239,7 +239,7 @@ defmodule Support.Stubs.Velocity do
       Timex.today()
       |> Timex.to_datetime()
       |> Timex.to_unix()
-      |> then(&Google.Protobuf.Timestamp.new(seconds: &1))
+      |> then(&%Google.Protobuf.Timestamp{seconds: &1})
 
     %API.UpdateFlakyTestsFilterResponse{
       filter: %API.FlakyTestsFilter{
@@ -273,7 +273,7 @@ defmodule Support.Stubs.Velocity do
       Timex.today()
       |> Timex.to_datetime()
       |> Timex.to_unix()
-      |> then(&Google.Protobuf.Timestamp.new(seconds: &1))
+      |> then(&%Google.Protobuf.Timestamp{seconds: &1})
 
     %API.CreateMetricsDashboardResponse{
       dashboard: %API.MetricsDashboard{
@@ -415,7 +415,7 @@ defmodule Support.Stubs.Velocity do
       |> Timex.to_datetime()
       |> Timex.subtract(Timex.Duration.from_minutes(random(20, 12_000)))
       |> Timex.to_unix()
-      |> then(&Google.Protobuf.Timestamp.new(seconds: &1))
+      |> then(&%Google.Protobuf.Timestamp{seconds: &1})
 
     response = %API.DescribeProjectPerformanceResponse{
       mean_time_to_recovery_seconds: mttr,
@@ -484,8 +484,8 @@ defmodule Support.Stubs.Velocity do
         to_date = Timex.to_unix(to_date)
 
         %API.ReliabilityMetric{
-          from_date: Google.Protobuf.Timestamp.new(seconds: from_date),
-          to_date: Google.Protobuf.Timestamp.new(seconds: to_date),
+          from_date: %Google.Protobuf.Timestamp{seconds: from_date},
+          to_date: %Google.Protobuf.Timestamp{seconds: to_date},
           all_count: 0,
           passed_count: 0,
           failed_count: 0
@@ -501,8 +501,8 @@ defmodule Support.Stubs.Velocity do
     failed_count = random(0, 5)
 
     %API.ReliabilityMetric{
-      from_date: Google.Protobuf.Timestamp.new(seconds: from_date),
-      to_date: Google.Protobuf.Timestamp.new(seconds: to_date),
+      from_date: %Google.Protobuf.Timestamp{seconds: from_date},
+      to_date: %Google.Protobuf.Timestamp{seconds: to_date},
       all_count: passed_count + failed_count,
       passed_count: passed_count,
       failed_count: failed_count
@@ -531,8 +531,8 @@ defmodule Support.Stubs.Velocity do
         to_date = from_date
 
         %API.FrequencyMetric{
-          from_date: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(from_date)),
-          to_date: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(to_date)),
+          from_date: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(from_date)},
+          to_date: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(to_date)},
           all_count: 0
         }
       end
@@ -543,8 +543,8 @@ defmodule Support.Stubs.Velocity do
     {from_date, to_date} = format_date_range(from_date, to_date, idx, for_range)
 
     %API.FrequencyMetric{
-      from_date: Google.Protobuf.Timestamp.new(seconds: from_date),
-      to_date: Google.Protobuf.Timestamp.new(seconds: to_date),
+      from_date: %Google.Protobuf.Timestamp{seconds: from_date},
+      to_date: %Google.Protobuf.Timestamp{seconds: to_date},
       all_count: random(0, 100)
     }
   end
@@ -567,8 +567,8 @@ defmodule Support.Stubs.Velocity do
       {from_date, to_date} = format_date_range(from_date, to_date, idx, for_range)
 
       %API.PerformanceMetric{
-        from_date: Google.Protobuf.Timestamp.new(seconds: from_date),
-        to_date: Google.Protobuf.Timestamp.new(seconds: to_date),
+        from_date: %Google.Protobuf.Timestamp{seconds: from_date},
+        to_date: %Google.Protobuf.Timestamp{seconds: to_date},
         count: random(1, 100),
         mean_seconds: random(100, 1000),
         median_seconds: random(1, 100),
@@ -624,7 +624,7 @@ defmodule Support.Stubs.Velocity do
         ]
         |> Keyword.merge(summary)
 
-      api_model = PipelineSummary.new(pipeline_id: pipeline_id, summary: Summary.new(summary))
+      api_model = %PipelineSummary{pipeline_id: pipeline_id, summary: struct(Summary, summary)}
 
       DB.delete(:pipeline_summaries, fn
         %{pipeline_id: ^pipeline_id} ->
@@ -673,8 +673,11 @@ defmodule Support.Stubs.Velocity do
         ]
         |> Keyword.merge(summary)
 
-      api_model =
-        JobSummary.new(pipeline_id: pipeline_id, job_id: job_id, summary: Summary.new(summary))
+      api_model = %JobSummary{
+        pipeline_id: pipeline_id,
+        job_id: job_id,
+        summary: struct(Summary, summary)
+      }
 
       DB.delete(:job_summaries, fn
         %{job_id: ^job_id} ->
@@ -979,7 +982,7 @@ defmodule Support.Stubs.Velocity do
         end)
         |> Enum.map(fn summary -> summary.api_model end)
 
-      ListPipelineSummariesResponse.new(pipeline_summaries: pipeline_summaries)
+      %ListPipelineSummariesResponse{pipeline_summaries: pipeline_summaries}
     end
 
     def list_job_summaries(req, _) do
@@ -991,7 +994,7 @@ defmodule Support.Stubs.Velocity do
         end)
         |> Enum.map(fn summary -> summary.api_model end)
 
-      ListJobSummariesResponse.new(job_summaries: job_summaries)
+      %ListJobSummariesResponse{job_summaries: job_summaries}
     end
 
     defp random(from, to) do
@@ -1018,48 +1021,45 @@ defmodule Support.Stubs.Velocity do
         Timex.today()
         |> Timex.to_datetime()
         |> Timex.to_unix()
-        |> then(&Google.Protobuf.Timestamp.new(seconds: &1))
+        |> then(&%Google.Protobuf.Timestamp{seconds: &1})
 
-      response =
-        OrganizationHealthResponse.new(
-          health_metrics:
-            Enum.map(req.project_ids, fn project_id ->
-              passed_count = random(0, 100)
-              failed_count = random(0, 100)
-              all_count = passed_count + failed_count
+      response = %OrganizationHealthResponse{
+        health_metrics:
+          Enum.map(req.project_ids, fn project_id ->
+            passed_count = random(0, 100)
+            failed_count = random(0, 100)
+            all_count = passed_count + failed_count
 
-              passed_runs = random(0, 100)
-              failed_runs = random(0, 100)
-              all_runs = passed_runs + failed_runs
+            passed_runs = random(0, 100)
+            failed_runs = random(0, 100)
+            all_runs = passed_runs + failed_runs
 
-              ProjectHealthMetrics.new(
-                project_id: project_id,
-                project_name: "Project #{project_id}",
-                last_successful_run_at: now,
-                mean_time_to_recovery_seconds: 0,
-                default_branch:
-                  Stats.new(
-                    all_count: all_count,
-                    passed_count: passed_count,
-                    failed_count: failed_count,
-                    avg_seconds: random(60, 10_000),
-                    avg_seconds_successful: random(60, 10_000),
-                    queue_time_seconds: random(60, 10_000),
-                    queue_time_seconds_successful: random(60, 10_000)
-                  ),
-                all_branches:
-                  Stats.new(
-                    all_count: all_runs,
-                    passed_count: passed_runs,
-                    failed_count: failed_runs,
-                    avg_seconds: random(60, 10_000),
-                    avg_seconds_successful: random(60, 10_000),
-                    queue_time_seconds: random(60, 10_000),
-                    queue_time_seconds_successful: random(60, 10_000)
-                  )
-              )
-            end)
-        )
+            %ProjectHealthMetrics{
+              project_id: project_id,
+              project_name: "Project #{project_id}",
+              last_successful_run_at: now,
+              mean_time_to_recovery_seconds: 0,
+              default_branch: %Stats{
+                all_count: all_count,
+                passed_count: passed_count,
+                failed_count: failed_count,
+                avg_seconds: random(60, 10_000),
+                avg_seconds_successful: random(60, 10_000),
+                queue_time_seconds: random(60, 10_000),
+                queue_time_seconds_successful: random(60, 10_000)
+              },
+              all_branches: %Stats{
+                all_count: all_runs,
+                passed_count: passed_runs,
+                failed_count: failed_runs,
+                avg_seconds: random(60, 10_000),
+                avg_seconds_successful: random(60, 10_000),
+                queue_time_seconds: random(60, 10_000),
+                queue_time_seconds_successful: random(60, 10_000)
+              }
+            }
+          end)
+      }
 
       %{response: response}
     end

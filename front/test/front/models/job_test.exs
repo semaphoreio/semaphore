@@ -78,7 +78,7 @@ defmodule Front.Models.JobTest do
   end
 
   defp valid_job_spec do
-    JobSpec.new(
+    %JobSpec{
       job_name: "RSpec 1/3",
       agent: %JobSpec.Agent{
         machine: %JobSpec.Agent.Machine{
@@ -99,6 +99,6 @@ defmodule Front.Models.JobTest do
       epilogue_on_fail_commands: [],
       priority: 0,
       execution_time_limit: 0
-    )
+    }
   end
 end

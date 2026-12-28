@@ -23,25 +23,24 @@ defmodule Front.Audit.EventsDecorator.PreloaderTest do
       username: "shiroyasha",
       ip_address: "189.0.12.2",
       operation_id: UUID.uuid4(),
-      timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_259),
+      timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_259},
       resource_id: UUID.uuid4(),
       resource_name: "my-pipeline",
       description: "Added a pipeline",
       metadata: Poison.encode!(%{})
     }
     |> Map.merge(Map.new(opts))
-    |> InternalApi.Audit.Event.new()
+    |> then(&struct(InternalApi.Audit.Event, &1))
   end
 
   defp stub_describe_many_bad_param do
     GrpcMock.stub(PipelineMock, :describe_many, fn _req, _stream ->
-      DescribeManyResponse.new(
-        response_status:
-          ResponseStatus.new(
-            code: ResponseCode.value(:BAD_PARAM),
-            message: "Pipeline with id: 0e0e0e0e-0e0e-4e0e-8e0e-0e0e0e0e0e0e not found"
-          )
-      )
+      %DescribeManyResponse{
+        response_status: %ResponseStatus{
+          code: ResponseCode.value(:BAD_PARAM),
+          message: "Pipeline with id: 0e0e0e0e-0e0e-4e0e-8e0e-0e0e0e0e0e0e not found"
+        }
+      }
     end)
   end
 
@@ -59,10 +58,10 @@ defmodule Front.Audit.EventsDecorator.PreloaderTest do
     GrpcMock.stub(PipelineMock, :describe_many, fn req, _stream ->
       assert req.ppl_ids == []
 
-      DescribeManyResponse.new(
-        response_status: ResponseStatus.new(code: ResponseCode.value(:OK)),
+      %DescribeManyResponse{
+        response_status: %ResponseStatus{code: ResponseCode.value(:OK)},
         pipelines: []
-      )
+      }
     end)
 
     events = [event(metadata: Poison.encode!(%{"pipeline_id" => ""}))]

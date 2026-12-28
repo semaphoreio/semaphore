@@ -202,7 +202,7 @@ defmodule Front.Models.ArtifacthubTest do
       bucket_path = "artifacts/jobs/#{job_id}/tmp/test"
       artifact_path = "tmp/test"
 
-      response = InternalApi.Artifacthub.DeletePathResponse.new()
+      response = %InternalApi.Artifacthub.DeletePathResponse{}
 
       FunRegistry.set!(FS.ArtifactService, :delete_path, fn req, _s ->
         assert req.path == bucket_path

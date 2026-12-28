@@ -52,12 +52,11 @@ defmodule Support.Stubs.AuditLog do
       provider: InternalApi.Audit.StreamProvider.value(:S3),
       status: InternalApi.Audit.StreamStatus.value(:ACTIVE),
       last_streamed: Timex.now(),
-      metadata:
-        InternalApi.Audit.S3StreamConfig.new(
-          bucket: "my-bucket",
-          key_id: "asfa-sf-asdf-as-dfa-dfa",
-          key_secret: "sdfasfasdfasdfa-d-fa-sdfa-sfda"
-        ),
+      metadata: %InternalApi.Audit.S3StreamConfig{
+        bucket: "my-bucket",
+        key_id: "asfa-sf-asdf-as-dfa-dfa",
+        key_secret: "sdfasfasdfasdfa-d-fa-sdfa-sfda"
+      },
       created_at: Timex.shift(Timex.now(), days: -1),
       updated_at: Timex.shift(Timex.now(), hours: -2),
       activity_toggled_at: Timex.shift(Timex.now(), minutes: -20),
@@ -71,12 +70,11 @@ defmodule Support.Stubs.AuditLog do
       provider: InternalApi.Audit.StreamProvider.value(:S3),
       status: InternalApi.Audit.StreamStatus.value(:ACTIVE),
       last_streamed: Timex.now(),
-      metadata:
-        InternalApi.Audit.S3StreamConfig.new(
-          bucket: "my-bucket",
-          region: "us-east-1",
-          type: InternalApi.Audit.S3StreamConfig.Type.value(:INSTANCE_ROLE)
-        ),
+      metadata: %InternalApi.Audit.S3StreamConfig{
+        bucket: "my-bucket",
+        region: "us-east-1",
+        type: InternalApi.Audit.S3StreamConfig.Type.value(:INSTANCE_ROLE)
+      },
       created_at: Timex.shift(Timex.now(), days: -1),
       updated_at: Timex.shift(Timex.now(), hours: -2),
       activity_toggled_at: Timex.shift(Timex.now(), minutes: -20),
@@ -92,7 +90,7 @@ defmodule Support.Stubs.AuditLog do
       username: "shiroyasha",
       ip_address: "189.0.12.2",
       operation_id: UUID.gen(),
-      timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_259),
+      timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_259},
       resource_id: UUID.gen(),
       resource_name: "my-secret",
       metadata: Poison.encode!(%{"hello" => "world"}),
@@ -108,7 +106,7 @@ defmodule Support.Stubs.AuditLog do
       username: "shiroyasha",
       ip_address: "189.0.12.2",
       operation_id: UUID.gen(),
-      timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_000),
+      timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_000},
       resource_id: UUID.gen(),
       resource_name: "my-secret",
       metadata: Poison.encode!(%{"hello" => "world"}),
@@ -118,22 +116,22 @@ defmodule Support.Stubs.AuditLog do
 
     DB.insert(:stream_logs, %{
       id: UUID.gen(),
-      timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_000),
+      timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_000},
       error_message: "",
       file_size: 12_649,
       file_name: "AuditLog-2022-06-30T13:28:11-2022-07-04T15:35:57.csv",
-      first_event_timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_000),
-      last_event_timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_954_000)
+      first_event_timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_000},
+      last_event_timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_954_000}
     })
 
     DB.insert(:stream_logs, %{
       id: UUID.gen(),
-      timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_955_000),
+      timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_955_000},
       error_message: "s3 was not accessible",
       file_size: 100_000,
       file_name: "AuditLog-2022-06-30T13:28:11-2022-07-04T15:35:57.csv",
-      first_event_timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_954_000),
-      last_event_timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_954_000)
+      first_event_timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_954_000},
+      last_event_timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_954_000}
     })
 
     __MODULE__.Grpc.init()
@@ -149,7 +147,7 @@ defmodule Support.Stubs.AuditLog do
       username: "shiroyasha",
       ip_address: "189.0.12.2",
       resource_id: UUID.gen(),
-      timestamp: Google.Protobuf.Timestamp.new(seconds: 1_522_754_000),
+      timestamp: %Google.Protobuf.Timestamp{seconds: 1_522_754_000},
       medium: Medium.value(:Web)
     }
 
@@ -207,7 +205,7 @@ defmodule Support.Stubs.AuditLog do
         |> error("events")
         |> Enum.map(&serialize_event/1)
 
-      API.ListResponse.new(events: events)
+      %API.ListResponse{events: events}
     end
 
     defp error(item, tag) do
@@ -219,11 +217,11 @@ defmodule Support.Stubs.AuditLog do
     defp paginated_list(%{org_id: _org_id, page_size: _page_size, page_token: _page_token}) do
       events = DB.all(:audit_events) |> Enum.map(&serialize_event/1)
 
-      API.PaginatedListResponse.new(
+      %API.PaginatedListResponse{
         events: events,
         next_page_token: "test",
         previous_page_token: ""
-      )
+      }
     end
 
     defp create_stream(%{
@@ -233,7 +231,8 @@ defmodule Support.Stubs.AuditLog do
         do: DB.delete(:stream_settings, stream.id)
 
       metadata =
-        API.S3StreamConfig.new(
+        struct(
+          API.S3StreamConfig,
           s3_config
           |> Map.replace(:type, API.S3StreamConfig.Type.value(s3_config.type))
         )
@@ -277,7 +276,7 @@ defmodule Support.Stubs.AuditLog do
         provider: API.StreamProvider.value(provider),
         status: API.StreamStatus.value(:ACTIVE),
         last_streamed: nil,
-        metadata: API.S3StreamConfig.new(s3_config),
+        metadata: struct(API.S3StreamConfig, s3_config),
         created_at: Timex.shift(Timex.now(), days: -1),
         updated_at: Timex.shift(Timex.now(), hours: -2),
         updated_by: "78114608-be8a-465a-b9cd-81970fb802c5",
@@ -312,28 +311,23 @@ defmodule Support.Stubs.AuditLog do
           raise RPCError, status: 5, message: "Stream not found"
 
         stream = %{metadata: %API.S3StreamConfig{}} ->
-          API.DescribeStreamResponse.new(
-            stream:
-              API.Stream.new(
-                org_id: stream.org_id,
-                provider: stream.provider,
-                status: stream.status,
-                s3_config: stream.metadata
-              ),
-            meta:
-              API.EditMeta.new(
-                created_at:
-                  Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(stream.created_at)),
-                updated_at:
-                  Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(stream.updated_at)),
-                activity_toggled_at:
-                  Google.Protobuf.Timestamp.new(
-                    seconds: Timex.to_unix(stream.activity_toggled_at)
-                  ),
-                updated_by: stream.updated_by,
-                activity_toggled_by: stream.activity_toggled_by
-              )
-          )
+          %API.DescribeStreamResponse{
+            stream: %API.Stream{
+              org_id: stream.org_id,
+              provider: stream.provider,
+              status: stream.status,
+              s3_config: stream.metadata
+            },
+            meta: %API.EditMeta{
+              created_at: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(stream.created_at)},
+              updated_at: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(stream.updated_at)},
+              activity_toggled_at: %Google.Protobuf.Timestamp{
+                seconds: Timex.to_unix(stream.activity_toggled_at)
+              },
+              updated_by: stream.updated_by,
+              activity_toggled_by: stream.activity_toggled_by
+            }
+          }
       end
     end
 
@@ -342,7 +336,7 @@ defmodule Support.Stubs.AuditLog do
          }) do
       if stream = DB.find_by(:stream_settings, :org_id, org_id) do
         DB.delete(:stream_settings, stream.id)
-        Google.Protobuf.Empty.new()
+        %Google.Protobuf.Empty{}
       else
         raise RPCError, status: 5, message: "Stream not found"
       end
@@ -357,13 +351,13 @@ defmodule Support.Stubs.AuditLog do
       if _stream = DB.find_by(:stream_settings, :org_id, org_id) do
         logs = DB.all(:stream_logs) |> Enum.map(&serialize_stream_log/1)
 
-        API.ListStreamLogsResponse.new(
+        %API.ListStreamLogsResponse{
           stream_logs: logs,
           next_page_token: "test",
           previous_page_token: ""
-        )
+        }
       else
-        API.ListStreamLogsResponse.new()
+        %API.ListStreamLogsResponse{}
       end
     end
 
@@ -417,23 +411,23 @@ defmodule Support.Stubs.AuditLog do
           stream = Map.replace(stream, :status, API.StreamStatus.value(status))
           DB.update(:stream_settings, stream)
 
-          Google.Protobuf.Empty.new()
+          %Google.Protobuf.Empty{}
       end
     end
 
     defp serialize_stream_log(l) do
-      API.StreamLog.new(
+      %API.StreamLog{
         timestamp: l.timestamp,
         error_message: l.error_message,
         file_size: l.file_size,
         file_name: l.file_name,
         first_event_timestamp: l.first_event_timestamp,
         last_event_timestamp: l.last_event_timestamp
-      )
+      }
     end
 
     def serialize_event(e) do
-      API.Event.new(
+      %API.Event{
         resource: e.resource,
         operation: e.operation,
         timestamp: e.timestamp,
@@ -447,7 +441,7 @@ defmodule Support.Stubs.AuditLog do
         metadata: e.metadata,
         medium: e.medium,
         description: e.description
-      )
+      }
     end
   end
 end

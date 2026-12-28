@@ -9,11 +9,10 @@ defmodule Front.Models.ProjectTest do
     test "when the project can be found by name => returns the project" do
       project = Support.Factories.projecthub_api_described_project([], false)
 
-      response =
-        InternalApi.Projecthub.DescribeResponse.new(
-          metadata: Support.Factories.response_meta(),
-          project: project
-        )
+      response = %InternalApi.Projecthub.DescribeResponse{
+        metadata: Support.Factories.response_meta(),
+        project: project
+      }
 
       GrpcMock.stub(ProjecthubMock, :describe, fn req, _stream ->
         assert req.name == project.metadata.name
@@ -77,10 +76,9 @@ defmodule Front.Models.ProjectTest do
     end
 
     test "when the project can't be found => it returns nil" do
-      response =
-        InternalApi.Projecthub.DescribeResponse.new(
-          metadata: Support.Factories.response_meta(:NOT_FOUND)
-        )
+      response = %InternalApi.Projecthub.DescribeResponse{
+        metadata: Support.Factories.response_meta(:NOT_FOUND)
+      }
 
       GrpcMock.stub(ProjecthubMock, :describe, response)
 
@@ -89,10 +87,9 @@ defmodule Front.Models.ProjectTest do
 
     test "when there is something wrong on the backend => it raises an error" do
       assert_raise CaseClauseError, fn ->
-        response =
-          InternalApi.Projecthub.DescribeResponse.new(
-            metadata: Support.Factories.response_meta(:FAILED_PRECONDITION)
-          )
+        response = %InternalApi.Projecthub.DescribeResponse{
+          metadata: Support.Factories.response_meta(:FAILED_PRECONDITION)
+        }
 
         GrpcMock.stub(ProjecthubMock, :describe, response)
 
@@ -121,17 +118,14 @@ defmodule Front.Models.ProjectTest do
       user_id = "ee2e6241-uuuu-4b67-a417-f31f2fa0f105"
       org_id = "ee2e6241-oooo-4b67-a417-f31f2fa0f105"
 
-      response =
-        DestroyResponse.new(
-          metadata:
-            ResponseMeta.new(
-              status:
-                ResponseMeta.Status.new(
-                  code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
-                  message: "Internal error msg"
-                )
-            )
-        )
+      response = %DestroyResponse{
+        metadata: %ResponseMeta{
+          status: %ResponseMeta.Status{
+            code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
+            message: "Internal error msg"
+          }
+        }
+      }
 
       Support.Stubs.PermissionPatrol.allow_everything(org_id, user_id)
 
@@ -145,11 +139,9 @@ defmodule Front.Models.ProjectTest do
       user_id = "ee2e6241-uuuu-4b67-a417-f31f2fa0f105"
       org_id = "ee2e6241-oooo-4b67-a417-f31f2fa0f105"
 
-      response =
-        DestroyResponse.new(
-          metadata:
-            ResponseMeta.new(status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK)))
-        )
+      response = %DestroyResponse{
+        metadata: %ResponseMeta{status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}}
+      }
 
       Support.Stubs.PermissionPatrol.allow_everything(org_id, user_id)
 
@@ -166,18 +158,15 @@ defmodule Front.Models.ProjectTest do
 
       project = Support.Factories.projecthub_api_described_project()
 
-      resp =
-        Response.new(
-          project: nil,
-          metadata:
-            ResponseMeta.new(
-              status:
-                ResponseMeta.Status.new(
-                  code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
-                  message: "Error occurred"
-                )
-            )
-        )
+      resp = %Response{
+        project: nil,
+        metadata: %ResponseMeta{
+          status: %ResponseMeta.Status{
+            code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
+            message: "Error occurred"
+          }
+        }
+      }
 
       GrpcMock.stub(ProjecthubMock, :create, resp)
 
@@ -196,12 +185,10 @@ defmodule Front.Models.ProjectTest do
 
       project = Support.Factories.projecthub_api_described_project()
 
-      resp =
-        Response.new(
-          project: project,
-          metadata:
-            ResponseMeta.new(status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK)))
-        )
+      resp = %Response{
+        project: project,
+        metadata: %ResponseMeta{status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}}
+      }
 
       GrpcMock.stub(ProjecthubMock, :create, resp)
 
@@ -276,21 +263,20 @@ defmodule Front.Models.ProjectTest do
         Support.Factories.listed_project(name: "hello-world", id: "123")
       ]
 
-      project_list_response =
-        InternalApi.Projecthub.ListResponse.new(
-          metadata: Support.Factories.response_meta(),
-          projects: projects,
-          pagination: InternalApi.Projecthub.PaginationResponse.new(total_pages: 1)
-        )
+      project_list_response = %InternalApi.Projecthub.ListResponse{
+        metadata: Support.Factories.response_meta(),
+        projects: projects,
+        pagination: %InternalApi.Projecthub.PaginationResponse{total_pages: 1}
+      }
 
       GrpcMock.stub(ProjecthubMock, :list, project_list_response)
 
       GrpcMock.stub(
         RBACMock,
         :list_accessible_projects,
-        InternalApi.RBAC.ListAccessibleProjectsResponse.new(
+        %InternalApi.RBAC.ListAccessibleProjectsResponse{
           project_ids: [Support.Factories.listed_project().metadata.id]
-        )
+        }
       )
 
       assert Project.list("78114608-be8a-465a-b9cd-81970fb802c7", "123", 1) ==
@@ -309,25 +295,22 @@ defmodule Front.Models.ProjectTest do
         Support.Factories.listed_project(name: "hello-world", id: "1237777")
       ]
 
-      project_list_response =
-        InternalApi.Projecthub.ListResponse.new(
-          metadata:
-            InternalApi.Projecthub.ResponseMeta.new(
-              status:
-                InternalApi.Projecthub.ResponseMeta.Status.new(
-                  code: InternalApi.ResponseStatus.Code.value(:OK)
-                )
-            ),
-          projects: projects,
-          pagination: InternalApi.Projecthub.PaginationResponse.new(total_pages: 3)
-        )
+      project_list_response = %InternalApi.Projecthub.ListResponse{
+        metadata: %InternalApi.Projecthub.ResponseMeta{
+          status: %InternalApi.Projecthub.ResponseMeta.Status{
+            code: InternalApi.ResponseStatus.Code.value(:OK)
+          }
+        },
+        projects: projects,
+        pagination: %InternalApi.Projecthub.PaginationResponse{total_pages: 3}
+      }
 
       GrpcMock.stub(ProjecthubMock, :list, project_list_response)
 
       GrpcMock.stub(
         RBACMock,
         :list_accessible_projects,
-        InternalApi.RBAC.ListAccessibleProjectsResponse.new(project_ids: [])
+        %InternalApi.RBAC.ListAccessibleProjectsResponse{project_ids: []}
       )
 
       assert Project.list("78114608-be8a-465a-b9cd-81970fb802c7", "123777") == {[], 3}
@@ -340,16 +323,14 @@ defmodule Front.Models.ProjectTest do
       owner_id = "266f155a-dbe0-4f31-a141-aa2e743926b2"
       projects = [Support.Factories.listed_project()]
 
-      project_list_response =
-        InternalApi.Projecthub.ListResponse.new(
-          metadata: Support.Factories.response_meta(),
-          projects: projects,
-          pagination:
-            InternalApi.Projecthub.PaginationResponse.new(
-              total_pages: 3,
-              total_entries: 20
-            )
-        )
+      project_list_response = %InternalApi.Projecthub.ListResponse{
+        metadata: Support.Factories.response_meta(),
+        projects: projects,
+        pagination: %InternalApi.Projecthub.PaginationResponse{
+          total_pages: 3,
+          total_entries: 20
+        }
+      }
 
       GrpcMock.stub(ProjecthubMock, :list, project_list_response)
 
@@ -361,16 +342,13 @@ defmodule Front.Models.ProjectTest do
       org_id = "0255c444-4347-4307-bf5b-2daf4dd37e9d"
       owner_id = "266f155a-dbe0-4f31-a141-aa2e743926b2"
 
-      project_list_response =
-        InternalApi.Projecthub.ListResponse.new(
-          metadata:
-            InternalApi.Projecthub.ResponseMeta.new(
-              status:
-                InternalApi.Projecthub.ResponseMeta.Status.new(
-                  code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
-                )
-            )
-        )
+      project_list_response = %InternalApi.Projecthub.ListResponse{
+        metadata: %InternalApi.Projecthub.ResponseMeta{
+          status: %InternalApi.Projecthub.ResponseMeta.Status{
+            code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
+          }
+        }
+      }
 
       GrpcMock.stub(ProjecthubMock, :list, project_list_response)
 
@@ -384,16 +362,14 @@ defmodule Front.Models.ProjectTest do
       repo_url = "git@github.com/octocat/project.git"
       projects = [Support.Factories.listed_project()]
 
-      project_list_response =
-        InternalApi.Projecthub.ListResponse.new(
-          metadata: Support.Factories.response_meta(),
-          projects: projects,
-          pagination:
-            InternalApi.Projecthub.PaginationResponse.new(
-              total_pages: 3,
-              total_entries: 20
-            )
-        )
+      project_list_response = %InternalApi.Projecthub.ListResponse{
+        metadata: Support.Factories.response_meta(),
+        projects: projects,
+        pagination: %InternalApi.Projecthub.PaginationResponse{
+          total_pages: 3,
+          total_entries: 20
+        }
+      }
 
       GrpcMock.stub(ProjecthubMock, :list, project_list_response)
 
@@ -405,16 +381,13 @@ defmodule Front.Models.ProjectTest do
       org_id = "0255c444-4347-4307-bf5b-2daf4dd37e9d"
       repo_url = "git@github.com/octocat/project.git"
 
-      project_list_response =
-        InternalApi.Projecthub.ListResponse.new(
-          metadata:
-            InternalApi.Projecthub.ResponseMeta.new(
-              status:
-                InternalApi.Projecthub.ResponseMeta.Status.new(
-                  code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
-                )
-            )
-        )
+      project_list_response = %InternalApi.Projecthub.ListResponse{
+        metadata: %InternalApi.Projecthub.ResponseMeta{
+          status: %InternalApi.Projecthub.ResponseMeta.Status{
+            code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
+          }
+        }
+      }
 
       GrpcMock.stub(ProjecthubMock, :list, project_list_response)
 
@@ -426,16 +399,14 @@ defmodule Front.Models.ProjectTest do
     test "when the response is a success => returns the all org projects" do
       projects = [Support.Factories.listed_project()]
 
-      project_list_response =
-        InternalApi.Projecthub.ListResponse.new(
-          metadata: Support.Factories.response_meta(),
-          projects: projects,
-          pagination:
-            InternalApi.Projecthub.PaginationResponse.new(
-              total_pages: 3,
-              total_entries: 20
-            )
-        )
+      project_list_response = %InternalApi.Projecthub.ListResponse{
+        metadata: Support.Factories.response_meta(),
+        projects: projects,
+        pagination: %InternalApi.Projecthub.PaginationResponse{
+          total_pages: 3,
+          total_entries: 20
+        }
+      }
 
       GrpcMock.stub(ProjecthubMock, :list, project_list_response)
 
@@ -444,16 +415,13 @@ defmodule Front.Models.ProjectTest do
     end
 
     test "when the response is not ok => returns an error" do
-      project_list_response =
-        InternalApi.Projecthub.ListResponse.new(
-          metadata:
-            InternalApi.Projecthub.ResponseMeta.new(
-              status:
-                InternalApi.Projecthub.ResponseMeta.Status.new(
-                  code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
-                )
-            )
-        )
+      project_list_response = %InternalApi.Projecthub.ListResponse{
+        metadata: %InternalApi.Projecthub.ResponseMeta{
+          status: %InternalApi.Projecthub.ResponseMeta.Status{
+            code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
+          }
+        }
+      }
 
       GrpcMock.stub(ProjecthubMock, :list, project_list_response)
 
@@ -465,16 +433,14 @@ defmodule Front.Models.ProjectTest do
     test "when the response is a success => returns the count of all org projects" do
       projects = [Support.Factories.listed_project()]
 
-      project_list_response =
-        InternalApi.Projecthub.ListResponse.new(
-          metadata: Support.Factories.response_meta(),
-          projects: projects,
-          pagination:
-            InternalApi.Projecthub.PaginationResponse.new(
-              total_pages: 3,
-              total_entries: 20
-            )
-        )
+      project_list_response = %InternalApi.Projecthub.ListResponse{
+        metadata: Support.Factories.response_meta(),
+        projects: projects,
+        pagination: %InternalApi.Projecthub.PaginationResponse{
+          total_pages: 3,
+          total_entries: 20
+        }
+      }
 
       GrpcMock.stub(ProjecthubMock, :list, project_list_response)
 
@@ -483,16 +449,13 @@ defmodule Front.Models.ProjectTest do
     end
 
     test "when the response is not ok => returns an error" do
-      project_list_response =
-        InternalApi.Projecthub.ListResponse.new(
-          metadata:
-            InternalApi.Projecthub.ResponseMeta.new(
-              status:
-                InternalApi.Projecthub.ResponseMeta.Status.new(
-                  code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
-                )
-            )
-        )
+      project_list_response = %InternalApi.Projecthub.ListResponse{
+        metadata: %InternalApi.Projecthub.ResponseMeta{
+          status: %InternalApi.Projecthub.ResponseMeta.Status{
+            code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
+          }
+        }
+      }
 
       GrpcMock.stub(ProjecthubMock, :list, project_list_response)
 
@@ -513,9 +476,9 @@ defmodule Front.Models.ProjectTest do
         assert req.commit_sha == "main"
         assert req.path == ".semaphore/semaphore.yml"
 
-        InternalApi.Repository.GetFileResponse.new(
-          file: InternalApi.Repository.File.new(path: req.path, content: "")
-        )
+        %InternalApi.Repository.GetFileResponse{
+          file: %InternalApi.Repository.File{path: req.path, content: ""}
+        }
       end)
 
       assert Project.file_exists?(project, ".semaphore/semaphore.yml") == true
@@ -545,9 +508,9 @@ defmodule Front.Models.ProjectTest do
       GrpcMock.stub(RepositoryMock, :get_file, fn req, _ ->
         assert req.commit_sha == ""
 
-        InternalApi.Repository.GetFileResponse.new(
-          file: InternalApi.Repository.File.new(path: req.path, content: "")
-        )
+        %InternalApi.Repository.GetFileResponse{
+          file: %InternalApi.Repository.File{path: req.path, content: ""}
+        }
       end)
 
       assert Project.file_exists?(project, ".semaphore/semaphore.yml") == true
@@ -563,9 +526,9 @@ defmodule Front.Models.ProjectTest do
       GrpcMock.stub(RepositoryMock, :get_file, fn req, _ ->
         assert req.commit_sha == ""
 
-        InternalApi.Repository.GetFileResponse.new(
-          file: InternalApi.Repository.File.new(path: req.path, content: "")
-        )
+        %InternalApi.Repository.GetFileResponse{
+          file: %InternalApi.Repository.File{path: req.path, content: ""}
+        }
       end)
 
       assert Project.file_exists?(project, ".semaphore/semaphore.yml") == true
@@ -581,9 +544,9 @@ defmodule Front.Models.ProjectTest do
       GrpcMock.stub(RepositoryMock, :get_file, fn req, _ ->
         assert req.commit_sha == "develop"
 
-        InternalApi.Repository.GetFileResponse.new(
-          file: InternalApi.Repository.File.new(path: req.path, content: "")
-        )
+        %InternalApi.Repository.GetFileResponse{
+          file: %InternalApi.Repository.File{path: req.path, content: ""}
+        }
       end)
 
       assert Project.file_exists?(project, ".semaphore/semaphore.yml") == true

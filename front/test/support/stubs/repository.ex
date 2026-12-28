@@ -41,14 +41,14 @@ defmodule Support.Stubs.Repository do
           _ -> {[], ""}
         end
 
-      IAR.ListAccessibleRepositoriesResponse.new(
+      %IAR.ListAccessibleRepositoriesResponse{
         repositories: [remote_repository(), repo_with_existing_project()] ++ repos_to_return,
         next_page_token: next_token
-      )
+      }
     end
 
     def get_file(req, _) do
-      IAR.GetFileResponse.new(file: IAR.File.new(path: req.path, content: ""))
+      %IAR.GetFileResponse{file: %IAR.File{path: req.path, content: ""}}
     end
 
     def get_files(_req, _) do
@@ -59,25 +59,25 @@ defmodule Support.Stubs.Repository do
       files =
         File.ls!("test/fixture/yamls/#{edition}")
         |> Enum.map(fn file ->
-          IAR.File.new(
+          %IAR.File{
             path: ".semaphore/#{file}",
             content: File.read!("test/fixture/yamls/#{edition}/#{file}")
-          )
+          }
         end)
 
       Logger.debug("Files: #{inspect(files)}")
 
-      IAR.GetFilesResponse.new(files: files)
+      %IAR.GetFilesResponse{files: files}
     end
 
     def commit(_req, _) do
-      IAR.CommitResponse.new(
-        revision: IAR.Revision.new(commit_sha: Support.Stubs.Repository.commit_response_sha())
-      )
+      %IAR.CommitResponse{
+        revision: %IAR.Revision{commit_sha: Support.Stubs.Repository.commit_response_sha()}
+      }
     end
 
     defp remote_repository do
-      IAR.RemoteRepository.new(
+      %IAR.RemoteRepository{
         id: "",
         name: "front",
         description: "",
@@ -85,11 +85,11 @@ defmodule Support.Stubs.Repository do
         full_name: "renderedtext/front",
         addable: true,
         reason: ""
-      )
+      }
     end
 
     defp repo_with_existing_project do
-      IAR.RemoteRepository.new(
+      %IAR.RemoteRepository{
         id: "",
         name: "test",
         description: "",
@@ -97,7 +97,7 @@ defmodule Support.Stubs.Repository do
         full_name: "test/test",
         addable: true,
         reason: ""
-      )
+      }
     end
   end
 end

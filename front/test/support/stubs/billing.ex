@@ -357,18 +357,17 @@ defmodule Support.Stubs.Billing do
     stubbed_results =
       stubbed_results ++
         [
-          {CreditsUsageRequest.new(org_id: org_id),
-           CreditsUsageResponse.new(
+          {%CreditsUsageRequest{org_id: org_id},
+           %CreditsUsageResponse{
              credits_available: stub_credits_available(),
              credits_balance: stub_credits_balance()
-           )}
+           }}
         ]
 
     stubbed_results =
       stubbed_results ++
         [
-          {ListSpendingsRequest.new(org_id: org_id),
-           ListSpendingsResponse.new(spendings: spendings)}
+          {%ListSpendingsRequest{org_id: org_id}, %ListSpendingsResponse{spendings: spendings}}
         ]
 
     projects = [
@@ -392,14 +391,13 @@ defmodule Support.Stubs.Billing do
     stubbed_results =
       stubbed_results ++
         for spending <- spendings, into: [] do
-          request =
-            ListProjectsRequest.new(
-              org_id: org_id,
-              from_date: spending.from_date,
-              to_date: spending.to_date
-            )
+          request = %ListProjectsRequest{
+            org_id: org_id,
+            from_date: spending.from_date,
+            to_date: spending.to_date
+          }
 
-          response = ListProjectsResponse.new(projects: projects)
+          response = %ListProjectsResponse{projects: projects}
 
           {request, response}
         end
@@ -407,12 +405,11 @@ defmodule Support.Stubs.Billing do
     stubbed_results =
       stubbed_results ++
         for project <- projects, spending <- spendings, into: [] do
-          request =
-            DescribeProjectRequest.new(
-              project_id: project.id,
-              from_date: spending.from_date,
-              to_date: spending.to_date
-            )
+          request = %DescribeProjectRequest{
+            project_id: project.id,
+            from_date: spending.from_date,
+            to_date: spending.to_date
+          }
 
           {project, costs} =
             Stubs.Billing.Project.project_with_costs(
@@ -421,7 +418,7 @@ defmodule Support.Stubs.Billing do
               to_date: Timex.from_unix(spending.to_date.seconds)
             )
 
-          response = DescribeProjectResponse.new(project: project, costs: costs)
+          response = %DescribeProjectResponse{project: project, costs: costs}
 
           {request, response}
         end
@@ -433,10 +430,10 @@ defmodule Support.Stubs.Billing do
             spending.id
             |> case do
               ^spending_without_seats_id ->
-                ListSpendingSeatsResponse.new(seats: [])
+                %ListSpendingSeatsResponse{seats: []}
 
               _ ->
-                ListSpendingSeatsResponse.new(
+                %ListSpendingSeatsResponse{
                   seats: [
                     stub_seat(display_name: "Alice"),
                     stub_seat(
@@ -459,51 +456,51 @@ defmodule Support.Stubs.Billing do
                       status: :SEAT_TYPE_NON_MEMBER
                     )
                   ]
-                )
+                }
             end
 
-          {ListSpendingSeatsRequest.new(org_id: org_id, spending_id: spending.id), seats_response}
+          {%ListSpendingSeatsRequest{spending_id: spending.id}, seats_response}
         end
 
     stubbed_results =
       stubbed_results ++
         for spending <- spendings, into: [] do
-          {DescribeSpendingRequest.new(spending_id: spending.id),
-           DescribeSpendingResponse.new(spending: spending)}
+          {%DescribeSpendingRequest{spending_id: spending.id},
+           %DescribeSpendingResponse{spending: spending}}
         end
 
     stubbed_results =
       stubbed_results ++
         [
-          {ListInvoicesRequest.new(org_id: org_id),
-           ListInvoicesResponse.new(invoices: default_invoices())}
+          {%ListInvoicesRequest{org_id: org_id},
+           %ListInvoicesResponse{invoices: default_invoices()}}
         ]
 
     stubbed_results =
       stubbed_results ++
         for spending <- spendings, into: [] do
-          {ListDailyCostsRequest.new(spending_id: spending.id),
-           ListDailyCostsResponse.new(costs: default_costs(spending))}
+          {%ListDailyCostsRequest{spending_id: spending.id},
+           %ListDailyCostsResponse{costs: default_costs(spending)}}
         end
 
     stubbed_results =
       stubbed_results ++
         [
-          {GetBudgetRequest.new(org_id: org_id),
-           GetBudgetResponse.new(budget: Budget.new(email: "", limit: "$ 0.00"))}
+          {%GetBudgetRequest{org_id: org_id},
+           %GetBudgetResponse{budget: %Budget{email: "", limit: "$ 0.00"}}}
         ]
 
     stubbed_results =
       stubbed_results ++
         [
-          {CurrentSpendingRequest.new(org_id: org_id),
-           CurrentSpendingResponse.new(spending: current_spending)}
+          {%CurrentSpendingRequest{org_id: org_id},
+           %CurrentSpendingResponse{spending: current_spending}}
         ]
 
     stubbed_results =
       stubbed_results ++
         [
-          {UpgradePlanRequest.new(org_id: org_id), UpgradePlanResponse.new(errors: [])}
+          {%UpgradePlanRequest{org_id: org_id}, %UpgradePlanResponse{errors: []}}
         ]
 
     for {request, response} <- stubbed_results do
@@ -553,15 +550,14 @@ defmodule Support.Stubs.Billing do
               []
             end
 
-          daily_cost =
-            InternalApi.Billing.DailyCost.new(
-              type: group.type,
-              price_for_the_day: price_for_the_day,
-              price_up_to_the_day: price_up_to_the_day,
-              day: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(day)),
-              prediction: false,
-              items: items
-            )
+          daily_cost = %InternalApi.Billing.DailyCost{
+            type: group.type,
+            price_for_the_day: price_for_the_day,
+            price_up_to_the_day: price_up_to_the_day,
+            day: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(day)},
+            prediction: false,
+            items: items
+          }
 
           costs = [daily_cost | costs]
           {costs, rolling_cost}
@@ -579,21 +575,21 @@ defmodule Support.Stubs.Billing do
         {"Paid", "", "$ 5.00", 23, "$ 115.00"}
       ]
       |> Enum.map(fn {name, description, unit_price, units, total_price} ->
-        SpendingItem.new(
+        %SpendingItem{
           name: "seats",
           display_name: name,
           display_description: description,
           unit_price: unit_price,
           units: units,
           total_price: total_price
-        )
+        }
       end)
 
-    SpendingGroup.new(
+    %SpendingGroup{
       type: SpendingType.value(:SPENDING_TYPE_SEAT),
       items: seats,
       total_price: "$ 115.00"
-    )
+    }
   end
 
   def default_invoices do
@@ -604,7 +600,7 @@ defmodule Support.Stubs.Billing do
       {"2022, 1 Sep - 15 Sep", "", "$0.00"}
     ]
     |> Enum.map(fn {name, url, total} ->
-      Invoice.new(display_name: name, pdf_download_url: url, total_bill: total)
+      %Invoice{display_name: name, pdf_download_url: url, total_bill: total}
     end)
   end
 
@@ -628,15 +624,15 @@ defmodule Support.Stubs.Billing do
     |> Keyword.merge(params)
     |> Enum.map(fn
       {:from_date, value} ->
-        {:from_date, Google.Protobuf.Timestamp.new(value)}
+        {:from_date, struct(Google.Protobuf.Timestamp, value)}
 
       {:to_date, value} ->
-        {:to_date, Google.Protobuf.Timestamp.new(value)}
+        {:to_date, struct(Google.Protobuf.Timestamp, value)}
 
       other ->
         other
     end)
-    |> Spending.new()
+    |> then(&struct(Spending, &1))
   end
 
   def stub_plan(type, params \\ [])
@@ -827,16 +823,16 @@ defmodule Support.Stubs.Billing do
     params
     |> Enum.map(fn
       {:details, value} ->
-        {:details, Enum.map(value, &PlanSummary.Detail.new/1)}
+        {:details, Enum.map(value, &struct(PlanSummary.Detail, &1))}
 
       {:charging_type, value} ->
         {:charging_type, ChargingType.value(value)}
 
       {:subscription_starts_on, value} when value != nil ->
-        {:subscription_starts_on, Google.Protobuf.Timestamp.new(value)}
+        {:subscription_starts_on, struct(Google.Protobuf.Timestamp, value)}
 
       {:subscription_ends_on, value} when value != nil ->
-        {:subscription_ends_on, Google.Protobuf.Timestamp.new(value)}
+        {:subscription_ends_on, struct(Google.Protobuf.Timestamp, value)}
 
       {:flags, value} ->
         {:flags, Enum.map(value, &InternalApi.Billing.SubscriptionFlag.value/1)}
@@ -847,7 +843,7 @@ defmodule Support.Stubs.Billing do
       other ->
         other
     end)
-    |> PlanSummary.new()
+    |> then(&struct(PlanSummary, &1))
   end
 
   def stub_spending_summary(params \\ []) do
@@ -869,7 +865,7 @@ defmodule Support.Stubs.Billing do
       other ->
         other
     end)
-    |> SpendingSummary.new()
+    |> then(&struct(SpendingSummary, &1))
   end
 
   def stub_seat(params \\ []) do
@@ -891,12 +887,12 @@ defmodule Support.Stubs.Billing do
         {:status, SeatStatus.value(value)}
 
       {:date, value} ->
-        {:date, Google.Protobuf.Timestamp.new(value)}
+        {:date, struct(Google.Protobuf.Timestamp, value)}
 
       other ->
         other
     end)
-    |> Seat.new()
+    |> then(&struct(Seat, &1))
   end
 
   defp stub_credits_available do
@@ -913,12 +909,12 @@ defmodule Support.Stubs.Billing do
     for type <- types, into: [] do
       remaining = random_float(0, 1000) |> Money.parse!()
 
-      CreditAvailable.new(
+      %CreditAvailable{
         type: CreditType.value(type),
         amount: Money.to_string(remaining),
-        given_at: Google.Protobuf.Timestamp.new(given_at),
-        expires_at: Google.Protobuf.Timestamp.new(expires_at)
-      )
+        given_at: struct(Google.Protobuf.Timestamp, given_at),
+        expires_at: struct(Google.Protobuf.Timestamp, expires_at)
+      }
     end
   end
 
@@ -937,13 +933,12 @@ defmodule Support.Stubs.Billing do
       Timex.Interval.new(from: from, until: until)
       |> Enum.to_list()
 
-    initial_balance =
-      CreditBalance.new(
-        type: CreditBalanceType.value(:CREDIT_BALANCE_TYPE_DEPOSIT),
-        description: "Initial credits",
-        amount: Money.new(10_000_000) |> Money.to_string(),
-        occured_at: Google.Protobuf.Timestamp.new(%{seconds: Timex.to_unix(first_date)})
-      )
+    initial_balance = %CreditBalance{
+      type: CreditBalanceType.value(:CREDIT_BALANCE_TYPE_DEPOSIT),
+      description: "Initial credits",
+      amount: Money.new(10_000_000) |> Money.to_string(),
+      occured_at: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(first_date)}
+    }
 
     balance_history =
       for _i <- 0..10, into: [] do
@@ -979,12 +974,12 @@ defmodule Support.Stubs.Billing do
           end
           |> Enum.random()
 
-        CreditBalance.new(
+        %CreditBalance{
           type: CreditBalanceType.value(type),
           description: description,
           amount: random_float(0, 10_000) |> Money.parse!() |> Money.to_string(),
-          occured_at: Google.Protobuf.Timestamp.new(%{seconds: Timex.to_unix(occured_at)})
-        )
+          occured_at: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(occured_at)}
+        }
       end
 
     [initial_balance | balance_history]
@@ -1035,7 +1030,7 @@ defmodule Support.Stubs.Billing do
     end
 
     def acknowledge_trial_end(_request, _) do
-      AcknowledgeTrialEndResponse.new()
+      %AcknowledgeTrialEndResponse{}
     end
 
     def set_budget(request, _) do
@@ -1098,32 +1093,32 @@ defmodule Support.Stubs.Billing do
     end
 
     def can_upgrade_plan(_request, _) do
-      CanUpgradePlanResponse.new(allowed: true, errors: [])
+      %CanUpgradePlanResponse{allowed: true, errors: []}
     end
 
     def upgrade_plan(_request, _) do
-      UpgradePlanResponse.new(errors: [], spending_id: "", payment_method_url: "")
+      %UpgradePlanResponse{errors: [], spending_id: "", payment_method_url: ""}
     end
 
     def can_setup_organization(_request, _) do
-      CanSetupOrganizationResponse.new(allowed: true, errors: [])
+      %CanSetupOrganizationResponse{allowed: true, errors: []}
     end
 
     def setup_organization(_request, _) do
-      SetupOrganizationResponse.new()
+      %SetupOrganizationResponse{}
     end
 
     def list_addons(_request, _) do
-      ListAddonsResponse.new(
+      %ListAddonsResponse{
         groups: [
-          AddonGroup.new(
+          %AddonGroup{
             name: "support",
             display_name: "Support",
             description: "Choose a support tier for your organization.",
             disabling_is_final: true,
             type: AddonGroupType.value(:ADDON_GROUP_TYPE_EXCLUSIVE),
             addons: [
-              Addon.new(
+              %Addon{
                 name: "support-tier-1",
                 display_name: "Community",
                 description: "Community support via forums and documentation.",
@@ -1131,8 +1126,8 @@ defmodule Support.Stubs.Billing do
                 enabled: true,
                 modifiable: true,
                 self_service: true
-              ),
-              Addon.new(
+              },
+              %Addon{
                 name: "support-tier-2",
                 display_name: "Standard",
                 description: "Email support with 48h response time.",
@@ -1140,8 +1135,8 @@ defmodule Support.Stubs.Billing do
                 enabled: false,
                 modifiable: true,
                 self_service: true
-              ),
-              Addon.new(
+              },
+              %Addon{
                 name: "support-tier-3",
                 display_name: "Premium",
                 description: "Priority email and chat support with 4h response time.",
@@ -1149,8 +1144,8 @@ defmodule Support.Stubs.Billing do
                 enabled: false,
                 modifiable: true,
                 self_service: true
-              ),
-              Addon.new(
+              },
+              %Addon{
                 name: "support-tier-4",
                 display_name: "Enterprise",
                 description: "Dedicated support engineer with 1h response time and SLA.",
@@ -1158,17 +1153,17 @@ defmodule Support.Stubs.Billing do
                 enabled: false,
                 modifiable: true,
                 self_service: true
-              )
+              }
             ]
-          ),
-          AddonGroup.new(
+          },
+          %AddonGroup{
             name: "success",
             display_name: "Success",
             description: "Choose a success tier for your organization.",
             on_cooldown: true,
             type: AddonGroupType.value(:ADDON_GROUP_TYPE_EXCLUSIVE),
             addons: [
-              Addon.new(
+              %Addon{
                 name: "success-tier-1",
                 display_name: "Self-serve",
                 description: "Access to documentation and guides.",
@@ -1176,8 +1171,8 @@ defmodule Support.Stubs.Billing do
                 enabled: false,
                 modifiable: true,
                 self_service: true
-              ),
-              Addon.new(
+              },
+              %Addon{
                 name: "success-tier-2",
                 display_name: "Guided",
                 description: "Quarterly business reviews and onboarding assistance.",
@@ -1185,8 +1180,8 @@ defmodule Support.Stubs.Billing do
                 enabled: false,
                 modifiable: true,
                 self_service: true
-              ),
-              Addon.new(
+              },
+              %Addon{
                 name: "success-tier-3",
                 display_name: "Managed",
                 description: "Dedicated success manager with monthly reviews.",
@@ -1194,8 +1189,8 @@ defmodule Support.Stubs.Billing do
                 enabled: false,
                 modifiable: true,
                 self_service: true
-              ),
-              Addon.new(
+              },
+              %Addon{
                 name: "success-tier-4",
                 display_name: "Strategic",
                 description: "Strategic partnership with executive sponsorship.",
@@ -1203,15 +1198,15 @@ defmodule Support.Stubs.Billing do
                 enabled: false,
                 modifiable: true,
                 self_service: true
-              )
+              }
             ]
-          )
+          }
         ]
-      )
+      }
     end
 
     def update_addon(_request, _) do
-      UpdateAddonResponse.new()
+      %UpdateAddonResponse{}
     end
   end
 end

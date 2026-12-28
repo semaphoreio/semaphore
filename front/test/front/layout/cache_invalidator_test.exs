@@ -41,12 +41,12 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert Cacheman.exists?(:front, params |> Model.cache_key())
 
-      InternalApi.Guard.AuthorizationEvent.new(
+      %InternalApi.Guard.AuthorizationEvent{
         user_id: params.user_id,
         org_id: params.organization_id,
         project_id: project.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Guard.AuthorizationEvent.encode()
       |> CacheInvalidator.authorization_event()
 
@@ -69,7 +69,7 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert Cacheman.exists?(:front, params |> Model.cache_key())
 
-      InternalApi.User.FavoriteCreated.new(
+      %InternalApi.User.FavoriteCreated{
         favorite: %InternalApi.User.Favorite{
           user_id: params.user_id,
           organization_id: params.organization_id,
@@ -77,7 +77,7 @@ defmodule Front.Layout.CacheInvalidatorTest do
           favorite_id: Support.Stubs.UUID.gen()
         },
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.User.FavoriteCreated.encode()
       |> CacheInvalidator.starred()
 
@@ -100,7 +100,7 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert Cacheman.exists?(:front, params |> Model.cache_key())
 
-      InternalApi.User.FavoriteDeleted.new(
+      %InternalApi.User.FavoriteDeleted{
         favorite: %InternalApi.User.Favorite{
           user_id: params.user_id,
           organization_id: params.organization_id,
@@ -108,7 +108,7 @@ defmodule Front.Layout.CacheInvalidatorTest do
           favorite_id: Support.Stubs.UUID.gen()
         },
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.User.FavoriteDeleted.encode()
       |> CacheInvalidator.starred()
 
@@ -122,10 +122,10 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Organization.OrganizationUpdated.new(
+      %InternalApi.Organization.OrganizationUpdated{
         org_id: organization.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Organization.OrganizationUpdated.encode()
       |> CacheInvalidator.updated_organization()
 
@@ -139,10 +139,10 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Organization.OrganizationUnblocked.new(
+      %InternalApi.Organization.OrganizationUnblocked{
         org_id: organization.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Organization.OrganizationUnblocked.encode()
       |> CacheInvalidator.unblocked_organization()
 
@@ -156,10 +156,10 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Organization.OrganizationBlocked.new(
+      %InternalApi.Organization.OrganizationBlocked{
         org_id: organization.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Organization.OrganizationBlocked.encode()
       |> CacheInvalidator.blocked_organization()
 
@@ -173,11 +173,11 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Organization.OrganizationSuspensionCreated.new(
+      %InternalApi.Organization.OrganizationSuspensionCreated{
         org_id: organization.id,
         reason: InternalApi.Organization.Suspension.Reason.value(:VIOLATION_OF_TOS),
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Organization.OrganizationSuspensionCreated.encode()
       |> CacheInvalidator.suspension_created()
 
@@ -191,11 +191,11 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Organization.OrganizationSuspensionRemoved.new(
+      %InternalApi.Organization.OrganizationSuspensionRemoved{
         org_id: organization.id,
         reason: InternalApi.Organization.Suspension.Reason.value(:VIOLATION_OF_TOS),
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Organization.OrganizationSuspensionRemoved.encode()
       |> CacheInvalidator.suspension_removed()
 
@@ -209,10 +209,10 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Billing.TrialAbandoned.new(
+      %InternalApi.Billing.TrialAbandoned{
         org_id: organization.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Billing.TrialAbandoned.encode()
       |> CacheInvalidator.trial_abandoned()
 
@@ -226,10 +226,10 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Billing.TrialExpired.new(
+      %InternalApi.Billing.TrialExpired{
         org_id: organization.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Billing.TrialExpired.encode()
       |> CacheInvalidator.trial_expired()
 
@@ -243,10 +243,10 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Billing.TrialStatusUpdate.new(
+      %InternalApi.Billing.TrialStatusUpdate{
         org_id: organization.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Billing.TrialStatusUpdate.encode()
       |> CacheInvalidator.trial_status_update()
 
@@ -260,10 +260,10 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Billing.TrialStarted.new(
+      %InternalApi.Billing.TrialStarted{
         org_id: organization.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Billing.TrialStarted.encode()
       |> CacheInvalidator.trial_started()
 
@@ -277,10 +277,10 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Billing.CreditCardReconnected.new(
+      %InternalApi.Billing.CreditCardReconnected{
         org_id: organization.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Billing.CreditCardReconnected.encode()
       |> CacheInvalidator.credit_card_reconnected()
 
@@ -294,10 +294,10 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Billing.PlanChanged.new(
+      %InternalApi.Billing.PlanChanged{
         org_id: organization.id,
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Billing.PlanChanged.encode()
       |> CacheInvalidator.plan_changed()
 
@@ -311,11 +311,11 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Dashboardhub.DashboardEvent.new(
+      %InternalApi.Dashboardhub.DashboardEvent{
         org_id: organization.id,
         dashboard_id: "b17c3583-0948-4fe8-9e76-d15ac8df1482",
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Dashboardhub.DashboardEvent.encode()
       |> CacheInvalidator.dashboard_event()
 
@@ -343,11 +343,11 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
         assert project_members_have_cached_layout(project.id, organization.id)
 
-        InternalApi.Projecthub.ProjectUpdated.new(
+        %InternalApi.Projecthub.ProjectUpdated{
           org_id: organization.id,
           project_id: project.id,
           timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-        )
+        }
         |> InternalApi.Projecthub.ProjectUpdated.encode()
         |> CacheInvalidator.updated_project()
 
@@ -362,11 +362,11 @@ defmodule Front.Layout.CacheInvalidatorTest do
 
       assert organization_members_have_cached_layout(organization.id)
 
-      InternalApi.Projecthub.ProjectDeleted.new(
+      %InternalApi.Projecthub.ProjectDeleted{
         org_id: organization.id,
         project_id: "b17c3583-0948-4fe8-9e76-d15ac8df1482",
         timestamp: %Google.Protobuf.Timestamp{seconds: 1, nanos: 1}
-      )
+      }
       |> InternalApi.Projecthub.ProjectDeleted.encode()
       |> CacheInvalidator.deleted_project()
 

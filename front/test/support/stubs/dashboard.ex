@@ -10,27 +10,25 @@ defmodule Support.Stubs.Dashboard do
   def create(org) do
     alias Semaphore.Dashboards.V1alpha.Dashboard
 
-    meta =
-      Dashboard.Metadata.new(
-        id: UUID.gen(),
-        title: "Dashboard #1",
-        name: "dashboard_1",
-        create_time: 1_549_885_252,
-        update_time: 1_549_885_252
-      )
+    meta = %Dashboard.Metadata{
+      id: UUID.gen(),
+      title: "Dashboard #1",
+      name: "dashboard_1",
+      create_time: 1_549_885_252,
+      update_time: 1_549_885_252
+    }
 
-    spec =
-      Dashboard.Spec.new(
-        widgets: [
-          Dashboard.Spec.Widget.new(
-            name: "Widget 1",
-            type: "list_workflows",
-            filters: %{}
-          )
-        ]
-      )
+    spec = %Dashboard.Spec{
+      widgets: [
+        %Dashboard.Spec.Widget{
+          name: "Widget 1",
+          type: "list_workflows",
+          filters: %{}
+        }
+      ]
+    }
 
-    api_model = Dashboard.new(metadata: meta, spec: spec)
+    api_model = %Dashboard{metadata: meta, spec: spec}
 
     DB.insert(:dashboards, %{
       id: meta.id,
@@ -51,7 +49,7 @@ defmodule Support.Stubs.Dashboard do
 
       dashboards = org_dashboards(org_id) |> DB.extract(:api_model)
 
-      Semaphore.Dashboards.V1alpha.ListDashboardsResponse.new(dashboards: dashboards)
+      %Semaphore.Dashboards.V1alpha.ListDashboardsResponse{dashboards: dashboards}
     end
 
     def get_dashboard(req, call) do

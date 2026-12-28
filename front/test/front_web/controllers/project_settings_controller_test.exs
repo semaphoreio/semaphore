@@ -132,13 +132,12 @@ defmodule FrontWeb.ProjectSettingsControllerTest do
 
       project = DB.find_by(:projects, :name, project_name)
 
-      status =
-        Status.new(
-          pipeline_files: [
-            PipelineFile.new(level: 1, path: ".semaphore/semaphore.yml"),
-            PipelineFile.new(level: 1, path: ".semaphore/semaphore2.yml")
-          ]
-        )
+      status = %Status{
+        pipeline_files: [
+          %PipelineFile{level: 1, path: ".semaphore/semaphore.yml"},
+          %PipelineFile{level: 1, path: ".semaphore/semaphore2.yml"}
+        ]
+      }
 
       repository = %{project.api_model.spec.repository | status: status}
       spec = %{project.api_model.spec | repository: repository}
@@ -157,11 +156,12 @@ defmodule FrontWeb.ProjectSettingsControllerTest do
 
         DB.update(:projects, new_project)
 
-        InternalApi.Projecthub.UpdateResponse.new(
-          metadata:
-            ResponseMeta.new(status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK))),
+        %InternalApi.Projecthub.UpdateResponse{
+          metadata: %ResponseMeta{
+            status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}
+          },
           project: req.project
-        )
+        }
       end)
 
       conn =
@@ -186,13 +186,12 @@ defmodule FrontWeb.ProjectSettingsControllerTest do
 
       project = DB.find_by(:projects, :name, project_name)
 
-      status =
-        Status.new(
-          pipeline_files: [
-            PipelineFile.new(level: 1, path: ".semaphore/semaphore.yml"),
-            PipelineFile.new(level: 1, path: ".semaphore/semaphore2.yml")
-          ]
-        )
+      status = %Status{
+        pipeline_files: [
+          %PipelineFile{level: 1, path: ".semaphore/semaphore.yml"},
+          %PipelineFile{level: 1, path: ".semaphore/semaphore2.yml"}
+        ]
+      }
 
       repository = %{project.api_model.spec.repository | status: status}
       spec = %{project.api_model.spec | repository: repository}
@@ -211,11 +210,12 @@ defmodule FrontWeb.ProjectSettingsControllerTest do
 
         DB.update(:projects, new_project)
 
-        InternalApi.Projecthub.UpdateResponse.new(
-          metadata:
-            ResponseMeta.new(status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK))),
+        %InternalApi.Projecthub.UpdateResponse{
+          metadata: %ResponseMeta{
+            status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}
+          },
           project: req.project
-        )
+        }
       end)
 
       conn =
@@ -294,11 +294,12 @@ defmodule FrontWeb.ProjectSettingsControllerTest do
           api_model: req.project
         })
 
-        InternalApi.Projecthub.UpdateResponse.new(
-          metadata:
-            ResponseMeta.new(status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK))),
+        %InternalApi.Projecthub.UpdateResponse{
+          metadata: %ResponseMeta{
+            status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}
+          },
           project: req.project
-        )
+        }
       end)
 
       conn = put(conn, project_settings_path(conn, :update, project_name), %{project: params})

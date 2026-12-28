@@ -28,9 +28,9 @@ defmodule Support.Factories.Guard do
   end
 
   def empty_list do
-    InternalApi.Guard.ListResponse.new(
+    %InternalApi.Guard.ListResponse{
       status: Support.Factories.status_ok(),
       users: []
-    )
+    }
   end
 end

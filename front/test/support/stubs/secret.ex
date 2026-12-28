@@ -38,31 +38,26 @@ defmodule Support.Stubs.Secret do
     # alias Semaphore.Secrets.V1beta.Secret
     alias InternalApi.Secrethub.Secret
 
-    meta =
-      Secret.Metadata.new(
-        name: name,
-        id: UUID.gen(),
-        created_at: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(Timex.now())),
-        updated_at: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(Timex.now())),
-        created_by: Support.Stubs.User.default_user_id(),
-        updated_by: Support.Stubs.User.default_user_id(),
-        secret_level: params.level
-      )
+    meta = %Secret.Metadata{
+      name: name,
+      id: UUID.gen(),
+      created_at: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(Timex.now())},
+      updated_at: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(Timex.now())},
+      created_by: Support.Stubs.User.default_user_id(),
+      updated_by: Support.Stubs.User.default_user_id()
+    }
 
-    data =
-      Secret.Data.new(
-        env_vars: [Secret.EnvVar.new(name: "secret-1", value: "hello")],
-        files: []
-      )
+    data = %Secret.Data{
+      env_vars: [%Secret.EnvVar{name: "secret-1", value: "hello"}],
+      files: []
+    }
 
-    api_model =
-      Secret.new(
-        metadata: meta,
-        data: data,
-        org_config: Secret.OrgConfig.new(),
-        secret_level: Secret.SecretLevel.value(params.level),
-        project_config: Secret.ProjectConfig.new(project_id: params.project_id)
-      )
+    api_model = %Secret{
+      metadata: meta,
+      data: data,
+      org_config: %Secret.OrgConfig{},
+      project_config: %Secret.ProjectConfig{project_id: params.project_id}
+    }
 
     DB.insert(:secrets, %{
       id: meta.id,
@@ -138,37 +133,32 @@ defmodule Support.Stubs.Secret do
     def describe(req, _) do
       case find(req) do
         {:ok, secret} ->
-          InternalApi.Secrethub.DescribeResponse.new(
+          %InternalApi.Secrethub.DescribeResponse{
             secret: secret,
-            metadata:
-              ResponseMeta.new(
-                status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK))
-              )
-          )
+            metadata: %ResponseMeta{
+              status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}
+            }
+          }
 
         {:error, :missing_arg} ->
-          InternalApi.Secrethub.DescribeResponse.new(
-            metadata:
-              ResponseMeta.new(
-                status:
-                  ResponseMeta.Status.new(
-                    code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
-                    message: "Missing lookup argument"
-                  )
-              )
-          )
+          %InternalApi.Secrethub.DescribeResponse{
+            metadata: %ResponseMeta{
+              status: %ResponseMeta.Status{
+                code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
+                message: "Missing lookup argument"
+              }
+            }
+          }
 
         {:error, message} ->
-          InternalApi.Secrethub.DescribeResponse.new(
-            metadata:
-              ResponseMeta.new(
-                status:
-                  ResponseMeta.Status.new(
-                    code: ResponseMeta.Code.value(:NOT_FOUND),
-                    message: message
-                  )
-              )
-          )
+          %InternalApi.Secrethub.DescribeResponse{
+            metadata: %ResponseMeta{
+              status: %ResponseMeta.Status{
+                code: ResponseMeta.Code.value(:NOT_FOUND),
+                message: message
+              }
+            }
+          }
       end
     end
 
@@ -200,25 +190,24 @@ defmodule Support.Stubs.Secret do
       exists? = find(name) != nil
 
       if exists? do
-        InternalApi.Secrethub.CreateResponse.new(
-          metadata:
-            ResponseMeta.new(
-              status:
-                ResponseMeta.Status.new(
-                  code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
-                  message: "name has already been taken"
-                )
-            ),
+        %InternalApi.Secrethub.CreateResponse{
+          metadata: %ResponseMeta{
+            status: %ResponseMeta.Status{
+              code: ResponseMeta.Code.value(:FAILED_PRECONDITION),
+              message: "name has already been taken"
+            }
+          },
           secret: secret
-        )
+        }
       else
         DB.insert(:secrets, %{id: id, name: name, api_model: secret, level: level})
 
-        InternalApi.Secrethub.CreateResponse.new(
+        %InternalApi.Secrethub.CreateResponse{
           secret: secret,
-          metadata:
-            ResponseMeta.new(status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK)))
-        )
+          metadata: %ResponseMeta{
+            status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}
+          }
+        }
       end
     end
 
@@ -246,13 +235,12 @@ defmodule Support.Stubs.Secret do
           require Logger
           Logger.info("secret updated: #{inspect(new_secret)}")
 
-          UpdateResponse.new(
+          %UpdateResponse{
             secret: new_secret.api_model,
-            metadata:
-              ResponseMeta.new(
-                status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK))
-              )
-          )
+            metadata: %ResponseMeta{
+              status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}
+            }
+          }
 
         {:error, message} ->
           raise GRPC.RPCError, status: :not_found, message: message <> "#{inspect(req)}"
@@ -264,7 +252,7 @@ defmodule Support.Stubs.Secret do
 
       secrets = DB.all(:secrets) |> DB.extract(:api_model)
 
-      ListResponse.new(secrets: secrets)
+      %ListResponse{secrets: secrets}
     end
 
     def list_keyset(req, _) do
@@ -272,17 +260,16 @@ defmodule Support.Stubs.Secret do
 
       secrets = find_list(req.secret_level, req.project_id)
 
-      ListKeysetResponse.new(
-        metadata:
-          ResponseMeta.new(status: ResponseMeta.Status.new(code: ResponseMeta.Code.value(:OK))),
+      %ListKeysetResponse{
+        metadata: %ResponseMeta{status: %ResponseMeta.Status{code: ResponseMeta.Code.value(:OK)}},
         secrets: secrets
-      )
+      }
     end
 
     def get_key(_req, _) do
       %{key_id: key_id, public_key: public_key} = Support.Stubs.Secret.Keys.get_key()
       {:ok, der_public_key} = ExPublicKey.RSAPublicKey.encode_der(public_key)
-      InternalApi.Secrethub.GetKeyResponse.new(id: key_id, key: Base.encode64(der_public_key))
+      %InternalApi.Secrethub.GetKeyResponse{id: key_id, key: Base.encode64(der_public_key)}
     end
 
     defp find(_req = %{secret_level: 2, id: "", deployment_target_id: ""}) do
@@ -376,23 +363,22 @@ defmodule Support.Stubs.Secret do
       alias InternalApi.Secrethub.Secret
       name = secret.metadata.name
 
-      Secret.new(
+      %Secret{
         data: secret.data,
-        metadata:
-          Secret.Metadata.new(
-            name: name,
-            description: secret.metadata.description,
-            id: id,
-            org_id: org_id,
-            created_by: user_id,
-            updated_by: user_id,
-            created_at: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(Timex.now())),
-            updated_at: Google.Protobuf.Timestamp.new(seconds: Timex.to_unix(Timex.now())),
-            level: secret.metadata.level
-          ),
-        org_config: secret.org_config || Secret.OrgConfig.new(%{}),
-        project_config: secret.project_config || Secret.ProjectConfig.new(%{})
-      )
+        metadata: %Secret.Metadata{
+          name: name,
+          description: secret.metadata.description,
+          id: id,
+          org_id: org_id,
+          created_by: user_id,
+          updated_by: user_id,
+          created_at: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(Timex.now())},
+          updated_at: %Google.Protobuf.Timestamp{seconds: Timex.to_unix(Timex.now())},
+          level: secret.metadata.level
+        },
+        org_config: secret.org_config || %Secret.OrgConfig{},
+        project_config: secret.project_config || %Secret.ProjectConfig{}
+      }
     end
   end
 end

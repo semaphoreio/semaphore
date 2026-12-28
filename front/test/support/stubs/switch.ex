@@ -51,11 +51,11 @@ defmodule Support.Stubs.Switch do
 
     defaults = [
       target_name: target.name,
-      triggered_at: Google.Protobuf.Timestamp.new(seconds: now),
+      triggered_at: %Google.Protobuf.Timestamp{seconds: now},
       processed: false
     ]
 
-    api_model = defaults |> Keyword.merge(params) |> TriggerEvent.new()
+    api_model = defaults |> Keyword.merge(params) |> then(&struct(TriggerEvent, &1))
 
     trigger_event = %{
       id: UUID.gen(),
@@ -86,7 +86,7 @@ defmodule Support.Stubs.Switch do
       |> case do
         nil ->
           # some pipelines don't have switches
-          DescribeResponse.new(response_status: status_not_found())
+          %DescribeResponse{response_status: status_not_found()}
 
         switch ->
           targets = DB.find_all_by(:targets, :switch_id, req.switch_id)
@@ -94,14 +94,14 @@ defmodule Support.Stubs.Switch do
 
           if Support.Stubs.Pipeline.initializing?(pipeline) do
             # pipeline in the initialization phase don't have promotions
-            DescribeResponse.new(response_status: status_not_found())
+            %DescribeResponse{response_status: status_not_found()}
           else
-            DescribeResponse.new(
+            %DescribeResponse{
               response_status: status_ok(),
               ppl_id: switch.pipeline_id,
               switch_id: switch.id,
               targets: map_targets_to_response(targets)
-            )
+            }
           end
       end
     end
@@ -109,13 +109,13 @@ defmodule Support.Stubs.Switch do
     defp status_ok do
       ok = InternalApi.Gofer.ResponseStatus.ResponseCode.value(:OK)
 
-      InternalApi.Gofer.ResponseStatus.new(code: ok)
+      %InternalApi.Gofer.ResponseStatus{code: ok}
     end
 
     defp status_not_found do
       ok = InternalApi.Gofer.ResponseStatus.ResponseCode.value(:NOT_FOUND)
 
-      InternalApi.Gofer.ResponseStatus.new(code: ok)
+      %InternalApi.Gofer.ResponseStatus{code: ok}
     end
 
     defp map_targets_to_response(targets) do
@@ -126,15 +126,15 @@ defmodule Support.Stubs.Switch do
       trigger_events =
         DB.find_all_by(:trigger_events, :target_id, target.id) |> DB.extract(:api_model)
 
-      TargetDescription.new(
+      %TargetDescription{
         name: target.name,
         trigger_events: trigger_events,
         parameter_env_vars:
           Enum.map(target.parameter_env_vars, fn p ->
-            InternalApi.Gofer.ParamEnvVar.new(p)
+            struct(InternalApi.Gofer.ParamEnvVar, p)
           end),
         dt_description: construct_dt_description(target.dt_description)
-      )
+      }
     end
 
     defp construct_dt_description(dt_description) when is_map(dt_description),

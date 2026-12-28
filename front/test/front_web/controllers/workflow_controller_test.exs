@@ -169,7 +169,7 @@ defmodule FrontWeb.WorkflowControllerTest do
       workflow: workflow
     } do
       GrpcMock.stub(RepositoryMock, :get_files, fn _req, _stream ->
-        InternalApi.Repository.GetFilesResponse.new(files: [])
+        %InternalApi.Repository.GetFilesResponse{files: []}
       end)
 
       conn = conn |> get("/workflows/#{workflow.id}/edit")
@@ -225,14 +225,14 @@ defmodule FrontWeb.WorkflowControllerTest do
       workflow: workflow
     } do
       GrpcMock.stub(RepositoryMock, :get_files, fn _req, _stream ->
-        InternalApi.Repository.GetFilesResponse.new(
+        %InternalApi.Repository.GetFilesResponse{
           files: [
-            InternalApi.Repository.File.new(
+            %InternalApi.Repository.File{
               path: ".semaphore/semaphore.yml",
               content: "version: v1.0\nname: Test"
-            )
+            }
           ]
-        )
+        }
       end)
 
       conn = conn |> get("/workflows/#{workflow.id}/edit")
@@ -339,15 +339,14 @@ defmodule FrontWeb.WorkflowControllerTest do
       workflow: workflow
     } do
       GrpcMock.stub(WorkflowMock, :reschedule, fn _, _ ->
-        InternalApi.PlumberWF.ScheduleResponse.new(
+        %InternalApi.PlumberWF.ScheduleResponse{
           ppl_id: "",
-          status:
-            InternalApi.Status.new(
-              code: 8,
-              message: "Limit of queuing pipelines reached"
-            ),
+          status: %InternalApi.Status{
+            code: 8,
+            message: "Limit of queuing pipelines reached"
+          },
           wf_id: ""
-        )
+        }
       end)
 
       conn = conn |> post("/workflows/#{workflow.id}/rebuild")
@@ -375,15 +374,14 @@ defmodule FrontWeb.WorkflowControllerTest do
       workflow: workflow
     } do
       GrpcMock.stub(WorkflowMock, :reschedule, fn _, _ ->
-        InternalApi.PlumberWF.ScheduleResponse.new(
+        %InternalApi.PlumberWF.ScheduleResponse{
           ppl_id: "",
-          status:
-            InternalApi.Status.new(
-              code: 3,
-              message: "Test error msg"
-            ),
+          status: %InternalApi.Status{
+            code: 3,
+            message: "Test error msg"
+          },
           wf_id: ""
-        )
+        }
       end)
 
       assert_raise(

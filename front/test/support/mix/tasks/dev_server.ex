@@ -999,13 +999,13 @@ defmodule Mix.Tasks.Dev.Server do
   defp promotion_triggerer(workflow, trigger) do
     alias InternalApi.Plumber.{TriggeredBy, Triggerer}
 
-    Triggerer.new(
+    %Triggerer{
       wf_triggered_by: workflow.api_model.triggered_by,
       wf_triggerer_id: workflow.api_model.hook_id,
       ppl_triggered_by:
         TriggeredBy.value(if(trigger == :auto, do: :AUTO_PROMOTION, else: :PROMOTION)),
       ppl_triggerer_user_id: workflow.api_model.requester_id
-    )
+    }
   end
 
   defp seed_huge_pipeline(pipeline, blocks, outcome) do

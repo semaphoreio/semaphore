@@ -57,7 +57,7 @@ defmodule FrontWeb.NotificationsControllerTest do
     GrpcMock.stub(
       RBACMock,
       :list_accessible_projects,
-      InternalApi.RBAC.ListAccessibleProjectsResponse.new(project_ids: [project.id])
+      %InternalApi.RBAC.ListAccessibleProjectsResponse{project_ids: [project.id]}
     )
 
     [

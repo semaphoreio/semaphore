@@ -75,7 +75,7 @@ defmodule Support.Stubs.Scheduler do
       periodic_id: periodic.id
     ]
 
-    defaults |> Keyword.merge(params) |> Trigger.new()
+    defaults |> Keyword.merge(params) |> then(&struct(Trigger, &1))
   end
 
   defmodule Grpc do
@@ -109,7 +109,7 @@ defmodule Support.Stubs.Scheduler do
         |> Enum.filter(fn o -> o.periodic_id in req.periodic_ids end)
         |> Enum.map(fn o -> o.api_model end)
 
-      LatestTriggersResponse.new(triggers: triggers, status: status(:OK))
+      %LatestTriggersResponse{triggers: triggers, status: status(:OK)}
     end
 
     def pause(req, _) do
@@ -126,12 +126,12 @@ defmodule Support.Stubs.Scheduler do
       new_db_record = Map.put(db_record, :api_model, scheduler)
       DB.update(:schedulers, new_db_record)
 
-      PauseResponse.new(status: status(:OK))
+      %PauseResponse{status: status(:OK)}
     rescue
       e ->
         Logger.error(inspect(e))
 
-        PauseResponse.new(status: status(:NOT_FOUND))
+        %PauseResponse{status: status(:NOT_FOUND)}
     end
 
     def unpause(req, _) do
@@ -148,17 +148,17 @@ defmodule Support.Stubs.Scheduler do
       new_db_record = Map.put(db_record, :api_model, scheduler)
       DB.update(:schedulers, new_db_record)
 
-      UnpauseResponse.new(status: status(:OK))
+      %UnpauseResponse{status: status(:OK)}
     rescue
       e ->
         Logger.error(inspect(e))
 
-        UnpauseResponse.new(status: status(:NOT_FOUND))
+        %UnpauseResponse{status: status(:NOT_FOUND)}
     end
 
     def delete(req, _) do
       DB.delete(:schedulers, req.id)
-      InternalApi.PeriodicScheduler.DeleteResponse.new(status: status(:OK))
+      %InternalApi.PeriodicScheduler.DeleteResponse{status: status(:OK)}
     end
 
     def run_now(req, _) do
@@ -176,12 +176,12 @@ defmodule Support.Stubs.Scheduler do
           parameter_values: req.parameter_values || []
         )
 
-      RunNowResponse.new(status: status(:OK), periodic: scheduler.api_model, triggers: [trigger])
+      %RunNowResponse{status: status(:OK), periodic: scheduler.api_model, triggers: [trigger]}
     rescue
       e ->
         Logger.error(inspect(e))
 
-        RunNowResponse.new(status: status(:NOT_FOUND))
+        %RunNowResponse{status: status(:NOT_FOUND)}
     end
 
     @modifiable_fields ~w(name description recurring reference pipeline_file at parameters
@@ -248,12 +248,12 @@ defmodule Support.Stubs.Scheduler do
 
     def describe(req, _) do
       scheduler = DB.find(:schedulers, req.id)
-      DescribeResponse.new(status: status(:OK), periodic: scheduler.api_model)
+      %DescribeResponse{status: status(:OK), periodic: scheduler.api_model}
     rescue
       e ->
         Logger.error(inspect(e))
 
-        DescribeResponse.new(status: status(:NOT_FOUND))
+        %DescribeResponse{status: status(:NOT_FOUND)}
     end
 
     def history(req, _) do
@@ -263,12 +263,12 @@ defmodule Support.Stubs.Scheduler do
         |> Stream.map(& &1.api_model)
         |> Enum.take(10)
 
-      HistoryResponse.new(status: status(:OK), triggers: triggers)
+      %HistoryResponse{status: status(:OK), triggers: triggers}
     rescue
       e ->
         Logger.error(inspect(e))
 
-        DescribeResponse.new(status: status(:NOT_FOUND))
+        %DescribeResponse{status: status(:NOT_FOUND)}
     end
 
     def list(req, _) do
@@ -300,25 +300,25 @@ defmodule Support.Stubs.Scheduler do
           do: div(Enum.count(schedulers), page_size),
           else: div(Enum.count(schedulers), page_size) + 1
 
-      ListResponse.new(
+      %ListResponse{
         status: status(:OK),
         periodics: page_schedulers,
         page_number: page_no,
         page_size: Enum.count(page_schedulers),
         total_entries: Enum.count(schedulers),
         total_pages: total_pages
-      )
+      }
     end
 
     defp status(code, message \\ "") do
-      InternalApi.Status.new(
+      %InternalApi.Status{
         code: Google.Rpc.Code.value(code),
         message: message
-      )
+      }
     end
 
     defp periodic_from_req(req) do
-      InternalApi.PeriodicScheduler.Periodic.new(
+      %InternalApi.PeriodicScheduler.Periodic{
         id: req.id,
         name: req.name,
         description: req.description,
@@ -328,7 +328,7 @@ defmodule Support.Stubs.Scheduler do
         pipeline_file: req.pipeline_file,
         at: req.at,
         parameters: req.parameters
-      )
+      }
     end
 
     defp get_pipeline_file("", default_file), do: default_file
