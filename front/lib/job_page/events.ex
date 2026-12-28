@@ -32,11 +32,7 @@ defmodule JobPage.Events do
         {:ok, events} ->
           events = limit_take(events, take)
 
-          events.events
-          |> decode_events()
-          |> filter_commands()
-          |> map_commands()
-          |> Enum.join("")
+          events.events |> map_events(&command_text/1) |> Enum.join("")
 
         {:error, message} ->
           message
@@ -44,22 +40,18 @@ defmodule JobPage.Events do
     end)
   end
 
-  defp recode_events(events) do
-    events
-    |> decode_events()
-    |> Enum.map(fn event ->
-      Jason.encode!(event)
-    end)
-  end
+  defp recode_events(events), do: map_events(events, &Jason.encode!/1)
 
-  defp decode_events(events) do
+  # A log can have hundreds of thousands of events. Each one is read and converted in one step,
+  # so that the maps of all of them are never in memory at the same time.
+  defp map_events(events, convert) do
     {_, events} =
       events
       |> Enum.reduce({0, []}, fn event, {last_timestamp, acc} ->
         Jason.decode(event)
         |> case do
           {:ok, event} ->
-            {event["timestamp"], [event | acc]}
+            {event["timestamp"], [convert.(event) | acc]}
 
           {:error, %Jason.DecodeError{data: data, position: position}} ->
             # Add red color to the output, and print the error message
@@ -70,7 +62,7 @@ defmodule JobPage.Events do
                 "\u001b[31mDECODING LOG FAILED[at position: #{position}]: #{data}\u001b[0m\r\n"
             }
 
-            {last_timestamp, [event | acc]}
+            {last_timestamp, [convert.(event) | acc]}
         end
       end)
 
@@ -78,22 +70,11 @@ defmodule JobPage.Events do
     |> Enum.reverse()
   end
 
-  defp filter_commands(events) do
-    events
-    |> Enum.filter(fn event ->
-      event["event"] in ["cmd_started", "cmd_output"]
-    end)
-  end
+  defp command_text(event = %{"event" => "cmd_started"}),
+    do: "#{Map.fetch!(event, "directive")}\n"
 
-  defp map_commands(events) do
-    events
-    |> Enum.map(fn event ->
-      case Map.fetch!(event, "event") do
-        "cmd_started" -> "#{Map.fetch!(event, "directive")}\n"
-        "cmd_output" -> Map.fetch!(event, "output")
-      end
-    end)
-  end
+  defp command_text(event = %{"event" => "cmd_output"}), do: Map.fetch!(event, "output")
+  defp command_text(_event), do: ""
 
   defp assign_next(collection) do
     next =

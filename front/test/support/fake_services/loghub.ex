@@ -39,6 +39,22 @@ defmodule Support.FakeServices.Loghub do
     }
   end
 
+  def get_log_events(%{job_id: "5b7e2f90-1c3d-4e8a-9f60-2a4c6e8b0d1f"}, _stream) do
+    %GetLogEventsResponse{
+      status: %InternalApi.ResponseStatus{code: InternalApi.ResponseStatus.Code.value(:OK)},
+      events: [
+        ~s({"event":"job_started","timestamp":1}),
+        ~s({"event":"cmd_started","timestamp":2,"directive":"make"}),
+        ~s({"event":"cmd_output","timestamp":3,"output":"one\\n"}),
+        ~s({"event":"cmd_output","timest),
+        ~s({"event":"cmd_output","timestamp":5,"output":"two\\n"}),
+        ~s({"event":"cmd_finished","timestamp":6,"directive":"make","exit_code":0}),
+        ~s({"event":"job_finished","timestamp":7,"result":"passed"})
+      ],
+      final: false
+    }
+  end
+
   def get_log_events(req, _stream) do
     events =
       File.read!("test/support/loghub/events")
