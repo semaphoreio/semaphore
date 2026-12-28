@@ -169,19 +169,19 @@ defmodule FrontWeb.ArtifactsControllerTest do
 
       assert_raise(
         CaseClauseError,
-        "no case clause matching: {:error, :grpc_req_failed}",
+        ~r/^no case clause matching:\s+{:error, :grpc_req_failed}\s*$/,
         fn -> conn |> get(artifacts_path(conn, :projects, project.name)) end
       )
 
       assert_raise(
         CaseClauseError,
-        "no case clause matching: {:error, :grpc_req_failed}",
+        ~r/^no case clause matching:\s+{:error, :grpc_req_failed}\s*$/,
         fn -> conn |> get(artifacts_path(conn, :workflows, workflow.id)) end
       )
 
       assert_raise(
         CaseClauseError,
-        "no case clause matching: {:error, :grpc_req_failed}",
+        ~r/^no case clause matching:\s+{:error, :grpc_req_failed}\s*$/,
         fn -> conn |> get(artifacts_path(conn, :jobs, job.id)) end
       )
     end

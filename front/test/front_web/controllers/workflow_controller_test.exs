@@ -386,7 +386,7 @@ defmodule FrontWeb.WorkflowControllerTest do
 
       assert_raise(
         CaseClauseError,
-        "no case clause matching: :INVALID_ARGUMENT",
+        ~r/^no case clause matching:\s+:INVALID_ARGUMENT\s*$/,
         fn ->
           conn |> post("/workflows/#{workflow.id}/rebuild")
         end
