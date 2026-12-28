@@ -80,7 +80,8 @@ defmodule Front.Audit do
       Tackle.Exchange.create(channel, exchange_name)
       :ok = Tackle.Exchange.publish(channel, exchange_name, message, routing_key)
     else
-      Logger.info(%{type: "AuditLog", message: message})
+      # As text, because a report that is cut off can lose its type
+      Logger.info("[message: #{inspect(message, limit: 49)}, type: \"AuditLog\"]")
     end
   end
 

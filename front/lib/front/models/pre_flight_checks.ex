@@ -7,7 +7,6 @@ defmodule Front.Models.PreFlightChecks do
 
   alias API.PreFlightChecksService.Stub
   alias Front.Models.PreFlightChecks
-  require Logger
 
   defmodule AgentConfig do
     @moduledoc "Agent configuration model schema"
@@ -49,6 +48,8 @@ defmodule Front.Models.PreFlightChecks do
     def changeset(schema, params) do
       schema
       |> cast(params, @fields, empty_values: [])
+      # Spaces are kept, but no text at all is still a missing value
+      |> Map.put(:empty_values, [""])
       |> validate_required(:machine_type)
     end
 

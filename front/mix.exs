@@ -11,7 +11,7 @@ defmodule Front.Mixfile do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       test_coverage: [tool: ExCoveralls],
-      xref: [exclude: [IEx.Pry, IEx]],
+      elixirc_options: [no_warn_undefined: [IEx.Pry, IEx]],
       aliases: aliases(),
       releases: releases()
     ]
@@ -32,6 +32,8 @@ defmodule Front.Mixfile do
   defp deps do
     [
       {:plug, "~> 1.21"},
+      # phoenix 1.6 asks for plug_crypto 1.2, but works with 2.2
+      {:plug_crypto, "~> 2.2", override: true},
       {:plug_cowboy, "~> 2.8.1"},
       {:etag_plug, "~> 1.0"},
       {:phoenix, "~> 1.6.19", override: true},
@@ -62,8 +64,8 @@ defmodule Front.Mixfile do
       {:wallaby, "~> 0.30", runtime: false, only: [:dev, :test]},
       {:fun_registry, github: "renderedtext/fun-registry", only: [:dev, :test]},
       {:grpc_mock, github: "renderedtext/grpc-mock", ref: "f91407c", only: [:dev, :test]},
-      {:yaml_elixir, "~> 2.4"},
-      {:junit_formatter, "~> 3.3", only: [:test]},
+      {:yaml_elixir, "~> 2.13"},
+      {:junit_formatter, "~> 3.4", only: [:test]},
       {:mock, "~> 0.3.8", only: :test},
       {:mox, "~> 1.0", only: :test},
       {:util, github: "renderedtext/elixir-util"},
@@ -75,14 +77,14 @@ defmodule Front.Mixfile do
       {:jsx, "~> 2.9", override: true},
       {:csv, "~> 2.3"},
       {:crontab, "~> 1.1.10"},
-      {:mix_audit, "~> 0.1", only: [:dev, :test], runtime: false},
-      {:sobelow, "~> 0.8", only: :dev},
+      {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
+      {:sobelow, "~> 0.14", only: :dev},
       {:plug_content_security_policy, "~> 0.2.1"},
-      {:faker, "~> 0.17", only: [:dev, :test]},
+      {:faker, "~> 0.19", only: [:dev, :test]},
       {:joken, "~> 2.4"},
-      {:excoveralls, "~> 0.10", only: :test},
-      {:stream_data, "~> 0.5", only: [:dev, :test]},
-      {:credo, "~> 1.6", only: [:dev, :test], runtime: false},
+      {:excoveralls, "~> 0.18", only: :test},
+      {:stream_data, "~> 1.4", only: [:dev, :test]},
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:feature_provider, path: "../feature_provider"},
       # since ex_crypto's maintainer didn't release the version for OTP 24, we're using the git ref
       {:ex_crypto, github: "ntrepid8/ex_crypto", ref: "0997a1aaebe701523c0a9b71d4acec4a1819354e"},
@@ -94,7 +96,7 @@ defmodule Front.Mixfile do
   defp aliases do
     [
       sentry_recompile: ["compile", "deps.compile sentry --force"],
-      "assets.deploy": ["cmd --cd assets MIX_ENV=prod node build.js", "phx.digest"]
+      "assets.deploy": ["cmd --cd assets env MIX_ENV=prod node build.js", "phx.digest"]
     ]
   end
 

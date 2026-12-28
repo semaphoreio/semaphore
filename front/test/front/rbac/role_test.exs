@@ -101,7 +101,9 @@ defmodule Front.RBAC.RoleTest do
       assert %Ecto.Changeset{valid?: false, errors: errors} =
                Role.changeset(%Role{}, %{ctx.params | scope: :insider})
 
-      assert [scope: {"is invalid", [type: {:parameterized, _, _}, validation: :cast]}] = errors
+      assert [scope: {"is invalid", details}] = errors
+      assert {:parameterized, {Ecto.Enum, _params}} = details[:type]
+      assert details[:enum] == ["organization", "project"]
     end
 
     test "with empty scope - returns an invalid changeset", ctx do
