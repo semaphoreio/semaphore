@@ -190,7 +190,7 @@ defmodule Front.Models.Pipeline do
   end
 
   def path(id, opts \\ []) do
-    {:ok, response} = Clients.Workflow.get_path(GetPathRequest.new(last_ppl_id: id))
+    {:ok, response} = Clients.Workflow.get_path(%GetPathRequest{last_ppl_id: id})
     path_elements = response.path |> Enum.reverse()
 
     opts =
@@ -235,7 +235,7 @@ defmodule Front.Models.Pipeline do
       {:ok, _} ->
         detailed = Keyword.get(opts, :detailed, true)
 
-        DescribeRequest.new(ppl_id: id, detailed: detailed)
+        %DescribeRequest{ppl_id: id, detailed: detailed}
         |> Clients.Pipeline.describe()
         |> case do
           {:ok, response} ->
@@ -248,7 +248,7 @@ defmodule Front.Models.Pipeline do
   end
 
   def find_many(ids, _tracing_headers \\ nil) do
-    request = DescribeManyRequest.new(ppl_ids: ids)
+    request = %DescribeManyRequest{ppl_ids: ids}
 
     {:ok, response} = Clients.Pipeline.describe_many(request)
 
@@ -318,7 +318,7 @@ defmodule Front.Models.Pipeline do
 
     {_status, encoded_topology} =
       Cacheman.fetch(:front, cache_key, fn ->
-        request = DescribeTopologyRequest.new(ppl_id: pipeline_id)
+        request = %DescribeTopologyRequest{ppl_id: pipeline_id}
 
         {:ok, response} = Clients.Pipeline.describe_topology(request)
 
@@ -340,7 +340,7 @@ defmodule Front.Models.Pipeline do
   end
 
   def stop(id, requester_id, _tracing_headers \\ nil) do
-    request = TerminateRequest.new(ppl_id: id, requester_id: requester_id)
+    request = %TerminateRequest{ppl_id: id, requester_id: requester_id}
 
     {:ok, response} = Clients.Pipeline.terminate(request)
 
@@ -351,12 +351,11 @@ defmodule Front.Models.Pipeline do
   end
 
   def rebuild(id, requester_id, _tracing_headers \\ nil) do
-    request =
-      PartialRebuildRequest.new(
-        ppl_id: id,
-        user_id: requester_id,
-        request_token: UUID.uuid4()
-      )
+    request = %PartialRebuildRequest{
+      ppl_id: id,
+      user_id: requester_id,
+      request_token: UUID.uuid4()
+    }
 
     {:ok, response} = Clients.Pipeline.partial_rebuild(request)
 

@@ -103,28 +103,25 @@ defmodule Front.Models.Secret do
              ),
            true <- changeset.valid?,
            req <-
-             CreateRequest.new(
-               secret:
-                 ApiSecret.new(
-                   metadata:
-                     Metadata.new(
-                       name: name,
-                       description: Map.get(params, :description, ""),
-                       created_by: user_id,
-                       updated_by: user_id,
-                       org_id: org_id,
-                       level: ApiSecret.SecretLevel.value(level)
-                     ),
-                   data:
-                     Data.new(
-                       env_vars: env_vars_from_params(params),
-                       files: files_from_params(params)
-                     ),
-                   org_config: org_config_from_struct(config),
-                   project_config: project_config_from_struct(config)
-                 ),
+             %CreateRequest{
+               secret: %ApiSecret{
+                 metadata: %Metadata{
+                   name: name,
+                   description: Map.get(params, :description, ""),
+                   created_by: user_id,
+                   updated_by: user_id,
+                   org_id: org_id,
+                   level: ApiSecret.SecretLevel.value(level)
+                 },
+                 data: %Data{
+                   env_vars: env_vars_from_params(params),
+                   files: files_from_params(params)
+                 },
+                 org_config: org_config_from_struct(config),
+                 project_config: project_config_from_struct(config)
+               },
                metadata: metadata(user_id, org_id)
-             ),
+             },
            {:ok, api_response} <-
              Stub.create(channel(), req),
            {:ok, secret} <- from_api(api_response) do
@@ -244,35 +241,33 @@ defmodule Front.Models.Secret do
                files_params
              ),
            api_secret <-
-             ApiSecret.new(
-               metadata:
-                 Metadata.new(
-                   name: name,
-                   description: description || "",
-                   id: id,
-                   updated_by: user_id,
-                   org_id: org_id,
-                   level: secret.level
-                 ),
-               data:
-                 Data.new(
-                   env_vars:
-                     Enum.map(updated_secret.env_vars, fn var ->
-                       EnvVar.new(name: var.name, value: var.value)
-                     end),
-                   files:
-                     Enum.map(updated_secret.files, fn file ->
-                       File.new(path: file.path, content: file.content)
-                     end)
-                 ),
+             %ApiSecret{
+               metadata: %Metadata{
+                 name: name,
+                 description: description || "",
+                 id: id,
+                 updated_by: user_id,
+                 org_id: org_id,
+                 level: secret.level
+               },
+               data: %Data{
+                 env_vars:
+                   Enum.map(updated_secret.env_vars, fn var ->
+                     %EnvVar{name: var.name, value: var.value}
+                   end),
+                 files:
+                   Enum.map(updated_secret.files, fn file ->
+                     %File{path: file.path, content: file.content}
+                   end)
+               },
                org_config: org_config_from_struct(level_params[:org_config]),
                project_config: project_config_from_struct(level_params[:project_config])
-             ),
+             },
            req <-
-             UpdateRequest.new(
+             %UpdateRequest{
                metadata: metadata(user_id, org_id),
                secret: api_secret
-             ),
+             },
            :ok <-
              is_authorized?(org_id, user_id, :update,
                secret_level: ApiSecret.SecretLevel.key(secret.level),
@@ -302,14 +297,14 @@ defmodule Front.Models.Secret do
   defp env_vars_from_params(params) do
     params[:env_vars]
     |> Enum.map(fn var ->
-      EnvVar.new(name: var["name"], value: var["value"])
+      %EnvVar{name: var["name"], value: var["value"]}
     end)
   end
 
   defp files_from_params(params) do
     params[:files]
     |> Enum.map(fn var ->
-      File.new(path: var["path"], content: var["content"])
+      %File{path: var["path"], content: var["content"]}
     end)
   end
 
@@ -450,7 +445,7 @@ defmodule Front.Models.Secret do
       project_config: %__MODULE__.ProjectConfig{
         project_id: raw_secret.project_config && raw_secret.project_config.project_id
       },
-      org_config: construct(raw_secret.org_config || ApiSecret.OrgConfig.new())
+      org_config: construct(raw_secret.org_config || %ApiSecret.OrgConfig{})
     }
   end
 
@@ -479,7 +474,7 @@ defmodule Front.Models.Secret do
   end
 
   defp metadata(user_id, org_id) do
-    InternalApi.Secrethub.RequestMeta.new(org_id: org_id, user_id: user_id)
+    %InternalApi.Secrethub.RequestMeta{org_id: org_id, user_id: user_id}
   end
 
   defp uuid?(id_or_name) do
@@ -502,15 +497,14 @@ defmodule Front.Models.Secret do
   end
 
   def construct_from_form_input(params, org_config, name) do
-    ApiSecret.new(
-      metadata: Metadata.new(name: name),
-      data:
-        Data.new(
-          env_vars: env_vars_from_params(params),
-          files: files_from_params(params)
-        ),
+    %ApiSecret{
+      metadata: %Metadata{name: name},
+      data: %Data{
+        env_vars: env_vars_from_params(params),
+        files: files_from_params(params)
+      },
       org_config: org_config |> Proto.deep_new!(ApiSecret.OrgConfig)
-    )
+    }
     |> construct
   end
 end

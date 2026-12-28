@@ -39,7 +39,7 @@ defmodule Front.Models.Job do
 
   def find(id, tracing_headers \\ nil) do
     with {:ok, channel} <- Front.Grpc.connect(internal_endpoint()),
-         request <- DescribeRequest.new(job_id: id),
+         request <- %DescribeRequest{job_id: id},
          {:ok, response} <-
            Stub.describe(channel, request, metadata: tracing_headers, timeout: 30_000) do
       if response.status.code == InternalApi.ResponseStatus.Code.value(:OK) do
@@ -57,7 +57,7 @@ defmodule Front.Models.Job do
   def generate_token(id, duration \\ 3_600, tracing_headers \\ nil) do
     with {:ok, channel} <- Front.Grpc.connect(loghub2_endpoint()),
          request <-
-           GenerateTokenRequest.new(job_id: id, type: TokenType.value(:PULL), duration: duration),
+           %GenerateTokenRequest{job_id: id, type: TokenType.value(:PULL), duration: duration},
          {:ok, response} <-
            Loghub2Stub.generate_token(channel, request, metadata: tracing_headers, timeout: 30_000) do
       response.token
@@ -72,7 +72,7 @@ defmodule Front.Models.Job do
     Watchman.benchmark("jobs.stop_request.duration", fn ->
       {:ok, channel} = Front.Grpc.connect(internal_endpoint())
 
-      request = StopRequest.new(job_id: job_id, requester_id: user_id)
+      request = %StopRequest{job_id: job_id, requester_id: user_id}
 
       {:ok, _response} = Stub.stop(channel, request, timeout: 30_000)
     end)
@@ -82,7 +82,7 @@ defmodule Front.Models.Job do
     Watchman.benchmark("jobs.can_debug.duration", fn ->
       {:ok, channel} = Front.Grpc.connect(internal_endpoint())
 
-      request = CanDebugRequest.new(job_id: job_id, user_id: user_id)
+      request = %CanDebugRequest{job_id: job_id, user_id: user_id}
 
       case Stub.can_debug(channel, request, timeout: 30_000) do
         {:ok, %{allowed: allowed, message: message}} ->
@@ -99,7 +99,7 @@ defmodule Front.Models.Job do
     Watchman.benchmark("jobs.can_attach.duration", fn ->
       {:ok, channel} = Front.Grpc.connect(internal_endpoint())
 
-      request = CanAttachRequest.new(job_id: job_id, user_id: user_id)
+      request = %CanAttachRequest{job_id: job_id, user_id: user_id}
 
       case Stub.can_attach(channel, request, timeout: 30_000) do
         {:ok, %{allowed: allowed, message: message}} ->
@@ -114,16 +114,15 @@ defmodule Front.Models.Job do
 
   def create(job_spec, params) do
     Watchman.benchmark("jobs.create.duration", fn ->
-      request =
-        CreateRequest.new(
-          requester_id: params.user_id,
-          organization_id: params.project.organization_id,
-          project_id: params.project.id,
-          branch_name: params.target_branch,
-          restricted_job: params.restricted_job,
-          commit_sha: "",
-          job_spec: job_spec
-        )
+      request = %CreateRequest{
+        requester_id: params.user_id,
+        organization_id: params.project.organization_id,
+        project_id: params.project.id,
+        branch_name: params.target_branch,
+        restricted_job: params.restricted_job,
+        commit_sha: "",
+        job_spec: job_spec
+      }
 
       with {:ok, channel} <- Front.Grpc.connect(internal_endpoint()),
            {:ok, response} <- Stub.create(channel, request, timeout: 30_000) do
@@ -164,7 +163,7 @@ defmodule Front.Models.Job do
   end
 
   def preload_summary(job) do
-    ListJobSummariesRequest.new(job_ids: [source_job_id(job)])
+    %ListJobSummariesRequest{job_ids: [source_job_id(job)]}
     |> Clients.Velocity.list_job_summaries()
     |> case do
       {:ok, %{job_summaries: [job_summary]}} -> job_summary

@@ -157,7 +157,7 @@ defmodule Front.Auth do
   end
 
   def refresh_people(org_id) do
-    req = InternalApi.RBAC.RefreshCollaboratorsRequest.new(org_id: org_id)
+    req = %InternalApi.RBAC.RefreshCollaboratorsRequest{org_id: org_id}
 
     Logger.debug("Refresh Request")
     Logger.debug(inspect(req))

@@ -9,13 +9,12 @@ defmodule Front.Models.RepositoryIntegrator do
 
   def get_repository_token(project, user_id) do
     Watchman.benchmark("repository_integrator.get_token.duration", fn ->
-      req =
-        InternalApi.RepositoryIntegrator.GetTokenRequest.new(
-          project_id: project.id,
-          user_id: user_id,
-          integration_type: IntegrationType.value(project.integration_type),
-          repository_slug: "#{project.repo_owner}/#{project.repo_name}"
-        )
+      req = %InternalApi.RepositoryIntegrator.GetTokenRequest{
+        project_id: project.id,
+        user_id: user_id,
+        integration_type: IntegrationType.value(project.integration_type),
+        repository_slug: "#{project.repo_owner}/#{project.repo_name}"
+      }
 
       {:ok, channel} =
         Front.Grpc.connect(Application.fetch_env!(:front, :repository_integrator_grpc_endpoint))
@@ -47,13 +46,12 @@ defmodule Front.Models.RepositoryIntegrator do
   """
   def refresh_repositories(user_id, repository_slug \\ "", organization \\ "") do
     Watchman.benchmark("repository_integrator.refresh_repositories.duration", fn ->
-      req =
-        InternalApi.RepositoryIntegrator.RefreshRepositoriesRequest.new(
-          user_id: user_id,
-          integration_type: IntegrationType.value(:GITHUB_APP),
-          repository_slug: repository_slug,
-          organization: organization
-        )
+      req = %InternalApi.RepositoryIntegrator.RefreshRepositoriesRequest{
+        user_id: user_id,
+        integration_type: IntegrationType.value(:GITHUB_APP),
+        repository_slug: repository_slug,
+        organization: organization
+      }
 
       case Front.Grpc.connect(
              Application.fetch_env!(:front, :repository_integrator_grpc_endpoint)

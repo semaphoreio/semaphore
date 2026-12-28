@@ -27,15 +27,14 @@ defmodule Front.Models.Switch do
     end
 
     def trigger(target, user_id, parameter_env_vars \\ [], _tracing_headers \\ nil) do
-      request =
-        TriggerRequest.new(
-          switch_id: target.switch_id,
-          target_name: target.name,
-          triggered_by: user_id,
-          request_token: random_string(64),
-          override: true,
-          env_variables: parameter_env_vars
-        )
+      request = %TriggerRequest{
+        switch_id: target.switch_id,
+        target_name: target.name,
+        triggered_by: user_id,
+        request_token: random_string(64),
+        override: true,
+        env_variables: parameter_env_vars
+      }
 
       if is_nil(target.deployment) || target.deployment.allowed? do
         {:ok, response} = Clients.Gofer.trigger(request)
@@ -83,8 +82,7 @@ defmodule Front.Models.Switch do
 
   def find(id, requester_id) do
     # Note: This will only return 10 events per target. We need more.
-    request =
-      DescribeRequest.new(switch_id: id, events_per_target: 99, requester_id: requester_id)
+    request = %DescribeRequest{switch_id: id, events_per_target: 99, requester_id: requester_id}
 
     with false <- Application.get_env(:front, :hide_promotions, false),
          {:ok, response} <- Clients.Gofer.describe(request),

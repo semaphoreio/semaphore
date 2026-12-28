@@ -51,7 +51,7 @@ defmodule Front.Widgets.ListPipelines do
   defp to_google_timestamp(date) do
     case Timex.to_unix(date) do
       {:error, _} -> nil
-      s -> Google.Protobuf.Timestamp.new(seconds: s)
+      s -> %Google.Protobuf.Timestamp{seconds: s}
     end
   end
 

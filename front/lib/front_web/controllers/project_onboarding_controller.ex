@@ -1023,20 +1023,18 @@ defmodule FrontWeb.ProjectOnboardingController do
         content = get_pipeline_from_template(params, org_id)
         path = Map.get(params, "commit_path", Models.Project.initial_semaphore_yaml_path())
 
-        change =
-          Change.new(
-            action: Change.Action.value(:ADD_FILE),
-            file: InternalApi.Repository.File.new(path: path, content: content)
-          )
+        change = %Change{
+          action: Change.Action.value(:ADD_FILE),
+          file: %InternalApi.Repository.File{path: path, content: content}
+        }
 
-        request =
-          InternalApi.Repository.CommitRequest.new(
-            repository_id: repository_id,
-            user_id: user_id,
-            branch_name: branch,
-            commit_message: message,
-            changes: [change]
-          )
+        request = %InternalApi.Repository.CommitRequest{
+          repository_id: repository_id,
+          user_id: user_id,
+          branch_name: branch,
+          commit_message: message,
+          changes: [change]
+        }
 
         case Repohub.commit(request) do
           {:ok, res} ->
@@ -1087,20 +1085,18 @@ defmodule FrontWeb.ProjectOnboardingController do
     content = File.read!(template_path)
     path = Models.Project.initial_semaphore_yaml_path()
 
-    change =
-      Change.new(
-        action: Change.Action.value(:ADD_FILE),
-        file: InternalApi.Repository.File.new(path: path, content: content)
-      )
+    change = %Change{
+      action: Change.Action.value(:ADD_FILE),
+      file: %InternalApi.Repository.File{path: path, content: content}
+    }
 
-    request =
-      InternalApi.Repository.CommitRequest.new(
-        repository_id: repository_id,
-        user_id: user_id,
-        branch_name: branch,
-        commit_message: message,
-        changes: [change]
-      )
+    request = %InternalApi.Repository.CommitRequest{
+      repository_id: repository_id,
+      user_id: user_id,
+      branch_name: branch,
+      commit_message: message,
+      changes: [change]
+    }
 
     case Repohub.commit(request) do
       {:ok, res} ->

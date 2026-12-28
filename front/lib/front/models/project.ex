@@ -170,11 +170,10 @@ defmodule Front.Models.Project do
 
   defp fork_and_create_req(org_id, owner_id, fork, iteration) do
     Watchman.benchmark("fork_and_create_project.duration", fn ->
-      req =
-        Projecthub.ForkAndCreateRequest.new(
-          metadata: Projecthub.RequestMeta.new(org_id: org_id, user_id: owner_id),
-          project: construct_project(fork.name, fork.url, fork.integration_type, iteration)
-        )
+      req = %Projecthub.ForkAndCreateRequest{
+        metadata: %Projecthub.RequestMeta{org_id: org_id, user_id: owner_id},
+        project: construct_project(fork.name, fork.url, fork.integration_type, iteration)
+      }
 
       Logger.info("Request: #{inspect(req)}")
 
@@ -209,11 +208,10 @@ defmodule Front.Models.Project do
 
   defp create_req(org_id, owner_id, name, repo_url, integration_type, iteration) do
     Watchman.benchmark("create_project.duration", fn ->
-      req =
-        Projecthub.CreateRequest.new(
-          metadata: Projecthub.RequestMeta.new(org_id: org_id, user_id: owner_id),
-          project: construct_project(name, repo_url, integration_type, iteration)
-        )
+      req = %Projecthub.CreateRequest{
+        metadata: %Projecthub.RequestMeta{org_id: org_id, user_id: owner_id},
+        project: construct_project(name, repo_url, integration_type, iteration)
+      }
 
       Logger.info("Request: #{inspect(req)}")
 
@@ -234,23 +232,21 @@ defmodule Front.Models.Project do
     alias InternalApi.Projecthub.Project
     alias InternalApi.Projecthub.Project.Spec.Repository.RunType
 
-    Project.new(
-      metadata: Project.Metadata.new(name: name |> Sufix.with_sufix(iteration)),
-      spec:
-        Project.Spec.new(
-          repository:
-            Project.Spec.Repository.new(
-              integration_type: map_integration_type(integration_type),
-              url: repo_url,
-              run_on: [
-                RunType.value(:TAGS),
-                RunType.value(:BRANCHES),
-                RunType.value(:DRAFT_PULL_REQUESTS)
-              ],
-              run_present: {:run, true}
-            )
-        )
-    )
+    %Project{
+      metadata: %Project.Metadata{name: name |> Sufix.with_sufix(iteration)},
+      spec: %Project.Spec{
+        repository: %Project.Spec.Repository{
+          integration_type: map_integration_type(integration_type),
+          url: repo_url,
+          run_on: [
+            RunType.value(:TAGS),
+            RunType.value(:BRANCHES),
+            RunType.value(:DRAFT_PULL_REQUESTS)
+          ],
+          run_present: {:run, true}
+        }
+      }
+    }
   end
 
   defp map_integration_type(integration_type),
@@ -267,12 +263,11 @@ defmodule Front.Models.Project do
 
     # commit_sha also accepts branch names or empty string — each git provider
     # handles the empty case by defaulting to the repository's default branch.
-    req =
-      GetFileRequest.new(
-        repository_id: project.repo_id,
-        commit_sha: project.repo_default_branch || "",
-        path: path
-      )
+    req = %GetFileRequest{
+      repository_id: project.repo_id,
+      commit_sha: project.repo_default_branch || "",
+      path: path
+    }
 
     {:ok, ch} = Front.Grpc.connect(Application.fetch_env!(:front, :repositoryhub_grpc_endpoint))
 
@@ -294,8 +289,8 @@ defmodule Front.Models.Project do
 
     Watchman.benchmark("destroy_project.duration", fn ->
       with true <- Front.Auth.delete_project?(user_id, project_id, org_id, metadata),
-           req_meta <- RequestMeta.new(org_id: org_id, user_id: user_id),
-           request <- DestroyRequest.new(metadata: req_meta, id: project_id),
+           req_meta <- %RequestMeta{org_id: org_id, user_id: user_id},
+           request <- %DestroyRequest{metadata: req_meta, id: project_id},
            {:ok, response} <- Stub.destroy(channel(), request, options()),
            :OK <- Code.key(response.metadata.status.code) do
         Logger.info("Project deleted: p: #{project_id}, u: #{user_id}; o: #{org_id}")
@@ -330,10 +325,10 @@ defmodule Front.Models.Project do
       run = run_on |> Enum.any?()
 
       forked_pull_requests =
-        ForkedPullRequests.new(
+        %ForkedPullRequests{
           allowed_secrets: allowed_secrets,
           allowed_contributors: allowed_contributors
-        )
+        }
         |> put_forked_pr_option(
           :allow_sem_approve_include_secrets,
           project_data.run && project_data.build_forked_prs && project_data.filter_contributors &&
@@ -345,45 +340,40 @@ defmodule Front.Models.Project do
             project_data.allow_sem_approve_enable_cache
         )
 
-      project_update =
-        ProjectReq.new(
-          metadata:
-            Metadata.new(
-              id: project_data.id,
-              name: project_data.name,
-              description: project_data.description
-            ),
-          spec:
-            Spec.new(
-              repository:
-                Repository.new(
-                  url: project_data.repo_url,
-                  run_on: run_on,
-                  run_present: {:run, run},
-                  forked_pull_requests: forked_pull_requests,
-                  status: project_data.commit_status,
-                  pipeline_file: project_data.initial_pipeline_file,
-                  whitelist:
-                    Whitelist.new(
-                      branches: branches,
-                      tags: tags
-                    )
-                ),
-              visibility: visibility,
-              custom_permissions: project_data.custom_permissions,
-              debug_permissions: debug_permissions,
-              attach_permissions: attach_permissions
-            )
-        )
+      project_update = %ProjectReq{
+        metadata: %Metadata{
+          id: project_data.id,
+          name: project_data.name,
+          description: project_data.description
+        },
+        spec: %Spec{
+          repository: %Repository{
+            url: project_data.repo_url,
+            run_on: run_on,
+            run_present: {:run, run},
+            forked_pull_requests: forked_pull_requests,
+            status: project_data.commit_status,
+            pipeline_file: project_data.initial_pipeline_file,
+            whitelist: %Whitelist{
+              branches: branches,
+              tags: tags
+            }
+          },
+          visibility: visibility,
+          custom_permissions: project_data.custom_permissions,
+          debug_permissions: debug_permissions,
+          attach_permissions: attach_permissions
+        }
+      }
 
       with true <- Front.Auth.update_project?(user_id, project_data.id, org_id, metadata),
-           req_meta <- RequestMeta.new(org_id: org_id, user_id: user_id),
+           req_meta <- %RequestMeta{org_id: org_id, user_id: user_id},
            request <-
-             UpdateRequest.new(
+             %UpdateRequest{
                metadata: req_meta,
                project: project_update,
                omit_schedulers_and_tasks: true
-             ),
+             },
            {:ok, response} <- Stub.update(channel(), request, options()),
            {:OK, _} <- {Code.key(response.metadata.status.code), response.metadata.status.message} do
         Logger.info("Project updated: p: #{project_data.id}, u: #{user_id};")
@@ -409,14 +399,13 @@ defmodule Front.Models.Project do
   end
 
   def change_owner(org_id, project_id, owner_id, user_id) do
-    req_meta = RequestMeta.new(org_id: org_id, user_id: user_id)
+    req_meta = %RequestMeta{org_id: org_id, user_id: user_id}
 
-    request =
-      InternalApi.Projecthub.ChangeProjectOwnerRequest.new(
-        metadata: req_meta,
-        id: project_id,
-        user_id: owner_id
-      )
+    request = %InternalApi.Projecthub.ChangeProjectOwnerRequest{
+      metadata: req_meta,
+      id: project_id,
+      user_id: owner_id
+    }
 
     {:ok, res} = Stub.change_project_owner(channel(), request, options())
 
@@ -437,14 +426,13 @@ defmodule Front.Models.Project do
   end
 
   def list_(org_id, user_id, page \\ 1, projects \\ []) do
-    req = InternalApi.Projecthub.RequestMeta.new(org_id: org_id)
-    pagination = InternalApi.Projecthub.PaginationRequest.new(page: page, page_size: 300)
+    req = %InternalApi.Projecthub.RequestMeta{org_id: org_id}
+    pagination = %InternalApi.Projecthub.PaginationRequest{page: page, page_size: 300}
 
-    list_request =
-      InternalApi.Projecthub.ListRequest.new(
-        metadata: req,
-        pagination: pagination
-      )
+    list_request = %InternalApi.Projecthub.ListRequest{
+      metadata: req,
+      pagination: pagination
+    }
 
     {:ok, res} =
       InternalApi.Projecthub.ProjectService.Stub.list(
@@ -490,8 +478,8 @@ defmodule Front.Models.Project do
   end
 
   defp response_by_params(org_id, params \\ [], page_size \\ 300) do
-    req = InternalApi.Projecthub.RequestMeta.new(org_id: org_id)
-    pagination = InternalApi.Projecthub.PaginationRequest.new(page: 1, page_size: page_size)
+    req = %InternalApi.Projecthub.RequestMeta{org_id: org_id}
+    pagination = %InternalApi.Projecthub.PaginationRequest{page: 1, page_size: page_size}
 
     defaults = [
       owner_id: "",
@@ -500,13 +488,12 @@ defmodule Front.Models.Project do
 
     params = Keyword.merge(defaults, params)
 
-    list_request =
-      InternalApi.Projecthub.ListRequest.new(
-        metadata: req,
-        pagination: pagination,
-        owner_id: params[:owner_id],
-        repo_url: params[:repo_url]
-      )
+    list_request = %InternalApi.Projecthub.ListRequest{
+      metadata: req,
+      pagination: pagination,
+      owner_id: params[:owner_id],
+      repo_url: params[:repo_url]
+    }
 
     {:ok, res} =
       InternalApi.Projecthub.ProjectService.Stub.list(
@@ -586,11 +573,10 @@ defmodule Front.Models.Project do
 
   def finish_onboarding(project_id) do
     Watchman.benchmark("projecthub.finish_onboarding.duration", fn ->
-      req =
-        InternalApi.Projecthub.FinishOnboardingRequest.new(
-          metadata: InternalApi.Projecthub.RequestMeta.new(),
-          id: project_id
-        )
+      req = %InternalApi.Projecthub.FinishOnboardingRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{},
+        id: project_id
+      }
 
       Stub.finish_onboarding(channel(), req, options())
       |> case do
@@ -603,11 +589,10 @@ defmodule Front.Models.Project do
 
   def github_switch(project_id) do
     Watchman.benchmark("projecthub.github_switch.duration", fn ->
-      req =
-        InternalApi.Projecthub.GithubAppSwitchRequest.new(
-          metadata: InternalApi.Projecthub.RequestMeta.new(),
-          id: project_id
-        )
+      req = %InternalApi.Projecthub.GithubAppSwitchRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{},
+        id: project_id
+      }
 
       case InternalApi.Projecthub.ProjectService.Stub.github_app_switch(channel(), req, options()) do
         {:ok, %{metadata: %{status: %{code: 0}}}} ->
@@ -624,8 +609,9 @@ defmodule Front.Models.Project do
 
   def github_installation_info(project_id) do
     Watchman.benchmark("projecthub.github_installation_info.duration", fn ->
-      req =
-        InternalApi.RepositoryIntegrator.GithubInstallationInfoRequest.new(project_id: project_id)
+      req = %InternalApi.RepositoryIntegrator.GithubInstallationInfoRequest{
+        project_id: project_id
+      }
 
       {:ok, channel} =
         Front.Grpc.connect(Application.fetch_env!(:front, :repository_integrator_grpc_endpoint))
@@ -653,7 +639,7 @@ defmodule Front.Models.Project do
 
   def check_token(project_id) do
     Watchman.benchmark("projecthub.check_token.duration", fn ->
-      req = InternalApi.RepositoryIntegrator.CheckTokenRequest.new(project_id: project_id)
+      req = %InternalApi.RepositoryIntegrator.CheckTokenRequest{project_id: project_id}
 
       {:ok, channel} =
         Front.Grpc.connect(Application.fetch_env!(:front, :repository_integrator_grpc_endpoint))
@@ -676,11 +662,10 @@ defmodule Front.Models.Project do
 
   def check_webhook(project_id) do
     Watchman.benchmark("projecthub.check_webhook.duration", fn ->
-      req =
-        InternalApi.Projecthub.CheckWebhookRequest.new(
-          metadata: InternalApi.Projecthub.RequestMeta.new(),
-          id: project_id
-        )
+      req = %InternalApi.Projecthub.CheckWebhookRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{},
+        id: project_id
+      }
 
       {:ok, res} =
         InternalApi.Projecthub.ProjectService.Stub.check_webhook(channel(), req, options())
@@ -701,11 +686,10 @@ defmodule Front.Models.Project do
 
   def regenerate_webhook(project_id) do
     Watchman.benchmark("projecthub.regenerate_webhook.duration", fn ->
-      req =
-        InternalApi.Projecthub.RegenerateWebhookRequest.new(
-          metadata: InternalApi.Projecthub.RequestMeta.new(),
-          id: project_id
-        )
+      req = %InternalApi.Projecthub.RegenerateWebhookRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{},
+        id: project_id
+      }
 
       {:ok, res} =
         InternalApi.Projecthub.ProjectService.Stub.regenerate_webhook(
@@ -730,11 +714,10 @@ defmodule Front.Models.Project do
 
   def check_deploy_key(project_id) do
     Watchman.benchmark("projecthub.check_deploy_key.duration", fn ->
-      req =
-        InternalApi.Projecthub.CheckDeployKeyRequest.new(
-          metadata: InternalApi.Projecthub.RequestMeta.new(),
-          id: project_id
-        )
+      req = %InternalApi.Projecthub.CheckDeployKeyRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{},
+        id: project_id
+      }
 
       {:ok, res} =
         InternalApi.Projecthub.ProjectService.Stub.check_deploy_key(channel(), req, options())
@@ -758,11 +741,10 @@ defmodule Front.Models.Project do
 
   def regenerate_deploy_key(project_id) do
     Watchman.benchmark("projecthub.regenerate_deploy_key.duration", fn ->
-      req =
-        InternalApi.Projecthub.RegenerateDeployKeyRequest.new(
-          metadata: InternalApi.Projecthub.RequestMeta.new(),
-          id: project_id
-        )
+      req = %InternalApi.Projecthub.RegenerateDeployKeyRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{},
+        id: project_id
+      }
 
       {:ok, res} =
         InternalApi.Projecthub.ProjectService.Stub.regenerate_deploy_key(
@@ -901,11 +883,10 @@ defmodule Front.Models.Project do
 
   def find_by_id(id, org_id) do
     Watchman.benchmark("projecthub.find_by_id.duration", fn ->
-      req =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata: InternalApi.Projecthub.RequestMeta.new(org_id: org_id),
-          id: id
-        )
+      req = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{org_id: org_id},
+        id: id
+      }
 
       describe_request(req)
     end)
@@ -919,11 +900,10 @@ defmodule Front.Models.Project do
       |> Task.Supervisor.async_stream(
         project_ids,
         fn project_id ->
-          request =
-            InternalApi.Projecthub.DescribeRequest.new(
-              id: project_id,
-              metadata: InternalApi.Projecthub.RequestMeta.new(org_id: org_id)
-            )
+          request = %InternalApi.Projecthub.DescribeRequest{
+            id: project_id,
+            metadata: %InternalApi.Projecthub.RequestMeta{org_id: org_id}
+          }
 
           describe_request(request)
         end,
@@ -940,11 +920,10 @@ defmodule Front.Models.Project do
 
   defp find_by_name(name, org_id) do
     Watchman.benchmark("projecthub.find_by_name.duration", fn ->
-      req =
-        InternalApi.Projecthub.DescribeRequest.new(
-          metadata: InternalApi.Projecthub.RequestMeta.new(org_id: org_id),
-          name: name
-        )
+      req = %InternalApi.Projecthub.DescribeRequest{
+        metadata: %InternalApi.Projecthub.RequestMeta{org_id: org_id},
+        name: name
+      }
 
       describe_request(req)
     end)

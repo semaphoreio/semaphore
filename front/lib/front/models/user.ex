@@ -83,7 +83,7 @@ defmodule Front.Models.User do
 
   defp find_(id, metadata, _fields, false) do
     alias InternalApi.User.UserService.Stub
-    req = InternalApi.User.DescribeRequest.new(user_id: id)
+    req = %InternalApi.User.DescribeRequest{user_id: id}
 
     {:ok, channel} = channel()
 
@@ -129,11 +129,10 @@ defmodule Front.Models.User do
     alias InternalApi.User.UserService.Stub
     alias InternalApi.RepositoryIntegrator.IntegrationType
 
-    req =
-      InternalApi.User.GetRepositoryTokenRequest.new(
-        user_id: user_id,
-        integration_type: IntegrationType.value(project.integration_type)
-      )
+    req = %InternalApi.User.GetRepositoryTokenRequest{
+      user_id: user_id,
+      integration_type: IntegrationType.value(project.integration_type)
+    }
 
     {:ok, channel} = channel()
 
@@ -155,13 +154,12 @@ defmodule Front.Models.User do
         |> String.to_atom()
         |> InternalApi.User.Favorite.Kind.value()
 
-      favorite =
-        InternalApi.User.Favorite.new(
-          user_id: user_id,
-          organization_id: organization_id,
-          favorite_id: favorite_id,
-          kind: kind
-        )
+      favorite = %InternalApi.User.Favorite{
+        user_id: user_id,
+        organization_id: organization_id,
+        favorite_id: favorite_id,
+        kind: kind
+      }
 
       {:ok, channel} = channel()
 
@@ -181,13 +179,12 @@ defmodule Front.Models.User do
         |> String.to_atom()
         |> InternalApi.User.Favorite.Kind.value()
 
-      favorite =
-        InternalApi.User.Favorite.new(
-          user_id: user_id,
-          organization_id: organization_id,
-          favorite_id: favorite_id,
-          kind: kind
-        )
+      favorite = %InternalApi.User.Favorite{
+        user_id: user_id,
+        organization_id: organization_id,
+        favorite_id: favorite_id,
+        kind: kind
+      }
 
       {:ok, channel} = channel()
 
@@ -201,11 +198,10 @@ defmodule Front.Models.User do
 
   def list_favorites(user_id, organization_id, metadata \\ nil) do
     Watchman.benchmark("list_favorites.duration", fn ->
-      request =
-        InternalApi.User.ListFavoritesRequest.new(
-          user_id: user_id,
-          organization_id: organization_id
-        )
+      request = %InternalApi.User.ListFavoritesRequest{
+        user_id: user_id,
+        organization_id: organization_id
+      }
 
       {:ok, channel} = channel()
 
@@ -221,7 +217,7 @@ defmodule Front.Models.User do
 
   def find_many(ids, tracing_headers \\ nil) do
     Watchman.benchmark("fetch_many_users.duration", fn ->
-      request = InternalApi.User.DescribeManyRequest.new(user_ids: ids)
+      request = %InternalApi.User.DescribeManyRequest{user_ids: ids}
 
       Logger.debug("Sending request to User API")
       Logger.debug(inspect(request))
@@ -257,15 +253,14 @@ defmodule Front.Models.User do
 
       with true <- changeset.valid?,
            req <-
-             UpdateRequest.new(
-               user:
-                 ApiUser.new(
-                   id: user.id,
-                   email: user.email,
-                   company: user.company,
-                   name: fields[:name]
-                 )
-             ),
+             %UpdateRequest{
+               user: %ApiUser{
+                 id: user.id,
+                 email: user.email,
+                 company: user.company,
+                 name: fields[:name]
+               }
+             },
            {:ok, channel} <- channel(),
            {:ok, res = %UpdateResponse{status: %Status{code: 0}}} <-
              InternalApi.User.UserService.Stub.update(channel, req,
@@ -290,7 +285,7 @@ defmodule Front.Models.User do
 
   def regenerate_token(user_id, metadata \\ nil) do
     Watchman.benchmark("regenerate_token.duration", fn ->
-      req = InternalApi.User.RegenerateTokenRequest.new(user_id: user_id)
+      req = %InternalApi.User.RegenerateTokenRequest{user_id: user_id}
 
       {:ok, channel} = channel()
 
@@ -310,7 +305,7 @@ defmodule Front.Models.User do
 
   def delete_user(user_id, metadata \\ nil) do
     Watchman.benchmark("delete_user_with_owned_orgs.duration", fn ->
-      req = InternalApi.User.DeleteWithOwnedOrgsRequest.new(user_id: user_id)
+      req = %InternalApi.User.DeleteWithOwnedOrgsRequest{user_id: user_id}
 
       {:ok, channel} = channel()
 
@@ -350,7 +345,7 @@ defmodule Front.Models.User do
     Watchman.benchmark("check_github_token.duration", fn ->
       alias InternalApi.User.UserService.Stub
 
-      req = InternalApi.User.CheckGithubTokenRequest.new(user_id: user_id)
+      req = %InternalApi.User.CheckGithubTokenRequest{user_id: user_id}
 
       {:ok, channel} =
         Front.Grpc.connect(Application.fetch_env!(:front, :guard_user_grpc_endpoint))
@@ -367,11 +362,10 @@ defmodule Front.Models.User do
 
   def search_users(query, limit \\ 20) do
     Watchman.benchmark("search_users.duration", fn ->
-      request =
-        InternalApi.User.SearchUsersRequest.new(
-          query: query,
-          limit: limit
-        )
+      request = %InternalApi.User.SearchUsersRequest{
+        query: query,
+        limit: limit
+      }
 
       {:ok, channel} = channel()
 
@@ -397,11 +391,10 @@ defmodule Front.Models.User do
         |> String.to_atom()
         |> InternalApi.User.RepositoryProvider.Type.value()
 
-      req =
-        InternalApi.User.RefreshRepositoryProviderRequest.new(
-          user_id: user_id,
-          type: type
-        )
+      req = %InternalApi.User.RefreshRepositoryProviderRequest{
+        user_id: user_id,
+        type: type
+      }
 
       {:ok, channel} = channel()
 

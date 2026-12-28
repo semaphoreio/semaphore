@@ -50,14 +50,13 @@ defmodule Front.Models.Workflow do
   def decode(model), do: Plug.Crypto.non_executable_binary_to_term(model, [:safe])
 
   def find_latest(project_id: project_id, branch_name: branch_name) do
-    request =
-      ListRequest.new(
-        project_id: project_id,
-        label: branch_name,
-        git_ref_types: [GitRefType.value(:BRANCH)],
-        page_size: 1,
-        page: 1
-      )
+    request = %ListRequest{
+      project_id: project_id,
+      label: branch_name,
+      git_ref_types: [GitRefType.value(:BRANCH)],
+      page_size: 1,
+      page: 1
+    }
 
     {:ok, response} = Clients.Workflow.list(request)
 
@@ -68,13 +67,12 @@ defmodule Front.Models.Workflow do
   end
 
   def find_latest(project_id: project_id, branch_name: branch_name, commit_sha: commit_sha) do
-    request =
-      ListRequest.new(
-        project_id: project_id,
-        branch_name: branch_name,
-        page_size: 10,
-        page: 1
-      )
+    request = %ListRequest{
+      project_id: project_id,
+      branch_name: branch_name,
+      page_size: 10,
+      page: 1
+    }
 
     {:ok, response} = Clients.Workflow.list(request)
 
@@ -471,7 +469,7 @@ defmodule Front.Models.Workflow do
         |> Enum.map(& &1.id)
       end)
 
-    ListPipelineSummariesRequest.new(pipeline_ids: pipeline_ids)
+    %ListPipelineSummariesRequest{pipeline_ids: pipeline_ids}
     |> Clients.Velocity.list_pipeline_summaries()
     |> case do
       {:ok, %{pipeline_summaries: pipeline_summaries}} -> pipeline_summaries

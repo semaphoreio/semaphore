@@ -5,17 +5,15 @@ defmodule Front.Models.Repohub do
 
   def fetch_semaphore_files(repository_id, initial_yaml, commit_sha \\ "", reference \\ "") do
     Watchman.benchmark("external.repohub.find_all_yaml_files.duration", fn ->
-      request =
-        InternalApi.Repository.GetFilesRequest.new(
-          repository_id: repository_id,
-          revision:
-            InternalApi.Repository.Revision.new(
-              commit_sha: commit_sha,
-              reference: reference
-            ),
-          selectors: extract_selectors(initial_yaml),
-          include_content: true
-        )
+      request = %InternalApi.Repository.GetFilesRequest{
+        repository_id: repository_id,
+        revision: %InternalApi.Repository.Revision{
+          commit_sha: commit_sha,
+          reference: reference
+        },
+        selectors: extract_selectors(initial_yaml),
+        include_content: true
+      }
 
       case Stub.get_files(channel(), request, timeout: 60_000) do
         {:ok, res} -> {:ok, res.files}
@@ -45,7 +43,7 @@ defmodule Front.Models.Repohub do
         ]
     end
     |> Enum.map(fn selector ->
-      Selector.new(glob: selector)
+      %Selector{glob: selector}
     end)
   end
 

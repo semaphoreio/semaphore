@@ -5,16 +5,14 @@ defmodule Front.RBAC.Groups do
 
   @default_size 10
   def fetch_groups(org_id, group_id \\ "", page_no \\ 1, page_size \\ @default_size) do
-    req =
-      Groups.ListGroupsRequest.new(
-        org_id: org_id,
-        group_id: group_id,
-        page:
-          Groups.ListGroupsRequest.Page.new(
-            page_no: page_no,
-            page_size: page_size
-          )
-      )
+    req = %Groups.ListGroupsRequest{
+      org_id: org_id,
+      group_id: group_id,
+      page: %Groups.ListGroupsRequest.Page{
+        page_no: page_no,
+        page_size: page_size
+      }
+    }
 
     Front.RBAC.GroupsClient.channel()
     |> Groups.Groups.Stub.list_groups(req)
@@ -32,17 +30,15 @@ defmodule Front.RBAC.Groups do
   end
 
   def create_group(name, description, member_ids, org_id, creator_id) do
-    req =
-      Groups.CreateGroupRequest.new(
-        org_id: org_id,
-        requester_id: creator_id,
-        group:
-          InternalApi.Groups.Group.new(
-            name: name,
-            description: description,
-            member_ids: member_ids
-          )
-      )
+    req = %Groups.CreateGroupRequest{
+      org_id: org_id,
+      requester_id: creator_id,
+      group: %InternalApi.Groups.Group{
+        name: name,
+        description: description,
+        member_ids: member_ids
+      }
+    }
 
     Front.RBAC.GroupsClient.channel()
     |> Groups.Groups.Stub.create_group(req)
@@ -53,11 +49,10 @@ defmodule Front.RBAC.Groups do
   end
 
   def destroy_group(group_id, requester_id) do
-    req =
-      Groups.DestroyGroupRequest.new(
-        group_id: group_id,
-        requester_id: requester_id
-      )
+    req = %Groups.DestroyGroupRequest{
+      group_id: group_id,
+      requester_id: requester_id
+    }
 
     Front.RBAC.GroupsClient.channel()
     |> Groups.Groups.Stub.destroy_group(req)
@@ -76,19 +71,17 @@ defmodule Front.RBAC.Groups do
         org_id,
         creator_id
       ) do
-    req =
-      Groups.ModifyGroupRequest.new(
-        org_id: org_id,
-        requester_id: creator_id,
-        members_to_add: members_to_add,
-        members_to_remove: members_to_remove,
-        group:
-          InternalApi.Groups.Group.new(
-            id: group_id,
-            name: name,
-            description: description
-          )
-      )
+    req = %Groups.ModifyGroupRequest{
+      org_id: org_id,
+      requester_id: creator_id,
+      members_to_add: members_to_add,
+      members_to_remove: members_to_remove,
+      group: %InternalApi.Groups.Group{
+        id: group_id,
+        name: name,
+        description: description
+      }
+    }
 
     Front.RBAC.GroupsClient.channel()
     |> Groups.Groups.Stub.modify_group(req)
@@ -99,12 +92,11 @@ defmodule Front.RBAC.Groups do
   end
 
   def fetch_group_members(org_id, group_id) do
-    req =
-      Groups.ListGroupsRequest.new(
-        org_id: org_id,
-        group_id: group_id,
-        page: Groups.ListGroupsRequest.Page.new()
-      )
+    req = %Groups.ListGroupsRequest{
+      org_id: org_id,
+      group_id: group_id,
+      page: %Groups.ListGroupsRequest.Page{}
+    }
 
     Front.RBAC.GroupsClient.channel()
     |> Groups.Groups.Stub.list_groups(req)

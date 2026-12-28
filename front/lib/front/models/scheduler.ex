@@ -212,7 +212,7 @@ defmodule Front.Models.Scheduler do
   def list(id, page_args \\ [], metadata \\ nil) do
     page_args = Keyword.merge(@default_page_args, page_args)
     {page, page_size, query} = {page_args[:page], page_args[:page_size], page_args[:query]}
-    request = ListRequest.new(project_id: id, page: page, page_size: page_size, query: query)
+    request = %ListRequest{project_id: id, page: page, page_size: page_size, query: query}
 
     with {:ok, channel} <- Front.Grpc.connect(api_endpoint()),
          {:ok, response = %ListResponse{status: %Status{code: 0}}} <-
@@ -241,7 +241,7 @@ defmodule Front.Models.Scheduler do
 
   defp add_triggers_info(periodics, channel, metadata) do
     with ids <- Enum.map(periodics, fn elem -> elem.id end),
-         request <- LatestTriggersRequest.new(periodic_ids: ids),
+         request <- %LatestTriggersRequest{periodic_ids: ids},
          {:ok, response = %LatestTriggersResponse{status: %Status{code: 0}}} <-
            Stub.latest_triggers(channel, request, options(metadata)) do
       workflow_ids = Enum.into(response.triggers, [], & &1.scheduled_workflow_id)
@@ -272,7 +272,7 @@ defmodule Front.Models.Scheduler do
 
   def pause(id, user_id, metadata \\ nil) do
     with {:ok, channel} <- Front.Grpc.connect(api_endpoint()),
-         request <- PauseRequest.new(id: id, requester: user_id),
+         request <- %PauseRequest{id: id, requester: user_id},
          {:ok, _response = %PauseResponse{status: %Status{code: 0, message: msg}}} <-
            Stub.pause(channel, request, options(metadata)) do
       {:ok, msg}
@@ -293,7 +293,7 @@ defmodule Front.Models.Scheduler do
 
   def unpause(id, user_id, metadata \\ nil) do
     with {:ok, channel} <- Front.Grpc.connect(api_endpoint()),
-         request <- UnpauseRequest.new(id: id, requester: user_id),
+         request <- %UnpauseRequest{id: id, requester: user_id},
          {:ok, _response = %UnpauseResponse{status: %Status{code: 0, message: msg}}} <-
            Stub.unpause(channel, request, options(metadata)) do
       {:ok, msg}
@@ -358,7 +358,7 @@ defmodule Front.Models.Scheduler do
 
   def find(id, metadata \\ nil) do
     with {:ok, channel} <- Front.Grpc.connect(api_endpoint()),
-         request <- DescribeRequest.new(id: id),
+         request <- %DescribeRequest{id: id},
          {:ok, response = %DescribeResponse{status: %Status{code: 0}}} <-
            Stub.describe(channel, request, options(metadata)),
          triggers <- response.triggers ++ [empty_trigger()] do
@@ -407,7 +407,7 @@ defmodule Front.Models.Scheduler do
   end
 
   def latest_trigger(id, metadata \\ nil) do
-    request = LatestTriggersRequest.new(periodic_ids: [id])
+    request = %LatestTriggersRequest{periodic_ids: [id]}
 
     with {:ok, channel} <- Front.Grpc.connect(api_endpoint()),
          {:ok, response = %LatestTriggersResponse{status: %Status{code: 0}}} <-
@@ -479,7 +479,7 @@ defmodule Front.Models.Scheduler do
 
   def destroy(id, user_id, metadata \\ nil) do
     with {:ok, channel} <- Front.Grpc.connect(api_endpoint()),
-         request <- DeleteRequest.new(id: id, requester: user_id),
+         request <- %DeleteRequest{id: id, requester: user_id},
          {:ok, _response = %DeleteResponse{status: %Status{code: 0}}} <-
            Stub.delete(channel, request, options(metadata)) do
       {:ok, nil}

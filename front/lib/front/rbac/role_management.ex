@@ -53,7 +53,7 @@ defmodule Front.RBAC.RoleManagement do
 
   def list_existing_permissions(scope) when is_atom(scope) do
     Watchman.benchmark("fetch_rbac_permissions.duration", fn ->
-      req = RBAC.ListExistingPermissionsRequest.new(scope: RBAC.Scope.value(scope))
+      req = %RBAC.ListExistingPermissionsRequest{scope: RBAC.Scope.value(scope)}
 
       case channel() |> RBAC.RBAC.Stub.list_existing_permissions(req) do
         {:ok, resp} ->
@@ -90,7 +90,7 @@ defmodule Front.RBAC.RoleManagement do
           _ -> RBAC.Scope.value(:SCOPE_UNSPECIFIED)
         end
 
-      req = RBAC.ListRolesRequest.new(org_id: org_id, scope: scope_enum)
+      req = %RBAC.ListRolesRequest{org_id: org_id, scope: scope_enum}
 
       case channel() |> RBAC.RBAC.Stub.list_roles(req) do
         {:ok, resp} ->
@@ -115,7 +115,7 @@ defmodule Front.RBAC.RoleManagement do
   @spec describe_role(id(), id()) :: {:ok, RBAC.Role.t()} | {:error, any()}
   def describe_role(org_id, role_id) do
     Watchman.benchmark("fetch_rbac_role.duration", fn ->
-      req = RBAC.DescribeRoleRequest.new(org_id: org_id, role_id: role_id)
+      req = %RBAC.DescribeRoleRequest{org_id: org_id, role_id: role_id}
 
       case channel() |> RBAC.RBAC.Stub.describe_role(req) do
         {:ok, resp} -> {:ok, resp.role}
@@ -137,7 +137,7 @@ defmodule Front.RBAC.RoleManagement do
         "Modifying role: org_id: #{role.org_id}, scope: #{role.scope}, role_id: #{role.id}, role_name: #{role.name}"
       )
 
-      request = RBAC.ModifyRoleRequest.new(role: role, requester_id: requester_id)
+      request = %RBAC.ModifyRoleRequest{role: role, requester_id: requester_id}
 
       case channel() |> RBAC.RBAC.Stub.modify_role(request, timeout: @extended_grpc_timeout) do
         {:ok, resp} -> {:ok, %{role_id: resp.role.id}}
@@ -165,8 +165,7 @@ defmodule Front.RBAC.RoleManagement do
     Watchman.benchmark("destroy_role.duration", fn ->
       Logger.info("Removing role: org_id: #{org_id}, role_id: #{role_id}")
 
-      req =
-        RBAC.DestroyRoleRequest.new(org_id: org_id, role_id: role_id, requester_id: requester_id)
+      req = %RBAC.DestroyRoleRequest{org_id: org_id, role_id: role_id, requester_id: requester_id}
 
       case channel() |> RBAC.RBAC.Stub.destroy_role(req, timeout: @extended_grpc_timeout) do
         {:ok, resp} -> {:ok, %{role_id: resp.role_id}}
@@ -212,19 +211,17 @@ defmodule Front.RBAC.RoleManagement do
             InternalApi.RBAC.SubjectType.value(:USER)
         end
 
-      subject = RBAC.Subject.new(subject_id: subject_id, subject_type: subject_type)
+      subject = %RBAC.Subject{subject_id: subject_id, subject_type: subject_type}
 
-      req =
-        RBAC.AssignRoleRequest.new(
-          role_assignment:
-            RBAC.RoleAssignment.new(
-              role_id: role_id,
-              org_id: org_id,
-              project_id: project_id,
-              subject: subject
-            ),
-          requester_id: requester_id
-        )
+      req = %RBAC.AssignRoleRequest{
+        role_assignment: %RBAC.RoleAssignment{
+          role_id: role_id,
+          org_id: org_id,
+          project_id: project_id,
+          subject: subject
+        },
+        requester_id: requester_id
+      }
 
       case channel() |> RBAC.RBAC.Stub.assign_role(req, timeout: @extended_grpc_timeout) do
         {:ok, _resp} -> {:ok, "Role successfully assigned."}
@@ -245,16 +242,14 @@ defmodule Front.RBAC.RoleManagement do
         "Retracting role: subject_id: #{subject_id}, org_id: #{org_id}, project_id: #{project_id}"
       )
 
-      req =
-        RBAC.RetractRoleRequest.new(
-          role_assignment:
-            RBAC.RoleAssignment.new(
-              org_id: org_id,
-              project_id: project_id,
-              subject: RBAC.Subject.new(subject_id: subject_id)
-            ),
-          requester_id: requester_id
-        )
+      req = %RBAC.RetractRoleRequest{
+        role_assignment: %RBAC.RoleAssignment{
+          org_id: org_id,
+          project_id: project_id,
+          subject: %RBAC.Subject{subject_id: subject_id}
+        },
+        requester_id: requester_id
+      }
 
       case channel() |> RBAC.RBAC.Stub.retract_role(req, timeout: @extended_grpc_timeout) do
         {:ok, _resp} -> {:ok, "Role successfully retracted"}

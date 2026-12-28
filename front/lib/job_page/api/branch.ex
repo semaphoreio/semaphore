@@ -3,7 +3,7 @@ defmodule JobPage.Api.Branch do
 
   def fetch(branch_id, tracing_headers \\ nil) do
     Watchman.benchmark("fetch_branch.duration", fn ->
-      req = InternalApi.Branch.DescribeRequest.new(branch_id: branch_id)
+      req = %InternalApi.Branch.DescribeRequest{branch_id: branch_id}
 
       {:ok, channel} = Front.Grpc.connect(GrpcConfig.endpoint(:branch_api_grpc_endpoint))
 

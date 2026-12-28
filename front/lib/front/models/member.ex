@@ -3,13 +3,12 @@ defmodule Front.Models.Member do
 
   def create(email, name, org_id, requester_id) do
     Watchman.benchmark("create_member", fn ->
-      req =
-        InternalApi.Guard.CreateMemberRequest.new(
-          email: email,
-          name: name,
-          org_id: org_id,
-          inviter_id: requester_id
-        )
+      req = %InternalApi.Guard.CreateMemberRequest{
+        email: email,
+        name: name,
+        org_id: org_id,
+        inviter_id: requester_id
+      }
 
       {:ok, channel} = Front.Grpc.connect(Application.fetch_env!(:front, :guard_grpc_endpoint))
 
@@ -26,11 +25,10 @@ defmodule Front.Models.Member do
 
   def reset_password(requester_id, user_id) do
     Watchman.benchmark("reset_password", fn ->
-      req =
-        InternalApi.Guard.ResetPasswordRequest.new(
-          requester_id: requester_id,
-          user_id: user_id
-        )
+      req = %InternalApi.Guard.ResetPasswordRequest{
+        requester_id: requester_id,
+        user_id: user_id
+      }
 
       {:ok, channel} = Front.Grpc.connect(Application.fetch_env!(:front, :guard_grpc_endpoint))
 
@@ -47,12 +45,11 @@ defmodule Front.Models.Member do
 
   def change_email(requester_id, user_id, email) do
     Watchman.benchmark("change_email", fn ->
-      req =
-        InternalApi.Guard.ChangeEmailRequest.new(
-          requester_id: requester_id,
-          user_id: user_id,
-          email: email
-        )
+      req = %InternalApi.Guard.ChangeEmailRequest{
+        requester_id: requester_id,
+        user_id: user_id,
+        email: email
+      }
 
       {:ok, channel} = Front.Grpc.connect(Application.fetch_env!(:front, :guard_grpc_endpoint))
 
@@ -69,7 +66,7 @@ defmodule Front.Models.Member do
 
   def invitations(org_id) do
     Watchman.benchmark("fetch_org_invitations.duration", fn ->
-      req = InternalApi.Guard.InvitationsRequest.new(org_id: org_id)
+      req = %InternalApi.Guard.InvitationsRequest{org_id: org_id}
 
       {:ok, channel} = Front.Grpc.connect(Application.fetch_env!(:front, :guard_grpc_endpoint))
 
@@ -91,11 +88,10 @@ defmodule Front.Models.Member do
 
   def repository_collaborators(org_id, project_id \\ "") do
     Watchman.benchmark("fetch_org_collaborators.duration", fn ->
-      req =
-        InternalApi.Guard.RepositoryCollaboratorsRequest.new(
-          org_id: org_id,
-          project_id: project_id
-        )
+      req = %InternalApi.Guard.RepositoryCollaboratorsRequest{
+        org_id: org_id,
+        project_id: project_id
+      }
 
       {:ok, channel} = Front.Grpc.connect(Application.fetch_env!(:front, :guard_grpc_endpoint))
 
@@ -117,25 +113,23 @@ defmodule Front.Models.Member do
 
   def invite(invitees, org_id, inviter_id) do
     Watchman.benchmark("bulk_create_member.duration", fn ->
-      req =
-        InternalApi.Guard.InviteCollaboratorsRequest.new(
-          inviter_id: inviter_id,
-          org_id: org_id,
-          invitees:
-            invitees
-            |> Enum.map(fn m ->
-              InternalApi.Guard.Invitee.new(
-                email: m["invite_email"],
-                name: "",
-                provider:
-                  InternalApi.User.RepositoryProvider.new(
-                    login: m["username"],
-                    uid: m["uid"],
-                    type: map_repository_provider_type(m["provider"])
-                  )
-              )
-            end)
-        )
+      req = %InternalApi.Guard.InviteCollaboratorsRequest{
+        inviter_id: inviter_id,
+        org_id: org_id,
+        invitees:
+          invitees
+          |> Enum.map(fn m ->
+            %InternalApi.Guard.Invitee{
+              email: m["invite_email"],
+              name: "",
+              provider: %InternalApi.User.RepositoryProvider{
+                login: m["username"],
+                uid: m["uid"],
+                type: map_repository_provider_type(m["provider"])
+              }
+            }
+          end)
+      }
 
       {:ok, channel} = Front.Grpc.connect(guard_api_endpoint())
 

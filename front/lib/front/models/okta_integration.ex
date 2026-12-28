@@ -50,7 +50,7 @@ defmodule Front.Models.OktaIntegration do
   """
   def get_okta_members(org_id) do
     okta_endpoint = Application.fetch_env!(:front, :okta_grpc_endpoint)
-    req = InternalApi.Okta.ListUsersRequest.new(org_id: org_id)
+    req = %InternalApi.Okta.ListUsersRequest{org_id: org_id}
 
     with {:ok, channel} <- Front.Grpc.connect(okta_endpoint) do
       case InternalApi.Okta.Okta.Stub.list_users(channel, req) do
@@ -95,7 +95,7 @@ defmodule Front.Models.OktaIntegration do
 
     endpoint = Application.fetch_env!(:front, :okta_grpc_endpoint)
 
-    req = GenerateScimTokenRequest.new(integration_id: integration_id)
+    req = %GenerateScimTokenRequest{integration_id: integration_id}
 
     with {:ok, channel} <- Front.Grpc.connect(endpoint),
          {:ok, response} <- Stub.generate_scim_token(channel, req) do
@@ -108,7 +108,7 @@ defmodule Front.Models.OktaIntegration do
     alias InternalApi.Okta.Okta.Stub
 
     endpoint = Application.fetch_env!(:front, :okta_grpc_endpoint)
-    req = DestroyRequest.new(integration_id: integration_id, user_id: user_id)
+    req = %DestroyRequest{integration_id: integration_id, user_id: user_id}
 
     with {:ok, channel} <- Front.Grpc.connect(endpoint),
          {:ok, _response} <- Stub.destroy(channel, req) do
@@ -128,7 +128,7 @@ defmodule Front.Models.OktaIntegration do
           | {:error, term()}
   def get_mapping(org_id) do
     endpoint = Application.fetch_env!(:front, :okta_grpc_endpoint)
-    req = InternalApi.Okta.DescribeMappingRequest.new(org_id: org_id)
+    req = %InternalApi.Okta.DescribeMappingRequest{org_id: org_id}
 
     with {:ok, channel} <- Front.Grpc.connect(endpoint) do
       case InternalApi.Okta.Okta.Stub.describe_mapping(channel, req) do
@@ -164,27 +164,26 @@ defmodule Front.Models.OktaIntegration do
 
     group_mappings =
       Enum.map(group_mappings, fn mapping ->
-        InternalApi.Okta.GroupMapping.new(
+        %InternalApi.Okta.GroupMapping{
           semaphore_group_id: mapping.semaphore_id,
           okta_group_id: mapping.okta_id
-        )
+        }
       end)
 
     role_mappings =
       Enum.map(role_mappings, fn mapping ->
-        InternalApi.Okta.RoleMapping.new(
+        %InternalApi.Okta.RoleMapping{
           semaphore_role_id: mapping.semaphore_id,
           okta_role_id: mapping.okta_id
-        )
+        }
       end)
 
-    req =
-      InternalApi.Okta.SetUpMappingRequest.new(
-        org_id: org_id,
-        default_role_id: default_role_id,
-        group_mapping: group_mappings,
-        role_mapping: role_mappings
-      )
+    req = %InternalApi.Okta.SetUpMappingRequest{
+      org_id: org_id,
+      default_role_id: default_role_id,
+      group_mapping: group_mappings,
+      role_mapping: role_mappings
+    }
 
     with {:ok, channel} <- Front.Grpc.connect(endpoint) do
       case InternalApi.Okta.Okta.Stub.set_up_mapping(channel, req) do
@@ -317,17 +316,16 @@ defmodule Front.Models.OktaIntegration do
   defp grpc_set_up(model) do
     endpoint = Application.fetch_env!(:front, :okta_grpc_endpoint)
 
-    req =
-      InternalApi.Okta.SetUpRequest.new(
-        org_id: model.org_id,
-        creator_id: model.creator_id,
-        sso_url: safe_string(model.sso_url),
-        saml_issuer: safe_string(model.issuer),
-        saml_certificate: safe_string(model.certificate),
-        idempotency_token: safe_string(model.idempotency_token),
-        jit_provisioning_enabled: model.jit_provisioning_enabled || false,
-        session_expiration_minutes: model.session_expiration_minutes
-      )
+    req = %InternalApi.Okta.SetUpRequest{
+      org_id: model.org_id,
+      creator_id: model.creator_id,
+      sso_url: safe_string(model.sso_url),
+      saml_issuer: safe_string(model.issuer),
+      saml_certificate: safe_string(model.certificate),
+      idempotency_token: safe_string(model.idempotency_token),
+      jit_provisioning_enabled: model.jit_provisioning_enabled || false,
+      session_expiration_minutes: model.session_expiration_minutes
+    }
 
     with {:ok, channel} <- Front.Grpc.connect(endpoint) do
       case InternalApi.Okta.Okta.Stub.set_up(channel, req) do
@@ -349,7 +347,7 @@ defmodule Front.Models.OktaIntegration do
   defp grpc_list(org_id) do
     endpoint = Application.fetch_env!(:front, :okta_grpc_endpoint)
 
-    req = InternalApi.Okta.ListRequest.new(org_id: org_id)
+    req = %InternalApi.Okta.ListRequest{org_id: org_id}
 
     with {:ok, channel} <- Front.Grpc.connect(endpoint) do
       case InternalApi.Okta.Okta.Stub.list(channel, req) do

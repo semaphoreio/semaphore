@@ -62,7 +62,7 @@ defmodule FrontWeb.TargetController do
   defp parse_target_parameters(conn) do
     (conn.body_params["parameters"] || [])
     |> Enum.map(fn {key, value} ->
-      InternalApi.Gofer.EnvVariable.new(name: key, value: value)
+      %InternalApi.Gofer.EnvVariable{name: key, value: value}
     end)
   end
 end

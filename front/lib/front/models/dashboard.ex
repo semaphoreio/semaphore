@@ -15,7 +15,7 @@ defmodule Front.Models.Dashboard do
 
   def list(user_id, org_id) do
     Watchman.benchmark("list_dashboards.duration", fn ->
-      req = ListDashboardsRequest.new()
+      req = %ListDashboardsRequest{}
 
       result =
         Watchman.benchmark("list_dashboards.api_call.duration", fn ->
@@ -37,7 +37,7 @@ defmodule Front.Models.Dashboard do
 
   def find(id, org_id, user_id) do
     Watchman.benchmark("fetch_dashboard.duration", fn ->
-      req = GetDashboardRequest.new(id_or_name: id)
+      req = %GetDashboardRequest{id_or_name: id}
 
       case Stub.get_dashboard(channel(), req, options(user_id, org_id)) do
         {:error, msg} ->

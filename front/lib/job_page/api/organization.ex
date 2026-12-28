@@ -3,7 +3,7 @@ defmodule JobPage.Api.Organization do
 
   def fetch(organization_id, tracing_headers) do
     Watchman.benchmark("fetch_organization.duration", fn ->
-      req = InternalApi.Organization.DescribeRequest.new(org_id: organization_id)
+      req = %InternalApi.Organization.DescribeRequest{org_id: organization_id}
 
       {:ok, channel} = Front.Grpc.connect(GrpcConfig.endpoint(:organization_api_grpc_endpoint))
 

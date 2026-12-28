@@ -44,7 +44,7 @@ defmodule Front.RBAC.Members do
     do: Front.RBAC.Permissions.has?(user_id, org_id, "organization.view")
 
   def list_accessible_orgs(user_id) do
-    req = InternalApi.RBAC.ListAccessibleOrgsRequest.new(user_id: user_id)
+    req = %InternalApi.RBAC.ListAccessibleOrgsRequest{user_id: user_id}
 
     Front.RBAC.Client.channel()
     |> InternalApi.RBAC.RBAC.Stub.list_accessible_orgs(req)
@@ -58,11 +58,10 @@ defmodule Front.RBAC.Members do
     alias InternalApi.RBAC.ListAccessibleProjectsRequest
     alias InternalApi.RBAC.RBAC.Stub
 
-    request =
-      ListAccessibleProjectsRequest.new(
-        user_id: user_id,
-        org_id: org_id
-      )
+    request = %ListAccessibleProjectsRequest{
+      user_id: user_id,
+      org_id: org_id
+    }
 
     endpoint = Application.fetch_env!(:front, :rbac_grpc_endpoint)
 
@@ -143,22 +142,21 @@ defmodule Front.RBAC.Members do
   end
 
   defp build_list_members_request(org_id, project_id, opts) do
-    InternalApi.RBAC.ListMembersRequest.new(
+    %InternalApi.RBAC.ListMembersRequest{
       org_id: org_id,
       project_id: project_id,
       member_type: opts[:member_type],
       member_name_contains: opts[:username] || "",
       member_has_role: opts[:role_id] || "",
-      page:
-        InternalApi.RBAC.ListMembersRequest.Page.new(
-          page_no: opts[:page_no] || 0,
-          page_size: opts[:page_size] || @default_page_size
-        )
-    )
+      page: %InternalApi.RBAC.ListMembersRequest.Page{
+        page_no: opts[:page_no] || 0,
+        page_size: opts[:page_size] || @default_page_size
+      }
+    }
   end
 
   defp build_count_members_request(org_id),
-    do: InternalApi.RBAC.CountMembersRequest.new(org_id: org_id)
+    do: %InternalApi.RBAC.CountMembersRequest{org_id: org_id}
 
   defp construct_members_structs(members) do
     alias InternalApi.RBAC.SubjectType, as: Type

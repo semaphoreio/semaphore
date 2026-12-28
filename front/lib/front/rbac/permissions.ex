@@ -65,12 +65,11 @@ defmodule Front.RBAC.Permissions do
     alias InternalApi.RBAC.ListUserPermissionsRequest
     alias InternalApi.RBAC.RBAC.Stub
 
-    request =
-      ListUserPermissionsRequest.new(
-        user_id: user_id,
-        org_id: org_id,
-        project_id: project_id
-      )
+    request = %ListUserPermissionsRequest{
+      user_id: user_id,
+      org_id: org_id,
+      project_id: project_id
+    }
 
     Client.channel()
     |> Stub.list_user_permissions(request, timeout: Client.timeout())
@@ -104,13 +103,12 @@ defmodule Front.RBAC.Permissions do
     alias Front.RBAC.Permissions.PermissionPatrolClient, as: Client
 
     Watchman.benchmark("has_permissions.duration", fn ->
-      req =
-        HasPermissionsRequest.new(
-          user_id: user_id,
-          org_id: org_id,
-          project_id: project_id,
-          permissions: permissions
-        )
+      req = %HasPermissionsRequest{
+        user_id: user_id,
+        org_id: org_id,
+        project_id: project_id,
+        permissions: permissions
+      }
 
       Client.channel()
       |> Stub.has_permissions(req, timeout: Client.timeout())

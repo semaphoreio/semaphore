@@ -22,10 +22,10 @@ defmodule Front.Models.Artifacthub do
 
       with {:ok, store_id} <- get_artifact_store_id(project_id),
            request <-
-             Request.new(
+             %Request{
                artifact_id: store_id,
                include_retention_policy: include_retention_policy
-             ),
+             },
            {:ok, ch} <- Front.Grpc.connect(api_endpoint()) do
         {:ok, _res} = Stub.describe(ch, request, timeout: 30_000)
       end
@@ -39,7 +39,7 @@ defmodule Front.Models.Artifacthub do
 
     Watchman.benchmark("artifacthub.update_retention_policy.duration", fn ->
       with {:ok, store_id} <- get_artifact_store_id(project_id),
-           request <- Request.new(artifact_id: store_id, retention_policy: policy),
+           request <- %Request{artifact_id: store_id, retention_policy: policy},
            {:ok, ch} <- Front.Grpc.connect(api_endpoint()) do
         {:ok, _res} = Stub.update_retention_policy(ch, request, timeout: 30_000)
       end
@@ -52,11 +52,11 @@ defmodule Front.Models.Artifacthub do
            {:ok, store_id} <- get_artifact_store_id(project_id),
            {:ok, channel} <- Front.Grpc.connect(api_endpoint()),
            request <-
-             ListRequest.new(
+             %ListRequest{
                artifact_id: store_id,
                path: req_path,
                unwrap_directories: unwrap_directories
-             ),
+             },
            {:ok, response} <- Stub.list_path(channel, request, timeout: 30_000),
            {:ok, artifacts} <- parse_list_response(response, source_kind, source_id, req_path) do
         {:ok, artifacts}
@@ -78,7 +78,7 @@ defmodule Front.Models.Artifacthub do
       with req_path <- Resource.request_path(source_kind, source_id, path),
            {:ok, store_id} <- get_artifact_store_id(project_id),
            {:ok, channel} <- Front.Grpc.connect(api_endpoint()),
-           request <- DeleteRequest.new(artifact_id: store_id, path: req_path),
+           request <- %DeleteRequest{artifact_id: store_id, path: req_path},
            {:ok, _response} <- Stub.delete_path(channel, request, timeout: 30_000) do
         {:ok, :path_deleted}
       else
@@ -111,7 +111,7 @@ defmodule Front.Models.Artifacthub do
       with req_path <- Resource.request_path(source_kind, source_id, relative_path),
            {:ok, channel} <- Front.Grpc.connect(api_endpoint()),
            request <-
-             GetSignedURLRequest.new(artifact_id: store_id, path: req_path, method: method),
+             %GetSignedURLRequest{artifact_id: store_id, path: req_path, method: method},
            {:ok, response} <- Stub.get_signed_url(channel, request, timeout: 30_000) do
         {:ok, response.url}
       else

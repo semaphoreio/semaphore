@@ -3,7 +3,7 @@ defmodule JobPage.Api.RepoProxy do
 
   def fetch(hook_id, tracing_headers \\ nil) do
     Watchman.benchmark("fetch_commit.duration", fn ->
-      req = InternalApi.RepoProxy.DescribeRequest.new(hook_id: hook_id)
+      req = %InternalApi.RepoProxy.DescribeRequest{hook_id: hook_id}
 
       {:ok, channel} = Front.Grpc.connect(GrpcConfig.endpoint(:repo_proxy_grpc_endpoint))
 

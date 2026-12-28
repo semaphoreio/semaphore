@@ -103,15 +103,15 @@ defmodule Front.ProjectSettings.Artifacts do
     end
 
     defp new_policy(project, workflow, job) do
-      Policy.new(
+      %Policy{
         project_level_retention_policies: project,
         workflow_level_retention_policies: workflow,
         job_level_retention_policies: job
-      )
+      }
     end
 
     defp new_rule({selector, age}) do
-      Rule.new(selector: selector, age: age)
+      %Rule{selector: selector, age: age}
     end
 
     defp ages_to_numbers(ages) do

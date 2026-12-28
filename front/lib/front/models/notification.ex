@@ -76,7 +76,7 @@ defmodule Front.Models.Notification do
     Watchman.benchmark("notifications.delete_notification_request.duration", fn ->
       {:ok, channel} = Front.Grpc.connect(api_endpoint())
 
-      req = PublicApi.DeleteNotificationRequest.new(notification_id_or_name: id)
+      req = %PublicApi.DeleteNotificationRequest{notification_id_or_name: id}
 
       metadata = %{
         "x-semaphore-org-id" => org_id,
@@ -99,11 +99,10 @@ defmodule Front.Models.Notification do
         "x-semaphore-user-id" => user_id
       }
 
-      req =
-        PublicApi.UpdateNotificationRequest.new(
-          notification_id_or_name: notification_data.id,
-          notification: notification
-        )
+      req = %PublicApi.UpdateNotificationRequest{
+        notification_id_or_name: notification_data.id,
+        notification: notification
+      }
 
       channel
       |> Stub.update_notification(req, metadata: metadata, timeout: 30_000)
@@ -115,36 +114,32 @@ defmodule Front.Models.Notification do
       data.rules
       |> Enum.map(&construct_rule(&1))
 
-    PublicApi.Notification.new(
-      metadata: PublicApi.Notification.Metadata.new(name: data.name, creator_id: creator_id),
-      spec: PublicApi.Notification.Spec.new(rules: rules)
-    )
+    %PublicApi.Notification{
+      metadata: %PublicApi.Notification.Metadata{name: data.name, creator_id: creator_id},
+      spec: %PublicApi.Notification.Spec{rules: rules}
+    }
   end
 
   def construct_rule(data) do
-    PublicApi.Notification.Spec.Rule.new(
-      filter:
-        PublicApi.Notification.Spec.Rule.Filter.new(
-          pipelines: data.pipelines,
-          projects: data.projects,
-          branches: data.branches,
-          results: data.results,
-          tags: data.tags || []
-        ),
+    %PublicApi.Notification.Spec.Rule{
+      filter: %PublicApi.Notification.Spec.Rule.Filter{
+        pipelines: data.pipelines,
+        projects: data.projects,
+        branches: data.branches,
+        results: data.results,
+        tags: data.tags || []
+      },
       name: data.rule_name,
-      notify:
-        PublicApi.Notification.Spec.Rule.Notify.new(
-          slack:
-            PublicApi.Notification.Spec.Rule.Notify.Slack.new(
-              endpoint: data.slack_endpoint,
-              channels: data.slack_channels
-            ),
-          webhook:
-            PublicApi.Notification.Spec.Rule.Notify.Webhook.new(
-              endpoint: data.webhook_endpoint,
-              secret: data.webhook_secret
-            )
-        )
-    )
+      notify: %PublicApi.Notification.Spec.Rule.Notify{
+        slack: %PublicApi.Notification.Spec.Rule.Notify.Slack{
+          endpoint: data.slack_endpoint,
+          channels: data.slack_channels
+        },
+        webhook: %PublicApi.Notification.Spec.Rule.Notify.Webhook{
+          endpoint: data.webhook_endpoint,
+          secret: data.webhook_secret
+        }
+      }
+    }
   end
 end

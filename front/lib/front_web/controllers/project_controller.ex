@@ -468,14 +468,13 @@ defmodule FrontWeb.ProjectController do
             send_response(error, conn)
         end
       else
-        request =
-          InternalApi.Repository.CommitRequest.new(
-            repository_id: repository_id,
-            user_id: user_id,
-            branch_name: branch,
-            commit_message: commit_message,
-            changes: to_commit_request_changes(params)
-          )
+        request = %InternalApi.Repository.CommitRequest{
+          repository_id: repository_id,
+          user_id: user_id,
+          branch_name: branch,
+          commit_message: commit_message,
+          changes: to_commit_request_changes(params)
+        }
 
         case Repohub.commit(request) do
           {:ok, res} ->
@@ -1043,10 +1042,10 @@ defmodule FrontWeb.ProjectController do
   defp to_commit_change(type, filename, content) do
     alias InternalApi.Repository.CommitRequest.Change
 
-    Change.new(
+    %Change{
       action: Change.Action.value(type),
-      file: InternalApi.Repository.File.new(path: filename, content: content)
-    )
+      file: %InternalApi.Repository.File{path: filename, content: content}
+    }
   end
 
   defp should_wait(build_branches, use_whitelist, whitelist, branch) do

@@ -159,9 +159,9 @@ defmodule Front.Models.ProjectMetrics do
 
   @spec to_grpc_timestamp(date :: Date.t()) :: Google.Protobuf.Timestamp.t()
   defp to_grpc_timestamp(date) do
-    Google.Protobuf.Timestamp.new(%{
+    %Google.Protobuf.Timestamp{
       seconds: Timex.to_unix(date)
-    })
+    }
   end
 
   @spec to_grpc_aggregate(value :: aggregate) :: API.MetricAggregation.t()

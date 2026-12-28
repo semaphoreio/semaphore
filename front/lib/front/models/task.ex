@@ -6,7 +6,7 @@ defmodule Front.Models.Task do
     Watchman.benchmark("task.find_many.duration", fn ->
       {:ok, channel} = Front.Grpc.connect(Application.fetch_env!(:front, :task_grpc_endpoint))
 
-      request = InternalApi.Task.DescribeManyRequest.new(task_ids: ids)
+      request = %InternalApi.Task.DescribeManyRequest{task_ids: ids}
 
       options = [
         timeout: 30_000

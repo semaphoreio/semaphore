@@ -82,11 +82,10 @@ defmodule Front.Models.Branch do
 
   def find(project_id, branch_name) do
     Watchman.benchmark("fetch_branch.duration", fn ->
-      req =
-        InternalApi.Branch.DescribeRequest.new(
-          project_id: project_id,
-          branch_name: branch_name
-        )
+      req = %InternalApi.Branch.DescribeRequest{
+        project_id: project_id,
+        branch_name: branch_name
+      }
 
       {:ok, channel} =
         Front.Grpc.connect(Application.fetch_env!(:front, :branch_api_grpc_endpoint))
@@ -106,7 +105,7 @@ defmodule Front.Models.Branch do
 
   def find_by_id(branch_id) do
     Watchman.benchmark("fetch_branch_by_id.duration", fn ->
-      req = InternalApi.Branch.DescribeRequest.new(branch_id: branch_id)
+      req = %InternalApi.Branch.DescribeRequest{branch_id: branch_id}
 
       {:ok, channel} =
         Front.Grpc.connect(Application.fetch_env!(:front, :branch_api_grpc_endpoint))

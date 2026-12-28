@@ -89,7 +89,7 @@ defmodule Front.Models.OrganizationContacts do
 
     endpoint = Application.fetch_env!(:front, :organization_api_grpc_endpoint)
     {:ok, channel} = Front.Grpc.connect(endpoint)
-    req = FetchOrganizationContactsRequest.new(org_id: org_id)
+    req = %FetchOrganizationContactsRequest{org_id: org_id}
 
     Stub.fetch_organization_contacts(channel, req)
   end
@@ -101,17 +101,15 @@ defmodule Front.Models.OrganizationContacts do
     endpoint = Application.fetch_env!(:front, :organization_api_grpc_endpoint)
     {:ok, channel} = Front.Grpc.connect(endpoint)
 
-    req =
-      ModifyOrganizationContactRequest.new(
-        org_contact:
-          OrganizationContact.new(
-            org_id: model.org_id,
-            type: get_enum_from_contact_type(model.contact_type),
-            email: model.email || "",
-            name: model.name || "",
-            phone: model.phone || ""
-          )
-      )
+    req = %ModifyOrganizationContactRequest{
+      org_contact: %OrganizationContact{
+        org_id: model.org_id,
+        type: get_enum_from_contact_type(model.contact_type),
+        email: model.email || "",
+        name: model.name || "",
+        phone: model.phone || ""
+      }
+    }
 
     Stub.modify_organization_contact(channel, req)
   end

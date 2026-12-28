@@ -3,7 +3,7 @@ defmodule JobPage.Api.Job do
 
   def fetch(job_id, tracing_headers \\ nil) do
     Watchman.benchmark("fetch_job.duration", fn ->
-      req = InternalApi.ServerFarm.Job.DescribeRequest.new(job_id: job_id)
+      req = %InternalApi.ServerFarm.Job.DescribeRequest{job_id: job_id}
 
       {:ok, channel} = Front.Grpc.connect(GrpcConfig.endpoint(:job_api_grpc_endpoint))
 

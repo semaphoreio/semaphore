@@ -323,7 +323,7 @@ defmodule Front.ActivityMonitor.Repo do
       url = Application.fetch_env!(:front, :organization_api_grpc_endpoint)
       {:ok, channel} = Front.Grpc.connect(url)
 
-      request = DescribeRequest.new(org_id: org_id, include_quotas: true)
+      request = %DescribeRequest{org_id: org_id, include_quotas: true}
 
       options = [timeout: 30_000, metadata: tracing_headers]
 
@@ -345,16 +345,15 @@ defmodule Front.ActivityMonitor.Repo do
 
   defp list_org_projects(org_id, tracing_headers) do
     Watchman.benchmark("activity_monitor.list_projects", fn ->
-      req = InternalApi.Projecthub.RequestMeta.new(org_id: org_id)
-      pagination = InternalApi.Projecthub.PaginationRequest.new(page: 1, page_size: 300)
+      req = %InternalApi.Projecthub.RequestMeta{org_id: org_id}
+      pagination = %InternalApi.Projecthub.PaginationRequest{page: 1, page_size: 300}
       url = Application.fetch_env!(:front, :projecthub_grpc_endpoint)
       {:ok, channel} = Front.Grpc.connect(url)
 
-      list_request =
-        InternalApi.Projecthub.ListRequest.new(
-          metadata: req,
-          pagination: pagination
-        )
+      list_request = %InternalApi.Projecthub.ListRequest{
+        metadata: req,
+        pagination: pagination
+      }
 
       Watchman.benchmark("activity_monitor.list_unauthorized_projects", fn ->
         InternalApi.Projecthub.ProjectService.Stub.list(
@@ -516,14 +515,13 @@ defmodule Front.ActivityMonitor.Repo do
       options = [timeout: 30_000, metadata: tracing_headers]
 
       list_all_pages(fn page_token ->
-        request =
-          Req.new(
-            page_size: 300,
-            page_token: page_token,
-            order: Req.Order.value(:BY_CREATION_TIME_DESC),
-            direction: Req.Direction.value(:NEXT),
-            organization_id: org_id
-          )
+        request = %Req{
+          page_size: 300,
+          page_token: page_token,
+          order: Req.Order.value(:BY_CREATION_TIME_DESC),
+          direction: Req.Direction.value(:NEXT),
+          organization_id: org_id
+        }
 
         case PipelineService.Stub.list_activity(channel, request, options) do
           {:ok, response} ->
@@ -608,7 +606,7 @@ defmodule Front.ActivityMonitor.Repo do
       url = Application.fetch_env!(:front, :pipeline_api_grpc_endpoint)
       {:ok, channel} = Front.Grpc.connect(url)
 
-      request = DescribeManyRequest.new(ppl_ids: debugged_ppl_ids)
+      request = %DescribeManyRequest{ppl_ids: debugged_ppl_ids}
 
       options = [timeout: 30_000, metadata: tracing_headers]
 

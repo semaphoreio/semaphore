@@ -13,13 +13,12 @@ defmodule JobPage.Guard do
   end
 
   defp filter(resources, action, user_id, org_id, metadata) do
-    req =
-      InternalApi.Guard.FilterRequest.new(
-        resources: resources,
-        action: action,
-        user_id: user_id,
-        org_id: org_id
-      )
+    req = %InternalApi.Guard.FilterRequest{
+      resources: resources,
+      action: action,
+      user_id: user_id,
+      org_id: org_id
+    }
 
     Logger.info("Filter request")
     Logger.info(inspect(req))

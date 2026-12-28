@@ -249,15 +249,14 @@ defmodule Front.Audit.UI do
   end
 
   defp fetch_page(channel, org_id, range, page_token, call_opts \\ []) do
-    request =
-      InternalApi.Audit.PaginatedListRequest.new(
-        org_id: org_id,
-        page_size: @csv_page_size,
-        page_token: page_token,
-        direction: Direction.value(:NEXT),
-        from_timestamp: to_proto_timestamp(range.from),
-        to_timestamp: to_proto_timestamp(range.to)
-      )
+    request = %InternalApi.Audit.PaginatedListRequest{
+      org_id: org_id,
+      page_size: @csv_page_size,
+      page_token: page_token,
+      direction: Direction.value(:NEXT),
+      from_timestamp: to_proto_timestamp(range.from),
+      to_timestamp: to_proto_timestamp(range.to)
+    }
 
     InternalApi.Audit.AuditService.Stub.paginated_list(channel, request, call_opts)
   end
@@ -265,7 +264,7 @@ defmodule Front.Audit.UI do
   defp to_proto_timestamp(nil), do: nil
 
   defp to_proto_timestamp(datetime),
-    do: Google.Protobuf.Timestamp.new(seconds: DateTime.to_unix(datetime))
+    do: %Google.Protobuf.Timestamp{seconds: DateTime.to_unix(datetime)}
 
   defp send_page_rows(conn, response) do
     csv_rows =
@@ -308,13 +307,12 @@ defmodule Front.Audit.UI do
   def list_events(org_id, page_token, direction, page_size \\ 30) do
     endpoint = Application.fetch_env!(:front, :audit_grpc_endpoint)
 
-    request =
-      InternalApi.Audit.PaginatedListRequest.new(
-        org_id: org_id,
-        page_size: page_size,
-        page_token: page_token,
-        direction: direction(direction)
-      )
+    request = %InternalApi.Audit.PaginatedListRequest{
+      org_id: org_id,
+      page_size: page_size,
+      page_token: page_token,
+      direction: direction(direction)
+    }
 
     {:ok, channel} = Front.Grpc.connect(endpoint)
     {:ok, res} = InternalApi.Audit.AuditService.Stub.paginated_list(channel, request)
@@ -325,13 +323,12 @@ defmodule Front.Audit.UI do
   def list_stream_logs(org_id, page_token, direction, page_size \\ 10) do
     endpoint = Application.fetch_env!(:front, :audit_grpc_endpoint)
 
-    request =
-      InternalApi.Audit.ListStreamLogsRequest.new(
-        org_id: org_id,
-        page_size: page_size,
-        page_token: page_token,
-        direction: direction(direction)
-      )
+    request = %InternalApi.Audit.ListStreamLogsRequest{
+      org_id: org_id,
+      page_size: page_size,
+      page_token: page_token,
+      direction: direction(direction)
+    }
 
     {:ok, channel} = Front.Grpc.connect(endpoint)
     {:ok, res} = InternalApi.Audit.AuditService.Stub.list_stream_logs(channel, request)

@@ -71,14 +71,13 @@ defmodule Front.Models.RepoProxy do
 
   def create(project_id, requester_id, request_token, integration_type \\ "github_oauth_token") do
     Watchman.benchmark("repo_proxy.create.duration", fn ->
-      request =
-        RepoProxy.CreateRequest.new(
-          request_token: request_token,
-          project_id: project_id,
-          requester_id: requester_id,
-          triggered_by: InternalApi.PlumberWF.TriggeredBy.value(:API),
-          git: RepoProxy.CreateRequest.Git.new(reference: "refs/heads/fork-and-run")
-        )
+      request = %RepoProxy.CreateRequest{
+        request_token: request_token,
+        project_id: project_id,
+        requester_id: requester_id,
+        triggered_by: InternalApi.PlumberWF.TriggeredBy.value(:API),
+        git: %RepoProxy.CreateRequest.Git{reference: "refs/heads/fork-and-run"}
+      }
 
       case Stub.create(channel(integration_type), request, options(nil)) do
         {:ok, response} ->
@@ -97,11 +96,10 @@ defmodule Front.Models.RepoProxy do
 
   def list_blocked(project_id, name_contains \\ "") do
     Watchman.benchmark("repo_proxy.list_blocked.duration", fn ->
-      request =
-        RepoProxy.ListBlockedHooksRequest.new(
-          project_id: project_id,
-          git_ref: name_contains
-        )
+      request = %RepoProxy.ListBlockedHooksRequest{
+        project_id: project_id,
+        git_ref: name_contains
+      }
 
       case Stub.list_blocked_hooks(channel(), request, options()) do
         {:ok, response} ->
@@ -123,7 +121,7 @@ defmodule Front.Models.RepoProxy do
 
   def build_blocked(project_id, hook_id, tracing_headers \\ nil) do
     Watchman.benchmark("repo_proxy.build_blocked.duration", fn ->
-      request = RepoProxy.ScheduleBlockedHookRequest.new(project_id: project_id, hook_id: hook_id)
+      request = %RepoProxy.ScheduleBlockedHookRequest{project_id: project_id, hook_id: hook_id}
 
       case Stub.schedule_blocked_hook(channel(), request, options(tracing_headers)) do
         {:ok, response} ->

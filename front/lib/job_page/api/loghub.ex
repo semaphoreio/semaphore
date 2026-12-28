@@ -5,8 +5,7 @@ defmodule JobPage.Api.Loghub do
 
   def fetch(job_id, starting_line, tracing_headers \\ nil) do
     Watchman.benchmark("fetch_logs.duration", fn ->
-      req =
-        InternalApi.Loghub.GetLogEventsRequest.new(job_id: job_id, starting_line: starting_line)
+      req = %InternalApi.Loghub.GetLogEventsRequest{job_id: job_id, starting_line: starting_line}
 
       {:ok, channel} = Front.Grpc.connect(GrpcConfig.endpoint(:loghub_api_grpc_endpoint))
 

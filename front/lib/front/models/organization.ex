@@ -56,7 +56,7 @@ defmodule Front.Models.Organization do
 
   def find_(id, _fields, false) do
     alias InternalApi.Organization.OrganizationService.Stub
-    req = InternalApi.Organization.DescribeRequest.new(org_id: id)
+    req = %InternalApi.Organization.DescribeRequest{org_id: id}
 
     endpoint = Application.fetch_env!(:front, :organization_api_grpc_endpoint)
     {:ok, channel} = Front.Grpc.connect(endpoint)
@@ -106,12 +106,11 @@ defmodule Front.Models.Organization do
       username = Keyword.get(attributes, :username) |> Sufix.with_sufix(iteration)
       creator_id = Keyword.get(attributes, :creator_id)
 
-      req =
-        InternalApi.Organization.CreateRequest.new(
-          organization_name: name,
-          organization_username: username,
-          creator_id: creator_id
-        )
+      req = %InternalApi.Organization.CreateRequest{
+        organization_name: name,
+        organization_username: username,
+        creator_id: creator_id
+      }
 
       {:ok, channel} =
         Front.Grpc.connect(Application.fetch_env!(:front, :organization_api_grpc_endpoint))
@@ -132,18 +131,16 @@ defmodule Front.Models.Organization do
 
   def update(organization, fields, metadata \\ nil) do
     Watchman.benchmark("update_org.duration", fn ->
-      req =
-        InternalApi.Organization.UpdateRequest.new(
-          organization:
-            InternalApi.Organization.Organization.new(
-              org_id: organization.id,
-              name: fields[:name],
-              org_username: fields[:username],
-              ip_allow_list: fields[:ip_allow_list],
-              deny_member_workflows: fields[:deny_member_workflows],
-              deny_non_member_workflows: fields[:deny_non_member_workflows]
-            )
-        )
+      req = %InternalApi.Organization.UpdateRequest{
+        organization: %InternalApi.Organization.Organization{
+          org_id: organization.id,
+          name: fields[:name],
+          org_username: fields[:username],
+          ip_allow_list: fields[:ip_allow_list],
+          deny_member_workflows: fields[:deny_member_workflows],
+          deny_non_member_workflows: fields[:deny_non_member_workflows]
+        }
+      }
 
       with {:ok, channel} <-
              Front.Grpc.connect(Application.fetch_env!(:front, :organization_api_grpc_endpoint)),
@@ -163,7 +160,7 @@ defmodule Front.Models.Organization do
 
   def destroy(organization, metadata \\ nil) do
     Watchman.benchmark("destroy_org.duration", fn ->
-      req = InternalApi.Organization.DestroyRequest.new(org_id: organization.id)
+      req = %InternalApi.Organization.DestroyRequest{org_id: organization.id}
 
       Stub.destroy(channel(), req, options(metadata))
     end)
@@ -173,7 +170,7 @@ defmodule Front.Models.Organization do
     Watchman.benchmark("list_orgs.duration", fn ->
       {:ok, org_ids} = Front.RBAC.Members.list_accessible_orgs(user_id)
 
-      req = InternalApi.Organization.DescribeManyRequest.new(org_ids: org_ids)
+      req = %InternalApi.Organization.DescribeManyRequest{org_ids: org_ids}
 
       {:ok, channel} =
         Front.Grpc.connect(Application.fetch_env!(:front, :organization_api_grpc_endpoint))
@@ -198,7 +195,7 @@ defmodule Front.Models.Organization do
 
   def list_suspensions(org_id, metadata \\ nil) do
     Watchman.benchmark("list_suspensions.duration", fn ->
-      req = InternalApi.Organization.ListSuspensionsRequest.new(org_id: org_id)
+      req = %InternalApi.Organization.ListSuspensionsRequest{org_id: org_id}
 
       {:ok, res} =
         Stub.list_suspensions(
@@ -218,7 +215,7 @@ defmodule Front.Models.Organization do
 
   def repository_integrators(org_id) do
     Watchman.benchmark("repository_integrators.duration", fn ->
-      req = InternalApi.Organization.RepositoryIntegratorsRequest.new(org_id: org_id)
+      req = %InternalApi.Organization.RepositoryIntegratorsRequest{org_id: org_id}
 
       case Stub.repository_integrators(channel(), req, options(nil)) do
         {:ok, res} ->

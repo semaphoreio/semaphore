@@ -86,7 +86,7 @@ defmodule FrontWeb.DashboardController do
 
     # TMP solution
     seconds = Timex.now() |> Timex.shift(days: -7) |> Timex.to_unix()
-    time = Google.Protobuf.Timestamp.new(seconds: seconds)
+    time = %Google.Protobuf.Timestamp{seconds: seconds}
 
     [
       page_size: 10,

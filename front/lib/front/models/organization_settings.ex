@@ -13,7 +13,7 @@ defmodule Front.Models.OrganizationSettings do
   def fetch(organization_id) do
     grpc_call(
       &Stub.fetch_organization_settings/2,
-      API.ModifyOrganizationSettingsRequest.new(org_id: organization_id)
+      %API.ModifyOrganizationSettingsRequest{org_id: organization_id}
     )
   end
 
@@ -24,10 +24,10 @@ defmodule Front.Models.OrganizationSettings do
   def modify(organization_id, settings) do
     grpc_call(
       &Stub.modify_organization_settings/2,
-      API.ModifyOrganizationSettingsRequest.new(
+      %API.ModifyOrganizationSettingsRequest{
         org_id: organization_id,
         settings: to_api(settings)
-      )
+      }
     )
   end
 
@@ -51,6 +51,6 @@ defmodule Front.Models.OrganizationSettings do
   end
 
   defp to_api(settings) do
-    Enum.into(settings, [], &Setting.new(key: elem(&1, 0), value: elem(&1, 1)))
+    Enum.into(settings, [], &%Setting{key: elem(&1, 0), value: elem(&1, 1)})
   end
 end

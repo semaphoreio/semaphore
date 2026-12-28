@@ -18,13 +18,12 @@ defmodule Front.Models.Queue do
   @spec list_with_latest_pipeline(String.t()) :: [Front.Models.Queue] | nil
   def list_with_latest_pipeline(project_id) do
     Watchman.benchmark("list_queues.duration", fn ->
-      req =
-        ListGroupedRequest.new(
-          project_id: project_id,
-          queue_type: [
-            InternalApi.Plumber.QueueType.value(:USER_GENERATED)
-          ]
-        )
+      req = %ListGroupedRequest{
+        project_id: project_id,
+        queue_type: [
+          InternalApi.Plumber.QueueType.value(:USER_GENERATED)
+        ]
+      }
 
       {:ok, response} = Stub.list_grouped(channel(), req, options())
 

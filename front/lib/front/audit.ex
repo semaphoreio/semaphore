@@ -61,7 +61,7 @@ defmodule Front.Audit do
       audit
       |> Keyword.merge(
         metadata: Poison.encode!(metadata),
-        timestamp: Google.Protobuf.Timestamp.new(seconds: :os.system_time(:seconds))
+        timestamp: %Google.Protobuf.Timestamp{seconds: :os.system_time(:seconds)}
       )
       |> InternalApi.Audit.Event.new()
       |> InternalApi.Audit.Event.encode()

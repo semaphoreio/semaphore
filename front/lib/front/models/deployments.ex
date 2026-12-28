@@ -201,7 +201,7 @@ defmodule Front.Models.Deployments do
     end
 
     def get_key do
-      request = API.GetKeyRequest.new()
+      request = %API.GetKeyRequest{}
       func = &API.SecretService.Stub.get_key/2
       decode_der = &ExPublicKey.RSAPublicKey.decode_der/1
 

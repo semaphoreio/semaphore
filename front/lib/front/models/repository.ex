@@ -7,13 +7,12 @@ defmodule Front.Models.Repository do
           {:ok, %{repos: list(), next_page_token: String.t()}}
           | {:error, %{error: String.t(), message: String.t()}}
   def list_repositories(user_id, integration_type, page_token, open_source) do
-    req =
-      InternalApi.Repository.ListAccessibleRepositoriesRequest.new(
-        user_id: user_id,
-        integration_type: map_integratin_type(integration_type),
-        page_token: page_token,
-        only_public: open_source
-      )
+    req = %InternalApi.Repository.ListAccessibleRepositoriesRequest{
+      user_id: user_id,
+      integration_type: map_integratin_type(integration_type),
+      page_token: page_token,
+      only_public: open_source
+    }
 
     {:ok, channel} =
       Front.Grpc.connect(Application.fetch_env!(:front, :repositoryhub_grpc_endpoint))
