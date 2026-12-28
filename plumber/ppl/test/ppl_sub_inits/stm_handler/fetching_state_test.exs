@@ -10,7 +10,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState.Test do
   alias InternalApi.Projecthub.DescribeResponse
   alias InternalApi.PreFlightChecksHub, as: PfcApi
   alias Ppl.Actions
-  alias Util.Proto
+  alias Plumber.Proto
 
   @url_env_name "INTERNAL_API_URL_PROJECT"
   @url_env_name_pfc "INTERNAL_API_URL_PFC"
@@ -121,7 +121,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState.Test do
     end)
 
     GrpcMock.expect(OrganizationServiceMock, :fetch_organization_settings, fn _request, _stream ->
-      Util.Proto.deep_new!(InternalApi.Organization.FetchOrganizationSettingsResponse, %{
+      Plumber.Proto.deep_new!(InternalApi.Organization.FetchOrganizationSettingsResponse, %{
         settings: []
       })
     end)

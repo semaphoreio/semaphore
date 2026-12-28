@@ -10,7 +10,7 @@ defmodule Ppl.Actions.Test do
   alias Google.Protobuf.Timestamp
   alias Ppl.PplBlocks.Model.PplBlocksQueries
   alias Ppl.EctoRepo, as: Repo
-  alias Util.Proto
+  alias Plumber.Proto
 
   import Mock
 
@@ -454,7 +454,7 @@ end
     ppls = Range.new(0, 9) |> Enum.map(fn index -> insert_new_ppl(index) end)
 
     params = %{project_id: "123", branch_name: "master", page: 1, page_size: 5}
-    |> ListRequest.new()
+    |> Proto.new(ListRequest)
 
     assert {:ok, response} = Actions.list_ppls(params)
     assert  %{entries: pipelines, page_number: 1, page_size: 5,
@@ -476,7 +476,7 @@ end
     |> Enum.map(fn field ->
         assert {:ok, response} = params
                                  |> Map.put(field, "wrong-value")
-                                 |> ListRequest.new()
+                                 |> Proto.new(ListRequest)
                                  |> Actions.list_ppls()
 
         assert %Scrivener.Page{entries: [], page_number: 1, page_size: 5,
@@ -487,7 +487,7 @@ end
   test "list_ppls returns error when called without project_id or wf_id" do
     params = %{branch_name: "master", page: 1, page_size: 5}
 
-    assert {:error, message} = params |> ListRequest.new() |> Actions.list_ppls()
+    assert {:error, message} = params |> Proto.new(ListRequest) |> Actions.list_ppls()
     assert message == "Either 'project_id' or 'wf_id' parameters are required."
   end
 
@@ -497,13 +497,13 @@ end
     params = %{project_id: "123", branch_name: "master", page: 2, page_size: 5}
 
     assert {:ok, response} =
-       params |> Map.delete(:page) |> ListRequest.new() |> Actions.list_ppls()
+       params |> Map.delete(:page) |> Proto.new(ListRequest) |> Actions.list_ppls()
 
     assert  %{entries: _ppls, page_number: 1, page_size: 5,
                             total_entries: 35, total_pages: 7} = response
 
     assert {:ok, response} =
-       params |> Map.delete(:page_size) |> ListRequest.new() |> Actions.list_ppls()
+       params |> Map.delete(:page_size) |> Proto.new(ListRequest) |> Actions.list_ppls()
 
     assert  %{entries: _ppls, page_number: 2, page_size: 30,
                             total_entries: 35, total_pages: 2} = response
@@ -529,7 +529,7 @@ end
       # use unoptimized list when necessarry
 
       params = %{project_id: "123", git_ref_types: [0], page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
       assert {:error, "Using unoptimized list ppls query."}
               = Actions.list_ppls(params)
@@ -537,7 +537,7 @@ end
       # only project_id
 
       params = %{project_id: "123", page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
       assert  {:ok, %{entries: pipelines, page_number: 1, page_size: 5,
               total_entries: 15, total_pages: 3}} = Actions.list_ppls(params)
@@ -551,7 +551,7 @@ end
       # project_id and branch_name
 
       params = %{project_id: "123", branch_name: "master", page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
       assert  {:ok, %{entries: pipelines, page_number: 1, page_size: 5,
               total_entries: 10, total_pages: 2}} = Actions.list_ppls(params)
@@ -566,7 +566,7 @@ end
       params =
         %{project_id: "123", branch_name: "master", page: 1, page_size: 5,
            yml_file_path: ".semaphore/semaphore.yml"}
-          |> ListRequest.new()
+          |> Proto.new(ListRequest)
 
       assert  {:ok, %{entries: pipelines, page_number: 1, page_size: 5,
               total_entries: 10, total_pages: 2}} = Actions.list_ppls(params)
@@ -613,7 +613,7 @@ end
       # project_id and pr_target_branch
 
       params = %{project_id: "123", pr_target_branch: "pr_base", page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
       assert  {:ok, %{entries: pipelines, page_number: 1, page_size: 5,
               total_entries: 5, total_pages: 1}} = Actions.list_ppls(params)
@@ -626,7 +626,7 @@ end
       # project_id and pr_head_branch
 
       params = %{project_id: "123", pr_head_branch: "pr_head", page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
       assert  {:ok, %{entries: pipelines, page_number: 1, page_size: 5,
               total_entries: 5, total_pages: 1}} = Actions.list_ppls(params)
@@ -638,7 +638,7 @@ end
 
       params = %{project_id: "123", pr_target_branch: "pr_base", page: 1, page_size: 5,
                  yml_file_path: ".semaphore/semaphore.yml"}
-                |> ListRequest.new()
+                |> Proto.new(ListRequest)
 
       assert  {:ok, %{entries: pipelines, page_number: 1, page_size: 5,
               total_entries: 2, total_pages: 1}} = Actions.list_ppls(params)
@@ -652,7 +652,7 @@ end
 
       params = %{project_id: "123", pr_head_branch: "pr_head", page: 1, page_size: 5,
       yml_file_path: ".semaphore/semaphore.yml"}
-     |> ListRequest.new()
+     |> Proto.new(ListRequest)
 
       assert  {:ok, %{entries: pipelines, page_number: 1, page_size: 5,
         total_entries: 2, total_pages: 1}} = Actions.list_ppls(params)
@@ -747,7 +747,7 @@ end
       # use unoptimized list when necessarry
 
       params = %{project_id: "123", git_ref_types: [0, 1], page_token: "", page_size: 5}
-      |> ListKeysetRequest.new()
+      |> Proto.new(ListKeysetRequest)
 
       assert {:error, "Using unoptimized list_keyset ppls query."}
               = Actions.list_keyset(params)
@@ -755,7 +755,7 @@ end
       # only project_id
 
       params = %{project_id: "123", page_token: "", page_size: 5}
-      |> ListKeysetRequest.new()
+      |> Proto.new(ListKeysetRequest)
 
       assert  {:ok, %{pipelines: pipelines, next_page_token: _n_token,
                       previous_page_token: ""}} = Actions.list_keyset(params)
@@ -769,7 +769,7 @@ end
       # project_id, label and single git_ref_type value
 
       params = %{project_id: "123", label: "master", page_token: "", page_size: 10,
-                 git_ref_types: [0]} |> ListKeysetRequest.new()
+                 git_ref_types: [0]} |> Proto.new(ListKeysetRequest)
 
       assert  {:ok, %{pipelines: pipelines, next_page_token: _n_token,
                       previous_page_token: ""}} = Actions.list_keyset(params)
@@ -784,7 +784,7 @@ end
 
       params = %{project_id: "123", label: "master", page_token: "", page_size: 10,
                  git_ref_types: [0], yml_file_path: ".semaphore/deploy.yml"}
-                 |> ListKeysetRequest.new()
+                 |> Proto.new(ListKeysetRequest)
 
       assert  {:ok, %{pipelines: pipelines, next_page_token: _n_token,
                       previous_page_token: ""}} = Actions.list_keyset(params)
@@ -837,7 +837,7 @@ end
 
       params =
         %{project_id: "123", pr_target_branch: "pr_base", page_token: "", page_size: 10}
-        |> ListKeysetRequest.new()
+        |> Proto.new(ListKeysetRequest)
 
       assert  {:ok, %{pipelines: pipelines, next_page_token: _n_token,
                       previous_page_token: ""}} = Actions.list_keyset(params)
@@ -851,7 +851,7 @@ end
 
       params =
         %{project_id: "123", pr_head_branch: "pr_head", page_token: "", page_size: 10}
-        |> ListKeysetRequest.new()
+        |> Proto.new(ListKeysetRequest)
 
       assert  {:ok, %{pipelines: pipelines, next_page_token: _n_token,
                       previous_page_token: ""}} = Actions.list_keyset(params)
@@ -864,7 +864,7 @@ end
       params =
         %{project_id: "123", pr_target_branch: "pr_base", page_token: "", page_size: 10,
           yml_file_path: ".semaphore/deploy.yml"}
-        |> ListKeysetRequest.new()
+        |> Proto.new(ListKeysetRequest)
 
       assert  {:ok, %{pipelines: pipelines, next_page_token: _n_token,
                       previous_page_token: ""}} = Actions.list_keyset(params)
@@ -879,7 +879,7 @@ end
       params =
         %{project_id: "123", pr_head_branch: "pr_head", page_token: "", page_size: 10,
           yml_file_path: ".semaphore/deploy.yml"}
-        |> ListKeysetRequest.new()
+        |> Proto.new(ListKeysetRequest)
 
       assert  {:ok, %{pipelines: pipelines, next_page_token: _n_token,
                       previous_page_token: ""}} = Actions.list_keyset(params)

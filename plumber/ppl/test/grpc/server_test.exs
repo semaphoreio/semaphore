@@ -3,7 +3,8 @@ defmodule Ppl.Grpc.Server.Test do
   @moduletag capture_log: true
   import Mock
   alias Test.Helpers
-  alias Util.{ToTuple, Proto}
+  alias Plumber.Proto
+  alias Util.ToTuple
   alias Ppl.PplRequests.Model.PplRequestsQueries
   alias Ppl.Queues.Model.{Queues, QueuesQueries}
   alias Ppl.PplOrigins.Model.PplOriginsQueries
@@ -51,7 +52,7 @@ defmodule Ppl.Grpc.Server.Test do
 
   test "server availability by calling version() rpc" do
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
-    request = VersionRequest.new()
+    request = Proto.new(VersionRequest)
     response = channel |> PipelineService.Stub.version(request)
     assert {:ok, version_response} = response
     assert Map.get(version_response, :version) == Mix.Project.config()[:version]
@@ -206,7 +207,7 @@ defmodule Ppl.Grpc.Server.Test do
   defp assert_validate_yaml(yaml_definition, ppl_id_req, expected_status, ppl_id_resp_uuid) do
     request =
       %{yaml_definition: yaml_definition, ppl_id: ppl_id_req}
-      |> ValidateYamlRequest.new()
+      |> Proto.new(ValidateYamlRequest)
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.validate_yaml(request)
@@ -237,7 +238,7 @@ defmodule Ppl.Grpc.Server.Test do
     loopers = start_loopers_init()
 
     {:ok, _ppl} = Test.Helpers.wait_for_ppl_state(ppl_id, "pending", 7_000)
-    request = DescribeTopologyRequest.new(ppl_id: ppl_id)
+    request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
@@ -260,7 +261,7 @@ defmodule Ppl.Grpc.Server.Test do
     loopers = start_loopers_init()
 
     {:ok, _ppl} = Test.Helpers.wait_for_ppl_state(ppl_id, "pending", 7_000)
-    request = DescribeTopologyRequest.new(ppl_id: ppl_id)
+    request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
@@ -300,7 +301,7 @@ defmodule Ppl.Grpc.Server.Test do
     loopers = start_loopers_init()
 
     {:ok, _ppl} = Test.Helpers.wait_for_ppl_state(ppl_id, "pending", 7_000)
-    request = DescribeTopologyRequest.new(ppl_id: ppl_id)
+    request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
@@ -327,7 +328,7 @@ defmodule Ppl.Grpc.Server.Test do
 
     {:ok, _ppl} = Test.Helpers.wait_for_ppl_state(ppl_id, "pending", 7_000)
 
-    request = DescribeTopologyRequest.new(ppl_id: ppl_id)
+    request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
@@ -364,7 +365,7 @@ defmodule Ppl.Grpc.Server.Test do
 
     {:ok, _ppl} = Test.Helpers.wait_for_ppl_state(ppl_id, "done", 5_000)
 
-    request = DescribeTopologyRequest.new(ppl_id: ppl_id)
+    request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
@@ -417,7 +418,7 @@ defmodule Ppl.Grpc.Server.Test do
 
     insert_definition(req, definition)
 
-    request = DescribeTopologyRequest.new(ppl_id: ppl_id)
+    request = Proto.new(DescribeTopologyRequest, ppl_id: ppl_id)
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
 
@@ -462,7 +463,7 @@ defmodule Ppl.Grpc.Server.Test do
   end
 
   defp assert_describe_topology(ppl_id, expected_status) do
-    request = %{ppl_id: ppl_id} |> DescribeTopologyRequest.new()
+    request = %{ppl_id: ppl_id} |> Proto.new(DescribeTopologyRequest)
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.describe_topology(request)
@@ -606,7 +607,7 @@ defmodule Ppl.Grpc.Server.Test do
   defp assert_describe_ppl_error(ppl_id, expected_status, detailed \\ false) do
     request =
       %{ppl_id: ppl_id, detailed: detailed}
-      |> DescribeRequest.new()
+      |> Proto.new(DescribeRequest)
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     assert {:error, response} = channel |> PipelineService.Stub.describe(request)
@@ -615,7 +616,7 @@ defmodule Ppl.Grpc.Server.Test do
 
   defp assert_describe_ppl_status(ppl_id, expected_status, detailed \\ false) do
     %{ppl_id: ppl_id, detailed: detailed}
-    |> DescribeRequest.new()
+    |> Proto.new(DescribeRequest)
     |> describe_ppl(expected_status)
   end
 
@@ -683,7 +684,7 @@ defmodule Ppl.Grpc.Server.Test do
       |> Test.Helpers.schedule_request_factory(:local)
       |> Actions.schedule()
 
-    request = %{ppl_ids: [ppl_id_1, ppl_id_2, "not-an-uuid"]} |> DescribeManyRequest.new()
+    request = %{ppl_ids: [ppl_id_1, ppl_id_2, "not-an-uuid"]} |> Proto.new(DescribeManyRequest)
     assert {:BAD_PARAM, [], message} = describe_many(request)
     assert message == "Pipeline with id: 'not-an-uuid' not found."
   end
@@ -700,7 +701,7 @@ defmodule Ppl.Grpc.Server.Test do
       |> Actions.schedule()
 
     wrong_id = UUID.uuid4()
-    request = %{ppl_ids: [ppl_id_1, ppl_id_2, wrong_id]} |> DescribeManyRequest.new()
+    request = %{ppl_ids: [ppl_id_1, ppl_id_2, wrong_id]} |> Proto.new(DescribeManyRequest)
     assert {:BAD_PARAM, [], message} = describe_many(request)
     assert message == "Pipeline with id: #{wrong_id} not found"
   end
@@ -708,7 +709,7 @@ defmodule Ppl.Grpc.Server.Test do
   test "gRPC describe_many() - refuse request when there are to many unfinished ones" do
     old_desc = InFlightCounter.set_limit(:describe, 0)
 
-    request = %{ppl_ids: [UUID.uuid4()]} |> DescribeManyRequest.new()
+    request = %{ppl_ids: [UUID.uuid4()]} |> Proto.new(DescribeManyRequest)
     status = GRPC.Status.resource_exhausted()
     assert %{status: status} == request |> describe_many_error() |> Map.take([:status])
 
@@ -726,7 +727,7 @@ defmodule Ppl.Grpc.Server.Test do
       |> Test.Helpers.schedule_request_factory(:local)
       |> Actions.schedule()
 
-    request = %{ppl_ids: [ppl_id_1, ppl_id_2]} |> DescribeManyRequest.new()
+    request = %{ppl_ids: [ppl_id_1, ppl_id_2]} |> Proto.new(DescribeManyRequest)
     assert {:OK, pipelines, ""} = describe_many(request)
 
     assert length(pipelines) == 2
@@ -757,7 +758,7 @@ defmodule Ppl.Grpc.Server.Test do
   test "gRPC get_project_id() - valid params - success" do
     ppl = insert_new_ppl(0)
 
-    params = %{ppl_id: ppl.ppl_id} |> GetProjectIdRequest.new()
+    params = %{ppl_id: ppl.ppl_id} |> Proto.new(GetProjectIdRequest)
 
     assert {:ok, project_id} = get_project_id(params, :ok)
     assert project_id == ppl.project_id
@@ -766,7 +767,7 @@ defmodule Ppl.Grpc.Server.Test do
   test "gRPC get_project_id() - non-existin ppl_id - fail" do
     ppl_id = UUID.uuid4()
 
-    params = %{ppl_id: ppl_id} |> GetProjectIdRequest.new()
+    params = %{ppl_id: ppl_id} |> Proto.new(GetProjectIdRequest)
 
     assert get_project_id(params, :error)
   end
@@ -1001,7 +1002,7 @@ defmodule Ppl.Grpc.Server.Test do
 
     params =
       %{project_id: "123", branch_name: "master", page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
     assert {:ok, response} = list_ppls(params, :ok)
 
@@ -1029,7 +1030,7 @@ defmodule Ppl.Grpc.Server.Test do
 
     params =
       %{project_id: "123", branch_name: "master", page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
     msg = "Too many requests, resources exhausted, try again later."
     assert list_ppls_error(params, GRPC.Status.resource_exhausted(), msg)
@@ -1043,18 +1044,18 @@ defmodule Ppl.Grpc.Server.Test do
     assert ppl_3 = insert_new_ppl(2, %{"branch_name" => "dev", "file_name" => "a.yml"})
 
     # list only with project_id returns all three pipelines
-    params = %{project_id: "123", page: 1, page_size: 5} |> ListRequest.new()
+    params = %{project_id: "123", page: 1, page_size: 5} |> Proto.new(ListRequest)
     assert {:ok, %{total_entries: 3}} = list_ppls(params, :ok)
 
     # list with branch=dev returns second and third pipeline
-    params = %{project_id: "123", branch_name: "dev", page: 1, page_size: 5} |> ListRequest.new()
+    params = %{project_id: "123", branch_name: "dev", page: 1, page_size: 5} |> Proto.new(ListRequest)
     assert {:ok, %{pipelines: pipelines, total_entries: 2}} = list_ppls(params, :ok)
     assert list_result_contains?(pipelines, [ppl_2, ppl_3])
 
     # list with yml_file_path=.semaphore/a.yml returns only third pipeline
     params =
       %{project_id: "123", yml_file_path: ".semaphore/a.yml", page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
     assert {:ok, %{pipelines: pipelines, total_entries: 1}} = list_ppls(params, :ok)
     assert list_result_contains?(pipelines, [ppl_3])
@@ -1204,7 +1205,7 @@ defmodule Ppl.Grpc.Server.Test do
 
     params =
       %{wf_id: wf_1, page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
     assert {:ok, %{pipelines: pipelines, total_entries: 3}} = list_ppls(params, :ok)
     assert list_result_contains?(pipelines, wf_1_ppl_ids)
@@ -1212,7 +1213,7 @@ defmodule Ppl.Grpc.Server.Test do
 
     params =
       %{project_id: "to_list", wf_id: wf_2, page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
     assert {:ok, %{pipelines: pipelines, total_entries: 3}} = list_ppls(params, :ok)
     assert list_result_contains?(pipelines, wf_2_ppl_ids)
@@ -1325,7 +1326,7 @@ defmodule Ppl.Grpc.Server.Test do
 
     params
     |> Map.delete(:project_id)
-    |> ListRequest.new()
+    |> Proto.new(ListRequest)
     |> list_ppls(:error, message)
   end
 
@@ -2027,7 +2028,7 @@ defmodule Ppl.Grpc.Server.Test do
         request_token: UUID.uuid4(),
         prev_ppl_artefact_ids: [ppl_id]
       }
-      |> ScheduleExtensionRequest.new()
+      |> Proto.new(ScheduleExtensionRequest)
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.schedule_extension(request)
@@ -2357,7 +2358,7 @@ defmodule Ppl.Grpc.Server.Test do
   defp assert_partial_rebuild(ppl_id, request_token, expected_status, expected_message \\ "") do
     request =
       %{ppl_id: ppl_id, request_token: request_token, user_id: "rebuild_user"}
-      |> PartialRebuildRequest.new()
+      |> Proto.new(PartialRebuildRequest)
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.partial_rebuild(request)
@@ -2403,14 +2404,14 @@ defmodule Ppl.Grpc.Server.Test do
 
     message =
       %{ppl_id: ppl_id, requester_id: user_id}
-      |> TerminateRequest.new()
+      |> Proto.new(TerminateRequest)
       |> terminate_ppl(expected_status)
 
     {message, user_id}
   end
 
   defp assert_state(ppl_id, user_id, state) do
-    request = %{ppl_id: ppl_id} |> DescribeRequest.new()
+    request = %{ppl_id: ppl_id} |> Proto.new(DescribeRequest)
     {ppl, _blocks} = describe_ppl(request, :ok)
     assert state == ppl.state |> from_proto(:state)
     assert user_id == ppl.terminated_by
@@ -2429,7 +2430,7 @@ defmodule Ppl.Grpc.Server.Test do
   def ppl_terminated(ppl_id, loopers, desired_result) do
     :timer.sleep(1_000)
 
-    request = %{ppl_id: ppl_id} |> DescribeRequest.new()
+    request = %{ppl_id: ppl_id} |> Proto.new(DescribeRequest)
     {ppl, _blocks} = describe_ppl(request, :ok)
     result = ppl.result |> from_proto(:result)
     ppl_terminated_(ppl_id, loopers, desired_result, result)
@@ -2445,7 +2446,7 @@ defmodule Ppl.Grpc.Server.Test do
     do: ppl_terminated(ppl_id, loopers, desired_result)
 
   defp assert_blocks_results(ppl_id, "stopped-canceled") do
-    request = %{ppl_id: ppl_id, detailed: true} |> DescribeRequest.new()
+    request = %{ppl_id: ppl_id, detailed: true} |> Proto.new(DescribeRequest)
     {_ppl, blocks} = describe_ppl(request, :ok)
     assert is_list(blocks)
 

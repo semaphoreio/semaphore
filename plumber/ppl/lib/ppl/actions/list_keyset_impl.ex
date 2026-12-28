@@ -7,7 +7,7 @@ defmodule Ppl.Actions.ListKeysetImpl do
   alias LogTee, as: LT
   alias Google.Protobuf.Timestamp
   alias InternalApi.Plumber.GitRefType
-  alias Util.Proto
+  alias Plumber.Proto
 
   import Ppl.Actions.ListImpl,
     only: [validate_timestamps: 2, either_project_or_wf_id_present: 3, non_empty_value_or_default: 3]

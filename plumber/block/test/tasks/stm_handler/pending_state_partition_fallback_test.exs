@@ -8,7 +8,7 @@ defmodule Block.Tasks.STMHandler.PendingState.PartitionFallback.Test do
   alias Block.Tasks.STMHandler.PendingState
   alias Block.EctoRepo, as: Repo
   alias InternalApi.Task.{TaskService, ScheduleResponse}
-  alias Util.Proto
+  alias Plumber.Proto
 
   @partition_key "job_copy_partition"
   @rejected_metric "Block.job_copy_partition.rejected_by_task_api"

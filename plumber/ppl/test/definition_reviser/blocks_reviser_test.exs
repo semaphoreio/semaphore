@@ -6,7 +6,7 @@ defmodule Ppl.DefinitionReviser.BlocksReviser.Test do
   alias InternalApi.User.DescribeResponse
   alias InternalApi.User.RepositoryProvider
   alias Ppl.Actions
-  alias Util.Proto
+  alias Plumber.Proto
 
   @url_env_name "INTERNAL_API_URL_USER"
 

@@ -7,7 +7,8 @@ defmodule Ppl.AfterPplTasks.STMHandler.Common do
   alias InternalApi.Plumber.AfterPipelineEvent
   alias InternalApi.Plumber.AfterPipeline.State, as: AfterPplState
   alias Google.Protobuf.Timestamp
-  alias Util.{Proto, ToTuple}
+  alias Plumber.Proto
+  alias Util.ToTuple
 
   @doc """
   Increases the counter of done after_ppl tasks per minute which is used for Grafanna

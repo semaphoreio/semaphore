@@ -1,5 +1,6 @@
 defmodule Ppl.OrgClientTest do
   use ExUnit.Case, async: false
+  alias Plumber.Proto
   alias Ppl.OrgClient
 
   alias InternalApi.Organization, as: API
@@ -14,7 +15,7 @@ defmodule Ppl.OrgClientTest do
          %{org_id: org_id, settings: settings} do
       GrpcMock.expect(OrganizationServiceMock, :fetch_organization_settings, fn _request,
                                                                                 _stream ->
-        Util.Proto.deep_new!(API.FetchOrganizationSettingsResponse, %{
+        Plumber.Proto.deep_new!(API.FetchOrganizationSettingsResponse, %{
           settings: Enum.into(settings, [], &%{key: elem(&1, 0), value: elem(&1, 1)})
         })
       end)
@@ -26,7 +27,7 @@ defmodule Ppl.OrgClientTest do
     test "when organization has no settings configured then returns empty map", %{org_id: org_id} do
       GrpcMock.expect(OrganizationServiceMock, :fetch_organization_settings, fn _request,
                                                                                 _stream ->
-        Util.Proto.deep_new!(API.FetchOrganizationSettingsResponse, %{settings: []})
+        Plumber.Proto.deep_new!(API.FetchOrganizationSettingsResponse, %{settings: []})
       end)
 
       assert {:ok, %{}} = OrgClient.fetch_settings(org_id)
@@ -38,7 +39,7 @@ defmodule Ppl.OrgClientTest do
                                                                                 _stream ->
         Process.sleep(15_000)
 
-        Util.Proto.deep_new!(API.FetchOrganizationSettingsResponse, %{settings: []})
+        Plumber.Proto.deep_new!(API.FetchOrganizationSettingsResponse, %{settings: []})
       end)
 
       assert {:error, :timeout} = OrgClient.fetch_settings(org_id)

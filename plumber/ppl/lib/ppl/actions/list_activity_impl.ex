@@ -4,7 +4,7 @@ defmodule Ppl.Actions.ListActivityImpl do
   Module which implements List Activity action
   """
 
-  alias Util.Proto
+  alias Plumber.Proto
   alias Ppl.EctoRepo, as: Repo
   alias Ppl.Ppls.Model.Triggerer
   alias Ppl.PplBlocks.Model.PplBlocksQueries

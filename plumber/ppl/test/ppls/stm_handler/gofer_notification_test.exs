@@ -5,6 +5,7 @@ defmodule Ppl.Ppls.STMHandler.DoneState.Test do
   """
   use Ppl.IntegrationCase
 
+  alias Plumber.Proto
   alias Ppl.Ppls.STMHandler.DoneState.Test.Record
   alias Ppl.Ppls.STMHandler.DoneState.Test.RecordingGofer
   alias Ppl.Ppls.Model.{Ppls, PplsQueries}
@@ -92,6 +93,7 @@ end
 
 defmodule Ppl.Ppls.STMHandler.DoneState.Test.RecordingGofer do
   use GRPC.Server, service: InternalApi.Gofer.Switch.Service
+  alias Plumber.Proto
 
   alias InternalApi.Gofer.ResponseStatus.ResponseCode
   alias InternalApi.Gofer.{ResponseStatus, PipelineDoneResponse, CreateResponse}
@@ -100,10 +102,10 @@ defmodule Ppl.Ppls.STMHandler.DoneState.Test.RecordingGofer do
   def create(request, _stream) do
     %{pipeline_id: id} = request
 
-    %{response_status: ResponseStatus.new(code: ResponseCode.value(:OK), message: "Valid message"),
+    %{response_status: Proto.new(ResponseStatus, code: ResponseCode.value(:OK), message: "Valid message"),
       switch_id: id
     }
-    |> CreateResponse.new()
+    |> Proto.new(CreateResponse)
   end
 
   def pipeline_done(request, _stream) do
@@ -111,8 +113,8 @@ defmodule Ppl.Ppls.STMHandler.DoneState.Test.RecordingGofer do
     Record.set(:id, id)
     Record.set(:result, result)
 
-    %{response_status: ResponseStatus.new(code: ResponseCode.value(:OK), message: "Valid message")}
-    |> PipelineDoneResponse.new()
+    %{response_status: Proto.new(ResponseStatus, code: ResponseCode.value(:OK), message: "Valid message")}
+    |> Proto.new(PipelineDoneResponse)
   end
 end
 

@@ -8,7 +8,7 @@ defmodule Ppl.Actions.ListImpl do
   alias Util.ToTuple
   alias Google.Protobuf.Timestamp
   alias InternalApi.Plumber.GitRefType
-  alias Util.Proto
+  alias Plumber.Proto
 
   def list_ppls(request) do
     with tf_map                     <- %{Timestamp => {__MODULE__, :timestamp_to_datetime},

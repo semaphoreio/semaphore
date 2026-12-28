@@ -1,7 +1,7 @@
 defmodule Ppl.PplSubInits.STMHandler.Compilation.ProjectClient.Test do
   use ExUnit.Case
 
-  alias Util.Proto
+  alias Plumber.Proto
   alias InternalApi.Projecthub.DescribeResponse
   alias Ppl.PplSubInits.STMHandler.Compilation.ProjectClient
 
@@ -29,7 +29,7 @@ defmodule Ppl.PplSubInits.STMHandler.Compilation.ProjectClient.Test do
     ProjectServiceMock
     |> GrpcMock.expect(:describe, fn _req, _ ->
         :timer.sleep(5_000)
-        DescribeResponse.new()
+        Proto.new(DescribeResponse)
       end)
 
     assert {:error, message} = ProjectClient.describe("project_id_1")

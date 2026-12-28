@@ -7,7 +7,8 @@ defmodule Plumber.WorkflowAPI.Server do
   alias GRPC.{RPCError, Status}
   alias Ppl.Actions
   alias Ppl.{WorkflowActions, WorkflowQueries}
-  alias Util.{Metrics, Proto, ToTuple}
+  alias Plumber.Proto
+  alias Util.{Metrics, ToTuple}
   alias Ppl.Ppls.Model.PplsQueries
   alias Ppl.PplRequests.Model.PplRequestsQueries
   alias Ppl.DeleteRequests.Model.DeleteRequestsQueries

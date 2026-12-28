@@ -5,7 +5,8 @@ defmodule Ppl.PplSubInits.STMHandler.Compilation.AtifactsClient do
 
   alias InternalApi.Artifacthub.GetSignedURLRequest
   alias InternalApi.Artifacthub.ArtifactService
-  alias Util.{Metrics, Proto}
+  alias Plumber.Proto
+  alias Util.Metrics
 
   defp artifacts_url(), do: System.get_env("INTERNAL_API_URL_ARTIFACTHUB")
   @opts [{:timeout, 5_000_000}]

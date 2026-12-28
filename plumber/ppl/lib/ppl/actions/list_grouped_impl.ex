@@ -5,7 +5,8 @@ defmodule Ppl.Actions.ListGroupedImpl do
 
   alias InternalApi.Plumber.QueueType
   alias Ppl.Ppls.Model.Triggerer
-  alias Util.{Proto, ToTuple}
+  alias Plumber.Proto
+  alias Util.ToTuple
   alias Ppl.EctoRepo, as: Repo
 
   import Ppl.Actions.ListImpl, only: [non_empty_value_or_default: 3]

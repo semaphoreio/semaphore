@@ -5,11 +5,13 @@ defmodule Block.ListenerProxyClient do
 
   @timeout :timer.seconds(2)
 
+  alias Plumber.Proto
   alias InternalApi.Stethoscope.{GetBlobRequest, StethoscopeService}
 
   def get_cfg(key, wf_id) do
     request =
-      GetBlobRequest.new(
+      Proto.new(
+        GetBlobRequest,
         wf_id: wf_id,
         uri: "cfg://" <> key
       )

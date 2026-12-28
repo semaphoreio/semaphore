@@ -10,7 +10,7 @@ defmodule Ppl.PplSubInits.STMHandler.CompilationState.Test do
   alias InternalApi.Artifacthub.GetSignedURLResponse
   alias InternalApi.Projecthub.DescribeResponse
   alias Ppl.Actions
-  alias Util.Proto
+  alias Plumber.Proto
 
   @url_env_name "INTERNAL_API_URL_ARTIFACTHUB"
   @url_env_name_2 "INTERNAL_API_URL_PROJECT"

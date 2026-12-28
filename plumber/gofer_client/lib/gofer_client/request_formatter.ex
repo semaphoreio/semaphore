@@ -6,7 +6,8 @@ defmodule GoferClient.RequestFormatter do
 
   alias InternalApi.Gofer.{CreateRequest, PipelineDoneRequest, GitRefType}
   alias InternalApi.Gofer.DeploymentTargets.VerifyRequest
-  alias Util.{ToTuple, Proto}
+  alias Plumber.Proto
+  alias Util.ToTuple
 
   # Create
 
@@ -73,7 +74,7 @@ defmodule GoferClient.RequestFormatter do
   def form_pipeline_done_request(switch_id, result, result_reason)
     when is_binary(switch_id) and is_binary(result) and is_binary(result_reason) do
     %{switch_id: switch_id, result: result, result_reason: result_reason}
-    |> PipelineDoneRequest.new()
+    |> Proto.new(PipelineDoneRequest)
     |> ToTuple.ok()
   end
   def form_pipeline_done_request(switch_id, result, result_reason) do

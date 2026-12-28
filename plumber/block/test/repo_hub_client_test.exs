@@ -1,7 +1,7 @@
 defmodule Block.RepoHubClient.Test do
   use ExUnit.Case
 
-  alias Util.Proto
+  alias Plumber.Proto
   alias Block.RepoHubClient
   alias InternalApi.Repository.{
     DescribeManyResponse,
@@ -39,7 +39,7 @@ defmodule Block.RepoHubClient.Test do
       assert req.project_ids == [project_id]
 
       :timer.sleep(5_000)
-      DescribeManyResponse.new()
+      Proto.new(DescribeManyResponse)
     end)
 
     assert {:error, message} = RepoHubClient.get_repo_id(project_id)
@@ -90,7 +90,7 @@ defmodule Block.RepoHubClient.Test do
     RepoHubMock
     |> GrpcMock.expect(:get_changed_file_paths, fn _req, _ ->
         :timer.sleep(5_000)
-        GetChangedFilePathsResponse.new()
+        Proto.new(GetChangedFilePathsResponse)
       end)
 
     assert {:error, message} = RepoHubClient.get_changes(%{})
@@ -135,7 +135,7 @@ defmodule Block.RepoHubClient.Test do
     RepoHubMock
     |> GrpcMock.expect(:get_file, fn _req, _ ->
         :timer.sleep(10_000)
-        GetFileResponse.new()
+        Proto.new(GetFileResponse)
       end)
 
     assert {:error, message} = RepoHubClient.get_file("repo_1", "sha_1", "/semaphore.yml")

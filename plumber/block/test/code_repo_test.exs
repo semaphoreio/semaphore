@@ -3,7 +3,7 @@ defmodule Block.CodeRepo.Test do
   doctest Block.CodeRepo
 
   alias Block.CodeRepo
-  alias Util.Proto
+  alias Plumber.Proto
   alias InternalApi.Repository.{GetFileResponse, DescribeManyResponse}
 
   @test_commit_sha_1 "#{:crypto.strong_rand_bytes(20) |> Base.encode16(case: :lower)}"

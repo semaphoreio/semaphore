@@ -3,7 +3,8 @@ defmodule Block.RepoHubClient do
   Calls RepoHub(Repository) API
   """
 
-  alias Util.{Metrics, Proto, ToTuple}
+  alias Plumber.Proto
+  alias Util.{Metrics, ToTuple}
   alias InternalApi.Repository.{
     RepositoryService,
     DescribeManyRequest,
@@ -71,7 +72,7 @@ defmodule Block.RepoHubClient do
 
   def get_repo_id_(project_id) do
     Metrics.benchmark("Ppl.RepoHubClient.list", fn ->
-      request = DescribeManyRequest.new(project_ids: [project_id])
+      request = Proto.new(DescribeManyRequest, project_ids: [project_id])
       {:ok, channel} = GRPC.Stub.connect(url())
 
       channel

@@ -6,7 +6,7 @@ defmodule Ppl.PplSubInits.STMHandler.StoppingState.Test do
   alias InternalApi.Projecthub.DescribeResponse
   alias Ppl.Ppls.Model.PplsQueries
   alias Ppl.Actions
-  alias Util.Proto
+  alias Plumber.Proto
 
   @url_env_name "INTERNAL_API_URL_PROJECT"
 

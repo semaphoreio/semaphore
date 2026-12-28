@@ -3,6 +3,7 @@ defmodule Ppl.Grpc.HealthCheck do
   Serves as an backend for a go client used for liveness probing on kubernetes.
   """
 
+  alias Plumber.Proto
   alias Grpc.Health.V1
   alias V1.Health.Service, as: HealthService
   alias V1.HealthCheckResponse
@@ -13,11 +14,11 @@ defmodule Ppl.Grpc.HealthCheck do
 
   def check(_request, _) do
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
-    request = VersionRequest.new()
+    request = Proto.new(VersionRequest)
 
     {:ok, _response} =
       PipelineService.Stub.version(channel, request)
 
-    HealthCheckResponse.new(status: ServingStatus.value(:SERVING))
+    Proto.new(HealthCheckResponse, status: ServingStatus.value(:SERVING))
   end
 end

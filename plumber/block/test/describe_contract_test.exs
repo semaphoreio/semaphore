@@ -5,7 +5,7 @@ defmodule Block.DescribeContract.Test do
   alias Block.Blocks.Model.Blocks
   alias Block.Tasks.Model.Tasks
   alias Block.EctoRepo, as: Repo
-  alias Util.Proto
+  alias Plumber.Proto
   alias InternalApi.Task.DescribeResponse
 
   setup do

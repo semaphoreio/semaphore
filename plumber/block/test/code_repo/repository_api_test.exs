@@ -2,7 +2,7 @@ defmodule Block.CodeRepo.RepositoryAPI.Test do
   use ExUnit.Case
   doctest Block.CodeRepo.RepositoryAPI
 
-  alias Util.Proto
+  alias Plumber.Proto
   alias Block.CodeRepo.RepositoryAPI
   alias InternalApi.Repository.{
     GetFileResponse,

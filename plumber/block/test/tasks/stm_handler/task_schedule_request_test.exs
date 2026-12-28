@@ -12,7 +12,7 @@ defmodule Block.Looper.Tasks.TaskScheduleRequest.Test do
   alias InternalApi.Task.{TaskService, ScheduleResponse}
   alias Block.Tasks.STMHandler.PendingState
   alias Block.Tasks.Model.TasksQueries
-  alias Util.Proto
+  alias Plumber.Proto
 
 
   setup do

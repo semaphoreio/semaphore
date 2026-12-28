@@ -21,6 +21,7 @@ ExUnit.start()
 defmodule Test.MockGoferService do
   use GRPC.Server, service: InternalApi.Gofer.Switch.Service
 
+  alias Plumber.Proto
   alias InternalApi.Gofer.ResponseStatus.ResponseCode
   alias InternalApi.Gofer.{ResponseStatus, CreateResponse, PipelineDoneResponse}
 
@@ -36,20 +37,20 @@ defmodule Test.MockGoferService do
 
   # Create
   defp respond("valid", :create) do
-    %{response_status: ResponseStatus.new(code: ResponseCode.value(:OK), message: "")}
+    %{response_status: Proto.new(ResponseStatus, code: ResponseCode.value(:OK), message: "")}
     |> Map.merge(%{switch_id: UUID.uuid4()})
-    |> CreateResponse.new()
+    |> Proto.new(CreateResponse)
   end
   defp respond("bad_param", :create) do
-    %{response_status: ResponseStatus.new(code: ResponseCode.value(:BAD_PARAM), message: "Error")}
+    %{response_status: Proto.new(ResponseStatus, code: ResponseCode.value(:BAD_PARAM), message: "Error")}
     |> Map.merge(%{switch_id: ""})
-    |> CreateResponse.new()
+    |> Proto.new(CreateResponse)
   end
   defp respond("malformed", :create) do
-    %{response_status: ResponseStatus.new(code: ResponseCode.value(:MALFORMED),
+    %{response_status: Proto.new(ResponseStatus, code: ResponseCode.value(:MALFORMED),
                                           message: "Malformed error")}
     |> Map.merge(%{switch_id: ""})
-    |> CreateResponse.new()
+    |> Proto.new(CreateResponse)
   end
   defp respond("timeout", rpc_method) do
     :timer.sleep(5_000)
@@ -57,16 +58,16 @@ defmodule Test.MockGoferService do
   end
   # PipelineDone
   defp respond("valid", :pipeline_done) do
-    %{response_status: ResponseStatus.new(code: ResponseCode.value(:OK), message: "Valid message")}
-    |> PipelineDoneResponse.new()
+    %{response_status: Proto.new(ResponseStatus, code: ResponseCode.value(:OK), message: "Valid message")}
+    |> Proto.new(PipelineDoneResponse)
   end
   defp respond(response_type, :pipeline_done) do
     code = response_type |> String.upcase() |> String.to_atom() |> ResponseCode.value()
     message = response_type |> String.upcase()
-    %{response_status: ResponseStatus.new(code: code, message: message)}
-    |> PipelineDoneResponse.new()
+    %{response_status: Proto.new(ResponseStatus, code: code, message: message)}
+    |> Proto.new(PipelineDoneResponse)
   end
 
-  defp response(:create), do: CreateResponse.new()
-  defp response(:pipeline_done), do: PipelineDoneResponse.new()
+  defp response(:create), do: Proto.new(CreateResponse)
+  defp response(:pipeline_done), do: Proto.new(PipelineDoneResponse)
 end

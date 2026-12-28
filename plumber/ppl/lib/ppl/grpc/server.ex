@@ -5,7 +5,8 @@ defmodule Ppl.Grpc.Server do
 
   alias Ppl.Actions
   alias Ppl.Actions.ListActivityImpl
-  alias Util.{Metrics, ToTuple, Proto}
+  alias Plumber.Proto
+  alias Util.{Metrics, ToTuple}
   alias Ppl.Ppls.Model.PplsQueries
   alias Ppl.Ppls.Model.Triggerer, as: TriggererModel
   alias Ppl.PplRequests.Model.PplRequestsQueries
@@ -52,9 +53,9 @@ defmodule Ppl.Grpc.Server do
         {:error, {:project_deleted, project_id}} ->
           responed_refused(ScheduleResponse, "Project with id #{project_id} was deleted.")
         {:limit, msg}  ->
-          %{ppl_id: "", response_status: limit_status(msg)} |> ScheduleResponse.new()
+          %{ppl_id: "", response_status: limit_status(msg)} |> Proto.new(ScheduleResponse)
         e ->
-          %{ppl_id: "", response_status: error_status(e)} |> ScheduleResponse.new()
+          %{ppl_id: "", response_status: error_status(e)} |> Proto.new(ScheduleResponse)
       end
     end)
   end
@@ -73,7 +74,7 @@ defmodule Ppl.Grpc.Server do
       do
         response
       else
-        e -> %{response_status: error_status(e)} |> DescribeResponse.new()
+        e -> %{response_status: error_status(e)} |> Proto.new(DescribeResponse)
       end
     end)
   end
@@ -91,7 +92,7 @@ defmodule Ppl.Grpc.Server do
       do
         response
       else
-        e -> %{response_status: error_status(e)} |> DescribeManyResponse.new()
+        e -> %{response_status: error_status(e)} |> Proto.new(DescribeManyResponse)
       end
     end)
   end
@@ -144,7 +145,7 @@ defmodule Ppl.Grpc.Server do
         Proto.deep_new!(TerminateResponse, map)
 
       else
-        e ->  %{response_status: error_status(e)} |> TerminateResponse.new()
+        e ->  %{response_status: error_status(e)} |> Proto.new(TerminateResponse)
       end
     end)
   end
@@ -161,7 +162,7 @@ defmodule Ppl.Grpc.Server do
          map =  %{project_id: project_id, response_status: %{code: :OK, message: ""}}
          Proto.deep_new!(GetProjectIdResponse, map)
       else
-        e ->  %{response_status: error_status(e)} |> GetProjectIdResponse.new()
+        e ->  %{response_status: error_status(e)} |> Proto.new(GetProjectIdResponse)
       end
     end)
   end
@@ -179,7 +180,7 @@ defmodule Ppl.Grpc.Server do
         {:error, {:project_deleted, project_id}} ->
           responed_refused(ValidateYamlResponse, "Project with id #{project_id} was deleted.")
         e ->
-          %{response_status: error_status(e)} |> ValidateYamlResponse.new()
+          %{response_status: error_status(e)} |> Proto.new(ValidateYamlResponse)
       end
     end)
   end
@@ -216,7 +217,7 @@ defmodule Ppl.Grpc.Server do
 
         Proto.deep_new!(InternalApi.Plumber.DescribeTopologyResponse, params)
       else
-        e -> %{status: error_status(e)} |> DescribeTopologyResponse.new()
+        e -> %{status: error_status(e)} |> Proto.new(DescribeTopologyResponse)
       end
     end)
   end
@@ -342,12 +343,12 @@ defmodule Ppl.Grpc.Server do
             {:ok, schedule_params}   <- prepare_extension_params(se_request, initial_ppl_req, initial_ppl),
             {:ok, %{ppl_id: ppl_id}} <- Actions.schedule(schedule_params, true, false)
       do
-        %{ppl_id: ppl_id, response_status: ok_status()} |> ScheduleExtensionResponse.new()
+        %{ppl_id: ppl_id, response_status: ok_status()} |> Proto.new(ScheduleExtensionResponse)
       else
         {:error, {:project_deleted, project_id}} ->
           responed_refused(ScheduleExtensionResponse, "Project with id #{project_id} was deleted.")
         e ->
-          %{ppl_id: "", response_status: error_status(e)} |> ScheduleExtensionResponse.new()
+          %{ppl_id: "", response_status: error_status(e)} |> Proto.new(ScheduleExtensionResponse)
       end
     end)
   end
@@ -466,7 +467,7 @@ defmodule Ppl.Grpc.Server do
       |> elem(2)
       |> List.to_string
 
-    VersionResponse.new(version: version)
+    Proto.new(VersionResponse, version: version)
   end
 
   # Utility
@@ -484,16 +485,16 @@ defmodule Ppl.Grpc.Server do
   end
 
   defp ok_status(),
-    do: ResponseStatus.new(code: ResponseCode.value(:OK), message: "")
+    do: Proto.new(ResponseStatus, code: ResponseCode.value(:OK), message: "")
 
   defp error_status({:error, message}),
-    do: ResponseStatus.new(code: ResponseCode.value(:BAD_PARAM), message: to_str(message))
+    do: Proto.new(ResponseStatus, code: ResponseCode.value(:BAD_PARAM), message: to_str(message))
 
   defp error_status(message),
-    do: ResponseStatus.new(code: ResponseCode.value(:BAD_PARAM), message: to_str(message))
+    do: Proto.new(ResponseStatus, code: ResponseCode.value(:BAD_PARAM), message: to_str(message))
 
   defp limit_status(message),
-    do: ResponseStatus.new(code: ResponseCode.value(:LIMIT_EXCEEDED), message: to_str(message))
+    do: Proto.new(ResponseStatus, code: ResponseCode.value(:LIMIT_EXCEEDED), message: to_str(message))
 
   defp verify_deployment_target_permission(%{request_args: %{"deployment_target_id" => ""}}, _user_id), do: {:ok}
   defp verify_deployment_target_permission(%{request_args: %{"deployment_target_id" => nil}}, _user_id), do: {:ok}

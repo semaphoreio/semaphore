@@ -6,7 +6,7 @@ defmodule Ppl.Admin.Server.Test do
   alias Ppl.PplOrigins.Model.PplOriginsQueries
   alias InternalApi.Plumber.{Admin, TerminateAllRequest, GetYamlRequest}
   alias Ppl.Actions
-  alias Util.Proto
+  alias Plumber.Proto
 
   setup do
     Test.Helpers.truncate_db()
@@ -39,7 +39,7 @@ defmodule Ppl.Admin.Server.Test do
   end
 
   defp assert_get_yaml_returns(ppl_id, expected_status, expected_message \\ "") do
-    request = %{ppl_id: ppl_id} |> GetYamlRequest.new()
+    request = %{ppl_id: ppl_id} |> Proto.new(GetYamlRequest)
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> Admin.Stub.get_yaml(request)

@@ -5,6 +5,7 @@ defmodule Ppl.Actions.ListRequestersImpl do
 
   import Ecto.Query
 
+  alias Plumber.Proto
   alias InternalApi.Plumber.{
     ListRequestersRequest,
     ListRequestersResponse,
@@ -35,7 +36,8 @@ defmodule Ppl.Actions.ListRequestersImpl do
     |> case do
       {:ok, {requesters, next_page_token}} ->
         response =
-          ListRequestersResponse.new(
+          Proto.new(
+            ListRequestersResponse,
             requesters: requesters,
             next_page_token: next_page_token
           )
@@ -166,9 +168,9 @@ defmodule Ppl.Actions.ListRequestersImpl do
       provider_uid: requester.provider_uid || "",
       provider: parse_provider(requester.provider),
       triggerer: parse_triggerer(requester.triggerer),
-      requested_at: Google.Protobuf.Timestamp.new(seconds: requested_at_timestamp)
+      requested_at: Proto.new(Google.Protobuf.Timestamp, seconds: requested_at_timestamp)
     }
-    |> Requester.new()
+    |> Proto.new(Requester)
   end
 
   defp parse_triggerer(triggerer) do

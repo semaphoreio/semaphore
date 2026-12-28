@@ -4,7 +4,8 @@ defmodule Block.TaskApiClient.GrpcClient do
   """
 
   alias LogTee, as: LT
-  alias Util.{Metrics, Proto}
+  alias Plumber.Proto
+  alias Util.Metrics
   alias Block.TaskApiClient.ScheduleRequestFormatter, as: ReqFormatter
   alias Google.Protobuf.Timestamp
   alias InternalApi.Task.{
@@ -55,7 +56,7 @@ defmodule Block.TaskApiClient.GrpcClient do
   end
 
   defp describe_task(task_id, url) do
-    request = DescribeRequest.new(task_id: task_id)
+    request = Proto.new(DescribeRequest, task_id: task_id)
     {:ok, channel} = GRPC.Stub.connect(url)
 
     channel
@@ -75,7 +76,7 @@ defmodule Block.TaskApiClient.GrpcClient do
   end
 
   defp terminate_task(task_id, url) do
-    request = TerminateRequest.new(task_id: task_id)
+    request = Proto.new(TerminateRequest, task_id: task_id)
     {:ok, channel} = GRPC.Stub.connect(url)
 
     channel

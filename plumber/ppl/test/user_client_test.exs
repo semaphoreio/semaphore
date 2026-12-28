@@ -1,7 +1,7 @@
 defmodule Ppl.UserClient.Test do
   use ExUnit.Case
 
-  alias Util.Proto
+  alias Plumber.Proto
   alias Ppl.UserClient
   alias InternalApi.User.DescribeResponse
 
@@ -30,7 +30,7 @@ defmodule Ppl.UserClient.Test do
     UserServiceMock
     |> GrpcMock.expect(:describe, fn req, _ ->
         :timer.sleep(5_000)
-        DescribeResponse.new()
+        Proto.new(DescribeResponse)
       end)
 
     assert {:error, message} = UserClient.describe("user_id_1")

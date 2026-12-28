@@ -7,6 +7,7 @@ defmodule Ppl.OrgClient do
   @url_env_var "INTERNAL_API_URL_ORGANIZATION"
   @timeout 3_000
 
+  alias Plumber.Proto
   alias InternalApi.Organization, as: API
   alias API.OrganizationService, as: Service
   require Logger
@@ -47,7 +48,7 @@ defmodule Ppl.OrgClient do
   @doc false
   def do_fetch_settings(organization_id) do
     Watchman.benchmark("#{@watchman_prefix_key}.fetch_organization_settings.duration", fn ->
-      request = API.FetchOrganizationSettingsRequest.new(org_id: organization_id)
+      request = Proto.new(API.FetchOrganizationSettingsRequest, org_id: organization_id)
 
       case send_request(request) do
         {:ok, response} ->
@@ -82,7 +83,7 @@ defmodule Ppl.OrgClient do
 
   defp settings_from_response(response) do
     response
-    |> Util.Proto.to_map!()
+    |> Plumber.Proto.to_map!()
     |> case do
       %{settings: settings} ->
         Enum.into(settings, %{}, &{&1.key, &1.value})

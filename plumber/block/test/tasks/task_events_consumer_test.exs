@@ -11,7 +11,7 @@ defmodule Block.Tasks.TaskEventsConsumer.Test do
   alias Block.BlockRequests.Model.BlockRequestsQueries
   alias Block.Tasks.Model.Tasks
   alias Block.EctoRepo, as: Repo
-  alias Util.Proto
+  alias Plumber.Proto
 
   setup  do
     assert {:ok, _} = Ecto.Adapters.SQL.query(Block.EctoRepo, "truncate table block_requests cascade;")

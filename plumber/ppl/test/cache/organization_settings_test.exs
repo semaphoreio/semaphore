@@ -2,6 +2,7 @@ defmodule Ppl.Cache.OrganizationSettingsTest do
   use ExUnit.Case, async: false
   import Mock
 
+  alias Plumber.Proto
   alias Ppl.Cache.OrganizationSettings
   alias InternalApi.Organization, as: API
 
@@ -50,10 +51,11 @@ defmodule Ppl.Cache.OrganizationSettingsTest do
     setup ctx do
       GrpcMock.expect(OrganizationServiceMock, :fetch_organization_settings, fn _request,
                                                                                 _stream ->
-        API.FetchOrganizationSettingsResponse.new(
+        Proto.new(
+          API.FetchOrganizationSettingsResponse,
           settings:
             Enum.into(ctx.settings, [], fn {key, value} ->
-              API.OrganizationSetting.new(key: key, value: value)
+              Proto.new(API.OrganizationSetting, key: key, value: value)
             end)
         )
       end)
@@ -83,10 +85,11 @@ defmodule Ppl.Cache.OrganizationSettingsTest do
     setup ctx do
       GrpcMock.expect(OrganizationServiceMock, :fetch_organization_settings, 0, fn _request,
                                                                                    _stream ->
-        API.FetchOrganizationSettingsResponse.new(
+        Proto.new(
+          API.FetchOrganizationSettingsResponse,
           settings:
             Enum.into(ctx.settings, [], fn {key, value} ->
-              API.OrganizationSetting.new(key: key, value: value)
+              Proto.new(API.OrganizationSetting, key: key, value: value)
             end)
         )
       end)

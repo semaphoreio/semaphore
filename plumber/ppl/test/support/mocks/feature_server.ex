@@ -9,6 +9,7 @@ defmodule Test.Support.Mocks.FeatureServer do
 
   use GRPC.Server, service: InternalApi.Feature.FeatureService.Service
 
+  alias Plumber.Proto
   alias InternalApi.Feature.{
     ListOrganizationFeaturesResponse,
     OrganizationFeature,
@@ -17,23 +18,28 @@ defmodule Test.Support.Mocks.FeatureServer do
   }
 
   def list_organization_features(_request, _stream) do
-    ListOrganizationFeaturesResponse.new(
+    Proto.new(
+      ListOrganizationFeaturesResponse,
       organization_features: [
-        OrganizationFeature.new(
+        Proto.new(
+          OrganizationFeature,
           feature:
-            Feature.new(
+            Proto.new(
+              Feature,
               type: "sparse_checkout_init_job",
               name: "sparse_checkout_init_job"
             ),
-          availability: Availability.new(state: Availability.State.value(:ENABLED), quantity: 1)
+          availability: Proto.new(Availability, state: Availability.State.value(:ENABLED), quantity: 1)
         ),
-        OrganizationFeature.new(
+        Proto.new(
+          OrganizationFeature,
           feature:
-            Feature.new(
+            Proto.new(
+              Feature,
               type: "job_level_partial_rerun",
               name: "job_level_partial_rerun"
             ),
-          availability: Availability.new(state: Availability.State.value(:ENABLED), quantity: 1)
+          availability: Proto.new(Availability, state: Availability.State.value(:ENABLED), quantity: 1)
         )
       ]
     )

@@ -4,7 +4,7 @@ defmodule Plumber.WorkflowAPI.WfNumber.Test do
   alias Ppl.Ppls.Model.PplsQueries
   alias Test.Support.WorkflowBuilder
   alias InternalApi.PlumberWF.{RescheduleRequest, WorkflowService}
-  alias Util.Proto
+  alias Plumber.Proto
 
   @grpc_port 50_064
 

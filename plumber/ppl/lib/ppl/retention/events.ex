@@ -3,6 +3,7 @@ defmodule Ppl.Retention.Events do
   Publishes pipeline and workflow deletion events to RabbitMQ.
   """
 
+  alias Plumber.Proto
   alias Google.Protobuf.Timestamp
   alias InternalApi.Plumber.PipelineDeleted
   alias InternalApi.PlumberWF.WorkflowDeleted
@@ -15,7 +16,8 @@ defmodule Ppl.Retention.Events do
   @spec publish_pipeline_deleted(String.t(), String.t(), String.t() | nil, String.t() | nil, String.t() | nil) ::
           :ok | {:error, term()}
   def publish_pipeline_deleted(pipeline_id, workflow_id, org_id, project_id, artifact_store_id) do
-    PipelineDeleted.new(
+    Proto.new(
+      PipelineDeleted,
       pipeline_id: pipeline_id || "",
       workflow_id: workflow_id || "",
       organization_id: org_id || "",
@@ -30,7 +32,8 @@ defmodule Ppl.Retention.Events do
   @spec publish_workflow_deleted(String.t(), String.t() | nil, String.t() | nil, String.t() | nil) ::
           :ok | {:error, term()}
   def publish_workflow_deleted(workflow_id, org_id, project_id, artifact_store_id) do
-    WorkflowDeleted.new(
+    Proto.new(
+      WorkflowDeleted,
       workflow_id: workflow_id || "",
       organization_id: org_id || "",
       project_id: project_id || "",
@@ -52,6 +55,6 @@ defmodule Ppl.Retention.Events do
   end
 
   defp now_timestamp do
-    Timestamp.new(seconds: DateTime.to_unix(DateTime.utc_now()), nanos: 0)
+    Proto.new(Timestamp, seconds: DateTime.to_unix(DateTime.utc_now()), nanos: 0)
   end
 end

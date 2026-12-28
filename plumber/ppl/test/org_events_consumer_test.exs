@@ -3,7 +3,7 @@ defmodule Ppl.OrgEventsConsumer.Test do
 
   alias InternalApi.Organization.OrganizationBlocked
   alias Ppl.{Actions, OrgEventsConsumer}
-  alias Util.Proto
+  alias Plumber.Proto
 
   setup  do
     Test.Helpers.truncate_db()

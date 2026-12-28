@@ -16,7 +16,8 @@ defmodule Ppl.Ppls.STMHandler.Common do
   alias Ppl.PplBlocks.STMHandler.RunningState, as: PplBlocksRunningState
   alias InternalApi.Plumber.PipelineEvent
   alias Google.Protobuf.Timestamp
-  alias Util.{Proto, ToTuple}
+  alias Plumber.Proto
+  alias Util.ToTuple
 
   @doc """
   Sends termination reguest based on given auto_cancel strategy with "strategy"

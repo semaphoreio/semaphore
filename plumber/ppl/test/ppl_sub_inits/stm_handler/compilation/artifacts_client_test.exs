@@ -5,7 +5,7 @@ defmodule Ppl.PplSubInits.STMHandler.Compilation.AtifactsClient.Test do
 
   alias Ppl.PplSubInits.STMHandler.Compilation.AtifactsClient
   alias InternalApi.Artifacthub.GetSignedURLResponse
-  alias Util.Proto
+  alias Plumber.Proto
 
   @url_env_name "INTERNAL_API_URL_ARTIFACTHUB"
 
@@ -34,7 +34,7 @@ defmodule Ppl.PplSubInits.STMHandler.Compilation.AtifactsClient.Test do
     ArtifactServiceMock
     |> GrpcMock.expect(:get_signed_url, fn _req, _ ->
         :timer.sleep(5_100)
-        GetSignedURLResponse.new()
+        Proto.new(GetSignedURLResponse)
       end)
 
     path = ".semaphore/semaphore.yml"

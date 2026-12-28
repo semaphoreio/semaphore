@@ -1,5 +1,6 @@
 defmodule Ppl.PFCClientTest do
   use ExUnit.Case, async: false
+  alias Plumber.Proto
   alias Ppl.PFCClient
 
   alias InternalApi.PreFlightChecksHub, as: API
@@ -32,7 +33,7 @@ defmodule Ppl.PFCClientTest do
       }
 
       GrpcMock.expect(PFCServiceMock, :describe, fn _request, _stream ->
-        Util.Proto.deep_new!(API.DescribeResponse, %{
+        Plumber.Proto.deep_new!(API.DescribeResponse, %{
           status: %{code: :OK},
           pre_flight_checks: %{
             organization_pfc: context[:org_pfc],
@@ -61,7 +62,7 @@ defmodule Ppl.PFCClientTest do
       }
 
       GrpcMock.expect(PFCServiceMock, :describe, fn _request, _stream ->
-        Util.Proto.deep_new!(API.DescribeResponse, %{
+        Plumber.Proto.deep_new!(API.DescribeResponse, %{
           status: %{code: :OK},
           pre_flight_checks: %{
             organization_pfc: context[:org_pfc]
@@ -93,7 +94,7 @@ defmodule Ppl.PFCClientTest do
       }
 
       GrpcMock.expect(PFCServiceMock, :describe, fn _request, _stream ->
-        Util.Proto.deep_new!(API.DescribeResponse, %{
+        Plumber.Proto.deep_new!(API.DescribeResponse, %{
           status: %{code: :OK},
           pre_flight_checks: %{
             project_pfc: context[:prj_pfc]
@@ -122,7 +123,7 @@ defmodule Ppl.PFCClientTest do
       }
 
       GrpcMock.expect(PFCServiceMock, :describe, fn _request, _stream ->
-        Util.Proto.deep_new!(API.DescribeResponse, %{
+        Plumber.Proto.deep_new!(API.DescribeResponse, %{
           status: %{code: :OK},
           pre_flight_checks: %{
             project_pfc: Map.delete(context[:prj_pfc], :agent)
@@ -141,7 +142,7 @@ defmodule Ppl.PFCClientTest do
       project_id = context[:prj_id]
 
       GrpcMock.expect(PFCServiceMock, :describe, fn _request, _stream ->
-        Util.Proto.deep_new!(API.DescribeResponse, %{
+        Plumber.Proto.deep_new!(API.DescribeResponse, %{
           status: %{code: :NOT_FOUND, message: ""}
         })
       end)
@@ -158,7 +159,7 @@ defmodule Ppl.PFCClientTest do
       GrpcMock.expect(PFCServiceMock, :describe, fn _request, _stream ->
         Process.sleep(15_000)
 
-        Util.Proto.deep_new!(API.DescribeResponse, %{
+        Plumber.Proto.deep_new!(API.DescribeResponse, %{
           status: %{code: :NOT_FOUND, message: ""}
         })
       end)

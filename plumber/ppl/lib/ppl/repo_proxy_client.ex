@@ -4,7 +4,8 @@ defmodule Ppl.RepoProxyClient do
   """
 
   alias LogTee, as: LT
-  alias Util.{Metrics, Proto, ToTuple}
+  alias Plumber.Proto
+  alias Util.{Metrics, ToTuple}
 
   alias InternalApi.RepoProxy.{
     RepoProxyService,
@@ -32,7 +33,7 @@ defmodule Ppl.RepoProxyClient do
 
   def describe_hook(hook_id) do
     Metrics.benchmark("Ppl.RepoProxyClient.describe", fn ->
-      request = DescribeRequest.new(hook_id: hook_id)
+      request = Proto.new(DescribeRequest, hook_id: hook_id)
       {:ok, channel} = GRPC.Stub.connect(old_url())
 
       channel
@@ -58,7 +59,8 @@ defmodule Ppl.RepoProxyClient do
   def do_create_blank(ppl_req) do
     Metrics.benchmark("Ppl.RepoProxyClient.create_blank", fn ->
       request =
-        CreateBlankRequest.new(
+        Proto.new(
+          CreateBlankRequest,
           pipeline_id: ppl_req.id,
           wf_id: ppl_req.wf_id,
           request_token: ppl_req.request_token,
@@ -67,7 +69,8 @@ defmodule Ppl.RepoProxyClient do
           definition_file: ppl_req.request_args |> Map.get("file_name", ""),
           triggered_by: triggered_by_from_ppl_req(ppl_req),
           git:
-            CreateBlankRequest.Git.new(
+            Proto.new(
+              CreateBlankRequest.Git,
               reference: git_reference_from_ppl_req(ppl_req),
               commit_sha: ppl_req.request_args |> Map.get("commit_sha", "")
             )

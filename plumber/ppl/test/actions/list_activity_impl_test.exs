@@ -3,6 +3,7 @@ defmodule Ppl.Actions.ListActivityImpl.Test do
 
   import Ecto.Query
 
+  alias Plumber.Proto
   alias Ppl.Actions.{DescribeTopologyImpl, ListActivityImpl}
   alias Ppl.EctoRepo, as: Repo
   alias Ppl.PplBlocks.Model.{PplBlocks, PplBlocksQueries}
@@ -307,14 +308,14 @@ defmodule Ppl.Actions.ListActivityImpl.Test do
   defp grpc_list_activity do
     request =
       %{organization_id: @org_id, page_token: "", page_size: 30}
-      |> Util.Proto.deep_new!(InternalApi.Plumber.ListActivityRequest)
+      |> Plumber.Proto.deep_new!(InternalApi.Plumber.ListActivityRequest)
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
 
     assert {:ok, response} =
              InternalApi.Plumber.PipelineService.Stub.list_activity(channel, request)
 
-    Util.Proto.to_map!(response)
+    Plumber.Proto.to_map!(response)
   end
 
   defp capture_query_rows(fun) do

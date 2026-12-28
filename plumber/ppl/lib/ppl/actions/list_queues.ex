@@ -5,7 +5,7 @@ defmodule Ppl.Actions.ListQueuesImpl do
 
   alias Ppl.Queues.Model.QueuesQueries
   alias InternalApi.Plumber.QueueType
-  alias Util.Proto
+  alias Plumber.Proto
 
   import Ppl.Actions.ListImpl, only: [non_empty_value_or_default: 3]
 

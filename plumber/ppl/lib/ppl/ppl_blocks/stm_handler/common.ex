@@ -13,7 +13,8 @@ defmodule Ppl.PplBlocks.STMHandler.Common do
   alias Ppl.PplBlocks.STMHandler.StoppingState, as: PplBlocksStoppingState
   alias Ppl.PplBlocks.STMHandler.WaitingState, as: PplBlocksWaitingState
   alias Google.Protobuf.Timestamp
-  alias Util.{Proto, ToTuple, Metrics}
+  alias Plumber.Proto
+  alias Util.{ToTuple, Metrics}
   alias LogTee, as: LT
 
   @metric_name "Ppl.block_ppl_block_overhead"

@@ -7,6 +7,7 @@ defmodule Ppl.PFCClient do
   @url_env_var "INTERNAL_API_URL_PFC"
   @timeout 3_000
 
+  alias Plumber.Proto
   alias InternalApi.PreFlightChecksHub, as: API
   alias API.PreFlightChecksService, as: Service
   require Logger
@@ -80,7 +81,7 @@ defmodule Ppl.PFCClient do
   end
 
   defp new_request(organization_id, project_id) do
-    Util.Proto.deep_new!(
+    Plumber.Proto.deep_new!(
       API.DescribeRequest,
       level: :EVERYTHING,
       organization_id: organization_id,
@@ -109,7 +110,7 @@ defmodule Ppl.PFCClient do
 
   defp pfcs_from_response(response) do
     response
-    |> Util.Proto.to_map!(string_keys: true)
+    |> Plumber.Proto.to_map!(string_keys: true)
     |> case do
       %{"status" => %{"code" => :OK}, "pre_flight_checks" => pfcs} ->
         Enum.into(pfcs, %{}, &pfc_from_response/1)

@@ -1,6 +1,7 @@
 defmodule GoferClient.GrpcClient.Test do
   use ExUnit.Case
 
+  alias Plumber.Proto
   alias GoferClient.GrpcClient
   alias InternalApi.Gofer.ResponseStatus.ResponseCode
   alias InternalApi.Gofer.{
@@ -33,7 +34,7 @@ defmodule GoferClient.GrpcClient.Test do
     target_prod = %Target{name: "prod", pipeline_path: "./prod.yaml", auto_promote_when: "",
                           auto_trigger_on: [], deployment_target: ""}
     target_stg = %Target{name: "stg", pipeline_path: "./stg.yaml", auto_promote_when: "",
-      auto_trigger_on: [AutoTriggerCond.new(result: "passed", branch: ["mast.", "xyz"])], deployment_target: ""}
+      auto_trigger_on: [Proto.new(AutoTriggerCond, result: "passed", branch: ["mast.", "xyz"])], deployment_target: ""}
 
     request = %CreateRequest{pipeline_id: ppl_id, targets: [target_stg, target_prod],
                              prev_ppl_artefact_ids: [ppl_id], branch_name: "master",
@@ -52,7 +53,7 @@ defmodule GoferClient.GrpcClient.Test do
     use_test_gofer_service()
     test_gofer_service_response("bad_param")
 
-    assert {:ok, response} = GrpcClient.create_switch({:ok, CreateRequest.new()})
+    assert {:ok, response} = GrpcClient.create_switch({:ok, Proto.new(CreateRequest)})
     assert %CreateResponse{switch_id: "", response_status: %ResponseStatus{message: "Error", code: 1}}
               == response
   end
@@ -64,14 +65,14 @@ defmodule GoferClient.GrpcClient.Test do
   test "create returns error when it is not possible to connect to gofer service" do
     use_non_existing_gofer_service()
 
-    assert {:error, _} = GrpcClient.create_switch({:ok, CreateRequest.new()})
+    assert {:error, _} = GrpcClient.create_switch({:ok, Proto.new(CreateRequest)})
   end
 
   test "create correctly timeouts if gofer service takes to long to respond" do
     use_test_gofer_service()
     test_gofer_service_response("timeout")
 
-    assert {:error, _} = GrpcClient.create_switch({:ok, CreateRequest.new()})
+    assert {:error, _} = GrpcClient.create_switch({:ok, Proto.new(CreateRequest)})
   end
 
   # PipelineDone
@@ -100,7 +101,7 @@ defmodule GoferClient.GrpcClient.Test do
   defp test_receive_message(msg_type) do
     test_gofer_service_response(msg_type)
 
-    assert {:ok, response} = GrpcClient.pipeline_done({:ok, PipelineDoneRequest.new()})
+    assert {:ok, response} = GrpcClient.pipeline_done({:ok, Proto.new(PipelineDoneRequest)})
     assert %PipelineDoneResponse{response_status: %{message: message, code: code}} = response
     assert ResponseCode.key(code) == msg_type |> String.upcase() |> String.to_atom()
     assert message == msg_type |> String.upcase()
@@ -113,14 +114,14 @@ defmodule GoferClient.GrpcClient.Test do
   test "pipeline_done returns error when it is not possible to connect to gofer service" do
     use_non_existing_gofer_service()
 
-    assert {:error, _} = GrpcClient.pipeline_done({:ok, PipelineDoneRequest.new()})
+    assert {:error, _} = GrpcClient.pipeline_done({:ok, Proto.new(PipelineDoneRequest)})
   end
 
   test "pipeline_done correctly timeouts if gofer service takes to long to respond" do
     use_test_gofer_service()
     test_gofer_service_response("timeout")
 
-    assert {:error, _} = GrpcClient.pipeline_done({:ok, PipelineDoneRequest.new()})
+    assert {:error, _} = GrpcClient.pipeline_done({:ok, Proto.new(PipelineDoneRequest)})
   end
 
   # Utility

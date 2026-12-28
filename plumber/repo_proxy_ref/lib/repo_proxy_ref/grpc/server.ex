@@ -6,7 +6,7 @@ defmodule RepoProxyRef.Grpc.Server do
 
   alias InternalApi.RepoProxy.DescribeResponse
   alias InternalApi.RepoProxy.CreateBlankResponse
-  alias Util.Proto
+  alias Plumber.Proto
 
   def describe(%{hook_id: "timeout"}, _stream) do
     :timer.sleep(5_000)

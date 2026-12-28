@@ -1,7 +1,7 @@
 defmodule TaskApiReferent.GRPC.Server do
   use ExUnit.Case
 
-  alias Util.Proto
+  alias Plumber.Proto
   alias TaskApiReferent.Service
   alias InternalApi.Task.{ScheduleRequest, Task, TaskService, TerminateRequest,
                           DescribeRequest, DescribeManyRequest}
@@ -125,7 +125,7 @@ defmodule TaskApiReferent.GRPC.Server do
   test "gRPC schedule - raises INVALID_ARGUMENT error when request is invalid" do
     assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     assert {:error, error = %GRPC.RPCError{}}
-       = TaskService.Stub.schedule(channel, ScheduleRequest.new())
+       = TaskService.Stub.schedule(channel, Proto.new(ScheduleRequest))
     assert GRPC.Status.invalid_argument == error.status
     assert error.message == "'jobs' List must have atleast one Job."
   end
@@ -154,7 +154,7 @@ defmodule TaskApiReferent.GRPC.Server do
     assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     assert {:ok, %{task: task_1 = %Task{}}} = TaskService.Stub.schedule(channel, request)
 
-    request = %{task_id: task_1.id} |> DescribeRequest.new()
+    request = %{task_id: task_1.id} |> Proto.new(DescribeRequest)
     assert {:ok, %{task: task_2 = %Task{}}} = TaskService.Stub.describe(channel, request)
     assert task_1 |> Map.drop([:created_at, :finished_at])
            == task_2 |> Map.drop([:created_at, :finished_at])
@@ -162,7 +162,7 @@ defmodule TaskApiReferent.GRPC.Server do
 
   test "gRPC describe - raises NOT_FOUND when task with given task_id is not found" do
     assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
-    request = DescribeRequest.new(task_id: "not-found")
+    request = Proto.new(DescribeRequest, task_id: "not-found")
 
     assert {:error, error = %GRPC.RPCError{}}
        = TaskService.Stub.describe(channel, request)
@@ -183,7 +183,7 @@ defmodule TaskApiReferent.GRPC.Server do
     assert {:ok, %{task: task_1 = %Task{}}} = TaskService.Stub.schedule(channel, request)
     assert {:ok, %{task: task_2 = %Task{}}} = TaskService.Stub.schedule(channel, request_2)
 
-    request = %{task_ids: [task_1.id, task_2.id]} |> DescribeManyRequest.new()
+    request = %{task_ids: [task_1.id, task_2.id]} |> Proto.new(DescribeManyRequest)
     assert {:ok, %{tasks: [desc_1, desc_2]}} = TaskService.Stub.describe_many(channel, request)
     assert task_1 |> Map.drop([:created_at, :finished_at])
            == desc_1 |> Map.drop([:created_at, :finished_at])
@@ -193,7 +193,7 @@ defmodule TaskApiReferent.GRPC.Server do
 
   test "gRPC describe_many - raises NOT_FOUND when task with given task_id is not found" do
     assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
-    request = DescribeManyRequest.new(task_ids: ["not-found"])
+    request = Proto.new(DescribeManyRequest, task_ids: ["not-found"])
 
     assert {:error, error = %GRPC.RPCError{}}
        = TaskService.Stub.describe_many(channel, request)
@@ -212,7 +212,7 @@ defmodule TaskApiReferent.GRPC.Server do
     assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
     assert {:ok, %{task: task = %Task{}}} = TaskService.Stub.schedule(channel, request)
 
-    request = TerminateRequest.new(task_id: task.id)
+    request = Proto.new(TerminateRequest, task_id: task.id)
 
     {:ok, response} = TaskService.Stub.terminate(channel, request)
     assert response.message == "Task marked for termination."
@@ -224,7 +224,7 @@ defmodule TaskApiReferent.GRPC.Server do
 
   test "gRPC terminate - raises NOT_FOUND when task with given task_id is not found" do
     assert {:ok, channel} = GRPC.Stub.connect("localhost:50051")
-    request = TerminateRequest.new(task_id: "not-found")
+    request = Proto.new(TerminateRequest, task_id: "not-found")
 
     assert {:error, error = %GRPC.RPCError{}}
        = TaskService.Stub.terminate(channel, request)

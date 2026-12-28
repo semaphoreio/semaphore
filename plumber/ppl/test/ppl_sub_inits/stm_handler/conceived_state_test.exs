@@ -10,7 +10,7 @@ defmodule Ppl.PplSubInits.STMHandler.ConceivedState.Test do
   alias InternalApi.Projecthub.DescribeResponse
   alias InternalApi.PreFlightChecksHub, as: PfcApi
   alias Ppl.Actions
-  alias Util.Proto
+  alias Plumber.Proto
 
   setup do
     Test.Helpers.truncate_db()

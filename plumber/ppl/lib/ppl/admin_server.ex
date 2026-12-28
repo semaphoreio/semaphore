@@ -8,7 +8,8 @@ defmodule Ppl.Admin.Server do
   alias InternalApi.Plumber.{GetYamlResponse, TerminateAllResponse, ResponseStatus}
   alias InternalApi.Plumber.ResponseStatus.ResponseCode
   alias InternalApi.Plumber.TerminateAllRequest.Reason
-  alias Util.{ToTuple, Proto}
+  alias Plumber.Proto
+  alias Util.ToTuple
 
   def get_yaml(request, _stream) do
     with {:ok, ppl_or} <-  PplOriginsQueries.get_by_id(request.ppl_id),
@@ -31,9 +32,9 @@ defmodule Ppl.Admin.Server do
          {:ok, number}      <- PplsQueries.terminate_all(t_params)
     do
         %{response_status: ok_status("Termination started for #{number} pipelines.")}
-         |> TerminateAllResponse.new()
+         |> Proto.new(TerminateAllResponse)
     else
-      e ->  %{response_status: error_status(e)} |> TerminateAllResponse.new()
+      e ->  %{response_status: error_status(e)} |> Proto.new(TerminateAllResponse)
     end
   end
 
@@ -53,12 +54,12 @@ defmodule Ppl.Admin.Server do
   defp terminated_by(:BRANCH_DELETION), do: "branch deletion"
 
   defp ok_status(message),
-    do: ResponseStatus.new(code: ResponseCode.value(:OK), message: message)
+    do: Proto.new(ResponseStatus, code: ResponseCode.value(:OK), message: message)
 
   defp error_status({:error, message}),
-    do: ResponseStatus.new(code: ResponseCode.value(:BAD_PARAM), message: to_str(message))
+    do: Proto.new(ResponseStatus, code: ResponseCode.value(:BAD_PARAM), message: to_str(message))
   defp error_status(message),
-    do: ResponseStatus.new(code: ResponseCode.value(:BAD_PARAM), message: to_str(message))
+    do: Proto.new(ResponseStatus, code: ResponseCode.value(:BAD_PARAM), message: to_str(message))
 
   defp to_str(term) when is_binary(term), do: term
   defp to_str(term), do: inspect(term)

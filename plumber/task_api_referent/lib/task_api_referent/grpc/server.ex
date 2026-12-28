@@ -8,7 +8,8 @@ defmodule TaskApiReferent.Grpc.Server do
 
   use GRPC.Server, service: InternalApi.Task.TaskService.Service
 
-  alias Util.{Proto, Metrics}
+  alias Plumber.Proto
+  alias Util.Metrics
   alias TaskApiReferent.{Actions, Service}
   alias Google.Protobuf.Timestamp
   alias InternalApi.Task.{ScheduleResponse, DescribeResponse, DescribeManyResponse,

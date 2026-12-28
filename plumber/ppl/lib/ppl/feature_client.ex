@@ -16,6 +16,7 @@ defmodule Ppl.FeatureClient do
   @grpc_timeout 1_000
   @timeout 1_500
 
+  alias Plumber.Proto
   alias InternalApi.Feature, as: API
   alias API.FeatureService.Stub
   require Logger
@@ -55,7 +56,7 @@ defmodule Ppl.FeatureClient do
   @doc false
   def do_list_organization_features(organization_id) do
     Watchman.benchmark("#{@watchman_prefix_key}.list_organization_features.duration", fn ->
-      request = API.ListOrganizationFeaturesRequest.new(org_id: organization_id)
+      request = Proto.new(API.ListOrganizationFeaturesRequest, org_id: organization_id)
 
       case send_request(request) do
         {:ok, response} ->

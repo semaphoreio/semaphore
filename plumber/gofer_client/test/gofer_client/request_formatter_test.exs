@@ -1,6 +1,7 @@
 defmodule GoferClient.RequestFormatter.Test do
   use ExUnit.Case
 
+  alias Plumber.Proto
   alias GoferClient.RequestFormatter
   alias InternalApi.Gofer.{Target, CreateRequest, PipelineDoneRequest, ParamEnvVar, AutoTriggerCond}
 
@@ -30,7 +31,7 @@ defmodule GoferClient.RequestFormatter.Test do
                           label: "master", git_ref_type: 2} = request
     assert [ppl_id] == request.prev_ppl_artefact_ids
     assert %Target{name: "stg", pipeline_path: "./stg.yaml", parameter_env_vars: [],
-                   auto_trigger_on: [AutoTriggerCond.new(result: "passed",
+                   auto_trigger_on: [Proto.new(AutoTriggerCond, result: "passed",
                    branch: ["mast.", "xyz"])], auto_promote_when: "", deployment_target: ""}
                 == Enum.at(targets, 0)
     assert %Target{name: "prod", pipeline_path: "./prod.yaml", auto_trigger_on: [],

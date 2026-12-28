@@ -9,7 +9,7 @@ defmodule Ppl.DefinitionReviser.BlocksReviser.GlobalJobConfig.Test do
   alias InternalApi.Projecthub.DescribeResponse
   alias Ppl.EctoRepo, as: Repo
   alias Ppl.TaskClient
-  alias Util.Proto
+  alias Plumber.Proto
 
   @url_env_name "INTERNAL_API_URL_ARTIFACTHUB"
   @url_env_name_2 "INTERNAL_API_URL_PROJECT"

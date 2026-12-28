@@ -4,7 +4,8 @@ defmodule Block.TaskApiClient.ScheduleRequestFormatter do
   ScheduleRequest proto message for Task service.
   """
 
-  alias Util.{ToTuple, Proto}
+  alias Plumber.Proto
+  alias Util.ToTuple
   alias Block.Tasks.Model.TasksQueries
   alias InternalApi.Task.ScheduleRequest
   alias InternalApi.Task.ScheduleRequest.FailFast

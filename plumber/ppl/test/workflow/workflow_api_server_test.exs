@@ -3,7 +3,8 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   @test_commit_sha_2 "#{:crypto.strong_rand_bytes(20) |> Base.encode16(case: :lower)}"
   use Ppl.IntegrationCase
 
-  alias Util.{Proto, ToTuple}
+  alias Plumber.Proto
+  alias Util.ToTuple
   alias Ppl.Grpc.InFlightCounter
   alias Ppl.PplRequests.Model.PplRequestsQueries
   alias Ppl.PplSubInits.Model.PplSubInitsQueries
@@ -57,7 +58,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     message = {:not_found, "Workflow with id: #{wf_id} not found."}
 
     %{wf_id: wf_id, requester_id: "123", request_token: UUID.uuid4()}
-    |> RescheduleRequest.new()
+    |> Proto.new(RescheduleRequest)
     |> reschedule_workflow(:INVALID_ARGUMENT, "#{inspect(message)}")
   end
 
@@ -71,7 +72,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     message = "Project with id to-delete was deleted."
 
     %{wf_id: wf_id, requester_id: "123", request_token: UUID.uuid4()}
-    |> RescheduleRequest.new()
+    |> Proto.new(RescheduleRequest)
     |> reschedule_workflow(:FAILED_PRECONDITION, message)
   end
 
@@ -104,7 +105,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     message = "Limit of queuing pipelines reached"
 
     %{wf_id: wf_id, requester_id: "123", request_token: UUID.uuid4()}
-    |> RescheduleRequest.new()
+    |> Proto.new(RescheduleRequest)
     |> reschedule_workflow(:RESOURCE_EXHAUSTED, message)
 
     System.put_env("PPL_QUEUE_LIMIT", old_env)
@@ -117,7 +118,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     request =
       %{wf_id: wf_id, requester_id: "123", request_token: UUID.uuid4()}
-      |> RescheduleRequest.new()
+      |> Proto.new(RescheduleRequest)
 
     assert {:ok, response} = reschedule_workflow(request, :OK)
     assert %{wf_id: new_wf_id, ppl_id: new_ppl_id} = response
@@ -130,7 +131,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     Test.Helpers.stop_all_loopers(loopers)
 
-    assert {:ok, response} = describe_workflow(DescribeRequest.new(%{wf_id: new_wf_id}), :OK)
+    assert {:ok, response} = describe_workflow(Proto.new(DescribeRequest, %{wf_id: new_wf_id}), :OK)
     assert %{workflow: wf} = response |> Proto.to_map!()
     assert wf.triggered_by == :HOOK
     assert wf.rerun_of == wf_id
@@ -154,7 +155,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     request =
       %{wf_id: wf_id, requester_id: "123", request_token: UUID.uuid4()}
-      |> RescheduleRequest.new()
+      |> Proto.new(RescheduleRequest)
 
     assert {:ok, response} = reschedule_workflow(request, :OK)
     assert %{wf_id: new_wf_id, ppl_id: new_ppl_id} = response
@@ -194,7 +195,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     message = "'wf_id' - invalid value: '', it must be a not empty string."
 
     %{wf_id: ""}
-    |> GetProjectIdRequest.new()
+    |> Proto.new(GetProjectIdRequest)
     |> get_project_id(:INVALID_ARGUMENT, message)
   end
 
@@ -203,7 +204,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     message = "{:not_found, \"Workflow with id: #{wf_id} not found.\"}"
 
     %{wf_id: wf_id}
-    |> GetProjectIdRequest.new()
+    |> Proto.new(GetProjectIdRequest)
     |> get_project_id(:INVALID_ARGUMENT, message)
   end
 
@@ -219,7 +220,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     assert [{:ok, wf_id, _ppl_id}] = WorkflowBuilder.build([{:schedule, nil, params}])
 
-    assert {:ok, gpi_response} = get_project_id(GetProjectIdRequest.new(%{wf_id: wf_id}), :OK)
+    assert {:ok, gpi_response} = get_project_id(Proto.new(GetProjectIdRequest, %{wf_id: wf_id}), :OK)
     assert gpi_response.project_id == "qwerty"
   end
 
@@ -241,7 +242,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     message = "'wf_id' - invalid value: '', it must be a not empty string."
 
     %{wf_id: ""}
-    |> DescribeRequest.new()
+    |> Proto.new(DescribeRequest)
     |> describe_workflow(:FAILED_PRECONDITION, message)
   end
 
@@ -250,7 +251,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     message = "Workflow with id: #{wf_id} not found"
 
     %{wf_id: wf_id}
-    |> DescribeRequest.new()
+    |> Proto.new(DescribeRequest)
     |> describe_workflow(:FAILED_PRECONDITION, message)
   end
 
@@ -260,7 +261,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     message = "Too many requests, resources exhausted, try again later."
 
     %{wf_id: UUID.uuid4()}
-    |> DescribeRequest.new()
+    |> Proto.new(DescribeRequest)
     |> describe_workflow_error(GRPC.Status.resource_exhausted(), message)
 
     InFlightCounter.set_limit(:describe, old_desc)
@@ -283,7 +284,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     ts_after = DateTime.utc_now()
 
-    assert {:ok, response} = describe_workflow(DescribeRequest.new(%{wf_id: wf_id}), :OK)
+    assert {:ok, response} = describe_workflow(Proto.new(DescribeRequest, %{wf_id: wf_id}), :OK)
     assert %{workflow: wf} = response |> Proto.to_map!()
     assert wf.wf_id == wf_id
     assert wf.initial_ppl_id == ppl_id
@@ -329,21 +330,21 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   test "gRPC describe_many() - returns empty list when wf_ids is empty" do
     assert {:ok, %{workflows: []}} =
       %{wf_ids: []}
-      |> DescribeManyRequest.new()
+      |> Proto.new(DescribeManyRequest)
       |> describe_many_workflows(:OK, "")
   end
 
   test "gRPC describe_many() - fails when there are empty strings in wf_ids" do
     assert {:ok, %{workflows: []}} =
       %{wf_ids: ["", ""]}
-      |> DescribeManyRequest.new()
+      |> Proto.new(DescribeManyRequest)
       |> describe_many_workflows(:OK, "")
   end
 
   test "gRPC describe_many() - retuns empty list when there are no workflows with given ids" do
     assert {:ok, %{workflows: []}} =
       %{wf_ids: [UUID.uuid4(), UUID.uuid4()]}
-      |> DescribeManyRequest.new()
+      |> Proto.new(DescribeManyRequest)
       |> describe_many_workflows(:OK, "")
   end
 
@@ -367,7 +368,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     assert {:ok, %{workflows: workflows}} =
       %{wf_ids: [wf_id1, wf_id2]}
-      |> DescribeManyRequest.new()
+      |> Proto.new(DescribeManyRequest)
       |> describe_many_workflows(:OK, "")
 
     for wf <- workflows do
@@ -714,7 +715,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     params
     |> Map.delete(:project_id)
-    |> ListGroupedRequest.new()
+    |> Proto.new(ListGroupedRequest)
     |> list_grouped(:INVALID_ARGUMENT, message)
   end
 
@@ -727,7 +728,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     params
     |> Map.delete(:project_id)
-    |> ListGroupedRequest.new()
+    |> Proto.new(ListGroupedRequest)
     |> list_grouped_error(GRPC.Status.resource_exhausted())
 
     InFlightCounter.set_limit(:list, old_list)
@@ -832,7 +833,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     params
     |> Map.delete(:project_id)
-    |> ListLabelsRequest.new()
+    |> Proto.new(ListLabelsRequest)
     |> list_labels(:INVALID_ARGUMENT, message)
   end
 
@@ -845,7 +846,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     params
     |> Map.delete(:project_id)
-    |> ListLabelsRequest.new()
+    |> Proto.new(ListLabelsRequest)
     |> list_labels_error(GRPC.Status.resource_exhausted(), message)
 
     InFlightCounter.set_limit(:list, old_list)
@@ -865,7 +866,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     params =
       %{project_id: "list_labels", page: 1, page_size: 5}
-      |> ListLabelsRequest.new()
+      |> Proto.new(ListLabelsRequest)
 
     assert {:ok, response} = list_labels(params, :OK)
 
@@ -931,7 +932,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     params
     |> Map.drop([:project_ids, :project_id, :organization_id])
-    |> ListKeysetRequest.new()
+    |> Proto.new(ListKeysetRequest)
     |> list_keyset(:INVALID_ARGUMENT, message)
   end
 
@@ -943,7 +944,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     message = "Too many requests, resources exhausted, try again later."
 
     params
-    |> ListKeysetRequest.new()
+    |> Proto.new(ListKeysetRequest)
     |> list_keyset_error(GRPC.Status.resource_exhausted(), message)
 
     InFlightCounter.set_limit(:list, old_list)
@@ -1105,7 +1106,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     params
     |> Map.drop([:project_ids, :project_id, :organization_id])
-    |> ListRequest.new()
+    |> Proto.new(ListRequest)
     |> list_workflows(:INVALID_ARGUMENT, message)
   end
 
@@ -1118,7 +1119,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     params
     |> Map.delete(:project_id)
-    |> ListRequest.new()
+    |> Proto.new(ListRequest)
     |> list_workflows_error(GRPC.Status.resource_exhausted(), message)
 
     InFlightCounter.set_limit(:list, old_list)
@@ -1132,7 +1133,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     params =
       %{project_id: "list_project", branch_name: "to_list", page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
     assert {:ok, response} = list_workflows(params, :OK)
 
@@ -1161,14 +1162,14 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     wf_2 = WorkflowBuilder.schedule(list_params(0, %{"branch_name" => "dev"}))
 
     # list only with project_id returns both workflows
-    params = %{project_id: "list_project", page: 1, page_size: 5} |> ListRequest.new()
+    params = %{project_id: "list_project", page: 1, page_size: 5} |> Proto.new(ListRequest)
     assert {:ok, %{workflows: wfs, total_entries: 2}} = list_workflows(params, :OK)
     assert list_result_contains?(wfs, [wf_1, wf_2])
 
     # list with branch=dev returns second workflow
     params =
       %{project_id: "list_project", branch_name: "dev", page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
     assert {:ok, %{workflows: wfs, total_entries: 1}} = list_workflows(params, :OK)
     assert list_result_contains?(wfs, [wf_2])
@@ -1201,7 +1202,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
 
     # list with label=123 returns third wf
     params =
-      %{project_id: "list_project", label: "123", page: 1, page_size: 5} |> ListRequest.new()
+      %{project_id: "list_project", label: "123", page: 1, page_size: 5} |> Proto.new(ListRequest)
 
     assert {:ok, %{workflows: wfs, total_entries: 1}} = list_workflows(params, :OK)
     assert list_result_contains?(wfs, [wf_3])
@@ -1299,14 +1300,14 @@ defmodule Plumber.WorkflowAPI.Server.Test do
       )
 
     # list only with organization_id returns all workflows
-    params = %{organization_id: "org1", page: 1, page_size: 5} |> ListRequest.new()
+    params = %{organization_id: "org1", page: 1, page_size: 5} |> Proto.new(ListRequest)
     assert {:ok, %{workflows: wfs, total_entries: 3}} = list_workflows(params, :OK)
     assert list_result_contains?(wfs, [wf_1, wf_2, wf_3])
 
     # list with requester_id=user1 and org_id=org1 returns second and third workflow
     params =
       %{organization_id: "org1", requester_id: "user1", page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
     assert {:ok, %{workflows: wfs, total_entries: 2}} = list_workflows(params, :OK)
     assert list_result_contains?(wfs, [wf_2, wf_3])
@@ -1314,7 +1315,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     # list with requester_id=user1 and project_id=second_project returns only third workflow
     params =
       %{project_id: "second_project", requester_id: "user1", page: 1, page_size: 5}
-      |> ListRequest.new()
+      |> Proto.new(ListRequest)
 
     assert {:ok, %{workflows: wfs, total_entries: 1}} = list_workflows(params, :OK)
     assert list_result_contains?(wfs, [wf_3])
@@ -1399,7 +1400,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
       %{ppl_id: get_id(result, 5), switch_id: "", rebuild_partition: [get_id(result, 5)]}
     ]
 
-    response = %{wf_id: wf_id} |> GetPathRequest.new() |> assert_get_path_valid(:OK)
+    response = %{wf_id: wf_id} |> Proto.new(GetPathRequest) |> assert_get_path_valid(:OK)
     assert response |> Proto.to_map!() |> Map.get(:path) == expected_path
   end
 
@@ -1420,21 +1421,21 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   test "gRPC terminate() - fails when requester_id is empty " do
     wf_id = args(:v1, :full) |> assert_schedule_response_status(:OK)
 
-    request = %{wf_id: wf_id} |> TerminateRequest.new()
+    request = %{wf_id: wf_id} |> Proto.new(TerminateRequest)
 
     assert "'requester_id' - invalid value: '', it must be a not empty string." ==
              terminate_wf(request, :INVALID_ARGUMENT)
   end
 
   test "gRPC terminate() - fails when wf_id is empty " do
-    request = %{requester_id: "user_1"} |> TerminateRequest.new()
+    request = %{requester_id: "user_1"} |> Proto.new(TerminateRequest)
 
     assert "'wf_id' - invalid value: '', it must be a not empty string." ==
              terminate_wf(request, :INVALID_ARGUMENT)
   end
 
   test "gRPC terminate() - fails when non-existing workflow id is given" do
-    request = %{wf_id: "non-existing", requester_id: "user_1"} |> TerminateRequest.new()
+    request = %{wf_id: "non-existing", requester_id: "user_1"} |> Proto.new(TerminateRequest)
 
     assert "Workflow with id: non-existing not found." ==
              terminate_wf(request, :FAILED_PRECONDITION)
@@ -1463,7 +1464,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
       {:ok, _ppl} = Test.Helpers.wait_for_ppl_state(ppl_id, "running", 5_000)
     end)
 
-    request = %{wf_id: wf_id, requester_id: "user_1"} |> TerminateRequest.new()
+    request = %{wf_id: wf_id, requester_id: "user_1"} |> Proto.new(TerminateRequest)
 
     assert "Termination started for #{length(ppl_ids)} pipelines." ==
              terminate_wf(request, :OK)
@@ -1503,7 +1504,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
         ppl_id: ppl_id,
         prev_ppl_artefact_ids: [ppl_id]
       }
-      |> ScheduleExtensionRequest.new()
+      |> Proto.new(ScheduleExtensionRequest)
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.schedule_extension(request)
@@ -1521,7 +1522,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   defp partial_rebuild(ppl_id, expected_status) do
     request =
       %{ppl_id: ppl_id, request_token: UUID.uuid4()}
-      |> PartialRebuildRequest.new()
+      |> Proto.new(PartialRebuildRequest)
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.partial_rebuild(request)
@@ -1539,7 +1540,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
   defp validate_yaml(ppl_id, expected_status, definition) do
     request =
       %{yaml_definition: definition, ppl_id: ppl_id}
-      |> ValidateYamlRequest.new()
+      |> Proto.new(ValidateYamlRequest)
 
     {:ok, channel} = GRPC.Stub.connect("localhost:50053")
     response = channel |> PipelineService.Stub.validate_yaml(request)
@@ -1820,7 +1821,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     |> Map.merge(%{project_id: get_it_or_rand(opts, :project_id)})
     |> Map.merge(%{organization_id: get_it_or_rand(opts, :organization_id)})
     |> Map.merge(%{scheduler_task_id: Map.get(opts, :scheduler_task_id, "")})
-    |> ScheduleRequest.new()
+    |> Proto.new(ScheduleRequest)
   end
 
   defp repo_field(opts) do
@@ -1828,7 +1829,7 @@ defmodule Plumber.WorkflowAPI.Server.Test do
     |> Enum.reduce(%{}, fn field, acc ->
       %{} |> Map.put(field, get_it_or_rand(opts, field)) |> Map.merge(acc)
     end)
-    |> ScheduleRequest.Repo.new()
+    |> Proto.new(ScheduleRequest.Repo)
   end
 
   defp get_it_or_rand(opts, filed), do: Map.get(opts, filed) || UUID.uuid4()

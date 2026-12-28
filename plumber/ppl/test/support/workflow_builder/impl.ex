@@ -17,7 +17,7 @@ defmodule Test.Support.WorkflowBuilder.Impl do
     PartialRebuildRequest,
     ScheduleExtensionRequest
   }
-  alias Util.Proto
+  alias Plumber.Proto
   alias Ppl.PplRequests.Model.PplRequestsQueries
 
   def start_link(urls) do
@@ -53,7 +53,7 @@ defmodule Test.Support.WorkflowBuilder.Impl do
   def handle_call({:partial_rebuild, wf_id, ppl_id}, _from, {urls, workflows}) do
     wait_for_ppl_state(ppl_id, %{state: :DONE, result: :FAILED}, 30_000)
 
-    request = %{ppl_id: ppl_id, request_token: UUID.uuid4()} |> PartialRebuildRequest.new()
+    request = %{ppl_id: ppl_id, request_token: UUID.uuid4()} |> Proto.new(PartialRebuildRequest)
     response = partial_rebuild_impl(request, wf_id, urls)
     workflows = update_state(workflows, response, ppl_id, :partial_rebuilds)
     {:reply, response, {urls, workflows}}
