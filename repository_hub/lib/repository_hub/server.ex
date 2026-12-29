@@ -181,7 +181,7 @@ defmodule RepositoryHub.Server do
 
         raise(GRPC.RPCError,
           status: GRPC.Status.unavailable(),
-          message: "Status delivery for this check is already in progress"
+          message: BuildStatusGuard.busy_message()
         )
 
       {:ok, fence} ->
