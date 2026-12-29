@@ -8,101 +8,79 @@ import { AutocompletePropGetters, AutocompleteScopeApi, BaseItem, createAutocomp
 window.React = { createElement: h, Component };
 
 
-// export to a json file
-export const allowedParams = [
+const allowedParams = [
   {
     label: `@git.branch:`,
-    example: `Example: @git.branch:"master" or @git.branch:"feature-*`,
     description: `Git branch.`,
     add_quotes: false,
   },
   {
     label: `@git.commit_sha:`,
-    example: `Example: @git.commit_sha:"d530a2a"`,
     description: `Commit SHA.`,
     add_quotes: false,
   },
   {
     label: `@test.name:`,
-    example: `Example: Lorem ipsum dolor sit amet`,
     description: `Name of the test.`,
     add_quotes: true,
   },
   {
     label: `@test.group:`,
-    example: `Example: Consectetur adipiscing elit`,
     description: `Group that the test is assigned to.`,
     add_quotes: false
   },
   {
     label: `@test.file:`,
-    example: `Example: Nam a turpis in augue`,
     description: `Test file.`,
     add_quotes: false
   },
   {
     label: `@metric.age:`,
-    example: `Example: @metric.age:>30`,
     description: `Time passed in days since first flaked.`,
     add_quotes: false
   },
   {
-    label: `@test.class.name:`,
-    example: `Example: nulla vel lobortis blandit`,
-    description: `Name of the test class.`,
-    add_quotes: false
-  },
-  {
     label: `@test.suite:`,
-    example: `Example: libero mollis bibendum`,
     description: `Name of the test suite.`,
     add_quotes: false
   },
   {
     label: `@test.runner:`,
-    example: `Example: Donec vitae lobortis sapien`,
     description: `Name of the test runner.`,
     add_quotes: false
   },
   {
     label: `@metric.pass_rate:`,
-    example: `Example: Maecenas at lectus `,
     description: `Pass rate of a test.`,
     add_quotes: false
   },
   {
     label: `@metric.disruptions:`,
-    example: `Example: tempus maximus`,
     description: `Number of disruptions of a test.`,
     add_quotes: false
   },
   {
     label: `@label:`,
-    example: `Example: Vivamus fringilla nisl`,
     description: `Assigned label to the test`,
     add_quotes: true
   },
   {
     label: `@is.resolved:`,
-    example: `Example: @is.resolved:false`,
     description: `Filter by resolved or unresolved tests.`,
     add_quotes: false
   },
   {
     label: `@is.scheduled:`,
-    example: `Example: @is.scheduled:true`,
     description: `Filter by scheduled or unscheduled tests.`,
     add_quotes: false
   },
   {
     label: `@date.from:`,
-    example: `Example: @date.from:2023-09-21 or @date.from:now-30d`,
     description: `Starting date range.`,
     add_quotes: false
   },
   {
     label: `@date.to:`,
-    example: `Example: @date.to:2023-09-21 or @date.to:now-30d`,
     description: `End of the filtered date range.`,
     add_quotes: false
   },
@@ -143,7 +121,8 @@ const Form = (autocomplete: AutocompleteScopeApi<BaseItem> & AutocompletePropGet
     })}>
 
     <input type="text"
-      className="box-textbox form-control w-100 br0"
+      className="box-textbox form-control w-100"
+      aria-label="Filter"
       ref={inputRef}
       onInput={handleInput}
       onKeyPress={handleKeyPress}
@@ -287,8 +266,8 @@ export const useAutocomplete = (props: any) => {
       createAutocomplete({
         ...props,
         onStateChange(params) {
-          props.onStageChange?.(params);
           setState(params.state);
+          if (params.state.query !== params.prevState.query) props.onQueryChange(params.state.query);
         }
       }),
     []

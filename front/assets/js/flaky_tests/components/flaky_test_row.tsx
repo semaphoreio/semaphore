@@ -1,134 +1,61 @@
-import { Fragment } from "preact";
-import * as util from "../../insights/util";
-import { DisruptionHistoryChart } from "./index";
-import { FlakyTestItem } from "../types/flaky_test_item";
-import { useContext, useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { Link } from "react-router-dom";
-import * as stores from "../stores";
-import * as components from "../components";
+import moment from "moment";
+import * as util from "../../insights/util";
+import * as toolbox from "js/toolbox";
+import { FlakyTestItem } from "../types/flaky_test_item";
+import { LabelList } from "./label_list";
+import { Resolve, Ticket } from "./actions";
+import { Spark } from "./spark";
 
-export const FlakyTestRow = ({ item }: { item: FlakyTestItem, }) => {
-  const [labels, setLabels] = useState([``]);
-  useEffect(() => {
-    const labels = item.labels.map((label) => {
-      return label;
-    });
-    setLabels(labels);
-  }, [item]);
+interface Props {
+  item: FlakyTestItem;
+  worst: number;
+  onFilter: (key: string, value: string) => void;
+  onResolved: (resolved: boolean) => void;
+}
 
-  return (
-    <div className="flex-m bt b--black-10 pv2 items-center">
-      {/*Name*/}
-      <div className="w-25-m" style={{ wordBreak: `break-word` }}>
-        <Name item={item}/>
-      </div>
-
-      {/*  Labels */}
-      <div className="w-10-m flex flex-column items-center justify-center">
-        <components.LabelList
-          testId={item.testId}
-          labels={labels}
-          setLabels={setLabels}
-        />
-      </div>
-
-      {/* Age */}
-      <div className="w-10-m flex flex-column items-center justify-center">
-        <span className="gray">{item.daysAge()}</span>
-      </div>
-
-      {/*  Latest flaky occurrence */}
-      <div className="w-10-m flex flex-column items-center justify-center">
-        <LatestFlakyOccurrence item={item}/>
-      </div>
-
-      {/*  Disruption History*/}
-      <div className="w-25-m flex flex-column items-center justify-center flex-wrap">
-        <DisruptionHistoryChart items={item.disruptionHistory}/>
-      </div>
-
-      {/*  Disruptions */}
-      <div className="w-10-m flex flex-column items-center justify-center">
-        <span className="f3 b">{item.disruptions}</span>
-      </div>
-
-      {/*    Actions */}
-      <div className="w-10-m flex flex-column items-center justify-center">
-        <components.Actions item={item}/>
-      </div>
-    </div>
-  );
-};
-
-const Name = ({ item }: { item: FlakyTestItem, }) => {
-  const { state: filterState, dispatch: dispatchFilter } = useContext(
-    stores.Filter.Context
-  );
-
-  const onClick = (toAppend: string) => {
-    const query = filterState.query;
-    const setQuery = (q: string) =>
-      dispatchFilter({ type: `SET_QUERY`, value: q });
-    if (query.includes(toAppend)) return;
-    const q = `${query} ${toAppend}`;
-    setQuery(q);
-  };
+export const FlakyTestRow = ({ item, worst, onFilter, onResolved }: Props) => {
+  const [labels, setLabels] = useState(item.labels);
+  const [resolved, setResolved] = useState(item.resolved);
+  const since = moment.utc(item.firstDisruptionAt);
 
   return (
-    <div className="flex-m items-start justify-between">
-      <div className="pr3-m">
-        <div>
-          <Link to={item.testId}>{item.testName}</Link>
+    <li className={`flaky-row ${resolved ? `flaky-row-resolved` : ``}`}>
+      <div className="flaky-count">
+        <span className="f2 b">{toolbox.Formatter.decimalThousands(item.disruptions)}</span> <span className="f5 gray">{item.disruptions === 1 ? `failure` : `failures`}</span>
+        <div className="flaky-damage"><div style={{ width: `${Math.max(2, item.disruptions / worst * 100)}%` }}></div></div>
+        <div className="f6 gray">on {toolbox.Pluralize(item.disruptionHistory.filter((day) => day.count > 0).length, `day`, `days`)}</div>
+      </div>
+
+      <div className="flaky-name">
+        <Link to={item.testId} className="f4 b" title={item.testName}>{item.testName}</Link>
+        <div className="f5 gray">
+          {[[`group`, item.testGroup], [`suite`, item.testSuite], [`runner`, item.testRunner]].filter(([, value]) => value).map(([key, value]) => (
+            <button key={key} type="button" className="flaky-origin" title={`Show only this ${key}`} onClick={() => onFilter(`test.${key}`, value)}>{value}</button>
+          ))}
         </div>
-        <a
-          className="f5 mt1 black link underline-hover db pointer"
-          onClick={() => onClick(`@test.group:"${item.testGroup}"`)}
-        >
-          {item.testGroup}
-        </a>
-        <a
-          className="f6 gray link underline-hover db pointer"
-          onClick={() => onClick(`@test.runner:"${item.testRunner}"`)}
-        >
-          {item.testRunner}
-        </a>
-        <a
-          className="f6 gray link underline-hover db pointer"
-          onClick={() => onClick(`@test.suite:"${item.testSuite}"`)}
-        >
-          {item.testSuite}
-        </a>
+        <LabelList testId={item.testId} labels={labels} setLabels={setLabels} onFilter={(label) => onFilter(`label`, label)}/>
       </div>
-    </div>
-  );
-};
 
-const LatestFlakyOccurrence = ({ item }: { item: FlakyTestItem, }) => {
-  return (
-    <Fragment>
-      <div title={util.Formatter.dateTime(item.latestDisruptionTimestamp)}>
-        <a
-          href={item.latestDisruptionJobUrl}
-          className="link gray underline-hover"
-          target="_blank"
-          rel="noreferrer"
-        >
-          {util.Formatter.dateDiff(item.latestDisruptionTimestamp, new Date())}
-        </a>
+      <div className="flaky-history">
+        <Spark history={item.disruptionHistory} color="#e53935" unit="failure"/>
       </div>
-      <div className="flex items-center ph2">
-        <span className="material-symbols-outlined b f4 db mr2 gray">
-          commit
-        </span>
-        <a
-          href={item.latestDisruptionJobUrl}
-          className="link gray underline-hover"
-          target="_blank"
-          rel="noreferrer"
-        >
-          {item.latestDisruptionHash.slice(0, 7)}
-        </a>
+
+      <div className="flaky-when f5">
+        <div>
+          Last <a href={item.latestDisruptionJobUrl} target="_blank" rel="noreferrer"
+            title={`Open the failed job: ${util.Formatter.dateTime(item.latestDisruptionTimestamp)}, commit ${item.latestDisruptionHash.slice(0, 7)}`}>
+            {util.Formatter.dateDiff(item.latestDisruptionTimestamp, new Date())}
+          </a>
+        </div>
+        <div className="gray">Since {since.format(since.year() === moment.utc().year() ? `D MMM` : `D MMM YYYY`)} ({toolbox.Pluralize(item.age, `day`, `days`)})</div>
       </div>
-    </Fragment>
+
+      <div className="flaky-actions">
+        <Ticket item={item}/>
+        <Resolve item={item} resolved={resolved} setResolved={(done) => { setResolved(done); onResolved(done); }}/>
+      </div>
+    </li>
   );
 };
