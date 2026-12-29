@@ -97,6 +97,7 @@ const BranchSearch = ({ branch, onPick }: { branch?: string, onPick: (name?: str
     let closed = false;
     const url = new URL(`filtered_branches`, new URL(config.baseURL, location.origin));
     url.searchParams.set(`name_contains`, wanted);
+    [`branch`, `tag`].forEach((type) => url.searchParams.append(`types[]`, type));
     const timer = setTimeout(() => {
       void FetchData<{ name: string, }>(url).then(({ body }) => {
         if (!closed) setFound({ text: wanted, names: body?.map(({ name }) => name) });
@@ -111,7 +112,7 @@ const BranchSearch = ({ branch, onPick }: { branch?: string, onPick: (name?: str
 
   const pickFirst = (e: Event) => {
     e.preventDefault();
-    if (wanted) onPick((found?.text === wanted && found.names?.[0]) || wanted);
+    if (wanted) onPick((found?.text === wanted && !found.names?.includes(wanted) && found.names?.[0]) || wanted);
   };
 
   return (

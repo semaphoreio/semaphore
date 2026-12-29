@@ -19,7 +19,8 @@ describe(`FilterBar`, () => {
     document.body.append(root);
     globalThis.fetch = (url: URL, options?: RequestInit) => {
       if (options?.method && options.method !== `GET`) sent.push(`${options.method} ${url.pathname}${url.search} ${options.body as string}`);
-      const answer = url.pathname.endsWith(`/filtered_branches`) ? [{ name: `release/2.4` }, { name: `fix/release` }].filter(({ name }) => name.includes(url.searchParams.get(`name_contains`)))
+      const answer = url.pathname.endsWith(`/filtered_branches`) ? [{ name: `pull-request-24`, type: `pull-request` }, { name: `release/2.4`, type: `branch` }, { name: `fix/release`, type: `branch` }, { name: `release`, type: `branch` }, { name: `refs/tags/v2.4`, type: `tag` }]
+        .filter(({ name, type }) => name.includes(url.searchParams.get(`name_contains`)) && url.searchParams.getAll(`types[]`).includes(type))
         : options?.method === `POST` ? { id: `f2`, name: `Payments`, value: `@label:payments` }
           : [{ id: `f1`, name: `Main branch`, value: `@git.branch:main` }];
       return Promise.resolve(new Response(JSON.stringify(url.pathname === `/webhook_settings` ? {} : answer)));
@@ -79,6 +80,27 @@ describe(`FilterBar`, () => {
     await settle(300);
     await click(`release/2.4`);
     expect(queries).to.deep.equal([`@git.branch:"release/2.4" ${DefaultText}`]);
+  });
+
+  test(`offers branches and tags, and no pull requests`, async () => {
+    await open(DefaultText);
+    await click(`Branch`);
+    expect([...root.querySelectorAll(`.flaky-options button`)].map(({ textContent }) => textContent)).to.deep.equal([`release/2.4`, `fix/release`, `release`, `refs/tags/v2.4`]);
+  });
+
+  [
+    { typed: `release`, branch: `release` },
+    { typed: `fix`, branch: `"fix/release"` },
+    { typed: `gone`, branch: `gone` },
+  ].forEach(({ typed, branch }) => {
+    test(`Enter after “${typed}” picks ${branch}`, async () => {
+      await open(DefaultText);
+      await click(`Branch`);
+      await type(`Find a branch`, typed);
+      await settle(300);
+      await act(() => { root.querySelector(`.flaky-panel form`).dispatchEvent(new Event(`submit`, { bubbles: true, cancelable: true })); });
+      expect(queries).to.deep.equal([`@git.branch:${branch} ${DefaultText}`]);
+    });
   });
 
   test(`adds a label to the ones already chosen`, async () => {
