@@ -13,14 +13,19 @@ import { FilteredURL } from "../network/request";
 import { useLoad } from "../network/load";
 
 export const FlakyTestDetails = () => {
-  const config = useContext(stores.Config.Context);
   const { testId } = useParams();
+  return <Details key={testId} testId={testId}/>;
+};
+
+const Details = ({ testId }: { testId: string, }) => {
+  const config = useContext(stores.Config.Context);
   const [branch, setBranch] = useState(``);
   const [latest, setLatest] = useState<DisruptionOccurence | null>();
   const [labels, setLabels] = useState<string[]>();
   const [resolved, setResolved] = useState<boolean>();
   const heading = useRef<HTMLHeadingElement>(null);
   const query = branch && withValue(``, `git.branch`, branch);
+  const countable = !query.includes(`*`);
 
   const detailsURL = (filter: string) => {
     const url = FilteredURL(config.flakyDetailsURL, filter);
@@ -28,24 +33,25 @@ export const FlakyTestDetails = () => {
     return url;
   };
   const all = useLoad(detailsURL(``), FlakyDetail.fromJSON);
-  const ofBranch = useLoad(branch ? detailsURL(query) : undefined, FlakyDetail.fromJSON);
+  const ofBranch = useLoad(branch && countable ? detailsURL(query) : undefined, FlakyDetail.fromJSON);
   const shown = branch ? ofBranch : all;
   const numbers = shown.data ?? all.data;
 
   const itemURL = () => {
     const day = moment.utc(latest.timestamp);
-    const url = FilteredURL(config.flakyURL, `@git.commit_sha:${latest.hash} @date.from:${day.format(`YYYY-MM-DD`)} @date.to:${day.add(1, `day`).format(`YYYY-MM-DD`)}`);
+    const commit = `@git.commit_sha:${latest.hash} @date.from:${day.format(`YYYY-MM-DD`)} @date.to:${day.add(1, `day`).format(`YYYY-MM-DD`)}`;
+    const url = FilteredURL(config.flakyURL, withValue(commit, `test.name`, all.data?.name));
     url.searchParams.set(`page_size`, `1000`);
     return url;
   };
-  const listed = useLoad(latest ? itemURL() : undefined, (tests) => (tests.map(FlakyTestItem.fromJSON) as FlakyTestItem[]).find((test) => test.testId === testId));
+  const listed = useLoad(latest && all.status !== Status.Loading ? itemURL() : undefined, (tests) => (tests.map(FlakyTestItem.fromJSON) as FlakyTestItem[]).find((test) => test.testId === testId));
   const item = listed.data;
 
   const test = all.data;
   const name = test?.name || item?.testName;
   const naming = all.status === Status.Loading || latest === undefined || latest && listed.status === Status.Loading;
   const isResolved = resolved ?? item?.resolved;
-  const branches = test?.availableContexts ?? [];
+  const branches = latest !== undefined && test?.availableContexts || [];
 
   const pickBranch = (picked: string) => {
     setBranch(picked);
@@ -78,6 +84,7 @@ export const FlakyTestDetails = () => {
           {item && <components.Ticket item={item}/>}
           {item && <components.Resolve item={item} resolved={isResolved} setResolved={setResolved}/>}
           {!item && listed.status === Status.Error && <button type="button" className="flaky-button" onClick={listed.retry}>Ticket and Resolve didn&apos;t load. Try again</button>}
+          {!item && listed.status === Status.Loaded && <span className="self-center f5 gray">Ticket and Resolve are not available: the list of flaky tests doesn&apos;t have this test.</span>}
         </div>
 
         {(test || latest) &&
@@ -85,8 +92,8 @@ export const FlakyTestDetails = () => {
             {test && (test.disruptionCount[0] > 0
               ? <><b>{toolbox.Pluralize(test.disruptionCount[0], `failure`, `failures`, toolbox.Formatter.decimalThousands)}</b> in the last 30 days. </>
               : <><b>No failure in the last 30 days.</b> </>)}
-            {latest && <>Last <b title={util.Formatter.dateTime(latest.timestamp)}>{util.Formatter.dateDiff(latest.timestamp, new Date())}</b> on {latest.context}{item && `, first on ${moment.utc(item.firstDisruptionAt).format(`D MMMM YYYY`)}`}. </>}
-            {test?.hashes.length > 0 && `It failed on ${toolbox.Pluralize(test.hashes.length, `commit`, `commits`)} across ${toolbox.Pluralize(test.contexts.length, `branch`, `branches`)}.`}
+            {latest && <>Last <b title={util.Formatter.dateTime(latest.timestamp)}>{util.Formatter.dateDiff(latest.timestamp, new Date())}</b> on {latest.context}{item && `, first on ${moment(item.firstDisruptionAt).format(`D MMMM YYYY`)}`}. </>}
+            {test?.hashes.length > 0 && `In all, it failed on ${toolbox.Pluralize(test.hashes.length, `commit`, `commits`)} across ${toolbox.Pluralize(test.contexts.length, `branch`, `branches`)}.`}
           </p>}
       </div>
 
@@ -108,14 +115,16 @@ export const FlakyTestDetails = () => {
         <aside>
           <div className="flaky-card pa3">
             <h2 className="f4 mt0 mb2">{branch ? `Last 30 days on ${branch}` : `Last 30 days`}</h2>
-            {shown.status === Status.Error
-              ? <p className="red mb0" role="alert">The numbers didn&apos;t load. <button type="button" className="flaky-link" onClick={shown.retry}>Try again</button></p>
-              : numbers
-                ? <div className="flaky-list" aria-busy={shown.status === Status.Loading}><components.TestNumbers test={numbers}/></div>
-                : <p className="gray mb0">Loading…</p>}
+            {!countable
+              ? <p className="gray mb0">The numbers of this branch are not known.</p>
+              : shown.status === Status.Error
+                ? <p className="red mb0" role="alert">The numbers didn&apos;t load. <button type="button" className="flaky-link" onClick={shown.retry}>Try again</button></p>
+                : numbers
+                  ? <div className="flaky-list" aria-busy={shown.status === Status.Loading}><components.TestNumbers test={numbers} branch={branch}/></div>
+                  : <p className="gray mb0">Loading…</p>}
           </div>
 
-          {numbers && shown.status !== Status.Error &&
+          {countable && numbers && shown.status !== Status.Error &&
             <div className="flaky-card flaky-list pa3" aria-busy={shown.status === Status.Loading}>
               {numbers.disruptionHistory.some(({ count }) => count > 0)
                 ? <components.Chart title="Failures, 90 days" color="#E53935" unit="failure" tooltip="Failures" history={numbers.disruptionHistory}/>

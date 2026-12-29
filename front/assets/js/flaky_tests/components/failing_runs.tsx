@@ -57,7 +57,7 @@ export const FailingRuns = ({ testId, query, onLoaded }: Props) => {
   return (
     <div className="flaky-card">
       <ul className="list pa0 ma0">
-        {[...commits].map(([commit, failures]) => <Commit key={commit} runs={failures}/>)}
+        {[...commits].map(([commit, failures]) => <Commit key={commit} runs={failures} partial={runs.length < total}/>)}
       </ul>
       <div className="flaky-foot">
         <span className="gray">{runs.length < total ? `${runs.length} of ${toolbox.Formatter.decimalThousands(total)} failures` : toolbox.Pluralize(runs.length, `failure`, `failures`)}</span>
@@ -72,7 +72,7 @@ export const FailingRuns = ({ testId, query, onLoaded }: Props) => {
   );
 };
 
-const Commit = ({ runs }: { runs: DisruptionOccurence[], }) => {
+const Commit = ({ runs, partial }: { runs: DisruptionOccurence[], partial: boolean, }) => {
   const [open, setOpen] = useState(false);
   const { context, hash } = runs[0];
   const message = runs.find((run) => run.workflowName)?.workflowName.split(`\n`)[0];
@@ -82,7 +82,7 @@ const Commit = ({ runs }: { runs: DisruptionOccurence[], }) => {
     <li className="flaky-commit">
       <div className="flex justify-between">
         <h3 className="f4 b ma0">{message || `Commit ${hash.slice(0, 7)}`}</h3>
-        <span className="flaky-commit-count f5"><b>{runs.length}</b> <span className="gray">{runs.length === 1 ? `failure` : `failures`}</span></span>
+        <span className="flaky-commit-count f5"><b>{runs.length}{partial && `+`}</b> <span className="gray">{runs.length === 1 && !partial ? `failure` : `failures`}</span></span>
       </div>
       <div className="flaky-commit-origin f5 gray">
         <span className="flaky-tag"><toolbox.MaterializeIcon name="fork_right" aria-hidden="true"/>{context}</span>

@@ -7,7 +7,7 @@ require(router)
 require.cache[router].exports = {
   ...require(router),
   Link: ({ to, children }) => require("preact").h("a", { href: to }, children),
-  useParams: () => ({ testId: "t1" }),
+  useParams: () => ({ testId: location.pathname.slice(1) || "t1" }),
   useSearchParams: () => {
     const [params, setParams] = require("preact/hooks").useState(new URLSearchParams(location.search))
     return [params, (next) => setParams(new URLSearchParams(next))]

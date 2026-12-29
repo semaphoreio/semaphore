@@ -20,12 +20,13 @@ describe(`FlakyTestDetails`, () => {
   const originalScroll = Element.prototype.scrollIntoView;
   const root = document.createElement(`div`);
   const config = { baseURL: `/flaky_tests`, flakyURL: `/list`, flakyDetailsURL: `/details`, flakyDisruptionOccurencesURL: `/runs` } as stores.Config.State;
-  let asked: string[], broken: string[], late: Promise<void> | undefined, runs: Run[], details: { [key: string]: unknown, }, generate: sinon.SinonStub;
+  let listed: { [key: string]: unknown, }[], asked: string[], broken: string[], late: { [request: string]: Promise<void>, }, runs: Run[], details: { [key: string]: unknown, }, generate: sinon.SinonStub;
 
   beforeEach(() => {
     asked = [];
     broken = [];
-    late = undefined;
+    late = {};
+    listed = [testNumber(2), { ...testNumber(1), test_suite: `unit` }];
     runs = [...runsOf(`main`, `aaaaaaaaaa`, 7, `17`), ...runsOf(`dev`, `bbbbbbbbbb`, 2, `16`)];
     details = {
       id: `t1`, name: `Applies a coupon`, group: `cart`, file: `cart_spec.rb`, runner: `rspec`, labels: [`slow`], contexts: [`main`, `dev`], hashes: [`aaaaaaaaaa`, `bbbbbbbbbb`], available_contexts: [`main`, `dev`],
@@ -38,12 +39,12 @@ describe(`FlakyTestDetails`, () => {
       asked.push([options?.method, url.pathname, query, url.searchParams.get(`page_size`)].filter(Boolean).join(` `));
       if (broken.includes(url.pathname)) return Promise.resolve(new Response(`{"message":"unavailable"}`, { status: 400 }));
 
-      const branch = query.match(/@git\.branch:(\S+)/)?.[1];
-      const found = runs.filter(({ context }) => !branch || context === branch);
+      const branch = query.match(/@git\.branch:"?([^"\s]+)/)?.[1];
+      const found = runs.filter(({ context }) => !branch || context.replace(`@`, `%`) === branch);
       switch (url.pathname) {
-        case `/details`: return (branch === `dev` && late || Promise.resolve()).then(() => new Response(JSON.stringify(branch ? { ...details, disruptions_count: [found.length, 0] } : details)));
-        case `/runs`: return Promise.resolve(new Response(JSON.stringify(found.slice(0, Number(url.searchParams.get(`page_size`)))), { headers: { "X-TOTAL-RESULTS": `${found.length}` } }));
-        case `/list`: return Promise.resolve(new Response(JSON.stringify([testNumber(2), { ...testNumber(1), test_suite: `unit` }])));
+        case `/details`: return (late[branch ?? `all`] ?? Promise.resolve()).then(() => new Response(JSON.stringify(branch ? { ...details, disruptions_count: [found.length, 0] } : details)));
+        case `/runs`: return (late.runs ?? Promise.resolve()).then(() => new Response(JSON.stringify(found.slice(0, Number(url.searchParams.get(`page_size`)))), { headers: { "X-TOTAL-RESULTS": `${found.length}` } }));
+        case `/list`: return Promise.resolve(new Response(JSON.stringify(listed)));
         default: return Promise.resolve(new Response(`{}`));
       }
     };
@@ -54,6 +55,7 @@ describe(`FlakyTestDetails`, () => {
     Element.prototype.scrollIntoView = originalScroll;
     globalThis.fetch = originalFetch;
     location.search = ``;
+    location.pathname = ``;
   });
 
   const settle = async () => {
@@ -91,10 +93,38 @@ describe(`FlakyTestDetails`, () => {
     runs = runsOf(`main`, `aaaaaaaaaa`, 45, `17`);
     await open();
     expect(text(`.flaky-foot`)).to.equal(`20 of 45 failuresShow more`);
+    expect(commits()).to.deep.equal([`Change aaaaaaaaaa: 20+ failures, 5 shown`]);
     await click(`Show more`);
     await click(`Show more`);
     expect(text(`.flaky-foot`)).to.equal(`45 failures`);
+    expect(commits()).to.deep.equal([`Change aaaaaaaaaa: 45 failures, 5 shown`]);
     expect(asked.filter((request) => request.startsWith(`/runs`))).to.deep.equal([`/runs 20`, `/runs 40`, `/runs 60`]);
+  });
+
+  test(`counts a commit of one loaded failure as more than one when others may follow`, async () => {
+    runs = [...runsOf(`main`, `aaaaaaaaaa`, 19, `17`), ...runsOf(`dev`, `bbbbbbbbbb`, 2, `16`)];
+    await open();
+    expect(commits()[1]).to.equal(`Change bbbbbbbbbb: 1+ failures, 1 shown`);
+  });
+
+  test(`waits for the name before it looks for ticket and state`, async () => {
+    let answer: () => void;
+    late = { all: new Promise((resolve) => { answer = resolve; }) };
+    await open();
+    expect(asked.some((request) => request.startsWith(`/list`))).to.equal(false);
+    answer();
+    await settle();
+    expect(asked.filter((request) => request.startsWith(`/list`)).length).to.equal(1);
+  });
+
+  test(`offers the branches once the latest failure of all is known`, async () => {
+    let answer: () => void;
+    late = { runs: new Promise((resolve) => { answer = resolve; }) };
+    await open();
+    expect(root.querySelector(`.flaky-side-branches`)).to.equal(null);
+    answer();
+    await settle();
+    expect(root.querySelectorAll(`.flaky-side-branches button`).length).to.equal(3);
   });
 
   test(`keeps the rows when the next failures don't load`, async () => {
@@ -116,12 +146,12 @@ describe(`FlakyTestDetails`, () => {
     expect(root.querySelector(`.flaky-button-main`)).to.equal(null);
   });
 
-  test(`finds ticket, state and suite by the commit and day of the latest failure`, async () => {
+  test(`finds ticket, state and suite by name, commit and day of the latest failure`, async () => {
     await open();
-    expect(asked).to.include(`/list @git.commit_sha:aaaaaaaaaa @date.from:2026-12-17 @date.to:2026-12-18 1000`);
+    expect(asked).to.include(`/list @test.name:"Applies a coupon" @git.commit_sha:aaaaaaaaaa @date.from:2026-12-17 @date.to:2026-12-18 1000`);
     expect(root.querySelector(`.flaky-button-main`).getAttribute(`href`)).to.equal(`/jobs/aaaaaaaaaa-0`);
     expect(text(`.flaky-head`)).to.include(`cart · unit · rspec · cart_spec.rb`);
-    expect(text(`.flaky-summary`)).to.include(`9 failures in the last 30 days.`).and.include(`on main, first on 20 November 2026.`).and.include(`It failed on 2 commits across 2 branches.`);
+    expect(text(`.flaky-summary`)).to.include(`9 failures in the last 30 days.`).and.include(`on main, first on 20 November 2026.`).and.include(`In all, it failed on 2 commits across 2 branches.`);
 
     await click(`Resolve`);
     expect(asked).to.include(`POST /flaky_tests/t1/resolve`);
@@ -134,6 +164,7 @@ describe(`FlakyTestDetails`, () => {
     details = { ...details, name: ``, group: ``, runner: ``, file: ``, disruptions_count: [0, 0], total_counts: [0, 0], pass_rates: [0, 0], p95_durations: [0, 0], disruption_history: [{ day: `2026-12-17T00:00:00Z`, count: 0 }] };
     await open();
     expect(text(`h1`)).to.equal(`Test 1`);
+    expect(asked).to.include(`/list @git.commit_sha:aaaaaaaaaa @date.from:2026-12-17 @date.to:2026-12-18 1000`);
     expect(text(`.flaky-summary`)).to.include(`No failure in the last 30 days.`);
     expect(text(`aside`)).to.include(`No runs in the last 30 days.`).and.include(`No failures in the last 90 days.`);
     expect(generate.called).to.equal(false);
@@ -153,9 +184,69 @@ describe(`FlakyTestDetails`, () => {
     expect(text(`.flaky-numbers`)).to.include(`Failures9`);
   });
 
+  test(`says so when the list doesn't have the test`, async () => {
+    listed = [testNumber(2)];
+    await open();
+    expect(text(`.flaky-actions`)).to.include(`Ticket and Resolve are not available`);
+    expect([...root.querySelectorAll(`.flaky-actions button`)].length).to.equal(0);
+  });
+
+  test(`starts afresh when the address changes to another test`, async () => {
+    await open();
+    await click(`dev`, `.flaky-side-branches`);
+    await click(`Resolve`);
+    expect(text(`h1`)).to.include(`Resolved`);
+
+    location.pathname = `/t2`;
+    await open();
+    expect(text(`h1`)).to.equal(`Applies a coupon`);
+    expect(text(`.flaky-columns-head h2`)).to.equal(`Failing runs, newest first`);
+    await click(`Resolve`);
+    expect(asked.filter((request) => request.startsWith(`POST`))).to.deep.equal([`POST /flaky_tests/t1/resolve`, `POST /flaky_tests/t2/resolve`]);
+  });
+
+  test(`says that the runs of a branch are not known when the service counts none`, async () => {
+    details = { ...details, total_counts: [0, 0], pass_rates: [0, 0], p95_durations: [0, 0] };
+    await open();
+    await click(`dev`, `.flaky-side-branches`);
+    expect([...root.querySelectorAll(`.flaky-numbers > div`)].map(({ textContent }) => textContent)).to.deep.equal([`Failures2none in the 30 days before`]);
+    expect(text(`aside`)).to.include(`The runs of this branch are not known.`);
+
+    runs = runsOf(`main`, `aaaaaaaaaa`, 7, `17`);
+    await click(`All branches`, `.flaky-side-branches`);
+    await click(`dev`, `.flaky-side-branches`);
+    expect(text(`.flaky-numbers`)).to.equal(`Failures0none in the 30 days before`);
+    expect(text(`aside`)).to.include(`The runs of this branch are not known.`).and.not.include(`No runs`);
+  });
+
+  test(`shows no numbers for a branch whose name the filter can't hold`, async () => {
+    runs = [...runs, ...runsOf(`user@feature`, `cccccccccc`, 2, `15`)];
+    details = { ...details, available_contexts: [`main`, `user@feature`] };
+    await open();
+    await click(`user@feature`, `.flaky-side-branches`);
+    expect(commits()).to.deep.equal([`Change cccccccccc: 2 failures, 2 shown`]);
+    expect(text(`aside`)).to.include(`The numbers of this branch are not known.`).and.not.include(`No failures`);
+    expect(root.querySelector(`.flaky-numbers`)).to.equal(null);
+    expect(asked.filter((request) => request.startsWith(`/details`))).to.deep.equal([`/details`]);
+
+    await click(`main`, `.flaky-side-branches`);
+    expect(text(`.flaky-numbers`)).to.include(`Failures7none`);
+  });
+
+  test(`shows the first failure in local time, as the runs`, async () => {
+    const zone = process.env.TZ;
+    process.env.TZ = `America/Los_Angeles`;
+    try {
+      await open();
+      expect(text(`.flaky-summary`)).to.include(`first on 19 November 2026`);
+    } finally {
+      process.env.TZ = zone;
+    }
+  });
+
   test(`keeps the numbers of the picked branch when another one answers late`, async () => {
     let answer: () => void;
-    late = new Promise((resolve) => { answer = resolve; });
+    late = { dev: new Promise((resolve) => { answer = resolve; }) };
     await open();
     await click(`dev`, `.flaky-side-branches`);
     await click(`main`, `.flaky-side-branches`);
