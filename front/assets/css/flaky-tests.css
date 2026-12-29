@@ -1,0 +1,582 @@
+.flaky-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, .16), 0 0 0 1px rgba(0, 0, 0, .08);
+}
+
+.flaky-control,
+.flaky-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .2), inset 0 -1px 1px 0 #E5E8EA;
+  color: #202B30;
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.flaky-button {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.flaky-control:hover,
+.flaky-button:hover {
+  background: #F5F8F9;
+}
+
+.flaky-list[aria-busy="true"],
+.flaky-button[aria-disabled="true"] {
+  opacity: .5;
+  cursor: default;
+}
+
+.flaky-link,
+.flaky-origin,
+.flaky-label button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flaky-link {
+  color: #00359f;
+}
+
+.flaky-link:hover,
+.flaky-origin:hover,
+.flaky-label button:hover {
+  text-decoration: underline;
+}
+
+.flaky-control:focus-visible,
+.flaky-button:focus-visible,
+.flaky-link:focus-visible,
+.flaky-origin:focus-visible,
+.flaky-status button:focus-visible,
+.flaky-option:focus-visible,
+.flaky-label button:focus-visible,
+.flaky-row a:focus-visible {
+  outline: 2px solid #00359f;
+  outline-offset: 2px;
+}
+
+.flaky-control-on {
+  background: #EEF3FF;
+  box-shadow: 0 0 0 1px #00359f;
+  font-weight: 700;
+}
+
+.flaky-control .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.flaky-value {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flaky-phone {
+  display: none;
+}
+
+.flaky-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.flaky-search {
+  position: relative;
+  flex: 1 1 200px;
+}
+
+.flaky-search .material-symbols-outlined {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  font-size: 20px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.flaky-search input {
+  width: 100%;
+  min-width: 0;
+  padding-left: 36px;
+  cursor: text;
+}
+
+.flaky-status {
+  display: flex;
+  height: 36px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .2);
+}
+
+.flaky-status button {
+  flex: 1 1 auto;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: #202B30;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.flaky-status button + button {
+  border-left: 1px solid rgba(0, 0, 0, .15);
+}
+
+.flaky-status button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.flaky-status button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.flaky-status button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+.flaky-status button:hover {
+  background: #F5F8F9;
+}
+
+.flaky-status button[aria-pressed="true"] {
+  background: #202B30;
+  color: #fff;
+  font-weight: 700;
+}
+
+.flaky-options {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.flaky-option {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #202B30;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.flaky-option:hover {
+  background: #F0F3F5;
+}
+
+.flaky-option-on {
+  background: #EEF3FF;
+}
+
+.flaky-more {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, .1);
+}
+
+.flaky-days {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.flaky-days input {
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.flaky-note {
+  overflow-wrap: anywhere;
+}
+
+.flaky-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.flaky-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.flaky-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.flaky-panel {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  width: 340px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: rgba(0, 0, 0, .25) 0 8px 30px 3px, rgba(0, 0, 0, .08) 0 0 0 1px;
+  font-size: 15px;
+  text-align: left;
+  white-space: normal;
+}
+
+.flaky-panel .form-control {
+  box-sizing: border-box;
+}
+
+.flaky-panel input.form-control {
+  height: 36px;
+}
+
+.flaky-backdrop {
+  display: none;
+}
+
+.flaky-row {
+  display: grid;
+  grid-template: "count name history when actions" / 150px minmax(0, 1fr) 200px 175px 220px;
+  gap: 24px;
+  align-items: start;
+  padding: 18px 20px;
+  border-top: 1px solid rgba(0, 0, 0, .1);
+}
+
+.flaky-row:first-child {
+  border-top: 0;
+}
+
+.flaky-row-resolved > :not(.flaky-actions) {
+  opacity: .5;
+}
+
+.flaky-count { grid-area: count; }
+.flaky-name { grid-area: name; }
+.flaky-history { grid-area: history; }
+.flaky-when { grid-area: when; }
+
+.flaky-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.flaky-damage {
+  height: 6px;
+  margin: 6px 0;
+  border-radius: 3px;
+  background: #F0F3F5;
+  overflow: hidden;
+}
+
+.flaky-damage div {
+  height: 100%;
+  border-radius: 3px;
+  background: #e53935;
+}
+
+.flaky-row a {
+  color: #00359f;
+  text-decoration: none;
+}
+
+.flaky-row a:hover {
+  text-decoration: underline;
+}
+
+.flaky-name > a {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.flaky-origin {
+  overflow-wrap: anywhere;
+}
+
+.flaky-origin + .flaky-origin::before {
+  content: "·";
+  display: inline-block;
+  margin: 0 6px;
+}
+
+.flaky-labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.flaky-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.flaky-label .material-symbols-outlined {
+  display: block;
+  font-size: 14px;
+}
+
+.flaky-spark svg {
+  display: block;
+  width: 100%;
+  height: 36px;
+  border-bottom: 1px solid #B5BCC0;
+}
+
+.flaky-spark-days {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  color: #677278;
+  font-size: 13px;
+}
+
+.flaky-trend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 52px;
+  padding: 0 20px;
+}
+
+.flaky-trend-item {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.flaky-trend .flaky-link:hover {
+  text-decoration: none;
+}
+
+.flaky-trend .flaky-spark {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.flaky-trend .flaky-spark svg {
+  height: 28px;
+}
+
+.flaky-trend .flaky-spark-days {
+  display: none;
+}
+
+.flaky-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 32px;
+  padding: 16px 20px;
+  border-top: 1px solid rgba(0, 0, 0, .1);
+}
+
+.flaky-charts > p {
+  grid-column: 1 / -1;
+}
+
+.flaky-chart {
+  min-height: 200px;
+}
+
+.flaky-state {
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.flaky-skeleton {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 210px;
+  gap: 24px;
+  padding: 20px;
+  border-top: 1px solid rgba(0, 0, 0, .08);
+}
+
+.flaky-skeleton span {
+  height: 32px;
+  border-radius: 4px;
+  background: #E9EDEF;
+}
+
+@media (max-width: 1150px) {
+  .flaky-row {
+    grid-template: "count name actions" "count when history" / 130px minmax(0, 1fr) 230px;
+    gap: 12px 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .flaky-wide,
+  .flaky-filters {
+    display: none;
+  }
+
+  .flaky-phone {
+    display: block;
+  }
+
+  .flaky-sheet {
+    position: fixed;
+    z-index: 1002;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 14px;
+    max-height: 90vh;
+    padding: 16px;
+    border-radius: 14px 14px 0 0;
+    background: #fff;
+    overflow-y: auto;
+  }
+
+  .flaky-sheet .flaky-control,
+  .flaky-sheet .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .flaky-sheet .flaky-value {
+    flex: 1 1 auto;
+    max-width: none;
+    text-align: left;
+  }
+
+  .flaky-status,
+  .flaky-option {
+    min-height: 44px;
+  }
+
+  .flaky-control,
+  .flaky-button {
+    height: 44px;
+  }
+
+  .flaky-row {
+    grid-template: "count history" "name name" "when when" "actions actions" / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 16px;
+    padding: 16px;
+  }
+
+  .flaky-name > a {
+    -webkit-line-clamp: 3;
+  }
+
+  .flaky-origin,
+  .flaky-link,
+  .flaky-label {
+    min-height: 36px;
+  }
+
+  .flaky-label {
+    padding: 0 12px;
+    border-radius: 18px;
+  }
+
+  .flaky-label button {
+    min-width: 24px;
+    min-height: 36px;
+  }
+
+  .flaky-when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+
+  .flaky-actions > * {
+    flex: 1 1 0;
+  }
+
+  .flaky-actions .flaky-button {
+    width: 100%;
+  }
+
+  .flaky-spark-days {
+    display: none;
+  }
+
+  .flaky-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flaky-skeleton {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+
+  .flaky-skeleton span:last-child {
+    display: none;
+  }
+
+  .flaky-panel {
+    position: fixed;
+    z-index: 1002;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 85vh;
+    padding: 16px;
+    border-radius: 14px 14px 0 0;
+    overflow-y: auto;
+  }
+
+  .flaky-backdrop {
+    display: block;
+    position: fixed;
+    z-index: 1001;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(0, 0, 0, .45);
+  }
+}

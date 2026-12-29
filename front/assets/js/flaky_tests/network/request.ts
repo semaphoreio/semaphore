@@ -4,74 +4,46 @@ import { v4 as uuid } from 'uuid';
 import { RequestStatus } from "../types";
 
 
-export class FetchResponse<T> {
-  body: T;
-  headers: Headers;
+export interface FetchResponse<T> {
+  body?: T[];
+  headers?: Headers;
   status: RequestStatus;
 }
+
+export const FilteredURL = (path: string, query: string): URL => {
+  const url = new URL(path, location.origin);
+  if (query) url.searchParams.set(`query`, encodeURIComponent(query.replace(/\*/g, `%`)));
+  return url;
+};
 
 export async function FetchData<T>(url: URL): Promise<FetchResponse<T>> {
-  const res = await fetch(url, { credentials: `same-origin` });
-  return readResponse<T>(res);
-}
-
-export class RemoveResponse {
-  headers: Headers;
-  status: RequestStatus;
-}
-
-export async function RemoveData(url: URL): Promise<RemoveResponse> {
-  const res = await fetch(url, {
-    method: `DELETE`,
-    credentials: `same-origin`,
-    headers:  Headers()
-  });
-  let status = RequestStatus.Success;
-  const response = new RemoveResponse();
   try {
-    response.headers = res.headers;
-  } catch {
-    status = RequestStatus.Error;
+    const res = await fetch(url, { credentials: `same-origin` });
+    const body = await res.json() as T[];
+    if (res.ok && Array.isArray(body)) {
+      return { body, headers: res.headers, status: RequestStatus.Success };
+    }
+  } catch (e) {
+    // eslint-disable-next-line no-console
+    console.error(e);
   }
 
-  response.status = status;
-  return response;
+  return { status: RequestStatus.Error };
 }
 
-export async function PostData<T>(url: URL, body: any): Promise<FetchResponse<T>> {
-  const res = await fetch(url, {
-    method: `POST`,
+export async function SendData(method: string, url: string, body?: unknown): Promise<Response> {
+  const res = await fetch(new URL(url, location.origin), {
+    method,
     credentials: `same-origin`,
-    body: JSON.stringify(body),
-    headers: Headers( `application/json`)
+    headers: Headers(`application/json`),
+    body: body && JSON.stringify(body)
   });
-  return readResponse<T>(res);
-}
-
-export async function PutData<T>(url: URL, body: any): Promise<FetchResponse<T>> {
-  const res = await fetch(url, {
-    method: `PUT`,
-    credentials: `same-origin`,
-    body: JSON.stringify(body),
-    headers: Headers(`application/json`)
-  });
-  return readResponse<T>(res);
-}
-
-async function readResponse<T>(res: Response): Promise<FetchResponse<T>> {
-  let status = RequestStatus.Success;
-  const response = new FetchResponse<T>();
-  try {
-    response.body = await res.json() as T;
-    response.headers = res.headers;
-  } catch {
-    status = RequestStatus.Error;
+  if (!res.ok) {
+    throw new Error(`${method} ${url} answered ${res.status}`);
   }
 
-  response.status = status;
-  return response;
+  return res;
 }
-
 
 export const Headers = (contentType = `application/x-www-form-urlencoded`) => {
   return {
