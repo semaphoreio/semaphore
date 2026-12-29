@@ -56,6 +56,7 @@ export const HistoryChart = ({ history, cummulative, color, tooltipTitle, tickTi
           type: `timeseries`,
           tick: {
             format: `%b-%d`,
+            culling: { max: Math.min(10, Math.max(2, Math.floor(ref.current.clientWidth / 60))) },
           }
         },
         y: {

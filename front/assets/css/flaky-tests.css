@@ -372,6 +372,10 @@
   white-space: nowrap;
 }
 
+.flaky-trend .flaky-link:hover {
+  text-decoration: none;
+}
+
 .flaky-trend .flaky-spark {
   flex: 1 1 auto;
   min-width: 0;
