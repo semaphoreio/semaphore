@@ -68,6 +68,26 @@ defmodule Router.Promotions.ListTest do
     assert ctx.ppl_id |> expected_headers("Foo promotion") |> headers_contain(headers)
   end
 
+  test "GET /promotions/ - pipeline without promotions returns an empty page", ctx do
+    # Gofer rejects an empty switch_id
+    GrpcMock.stub(GoferMock, :list_trigger_events, fn %{switch_id: ""}, _ ->
+      InternalApi.Gofer.ListTriggerEventsResponse.new(
+        response_status:
+          InternalApi.Gofer.ResponseStatus.new(
+            code: InternalApi.Gofer.ResponseStatus.ResponseCode.value(:BAD_PARAM)
+          )
+      )
+    end)
+
+    hook = %{id: UUID.uuid4(), project_id: ctx.project.id, branch_id: UUID.uuid4()}
+    workflow = Support.Stubs.Workflow.create(hook, ctx.user.id, organization_id: ctx.org.id)
+    pipeline = Support.Stubs.Pipeline.create_initial(workflow, name: "No promotions")
+
+    assert {200, headers, []} = list_promotions(pipeline.id)
+
+    assert pipeline.id |> expected_headers("", "0") |> headers_contain(headers)
+  end
+
   defp list_promotions(ppl_id, target_name \\ "", decode \\ true) do
     params = %{pipeline_id: ppl_id, name: target_name}
     {:ok, response} = get_promotions_request(params, headers())
@@ -109,12 +129,12 @@ defmodule Router.Promotions.ListTest do
     end)
   end
 
-  defp expected_headers(ppl_id, name \\ "") do
+  defp expected_headers(ppl_id, name \\ "", total \\ "3") do
     [
       {"link", "#{link(ppl_id, name)}; rel=\"first\", #{link(ppl_id, name)}; rel=\"last\""},
       {"page-number", "1"},
       {"per-page", "10"},
-      {"total", "3"},
+      {"total", total},
       {"total-pages", "1"}
     ]
   end
