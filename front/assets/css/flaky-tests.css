@@ -34,7 +34,8 @@
   background: #F5F8F9;
 }
 
-.flaky-button[disabled] {
+.flaky-list[aria-busy="true"],
+.flaky-button[aria-disabled="true"] {
   opacity: .5;
   cursor: default;
 }

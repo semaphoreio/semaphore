@@ -15,7 +15,7 @@ export const FlakyTestsPage = () => {
       <h2 className="f3 mb3">Which tests to fix first</h2>
       <components.FilterBar query={query} onQuery={setQuery} labels={labels}/>
       <components.TopFlakyCharts query={query}/>
-      <components.FlakyTestList key={`${sort.name} ${query}`} query={query} sort={sort} onSort={setSort} onQuery={setQuery}
+      <components.FlakyTestList key={query} query={query} sort={sort} onSort={setSort} onQuery={setQuery}
         onFilter={(key, value) => setQuery(withValue(query, key, value))}
         onLabels={(seen) => setLabels((known) => [...new Set([...known, ...seen.filter(Boolean)])].sort())}/>
     </div>

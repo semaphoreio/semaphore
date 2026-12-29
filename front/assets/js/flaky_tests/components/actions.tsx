@@ -18,6 +18,7 @@ export const Resolve = ({ item, resolved, setResolved }: { item: FlakyTestItem, 
   const [saving, setSaving] = useState(false);
 
   const onClick = () => {
+    if (saving) return;
     setSaving(true);
     SendData(`POST`, `${config.baseURL}/${item.testId}/${resolved ? `undo_resolve` : `resolve`}`)
       .then(() => setResolved(!resolved))
@@ -26,7 +27,7 @@ export const Resolve = ({ item, resolved, setResolved }: { item: FlakyTestItem, 
   };
 
   return (
-    <button type="button" className="flaky-button" disabled={saving} onClick={onClick}
+    <button type="button" className="flaky-button" aria-disabled={saving} onClick={onClick}
       title={resolved ? `Show this test among the open ones again` : `Move this test to the resolved ones. You can undo it.`}>
       <toolbox.MaterializeIcon name={resolved ? `undo` : `done_all`} aria-hidden="true"/>
       {resolved ? `Undo` : `Resolve`}

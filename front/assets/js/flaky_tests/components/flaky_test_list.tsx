@@ -30,7 +30,7 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
   const [tests, setTests] = useState<FlakyTestItem[]>([]);
   const [loaded, setLoaded] = useState({ position: 0, total: 0 });
   const [left, setLeft] = useState(0);
-  const [request, setRequest] = useState({ page: 1 });
+  const [request, setRequest] = useState({ page: 1, again: false });
   const [status, setStatus] = useState(Status.Loading);
 
   useEffect(() => {
@@ -47,7 +47,7 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
       if (status !== RequestStatus.Success) return setStatus(Status.Error);
 
       const items = body.map(FlakyTestItem.fromJSON);
-      setTests((shown) => [...shown, ...items.filter((test) => !shown.some(({ testId }) => testId === test.testId))]);
+      setTests((shown) => request.again ? items : [...shown, ...items.filter((test) => !shown.some(({ testId }) => testId === test.testId))]);
       setLoaded({ position: request.page * 20 + left, total: (parseInt(headers.get(`X-TOTAL-RESULTS`)) || 0) + left });
       setStatus(Status.Loaded);
       onLabels(items.flatMap((test: FlakyTestItem) => test.labels));
@@ -82,20 +82,23 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
           <span className="gray flaky-wide"> · {sort.hint}</span>
         </div>
         <select className="flaky-control" aria-label="Order of the tests" value={sort.name}
-          onInput={(e) => onSort(Sorts.find(({ name }) => name === e.currentTarget.value))}>
+          onInput={(e) => {
+            onSort(Sorts.find(({ name }) => name === e.currentTarget.value));
+            setRequest({ page: 1, again: true });
+          }}>
           {Sorts.map(({ name }) => <option key={name} value={name}>{name}</option>)}
         </select>
       </div>
 
-      <ul className="flaky-card list pa0 ma0">
+      <ul className="flaky-card flaky-list list pa0 ma0" aria-busy={request.again && status === Status.Loading}>
         {tests.map((item) => <FlakyTestRow key={item.testId} item={item} worst={worst} onFilter={onFilter} onResolved={onResolved}/>)}
       </ul>
 
       {(position < total || status === Status.Error) &&
         <div className="tc pt3">
-          {status === Status.Error && <p className="red mb2" role="alert">The next tests didn&apos;t load.</p>}
-          <button type="button" className="btn btn-secondary" disabled={status === Status.Loading}
-            onClick={() => setRequest({ page: nextPage })}>
+          {status === Status.Error && <p className="red mb2" role="alert">The tests didn&apos;t load.</p>}
+          <button type="button" className="btn btn-secondary" aria-disabled={status === Status.Loading}
+            onClick={() => { if (status !== Status.Loading) setRequest(status === Status.Error && request.again ? { ...request } : { page: nextPage, again: false }); }}>
             {status === Status.Loading ? `Loading…` : status === Status.Error ? `Try again` : `Show ${Math.min(nextPage * 20, total) - position} more`}
           </button>
         </div>}
