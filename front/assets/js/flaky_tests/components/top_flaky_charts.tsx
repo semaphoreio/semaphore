@@ -12,7 +12,7 @@ export const TopFlakyCharts = () => {
   const { state } = useContext(stores.FlakyTest.Context);
 
   const [flakyCumulative, setFlakyCumulative] = useState(false);
-  const [disruptionCumulative, setDisruptionCumulative] = useState(true);
+  const [disruptionCumulative, setDisruptionCumulative] = useState(false);
 
   return (
     <div className="flex items-center justify-between flex-wrap" id="flaky-metrics">
