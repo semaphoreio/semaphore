@@ -4,31 +4,26 @@ import { v4 as uuid } from 'uuid';
 import { RequestStatus } from "../types";
 
 
-export class FetchResponse<T> {
-  body: T;
-  headers: Headers;
+export interface FetchResponse<T> {
+  body?: T[];
+  headers?: Headers;
   status: RequestStatus;
 }
 
 export async function FetchData<T>(url: URL): Promise<FetchResponse<T>> {
-  const res = await fetch(url, { credentials: `same-origin` });
-  return readResponse<T>(res);
-}
-
-async function readResponse<T>(res: Response): Promise<FetchResponse<T>> {
-  let status = RequestStatus.Success;
-  const response = new FetchResponse<T>();
   try {
-    response.body = await res.json() as T;
-    response.headers = res.headers;
-  } catch {
-    status = RequestStatus.Error;
+    const res = await fetch(url, { credentials: `same-origin` });
+    const body = await res.json() as T[];
+    if (res.ok && Array.isArray(body)) {
+      return { body, headers: res.headers, status: RequestStatus.Success };
+    }
+  } catch (e) {
+    // eslint-disable-next-line no-console
+    console.error(e);
   }
 
-  response.status = status;
-  return response;
+  return { status: RequestStatus.Error };
 }
-
 
 export const Headers = (contentType = `application/x-www-form-urlencoded`) => {
   return {

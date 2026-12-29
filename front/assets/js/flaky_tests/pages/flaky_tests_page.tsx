@@ -118,15 +118,11 @@ export const FlakyTestsPage = () => {
       const url = buildFlakyTestsURL();
       url.searchParams.set(`page`, state.page.toString());
 
-      const flakyRes = await FetchData<FlakyTestItem[]>(url);
+      const flakyRes = await FetchData<FlakyTestItem>(url);
 
       if (flakyRes.status == RequestStatus.Success) {
         setTotalResults(flakyRes.headers.get(`X-TOTAL-RESULTS`));
         setTotalPages(flakyRes.headers.get(`X-TOTAL-PAGES`));
-
-        if (flakyRes.body == null) {
-          return dispatch({ type: `SET_STATUS`, status: Status.Error });
-        }
 
         const tests = flakyRes.body.map(f => FlakyTestItem.fromJSON(f));
 
@@ -150,7 +146,7 @@ export const FlakyTestsPage = () => {
     const fetchFlakyTests = async () => {
       const url = buildFlakyTestsURL();
       url.searchParams.set(`page`, state.page.toString());
-      const flakyRes = await FetchData<FlakyTestItem[]>(url);
+      const flakyRes = await FetchData<FlakyTestItem>(url);
 
       if (flakyRes.status == RequestStatus.Success) {
         const flakyTests = flakyRes.body.map(f => FlakyTestItem.fromJSON(f));
@@ -186,8 +182,8 @@ export const FlakyTestsPage = () => {
       setFiltersFor(disruptionHistoryURL);
       setFiltersFor(flakyHistoryURL);
 
-      const fetchDisruptionHistory = FetchData<HistoryItem[]>(disruptionHistoryURL);
-      const fetchFlakyHistory = FetchData<HistoryItem[]>(flakyHistoryURL);
+      const fetchDisruptionHistory = FetchData<HistoryItem>(disruptionHistoryURL);
+      const fetchFlakyHistory = FetchData<HistoryItem>(flakyHistoryURL);
 
       const [ flakyHistoryRes, disruptionHistoryRes] = await Promise.all([ fetchFlakyHistory, fetchDisruptionHistory]);
 
