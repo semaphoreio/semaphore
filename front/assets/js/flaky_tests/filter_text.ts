@@ -34,7 +34,7 @@ export const valueOf = (text: string, key: string): string | undefined =>
 export const withValue = (text: string, key: string, ...values: string[]): string => {
   const others = text.replace(tokenPattern, (token, tokenKey) => tokenKey === key ? `` : token).trim();
   const added = values.filter(Boolean).map((value) => {
-    const plain = /^(test\.|git\.branch)/.test(key) ? value.replace(/[":@\\\r\n]+/g, `*`) : value.replace(/"/g, ``);
+    const plain = /^(test\.|git\.branch)/.test(key) ? value.replace(/[":@\\\t\r\n]+/g, `*`) : value.replace(/"/g, ``);
     return `@${key}:${/^[\w.<>=!-]+$/.test(plain) ? plain : `"${plain}"`}`;
   });
   return [...added, others].join(` `).trim();

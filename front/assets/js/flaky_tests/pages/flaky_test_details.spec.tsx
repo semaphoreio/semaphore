@@ -187,7 +187,7 @@ describe(`FlakyTestDetails`, () => {
   test(`says so when the list doesn't have the test`, async () => {
     listed = [testNumber(2)];
     await open();
-    expect(text(`.flaky-actions`)).to.include(`Ticket and Resolve are not available`);
+    expect(text(`.flaky-summary`)).to.include(`Ticket and Resolve are not available`);
     expect([...root.querySelectorAll(`.flaky-actions button`)].length).to.equal(0);
   });
 

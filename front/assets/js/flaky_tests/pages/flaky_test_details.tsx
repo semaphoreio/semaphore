@@ -84,7 +84,6 @@ const Details = ({ testId }: { testId: string, }) => {
           {item && <components.Ticket item={item}/>}
           {item && <components.Resolve item={item} resolved={isResolved} setResolved={setResolved}/>}
           {!item && listed.status === Status.Error && <button type="button" className="flaky-button" onClick={listed.retry}>Ticket and Resolve didn&apos;t load. Try again</button>}
-          {!item && listed.status === Status.Loaded && <span className="self-center f5 gray">Ticket and Resolve are not available: the list of flaky tests doesn&apos;t have this test.</span>}
         </div>
 
         {(test || latest) &&
@@ -93,7 +92,8 @@ const Details = ({ testId }: { testId: string, }) => {
               ? <><b>{toolbox.Pluralize(test.disruptionCount[0], `failure`, `failures`, toolbox.Formatter.decimalThousands)}</b> in the last 30 days. </>
               : <><b>No failure in the last 30 days.</b> </>)}
             {latest && <>Last <b title={util.Formatter.dateTime(latest.timestamp)}>{util.Formatter.dateDiff(latest.timestamp, new Date())}</b> on {latest.context}{item && `, first on ${moment(item.firstDisruptionAt).format(`D MMMM YYYY`)}`}. </>}
-            {test?.hashes.length > 0 && `In all, it failed on ${toolbox.Pluralize(test.hashes.length, `commit`, `commits`)} across ${toolbox.Pluralize(test.contexts.length, `branch`, `branches`)}.`}
+            {test?.hashes.length > 0 && `In all, it failed on ${toolbox.Pluralize(test.hashes.length, `commit`, `commits`)} across ${toolbox.Pluralize(test.contexts.length, `branch`, `branches`)}. `}
+            {!item && listed.status === Status.Loaded && `Ticket and Resolve are not available: the list of flaky tests doesn't have this test.`}
           </p>}
       </div>
 

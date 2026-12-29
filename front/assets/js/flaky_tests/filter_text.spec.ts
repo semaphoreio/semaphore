@@ -38,7 +38,7 @@ describe(`Filter text`, () => {
     { value: `Orders::Checkout`, result: `@test.group:"Orders*Checkout"` },
     { value: `App\\Cart\\Total`, result: `@test.group:"App*Cart*Total"` },
     { value: `says "hi" to a@b.c`, result: `@test.group:"says *hi* to a*b.c"` },
-    { value: `first line\r\nsecond line`, result: `@test.group:"first line*second line"` },
+    { value: `first line\r\n\tsecond line`, result: `@test.group:"first line*second line"` },
   ].forEach(({ value, result }) => {
     test(`puts a wildcard where the filter can't hold a character: ${JSON.stringify(value)}`, () => {
       expect(withValue(``, `test.group`, value)).to.equal(result);
