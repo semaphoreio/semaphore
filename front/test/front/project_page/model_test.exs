@@ -8,6 +8,7 @@ defmodule Front.ProjectPage.ModelTest do
 
   describe "load_from_api" do
     setup do
+      Support.Stubs.init()
       Support.FakeServices.stub_responses()
     end
 
