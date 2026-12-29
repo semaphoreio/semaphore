@@ -2885,6 +2885,134 @@ defmodule Projecthub.Api.GrpcServerTest do
     end
   end
 
+  describe "generic git feature check" do
+    @git_url "ssh://git@git.example.com/acme/repo.git"
+
+    test ".create is rejected when the git feature is disabled" do
+      set_git_feature(:HIDDEN)
+
+      response = GrpcServer.create(integration_create_request(Ecto.UUID.generate(), @git_url, :GIT), nil)
+
+      assert_git_not_enabled(response)
+    end
+
+    test ".create is rejected when the organization has no git feature" do
+      set_git_feature(nil)
+
+      response = GrpcServer.create(integration_create_request(Ecto.UUID.generate(), @git_url, :GIT), nil)
+
+      assert_git_not_enabled(response)
+    end
+
+    test ".create is rejected when the features can't be fetched" do
+      FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
+        raise GRPC.RPCError, status: :unavailable, message: "unavailable"
+      end)
+
+      response = GrpcServer.create(integration_create_request(Ecto.UUID.generate(), @git_url, :GIT), nil)
+
+      assert_git_not_enabled(response)
+    end
+
+    test ".create succeeds when the git feature is enabled" do
+      set_git_feature(:ENABLED)
+
+      response = GrpcServer.create(integration_create_request(Ecto.UUID.generate(), @git_url, :GIT), nil)
+
+      assert response.metadata.status.code == InternalApi.Projecthub.ResponseMeta.Code.value(:OK)
+      assert Repo.aggregate(Project, :count, :id) == 1
+    end
+
+    test ".create of other integration types doesn't need the git feature" do
+      set_git_feature(:HIDDEN)
+
+      response =
+        GrpcServer.create(
+          integration_create_request(Ecto.UUID.generate(), "https://github.com/acme/repo", :GITHUB_APP),
+          nil
+        )
+
+      assert response.metadata.status.code == InternalApi.Projecthub.ResponseMeta.Code.value(:OK)
+    end
+
+    test ".fork_and_create is rejected before forking when the git feature is disabled" do
+      set_git_feature(:HIDDEN)
+
+      with_mock Projecthub.RepositoryHubClient, [:passthrough], fork: fn _ -> {:ok, forked_repo_response()} end do
+        response = GrpcServer.fork_and_create(fork_request(Ecto.UUID.generate(), @git_url, :GIT), nil)
+
+        assert_git_not_enabled(response)
+        refute called(Projecthub.RepositoryHubClient.fork(:_))
+      end
+    end
+
+    test ".update can't turn a GitHub project into a generic git project" do
+      {:ok, project} = Support.Factories.Project.create_with_repo()
+      refute project.repository.integration_type == :GIT
+      test_pid = self()
+
+      update = fn params ->
+        send(test_pid, {:repository_update, params})
+        {:error, %{message: "stop here"}}
+      end
+
+      request =
+        InternalApi.Projecthub.UpdateRequest.new(
+          metadata:
+            InternalApi.Projecthub.RequestMeta.new(
+              org_id: project.organization_id,
+              user_id: "12345678-1234-5678-1234-567812345678"
+            ),
+          omit_schedulers_and_tasks: true,
+          project:
+            InternalApi.Projecthub.Project.new(
+              metadata: InternalApi.Projecthub.Project.Metadata.new(id: project.id, name: project.name),
+              spec:
+                InternalApi.Projecthub.Project.Spec.new(
+                  repository: InternalApi.Projecthub.Project.Spec.Repository.new(url: @git_url, integration_type: :GIT)
+                )
+            )
+        )
+
+      with_mock Projecthub.RepositoryHubClient, [:passthrough], update: update do
+        GrpcServer.update(request, nil)
+      end
+
+      assert_received {:repository_update, params}
+      assert params.integration_type == project.repository.integration_type
+    end
+
+    defp assert_git_not_enabled(response) do
+      assert response.metadata.status.code ==
+               InternalApi.Projecthub.ResponseMeta.Code.value(:FAILED_PRECONDITION)
+
+      assert response.metadata.status.message == "Generic Git projects are not enabled for this organization."
+      assert Repo.aggregate(Project, :count, :id) == 0
+    end
+
+    defp set_git_feature(state) do
+      FunRegistry.set!(Support.FakeServices.FeatureService, :list_organization_features, fn _req, _ ->
+        enabled = InternalApi.Feature.Availability.new(state: :ENABLED, quantity: 10)
+
+        git =
+          if state do
+            [
+              [
+                feature: %{type: "git"},
+                availability: InternalApi.Feature.Availability.new(state: state, quantity: 1)
+              ]
+            ]
+          else
+            []
+          end
+
+        InternalApi.Feature.ListOrganizationFeaturesResponse.new(
+          organization_features: [[feature: %{type: "max_projects_in_org"}, availability: enabled] | git]
+        )
+      end)
+    end
+  end
+
   describe ".update" do
     test "returns FAILED_PRECONDITION when the stored task settings cannot be read" do
       {:ok, channel} =
