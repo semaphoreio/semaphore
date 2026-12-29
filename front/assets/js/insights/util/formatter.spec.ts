@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { describe, test } from "mocha";
+import { afterEach, beforeEach, describe, test } from "mocha";
 
 import { Formatter } from "./formatter";
 
@@ -82,34 +82,65 @@ describe(`Formatter.duration`, () => {
     expected: string;
   }
 
-  test(`should work with test report json`, () => {
-    const minute = 1 * 60;
-    const hour = minute * 60;
-    const day = hour * 24;
+  const minute = 60;
+  const hour = minute * 60;
+  const day = hour * 24;
 
-    const specs = [
-      { seconds: 0, expected: `N/A` },
-      { seconds: 1, expected: `1s` },
-      { seconds: 15, expected: `15s` },
-      { seconds: 30, expected: `30s` },
-      { seconds: 90, expected: `1m 30s` },
-      { seconds: 119, expected: `1m 59s` },
-      { seconds: 59 * minute + 59, expected: `59m 59s` },
-      { seconds: 60 * minute, expected: `1h 0m 0s` },
-      { seconds: 60 * minute + 1, expected: `1h 0m 1s` },
-      { seconds: 12 * hour, expected: `12h 0m 0s` },
-      { seconds: 13 * hour, expected: `13h 0m 0s` },
-      { seconds: 23 * hour + 59 * minute + 59, expected: `23h 59m 59s` },
-      { seconds: 24 * hour, expected: `1d 0h 0m 0s` },
-      { seconds: 1 * day + 1 , expected: `1d 0h 0m 1s` },
-      { seconds: 1 * day + 2 * hour + 3 * minute + 4 , expected: `1d 2h 3m 4s` },
-    ] as durationSpec[];
+  const specs = [
+    { seconds: 0, expected: `N/A` },
+    { seconds: 0.5, expected: `0s` },
+    { seconds: 1, expected: `1s` },
+    { seconds: 15, expected: `15s` },
+    { seconds: 30, expected: `30s` },
+    { seconds: 59.9, expected: `59s` },
+    { seconds: 1 * minute, expected: `1m 0s` },
+    { seconds: 90, expected: `1m 30s` },
+    { seconds: 90.7, expected: `1m 30s` },
+    { seconds: 119, expected: `1m 59s` },
+    { seconds: 10 * minute, expected: `10m 0s` },
+    { seconds: 59 * minute + 59, expected: `59m 59s` },
+    { seconds: 60 * minute, expected: `1h 0m 0s` },
+    { seconds: 60 * minute + 1, expected: `1h 0m 1s` },
+    { seconds: 12 * hour, expected: `12h 0m 0s` },
+    { seconds: 13 * hour, expected: `13h 0m 0s` },
+    { seconds: 23 * hour + 59 * minute + 59, expected: `23h 59m 59s` },
+    { seconds: 24 * hour, expected: `1d 0h 0m 0s` },
+    { seconds: 1 * day + 1, expected: `1d 0h 0m 1s` },
+    { seconds: 1 * day + 2 * hour + 3 * minute + 4, expected: `1d 2h 3m 4s` },
+    { seconds: 1 * day + 2 * hour + 3 * minute + 4.9, expected: `1d 2h 3m 4s` },
+    { seconds: 45 * day + 23 * hour + 59 * minute + 59, expected: `45d 23h 59m 59s` },
+  ] as durationSpec[];
 
-    specs.forEach((spec) => {
-      expect(
-        Formatter.duration(spec.seconds),
-        `${spec.seconds} seconds should format to ${spec.expected}`
-      ).to.eq(spec.expected);
+  [
+    { timeZone: `UTC`, offset: 0 },
+    { timeZone: `America/New_York`, offset: 300 },
+    { timeZone: `Asia/Kolkata`, offset: -330 },
+  ].forEach(({ timeZone, offset }) => {
+    describe(`in ${timeZone}`, () => {
+      let originalTimeZone: string | undefined;
+
+      beforeEach(() => {
+        originalTimeZone = process.env.TZ;
+        process.env.TZ = timeZone;
+      });
+
+      afterEach(() => {
+        if (originalTimeZone === undefined) {
+          delete process.env.TZ;
+        } else {
+          process.env.TZ = originalTimeZone;
+        }
+      });
+
+      test(`runs in that time zone`, () => {
+        expect(new Date(`2026-01-01T00:00:00Z`).getTimezoneOffset()).to.eq(offset);
+      });
+
+      specs.forEach(({ seconds, expected }) => {
+        test(`formats ${seconds} seconds as ${expected}`, () => {
+          expect(Formatter.duration(seconds)).to.eq(expected);
+        });
+      });
     });
   });
 });
