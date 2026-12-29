@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"runtime/debug"
+	"strings"
 	"time"
 
 	gorm "github.com/jinzhu/gorm"
@@ -41,8 +42,11 @@ func Check(db *gorm.DB) {
 	for _, f := range files {
 		found := false
 
+		// A quarantine marker has to stay for as long as its repository exists.
+		repoID := strings.TrimSuffix(f.Name(), ".quarantine")
+
 		for _, r := range repos {
-			if r.ID.String() == f.Name() {
+			if r.ID.String() == repoID {
 				found = true
 				break
 			}
