@@ -1,5 +1,5 @@
 import { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
 interface Props {
   title: string;
@@ -20,9 +20,11 @@ export const Dropdown = ({ title, button, buttonClass, alignRight, children }: P
     anchor.current.focus();
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
 
+    const { left, right } = panel.current.getBoundingClientRect();
+    panel.current.style.transform = `translateX(${Math.max(-left, Math.min(0, document.documentElement.clientWidth - right))}px)`;
     panel.current.querySelector<HTMLElement>(`input, select, textarea, a, button`)?.focus();
     const closeOutside = (e: Event) => {
       if (!root.current.contains(e.target as Node)) setOpen(false);
