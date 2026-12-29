@@ -15,9 +15,9 @@ const testNumber = (id: number) => ({
 describe(`FlakyTestList`, () => {
   const originalFetch = globalThis.fetch;
   const root = document.createElement(`div`);
-  let asked: URL[], queries: string[], broken: boolean;
+  let asked: URL[], queries: string[], labels: string[], broken: boolean;
 
-  beforeEach(() => { asked = []; queries = []; broken = false; });
+  beforeEach(() => { asked = []; queries = []; labels = []; broken = false; });
   afterEach(() => { render(null, root); globalThis.fetch = originalFetch; });
 
   const open = async (total: number, query = DefaultText) => {
@@ -27,7 +27,7 @@ describe(`FlakyTestList`, () => {
       const tests = Array.from({ length: total }, (_, id) => testNumber(id)).slice(page * 20 - 20, page * 20);
       return Promise.resolve(new Response(JSON.stringify(broken ? { message: `unavailable` } : tests), { headers: { "X-TOTAL-RESULTS": `${total}`, "X-TOTAL-PAGES": `${Math.ceil(total / 20)}` } }));
     };
-    await act(() => render(<FlakyTestList query={query} sort={Sorts[0]} onSort={() => undefined} onQuery={(text) => queries.push(text)} onFilter={() => undefined}/>, root));
+    await act(() => render(<FlakyTestList query={query} sort={Sorts[0]} onSort={() => undefined} onQuery={(text) => queries.push(text)} onFilter={() => undefined} onLabels={(names) => labels.push(...names)}/>, root));
     await settle();
   };
   const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 5)));
@@ -50,6 +50,7 @@ describe(`FlakyTestList`, () => {
     await open(20);
     expect(rows()).to.equal(20);
     expect(button(`Show`)).to.equal(undefined);
+    expect([...new Set(labels)]).to.deep.equal([`slow`]);
   });
 
   test(`says that the list did not load and tries again`, async () => {

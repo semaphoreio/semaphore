@@ -25,12 +25,26 @@ describe(`Filter text`, () => {
     { name: `takes a value out`, text: `@git.branch:main @date.from:now-7d`, key: `git.branch`, value: undefined, result: `@date.from:now-7d` },
     { name: `keeps the rest as it was typed`, text: `loose @test.name:"two  spaces" @x:y @git.branch:main`, key: `git.branch`, value: `dev`, result: `@git.branch:dev loose @test.name:"two  spaces" @x:y` },
     { name: `leaves an open quote at the end`, text: `@test.name:"not closed`, key: `is.resolved`, value: `false`, result: `@is.resolved:false @test.name:"not closed` },
-    { name: `drops quotes from a value`, text: ``, key: `test.name`, value: `says "hi" twice`, result: `@test.name:"says hi twice"` },
+    { name: `drops quotes from a label`, text: ``, key: `label`, value: `the "slow" ones`, result: `@label:"the slow ones"` },
   ].forEach(({ name, text, key, value, result }) => {
     test(name, () => {
       expect(withValue(text, key, value)).to.equal(result);
       expect(valueOf(result, key)).to.equal(value?.replace(/"/g, ``));
     });
+  });
+
+  [
+    { value: `Orders::Checkout`, result: `@test.group:"Orders*Checkout"` },
+    { value: `App\\Cart\\Total`, result: `@test.group:"App*Cart*Total"` },
+    { value: `says "hi" to a@b.c`, result: `@test.group:"says *hi* to a*b.c"` },
+  ].forEach(({ value, result }) => {
+    test(`puts a wildcard where the filter can't hold a character: ${value}`, () => {
+      expect(withValue(``, `test.group`, value)).to.equal(result);
+    });
+  });
+
+  test(`sets several values of a key`, () => {
+    expect(withValue(`@label:a @date.from:now-7d`, `label`, `b`, `c d`)).to.equal(`@label:b @label:"c d" @date.from:now-7d`);
   });
 
   test(`tells which part the list ignores`, () => {

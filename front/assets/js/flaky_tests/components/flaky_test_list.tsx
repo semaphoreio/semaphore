@@ -22,9 +22,10 @@ interface Props {
   onSort: (sort: typeof Sorts[number]) => void;
   onQuery: (query: string) => void;
   onFilter: (key: string, value: string) => void;
+  onLabels: (labels: string[]) => void;
 }
 
-export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter }: Props) => {
+export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels }: Props) => {
   const config = useContext(stores.Config.Context);
   const [tests, setTests] = useState<FlakyTestItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -51,6 +52,7 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter }: Props)
       setTotal(parseInt(headers.get(`X-TOTAL-RESULTS`)) || 0);
       setTotalPages(parseInt(headers.get(`X-TOTAL-PAGES`)) || 0);
       setStatus(Status.Loaded);
+      onLabels(loaded.flatMap((test: FlakyTestItem) => test.labels));
     });
 
     return () => { closed = true; };

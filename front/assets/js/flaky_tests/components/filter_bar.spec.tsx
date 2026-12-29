@@ -1,0 +1,121 @@
+import "../spec_dom.js";
+import { expect } from "chai";
+import { describe, test, beforeEach, afterEach } from "mocha";
+import { render } from "preact";
+import { act } from "preact/test-utils";
+import * as stores from "../stores";
+import { DefaultText } from "../filter_text";
+import { FilterBar } from "./filter_bar";
+
+describe(`FilterBar`, () => {
+  const originalFetch = globalThis.fetch;
+  const root = document.createElement(`div`);
+  const config = { baseURL: `/projects/shop/flaky_tests`, filtersURL: `/filters`, createFilterURL: `/filters`, updateFilterURL: `/filters`, removeFilterURL: `/filters`, webhookSettingsURL: `/webhook_settings` } as stores.Config.State;
+  let queries: string[], sent: string[];
+
+  beforeEach(() => {
+    queries = [];
+    sent = [];
+    document.body.append(root);
+    globalThis.fetch = (url: URL, options?: RequestInit) => {
+      if (options?.method && options.method !== `GET`) sent.push(`${options.method} ${url.pathname}${url.search} ${options.body as string}`);
+      const answer = url.pathname.endsWith(`/filtered_branches`) ? [{ name: `release/2.4` }, { name: `fix/release` }].filter(({ name }) => name.includes(url.searchParams.get(`name_contains`)))
+        : options?.method === `POST` ? { id: `f2`, name: `Payments`, value: `@label:payments` }
+          : [{ id: `f1`, name: `Main branch`, value: `@git.branch:main` }];
+      return Promise.resolve(new Response(JSON.stringify(url.pathname === `/webhook_settings` ? {} : answer)));
+    };
+  });
+  afterEach(() => { render(null, root); root.remove(); globalThis.fetch = originalFetch; });
+
+  const settle = (time = 5) => act(() => new Promise((resolve) => setTimeout(resolve, time)));
+  const open = async (query: string) => {
+    await act(() => render(<stores.Config.Context.Provider value={config}><FilterBar query={query} onQuery={(text) => queries.push(text)} labels={[`payments`, `slow`]}/></stores.Config.Context.Provider>, root));
+    await settle();
+  };
+  const click = async (name: string) => {
+    const button = [...root.querySelectorAll<HTMLElement>(`button, label`)].find((element) => [element.title, element.getAttribute(`aria-label`), element.textContent].includes(name));
+    await act(() => button.click());
+    await settle();
+  };
+  const type = async (label: string, value: string) => {
+    const input = root.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`);
+    await act(() => { input.value = value; input.dispatchEvent(new Event(`input`, { bubbles: true })); });
+  };
+  const pressed = () => root.querySelector(`[aria-pressed=true]`).textContent;
+
+  [
+    { query: DefaultText, status: `Open` },
+    { query: `@git.branch:main`, status: `All` },
+    { query: `@is.resolved:true`, status: `Resolved` },
+    { query: `@is.resolved: true`, status: `Open` },
+    { query: `loose @test.name:Exact @test.name:"other" @x:y`, status: `All` },
+  ].forEach(({ query, status }) => {
+    test(`shows ${query} as ${status} and leaves it as it is`, async () => {
+      await open(query);
+      await settle(600);
+      expect(pressed()).to.equal(status);
+      expect(queries).to.deep.equal([]);
+    });
+  });
+
+  test(`changes only the status`, async () => {
+    await open(`@metric.age:>30 @is.resolved:false`);
+    await click(`Resolved`);
+    await click(`All`);
+    expect(queries).to.deep.equal([`@is.resolved:true @metric.age:>30`, `@metric.age:>30`]);
+  });
+
+  test(`changes only the period`, async () => {
+    await open(`@label:slow @date.from:2026-11-01 @date.to:2026-12-01`);
+    await click(`Period`);
+    await click(`Last 7 days`);
+    expect(queries).to.deep.equal([`@date.from:now-7d @label:slow`]);
+  });
+
+  test(`finds a branch by a part of its name`, async () => {
+    await open(DefaultText);
+    await click(`Branch`);
+    await type(`Find a branch`, `2.4`);
+    await settle(300);
+    await click(`release/2.4`);
+    expect(queries).to.deep.equal([`@git.branch:"release/2.4" ${DefaultText}`]);
+  });
+
+  test(`adds a label to the ones already chosen`, async () => {
+    await open(`@label:slow @date.from:now-7d`);
+    await click(`Label`);
+    await click(`payments`);
+    expect(queries).to.deep.equal([`@label:slow @label:payments @date.from:now-7d`]);
+  });
+
+  test(`finds tests by a part of their name once the typing stops`, async () => {
+    await open(DefaultText);
+    await type(`Find a test by name`, `cart`);
+    await type(`Find a test by name`, `cart total`);
+    await settle(600);
+    expect(queries).to.deep.equal([`@test.name:"*cart total*" ${DefaultText}`]);
+  });
+
+  test(`names and removes a filter that has no control`, async () => {
+    await open(`@metric.age:>30 @metric.age:<90 @label:slow`);
+    expect(root.textContent).to.include(`Age in days: >30, <90`);
+    await click(`Remove Age in days`);
+    expect(queries).to.deep.equal([`@label:slow`]);
+  });
+
+  test(`says which part of the filter has no effect`, async () => {
+    await open(`checkout @label:slow`);
+    expect(root.textContent).to.include(`This part of the filter has no effect: checkout`);
+  });
+
+  test(`picks and saves filters`, async () => {
+    await open(`@label:payments`);
+    await click(`Saved filters`);
+    const name = root.querySelector<HTMLInputElement>(`#saved-filter-name`);
+    await act(() => { name.value = `Payments`; name.dispatchEvent(new Event(`input`, { bubbles: true })); });
+    await click(`Save as new`);
+    expect(sent).to.deep.equal([`POST /filters {"filter":{"name":"Payments","value":"@label:payments"}}`]);
+    await click(`Main branch@git.branch:main`);
+    expect(queries).to.deep.equal([`@git.branch:main`]);
+  });
+});

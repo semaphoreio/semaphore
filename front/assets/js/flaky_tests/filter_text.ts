@@ -31,14 +31,13 @@ export const parse = (text: string): Token[] =>
 export const valueOf = (text: string, key: string): string | undefined =>
   parse(text).find((token) => token.key === key)?.value;
 
-export const withValue = (text: string, key: string, value?: string): string => {
+export const withValue = (text: string, key: string, ...values: string[]): string => {
   const others = text.replace(tokenPattern, (token, tokenKey) => tokenKey === key ? `` : token).trim();
-  if (!value) {
-    return others;
-  }
-
-  const plain = value.replace(/"/g, ``);
-  return `@${key}:${/^[\w.<>=!-]+$/.test(plain) ? plain : `"${plain}"`} ${others}`.trim();
+  const added = values.filter(Boolean).map((value) => {
+    const plain = /^(test\.|git\.branch)/.test(key) ? value.replace(/[":@\\]+/g, `*`) : value.replace(/"/g, ``);
+    return `@${key}:${/^[\w.<>=!-]+$/.test(plain) ? plain : `"${plain}"`}`;
+  });
+  return [...added, others].join(` `).trim();
 };
 
 export const ignoredPart = (text: string): string =>
