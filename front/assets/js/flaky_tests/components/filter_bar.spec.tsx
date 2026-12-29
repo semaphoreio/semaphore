@@ -19,7 +19,7 @@ describe(`FilterBar`, () => {
     document.body.append(root);
     globalThis.fetch = (url: URL, options?: RequestInit) => {
       if (options?.method && options.method !== `GET`) sent.push(`${options.method} ${url.pathname}${url.search} ${options.body as string}`);
-      const answer = url.pathname.endsWith(`/filtered_branches`) ? [{ name: `pull-request-24`, type: `pull-request` }, { name: `release/2.4`, type: `branch` }, { name: `fix/release`, type: `branch` }, { name: `release`, type: `branch` }, { name: `refs/tags/v2.4`, type: `tag` }]
+      const answer = url.pathname.endsWith(`/filtered_branches`) ? [{ name: `pull-request-24`, type: `pull-request` }, { name: `release/2.4`, type: `branch` }, { name: `fix/release`, type: `branch` }, { name: `release`, type: `branch` }, { name: `refs/tags/v2.4.1`, type: `tag` }, { name: `refs/tags/v2.4`, type: `tag` }]
         .filter(({ name, type }) => name.includes(url.searchParams.get(`name_contains`)) && url.searchParams.getAll(`types[]`).includes(type))
         : options?.method === `POST` ? { id: `f2`, name: `Payments`, value: `@label:payments` }
           : [{ id: `f1`, name: `Main branch`, value: `@git.branch:main` }];
@@ -104,12 +104,13 @@ describe(`FilterBar`, () => {
   test(`offers branches and tags, and no pull requests`, async () => {
     await open(DefaultText);
     await click(`Branch`);
-    expect([...root.querySelectorAll(`.flaky-options button`)].map(({ textContent }) => textContent)).to.deep.equal([`release/2.4`, `fix/release`, `release`, `refs/tags/v2.4`]);
+    expect([...root.querySelectorAll(`.flaky-options button`)].map(({ textContent }) => textContent)).to.deep.equal([`release/2.4`, `fix/release`, `release`, `refs/tags/v2.4.1`, `refs/tags/v2.4`]);
   });
 
   [
     { typed: `release`, branch: `release` },
     { typed: `fix`, branch: `"fix/release"` },
+    { typed: `v2.4`, branch: `"refs/tags/v2.4"` },
     { typed: `gone`, branch: `gone` },
   ].forEach(({ typed, branch }) => {
     test(`Enter after “${typed}” picks ${branch}`, async () => {

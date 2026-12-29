@@ -1,3 +1,4 @@
+import moment from "moment";
 import { ComponentChildren } from "preact";
 import * as toolbox from "js/toolbox";
 import { parse, valueOf, withValue } from "../filter_text";
@@ -31,7 +32,9 @@ export const ListError = ({ onRetry }: { onRetry: () => void, }) => (
 
 export const ListEmpty = ({ query, onQuery }: { query: string, onQuery: (query: string) => void, }) => {
   const always = [`is.resolved`, `date.from`, `date.to`];
-  const longest = valueOf(query, `date.from`) === `now-90d` && !valueOf(query, `date.to`);
+  const from = valueOf(query, `date.from`) ?? `now-30d`;
+  const days = Number(from.match(/^now-(\d+)d$/)?.[1] ?? moment.utc().diff(moment.utc(from, `YYYY-MM-DD`), `days`));
+  const longest = days >= 90 && !valueOf(query, `date.to`);
 
   if (!parse(query).some(({ key }) => !always.includes(key))) {
     return (

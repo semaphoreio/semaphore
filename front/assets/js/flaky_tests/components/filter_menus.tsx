@@ -112,7 +112,8 @@ const BranchSearch = ({ branch, onPick }: { branch?: string, onPick: (name?: str
 
   const pickFirst = (e: Event) => {
     e.preventDefault();
-    if (wanted) onPick((found?.text === wanted && !found.names?.includes(wanted) && found.names?.[0]) || wanted);
+    const names = (found?.text === wanted && found.names) || [];
+    if (wanted) onPick([wanted, `refs/tags/${wanted}`].find((name) => names.includes(name)) ?? names[0] ?? wanted);
   };
 
   return (
