@@ -8,15 +8,15 @@ import Tippy from "@tippyjs/react";
 import { useSteps } from "../../stores/create/steps";
 import { handleSkipOnboarding } from "../../utils/skip_onboarding";
 import { Notice } from "js/notice";
+import { CloudMachines } from "./CloudMachines";
 
-interface AgentCardProps {
-  agent: stores.WorkflowSetup.Config.AgentType | stores.WorkflowSetup.Config.SelfHostedAgentType;
-  isCloud?: boolean;
+interface SelfHostedAgentCardProps {
+  agent: stores.WorkflowSetup.Config.SelfHostedAgentType;
   isSelected?: boolean;
   onClick?: () => void;
 }
 
-const AgentCard = ({ agent, isCloud, isSelected, onClick }: AgentCardProps) => {
+const SelfHostedAgentCard = ({ agent, isSelected, onClick }: SelfHostedAgentCardProps) => {
   return (
     <Fragment>
       <button
@@ -26,7 +26,7 @@ const AgentCard = ({ agent, isCloud, isSelected, onClick }: AgentCardProps) => {
       >
         <div className="flex items-center">
           <toolbox.Asset
-            path={isCloud ? `images/icn-cloud.svg` : `images/icn-self-hosted.svg`}
+            path="images/icn-self-hosted.svg"
             className="db mr2"
             style="width: 26px; height:26px;"/>
           <span className="f4 b truncate">{agent.type}</span>
@@ -114,7 +114,7 @@ export const Projectenvironment = () => {
             svgPath="images/ill-girl-finger-up.svg"
             title="Select agent" subtitle="Choose the execution environment for your pipeline jobs."
             additionalInfo="Agents determine where your pipeline jobs run. Select a machine type that matches your project's requirements."/>
-          <div className="flex-auto w-two-thirds">
+          <div className="flex-auto w-100 w-two-thirds-l">
             <div className="pb3 mb3 bb b--black-10">
               <div className="flex justify-between items-center">
                 <div>
@@ -144,29 +144,11 @@ export const Projectenvironment = () => {
               <p className="f6 gray mb1">Select the agent you want to use for this project.</p>
 
               {configState.agentTypes?.cloud.length > 0 && (
-                <Fragment>
-                  <p className="f5 gray mb2">Cloud Machines</p>
-                  <div className="flex flex-wrap">
-                    {configState.agentTypes?.cloud.map((agent) => (
-                      <Tippy
-                        key={agent.type}
-                        content={<div>{agent.vcpu} vCPU, {agent.ram} GB RAM, {agent.disk} GB SSD</div>}
-                        placement="top"
-                        trigger="mouseenter"
-                      >
-                        <div className="w-third pa2">
-                          <AgentCard
-                            key={agent.type}
-                            agent={agent}
-                            isCloud={true}
-                            isSelected={envState.selectedAgentType?.type === agent.type}
-                            onClick={() => handleAgentSelect(agent)}
-                          />
-                        </div>
-                      </Tippy>
-                    ))}
-                  </div>
-                </Fragment>
+                <CloudMachines
+                  machines={configState.agentTypes.cloud}
+                  selectedType={envState.selectedAgentType?.type}
+                  onSelect={handleAgentSelect}
+                />
               )}
 
               {configState.agentTypes?.selfHosted.length > 0 && (
@@ -175,9 +157,8 @@ export const Projectenvironment = () => {
                   <div className="flex flex-wrap">
                     {configState.agentTypes?.selfHosted.map((agent) => (
                       <div className="w-third pa2" key={agent.type}>
-                        <AgentCard
+                        <SelfHostedAgentCard
                           agent={agent}
-                          isCloud={false}
                           isSelected={envState.selectedAgentType?.type === agent.type}
                           onClick={() => handleAgentSelect(agent)}
                         />
