@@ -31,8 +31,25 @@ defmodule PipelinesAPI.GoferClient do
     Metrics.benchmark("PipelinesAPI.gofer_client", ["list"], fn ->
       list_params
       |> RequestFormatter.form_list_request()
-      |> GrpcClient.list()
-      |> ResponseFormatter.process_list_response()
+      |> list_trigger_events()
     end)
+  end
+
+  # A pipeline without promotions has no switch in Gofer, so there is nothing to look up
+  defp list_trigger_events({:ok, %{switch_id: "", page_size: page_size}}) do
+    {:ok,
+     %Scrivener.Page{
+       entries: [],
+       page_number: 1,
+       page_size: page_size,
+       total_entries: 0,
+       total_pages: 1
+     }}
+  end
+
+  defp list_trigger_events(request) do
+    request
+    |> GrpcClient.list()
+    |> ResponseFormatter.process_list_response()
   end
 end
