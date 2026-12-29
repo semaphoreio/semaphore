@@ -24,10 +24,6 @@ export class FlakyTestItem {
 
   age: number;
 
-  latestDisruptionSha(): string {
-    return this.latestDisruptionHash.slice(7);
-  }
-
   daysAge(): string {
     return this.age == 1 ? `${this.age} day old` : `${this.age} days old`;
   }

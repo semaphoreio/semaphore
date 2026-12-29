@@ -75,7 +75,7 @@ export const FlakyTestsPage = () => {
 
 
   const setFiltersFor = (url: URL) => {
-    const filter = filterState.query?.replace(`*`, `%`);
+    const filter = filterState.query?.replace(/\*/g, `%`);
     if (filter && filter.length > 0) {
       const esc = encodeURIComponent;
       url.searchParams.append(`query`, esc(filter));

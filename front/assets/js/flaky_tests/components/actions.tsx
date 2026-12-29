@@ -155,7 +155,7 @@ const TicketDetail = (props: TicketDetailProps) => {
 
     **Service**: ${props.item.testGroup}
 
-    **Commit**: ${props.item.latestDisruptionSha()}
+    **Commit**: ${props.item.latestDisruptionHash}
 
     **File**: ${props.item.testFile}`;
 
