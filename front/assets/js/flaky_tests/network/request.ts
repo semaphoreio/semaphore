@@ -25,6 +25,20 @@ export async function FetchData<T>(url: URL): Promise<FetchResponse<T>> {
   return { status: RequestStatus.Error };
 }
 
+export async function SendData(method: string, url: string, body?: unknown): Promise<Response> {
+  const res = await fetch(new URL(url, location.origin), {
+    method,
+    credentials: `same-origin`,
+    headers: Headers(`application/json`),
+    body: body && JSON.stringify(body)
+  });
+  if (!res.ok) {
+    throw new Error(`${method} ${url} answered ${res.status}`);
+  }
+
+  return res;
+}
+
 export const Headers = (contentType = `application/x-www-form-urlencoded`) => {
   return {
     'Content-Type': contentType,
