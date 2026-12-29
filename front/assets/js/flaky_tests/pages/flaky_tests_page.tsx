@@ -1,5 +1,5 @@
 import { Fragment } from "preact";
-import { useContext, useEffect, useLayoutEffect, useReducer } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useReducer, useState } from "preact/hooks";
 import * as stores from "../stores";
 import * as types from "../types";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -8,9 +8,9 @@ import { Notice } from "js/notice";
 import * as components from "../components";
 import { RequestStatus, Status } from "../types";
 import { FetchData } from "../network/request";
-import { FlakyTestItem, HistoryItem } from "../types/flaky_test_item";
-import tippy from "tippy.js";
+import { HistoryItem } from "../types/flaky_test_item";
 import { useSearchParams } from "react-router-dom";
+import { withValue } from "../filter_text";
 
 
 export const FlakyTestsPage = () => {
@@ -32,6 +32,10 @@ export const FlakyTestsPage = () => {
     ...stores.Filter.EmptyState,
     query: searchParams.get(`query`),
   });
+
+  const [sort, setSort] = useState(components.Sorts[0]);
+  const query = filterState.query ?? ``;
+  const setQuery = (value: string) => filterDispatch({ type: `SET_QUERY`, value });
 
   const selectDefaultFilter = () => {
     const filters = filterState.filters;
@@ -82,86 +86,6 @@ export const FlakyTestsPage = () => {
     }
   };
 
-  const buildFlakyTestsURL = () => {
-    const url = new URL(state.flakyUrl, location.origin);
-    setFiltersFor(url);
-
-    if (state.sortOrder.length > 1 && state.sortOrder[0].length > 0) {
-      url.searchParams.set(`sort_field`, state.sortOrder[0]);
-    }
-    if (state.sortOrder.length > 1 && state.sortOrder[1].length > 0) {
-      url.searchParams.set(`sort_dir`, state.sortOrder[1]);
-    }
-
-    return url;
-  };
-
-  const setTotalResults = (count: string | null) => {
-    if (count && count.length > 0) {
-      dispatch({ type: `SET_FLAKY_COUNT`, value: parseInt(count) });
-    }
-  };
-
-  const setTotalPages = (count: string | null) => {
-    if (count && count.length > 0) {
-      dispatch({ type: `SET_TOTAL_PAGES`, value: parseInt(count) });
-    }
-  };
-
-  useEffect(() => {
-    if(request.status != types.RequestStatus.Success)
-      return;
-    dispatch({ type: `SET_STATUS`, status: Status.Loading });
-    dispatch({ type: `SET_FLAKY`, value: [] });
-
-    const fetchFlaky = async () => {
-      const url = buildFlakyTestsURL();
-      url.searchParams.set(`page`, state.page.toString());
-
-      const flakyRes = await FetchData<FlakyTestItem>(url);
-
-      if (flakyRes.status == RequestStatus.Success) {
-        setTotalResults(flakyRes.headers.get(`X-TOTAL-RESULTS`));
-        setTotalPages(flakyRes.headers.get(`X-TOTAL-PAGES`));
-
-        const tests = flakyRes.body.map(f => FlakyTestItem.fromJSON(f));
-
-        dispatch({ type: `SET_FLAKY`, value: tests });
-        dispatch({ type: `SET_STATUS`, status: Status.Loaded });
-      } else {
-        dispatch({ type: `SET_STATUS`, status: Status.Error });
-      }
-    };
-
-    fetchFlaky().catch(() => Notice.error(`Failed to load flaky tests.`));
-  }, [state.flakyUrl, state.sortOrder, filterState.query, request.status]);
-
-
-  //load more
-  useEffect(() => {
-    if (state.page === 1) {
-      return;
-    }
-
-    const fetchFlakyTests = async () => {
-      const url = buildFlakyTestsURL();
-      url.searchParams.set(`page`, state.page.toString());
-      const flakyRes = await FetchData<FlakyTestItem>(url);
-
-      if (flakyRes.status == RequestStatus.Success) {
-        const flakyTests = flakyRes.body.map(f => FlakyTestItem.fromJSON(f));
-        const currentFlakyTests = state.flakyTests;
-        const newFlakyTests = [...currentFlakyTests, ...flakyTests];
-        dispatch({ type: `SET_FLAKY`, value:  newFlakyTests });
-      } else {
-        dispatch({ type: `SET_STATUS`, status: Status.Error });
-      }
-    };
-
-    fetchFlakyTests().catch(() => Notice.error(`Failed to load more flaky tests.`));
-  }, [state.page]);
-
-
   //fetch top charts
   useEffect( () => {
     if(request.status != types.RequestStatus.Success)
@@ -177,7 +101,6 @@ export const FlakyTestsPage = () => {
     const fetchAllData = async () => {
       const disruptionHistoryURL = new URL(config.disruptionHistoryURL, location.origin);
       const flakyHistoryURL = new URL(config.flakyHistoryURL, location.origin);
-      dispatch({ type: `LOAD_PAGE`, page: 1 });
 
       setFiltersFor(disruptionHistoryURL);
       setFiltersFor(flakyHistoryURL);
@@ -208,11 +131,6 @@ export const FlakyTestsPage = () => {
     fetchAllData().catch(() => Notice.error(`Failed to load.`));
   }, [state.flakyUrl, filterState.query, request.status]);
 
-  setTimeout(() => {
-    tippy(`[data-tippy-content]`);
-  }, 200);
-
-
   return (
     <Fragment>
       <stores.Filter.Context.Provider value={{ state: filterState, dispatch: filterDispatch }}>
@@ -222,8 +140,9 @@ export const FlakyTestsPage = () => {
               <HeaderText/>
               <components.SearchFilter/>
               <components.TopFlakyCharts/>
-              <components.FlakyTestTable/>
-              <components.Pagination/>
+              {request.status == types.RequestStatus.Success &&
+                <components.FlakyTestList key={`${sort.name} ${query}`} query={query} sort={sort} onSort={setSort} onQuery={setQuery}
+                  onFilter={(key, value) => setQuery(withValue(query, key, value))}/>}
             </div>
           </stores.Request.Context.Provider>
         </stores.FlakyTest.Context.Provider>

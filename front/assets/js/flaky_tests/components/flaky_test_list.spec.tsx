@@ -1,0 +1,92 @@
+import "../spec_dom.js";
+import { expect } from "chai";
+import { describe, test, beforeEach, afterEach } from "mocha";
+import { render } from "preact";
+import { act } from "preact/test-utils";
+import { FlakyTestList, Sorts } from "./flaky_test_list";
+import { DefaultText } from "../filter_text";
+
+const testNumber = (id: number) => ({
+  test_id: `t${id}`, test_name: `Test ${id}`, test_group: `cart`, test_runner: `rspec`, test_suite: ``, labels: [`slow`], disruptions_count: 100 - id,
+  disruption_history: [{ day: `2026-12-17T00:00:00Z`, count: 2 }, { day: `2026-12-18T00:00:00Z`, count: 0 }], latest_disruption_timestamp: `2026-12-17T08:00:00Z`,
+  latest_disruption_hash: `0123456789`, latest_disruption_job_url: `/jobs/1`, resolved: false, ticket_url: ``, first_disruption_at: `2026-11-20T08:00:00Z`, age: 28,
+});
+
+describe(`FlakyTestList`, () => {
+  const originalFetch = globalThis.fetch;
+  const root = document.createElement(`div`);
+  let asked: URL[], queries: string[], broken: boolean;
+
+  beforeEach(() => { asked = []; queries = []; broken = false; });
+  afterEach(() => { render(null, root); globalThis.fetch = originalFetch; });
+
+  const open = async (total: number, query = DefaultText) => {
+    globalThis.fetch = (url: URL) => {
+      asked.push(url);
+      const page = Number(url.searchParams.get(`page`));
+      const tests = Array.from({ length: total }, (_, id) => testNumber(id)).slice(page * 20 - 20, page * 20);
+      return Promise.resolve(new Response(JSON.stringify(broken ? { message: `unavailable` } : tests), { headers: { "X-TOTAL-RESULTS": `${total}`, "X-TOTAL-PAGES": `${Math.ceil(total / 20)}` } }));
+    };
+    await act(() => render(<FlakyTestList query={query} sort={Sorts[0]} onSort={() => undefined} onQuery={(text) => queries.push(text)} onFilter={() => undefined}/>, root));
+    await settle();
+  };
+  const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+  const button = (text: string) => [...root.querySelectorAll(`button`)].find((element) => element.textContent.includes(text));
+  const click = async (text: string) => { await act(() => button(text).click()); await settle(); };
+  const rows = () => root.querySelectorAll(`li`).length;
+
+  test(`shows every page of tests, the last one too`, async () => {
+    await open(45);
+    expect(rows()).to.equal(20);
+    await click(`Show 20 more`);
+    expect(rows()).to.equal(40);
+    await click(`Show 5 more`);
+    expect(rows()).to.equal(45);
+    expect(button(`Show`)).to.equal(undefined);
+    expect(asked.map((url) => url.searchParams.get(`page`))).to.deep.equal([`1`, `2`, `3`]);
+  });
+
+  test(`has no button when one page holds all tests`, async () => {
+    await open(20);
+    expect(rows()).to.equal(20);
+    expect(button(`Show`)).to.equal(undefined);
+  });
+
+  test(`says that the list did not load and tries again`, async () => {
+    broken = true;
+    await open(3);
+    expect(root.querySelector(`[role=alert]`).textContent).to.include(`The list didn't load`);
+    broken = false;
+    await click(`Try again`);
+    expect(rows()).to.equal(3);
+  });
+
+  test(`keeps the tests it has when the next page does not load`, async () => {
+    await open(30);
+    broken = true;
+    await click(`Show 10 more`);
+    expect(rows()).to.equal(20);
+    broken = false;
+    await click(`Try again`);
+    expect(rows()).to.equal(30);
+    expect(asked.map((url) => url.searchParams.get(`page`))).to.deep.equal([`1`, `2`, `2`]);
+  });
+
+  test(`sends every wildcard of the filter`, async () => {
+    await open(1, `@test.name:*cart*`);
+    expect(decodeURIComponent(asked[0].searchParams.get(`query`))).to.equal(`@test.name:%cart%`);
+  });
+
+  test(`offers to clear the filters when no test matches`, async () => {
+    await open(0, `@label:slow @is.resolved:false @date.from:now-7d`);
+    expect(root.textContent).to.include(`No test matches these filters`);
+    await click(`Clear filters`);
+    await click(`Look at the last 90 days`);
+    expect(queries).to.deep.equal([`@is.resolved:false @date.from:now-7d`, `@date.from:now-90d @label:slow @is.resolved:false`]);
+  });
+
+  test(`says that the period has no flaky tests`, async () => {
+    await open(0);
+    expect(root.textContent).to.include(`No flaky tests in this period`);
+  });
+});

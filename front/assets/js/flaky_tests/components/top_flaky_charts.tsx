@@ -2,7 +2,6 @@
 import * as stores from "../stores";
 import { Status } from "../types";
 import { LoadingIndicator } from "./loading_indicator";
-import { Message } from "./flaky_test_table";
 import { useContext, useState } from "preact/hooks";
 import * as toolbox from "js/toolbox";
 import { HistoryChart } from "./history_chart";
@@ -115,4 +114,12 @@ export const TopFlakyCharts = () => {
     </div>
   );
 
+};
+
+const Message = ({ msg }: { msg: string, }) => {
+  return (
+    <div className="w-100-m tc mt1 gray">
+      {msg}
+    </div>
+  );
 };
