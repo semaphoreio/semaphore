@@ -71,7 +71,7 @@ const TicketForm = ({ item, url, onSaved }: { item: FlakyTestItem, url: string, 
   };
 
   return (
-    <form className="flaky-ticket" onSubmit={(e) => { e.preventDefault(); save(input.trim()); }}>
+    <form onSubmit={(e) => { e.preventDefault(); save(input.trim()); }}>
       {/^https?:\/\//.test(url) &&
         <a href={url} target="_blank" rel="noreferrer" className="flex items-center mb3">
           <toolbox.MaterializeIcon name="open_in_new" aria-hidden="true"/>Open {ticketName(url)}
