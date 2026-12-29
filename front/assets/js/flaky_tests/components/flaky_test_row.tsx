@@ -29,7 +29,7 @@ export const FlakyTestRow = ({ item, worst, onFilter, onResolved }: Props) => {
       </div>
 
       <div className="flaky-name">
-        <Link to={item.testId} className="f4 b" title={item.testName}>{item.testName}</Link>
+        <Link to={`${item.testId}${location.search}`} className="f4 b" title={item.testName}>{item.testName}</Link>
         <div className="f5 gray">
           {[[`group`, item.testGroup], [`suite`, item.testSuite], [`runner`, item.testRunner]].filter(([, value]) => value).map(([key, value]) => (
             <button key={key} type="button" className="flaky-origin" title={`Show only this ${key}`} onClick={() => onFilter(`test.${key}`, value)}>{value}</button>

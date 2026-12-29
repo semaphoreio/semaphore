@@ -3,7 +3,7 @@ import { ComponentChildren } from "preact";
 import * as toolbox from "js/toolbox";
 import { parse, valueOf, withValue } from "../filter_text";
 
-const State = ({ icon, color, title, children, role }: { icon: string, color: string, title: string, children: ComponentChildren, role?: `alert`, }) => (
+export const State = ({ icon, color, title, children, role }: { icon: string, color: string, title: string, children: ComponentChildren, role?: `alert`, }) => (
   <div className="flaky-card flaky-state" role={role}>
     <toolbox.MaterializeIcon name={icon} className={`f2 ${color}`} aria-hidden="true"/>
     <h3 className="f3 mb1">{title}</h3>
@@ -11,11 +11,11 @@ const State = ({ icon, color, title, children, role }: { icon: string, color: st
   </div>
 );
 
-export const ListLoading = () => (
+export const ListLoading = ({ text }: { text: string, }) => (
   <div className="flaky-card" aria-busy="true">
     <div className="flex items-center pa3 gray" role="status">
       <toolbox.Asset path="images/spinner-2.svg" width="20" height="20"/>
-      <span className="ml1">Loading flaky tests…</span>
+      <span className="ml1">{text}</span>
     </div>
     {[1, 2, 3, 4, 5].map((row) => (
       <div key={row} className="flaky-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>

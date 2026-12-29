@@ -56,7 +56,15 @@ export const TopFlakyCharts = ({ query }: { query: string, }) => {
   );
 };
 
-const Chart = ({ title, color, unit, tooltip, history }: typeof Charts[number] & { history?: HistoryItem[] | `failed`, }) => {
+interface ChartProps {
+  title: string;
+  color: string;
+  unit: string;
+  tooltip: string;
+  history?: HistoryItem[] | `failed`;
+}
+
+export const Chart = ({ title, color, unit, tooltip, history }: ChartProps) => {
   const [total, setTotal] = useState(false);
 
   return (

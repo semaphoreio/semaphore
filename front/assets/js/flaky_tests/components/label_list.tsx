@@ -12,10 +12,9 @@ interface Props {
   labels: string[];
   setLabels: (labels: string[]) => void;
   onFilter?: (label: string) => void;
-  labelClass?: string;
 }
 
-export const LabelList = ({ testId, labels, setLabels, onFilter, labelClass = `` }: Props) => {
+export const LabelList = ({ testId, labels, setLabels, onFilter }: Props) => {
   const { baseURL } = useContext(stores.Config.Context);
   const [input, setInput] = useState(``);
 
@@ -41,7 +40,7 @@ export const LabelList = ({ testId, labels, setLabels, onFilter, labelClass = ``
   return (
     <div className="flaky-labels">
       {labels.filter(Boolean).map((label) => (
-        <span key={label} className={`flaky-label ${labelClass}`} style={{ backgroundColor: toolbox.Formatter.stringToHexColor(label, 25) }}>
+        <span key={label} className="flaky-label" style={{ backgroundColor: toolbox.Formatter.stringToHexColor(label, 25) }}>
           {onFilter
             ? <button type="button" title={`Show only tests labelled ${label}`} onClick={() => onFilter(label)}>{label}</button>
             : label}

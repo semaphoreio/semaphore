@@ -59,7 +59,7 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
 
   if (tests.length === 0) {
     switch (status) {
-      case Status.Loading: return <ListLoading/>;
+      case Status.Loading: return <ListLoading text="Loading flaky tests…"/>;
       case Status.Error: return <ListError onRetry={() => setRequest({ ...request })}/>;
       default: return <ListEmpty query={query} onQuery={onQuery}/>;
     }
