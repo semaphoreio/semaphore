@@ -354,6 +354,53 @@
   font-size: 13px;
 }
 
+.flaky-trend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 52px;
+  padding: 0 20px;
+}
+
+.flaky-trend-item {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.flaky-trend .flaky-spark {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.flaky-trend .flaky-spark svg {
+  height: 28px;
+}
+
+.flaky-trend .flaky-spark-days {
+  display: none;
+}
+
+.flaky-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 32px;
+  padding: 16px 20px;
+  border-top: 1px solid rgba(0, 0, 0, .1);
+}
+
+.flaky-charts > p {
+  grid-column: 1 / -1;
+}
+
+.flaky-chart {
+  min-height: 200px;
+}
+
 .flaky-state {
   padding: 56px 24px;
   text-align: center;
@@ -471,6 +518,10 @@
 
   .flaky-spark-days {
     display: none;
+  }
+
+  .flaky-charts {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .flaky-skeleton {

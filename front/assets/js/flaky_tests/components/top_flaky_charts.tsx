@@ -1,125 +1,78 @@
-
+import { useContext, useEffect, useState } from "preact/hooks";
 import * as stores from "../stores";
-import { Status } from "../types";
-import { LoadingIndicator } from "./loading_indicator";
-import { useContext, useState } from "preact/hooks";
 import * as toolbox from "js/toolbox";
+import { FetchData, FilteredURL } from "../network/request";
+import { HistoryItem } from "../types/flaky_test_item";
 import { HistoryChart } from "./history_chart";
+import { Spark } from "./spark";
 
+const Charts = [
+  { title: `Failures per day`, url: `disruptionHistoryURL`, color: `#E53935`, unit: `failure`, tooltip: `Failures` },
+  { title: `New flaky tests`, url: `flakyHistoryURL`, color: `#5122A5`, unit: `test`, tooltip: `New flaky tests` },
+] as const;
 
-export const TopFlakyCharts = () => {
-  const { state } = useContext(stores.FlakyTest.Context);
+export const TopFlakyCharts = ({ query }: { query: string, }) => {
+  const config = useContext(stores.Config.Context);
+  const [open, setOpen] = useState(false);
+  const [histories, setHistories] = useState<{ [url: string]: HistoryItem[] | `failed`, }>({});
 
-  const [flakyCumulative, setFlakyCumulative] = useState(false);
-  const [disruptionCumulative, setDisruptionCumulative] = useState(false);
+  useEffect(() => {
+    let closed = false;
+    setHistories({});
+    Charts.forEach(({ url }) => {
+      void FetchData<HistoryItem>(FilteredURL(config[url], query)).then(({ body }) => {
+        if (!closed) setHistories((loaded) => ({ ...loaded, [url]: body ?? `failed` }));
+      });
+    });
+
+    return () => { closed = true; };
+  }, [query]);
 
   return (
-    <div className="flex items-center justify-between flex-wrap" id="flaky-metrics">
-      <style>
-        {`
-          .bb-ygrid-line.goal line {
-            stroke: #e53935;
-          }
-          .bb-ygrid-line.goal text {
-            stroke: #e53935;
-          }
-          .bb-line {
-            stroke-width: 1px;
-          }
-          .bb-domain {
-            stroke-with: 1px;
-          }
-          .bb-axis line {
-            stroke-opacity: 0;
-          }
-        `}
-      </style>
-
-      <div className="ba b--lighter-gray mb3 mr2 bg-white br3 pb3" style="width: 49.5%;">
-        <div className="pa2 bb b--lighter-gray pl3 flex items-center justify-between">
-          <span className="b">New flaky tests introduced</span>
-          <div className="flex items-center">
-            <toolbox.Tooltip
-              anchor={
-                <span
-                  onClick={ () => setFlakyCumulative(false) }
-                  className={`material-symbols-outlined pointer b ${!flakyCumulative ? `dark-gray` : `light-gray hover-dark-gray`}`}
-                >
-                  bar_chart
-                </span>
-              }
-              content={<div>Daily overview</div>}
-              placement="top"
-            />
-
-            <toolbox.Tooltip
-              anchor={
-                <span
-                  onClick={ () => setFlakyCumulative(true) }
-                  className={`material-symbols-outlined pointer b ${flakyCumulative ? `dark-gray` : `light-gray hover-dark-gray`}`}
-                >
-                  monitoring
-                </span>}
-              content={<div>Cumulative overview</div>}
-              placement="top"
-            />
-          </div>
-        </div>
-        <div className="bg-white container pr4 pt3">
-          {state.flakyHistoryStatus == Status.Loading && <div style="height: 200px;"><LoadingIndicator/></div>}
-          {state.flakyHistoryStatus == Status.Empty &&
-                <div style="height: 200px;"><Message msg="No data available."/></div>}
-          {state.flakyHistoryStatus == Status.Error && <div style="height: 200px;"><Message msg="Failed to load chart data."/></div>}
-          {state.flakyHistoryStatus == Status.Loaded && <HistoryChart history={state.flakyHistory} cummulative={flakyCumulative} color="#5122A5" tooltipTitle="New flaky tests" tickTitle="test"/>}
-        </div>
+    <div className="flaky-card mb3">
+      <div className="flaky-trend">
+        {Charts.map(({ title, url, color, unit }, idx) => {
+          const history = histories[url];
+          return (
+            <div key={url} className={`flaky-trend-item ${idx > 0 ? `flaky-wide` : ``}`}>
+              <span className="f5">{title}</span>
+              {history === `failed` && <span className="f5 red" role="alert">didn&apos;t load</span>}
+              {!history && <span className="f5 gray">loading…</span>}
+              {history && history !== `failed` && <Spark history={history} color={color} unit={unit}/>}
+            </div>
+          );
+        })}
+        <button type="button" className="flaky-link f5 flex items-center" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? `Hide charts` : `Show charts`}<toolbox.MaterializeIcon name={open ? `expand_less` : `expand_more`} aria-hidden="true"/>
+        </button>
       </div>
-      <div className="ba b--lighter-gray mb3 bg-white br3 pb3" style="width: 49.5%;">
-        <div className="pa2 bb b--lighter-gray b pl3 flex items-center justify-between">
-          Disruptions caused by a flaky test
-          <div className="flex items-center">
-            <toolbox.Tooltip
-              anchor={
-                <span
-                  onClick={ () => setDisruptionCumulative(false) }
-                  className={`material-symbols-outlined pointer b ${!disruptionCumulative ? `dark-gray` : `light-gray hover-dark-gray`}`}
-                >
-                  bar_chart
-                </span>
-              }
-              content={<div>Daily overview</div>}
-              placement="top"
-            />
 
-            <toolbox.Tooltip
-              anchor={
-                <span
-                  onClick={ () => setDisruptionCumulative(true) }
-                  className={`material-symbols-outlined pointer b ${disruptionCumulative ? `dark-gray` : `light-gray hover-dark-gray`}`}
-                >
-                  monitoring
-                </span>}
-              content={<div>Cumulative overview</div>}
-              placement="top"
-            />
-          </div>
-        </div>
-        <div className="bg-white container pr4 pt3">
-          {state.disruptionHistoryStatus == Status.Empty &&
-                <div style="height: 200px;"><Message msg="No data available."/></div>}
-          {state.disruptionHistoryStatus == Status.Loading && <div style="height: 200px;"><LoadingIndicator/></div>}
-          {state.disruptionHistoryStatus == Status.Error && <div style="height: 200px;"><Message msg="Failed to load chart data."/></div>}
-          {state.disruptionHistoryStatus == Status.Loaded && <HistoryChart history={state.disruptionHistory} cummulative={disruptionCumulative} color="#E53935" tooltipTitle="Broken builds" tickTitle="fail"/>}
-        </div>
-      </div>
+      {open &&
+        <div className="flaky-charts">
+          {Charts.map((chart) => <Chart key={chart.url} {...chart} history={histories[chart.url]}/>)}
+          <p className="f6 gray mb0">The charts follow the period, branch, label and test filters. They count open and resolved tests together.</p>
+        </div>}
     </div>
   );
-
 };
 
-const Message = ({ msg }: { msg: string, }) => {
+const Chart = ({ title, color, unit, tooltip, history }: typeof Charts[number] & { history?: HistoryItem[] | `failed`, }) => {
+  const [total, setTotal] = useState(false);
+
   return (
-    <div className="w-100-m tc mt1 gray">
-      {msg}
+    <div>
+      <div className="flex items-center justify-between mb2">
+        <span className="b">{total ? `${tooltip}, running total` : title}</span>
+        <div className="flaky-status" role="group" aria-label={`${title}: view`}>
+          <button type="button" aria-pressed={!total} onClick={() => setTotal(false)}>Per day</button>
+          <button type="button" aria-pressed={total} onClick={() => setTotal(true)}>Total</button>
+        </div>
+      </div>
+      <div className="flaky-chart">
+        {history === `failed` && <p className="red tc">The chart didn&apos;t load.</p>}
+        {!history && <p className="gray tc">Loading…</p>}
+        {history && history !== `failed` && <HistoryChart history={history} cummulative={total} color={color} tooltipTitle={tooltip} tickTitle={unit}/>}
+      </div>
     </div>
   );
 };

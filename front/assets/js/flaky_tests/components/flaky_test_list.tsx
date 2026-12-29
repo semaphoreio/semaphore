@@ -3,7 +3,7 @@ import * as stores from "../stores";
 import * as toolbox from "js/toolbox";
 import { RequestStatus, Status } from "../types";
 import { FlakyTestItem } from "../types/flaky_test_item";
-import { FetchData } from "../network/request";
+import { FetchData, FilteredURL } from "../network/request";
 import { valueOf } from "../filter_text";
 import { FlakyTestRow } from "./flaky_test_row";
 import { ListEmpty, ListError, ListLoading } from "./list_states";
@@ -37,8 +37,7 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
     let closed = false;
     setStatus(Status.Loading);
 
-    const url = new URL(config.flakyURL, location.origin);
-    if (query) url.searchParams.set(`query`, encodeURIComponent(query.replace(/\*/g, `%`)));
+    const url = FilteredURL(config.flakyURL, query);
     url.searchParams.set(`sort_field`, sort.field);
     url.searchParams.set(`sort_dir`, sort.dir);
     url.searchParams.set(`page`, `${request.page}`);

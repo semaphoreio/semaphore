@@ -7,52 +7,64 @@ import { act } from "preact/test-utils";
 import * as sinon from "sinon";
 import { TopFlakyCharts } from "./top_flaky_charts";
 import * as stores from "../stores";
-import { Status } from "../types";
-import { HistoryItem } from "../types/flaky_test_item";
 
-const history = [3, 0, 2].map((count, i) => ({ day: `2026-11-0${i + 1}T00:00:00Z` as unknown as Date, count })) as HistoryItem[];
+const history = [3, 0, 2].map((count, i) => ({ day: `2026-11-0${i + 1}T00:00:00Z`, count }));
 
 describe(`TopFlakyCharts`, () => {
-  let root: HTMLElement;
-  let generate: sinon.SinonStub;
+  const originalFetch = globalThis.fetch;
+  const config = { disruptionHistoryURL: `/disruptions`, flakyHistoryURL: `/new_tests` } as stores.Config.State;
+  let root: HTMLElement, generate: sinon.SinonStub, asked: string[], broken: string;
 
   beforeEach(() => {
+    asked = [];
+    broken = ``;
     generate = sinon.stub(bb, `generate`).returns({ destroy: () => undefined } as unknown as Chart);
     root = document.body.appendChild(document.createElement(`div`));
-    const state = {
-      ...stores.FlakyTest.EmptyState,
-      flakyHistory: history,
-      flakyHistoryStatus: Status.Loaded,
-      disruptionHistory: history,
-      disruptionHistoryStatus: Status.Loaded,
+    globalThis.fetch = (url: URL) => {
+      asked.push(`${url.pathname} ${decodeURIComponent(url.searchParams.get(`query`))}`);
+      return Promise.resolve(new Response(JSON.stringify(url.pathname === broken ? { message: `unavailable` } : history)));
     };
-    void act(() => {
-      render(
-        <stores.FlakyTest.Context.Provider value={{ state, dispatch: () => undefined, query: ``, setQuery: () => undefined }}>
-          <TopFlakyCharts/>
-        </stores.FlakyTest.Context.Provider>, root);
-    });
   });
 
   afterEach(() => {
     render(null, root);
     root.remove();
     generate.restore();
+    globalThis.fetch = originalFetch;
   });
 
+  const load = async (query: string) => {
+    await act(() => render(<stores.Config.Context.Provider value={config}><TopFlakyCharts query={query}/></stores.Config.Context.Provider>, root));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+  };
+  const click = (name: string, idx = 0) => act(() => [...root.querySelectorAll(`button`)].filter((button) => button.textContent.startsWith(name))[idx].click());
   const drawn = () => generate.getCalls().map((call) => call.args[0].data.columns[1] as [string, ...number[]]);
 
-  test(`opens both charts per day`, () => {
-    expect(drawn()).to.deep.equal([[`New flaky tests`, 3, 0, 2], [`Broken builds`, 3, 0, 2]]);
+  test(`starts as a thin line and opens both charts per day`, async () => {
+    await load(`@git.branch:rel*`);
+    expect(asked).to.deep.equal([`/disruptions @git.branch:rel%`, `/new_tests @git.branch:rel%`]);
+    expect(root.querySelectorAll(`rect`).length).to.equal(4);
+    expect(drawn()).to.deep.equal([]);
+
+    void click(`Show charts`);
+    expect(drawn()).to.deep.equal([[`Failures`, 3, 0, 2], [`New flaky tests`, 3, 0, 2]]);
   });
 
-  test(`switches the disruptions to the running total and back`, () => {
-    const icons = Array.from(root.querySelectorAll<HTMLElement>(`.material-symbols-outlined`));
+  test(`switches the failures to the running total and back`, async () => {
+    await load(``);
+    void click(`Show charts`);
     generate.resetHistory();
 
-    void act(() => icons[3].click());
-    void act(() => icons[2].click());
+    void click(`Total`);
+    void click(`Per day`);
+    expect(drawn()).to.deep.equal([[`Failures`, 3, 3, 5], [`Failures`, 3, 0, 2]]);
+  });
 
-    expect(drawn()).to.deep.equal([[`Broken builds`, 3, 3, 5], [`Broken builds`, 3, 0, 2]]);
+  test(`shows one chart when the other one does not load`, async () => {
+    broken = `/disruptions`;
+    await load(``);
+    expect(root.querySelector(`[role=alert]`).textContent).to.equal(`didn't load`);
+    void click(`Show charts`);
+    expect(drawn()).to.deep.equal([[`New flaky tests`, 3, 0, 2]]);
   });
 });

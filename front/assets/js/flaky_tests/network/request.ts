@@ -10,6 +10,12 @@ export interface FetchResponse<T> {
   status: RequestStatus;
 }
 
+export const FilteredURL = (path: string, query: string): URL => {
+  const url = new URL(path, location.origin);
+  if (query) url.searchParams.set(`query`, encodeURIComponent(query.replace(/\*/g, `%`)));
+  return url;
+};
+
 export async function FetchData<T>(url: URL): Promise<FetchResponse<T>> {
   try {
     const res = await fetch(url, { credentials: `same-origin` });
