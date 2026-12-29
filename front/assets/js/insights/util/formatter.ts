@@ -32,16 +32,19 @@ export const Formatter = {
       return `N/A`;
     }
 
+    const days = Math.floor(secs / (3600 * 24));
+    const hours = Math.floor(secs / 3600) % 24;
+    const minutes = Math.floor(secs / 60) % 60;
+    const seconds = Math.floor(secs) % 60;
+
     if (secs >= 3600 * 24) {
-      const fullDays = Math.floor(secs / (3600 * 24));
-      return moment.unix(secs).format(`${fullDays}[d] H[h] m[m] s[s]`);
+      return `${days}d ${hours}h ${minutes}m ${seconds}s`;
     } else if (secs >= 3600) {
-      const duration = moment.duration(secs, `seconds`);
-      return `${duration.hours()}h ${duration.minutes()}m ${duration.seconds()}s`;
+      return `${hours}h ${minutes}m ${seconds}s`;
     } else if (secs >= 60) {
-      return moment.unix(secs).format(`m[m] s[s]`);
+      return `${minutes}m ${seconds}s`;
     } else {
-      return moment.unix(secs).format(`s[s]`);
+      return `${seconds}s`;
     }
   },
 
