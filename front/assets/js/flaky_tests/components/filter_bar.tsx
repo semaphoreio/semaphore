@@ -53,7 +53,7 @@ export const FilterBar = ({ query, onQuery, labels }: Props) => {
             <toolbox.MaterializeIcon name="tune" aria-hidden="true"/>Filters{count > 0 && ` · ${count}`}
           </button>
         </div>
-        <p className="f5 gray mt2 mb0">{[status, periodName(valueOf(query, `date.from`), valueOf(query, `date.to`)), branch, ...chosen].filter(Boolean).join(` · `)}</p>
+        <p className="flaky-note f5 gray mt2 mb0">{[status, periodName(valueOf(query, `date.from`), valueOf(query, `date.to`)), branch, ...chosen].filter(Boolean).join(` · `)}</p>
       </div>
 
       {sheet && <div className="flaky-backdrop" onClick={closeSheet}></div>}
@@ -106,7 +106,7 @@ export const FilterBar = ({ query, onQuery, labels }: Props) => {
           ))}
         </div>}
 
-      {ignored && <p className="f5 gray mt2 mb0">This part of the filter has no effect: <span className="code">{ignored}</span></p>}
+      {ignored && <p className="flaky-note f5 gray mt2 mb0">This part of the filter has no effect: <span className="code">{ignored}</span></p>}
     </div>
   );
 };

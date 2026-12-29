@@ -127,7 +127,6 @@
   border-radius: 6px;
   background: #fff;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .2);
-  overflow: hidden;
 }
 
 .flaky-status button {
@@ -143,6 +142,19 @@
 
 .flaky-status button + button {
   border-left: 1px solid rgba(0, 0, 0, .15);
+}
+
+.flaky-status button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.flaky-status button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.flaky-status button:focus-visible {
+  position: relative;
+  z-index: 1;
 }
 
 .flaky-status button:hover {
@@ -162,6 +174,7 @@
 
 .flaky-option {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   padding: 7px 10px;
   border: 0;
@@ -197,6 +210,10 @@
 .flaky-days input {
   min-width: 0;
   padding: 0 8px;
+}
+
+.flaky-note {
+  overflow-wrap: anywhere;
 }
 
 .flaky-chips {
@@ -270,6 +287,7 @@
 .flaky-actions {
   grid-area: actions;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
 }
