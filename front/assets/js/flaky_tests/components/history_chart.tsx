@@ -1,5 +1,6 @@
 import { Fragment, createRef } from "preact";
 import bb, { bar } from "billboard.js";
+import moment from "moment";
 import { HistoryItem } from "../types/flaky_test_item";
 import { useEffect } from "preact/hooks";
 import { ChartHelpers } from "js/toolbox";
@@ -14,6 +15,10 @@ export const HistoryChart = ({ history, cummulative, color, tooltipTitle, tickTi
 
     let cummulativeSum = 0;
     const counts = history.map((i) => {
+      if(moment.utc(i.day).isAfter(moment.utc(), `day`)) {
+        return null;
+      }
+
       if(cummulative) {
         cummulativeSum += i.count;
       } else {
@@ -37,10 +42,11 @@ export const HistoryChart = ({ history, cummulative, color, tooltipTitle, tickTi
         x: `date`,
         columns: [
           [`date`].concat(dates),
-          [tooltipTitle].concat(counts.map(i => i.toString(10)))
+          [tooltipTitle, ...counts]
         ],
         type: bar(),
-        colors
+        colors,
+        onout: function() { this.$.tooltip.style(`display`, `none`).datum(null); }
       },
       legend: {
         show: false
@@ -53,7 +59,9 @@ export const HistoryChart = ({ history, cummulative, color, tooltipTitle, tickTi
           }
         },
         y: {
+          min: 0,
           max: max,
+          padding: { bottom: 0 },
           tick: {
             values: axisValues,
             count: axisValues.length,
