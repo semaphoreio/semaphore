@@ -121,7 +121,8 @@ const Form = (autocomplete: AutocompleteScopeApi<BaseItem> & AutocompletePropGet
     })}>
 
     <input type="text"
-      className="box-textbox form-control w-100 br0"
+      className="box-textbox form-control w-100"
+      aria-label="Filter"
       ref={inputRef}
       onInput={handleInput}
       onKeyPress={handleKeyPress}
@@ -265,8 +266,8 @@ export const useAutocomplete = (props: any) => {
       createAutocomplete({
         ...props,
         onStateChange(params) {
-          props.onStageChange?.(params);
           setState(params.state);
+          if (params.state.query !== params.prevState.query) props.onQueryChange(params.state.query);
         }
       }),
     []
