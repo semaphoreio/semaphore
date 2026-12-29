@@ -92,6 +92,19 @@ Distribution-specific tags and prereleases are omitted.
 </div>
 </details>
 
+### Alpine CI {#alpine-ci}
+
+<details>
+<summary>Alpine CI images</summary>
+<div>
+
+| Image | Link |
+|--------|--------|
+| alpine-ci:3.24 | `registry.semaphoreci.com/alpine-ci:3.24` |
+
+</div>
+</details>
+
 ### Android
 
 Android images come in three variants:
@@ -608,6 +621,10 @@ Node images come in two variants:
 | node:22.23.2-browsers | `registry.semaphoreci.com/node:22.23.2-browsers` |
 | node:22.23.3 | `registry.semaphoreci.com/node:22.23.3` |
 | node:22.23.3-browsers | `registry.semaphoreci.com/node:22.23.3-browsers` |
+| node:22.23.4 | `registry.semaphoreci.com/node:22.23.4` |
+| node:22.23.4-browsers | `registry.semaphoreci.com/node:22.23.4-browsers` |
+| node:22.23.5 | `registry.semaphoreci.com/node:22.23.5` |
+| node:22.23.5-browsers | `registry.semaphoreci.com/node:22.23.5-browsers` |
 | node:23 | `registry.semaphoreci.com/node:23` |  
 | node:23-browsers | `registry.semaphoreci.com/node:23-browsers` |  
 | node:23.0 | `registry.semaphoreci.com/node:23.0` |
@@ -692,6 +709,14 @@ Node images come in two variants:
 | node:24.21-browsers | `registry.semaphoreci.com/node:24.21-browsers` |
 | node:24.21.0 | `registry.semaphoreci.com/node:24.21.0` |
 | node:24.21.0-browsers | `registry.semaphoreci.com/node:24.21.0-browsers` |
+| node:24.22 | `registry.semaphoreci.com/node:24.22` |
+| node:24.22-browsers | `registry.semaphoreci.com/node:24.22-browsers` |
+| node:24.22.2 | `registry.semaphoreci.com/node:24.22.2` |
+| node:24.22.2-browsers | `registry.semaphoreci.com/node:24.22.2-browsers` |
+| node:24.22.3 | `registry.semaphoreci.com/node:24.22.3` |
+| node:24.22.3-browsers | `registry.semaphoreci.com/node:24.22.3-browsers` |
+| node:24.23 | `registry.semaphoreci.com/node:24.23` |
+| node:24.23.0 | `registry.semaphoreci.com/node:24.23.0` |
 | node:25 | `registry.semaphoreci.com/node:25` |  
 | node:25-browsers | `registry.semaphoreci.com/node:25-browsers` |  
 | node:25.1 | `registry.semaphoreci.com/node:25.1` |
@@ -730,6 +755,14 @@ Node images come in two variants:
 | node:26.10-browsers | `registry.semaphoreci.com/node:26.10-browsers` |
 | node:26.10.0 | `registry.semaphoreci.com/node:26.10.0` |
 | node:26.10.0-browsers | `registry.semaphoreci.com/node:26.10.0-browsers` |
+| node:26.13 | `registry.semaphoreci.com/node:26.13` |
+| node:26.13-browsers | `registry.semaphoreci.com/node:26.13-browsers` |
+| node:26.13.0 | `registry.semaphoreci.com/node:26.13.0` |
+| node:26.13.0-browsers | `registry.semaphoreci.com/node:26.13.0-browsers` |
+| node:26.13.1 | `registry.semaphoreci.com/node:26.13.1` |
+| node:26.13.1-browsers | `registry.semaphoreci.com/node:26.13.1-browsers` |
+| node:26.14 | `registry.semaphoreci.com/node:26.14` |
+| node:26.14.0 | `registry.semaphoreci.com/node:26.14.0` |
 
 </div>
 </details>
@@ -1092,6 +1125,10 @@ Python images come in four variants:
 | python:3.11.16-browsers | `registry.semaphoreci.com/python:3.11.16-browsers` |
 | python:3.11.16-node | `registry.semaphoreci.com/python:3.11.16-node` |
 | python:3.11.16-node-browsers | `registry.semaphoreci.com/python:3.11.16-node-browsers` |
+| python:3.11.18 | `registry.semaphoreci.com/python:3.11.18` |
+| python:3.11.18-browsers | `registry.semaphoreci.com/python:3.11.18-browsers` |
+| python:3.11.18-node | `registry.semaphoreci.com/python:3.11.18-node` |
+| python:3.11.18-node-browsers | `registry.semaphoreci.com/python:3.11.18-node-browsers` |
 | python:3.12 | `registry.semaphoreci.com/python:3.12` |  
 | python:3.12-browsers | `registry.semaphoreci.com/python:3.12-browsers` |
 | python:3.12-node | `registry.semaphoreci.com/python:3.12-node` |
@@ -1136,6 +1173,10 @@ Python images come in four variants:
 | python:3.12.14-browsers | `registry.semaphoreci.com/python:3.12.14-browsers` |
 | python:3.12.14-node | `registry.semaphoreci.com/python:3.12.14-node` |
 | python:3.12.14-node-browsers | `registry.semaphoreci.com/python:3.12.14-node-browsers` |
+| python:3.12.16 | `registry.semaphoreci.com/python:3.12.16` |
+| python:3.12.16-browsers | `registry.semaphoreci.com/python:3.12.16-browsers` |
+| python:3.12.16-node | `registry.semaphoreci.com/python:3.12.16-node` |
+| python:3.12.16-node-browsers | `registry.semaphoreci.com/python:3.12.16-node-browsers` |
 | python:3.13 | `registry.semaphoreci.com/python:3.13` |  
 | python:3.13-browsers | `registry.semaphoreci.com/python:3.13-browsers` |
 | python:3.13-node | `registry.semaphoreci.com/python:3.13-node` |
@@ -1177,6 +1218,10 @@ Python images come in four variants:
 | python:3.13.15-browsers | `registry.semaphoreci.com/python:3.13.15-browsers` |
 | python:3.13.15-node | `registry.semaphoreci.com/python:3.13.15-node` |
 | python:3.13.15-node-browsers | `registry.semaphoreci.com/python:3.13.15-node-browsers` |
+| python:3.13.18 | `registry.semaphoreci.com/python:3.13.18` |
+| python:3.13.18-browsers | `registry.semaphoreci.com/python:3.13.18-browsers` |
+| python:3.13.18-node | `registry.semaphoreci.com/python:3.13.18-node` |
+| python:3.13.18-node-browsers | `registry.semaphoreci.com/python:3.13.18-node-browsers` |
 | python:3.14 | `registry.semaphoreci.com/python:3.14` |  
 | python:3.14-browsers | `registry.semaphoreci.com/python:3.14-browsers` |
 | python:3.14-node | `registry.semaphoreci.com/python:3.14-node` |
@@ -1203,6 +1248,22 @@ Python images come in four variants:
 | python:3.14.7-browsers | `registry.semaphoreci.com/python:3.14.7-browsers` |
 | python:3.14.7-node | `registry.semaphoreci.com/python:3.14.7-node` |
 | python:3.14.7-node-browsers | `registry.semaphoreci.com/python:3.14.7-node-browsers` |
+| python:3.14.10 | `registry.semaphoreci.com/python:3.14.10` |
+| python:3.14.10-browsers | `registry.semaphoreci.com/python:3.14.10-browsers` |
+| python:3.14.10-node | `registry.semaphoreci.com/python:3.14.10-node` |
+| python:3.14.10-node-browsers | `registry.semaphoreci.com/python:3.14.10-node-browsers` |
+| python:3.14.11 | `registry.semaphoreci.com/python:3.14.11` |
+| python:3.14.11-node | `registry.semaphoreci.com/python:3.14.11-node` |
+| python:3.15 | `registry.semaphoreci.com/python:3.15` |
+| python:3.15-browsers | `registry.semaphoreci.com/python:3.15-browsers` |
+| python:3.15-node | `registry.semaphoreci.com/python:3.15-node` |
+| python:3.15-node-browsers | `registry.semaphoreci.com/python:3.15-node-browsers` |
+| python:3.15.2 | `registry.semaphoreci.com/python:3.15.2` |
+| python:3.15.2-browsers | `registry.semaphoreci.com/python:3.15.2-browsers` |
+| python:3.15.2-node | `registry.semaphoreci.com/python:3.15.2-node` |
+| python:3.15.2-node-browsers | `registry.semaphoreci.com/python:3.15.2-node-browsers` |
+| python:3.15.3 | `registry.semaphoreci.com/python:3.15.3` |
+| python:3.15.3-node | `registry.semaphoreci.com/python:3.15.3-node` |
 
 </div>
 </details>
@@ -1695,6 +1756,16 @@ Go images come in four variants:
 | golang:1.26.8-browsers | `registry.semaphoreci.com/golang:1.26.8-browsers` |
 | golang:1.26.8-node | `registry.semaphoreci.com/golang:1.26.8-node` |
 | golang:1.26.8-node-browsers | `registry.semaphoreci.com/golang:1.26.8-node-browsers` |
+| golang:1.26.10 | `registry.semaphoreci.com/golang:1.26.10` |
+| golang:1.26.10-browsers | `registry.semaphoreci.com/golang:1.26.10-browsers` |
+| golang:1.26.10-node | `registry.semaphoreci.com/golang:1.26.10-node` |
+| golang:1.26.10-node-browsers | `registry.semaphoreci.com/golang:1.26.10-node-browsers` |
+| golang:1.26.11 | `registry.semaphoreci.com/golang:1.26.11` |
+| golang:1.26.11-browsers | `registry.semaphoreci.com/golang:1.26.11-browsers` |
+| golang:1.26.11-node | `registry.semaphoreci.com/golang:1.26.11-node` |
+| golang:1.26.11-node-browsers | `registry.semaphoreci.com/golang:1.26.11-node-browsers` |
+| golang:1.26.12 | `registry.semaphoreci.com/golang:1.26.12` |
+| golang:1.26.12-node | `registry.semaphoreci.com/golang:1.26.12-node` |
 | golang:1.27 | `registry.semaphoreci.com/golang:1.27` |  
 | golang:1.27-browsers | `registry.semaphoreci.com/golang:1.27-browsers` |
 | golang:1.27-node | `registry.semaphoreci.com/golang:1.27-node` |
@@ -1707,6 +1778,16 @@ Go images come in four variants:
 | golang:1.27.1-browsers | `registry.semaphoreci.com/golang:1.27.1-browsers` |
 | golang:1.27.1-node | `registry.semaphoreci.com/golang:1.27.1-node` |
 | golang:1.27.1-node-browsers | `registry.semaphoreci.com/golang:1.27.1-node-browsers` |
+| golang:1.27.3 | `registry.semaphoreci.com/golang:1.27.3` |
+| golang:1.27.3-browsers | `registry.semaphoreci.com/golang:1.27.3-browsers` |
+| golang:1.27.3-node | `registry.semaphoreci.com/golang:1.27.3-node` |
+| golang:1.27.3-node-browsers | `registry.semaphoreci.com/golang:1.27.3-node-browsers` |
+| golang:1.27.4 | `registry.semaphoreci.com/golang:1.27.4` |
+| golang:1.27.4-browsers | `registry.semaphoreci.com/golang:1.27.4-browsers` |
+| golang:1.27.4-node | `registry.semaphoreci.com/golang:1.27.4-node` |
+| golang:1.27.4-node-browsers | `registry.semaphoreci.com/golang:1.27.4-node-browsers` |
+| golang:1.27.5 | `registry.semaphoreci.com/golang:1.27.5` |
+| golang:1.27.5-node | `registry.semaphoreci.com/golang:1.27.5-node` |
 
 </div>
 </details>
@@ -1942,6 +2023,14 @@ Ruby images come in four variants:
 | ruby:3.3.12-browsers | `registry.semaphoreci.com/ruby:3.3.12-browsers` |
 | ruby:3.3.12-node | `registry.semaphoreci.com/ruby:3.3.12-node` |
 | ruby:3.3.12-node-browsers | `registry.semaphoreci.com/ruby:3.3.12-node-browsers` |
+| ruby:3.3.13 | `registry.semaphoreci.com/ruby:3.3.13` |
+| ruby:3.3.13-browsers | `registry.semaphoreci.com/ruby:3.3.13-browsers` |
+| ruby:3.3.13-node | `registry.semaphoreci.com/ruby:3.3.13-node` |
+| ruby:3.3.13-node-browsers | `registry.semaphoreci.com/ruby:3.3.13-node-browsers` |
+| ruby:3.3.14 | `registry.semaphoreci.com/ruby:3.3.14` |
+| ruby:3.3.14-browsers | `registry.semaphoreci.com/ruby:3.3.14-browsers` |
+| ruby:3.3.14-node | `registry.semaphoreci.com/ruby:3.3.14-node` |
+| ruby:3.3.14-node-browsers | `registry.semaphoreci.com/ruby:3.3.14-node-browsers` |
 | ruby:3.4 | `registry.semaphoreci.com/ruby:3.4` |
 | ruby:3.4-browsers | `registry.semaphoreci.com/ruby:3.4-browsers` |
 | ruby:3.4-node | `registry.semaphoreci.com/ruby:3.4-node` |
@@ -1976,6 +2065,14 @@ Ruby images come in four variants:
 | ruby:3.4.11-browsers | `registry.semaphoreci.com/ruby:3.4.11-browsers` |
 | ruby:3.4.11-node | `registry.semaphoreci.com/ruby:3.4.11-node` |
 | ruby:3.4.11-node-browsers | `registry.semaphoreci.com/ruby:3.4.11-node-browsers` |
+| ruby:3.4.12 | `registry.semaphoreci.com/ruby:3.4.12` |
+| ruby:3.4.12-browsers | `registry.semaphoreci.com/ruby:3.4.12-browsers` |
+| ruby:3.4.12-node | `registry.semaphoreci.com/ruby:3.4.12-node` |
+| ruby:3.4.12-node-browsers | `registry.semaphoreci.com/ruby:3.4.12-node-browsers` |
+| ruby:3.4.13 | `registry.semaphoreci.com/ruby:3.4.13` |
+| ruby:3.4.13-browsers | `registry.semaphoreci.com/ruby:3.4.13-browsers` |
+| ruby:3.4.13-node | `registry.semaphoreci.com/ruby:3.4.13-node` |
+| ruby:3.4.13-node-browsers | `registry.semaphoreci.com/ruby:3.4.13-node-browsers` |
 | ruby:4 | `registry.semaphoreci.com/ruby:4` |
 | ruby:4-browsers | `registry.semaphoreci.com/ruby:4-browsers` |
 | ruby:4-node | `registry.semaphoreci.com/ruby:4-node` |
@@ -2006,6 +2103,14 @@ Ruby images come in four variants:
 | ruby:4.0.7-browsers | `registry.semaphoreci.com/ruby:4.0.7-browsers` |
 | ruby:4.0.7-node | `registry.semaphoreci.com/ruby:4.0.7-node` |
 | ruby:4.0.7-node-browsers | `registry.semaphoreci.com/ruby:4.0.7-node-browsers` |
+| ruby:4.0.9 | `registry.semaphoreci.com/ruby:4.0.9` |
+| ruby:4.0.9-browsers | `registry.semaphoreci.com/ruby:4.0.9-browsers` |
+| ruby:4.0.9-node | `registry.semaphoreci.com/ruby:4.0.9-node` |
+| ruby:4.0.9-node-browsers | `registry.semaphoreci.com/ruby:4.0.9-node-browsers` |
+| ruby:4.0.10 | `registry.semaphoreci.com/ruby:4.0.10` |
+| ruby:4.0.10-browsers | `registry.semaphoreci.com/ruby:4.0.10-browsers` |
+| ruby:4.0.10-node | `registry.semaphoreci.com/ruby:4.0.10-node` |
+| ruby:4.0.10-node-browsers | `registry.semaphoreci.com/ruby:4.0.10-node-browsers` |
 
 
 
@@ -2397,6 +2502,11 @@ PHP images come in four variants:
 | php:8.2.34-browsers | `registry.semaphoreci.com/php:8.2.34-browsers` |
 | php:8.2.34-node | `registry.semaphoreci.com/php:8.2.34-node` |
 | php:8.2.34-node-browsers | `registry.semaphoreci.com/php:8.2.34-node-browsers` |
+| php:8.2.35 | `registry.semaphoreci.com/php:8.2.35` |
+| php:8.2.36 | `registry.semaphoreci.com/php:8.2.36` |
+| php:8.2.36-browsers | `registry.semaphoreci.com/php:8.2.36-browsers` |
+| php:8.2.36-node | `registry.semaphoreci.com/php:8.2.36-node` |
+| php:8.2.36-node-browsers | `registry.semaphoreci.com/php:8.2.36-node-browsers` |
 | php:8.3 | `registry.semaphoreci.com/php:8.3` |
 | php:8.3-browsers | `registry.semaphoreci.com/php:8.3-browsers` |
 | php:8.3-node | `registry.semaphoreci.com/php:8.3-node` |
@@ -2458,6 +2568,11 @@ PHP images come in four variants:
 | php:8.3.35-browsers | `registry.semaphoreci.com/php:8.3.35-browsers` |
 | php:8.3.35-node | `registry.semaphoreci.com/php:8.3.35-node` |
 | php:8.3.35-node-browsers | `registry.semaphoreci.com/php:8.3.35-node-browsers` |
+| php:8.3.36 | `registry.semaphoreci.com/php:8.3.36` |
+| php:8.3.37 | `registry.semaphoreci.com/php:8.3.37` |
+| php:8.3.37-browsers | `registry.semaphoreci.com/php:8.3.37-browsers` |
+| php:8.3.37-node | `registry.semaphoreci.com/php:8.3.37-node` |
+| php:8.3.37-node-browsers | `registry.semaphoreci.com/php:8.3.37-node-browsers` |
 | php:8.4 | `registry.semaphoreci.com/php:8.4` |
 | php:8.4-browsers | `registry.semaphoreci.com/php:8.4-browsers` |
 | php:8.4-node | `registry.semaphoreci.com/php:8.4-node` |
@@ -2510,6 +2625,11 @@ PHP images come in four variants:
 | php:8.4.26-browsers | `registry.semaphoreci.com/php:8.4.26-browsers` |
 | php:8.4.26-node | `registry.semaphoreci.com/php:8.4.26-node` |
 | php:8.4.26-node-browsers | `registry.semaphoreci.com/php:8.4.26-node-browsers` |
+| php:8.4.27 | `registry.semaphoreci.com/php:8.4.27` |
+| php:8.4.28 | `registry.semaphoreci.com/php:8.4.28` |
+| php:8.4.28-browsers | `registry.semaphoreci.com/php:8.4.28-browsers` |
+| php:8.4.28-node | `registry.semaphoreci.com/php:8.4.28-node` |
+| php:8.4.28-node-browsers | `registry.semaphoreci.com/php:8.4.28-node-browsers` |
 | php:8.5 | `registry.semaphoreci.com/php:8.5` |
 | php:8.5-browsers | `registry.semaphoreci.com/php:8.5-browsers` |
 | php:8.5-node | `registry.semaphoreci.com/php:8.5-node` |
@@ -2540,6 +2660,19 @@ PHP images come in four variants:
 | php:8.5.11-browsers | `registry.semaphoreci.com/php:8.5.11-browsers` |
 | php:8.5.11-node | `registry.semaphoreci.com/php:8.5.11-node` |
 | php:8.5.11-node-browsers | `registry.semaphoreci.com/php:8.5.11-node-browsers` |
+| php:8.5.12 | `registry.semaphoreci.com/php:8.5.12` |
+| php:8.5.13 | `registry.semaphoreci.com/php:8.5.13` |
+| php:8.5.13-browsers | `registry.semaphoreci.com/php:8.5.13-browsers` |
+| php:8.5.13-node | `registry.semaphoreci.com/php:8.5.13-node` |
+| php:8.5.13-node-browsers | `registry.semaphoreci.com/php:8.5.13-node-browsers` |
+| php:8.6 | `registry.semaphoreci.com/php:8.6` |
+| php:8.6-browsers | `registry.semaphoreci.com/php:8.6-browsers` |
+| php:8.6-node | `registry.semaphoreci.com/php:8.6-node` |
+| php:8.6-node-browsers | `registry.semaphoreci.com/php:8.6-node-browsers` |
+| php:8.6.0 | `registry.semaphoreci.com/php:8.6.0` |
+| php:8.6.0-browsers | `registry.semaphoreci.com/php:8.6.0-browsers` |
+| php:8.6.0-node | `registry.semaphoreci.com/php:8.6.0-node` |
+| php:8.6.0-node-browsers | `registry.semaphoreci.com/php:8.6.0-node-browsers` |
 
 </div>
 </details>
@@ -2915,6 +3048,24 @@ Rust images come in four variants:
 | rust:1.98.1-browsers | `registry.semaphoreci.com/rust:1.98.1-browsers` |
 | rust:1.98.1-node | `registry.semaphoreci.com/rust:1.98.1-node` |
 | rust:1.98.1-node-browsers | `registry.semaphoreci.com/rust:1.98.1-node-browsers` |
+| rust:1.99 | `registry.semaphoreci.com/rust:1.99` |
+| rust:1.99-browsers | `registry.semaphoreci.com/rust:1.99-browsers` |
+| rust:1.99-node | `registry.semaphoreci.com/rust:1.99-node` |
+| rust:1.99-node-browsers | `registry.semaphoreci.com/rust:1.99-node-browsers` |
+| rust:1.99.1 | `registry.semaphoreci.com/rust:1.99.1` |
+| rust:1.99.1-browsers | `registry.semaphoreci.com/rust:1.99.1-browsers` |
+| rust:1.99.1-node | `registry.semaphoreci.com/rust:1.99.1-node` |
+| rust:1.99.1-node-browsers | `registry.semaphoreci.com/rust:1.99.1-node-browsers` |
+| rust:1.100 | `registry.semaphoreci.com/rust:1.100` |
+| rust:1.100-browsers | `registry.semaphoreci.com/rust:1.100-browsers` |
+| rust:1.100-node | `registry.semaphoreci.com/rust:1.100-node` |
+| rust:1.100-node-browsers | `registry.semaphoreci.com/rust:1.100-node-browsers` |
+| rust:1.100.0 | `registry.semaphoreci.com/rust:1.100.0` |
+| rust:1.100.0-browsers | `registry.semaphoreci.com/rust:1.100.0-browsers` |
+| rust:1.100.0-node | `registry.semaphoreci.com/rust:1.100.0-node` |
+| rust:1.100.0-node-browsers | `registry.semaphoreci.com/rust:1.100.0-node-browsers` |
+| rust:1.100.1 | `registry.semaphoreci.com/rust:1.100.1` |
+| rust:1.100.1-node | `registry.semaphoreci.com/rust:1.100.1-node` |
 
 </div>
 </details>
@@ -3079,6 +3230,9 @@ Rust images come in four variants:
 | elixir:1.18.4 | `registry.semaphoreci.com/elixir:1.18.4` |
 | elixir:1.18.4-browsers | `registry.semaphoreci.com/elixir:1.18.4-browsers` |
 | elixir:1.18.4-node | `registry.semaphoreci.com/elixir:1.18.4-node` |
+| elixir:1.18.6 | `registry.semaphoreci.com/elixir:1.18.6` |
+| elixir:1.18.6-browsers | `registry.semaphoreci.com/elixir:1.18.6-browsers` |
+| elixir:1.18.6-node | `registry.semaphoreci.com/elixir:1.18.6-node` |
 | elixir:1.19 | `registry.semaphoreci.com/elixir:1.19` |  
 | elixir:1.19-browsers | `registry.semaphoreci.com/elixir:1.19-browsers` |
 | elixir:1.19-node | `registry.semaphoreci.com/elixir:1.19-node` |
@@ -3094,6 +3248,9 @@ Rust images come in four variants:
 | elixir:1.19.6 | `registry.semaphoreci.com/elixir:1.19.6` |
 | elixir:1.19.6-browsers | `registry.semaphoreci.com/elixir:1.19.6-browsers` |
 | elixir:1.19.6-node | `registry.semaphoreci.com/elixir:1.19.6-node` |
+| elixir:1.19.7 | `registry.semaphoreci.com/elixir:1.19.7` |
+| elixir:1.19.7-browsers | `registry.semaphoreci.com/elixir:1.19.7-browsers` |
+| elixir:1.19.7-node | `registry.semaphoreci.com/elixir:1.19.7-node` |
 | elixir:1.20 | `registry.semaphoreci.com/elixir:1.20` |  
 | elixir:1.20-browsers | `registry.semaphoreci.com/elixir:1.20-browsers` |
 | elixir:1.20-node | `registry.semaphoreci.com/elixir:1.20-node` |
@@ -3109,6 +3266,9 @@ Rust images come in four variants:
 | elixir:1.20.4 | `registry.semaphoreci.com/elixir:1.20.4` |
 | elixir:1.20.4-browsers | `registry.semaphoreci.com/elixir:1.20.4-browsers` |
 | elixir:1.20.4-node | `registry.semaphoreci.com/elixir:1.20.4-node` |
+| elixir:1.20.5 | `registry.semaphoreci.com/elixir:1.20.5` |
+| elixir:1.20.5-browsers | `registry.semaphoreci.com/elixir:1.20.5-browsers` |
+| elixir:1.20.5-node | `registry.semaphoreci.com/elixir:1.20.5-node` |
 
 </div>
 </details>
@@ -3333,6 +3493,8 @@ Rust images come in four variants:
 | erlang:27.3.4.15 | `registry.semaphoreci.com/erlang:27.3.4.15` |
 | erlang:27.3.4.16 | `registry.semaphoreci.com/erlang:27.3.4.16` |
 | erlang:27.3.4.18 | `registry.semaphoreci.com/erlang:27.3.4.18` |
+| erlang:27.3.4.19 | `registry.semaphoreci.com/erlang:27.3.4.19` |
+| erlang:27.3.4.20 | `registry.semaphoreci.com/erlang:27.3.4.20` |
 | erlang:28 | `registry.semaphoreci.com/erlang:28` |
 | erlang:28.0 | `registry.semaphoreci.com/erlang:28.0` |
 | erlang:28.0.0 | `registry.semaphoreci.com/erlang:28.0.0` |
@@ -3366,6 +3528,8 @@ Rust images come in four variants:
 | erlang:28.5.0.4 | `registry.semaphoreci.com/erlang:28.5.0.4` |
 | erlang:28.5.0.5 | `registry.semaphoreci.com/erlang:28.5.0.5` |
 | erlang:28.5.0.7 | `registry.semaphoreci.com/erlang:28.5.0.7` |
+| erlang:28.5.0.8 | `registry.semaphoreci.com/erlang:28.5.0.8` |
+| erlang:28.5.0.9 | `registry.semaphoreci.com/erlang:28.5.0.9` |
 | erlang:29 | `registry.semaphoreci.com/erlang:29` |
 | erlang:29.0 | `registry.semaphoreci.com/erlang:29.0` |
 | erlang:29.0.1 | `registry.semaphoreci.com/erlang:29.0.1` |
@@ -3379,6 +3543,10 @@ Rust images come in four variants:
 | erlang:29.1 | `registry.semaphoreci.com/erlang:29.1` |
 | erlang:29.1.1 | `registry.semaphoreci.com/erlang:29.1.1` |
 | erlang:29.1.1.0 | `registry.semaphoreci.com/erlang:29.1.1.0` |
+| erlang:29.1.2 | `registry.semaphoreci.com/erlang:29.1.2` |
+| erlang:29.1.2.0 | `registry.semaphoreci.com/erlang:29.1.2.0` |
+| erlang:29.1.3 | `registry.semaphoreci.com/erlang:29.1.3` |
+| erlang:29.1.3.0 | `registry.semaphoreci.com/erlang:29.1.3.0` |
 
 </div>
 </details>
