@@ -28,8 +28,8 @@ interface Props {
 export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels }: Props) => {
   const config = useContext(stores.Config.Context);
   const [tests, setTests] = useState<FlakyTestItem[]>([]);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
+  const [loaded, setLoaded] = useState({ position: 0, total: 0 });
+  const [left, setLeft] = useState(0);
   const [request, setRequest] = useState({ page: 1 });
   const [status, setStatus] = useState(Status.Loading);
 
@@ -46,12 +46,11 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
       if (closed) return;
       if (status !== RequestStatus.Success) return setStatus(Status.Error);
 
-      const loaded = body.map(FlakyTestItem.fromJSON);
-      setTests((shown) => [...shown, ...loaded.filter((test) => !shown.some(({ testId }) => testId === test.testId))]);
-      setTotal(parseInt(headers.get(`X-TOTAL-RESULTS`)) || 0);
-      setTotalPages(parseInt(headers.get(`X-TOTAL-PAGES`)) || 0);
+      const items = body.map(FlakyTestItem.fromJSON);
+      setTests((shown) => [...shown, ...items.filter((test) => !shown.some(({ testId }) => testId === test.testId))]);
+      setLoaded({ position: request.page * 20 + left, total: (parseInt(headers.get(`X-TOTAL-RESULTS`)) || 0) + left });
       setStatus(Status.Loaded);
-      onLabels(loaded.flatMap((test: FlakyTestItem) => test.labels));
+      onLabels(items.flatMap((test: FlakyTestItem) => test.labels));
     });
 
     return () => { closed = true; };
@@ -67,6 +66,12 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
 
   const resolved = valueOf(query, `is.resolved`);
   const kind = resolved === undefined ? `` : resolved === `true` ? `resolved ` : `open `;
+  const onResolved = (done: boolean) => {
+    if (resolved !== undefined) setLeft((count) => count + (done === (resolved === `true`) ? -1 : 1));
+  };
+  const total = loaded.total - left;
+  const position = loaded.position - left;
+  const nextPage = Math.floor(position / 20) + 1;
   const worst = Math.max(...tests.map((test) => test.disruptions));
 
   return (
@@ -83,15 +88,15 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
       </div>
 
       <ul className="flaky-card list pa0 ma0">
-        {tests.map((item) => <FlakyTestRow key={item.testId} item={item} worst={worst} onFilter={onFilter}/>)}
+        {tests.map((item) => <FlakyTestRow key={item.testId} item={item} worst={worst} onFilter={onFilter} onResolved={onResolved}/>)}
       </ul>
 
-      {(request.page < totalPages || status === Status.Error) &&
+      {(position < total || status === Status.Error) &&
         <div className="tc pt3">
           {status === Status.Error && <p className="red mb2" role="alert">The next tests didn&apos;t load.</p>}
           <button type="button" className="btn btn-secondary" disabled={status === Status.Loading}
-            onClick={() => setRequest({ page: status === Status.Error ? request.page : request.page + 1 })}>
-            {status === Status.Loading ? `Loading…` : status === Status.Error ? `Try again` : `Show ${Math.min(20, total - tests.length)} more`}
+            onClick={() => setRequest({ page: nextPage })}>
+            {status === Status.Loading ? `Loading…` : status === Status.Error ? `Try again` : `Show ${Math.min(nextPage * 20, total) - position} more`}
           </button>
         </div>}
     </div>

@@ -12,9 +12,10 @@ interface Props {
   item: FlakyTestItem;
   worst: number;
   onFilter: (key: string, value: string) => void;
+  onResolved: (resolved: boolean) => void;
 }
 
-export const FlakyTestRow = ({ item, worst, onFilter }: Props) => {
+export const FlakyTestRow = ({ item, worst, onFilter, onResolved }: Props) => {
   const [labels, setLabels] = useState(item.labels);
   const [resolved, setResolved] = useState(item.resolved);
   const since = moment.utc(item.firstDisruptionAt);
@@ -53,7 +54,7 @@ export const FlakyTestRow = ({ item, worst, onFilter }: Props) => {
 
       <div className="flaky-actions">
         <Ticket item={item}/>
-        <Resolve item={item} resolved={resolved} setResolved={setResolved}/>
+        <Resolve item={item} resolved={resolved} setResolved={(done) => { setResolved(done); onResolved(done); }}/>
       </div>
     </li>
   );
