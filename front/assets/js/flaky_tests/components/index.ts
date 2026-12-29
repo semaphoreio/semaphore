@@ -7,7 +7,6 @@ import { Pagination } from "./pagination";
 import { HistoryChart } from "./history_chart";
 import * as Loader from "./loader";
 import { Autocomplete } from "./autocomplete";
-import { Highlight } from "./highlight";
 import { LabelList } from "./label_list";
 import { ComposeBox } from "./compose_box";
 import { Actions } from "./actions";
@@ -23,7 +22,6 @@ export {
   HistoryChart,
   Loader,
   Autocomplete,
-  Highlight,
   LabelList,
   ComposeBox,
   Actions,

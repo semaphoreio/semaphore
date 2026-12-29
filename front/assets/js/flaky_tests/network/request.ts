@@ -15,49 +15,6 @@ export async function FetchData<T>(url: URL): Promise<FetchResponse<T>> {
   return readResponse<T>(res);
 }
 
-export class RemoveResponse {
-  headers: Headers;
-  status: RequestStatus;
-}
-
-export async function RemoveData(url: URL): Promise<RemoveResponse> {
-  const res = await fetch(url, {
-    method: `DELETE`,
-    credentials: `same-origin`,
-    headers:  Headers()
-  });
-  let status = RequestStatus.Success;
-  const response = new RemoveResponse();
-  try {
-    response.headers = res.headers;
-  } catch {
-    status = RequestStatus.Error;
-  }
-
-  response.status = status;
-  return response;
-}
-
-export async function PostData<T>(url: URL, body: any): Promise<FetchResponse<T>> {
-  const res = await fetch(url, {
-    method: `POST`,
-    credentials: `same-origin`,
-    body: JSON.stringify(body),
-    headers: Headers( `application/json`)
-  });
-  return readResponse<T>(res);
-}
-
-export async function PutData<T>(url: URL, body: any): Promise<FetchResponse<T>> {
-  const res = await fetch(url, {
-    method: `PUT`,
-    credentials: `same-origin`,
-    body: JSON.stringify(body),
-    headers: Headers(`application/json`)
-  });
-  return readResponse<T>(res);
-}
-
 async function readResponse<T>(res: Response): Promise<FetchResponse<T>> {
   let status = RequestStatus.Success;
   const response = new FetchResponse<T>();
