@@ -27,6 +27,12 @@ const monthFilter = (month: Date): string => {
 
 const builtInFilters: tests.Filter[] = [
   {
+    id: `3`,
+    name: `Last 30 days`,
+    value: `@date.from:now-30d`,
+    readOnly: true
+  },
+  {
     id: `1`,
     name: `Current month`,
     value: monthFilter(moment().toDate()),
