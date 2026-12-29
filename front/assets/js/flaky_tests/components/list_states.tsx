@@ -31,6 +31,7 @@ export const ListError = ({ onRetry }: { onRetry: () => void, }) => (
 
 export const ListEmpty = ({ query, onQuery }: { query: string, onQuery: (query: string) => void, }) => {
   const always = [`is.resolved`, `date.from`, `date.to`];
+  const longest = valueOf(query, `date.from`) === `now-90d` && !valueOf(query, `date.to`);
 
   if (!parse(query).some(({ key }) => !always.includes(key))) {
     return (
@@ -48,7 +49,7 @@ export const ListEmpty = ({ query, onQuery }: { query: string, onQuery: (query: 
       <p className="gray">Nothing flaky matches all of them in this period.</p>
       <div className="flaky-buttons justify-center">
         <button type="button" className="btn btn-primary" onClick={() => onQuery(always.reduceRight((text, key) => withValue(text, key, valueOf(query, key)), ``))}>Clear filters</button>
-        <button type="button" className="btn btn-secondary" onClick={() => onQuery(withValue(withValue(query, `date.to`), `date.from`, `now-90d`))}>Look at the last 90 days</button>
+        {!longest && <button type="button" className="btn btn-secondary" onClick={() => onQuery(withValue(withValue(query, `date.to`), `date.from`, `now-90d`))}>Look at the last 90 days</button>}
       </div>
     </State>
   );

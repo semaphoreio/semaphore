@@ -136,6 +136,12 @@ describe(`FlakyTestList`, () => {
     expect(queries).to.deep.equal([`@is.resolved:false @date.from:now-7d`, `@date.from:now-90d @label:slow @is.resolved:false`]);
   });
 
+  test(`does not offer the last 90 days when it shows them already`, async () => {
+    await open(0, `@label:slow @date.from:now-90d`);
+    expect(button(`Clear filters`)).to.not.equal(undefined);
+    expect(button(`Look at the last 90 days`)).to.equal(undefined);
+  });
+
   test(`says that the period has no flaky tests`, async () => {
     await open(0);
     expect(root.textContent).to.include(`No flaky tests in this period`);
