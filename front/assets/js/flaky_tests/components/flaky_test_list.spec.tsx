@@ -177,6 +177,17 @@ describe(`FlakyTestList`, () => {
     });
   });
 
+  test(`shows the first failure in local time`, async () => {
+    const zone = process.env.TZ;
+    process.env.TZ = `America/Los_Angeles`;
+    try {
+      await open(1);
+      expect(root.querySelector(`.flaky-when`).textContent).to.include(`Since 19 Nov`);
+    } finally {
+      process.env.TZ = zone;
+    }
+  });
+
   test(`says that the period has no flaky tests`, async () => {
     await open(0);
     expect(root.textContent).to.include(`No flaky tests in this period`);

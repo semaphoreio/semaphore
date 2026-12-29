@@ -18,7 +18,7 @@ interface Props {
 export const FlakyTestRow = ({ item, worst, onFilter, onResolved }: Props) => {
   const [labels, setLabels] = useState(item.labels);
   const [resolved, setResolved] = useState(item.resolved);
-  const since = moment.utc(item.firstDisruptionAt);
+  const since = moment(item.firstDisruptionAt);
 
   return (
     <li className={`flaky-row ${resolved ? `flaky-row-resolved` : ``}`}>
@@ -49,7 +49,7 @@ export const FlakyTestRow = ({ item, worst, onFilter, onResolved }: Props) => {
             {util.Formatter.dateDiff(item.latestDisruptionTimestamp, new Date())}
           </a>
         </div>
-        <div className="gray">Since {since.format(since.year() === moment.utc().year() ? `D MMM` : `D MMM YYYY`)} ({toolbox.Pluralize(item.age, `day`, `days`)})</div>
+        <div className="gray">Since {since.format(since.year() === moment().year() ? `D MMM` : `D MMM YYYY`)} ({toolbox.Pluralize(item.age, `day`, `days`)})</div>
       </div>
 
       <div className="flaky-actions">
