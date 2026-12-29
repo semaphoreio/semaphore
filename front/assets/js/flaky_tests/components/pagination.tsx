@@ -6,7 +6,7 @@ export const Pagination = () => {
   const { state, dispatch } = useContext(stores.FlakyTest.Context);
 
   const newPage = state.page + 1;
-  const noMorePages = newPage>= state.totalPages;
+  const noMorePages = newPage > state.totalPages;
 
   return (
     <Fragment>
