@@ -1,4 +1,4 @@
-const tokenPattern = /@([\w.]+):("[^"]*"?|[^\s"@]*)\s*/g;
+const tokenPattern = /@([\w.]+):("[^"]*"|"[^"@]*|[^\s"@]*)\s*/g;
 
 export const DefaultText = `@is.resolved:false @date.from:now-30d`;
 

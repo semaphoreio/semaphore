@@ -9,6 +9,7 @@ describe(`Filter text`, () => {
     { text: `@test.name:"adds a coupon"   @metric.age:>30`, tokens: [[`test.name`, `adds a coupon`], [`metric.age`, `>30`]] },
     { text: `@label:"slow" @label:"payments"`, tokens: [[`label`, `slow`], [`label`, `payments`]] },
     { text: `@test.name:"not closed yet`, tokens: [[`test.name`, `not closed yet`]] },
+    { text: `@test.name:"not closed @git.branch:main`, tokens: [[`test.name`, `not closed `], [`git.branch`, `main`]] },
     { text: `@is.resolved: true`, tokens: [[`is.resolved`, ``]] },
     { text: `checkout @git.branch:release-*`, tokens: [[`git.branch`, `release-*`]] },
     { text: `@test.group:"Orders::Checkout"`, tokens: [[`test.group`, `Orders::Checkout`]] },
