@@ -73,6 +73,25 @@ describe(`FilterBar`, () => {
     expect(queries).to.deep.equal([`@date.from:now-7d @label:slow`]);
   });
 
+  test(`takes the last of the chosen days in`, async () => {
+    await open(`@label:slow`);
+    await click(`Period`);
+    for (const [index, day] of [`2026-11-01`, `2026-11-30`].entries()) {
+      const input = root.querySelectorAll<HTMLInputElement>(`input[type=date]`)[index];
+      await act(() => { input.value = day; input.dispatchEvent(new Event(`input`, { bubbles: true })); });
+    }
+    await act(() => { root.querySelector(`.flaky-panel form`).dispatchEvent(new Event(`submit`, { bubbles: true, cancelable: true })); });
+    expect(queries).to.deep.equal([`@date.from:2026-11-01 @date.to:2026-12-01 @label:slow`]);
+  });
+
+  test(`closes a menu with Escape and goes back to its button`, async () => {
+    await open(DefaultText);
+    await click(`Period`);
+    await act(() => { root.querySelector(`.flaky-panel`).dispatchEvent(new KeyboardEvent(`keydown`, { key: `Escape`, bubbles: true })); });
+    expect(root.querySelector(`.flaky-panel`)).to.equal(null);
+    expect((document.activeElement as HTMLElement).title).to.equal(`Period`);
+  });
+
   test(`finds a branch by a part of its name`, async () => {
     await open(DefaultText);
     await click(`Branch`);
