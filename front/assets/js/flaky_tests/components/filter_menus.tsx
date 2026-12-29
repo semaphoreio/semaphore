@@ -139,7 +139,7 @@ export const LabelMenu = ({ query, onQuery, labels }: Props & { labels: string[]
 
   return (
     <Dropdown title="Label" buttonClass={`flaky-control ${names ? `flaky-control-on` : ``}`} button={<MenuButton icon="label">{names || `Any label`}</MenuButton>}>
-      {() => <LabelChoice chosen={chosen} labels={labels} onChoose={(next) => onQuery(withValue(query, `label`, ...next))}/>}
+      {() => <LabelChoice chosen={chosen} labels={labels} onChoose={(next) => onQuery(withValue(query, `label`, ...(next.some((label) => label.includes(`,`)) ? next.slice(-1) : next)))}/>}
     </Dropdown>
   );
 };

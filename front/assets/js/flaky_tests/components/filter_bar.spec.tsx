@@ -110,6 +110,13 @@ describe(`FilterBar`, () => {
     expect(queries).to.deep.equal([`@label:slow @label:payments @date.from:now-7d`]);
   });
 
+  test(`replaces a choice between labels, which finds nothing next to another label`, async () => {
+    await open(`@label:db,web @date.from:now-7d`);
+    await click(`Label`);
+    await click(`payments`);
+    expect(queries).to.deep.equal([`@label:payments @date.from:now-7d`]);
+  });
+
   test(`finds tests by a part of their name once the typing stops`, async () => {
     await open(DefaultText);
     await type(`Find a test by name`, `cart`);
