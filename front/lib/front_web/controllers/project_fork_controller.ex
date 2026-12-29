@@ -126,6 +126,9 @@ defmodule FrontWeb.ProjectForkController do
     )
   end
 
+  # The fork uuid from the request is only a cache key; the cached value Front.Cache.decode/1
+  # reads was written by front itself (Front.Onboarding.Forking), so no request bytes are decoded.
+  # sobelow_skip ["Misc.BinToTerm"]
   def is_ready(conn, params) do
     uuid = params["fork_uuid"]
 

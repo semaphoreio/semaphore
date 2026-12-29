@@ -1,5 +1,6 @@
 import _ from "lodash"
 import $ from "jquery"
+import { escapeHtml } from "../../escape_html"
 
 const ONE_DAY = 24 * 3600
 const ONE_WEEK = 7 * 24 * 3600
@@ -23,7 +24,7 @@ export class RetentionPolicyRules {
 
   injectInitialPolicies() {
     let zeroStateContainer = this.container.find("[data-name=zero-state]")
-    let inputListContainer = this.container.find("[data-name=policy-list")
+    let inputListContainer = this.container.find("[data-name=policy-list]")
 
     this.zeroState = new ZeroState(zeroStateContainer, this.artifactType)
     this.inputList = new InputList(
@@ -237,7 +238,7 @@ class InputList {
              ${this.readOnly ? "disabled" : ""}
              class="w-70 form-control form-control-small code"
              placeholder="/example/path/**/*"
-             value="${selector}">
+             value="${escapeHtml(selector)}">
     `
   }
 

@@ -76,7 +76,7 @@ export const StarterWorkflowTemplate = () => {
 
   useEffect(() => {
     if (!selectedAgentType) {
-      navigate(`/environment`);
+      void navigate(`/environment`);
     }
   }, [selectedAgentType, navigate]);
 

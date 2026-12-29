@@ -10,8 +10,8 @@ window.InjectedDataByBackend.Watchman.MetricTags = [
   "<%= @project.name %>"
 ]
 
-window.InjectedDataByBackend.ArtifactLogsURL = <%= raw Poison.encode!(@artifact_logs_url) %>;
-window.InjectedDataByBackend.LogState = <%= raw Poison.encode!(@log_state) %>;
+window.InjectedDataByBackend.ArtifactLogsURL = <%= raw Poison.encode!(@artifact_logs_url, escape: :html_safe) %>;
+window.InjectedDataByBackend.LogState = <%= raw Poison.encode!(@log_state, escape: :html_safe) %>;
 window.InjectedDataByBackend.FinishedJob = <%= @finished_job %>;
 window.InjectedDataByBackend.EventsPath = "<%= raw logs_url(@conn, @job, @organization) %>";
 window.InjectedDataByBackend.EventsToken = "<%= raw @token %>"

@@ -59,7 +59,7 @@ HEALTHCHECK NONE
 
 RUN apk update && \
     apk add --no-cache \
-    openssh-keygen \
+    "openssh-keygen>=10.2_p1-r2" \
     ncurses-libs \
     libstdc++
 

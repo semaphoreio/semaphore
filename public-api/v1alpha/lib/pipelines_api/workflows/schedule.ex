@@ -12,8 +12,10 @@ defmodule PipelinesAPI.Workflows.Schedule do
 
   use Plug.Builder
 
+  import PipelinesAPI.Pipelines.Authorize, only: [scope_schedule_params: 2]
   import PipelinesAPI.Workflows.WfAuthorize, only: [wf_authorize_create: 2]
 
+  plug(:scope_schedule_params)
   plug(:wf_authorize_create)
   plug(:schedule)
 

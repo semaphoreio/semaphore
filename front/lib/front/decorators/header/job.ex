@@ -24,6 +24,9 @@ defmodule Front.Decorators.Header.Job do
       is_tab_active?(conn, tab_path, ~r"\/report") ->
         true
 
+      is_tab_active?(conn, tab_path, ~r"\/jobs\/(.+)/resources") ->
+        true
+
       is_job_path?(tab_path) and is_job_path?(conn.request_path) ->
         true
 

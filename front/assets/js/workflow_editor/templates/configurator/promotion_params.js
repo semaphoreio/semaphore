@@ -1,3 +1,5 @@
+import { escapeHtml } from "../../../escape_html"
+
 export class PromotionParametersTemplate {
   static render(promotion) {
     return `
@@ -115,7 +117,7 @@ export class PromotionParametersTemplate {
                     style="min-height: 70px"
                     class="form-control form-control-small w-100 f6"
                     placeholder="1.2.3.4\n3.4.5.6\n…" style="height:48px;overflow-y:hidden;"
-                    wrap="off">${(parameter.options || []).join("\n") }</textarea>
+                    wrap="off">${escapeHtml((parameter.options || []).join("\n"))}</textarea>
         </div>
       </div>
     `;

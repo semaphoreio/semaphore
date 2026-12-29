@@ -1,6 +1,8 @@
 defmodule Front.Widgets.Ratio do
   require Logger
 
+  alias Front.RBAC.Members
+
   defp timestamp(_, nil), do: nil
 
   defp timestamp(:beginning, date) do
@@ -24,7 +26,7 @@ defmodule Front.Widgets.Ratio do
     end
   end
 
-  def data(project_id, branch_name, yml_file_path, _org_id, _user_id, from, to, tracing_headers) do
+  def data(project_id, branch_name, yml_file_path, org_id, user_id, from, to, tracing_headers) do
     alias Front.Models.Pipeline
 
     params = [
@@ -36,7 +38,12 @@ defmodule Front.Widgets.Ratio do
     ]
 
     options = [pagination: :auto]
-    pipelines = Pipeline.list(params, options, tracing_headers)
+
+    pipelines =
+      if Members.accessible_project?(project_id, org_id, user_id),
+        do: Pipeline.list(params, options, tracing_headers),
+        else: []
+
     ratio = pipelines |> map |> ratio
 
     labels = ratio |> Enum.map(fn {k, _} -> k end)

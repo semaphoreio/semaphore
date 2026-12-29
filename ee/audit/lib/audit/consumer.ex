@@ -5,14 +5,31 @@ defmodule Audit.Consumer do
     exchange: "audit",
     routing_key: "log"
 
+  require Logger
+
   def handle_message(message) do
     Watchman.benchmark("consumer.process.duration", fn ->
       event = InternalApi.Audit.Event.decode(message)
 
-      if FeatureProvider.feature_enabled?(:audit_logs, param: event.org_id) do
-        {:ok, _event} = process(event)
+      case FeatureProvider.find_feature(:audit_logs, param: event.org_id) do
+        {:ok, feature} ->
+          if FeatureProvider.Feature.enabled?(feature) do
+            {:ok, _event} = process(event)
+          else
+            Logger.info(skip_message(event, "audit_logs is not enabled"))
+          end
+
+        {:error, {:not_found, :audit_logs}} ->
+          Logger.info(skip_message(event, "audit_logs is not enabled"))
+
+        {:error, reason} ->
+          Logger.warning(skip_message(event, "feature lookup failed: #{inspect(reason)}"))
       end
     end)
+  end
+
+  defp skip_message(event, reason) do
+    "Skipping #{event.resource}.#{event.operation} event for org #{event.org_id}: #{reason}"
   end
 
   @doc """

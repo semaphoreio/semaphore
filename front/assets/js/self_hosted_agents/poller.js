@@ -1,6 +1,7 @@
 import $ from "jquery";
 import moment from "moment";
 import semver from "semver";
+import { escapeHtml } from "../escape_html";
 
 export class AgentPoller {
   constructor(firstPageUrl, agentType, nextPageUrl, latestAgentVersion, canManage) {
@@ -104,10 +105,10 @@ export class AgentPoller {
 
   agentVersion(version) {
     if (semver.gte(version, this.latestAgentVersion)) {
-      return version;
+      return escapeHtml(version);
     } else {
       const warningMessage = `A new version ${this.latestAgentVersion} is available`;
-      return `<span class="orange" data-tippy-content="${warningMessage}">⚠️ ${version}</span>`;
+      return `<span class="orange" data-tippy-content="${warningMessage}">⚠️ ${escapeHtml(version)}</span>`;
     }
   }
 
@@ -119,7 +120,7 @@ export class AgentPoller {
             <div class="flex-l items-center justify-between">
               <h3 class="f4 mb1">
                 <span class="green select-none">●</span>
-                ${agent.name}
+                ${escapeHtml(agent.name)}
               </h3>
               <div class="f5 gray mb0">
                 ${this.agentVersion(agent.version)}
@@ -128,7 +129,7 @@ export class AgentPoller {
               </div>
             </div>
             <div class="f5 gray mb0">
-              ${agent.os} · ${agent.ip_address} · PID: ${agent.pid}
+              ${escapeHtml(agent.os)} · ${escapeHtml(agent.ip_address)} · PID: ${agent.pid}
             </div>
           </div>
         </div>
@@ -141,7 +142,7 @@ export class AgentPoller {
       return '<span class="gray">Already disconnected</span>'
     } else {
       if (this.canManage == "true") {
-        return `<a href="/self_hosted_agents/${this.agentType}/confirm_disable/${agent.name}" class="gray disable-self-hosted-agent">Disconnect</a>`
+        return `<a href="/self_hosted_agents/${this.agentType}/confirm_disable/${escapeHtml(agent.name)}" class="gray disable-self-hosted-agent">Disconnect</a>`
       } else {
         return ``
       }

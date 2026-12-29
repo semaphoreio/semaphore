@@ -26,6 +26,33 @@ defmodule PipelinesAPI.ProjectClient do
     end
   end
 
+  @doc "Describes a project by name within an organization."
+  def describe_by_name(name, org_id) do
+    result =
+      Wormhole.capture(__MODULE__, :describe_project_by_name, [name, org_id],
+        stacktrace: true,
+        timeout: @wormhole_timeout
+      )
+
+    case result do
+      {:ok, result} -> result
+      error -> error
+    end
+  end
+
+  def describe_project_by_name(name, org_id) do
+    Metrics.benchmark(__MODULE__, ["describe_by_name"], fn ->
+      metadata = RequestMeta.new(org_id: org_id)
+      request = DescribeRequest.new(metadata: metadata, name: name)
+      {:ok, channel} = GRPC.Stub.connect(url())
+
+      channel
+      |> ProjectService.Stub.describe(request)
+      |> response_to_map()
+      |> process_status()
+    end)
+  end
+
   def describe_project(project_id) do
     Metrics.benchmark(__MODULE__, ["describe"], fn ->
       metadata = RequestMeta.new()

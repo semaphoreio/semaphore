@@ -29,7 +29,7 @@ export const Agent = () => {
   if (!selfHostedAgent) return;
 
   const { state: locationState } = useLocation();
-  const targetId = (locationState as any)?.targetId as string;
+  const targetId = locationState?.targetId as string;
 
   useEffect(() => {
     if (state.type && state.type.totalAgentCount === 0) {
@@ -101,25 +101,25 @@ export const Agent = () => {
         {config.accessProvider.canManageAgents() && (
           <div>
             <button
-              onClick={() => navigate(`settings`)}
+              onClick={() => void navigate(`settings`)}
               className="btn btn-secondary mr2"
             >
               Settings
             </button>
             <button
-              onClick={() => navigate(`reset`)}
+              onClick={() => void navigate(`reset`)}
               className="btn btn-secondary mr2"
             >
               Reset token
             </button>
             <button
-              onClick={() => navigate(`disable_all`)}
+              onClick={() => void navigate(`disable_all`)}
               className="btn btn-secondary mr2"
             >
               Disable all
             </button>
             <button
-              onClick={() => navigate(`delete`)}
+              onClick={() => void navigate(`delete`)}
               className="btn btn-danger"
             >
               Delete

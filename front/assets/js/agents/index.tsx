@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import * as stores from "js/agents/stores";
 import * as pages from "js/agents/pages";
+import { UNKNOWN_AGENT_PATH_REDIRECT } from "js/agents/fallback";
 
 export default function ({ dom, config }: { dom: HTMLElement, config: any, }) {
   const configState = stores.Config.State.fromJSON(config);
@@ -29,7 +30,7 @@ export default function ({ dom, config }: { dom: HTMLElement, config: any, }) {
                   />
                 </Fragment>
               )}
-              <Route path="*" element={<Navigate to="." replace/>}/>
+              <Route path="*" element={<Navigate to={UNKNOWN_AGENT_PATH_REDIRECT} replace/>}/>
             </Route>
           </Route>
         </Routes>

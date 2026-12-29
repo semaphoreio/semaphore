@@ -6,7 +6,10 @@ import * as types from "../types";
 
 export const AddonsPage = () => {
   const config = useContext(stores.Config.Context);
+  const spendings = useContext(stores.Spendings.Context);
   const [state, dispatch] = useReducer(stores.Addons.Reducer, stores.Addons.EmptyState);
+  const plan = spendings.state.currentSpending?.plan;
+  const needsPaymentMethod = config.isBasicPlan && plan && !plan.withPaymentDetails();
 
   const fetchGroups = () => {
     if (!config.addonsUrl) return;
@@ -38,6 +41,7 @@ export const AddonsPage = () => {
     if (!config.updateAddonUrl) return;
 
     dispatch({ type: `SET_UPDATING`, value: addonName });
+    dispatch({ type: `SET_ERROR`, value: null });
 
     fetch(config.updateAddonUrl, {
       method: `POST`,
@@ -53,10 +57,13 @@ export const AddonsPage = () => {
         dispatch({ type: `SET_UPDATING`, value: null });
         if (json.ok) {
           fetchGroups();
+        } else {
+          dispatch({ type: `SET_ERROR`, value: json.error || `Failed to update add-on.` });
         }
       })
       .catch(() => {
         dispatch({ type: `SET_UPDATING`, value: null });
+        dispatch({ type: `SET_ERROR`, value: `Failed to update add-on.` });
       });
   };
 
@@ -77,6 +84,22 @@ export const AddonsPage = () => {
         </div>
       </div>
 
+      {needsPaymentMethod && (
+        <div className="bb b--black-075 br3 shadow-3 bg-white pa3 mb3">
+          <div className="mb2">
+            Add a payment method to buy an add-on. Until then, you can see the tiers and their prices, but not select them.
+          </div>
+          {config.isBillingManager && plan.hasPaymentMethodUrl() && (
+            <a href={plan.paymentMethodUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+              Add payment method ↗
+            </a>
+          )}
+          {!config.isBillingManager && (
+            <div className="f6 gray">Contact your organization owner to add a payment method.</div>
+          )}
+        </div>
+      )}
+
       {state.status === stores.Addons.Status.Loading && (
         <components.Loader.LoadingSpinner text="Loading add-ons..."/>
       )}
@@ -84,6 +107,12 @@ export const AddonsPage = () => {
       {state.status === stores.Addons.Status.Error && (
         <div className="bb b--black-075 br3 shadow-3 bg-white pa3">
           <div className="red">Failed to load add-ons.</div>
+        </div>
+      )}
+
+      {state.error && (
+        <div className="bb b--black-075 br3 shadow-3 bg-white pa3 mb3">
+          <div className="red">{state.error}</div>
         </div>
       )}
 

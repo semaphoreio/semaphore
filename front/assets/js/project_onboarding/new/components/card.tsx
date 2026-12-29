@@ -23,7 +23,7 @@ export const Card = ({ type, status, setupIntegrationUrl }: CardProps) => {
     if (status === types.Provider.ProviderStatus.NotConnected) return;
 
     setProvider({ type });
-    navigate(`/${type}`);
+    void navigate(`/${type}`);
   };
 
   return (

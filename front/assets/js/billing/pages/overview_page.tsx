@@ -144,7 +144,7 @@ const Payments = ({ plan }: { plan: types.Spendings.Plan, }) => {
           </div>
         </div>
         <div className="ph3 pv3">
-          <div className="gray mb2">Add a payment method to remove usage limits.</div>
+          <div className="gray mb2">Add a payment method to remove usage limits and to buy support add-ons.</div>
           {config.isBillingManager && plan.hasPaymentMethodUrl() && (
             <a href={plan.paymentMethodUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
               Add payment method ↗

@@ -116,7 +116,9 @@ defmodule Zebra.Models.Job do
       machine_type: original.machine_type,
       machine_os_image: original.machine_os_image,
       spec: encode_spec(original.spec),
-      request: original.request,
+      # trimmed right away when the copy would land behind the cleaner's
+      # cursor, see FinishedJobCleaner.copy_request/1
+      request: Zebra.Workers.FinishedJobCleaner.copy_request(original),
       organization_id: original.organization_id,
       project_id: original.project_id,
       deployment_target_id: original.deployment_target_id,
@@ -155,11 +157,25 @@ defmodule Zebra.Models.Job do
     end
   end
 
-  def update(job, params \\ %{}) do
+  def update(job, params \\ %{}), do: update_with(job, params, & &1)
+
+  # The debug SSH key is only served while the job is running (see
+  # PublicJobApi.Getter), so it is dropped on every transition to finished.
+  # force_change writes the NULL even when the caller loaded the job without
+  # that column, where a plain nil param would not register as a change.
+  # The agent auth token is kept at finish: it is still needed by post-job
+  # processing for a while. Workers.FinishedJobCleaner clears it a few days
+  # later.
+  defp finish_update(job, params) do
+    update_with(job, params, &force_change(&1, :private_ssh_key, nil))
+  end
+
+  defp update_with(job, params, changes_fun) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     params = params |> Map.merge(%{updated_at: now})
 
     changeset(job, params)
+    |> changes_fun.()
     |> LegacyRepo.update()
     |> case do
       {:ok, job} ->
@@ -320,7 +336,7 @@ defmodule Zebra.Models.Job do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     {:ok, job} =
-      update(job, %{
+      finish_update(job, %{
         aasm_state: state_finished(),
         finished_at: now,
         result: result_failed(),
@@ -365,7 +381,7 @@ defmodule Zebra.Models.Job do
         request: sanitized_request(j)
       }
 
-      case update(j, params) do
+      case finish_update(j, params) do
         {:ok, _} ->
           Logger.info("Forcefully finished #{j.id}")
 
@@ -631,7 +647,7 @@ defmodule Zebra.Models.Job do
           request: sanitized_request(job)
         }
 
-        case update(job, params) do
+        case finish_update(job, params) do
           {:ok, job} ->
             optimisticaly_finish_task(job)
 
@@ -666,7 +682,7 @@ defmodule Zebra.Models.Job do
         machine_type: job.machine_type || ""
       }
 
-      case update(job, params) do
+      case finish_update(job, params) do
         {:ok, job} ->
           optimisticaly_finish_task(job)
           :ok = publish_finished_event(job)
@@ -683,6 +699,9 @@ defmodule Zebra.Models.Job do
     end
   end
 
+  # A hosted agent is released when it reports teardown_finished. An agent that
+  # can not be reached never will, so its agent is released here instead;
+  # otherwise it stays occupied until something reclaims it.
   def stop_hosted_job(job) do
     # Ideally, this would be async
     if job.agent_ip_address do
@@ -692,8 +711,45 @@ defmodule Zebra.Models.Job do
       body = Poison.encode!(%{"job_hash_id" => job.id})
 
       Logger.info("Sending terminate request to the agent job_id:'#{job.id}'")
-      Zebra.Workers.Agent.HostedAgent.send(host, port, token, "/jobs/terminate", body)
+
+      case Zebra.Workers.Agent.HostedAgent.send(host, port, token, "/jobs/terminate", body) do
+        :ok -> :ok
+        _ -> release_unreachable_agent(job)
+      end
+    else
+      release_unreachable_agent(job)
     end
+  end
+
+  @unreachable_agent_release_timeout 3_000
+
+  defp release_unreachable_agent(job) when job.agent_id in [nil, ""], do: :ok
+
+  # The job is being stopped either way, so a failed release must not stop it
+  # from finishing; the agent is then reclaimed later. This runs while the stop
+  # holds the job row and a DB connection, so a slow chmura gets a short timeout.
+  # Releasing cuts the VM's teardown: if the terminate failed only transiently,
+  # the stopped job loses its epilogue output (artifacts, test results).
+  defp release_unreachable_agent(job) do
+    Logger.info("Agent of job '#{job.id}' is unreachable, releasing agent '#{job.agent_id}'")
+
+    result =
+      try do
+        Zebra.Workers.Agent.HostedAgent.release(job, timeout: @unreachable_agent_release_timeout)
+      rescue
+        e -> {:error, e}
+      end
+
+    case result do
+      :ok ->
+        Watchman.increment({"job.stop.unreachable_agent_release", ["ok"]})
+
+      {:error, e} ->
+        Logger.error("Failed to release unreachable agent of job '#{job.id}': #{inspect(e)}")
+        Watchman.increment({"job.stop.unreachable_agent_release", ["failed"]})
+    end
+
+    :ok
   end
 
   def stop_self_hosted_job(job) do

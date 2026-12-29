@@ -575,6 +575,134 @@ defmodule Zebra.Models.JobTest do
       end)
     end
 
+    test "hosted job, agent reachable => sends terminate and leaves the release to teardown" do
+      stub_release()
+      {:ok, job} = Support.Factories.Job.create(:started, %{agent_id: @agent_id})
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.success() end do
+        assert {:ok, job} = Job.stop(job)
+
+        assert Job.stopped?(job)
+        assert called(HTTPoison.post("https://1.2.3.4:443/jobs/terminate", :_, :_, :_))
+      end
+
+      refute_received {:released, _}
+    end
+
+    test "hosted job, agent unreachable => releases its agent" do
+      stub_release()
+      {:ok, job} = Support.Factories.Job.create(:started, %{agent_id: @agent_id})
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.failure() end do
+        assert {:ok, job} = Job.stop(job)
+
+        assert Job.stopped?(job)
+        assert Job.finished?(job)
+      end
+
+      assert_received {:released, @agent_id}
+    end
+
+    test "hosted job, agent answers with an error => releases its agent" do
+      stub_release()
+      {:ok, job} = Support.Factories.Job.create(:started, %{agent_id: @agent_id})
+      response = {:ok, %HTTPoison.Response{body: "signature is invalid", status_code: 401}}
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> response end do
+        assert {:ok, job} = Job.stop(job)
+
+        assert Job.stopped?(job)
+      end
+
+      assert_received {:released, @agent_id}
+    end
+
+    test "hosted job, agent unreachable and release fails => still stops the job" do
+      GrpcMock.stub(Support.FakeServers.ChmuraApi, :release_agent, fn _, _ ->
+        raise "chmura is down"
+      end)
+
+      {:ok, job} = Support.Factories.Job.create(:started, %{agent_id: @agent_id})
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.failure() end do
+        assert {:ok, job} = Job.stop(job)
+
+        assert Job.stopped?(job)
+        assert Job.finished?(Job.reload(job))
+      end
+    end
+
+    test "hosted job, agent unreachable and chmura slow => the release times out quickly" do
+      GrpcMock.stub(Support.FakeServers.ChmuraApi, :release_agent, fn _, _ ->
+        :timer.sleep(8_000)
+        %InternalApi.Chmura.ReleaseAgentResponse{}
+      end)
+
+      {:ok, job} = Support.Factories.Job.create(:started, %{agent_id: @agent_id})
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.failure() end do
+        {micros, result} = :timer.tc(fn -> Job.stop(job) end)
+
+        assert {:ok, job} = result
+        assert Job.stopped?(job)
+        assert micros < 6_000_000
+      end
+    end
+
+    test "hosted job with an agent but no agent address => releases its agent" do
+      stub_release()
+
+      {:ok, job} =
+        Support.Factories.Job.create(:scheduled, %{agent_id: @agent_id, agent_ip_address: nil})
+
+      with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.success() end do
+        assert {:ok, job} = Job.stop(job)
+
+        assert Job.stopped?(job)
+        refute called(HTTPoison.post(:_, :_, :_, :_))
+      end
+
+      assert_received {:released, @agent_id}
+    end
+
+    test "hosted job without an agent => nothing to release" do
+      stub_release()
+
+      [
+        Support.Factories.Job.create(:pending),
+        Support.Factories.Job.create(:enqueued),
+        Support.Factories.Job.create(:scheduled)
+      ]
+      |> Enum.map(fn job -> elem(job, 1) end)
+      |> Enum.each(fn job ->
+        assert job.agent_id in [nil, ""]
+
+        with_mock HTTPoison, post: fn _, _, _, _ -> Support.HTTPMock.failure() end do
+          assert {:ok, job} = Job.stop(job)
+
+          assert Job.stopped?(job)
+        end
+      end)
+
+      refute_received {:released, _}
+    end
+
+    test "self-hosted job => never releases a hosted agent" do
+      stub_release()
+
+      GrpcMock.stub(Support.FakeServers.SelfHosted, :stop_job, fn _, _ ->
+        raise "self-hosted hub is down"
+      end)
+
+      {:ok, job} =
+        Support.Factories.Job.create(:started, %{machine_type: "s1-job-test", agent_id: @agent_id})
+
+      assert {:ok, job} = Job.stop(job)
+      assert Job.stopped?(job)
+
+      refute_received {:released, _}
+    end
+
     test "stops self-hosted job even if self hosted grpc endpoint fails" do
       GrpcMock.stub(Support.FakeServers.SelfHosted, :stop_job, fn _, _ ->
         raise "muahhahaaha"
@@ -698,6 +826,85 @@ defmodule Zebra.Models.JobTest do
       assert Job.finished?(job)
       assert Job.passed?(job)
       assert Zebra.Models.Task.finished?(task)
+    end
+  end
+
+  describe "credentials on terminal transitions" do
+    @ssh_key "fake-debug-ssh-key"
+
+    test ".finish drops the debug SSH key and keeps the agent token" do
+      {:ok, job} = Support.Factories.Job.create(:started, %{private_ssh_key: @ssh_key})
+
+      assert {:ok, finished} = Job.finish(job, "passed")
+
+      assert is_nil(finished.private_ssh_key)
+      reloaded = Job.reload(job)
+      assert is_nil(reloaded.private_ssh_key)
+      # post-job processing still needs the token after the job finishes
+      assert reloaded.agent_auth_token == "lol"
+    end
+
+    test ".stop terminates the agent with its token, then drops the debug SSH key" do
+      {:ok, job} = Support.Factories.Job.create(:started, %{private_ssh_key: @ssh_key})
+
+      with_mock Zebra.Workers.Agent.HostedAgent, [:passthrough],
+        send: fn _host, _port, _token, _path, _body -> :ok end do
+        assert {:ok, stopped} = Job.stop(job)
+        assert Job.stopped?(stopped)
+
+        assert_called(
+          Zebra.Workers.Agent.HostedAgent.send("1.2.3.4", 443, "lol", "/jobs/terminate", :_)
+        )
+      end
+
+      reloaded = Job.reload(job)
+      assert is_nil(reloaded.private_ssh_key)
+      assert reloaded.agent_auth_token == "lol"
+    end
+
+    test ".force_finish drops the debug SSH key" do
+      {:ok, job} = Support.Factories.Job.create(:scheduled, %{private_ssh_key: @ssh_key})
+
+      assert {:ok, _} = Job.force_finish(job, "Santa said that he was naughty")
+
+      assert is_nil(Job.reload(job).private_ssh_key)
+    end
+
+    test ".bulk_force_finish drops the debug SSH key even though it does not load the column" do
+      {:ok, job1} = Support.Factories.Job.create(:enqueued, %{private_ssh_key: @ssh_key})
+      {:ok, job2} = Support.Factories.Job.create(:enqueued, %{private_ssh_key: @ssh_key})
+
+      Job.bulk_force_finish([job1.id, job2.id], "They were bad")
+
+      assert Job.finished?(Job.reload(job1))
+      assert is_nil(Job.reload(job1).private_ssh_key)
+      assert is_nil(Job.reload(job2).private_ssh_key)
+    end
+
+    test "the debug SSH key is kept while the job is running" do
+      {:ok, job} = Support.Factories.Job.create(:scheduled, %{private_ssh_key: @ssh_key})
+
+      agent = %Zebra.Workers.Agent.HostedAgent{
+        id: Ecto.UUID.generate(),
+        name: "",
+        ip_address: "1.2.3.4",
+        ctrl_port: 443,
+        auth_token: "lol",
+        ssh_port: 22
+      }
+
+      assert {:ok, started} = Job.start(job, agent, sanitize_request: true)
+
+      assert Job.started?(started)
+      assert Job.reload(job).private_ssh_key == @ssh_key
+    end
+
+    test ".finish of a job that never got a key still finishes" do
+      {:ok, job} = Support.Factories.Job.create(:pending)
+
+      assert {:ok, finished} = Job.finish(job, "failed")
+      assert Job.finished?(finished)
+      assert is_nil(Job.reload(job).private_ssh_key)
     end
   end
 
@@ -989,6 +1196,16 @@ defmodule Zebra.Models.JobTest do
       String.contains?(encoded, Base.encode64(@secret_file_content)) or
       String.contains?(encoded, @secret_value) or
       String.contains?(encoded, @secret_file_content)
+  end
+
+  # Records every release chmura receives as {:released, agent_id} in the test process.
+  defp stub_release do
+    test_pid = self()
+
+    GrpcMock.stub(Support.FakeServers.ChmuraApi, :release_agent, fn req, _ ->
+      send(test_pid, {:released, req.agent_id})
+      %InternalApi.Chmura.ReleaseAgentResponse{}
+    end)
   end
 
   defp sensitive_request do

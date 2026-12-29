@@ -76,6 +76,11 @@ spec:
             {{- include "env.db.elixir" . | indent 12 }}
             - name: GRPC_API
               value: "true"
+            - name: INTERNAL_API_URL_RBAC
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.global.internalApi.configMapName }}
+                  key: INTERNAL_API_URL_RBAC
             - name: RABBIT_CONSUMER
               value: "false"
             - name: AMQP_URL

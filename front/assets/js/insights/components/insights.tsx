@@ -146,7 +146,7 @@ export const Insights = () => {
       const data: CreateDashboard = await response.json();
       const dashboard = types.Dashboard.Dashboard.fromJSON(data.dashboard);
       dispatchDashboards({ type: `ADD_DASHBOARD`, dashboard: dashboard });
-      navigate(`/custom-dashboards/${dashboard.id}`);
+      void navigate(`/custom-dashboards/${dashboard.id}`);
     } catch (e) {
       Notice.error(`Failed to create Dashboard`);
     }
@@ -167,7 +167,7 @@ export const Insights = () => {
 
       if (response.ok) {
         dispatchDashboards({ type: `DELETE_DASHBOARD`, id: id });
-        navigate(`/`);
+        void navigate(`/`);
       }
     } catch (e) {
       Notice.error(`Failed to delete Dashboard`);

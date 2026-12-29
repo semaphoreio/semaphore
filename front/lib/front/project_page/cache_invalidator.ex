@@ -149,53 +149,52 @@ defmodule Front.ProjectPage.CacheInvalidator do
 
     Models.Workflow.invalidate(pipeline.workflow_id)
 
-    project = Models.Project.find_by_id(pipeline.project_id)
-    hook = Models.RepoProxy.find(pipeline.hook_id)
+    case Models.Project.find_by_id(pipeline.project_id) do
+      nil ->
+        Logger.warn(
+          "#{@log_prefix} [PIPELINE INVALIDATION SKIPPED] [pipeline_id=#{pipeline_id}] project not found"
+        )
 
-    ref_type = hook.type
+        :ok
 
-    git_ref_type_params =
-      struct!(ProjectPage.Model.LoadParams,
-        project_id: project.id,
-        organization_id: project.organization_id,
-        user_page?: false,
-        ref_types: [ref_type]
-      )
+      project ->
+        params =
+          pipeline.hook_id
+          |> ref_types()
+          |> Enum.map(fn ref_type ->
+            struct!(ProjectPage.Model.LoadParams,
+              project_id: project.id,
+              organization_id: project.organization_id,
+              user_page?: false,
+              ref_types: [ref_type]
+            )
+          end)
 
-    all_git_ref_types_params =
-      struct!(ProjectPage.Model.LoadParams,
-        project_id: project.id,
-        organization_id: project.organization_id,
-        user_page?: false,
-        ref_types: [""]
-      )
+        if Application.get_env(:front, :preheat_project_page) == "true" do
+          params
+          |> Enum.map(fn p ->
+            Async.run(fn -> {:ok, _data, :from_api} = ProjectPage.Model.refresh(p) end)
+          end)
+          |> Enum.each(fn task -> {:ok, _} = Async.await(task) end)
+        else
+          params
+          |> Enum.map(fn p -> Async.run(fn -> ProjectPage.Model.invalidate(p) end) end)
+          |> Enum.each(fn task -> {:ok, _} = Async.await(task) end)
+        end
+    end
+  end
 
-    if Application.get_env(:front, :preheat_project_page) == "true" do
-      refresh_git_ref_type =
-        Async.run(fn ->
-          {:ok, _data, :from_api} = git_ref_type_params |> ProjectPage.Model.refresh()
-        end)
+  #
+  # The list for all git ref types ("") is always invalidated.
+  # The list for the pipeline's own ref type only when the hook is known:
+  # pipelines without a hook (or with a deleted one) have no ref type.
+  #
+  defp ref_types(""), do: [""]
 
-      refresh_all_git_ref_types =
-        Async.run(fn ->
-          {:ok, _data, :from_api} = all_git_ref_types_params |> ProjectPage.Model.refresh()
-        end)
-
-      {:ok, _} = Async.await(refresh_git_ref_type)
-      {:ok, _} = Async.await(refresh_all_git_ref_types)
-    else
-      invalidate_git_ref_type =
-        Async.run(fn ->
-          git_ref_type_params |> ProjectPage.Model.invalidate()
-        end)
-
-      invalidate_all_git_ref_types =
-        Async.run(fn ->
-          all_git_ref_types_params |> ProjectPage.Model.invalidate()
-        end)
-
-      {:ok, _} = Async.await(invalidate_git_ref_type)
-      {:ok, _} = Async.await(invalidate_all_git_ref_types)
+  defp ref_types(hook_id) do
+    case Models.RepoProxy.find(hook_id) do
+      nil -> [""]
+      hook -> [hook.type, ""]
     end
   end
 end

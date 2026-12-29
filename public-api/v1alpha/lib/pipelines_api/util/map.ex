@@ -19,6 +19,15 @@ defmodule PipelinesAPI.Util.Map do
 
   def get(_map, _key, default), do: default
 
+  # Takes the fields of a protobuf message from string-keyed params, keyed by the message's
+  # own field atoms.
+  def take_fields(params, message) when is_map(params) do
+    for {field, _tag} <- message.__message_props__().field_tags,
+        Map.has_key?(params, Atom.to_string(field)),
+        into: %{},
+        do: {field, Map.fetch!(params, Atom.to_string(field))}
+  end
+
   defp get_by_atom_key(map, key, default) do
     Enum.find_value(map, default, &value_for_atom_key(&1, key))
   end

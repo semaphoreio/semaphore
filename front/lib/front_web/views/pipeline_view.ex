@@ -329,26 +329,28 @@ defmodule FrontWeb.PipelineView do
   end
 
   defp format_triggered_by(conn, triggerer, workflow) do
-    triggerer.triggered_by
-    |> case do
+    case triggered_by_link(conn, triggerer, workflow) do
+      %{label: label, url: url} -> link(label, to: url) |> raw_safe_string()
+      nil -> ""
+    end
+  end
+
+  def triggered_by_link(conn, triggerer, workflow) do
+    case triggerer.triggered_by do
       {:workflow, workflow_id} ->
-        link("Workflow", to: workflow_path(conn, :show, workflow_id))
-        |> raw_safe_string()
+        %{label: "Workflow", url: workflow_path(conn, :show, workflow_id)}
 
       {:pipeline, pipeline_id} ->
-        link("Pipeline",
-          to: workflow_path(conn, :show, workflow.id, pipeline_id: pipeline_id)
-        )
-        |> raw_safe_string()
+        %{
+          label: "Pipeline",
+          url: workflow_path(conn, :show, workflow.id, pipeline_id: pipeline_id)
+        }
 
       {:task, {task_id, _}} ->
-        link("Task",
-          to: schedulers_path(conn, :show, workflow.project_name, task_id)
-        )
-        |> raw_safe_string()
+        %{label: "Task", url: schedulers_path(conn, :show, workflow.project_name, task_id)}
 
       _ ->
-        ""
+        nil
     end
   end
 
@@ -383,25 +385,15 @@ defmodule FrontWeb.PipelineView do
     end
   end
 
-  defp format_user(user) do
-    user
-    |> case do
-      {:user, {_user_id, ""}} ->
-        "[Deleted User]"
+  defp format_user(user), do: escape_unsafe_string(trigger_user_name(user) || "N/A")
 
-      {:user, {_user_id, user_name}} ->
-        escape_unsafe_string(user_name)
-
-      {:name, name} ->
-        escape_unsafe_string(name)
-
-      _ ->
-        "N/A"
-    end
-  end
+  def trigger_user_name({:user, {_user_id, ""}}), do: "[Deleted User]"
+  def trigger_user_name({:user, {_user_id, user_name}}), do: user_name
+  def trigger_user_name({:name, name}), do: name
+  def trigger_user_name(_), do: nil
 
   @spec format_trigger_type(any(), Front.Models.Pipeline.Triggerer.t()) :: String.t()
-  defp format_trigger_type(_conn, triggerer) do
+  def format_trigger_type(_conn, triggerer) do
     case triggerer.trigger_type do
       :INITIAL_WORKFLOW ->
         "Triggered by push"
@@ -595,7 +587,12 @@ defmodule FrontWeb.PipelineView do
   end
 
   defp map_init_job(%{present?: true, job_log_path: url} = task) when is_binary(url),
-    do: %{url: url, status: map_init_job_status(task)}
+    do: %{
+      url: url,
+      status: map_init_job_status(task),
+      started_at: Map.get(task, :started_at),
+      finished_at: Map.get(task, :done_at)
+    }
 
   defp map_init_job(_), do: nil
 
@@ -686,12 +683,16 @@ defmodule FrontWeb.PipelineView do
     %{
       id: nil,
       name: job.name,
-      status: if(block.skipped?, do: :skipped, else: :pending),
+      status: never_run_job_status(block),
       started_at: nil,
       finished_at: nil,
       reused: false
     }
   end
+
+  defp never_run_job_status(%{skipped?: true}), do: :skipped
+  defp never_run_job_status(%{result: result}) when result in [:CANCELED, :STOPPED], do: :canceled
+  defp never_run_job_status(_), do: :pending
 
   defp map_job_status(:ENQUEUED, _), do: :queued
   defp map_job_status(:RUNNING, _), do: :running
@@ -782,7 +783,10 @@ defmodule FrontWeb.PipelineView do
       )
 
     replacement = safe_to_string(link_to_deployment) <> " Deployment Target"
-    String.replace(deployment.message, "%{deployment_target}", replacement)
+
+    deployment.message
+    |> escape_unsafe_string()
+    |> String.replace("%{deployment_target}", replacement)
   end
 
   def pipeline_poll_state(pipeline) do
@@ -865,6 +869,18 @@ defmodule FrontWeb.PipelineView do
   def job_data(job, conn) do
     if conn.assigns.organization_id in [] || Application.get_env(:front, :environment) == :dev do
       [action: "triggerJobModal", id: job.id]
+    else
+      []
+    end
+  end
+
+  @doc """
+  Marks a job box for the job resources side bar (the icon is added on the client).
+  Empty unless the feature is enabled and the viewer has project.view.
+  """
+  def job_resources_data(job, conn) do
+    if Front.JobMetrics.visible?(conn) do
+      [job_resources_id: job_link_id(job)]
     else
       []
     end

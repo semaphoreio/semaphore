@@ -193,6 +193,12 @@ RSpec.describe ProjectsController, :type => :controller do
 
           post_payload(payload)
         end
+
+        it "doesn't increment the external metric for unsupported hooks" do
+          expect(Watchman).not_to receive(:increment).with("IncommingHooks.unsupported", any_args)
+
+          post_payload(payload)
+        end
       end
 
       context "when issue comment event occurs" do
@@ -282,6 +288,12 @@ RSpec.describe ProjectsController, :type => :controller do
 
         it "increments the unsupported_webhook count" do
           expect(Watchman).to receive(:increment).with("repo_host_post_commit_hooks.controller.unsupported_webhook").and_call_original
+
+          post_payload(RepoHost::Github::Responses::Payload.pull_request_assigned)
+        end
+
+        it "increments the external metric for unsupported hooks" do
+          expect(Watchman).to receive(:increment).with("IncommingHooks.unsupported", { external: true }).and_call_original
 
           post_payload(RepoHost::Github::Responses::Payload.pull_request_assigned)
         end

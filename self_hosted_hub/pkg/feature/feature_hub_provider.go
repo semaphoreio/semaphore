@@ -3,6 +3,7 @@ package feature
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"google.golang.org/grpc"
@@ -45,21 +46,40 @@ func (p *FeatureHubProvider) ListFeaturesWithContext(ctx context.Context, orgID 
 		return nil, err
 	}
 
-	organizationFeatures := make([]OrganizationFeature, 0, len(response.OrganizationFeatures))
-	for _, orgFeature := range response.OrganizationFeatures {
-		organizationFeatures = append(organizationFeatures, OrganizationFeature{
-			Name:     orgFeature.Feature.Type,
-			Quantity: orgFeature.Availability.Quantity,
-			State:    stateOfFeature(orgFeature),
-		})
+	organizationFeatures, err := toOrganizationFeatures(response.OrganizationFeatures)
+	if err != nil {
+		_ = watchman.Increment("feature_hub.list_organization_features.failure")
+		return nil, err
 	}
 
 	_ = watchman.Increment("feature_hub.list_organization_features.success")
 	return organizationFeatures, nil
 }
 
+// toOrganizationFeatures never panics on a partial response. An entry
+// without a feature can't be named, so it could be any feature, and the whole
+// response is rejected. An entry without availability is kept and marked
+// Incomplete, so callers don't mistake it for a hidden feature with quantity 0.
+func toOrganizationFeatures(orgFeatures []*pb.OrganizationFeature) ([]OrganizationFeature, error) {
+	organizationFeatures := make([]OrganizationFeature, 0, len(orgFeatures))
+	for i, orgFeature := range orgFeatures {
+		if orgFeature.GetFeature() == nil {
+			return nil, fmt.Errorf("organization feature %d has no feature", i)
+		}
+
+		organizationFeatures = append(organizationFeatures, OrganizationFeature{
+			Name:       orgFeature.GetFeature().GetType(),
+			Quantity:   orgFeature.GetAvailability().GetQuantity(),
+			State:      stateOfFeature(orgFeature),
+			Incomplete: orgFeature.GetAvailability() == nil,
+		})
+	}
+
+	return organizationFeatures, nil
+}
+
 func stateOfFeature(orgFeature *pb.OrganizationFeature) State {
-	switch orgFeature.Availability.State {
+	switch orgFeature.GetAvailability().GetState() {
 	case pb.Availability_ENABLED:
 		return Enabled
 	case pb.Availability_HIDDEN:

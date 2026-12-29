@@ -13,6 +13,27 @@ You can connect your Bitbucket account to Semaphore in two ways:
 - By signing in with BitBucket when creating a new Semaphore account
 - By granting access to BitBucket in an existing Semaphore account
 
+## Bitbucket SSH hostnames
+
+Semaphore supports both Bitbucket SSH repository URL formats:
+
+- `git@bitbucket.org:<workspace>/<repo>.git`
+- `git@ssh.bitbucket.org:<workspace>/<repo>.git`
+
+### Hosted agents
+
+No action is required for existing projects using `bitbucket.org`. Hosted jobs already reach Bitbucket's new SSH host through the existing repository URL. If you prefer to use `ssh.bitbucket.org`, you can optionally update the repository URL under 
+
+**Project Settings → Repository**.
+
+When you change the URL, Semaphore recreates the project's webhook and deploy key on the same repository. If pushes stop triggering builds after the change, regenerate the webhook from the same settings page.
+
+### Self-hosted agents
+
+Self-hosted agents require Semaphore Toolbox v1.49.0 or later on the agent hosts to route `git@bitbucket.org:` to the new SSH host.
+
+If your project uses the `git@ssh.bitbucket.org:` URL format, you also need to add `ssh.bitbucket.org` to the agent user's `known_hosts` file, verifying the host keys against those published by Bitbucket.
+
 ## How to sign up using BitBucket {#sign-bb}
 
 If you are creating a new Semaphore account, you can sign in with BitBucket to create the connection automatically.

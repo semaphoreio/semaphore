@@ -38,7 +38,7 @@
     "dagre-d3": "github:dagrejs/dagre-d3#v0.6.4",
     "dedent": "1.5.3",
     "diff": "v4.0.1",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "domurl": "2.3.0",
     "elkjs": "^0.12.0",
     "highlight.js": "^9.16.2",
@@ -61,10 +61,11 @@
     "preact": "^10.25.3",
     "preactement": "^1.8.2",
     "querystringify": "^2.1.1",
-    "react-router-dom": "^6.3.0",
+    "react-router-dom": "^7.18.7",
     "semver": "^7.5.4",
     "tippy.js": "^6.3.7",
     "tom-select": "^2.0.3",
+    "uplot": "1.6.31",
     "uuid": "^11.0.3"
   },
   "devDependencies": {

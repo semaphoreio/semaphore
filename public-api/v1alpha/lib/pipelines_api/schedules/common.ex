@@ -7,12 +7,23 @@ defmodule PipelinesAPI.Schedules.Common do
 
   alias PipelinesAPI.Pipelines.Common, as: RespCommon
   alias PipelinesAPI.PeriodicSchedulerClient
-  alias Util.ToTuple
 
+  # Apply: the scheduler reads only the definition, so the project it names is authorized,
+  # and a definition that names an existing schedule must name that schedule's project.
   def get_project_id(conn, _opts) do
-    conn = transform_params(conn.params, conn)
+    {project_name, periodic_id} = definition_identifiers(conn.params["yml_definition"])
 
-    conn.params
+    conn =
+      %{"project_name" => project_name}
+      |> PeriodicSchedulerClient.get_project_id(conn)
+      |> process_response(conn)
+
+    if conn.halted, do: conn, else: check_periodic_project(conn, periodic_id)
+  end
+
+  # Describe, delete and run now act on the schedule in the path, so its project is authorized.
+  def get_periodic_project_id(conn, _opts) do
+    %{"periodic_id" => conn.params["periodic_id"]}
     |> PeriodicSchedulerClient.get_project_id(conn)
     |> process_response(conn)
   end
@@ -25,31 +36,35 @@ defmodule PipelinesAPI.Schedules.Common do
     error |> RespCommon.respond(conn) |> halt()
   end
 
-  defp transform_params(%{"yml_definition" => yml_string}, conn) do
-    yml_string
-    |> parse()
-    |> extract_project_identifiers()
-    |> update_conn(conn)
+  defp check_periodic_project(conn, ""), do: conn
+
+  defp check_periodic_project(conn, periodic_id) do
+    project_id = conn.assigns.project_id
+
+    case PeriodicSchedulerClient.get_project_id(%{"periodic_id" => periodic_id}, conn) do
+      {:ok, ^project_id} -> conn
+      {:ok, _other_project_id} -> conn |> resp(404, "Not Found") |> halt()
+      # No schedule with that id: the scheduler creates one in the named project.
+      {:error, {:user, _}} -> conn
+      error -> error |> RespCommon.respond(conn) |> halt()
+    end
   end
 
-  defp transform_params(_params, conn), do: conn
+  defp definition_identifiers(yml_string) when is_binary(yml_string) do
+    case parse(yml_string) do
+      definition when is_map(definition) ->
+        {string_at(definition, ["spec", "project"]), string_at(definition, ["metadata", "id"])}
 
-  defp extract_project_identifiers(definition) do
-    %{
-      "periodic_id" => definition |> Map.get("metadata", %{}) |> Map.get("id", ""),
-      "project_name" => definition |> Map.get("spec", %{}) |> Map.get("project", "")
-    }
-    |> ToTuple.ok()
+      _ ->
+        {"", ""}
+    end
   end
 
-  defp update_conn({:ok, params}, conn) do
-    params = params |> Map.merge(conn.params)
-    Map.put(conn, :params, params)
-  end
+  defp definition_identifiers(_), do: {"", ""}
 
-  defp update_conn(error, conn) do
-    error |> RespCommon.respond(conn) |> halt()
-  end
+  defp string_at(value, []) when is_binary(value), do: value
+  defp string_at(map, [key | path]) when is_map(map), do: string_at(Map.get(map, key), path)
+  defp string_at(_value, _path), do: ""
 
   @doc ~S"""
       iex> alias PipelinesAPI.Schedules.Common

@@ -6,9 +6,10 @@ defmodule FrontWeb.Plug.AssignUserInfo do
 
   def call(conn, _opts) do
     user_id =
-      conn
-      |> get_req_header("x-semaphore-user-id")
-      |> List.first()
+      case get_req_header(conn, "x-semaphore-user-id") do
+        [id | _] when id != "" -> id
+        _ -> nil
+      end
 
     # fetch user data to set user_created_at assign for posthog
     user_created_at = fetch_user_created_at(user_id)

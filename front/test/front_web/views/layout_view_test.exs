@@ -115,4 +115,41 @@ defmodule FrontWeb.LayoutViewTest do
       refute FrontWeb.LayoutView.turbo_enabled?(%Plug.Conn{assigns: %{}})
     end
   end
+
+  describe "suspension_banner/1" do
+    defp banner_for(suspensions) do
+      FrontWeb.LayoutView.suspension_banner(%{layout_model: %{suspensions: suspensions}})
+    end
+
+    test "points a flagged organization to the abuse prevention address" do
+      assert {:error, message} = banner_for([:VIOLATION_OF_TOS])
+
+      assert message =~ "Our abuse detector has flagged your organization"
+      assert message =~ "abuseprevention@semaphore.io"
+      refute message =~ "contact support"
+    end
+
+    test "keeps the failed charges message" do
+      assert {:error, message} = banner_for([:REPEATED_FAILED_CHARGES])
+
+      assert message =~ "repeated failed charges"
+    end
+
+    test "is nil without a blocking suspension" do
+      assert banner_for([]) == nil
+      assert banner_for(nil) == nil
+      assert banner_for([:INSUFFICIENT_FUNDS]) == nil
+    end
+  end
+
+  describe "suspension banner template" do
+    test "renders the message without a link" do
+      html =
+        render_to_string(@view, "_suspension_banner.html", message: "Organization is blocked.")
+
+      assert html =~ "Organization is blocked."
+      refute html =~ "<a "
+      refute html =~ "href"
+    end
+  end
 end

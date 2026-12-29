@@ -1,0 +1,5 @@
+<div class="fixed bottom-0 left-0 z-5">
+  <div class="db white f6 lh-title ph2 ph3-ns pv1 bg-red">
+    <%= @message %>
+  </div>
+</div>

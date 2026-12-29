@@ -326,6 +326,7 @@ defmodule Support.Stubs.Feature do
       {"okta", state: :ENABLED, quantity: 1},
       {"rbac", state: :ENABLED, quantity: 1},
       {"pipeline_summaries", state: :ENABLED, quantity: 1},
+      {"job_resource_metrics", state: :HIDDEN, quantity: 0},
       {"pre_flight_checks", state: :HIDDEN, quantity: 0},
       {"project_level_roles", state: :HIDDEN, quantity: 0},
       {"project_level_secrets", state: :ENABLED, quantity: 1},

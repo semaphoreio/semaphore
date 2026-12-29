@@ -1284,6 +1284,46 @@ func Test__Disconnect(t *testing.T) {
 	})
 }
 
+func Test__DisconnectAfterFinishedJob(t *testing.T) {
+	database.TruncateTables()
+	grpcmock.Start()
+	_ = declareExchangeAndQueue()
+
+	agentType, _, err := newAgentTypeWithSettings("s1-test", models.AgentNameSettings{ReleaseNameAfter: 60})
+	require.NoError(t, err)
+
+	agent, token, err := newAgentWithMetadata(agentType, models.AgentMetadata{SingleJob: true})
+	require.NoError(t, err)
+
+	jobID, err := models.ForcefullyOccupyAgentWithJobID(agent)
+	require.NoError(t, err)
+
+	sync(t, syncAssertion{
+		state:          agentsync.AgentStateFinishedJob,
+		token:          token,
+		action:         agentsync.AgentActionShutdown,
+		jobIdOnRequest: jobID.String(),
+		jobResult:      agentsync.JobResultPassed,
+	})
+
+	checkFinishedEventReceived(t, jobID.String(), agentsync.JobResultPassed)
+	checkTeardownFinishedEventReceived(t, jobID.String())
+	_ = purgeExchangeAndQueue()
+
+	synced, err := models.FindAgentByToken(agent.OrganizationID.String(), agent.TokenHash)
+	require.NoError(t, err)
+	require.NotNil(t, synced.JobFinishedAt)
+	require.NotNil(t, synced.AssignedJobID)
+
+	res := run("POST", "/disconnect", token, nil)
+	require.Equal(t, http.StatusOK, res.Code)
+
+	disconnected, err := models.FindAgentByToken(agent.OrganizationID.String(), agent.TokenHash)
+	require.NoError(t, err)
+	require.Equal(t, models.AgentStateDisconnected, disconnected.State)
+	require.Nil(t, disconnected.AssignedJobID)
+}
+
 func Test__RefreshToken(t *testing.T) {
 	database.TruncateTables()
 	grpcmock.Start()
@@ -1480,6 +1520,10 @@ func newAgentWithMetadata(agentType *models.AgentType, metadata models.AgentMeta
 }
 
 func run(method, path, token string, body interface{}) *httptest.ResponseRecorder {
+	return runOn(testServer, testOrgID, method, path, token, body)
+}
+
+func runOn(server *Server, orgID uuid.UUID, method, path, token string, body interface{}) *httptest.ResponseRecorder {
 	stringBody := ""
 
 	if body != nil {
@@ -1497,13 +1541,13 @@ func run(method, path, token string, body interface{}) *httptest.ResponseRecorde
 
 	req, _ := http.NewRequest(method, "/api/v1/self_hosted_agents"+path, bodyReader)
 	req.Header.Add("Authorization", "Token "+token)
-	req.Header.Add("x-semaphore-org-id", testOrgID.String())
+	req.Header.Add("x-semaphore-org-id", orgID.String())
 	req.Header.Add("x-forwarded-for", "1.1.1.1")
 	req.Header.Add("user-agent", "Agent/v1.2.3")
 
 	rr := httptest.NewRecorder()
 
-	testServer.Router.ServeHTTP(rr, req)
+	server.Router.ServeHTTP(rr, req)
 
 	return rr
 }
@@ -1595,7 +1639,7 @@ func purgeExchangeAndQueue() error {
 		return err
 	}
 
-	_, err = channel.QueueDelete("test_queue.teardown_finished", false, false, true)
+	_, err = channel.QueueDelete("test_queue.job_teardown_finished", false, false, true)
 	if err != nil {
 		return err
 	}

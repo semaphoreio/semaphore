@@ -6,7 +6,8 @@ defmodule RepositoryHub.BuildStatusGuard do
   delivered state and an in-flight lease. `claim/1` decides under a row lock
   (`SELECT ... FOR UPDATE` inside a transaction): it acquires the lease unless
   another delivery currently holds it (`:busy`), a PENDING status arrives
-  after a terminal state was already delivered (`:skip`), or the caller asked
+  after a terminal state was already delivered (`:skip`), the same terminal
+  status was already delivered (`:duplicate`), or the caller asked
   to suppress a status that isn't reconciling an outstanding PENDING
   (`:suppressed`). The provider call
   happens outside the transaction; `finalize/2` and `release/2` complete or
@@ -35,39 +36,86 @@ defmodule RepositoryHub.BuildStatusGuard do
 
   @terminal_states ~w(SUCCESS FAILURE STOPPED)
   @lease_seconds 90
+  @digest_column_key {__MODULE__, :digest_column_missing_until}
+  @digest_column_probe_ms 60_000
 
   @doc """
   Acquires the delivery lease for the request's check.
 
   Returns `{:ok, fence}` when the caller may deliver, `:skip` when the status
-  is a stale PENDING that must not be delivered, `:suppressed` when the caller
-  asked for suppression and no PENDING is outstanding for this check, `:busy`
-  when another delivery for the same check is in flight, or an error tuple.
+  is a stale PENDING that must not be delivered, `:duplicate` when the last
+  delivery for this check had the same terminal state, description and url,
+  `:suppressed` when the caller asked for suppression and no PENDING is
+  outstanding for this check, `:busy` when another delivery for the same check
+  is in flight, or an error tuple.
 
   A suppressed terminal state is still delivered when the last delivered state
   is PENDING, so a suppression decision that flipped mid-pipeline cannot leave
   a check pending forever.
   """
   @spec claim(CreateBuildStatusRequest.t()) ::
-          {:ok, DateTime.t()} | :skip | :suppressed | :busy | {:error, term}
+          {:ok, DateTime.t()} | :skip | :duplicate | :suppressed | :busy | {:error, term}
   def claim(request) do
     with {:ok, key} <- key(request) do
-      transaction(fn ->
+      with_digest(fn digest? ->
         ensure_row(key)
-        {row, db_now} = lock_row(key)
+        {row, db_now} = lock_row(key, digest?)
         decide(key, request, row, db_now)
       end)
     end
   end
 
+  # Runs without last_digest while the column is missing, so deliveries work
+  # when repository_hub starts before the front pods have migrated.
+  defp with_digest(fun) do
+    if digest_column_missing?() do
+      transaction(fn -> fun.(false) end)
+    else
+      case transaction(fn -> fun.(true) end) do
+        {:error, %Postgrex.Error{postgres: %{code: :undefined_column}}} ->
+          remember_missing_digest_column()
+          transaction(fn -> fun.(false) end)
+
+        result ->
+          result
+      end
+    end
+  end
+
+  # Monotonic time can be negative, so "never seen missing" is nil, not 0.
+  defp digest_column_missing? do
+    case :persistent_term.get(@digest_column_key, nil) do
+      nil -> false
+      probe_at -> probe_at > System.monotonic_time(:millisecond)
+    end
+  end
+
+  # Probing again only once the interval passed keeps the window before the
+  # migration from costing a failed transaction per delivery.
+  defp remember_missing_digest_column do
+    Watchman.increment("build_status_guard.digest_column_missing")
+
+    Logger.warning("[BuildStatusGuard] last_digest column is missing, repeated statuses are delivered again")
+
+    :persistent_term.put(
+      @digest_column_key,
+      System.monotonic_time(:millisecond) + @digest_column_probe_ms
+    )
+  end
+
+  @doc false
+  def forget_missing_digest_column, do: :persistent_term.erase(@digest_column_key)
+
   # Selects only the columns the decision reads, so claiming never depends on
   # a column added later (has_check_run): repository_hub can start before the
   # front pods have migrated, and a missing column would fail every delivery.
-  defp lock_row(key) do
+  defp lock_row(key, digest?) do
+    columns = [:last_state, :claimed_at] ++ if(digest?, do: [:last_digest], else: [])
+
     key
     |> by_key()
     |> lock("FOR UPDATE")
-    |> select([g], {%{last_state: g.last_state, claimed_at: g.claimed_at}, fragment("now()")})
+    |> select([g], {map(g, ^columns), fragment("now()")})
     |> Repo.one!()
   end
 
@@ -80,8 +128,29 @@ defmodule RepositoryHub.BuildStatusGuard do
       live_lease?(row, db_now) -> :busy
       request.suppress == true -> suppressed_outcome(key, request, row, db_now)
       stale_pending?(request, row) -> :skip
-      true -> claim_lease(key, db_now)
+      delivered?(request, row) -> :duplicate
+      true -> claim_lease(key, row, db_now)
     end
+  end
+
+  # last_digest is set by finalize/2 and cleared by every later claim, so a
+  # match means this status was the last thing delivered for the check.
+  defp delivered?(%{status: status} = request, row) when is_atom(status) do
+    state = Atom.to_string(status)
+
+    state in @terminal_states and row.last_state == state and
+      Map.get(row, :last_digest) == digest(request)
+  end
+
+  # An unknown enum value decodes as an integer; request validation rejects it.
+  defp delivered?(_request, _row), do: false
+
+  # The description is covered because a pipeline status is sent again in the
+  # same state with its test summary.
+  defp digest(request) do
+    :sha256
+    |> :crypto.hash([request.description, 0, request.url])
+    |> Base.encode16(case: :lower)
   end
 
   # A suppressed terminal still records the state it stood for, so a PENDING
@@ -94,10 +163,10 @@ defmodule RepositoryHub.BuildStatusGuard do
         :suppressed
 
       outstanding_delivery?(row) ->
-        claim_lease(key, db_now)
+        claim_lease(key, row, db_now)
 
       true ->
-        record_suppressed_state(key, request.status, db_now)
+        record_suppressed_state(key, request.status, row, db_now)
         :suppressed
     end
   end
@@ -123,13 +192,14 @@ defmodule RepositoryHub.BuildStatusGuard do
       {:ok, key} ->
         state = Atom.to_string(request.status)
 
-        transaction(fn ->
+        with_digest(fn digest? ->
           key
           |> by_key()
           |> where([g], g.claimed_at == ^fence)
           |> update([g],
             set: [last_state: ^state, claimed_at: nil, updated_at: fragment("now()")]
           )
+          |> set_digest(digest(request), digest?)
           |> Repo.update_all([])
           |> case do
             {0, _} ->
@@ -267,23 +337,35 @@ defmodule RepositoryHub.BuildStatusGuard do
     )
   end
 
-  defp claim_lease(key, db_now) do
+  defp claim_lease(key, row, db_now) do
     {1, _} =
       key
       |> by_key()
-      |> Repo.update_all(set: [claimed_at: db_now, updated_at: db_now])
+      |> update([g], set: [claimed_at: ^db_now, updated_at: ^db_now])
+      |> set_digest(nil, Map.has_key?(row, :last_digest))
+      |> Repo.update_all([])
 
     {:ok, db_now}
   end
 
-  defp record_suppressed_state(key, status, db_now) do
+  # A state recorded here was not delivered, so the digest of an earlier
+  # delivery in another state must not stay to match it.
+  defp record_suppressed_state(key, status, row, db_now) do
+    state = Atom.to_string(status)
+    stale_digest? = Map.has_key?(row, :last_digest) and row.last_state != state
+
     {1, _} =
       key
       |> by_key()
-      |> Repo.update_all(set: [last_state: Atom.to_string(status), updated_at: db_now])
+      |> update([g], set: [last_state: ^state, updated_at: ^db_now])
+      |> set_digest(nil, stale_digest?)
+      |> Repo.update_all([])
 
     :ok
   end
+
+  defp set_digest(query, digest, true), do: update(query, [g], set: [last_digest: ^digest])
+  defp set_digest(query, _digest, false), do: query
 
   defp live_lease?(%{claimed_at: nil}, _db_now), do: false
 

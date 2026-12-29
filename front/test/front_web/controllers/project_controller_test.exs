@@ -285,6 +285,53 @@ defmodule FrontWeb.ProjectControllerTest do
 
       assert html_response(conn, 200) =~ "Anything to add"
     end
+
+    test "encodes the repository owner in the page header", %{
+      conn: conn,
+      organization: organization,
+      user: user,
+      project: project
+    } do
+      Support.Stubs.PermissionPatrol.add_permissions(
+        organization.id,
+        user.id,
+        project.id,
+        "project.view"
+      )
+
+      DB.update(:projects, put_in(project.api_model.spec.repository.owner, "<b>x</b>"))
+
+      html = conn |> get("/projects/#{project.name}") |> html_response(200)
+
+      assert html =~ "&lt;b&gt;x&lt;/b&gt;/zebra"
+      refute html =~ "<b>x</b>"
+    end
+  end
+
+  describe "GET blocked" do
+    test "encodes branch names in the page config", %{
+      conn: conn,
+      organization: organization,
+      user: user,
+      project: project
+    } do
+      Support.Stubs.PermissionPatrol.allow_everything(organization.id, user.id)
+
+      FunRegistry.set!(Support.FakeServices.RepoProxyService, :list_blocked_hooks, fn _, _ ->
+        InternalApi.RepoProxy.ListBlockedHooksResponse.new(
+          status:
+            InternalApi.ResponseStatus.new(code: InternalApi.ResponseStatus.Code.value(:OK)),
+          hooks: [Support.Factories.RepoProxy.hook("<b>x</b>")]
+        )
+      end)
+
+      html = conn |> get("/projects/#{project.name}/branches/blocked") |> html_response(200)
+
+      assert html =~
+               ~s|"display_name":"\\u003Cb\\u003Ex\\u003C/b\\u003E"|
+
+      refute html =~ "<b>x</b>"
+    end
   end
 
   describe "GET filtered_branches" do
@@ -708,6 +755,7 @@ defmodule FrontWeb.ProjectControllerTest do
         "export GIT_USERNAME=$(cat .workflow_editor/git_username.txt)",
         "export GIT_PASSWORD=$(cat .workflow_editor/git_password.txt)",
         "export GIT_REPO_URL=\"${SEMAPHORE_GIT_URL/://}\"",
+        "export GIT_REPO_URL=\"${GIT_REPO_URL/#git@ssh.bitbucket.org\\//git@bitbucket.org/}\"",
         "export GIT_REPO_URL=\"${GIT_REPO_URL/git@/https:\/\/$GIT_USERNAME:$GIT_PASSWORD@}\"",
         "export SEMAPHORE_GIT_BRANCH=master",
         "checkout",

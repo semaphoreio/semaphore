@@ -25,8 +25,6 @@ config :watchman,
 config :guard,
   projecthub_grpc_endpoint: "127.0.0.1:50052",
   organization_grpc_endpoint: "127.0.0.1:50052",
-  # sobelow_skip ["Config.Secrets"]
-  secrethub_grpc_endpoint: "127.0.0.1:50052",
   pipeline_grpc_endpoint: "127.0.0.1:50052",
   repo_proxy_grpc_endpoint: "127.0.0.1:50052",
   repositoryhub_grpc_endpoint: "127.0.0.1:50052",
@@ -90,7 +88,13 @@ config :guard, session_key: System.get_env("SESSION_COOKIE_NAME")
 
 config :guard,
   mcp_oauth_access_token_ttl_seconds:
-    String.to_integer(System.get_env("MCP_OAUTH_ACCESS_TOKEN_TTL_SECONDS") || "86400")
+    String.to_integer(System.get_env("MCP_OAUTH_ACCESS_TOKEN_TTL_SECONDS") || "3600"),
+  mcp_oauth_refresh_token_ttl_seconds:
+    String.to_integer(System.get_env("MCP_OAUTH_REFRESH_TOKEN_TTL_SECONDS") || "2592000"),
+  mcp_oauth_refresh_token_max_age_seconds:
+    String.to_integer(System.get_env("MCP_OAUTH_REFRESH_TOKEN_MAX_AGE_SECONDS") || "7776000"),
+  mcp_oauth_refresh_token_reuse_grace_seconds:
+    String.to_integer(System.get_env("MCP_OAUTH_REFRESH_TOKEN_REUSE_GRACE_SECONDS") || "30")
 
 config :guard,
   oidc: [

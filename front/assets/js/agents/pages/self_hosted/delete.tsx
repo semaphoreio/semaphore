@@ -18,7 +18,7 @@ export const Delete = () => {
     return agentType
       .delete(config.selfHostedUrl)
       .then(() => {
-        navigate(`/`);
+        void navigate(`/`);
       })
       .catch(Notice.error);
   };
@@ -44,7 +44,7 @@ export const Delete = () => {
             </button>
             <a
               className="btn btn-secondary pointer"
-              onClick={() => navigate(`..`)}
+              onClick={() => void navigate(`..`)}
             >
               Nevermind
             </a>
