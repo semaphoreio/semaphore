@@ -28,9 +28,9 @@ interface Props {
 export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels }: Props) => {
   const config = useContext(stores.Config.Context);
   const [tests, setTests] = useState<FlakyTestItem[]>([]);
-  const [loaded, setLoaded] = useState({ position: 0, total: 0 });
+  const [loaded, setLoaded] = useState({ total: 0, all: true });
   const [left, setLeft] = useState(0);
-  const [request, setRequest] = useState({ page: 1, again: false });
+  const [request, setRequest] = useState({ size: 20, again: false });
   const [status, setStatus] = useState(Status.Loading);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
     const url = FilteredURL(config.flakyURL, query);
     url.searchParams.set(`sort_field`, sort.field);
     url.searchParams.set(`sort_dir`, sort.dir);
-    url.searchParams.set(`page`, `${request.page}`);
+    url.searchParams.set(`page_size`, `${request.size}`);
 
     void FetchData<any>(url).then(({ status, body, headers }) => {
       if (closed) return;
@@ -48,7 +48,8 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
 
       const items = body.map(FlakyTestItem.fromJSON);
       setTests((shown) => request.again ? items : [...shown, ...items.filter((test) => !shown.some(({ testId }) => testId === test.testId))]);
-      setLoaded({ position: request.page * 20 + left, total: (parseInt(headers.get(`X-TOTAL-RESULTS`)) || 0) + left });
+      const total = parseInt(headers.get(`X-TOTAL-RESULTS`)) || 0;
+      setLoaded({ total: total + left, all: request.size >= total });
       setStatus(Status.Loaded);
       onLabels(items.flatMap((test: FlakyTestItem) => test.labels));
     });
@@ -69,22 +70,19 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
   const onResolved = (done: boolean) => {
     if (resolved !== undefined) setLeft((count) => count + (done === (resolved === `true`) ? -1 : 1));
   };
-  const total = loaded.total - left;
-  const position = loaded.position - left;
-  const nextPage = Math.floor(position / 20) + 1;
   const worst = Math.max(...tests.map((test) => test.disruptions));
 
   return (
     <div>
       <div className="flex items-center justify-between mb2">
         <div>
-          <span className="b">{toolbox.Pluralize(total, `${kind}flaky test`, `${kind}flaky tests`, toolbox.Formatter.decimalThousands)}</span>
+          <span className="b">{toolbox.Pluralize(loaded.total - left, `${kind}flaky test`, `${kind}flaky tests`, toolbox.Formatter.decimalThousands)}</span>
           <span className="gray flaky-wide"> · {sort.hint}</span>
         </div>
         <select className="flaky-control" aria-label="Order of the tests" value={sort.name}
           onInput={(e) => {
             onSort(Sorts.find(({ name }) => name === e.currentTarget.value));
-            setRequest({ page: 1, again: true });
+            setRequest({ size: 20, again: true });
           }}>
           {Sorts.map(({ name }) => <option key={name} value={name}>{name}</option>)}
         </select>
@@ -94,12 +92,12 @@ export const FlakyTestList = ({ query, sort, onSort, onQuery, onFilter, onLabels
         {tests.map((item) => <FlakyTestRow key={item.testId} item={item} worst={worst} onFilter={onFilter} onResolved={onResolved}/>)}
       </ul>
 
-      {(position < total || status === Status.Error) &&
+      {(!loaded.all || status === Status.Error) &&
         <div className="tc pt3">
           {status === Status.Error && <p className="red mb2" role="alert">The tests didn&apos;t load.</p>}
           <button type="button" className="btn btn-secondary" aria-disabled={status === Status.Loading}
-            onClick={() => { if (status !== Status.Loading) setRequest(status === Status.Error && request.again ? { ...request } : { page: nextPage, again: false }); }}>
-            {status === Status.Loading ? `Loading…` : status === Status.Error ? `Try again` : `Show ${Math.min(nextPage * 20, total) - position} more`}
+            onClick={() => { if (status !== Status.Loading) setRequest(status === Status.Error ? { ...request } : { size: tests.length + 20, again: false }); }}>
+            {status === Status.Loading ? `Loading…` : status === Status.Error ? `Try again` : `Show more`}
           </button>
         </div>}
     </div>
