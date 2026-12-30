@@ -2,6 +2,16 @@ defmodule RepositoryHub.Server.SentryInterceptor do
   @behaviour GRPC.ServerInterceptor
   require Logger
 
+  @original_exception_key {__MODULE__, :original_exception}
+
+  @doc """
+  Remembers the exception behind the generic error that the caller gets, so that the
+  interceptor reports it instead of the generic error.
+  """
+  def put_original_exception(exception, stacktrace) do
+    Process.put(@original_exception_key, {exception, stacktrace})
+  end
+
   def init(opts \\ []) do
     opts
   end
@@ -10,11 +20,13 @@ defmodule RepositoryHub.Server.SentryInterceptor do
     next.(request, stream)
   rescue
     e in GRPC.RPCError ->
+      original_exception = Process.delete(@original_exception_key)
+
       if capture_status?(e.status, opts) and not ignored_message?(e.message, opts) do
         metadata = fetch_metadata(status: GRPC.Status.code_name(e.status))
 
         Task.Supervisor.start_child(RepositoryHub.SentryEventSupervisor, fn ->
-          Sentry.capture_message(e.message, extra: metadata)
+          report(e, original_exception, metadata)
         end)
       end
 
@@ -28,6 +40,14 @@ defmodule RepositoryHub.Server.SentryInterceptor do
       end)
 
       reraise(e, __STACKTRACE__)
+  end
+
+  defp report(error, nil, metadata) do
+    Sentry.capture_message(error.message, extra: metadata)
+  end
+
+  defp report(_error, {exception, stacktrace}, metadata) do
+    Sentry.capture_exception(exception, stacktrace: stacktrace, extra: metadata)
   end
 
   defp fetch_metadata(defaults \\ []) do
