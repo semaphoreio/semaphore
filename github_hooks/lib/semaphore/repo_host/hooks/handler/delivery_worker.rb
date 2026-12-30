@@ -52,6 +52,11 @@ class Semaphore::RepoHost::Hooks::Handler
         end
 
         HookDelivery.finish(workflow_id, job_id)
+      rescue Sidekiq::Shutdown
+        # Sidekiq put the job back in the queue before it interrupted this run, and a worker that
+        # took it while the delivery was still claimed has dropped it.
+        HookDelivery.push(workflow_id, job_id) if HookDelivery.release(workflow_id, job_id).positive?
+        raise
       ensure
         HookDelivery.release(workflow_id, job_id)
       end

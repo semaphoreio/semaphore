@@ -73,6 +73,34 @@ RSpec.describe Semaphore::RepoHost::Hooks::Handler::DeliveryWorker do
       expect(HookDelivery.claim(workflow.id, job_id)).to be_present
     end
 
+    it "pushes the job again when Sidekiq interrupts it at shutdown, since its requeued copy may be dropped" do
+      job_id = enqueue(workflow)
+      described_class.clear
+      allow(handler).to receive(:run) do
+        # Another worker takes the copy Sidekiq requeued while this run still holds the delivery.
+        expect(HookDelivery.claim(workflow.id, job_id)).to be_nil
+        raise Sidekiq::Shutdown
+      end
+
+      expect { perform(job_id) }.to raise_error(Sidekiq::Shutdown)
+
+      expect(described_class.jobs.map { |job| job["jid"] }).to eq([job_id])
+      expect(HookDelivery.claim(workflow.id, job_id)).to be_present
+    end
+
+    it "does not push a job at shutdown for a delivery that another job has taken over" do
+      job_id = enqueue(workflow)
+      described_class.clear
+      allow(handler).to receive(:run) do
+        HookDelivery.schedule(workflow.id, 2.minutes, :retries => 1, :stale_attempts => 0)
+        raise Sidekiq::Shutdown
+      end
+
+      expect { perform(job_id) }.to raise_error(Sidekiq::Shutdown)
+
+      expect(described_class.jobs.map { |job| job["jid"] }).not_to include(job_id)
+    end
+
     it "finishes the delivery of a workflow that no longer exists" do
       job_id = enqueue(workflow)
       workflow.delete
