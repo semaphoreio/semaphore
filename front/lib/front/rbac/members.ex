@@ -79,15 +79,23 @@ defmodule Front.RBAC.Members do
     end
   end
 
-  def filter_projects(projects, org_id, user_id) do
+  @doc """
+  Same as list_accessible_projects/2, but without access to any project if RBAC can't be reached.
+  """
+  def accessible_project_ids(org_id, user_id) do
     case list_accessible_projects(org_id, user_id) do
-      {:ok, accessible_project_ids} ->
-        accessible = MapSet.new(accessible_project_ids)
-        Enum.filter(projects, fn project -> MapSet.member?(accessible, project.id) end)
-
-      _e ->
-        []
+      {:ok, project_ids} -> project_ids
+      _e -> []
     end
+  end
+
+  def accessible_project?(project_id, org_id, user_id),
+    do: project_id in accessible_project_ids(org_id, user_id)
+
+  def filter_projects(projects, org_id, user_id) do
+    accessible = org_id |> accessible_project_ids(user_id) |> MapSet.new()
+
+    Enum.filter(projects, fn project -> MapSet.member?(accessible, project.id) end)
   end
 
   defp list_members(org_id, project_id, opts) do

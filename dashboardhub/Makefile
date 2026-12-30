@@ -22,6 +22,7 @@ POSTGRES_DB_POOL_SIZE?=1
 AMQP_URL?="amqp://0.0.0.0:5672"
 LOG_LEVEL?=info
 GRPC_API?=true
+INTERNAL_API_URL_RBAC?="localhost:50052"
 
 CONTAINER_ENV_VARS= \
   -e POSTGRES_DB_NAME=$(POSTGRES_DB_NAME) \
@@ -33,6 +34,7 @@ CONTAINER_ENV_VARS= \
   -e MIX_ENV=$(MIX_ENV) \
   -e LOG_LEVEL=$(LOG_LEVEL) \
   -e GRPC_API=$(GRPC_API) \
+  -e INTERNAL_API_URL_RBAC=$(INTERNAL_API_URL_RBAC) \
   -e CI=$(CI)
 
 test.ex.setup: export MIX_ENV=test
@@ -78,6 +80,8 @@ endif
 		/home/protoc/source/repository_integrator.proto
 	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_INTERNAL_REPO_DIR):/home/protoc/source renderedtext/protoc:$(RT_PROTOC_IMG_VSN) protoc -I /home/protoc/source -I /home/protoc/source/include --elixir_out=plugins=grpc:$(RELATIVE_INTERNAL_PB_OUTPUT_DIR) --plugin=/root/.mix/escripts/protoc-gen-elixir \
 		/home/protoc/source/health.proto
+	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_INTERNAL_REPO_DIR):/home/protoc/source renderedtext/protoc:$(RT_PROTOC_IMG_VSN) protoc -I /home/protoc/source -I /home/protoc/source/include --elixir_out=plugins=grpc:$(RELATIVE_INTERNAL_PB_OUTPUT_DIR) --plugin=/root/.mix/escripts/protoc-gen-elixir \
+		/home/protoc/source/rbac.proto
 	rm -rf $(TMP_INTERNAL_REPO_DIR)
 	docker run --rm -v $(PWD):/home/protoc/code -v $(TMP_PUBLIC_REPO_DIR):/home/protoc/source renderedtext/protoc:$(RT_PROTOC_IMG_VSN) protoc -I /home/protoc/source --elixir_out=plugins=grpc:$(RELATIVE_PUBLIC_PB_OUTPUT_DIR) --plugin=/root/.mix/escripts/protoc-gen-elixir \
 		/home/protoc/source/semaphore/dashboards.v1alpha.proto

@@ -25,13 +25,6 @@ defmodule Front.Widgets.ListWorkflows do
     ]
   end
 
-  def skip_workflows(nil, _), do: false
-  def skip_workflows("", _), do: false
-  def skip_workflows([], _), do: false
-  def skip_workflows(_, result) when length(result) > 0, do: false
-  def skip_workflows(orginal, []) when is_list(orginal), do: true
-  def skip_workflows(orginal, []) when is_binary(orginal), do: true
-
   defp timestamp(_, nil), do: nil
 
   defp timestamp(:beginning, date) do
@@ -70,7 +63,7 @@ defmodule Front.Widgets.ListWorkflows do
       ) do
     p_ids = filter_projects(project_ids, org_id, user_id)
 
-    if skip_workflows(project_ids, p_ids) do
+    if p_ids == [] do
       {[], Workflow.empty_page()}
     else
       params = [
@@ -127,8 +120,9 @@ defmodule Front.Widgets.ListWorkflows do
     |> Enum.map(fn resource -> resource.id end)
   end
 
-  defp filter_projects(nil, _org_id, _user_id), do: []
-  defp filter_projects("", _org_id, _user_id), do: []
+  # A widget that doesn't name a project covers all the projects the user can access.
+  defp filter_projects(project_id, org_id, user_id) when project_id in [nil, ""],
+    do: Members.accessible_project_ids(org_id, user_id)
 
   defp filter_projects(project_id, org_id, user_id),
     do: filter_projects([project_id], org_id, user_id)

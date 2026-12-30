@@ -3,6 +3,7 @@ import _ from "lodash";
 
 import { Section } from "../../templates/configurator/section"
 import { SelectionRegister } from "../../selection_register"
+import { escapeHtml } from "../../../escape_html"
 
 export class PrologueConfig {
   constructor(parent) {
@@ -54,7 +55,7 @@ export class PrologueConfig {
                 placeholder="Commands…"
                 autocomplete="off"
                 style="height:0px;overflow-y:hidden;"
-                wrap="off">${commands}</textarea>
+                wrap="off">${escapeHtml(commands)}</textarea>
     `)
   }
 

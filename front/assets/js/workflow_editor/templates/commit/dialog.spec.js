@@ -160,4 +160,33 @@ blocks:
     })
   })
 
+  describe("#render", () => {
+    it("shows file paths as text", () => {
+      const path = (name) => `.semaphore/${name}<b id="marker">x</b>.yml`
+      const workflow = {
+        hasCommitableChanges: () => true,
+        pipelineWithPathExists: () => false,
+        deletedPipelines: [],
+        pipelines: []
+      }
+      const pipeline = (attributes) => ({
+        workflow, initialYaml: "a", toYaml: () => "b", hasCommitableChanges: () => true, isPathChangedFromInitial: () => false, ...attributes
+      })
+      workflow.pipelines = [
+        pipeline({ filePath: path("changed") }),
+        pipeline({ initialFilePath: path("old"), filePath: path("new"), isPathChangedFromInitial: () => true })
+      ]
+      workflow.deletedPipelines = [pipeline({ filePath: path("deleted") })]
+
+      document.body.innerHTML = CommitDialogTemplate.render(workflow, "/avatar.svg", "main", "main")
+
+      expect(document.getElementById("marker")).to.equal(null)
+      const text = document.body.textContent
+      for (const name of ["changed", "old", "new", "deleted"]) {
+        expect(text).to.include(path(name))
+      }
+      document.body.innerHTML = ""
+    })
+  })
+
 })

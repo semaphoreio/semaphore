@@ -40,9 +40,4 @@ config :front, guard_grpc_timeout: 1_000
 config :front, permission_patrol_timeout: 1_000
 config :front, :connect_github_app_url, "http://localhost:4004/github_app_manifest"
 
-# Support Client tokens
-config :front,
-  support_app_id: "du8TzC9z2pBIrojNZo10I232e5vsD69O",
-  support_app_secret: "d27Yd4IrbHcJ1jmz1QDrGjx3ji7COoJq"
-
 config :front, :artifact_host, "http://localhost:9000"

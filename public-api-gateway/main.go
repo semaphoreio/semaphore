@@ -103,6 +103,8 @@ func run() error {
 	mux := runtime.NewServeMux(
 		runtime.WithMiddlewares(middleware.AuditMiddleware(auditClient), middleware.ClientMetricsMiddleware()),
 		runtime.WithIncomingHeaderMatcher(headerMatcher),
+		runtime.WithDisableHTTPMethodOverride(),
+		runtime.WithWriteContentLength(),
 		runtime.WithMarshalerOption(runtime.MIMEWildcard, &runtime.HTTPBodyMarshaler{
 			Marshaler: &runtime.JSONPb{
 				MarshalOptions: protojson.MarshalOptions{
