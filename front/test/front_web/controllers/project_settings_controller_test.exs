@@ -391,11 +391,11 @@ defmodule FrontWeb.ProjectSettingsControllerTest do
       assert redirected_to(conn) == dashboard_path(conn, :index)
     end
 
-    test "when artifacts are purged after a delete, the notice says when", %{
+    test "when artifacts are purged after a delete, the notice says so", %{
       conn: conn,
       project_name: project_name
     } do
-      set_env(:artifact_purge_grace_hours, 72)
+      set_env(:artifacts_purged_after_delete?, true)
 
       conn =
         conn
@@ -408,7 +408,7 @@ defmodule FrontWeb.ProjectSettingsControllerTest do
         )
 
       assert get_flash(conn, :notice) ==
-               "Project has been deleted. Its artifacts will be permanently deleted after a grace period of 72 hours."
+               "Project has been deleted. Its artifacts will be permanently deleted in the next few days."
     end
 
     test "when the user is not authorized to delete the project, it redirects and shows alert", %{
@@ -552,36 +552,36 @@ defmodule FrontWeb.ProjectSettingsControllerTest do
       html = html_response(conn, 200)
 
       assert html =~ "Delete Project"
-      refute html =~ "grace period"
+      refute html =~ "permanently deleted"
       refute html =~ "charges"
     end
 
-    test "when artifacts are purged after a delete, the delete page says when and what applies until then",
+    test "when artifacts are purged after a delete, the delete page says so and what applies until then",
          %{conn: conn, project_name: project_name} do
       set_env(:edition, nil)
-      set_env(:artifact_purge_grace_hours, 72)
+      set_env(:artifacts_purged_after_delete?, true)
 
       html =
         conn
         |> get(project_settings_path(conn, :confirm_delete, project_name))
         |> html_response(200)
 
-      assert html =~ "permanently deleted after a grace period of <b>72 hours</b>."
+      assert html =~ "artifacts will be permanently deleted in the next few days."
       assert html =~ "Storage charges may apply until then."
     end
 
     for edition <- ["ce", "ee", "onprem"] do
-      test "when artifacts are purged after a delete, the #{edition} delete page only says when",
+      test "when artifacts are purged after a delete, the #{edition} delete page only says so",
            %{conn: conn, project_name: project_name} do
         set_env(:edition, unquote(edition))
-        set_env(:artifact_purge_grace_hours, 72)
+        set_env(:artifacts_purged_after_delete?, true)
 
         html =
           conn
           |> get(project_settings_path(conn, :confirm_delete, project_name))
           |> html_response(200)
 
-        assert html =~ "permanently deleted after a grace period of <b>72 hours</b>."
+        assert html =~ "artifacts will be permanently deleted in the next few days."
         refute html =~ "charges"
       end
     end
