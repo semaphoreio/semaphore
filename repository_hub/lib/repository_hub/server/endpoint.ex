@@ -1,6 +1,8 @@
 defmodule RepositoryHub.Server.Endpoint do
   use GRPC.Endpoint
 
+  alias RepositoryHub.BuildStatusGuard
+
   alias RepositoryHub.Server.{
     RequestIdInterceptor,
     MetricsInterceptor,
@@ -27,6 +29,8 @@ defmodule RepositoryHub.Server.Endpoint do
          describe_remote_repository
        )},
       MetricsInterceptor,
+      # A busy status delivery is expected contention: the caller retries, and the
+      # build_status_guard.busy metric counts it.
       {SentryInterceptor,
        status_codes_to_capture: [
          GRPC.Status.ok(),
@@ -43,7 +47,8 @@ defmodule RepositoryHub.Server.Endpoint do
          GRPC.Status.unavailable(),
          GRPC.Status.data_loss(),
          GRPC.Status.unauthenticated()
-       ]}
+       ],
+       messages_to_ignore: [BuildStatusGuard.busy_message()]}
     ]
   )
 
