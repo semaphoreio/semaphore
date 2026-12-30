@@ -1,7 +1,7 @@
 module Semaphore::RepoHost::Hooks
   # GitHub hooks reach processing through a durable RabbitMQ queue: the endpoint answers
   # only once the broker has confirmed the hook, and the broker keeps it until a tackle
-  # consumer has verified and recorded it.
+  # consumer has verified and recorded it. The endpoint records a hook the broker cannot take.
   module Intake
     EXCHANGE = "github_hooks_exchange".freeze
     ROUTING_KEY = "received_webhook".freeze

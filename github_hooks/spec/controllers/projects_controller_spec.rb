@@ -141,6 +141,7 @@ RSpec.describe ProjectsController, :type => :controller do
           include IntakeQueueHelper
 
           let(:publisher) { Semaphore::RepoHost::Hooks::Intake::Publisher }
+          let(:processor) { Semaphore::RepoHost::Hooks::Intake::Processor }
 
           before do
             allow(App).to receive(:rabbitmq_hook_intake).and_return(true)
@@ -163,19 +164,43 @@ RSpec.describe ProjectsController, :type => :controller do
             expect(Watchman).to have_received(:increment).with("IncommingHooks.processed", { external: true })
           end
 
-          it "answers 503 when the broker did not store the hook, and counts and reports nothing" do
+          it "answers 200 for a stored hook even when a repository change cannot be reported" do
+            allow(Semaphore::Events::RemoteRepositoryChanged).to receive(:emit).and_raise(RedisClient::CannotConnectError)
+
+            post_payload(payload)
+
+            expect(response).to be_ok
+          end
+
+          it "does the consumer's work itself when the broker cannot take the hook" do
             allow(publisher).to receive(:publish).and_raise(publisher::Error, "publishing failed: Bunny::TCPConnectionFailed")
+            expect(processor).to receive(:process) do |webhook|
+              expect(webhook).to have_attributes(:body => "Hello, World!", :project_id => @project.id, :signature => signature)
+            end
+            expect(Semaphore::Events::RemoteRepositoryChanged).to receive(:emit).once
+
+            post_payload(payload)
+
+            expect(response).to be_ok
+            expect(Watchman).to have_received(:increment).with("repo_host_post_commit_hooks.controller.publish_failed")
+            expect(Watchman).to have_received(:increment).with("IncommingHooks.processed", { external: true })
+          end
+
+          it "answers 503 when it cannot record that hook either, and counts and reports nothing" do
+            allow(publisher).to receive(:publish).and_raise(publisher::Error, "publishing failed: Bunny::TCPConnectionFailed")
+            allow(processor).to receive(:process).and_raise(processor::RetryLater)
             expect(Semaphore::Events::RemoteRepositoryChanged).not_to receive(:emit)
 
             post_payload(payload)
 
             expect(response).to have_http_status(:service_unavailable)
-            expect(Watchman).to have_received(:increment).with("repo_host_post_commit_hooks.controller.publish_failed")
+            expect(Watchman).to have_received(:increment).with("repo_host_post_commit_hooks.controller.record_failed")
             expect(Watchman).not_to have_received(:increment).with("IncommingHooks.processed", anything)
           end
 
-          it "answers 503 when the broker refuses the hook" do
+          it "records the hook itself when the broker refuses it" do
             purge_intake_queues
+            expect(processor).to receive(:process).once
             refusing_queue = "intake-refuses-#{SecureRandom.hex(4)}"
             with_intake_channel do |channel|
               channel.queue(refusing_queue, :arguments => { "x-max-length" => 0, "x-overflow" => "reject-publish" })
@@ -184,7 +209,7 @@ RSpec.describe ProjectsController, :type => :controller do
 
             post_payload(payload)
 
-            expect(response).to have_http_status(:service_unavailable)
+            expect(response).to be_ok
           ensure
             with_intake_channel { |channel| channel.queue_delete(refusing_queue) }
           end

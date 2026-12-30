@@ -151,7 +151,7 @@ class ProjectsController < ApplicationController
         logger.info("Enqueud in Sidekiq", :sidekiq_job_id => sidekiq_job_id)
       end
 
-      head(publish_webhooks(webhooks, webhook_filter, logger) ? :ok : :service_unavailable)
+      head(store_webhooks(webhooks, webhook_filter, logger) ? :ok : :service_unavailable)
     end
   end
 
@@ -180,23 +180,45 @@ class ProjectsController < ApplicationController
     )
   end
 
-  # GitHub gets 200 only once the broker has stored every hook of the request; a hook
-  # counts as accepted, and reports repository changes, only after that.
-  def publish_webhooks(webhooks, webhook_filter, logger)
+  # GitHub gets 200 only once every hook of the request is stored, by the broker or, when it
+  # cannot take them, by this request. A hook counts as accepted only after that, and an error
+  # from then on must not make GitHub report it as failed.
+  def store_webhooks(webhooks, webhook_filter, logger)
     return true if webhooks.empty?
-
-    Semaphore::RepoHost::Hooks::Intake::Publisher.publish(webhooks.map(&:first))
+    return false unless publish_webhooks(webhooks, logger) || record_webhooks(webhooks, logger)
 
     webhooks.each do |webhook, project|
-      logger.info("Published Request", :post_commit_request_id => webhook.workflow_id, :project_id => webhook.project_id)
+      fields = { :post_commit_request_id => webhook.workflow_id, :project_id => project.id, :organization_id => project.organization_id }
+      logger.info("Accepted Request", fields)
       Watchman.increment("IncommingHooks.processed", { external: true })
       notify_repository_changes(project, webhook_filter, logger)
+    rescue StandardError => e
+      logger.error("Reporting repository changes failed", fields.merge(:error => e.class.name))
     end
+
+    true
+  end
+
+  def publish_webhooks(webhooks, logger)
+    Semaphore::RepoHost::Hooks::Intake::Publisher.publish(webhooks.map(&:first))
 
     true
   rescue Semaphore::RepoHost::Hooks::Intake::Publisher::Error => e
     Watchman.increment("repo_host_post_commit_hooks.controller.publish_failed")
     logger.error("Publishing failed", :error => e.message)
+
+    false
+  end
+
+  # Does the intake consumer's work. A hook that the broker stored after all has the same
+  # workflow id, so whichever comes second skips it.
+  def record_webhooks(webhooks, logger)
+    webhooks.map(&:first).each { |webhook| Semaphore::RepoHost::Hooks::Intake::Processor.process(webhook) }
+
+    true
+  rescue StandardError => e
+    Watchman.increment("repo_host_post_commit_hooks.controller.record_failed")
+    logger.error("Recording failed", :error => e.class.name)
 
     false
   end
