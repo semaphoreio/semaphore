@@ -51,12 +51,12 @@ defmodule Front do
   end
 
   @doc """
-  How many hours a deleted project's artifacts are kept before they are deleted for good.
+  Whether deleting a project also deletes its artifacts for good a few days later.
 
-  `nil` where deleting a project doesn't start that countdown, so the UI says nothing.
+  The time between the two is only the earliest moment, so the UI doesn't name it.
   """
-  @spec artifact_purge_grace_hours() :: pos_integer() | nil
-  def artifact_purge_grace_hours do
-    Application.get_env(:front, :artifact_purge_grace_hours)
+  @spec artifacts_purged_after_delete?() :: boolean()
+  def artifacts_purged_after_delete? do
+    Application.get_env(:front, :artifacts_purged_after_delete?, false)
   end
 end
