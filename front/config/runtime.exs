@@ -220,6 +220,16 @@ config :front,
        :enforce_service_account_owner?,
        System.get_env("ENFORCE_SERVICE_ACCOUNT_OWNER") == "true"
 
+# Whole hours, such as "72h". Set to the same value as on the service that deletes the
+# artifacts, and only where it does, so the UI never announces a deletion that won't happen.
+artifact_purge_grace_hours =
+  case Integer.parse(System.get_env("ARTIFACT_PURGE_GRACE_PERIOD") || "") do
+    {hours, "h"} when hours > 0 -> hours
+    _ -> nil
+  end
+
+config :front, :artifact_purge_grace_hours, artifact_purge_grace_hours
+
 config :front, :edition, edition
 
 config :front,

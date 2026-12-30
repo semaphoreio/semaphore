@@ -49,4 +49,14 @@ defmodule Front do
   def enforce_service_account_owner? do
     Application.get_env(:front, :enforce_service_account_owner?, false)
   end
+
+  @doc """
+  How many hours a deleted project's artifacts are kept before they are deleted for good.
+
+  `nil` where deleting a project doesn't start that countdown, so the UI says nothing.
+  """
+  @spec artifact_purge_grace_hours() :: pos_integer() | nil
+  def artifact_purge_grace_hours do
+    Application.get_env(:front, :artifact_purge_grace_hours)
+  end
 end
