@@ -7,7 +7,7 @@ gem "pg", "~> 1.1"
 gem "rails", ">= 8.1.4.1", "< 8.2"
 gem "rack", ">= 3.2.9", "< 4"
 
-gem "excon", "~> 1.5"
+gem "excon", "~> 1.25"
 gem "app"
 gem "bunny"
 gem "net-http" # https://github.com/ruby/net-imap/issues/16#issuecomment-803086765
@@ -33,7 +33,7 @@ gem "sidekiq", "7.3.10"
 gem "connection_pool", "< 3" # Sidekiq 7 scheduler uses positional TimedStack#pop API
 gem "sidekiq-scheduler"
 gem "sidekiq-unique-jobs", "~> 8.0"
-gem "puma", "~> 7.2.3"
+gem "puma", "~> 7.2.5"
 gem "xmlrpc" # Prior to ruby 2.4 this was bundled with ruby. Required by active-support.
 gem "jwt"
 
@@ -41,7 +41,7 @@ gem "sentry-ruby"
 gem "sentry-rails"
 gem "sentry-sidekiq"
 
-gem "nokogiri", "~> 1.19.4"
+gem "nokogiri", "~> 1.19.8"
 gem "uri", "~> 1.0", ">= 1.0.4"
 
 gem "rt-watchman", :require => "watchman", :github => "renderedtext/watchman", :ref => "74530687a232aea678b6738114c82dfc163657cd"
