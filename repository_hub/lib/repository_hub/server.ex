@@ -343,6 +343,8 @@ defmodule RepositoryHub.Server do
         inspect(__STACKTRACE__)
       ])
 
+      Server.SentryInterceptor.put_original_exception(e, __STACKTRACE__)
+
       reraise(
         GRPC.RPCError,
         [status: GRPC.Status.internal(), message: "Unhandled error. Please contact support."],

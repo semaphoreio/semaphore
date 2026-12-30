@@ -25,6 +25,7 @@ config :tentacat,
 config :sentry,
   included_environments: ~w(prod pre-prod),
   enable_source_code_context: true,
+  before_send_event: {RepositoryHub.SentryEventFilter, :before_send},
   root_source_code_paths: [File.cwd!()]
 
 config :repository_hub, RepositoryHub.Repo, migration_primary_key: [id: :uuid, type: :binary_id]
