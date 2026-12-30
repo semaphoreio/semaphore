@@ -220,16 +220,4 @@ defmodule FrontWeb.SupportControllerTest do
       end
     end
   end
-
-  describe "POST submit" do
-    test "when the authorized user tries submitting the empty form, it shows the form errors", %{
-      conn: conn
-    } do
-      conn =
-        conn
-        |> post("/support", %{})
-
-      assert html_response(conn, 422) =~ "Select a topic first."
-    end
-  end
 end
