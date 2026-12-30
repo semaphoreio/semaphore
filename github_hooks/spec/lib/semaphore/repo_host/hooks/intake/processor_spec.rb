@@ -21,10 +21,25 @@ RSpec.describe Semaphore::RepoHost::Hooks::Intake::Processor do
     expect(workflow).to have_attributes(:project_id => project.id, :provider => "github", :state => Workflow::STATE_PROCESSING,
                                         :result => Workflow::RESULT_OK, :received_at => webhook.received_at)
     expect(workflow.request).to eq(webhook.request)
-    expect(workflow.commit_sha).to eq(workflow.payload.head)
+    expect(workflow).to have_attributes(:commit_sha => workflow.payload.head, :commit_author => workflow.payload.commit_author,
+                                        :git_ref => workflow.payload.ref)
+    expect(workflow.attributes.values_at("commit_sha", "commit_author", "git_ref")).to all(be_present)
 
     delivery = HookDelivery.find(webhook.workflow_id)
     expect(delivery_worker.jobs.map { |job| [job["args"], job["jid"]] }).to eq([[[webhook.workflow_id], delivery.job_id]])
+  end
+
+  it "writes the request to the database once" do
+    writes = []
+    subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") do |event|
+      writes << event.payload[:sql][/\A\w+/] if event.payload[:sql].match?(/\A(INSERT INTO|UPDATE) "workflows"/)
+    end
+
+    described_class.process(webhook)
+
+    expect(writes).to eq(["INSERT"])
+  ensure
+    ActiveSupport::Notifications.unsubscribe(subscriber)
   end
 
   it "orders a hook by when it arrived, not when it was recorded" do

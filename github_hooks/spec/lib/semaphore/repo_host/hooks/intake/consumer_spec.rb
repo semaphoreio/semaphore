@@ -59,6 +59,74 @@ RSpec.describe Semaphore::RepoHost::Hooks::Intake::Consumer do
     end
   end
 
+  describe "hooks that need much memory" do
+    let(:processor) { intake::Processor }
+    let(:large_body) { "x" * (described_class::LARGE_HOOK + 1) }
+
+    # The threads of an example cannot have the database connection that its transaction holds.
+    before do
+      project
+      allow(ActiveRecord::Base.connection_pool).to receive(:with_connection).and_yield
+    end
+
+    def handle_at_once(webhooks)
+      webhooks.map { |webhook| Thread.new { consumer.handle(webhook.to_message) } }.each(&:join)
+    end
+
+    it "takes large hooks one at a time" do
+      running = Concurrent::AtomicFixnum.new
+      together = Queue.new
+      allow(processor).to receive(:process) do
+        together << running.increment
+        sleep(0.1)
+        running.decrement
+      end
+
+      handle_at_once(Array.new(3) { build_intake_webhook(project, :body => large_body) })
+
+      expect(Array.new(3) { together.pop }).to eq([1, 1, 1])
+    end
+
+    it "takes other hooks while a large one is processed" do
+      both = Concurrent::CyclicBarrier.new(2)
+      met = Queue.new
+      allow(processor).to receive(:process) { met << both.wait(5) }
+
+      handle_at_once([build_intake_webhook(project, :body => large_body), build_intake_webhook(project)])
+
+      expect(Array.new(2) { met.pop }).to eq([true, true])
+    end
+
+    it "does not count a start for a hook that is waiting for another to finish" do
+      started = Queue.new
+      finish = Queue.new
+      allow(processor).to receive(:process) do
+        started << true
+        finish.pop
+      end
+      first, second = Array.new(2) { build_intake_webhook(project, :body => large_body) }
+
+      threads = [Thread.new { consumer.handle(first.to_message) }]
+      started.pop
+      threads << Thread.new { consumer.handle(second.to_message) }
+      sleep(0.2)
+
+      expect(intake::CrashLimit.send(:count_start, first.workflow_id)).to eq(2)
+      expect(intake::CrashLimit.send(:count_start, second.workflow_id)).to eq(1)
+    ensure
+      2.times { finish << true }
+      threads.each(&:join)
+    end
+
+    it "raises for a hook the consumer did not survive before, without processing it" do
+      webhook = build_intake_webhook(project)
+      intake::CrashLimit::MAX_UNFINISHED_STARTS.times { intake::CrashLimit.send(:count_start, webhook.workflow_id) }
+
+      expect(processor).not_to receive(:process)
+      expect { consumer.handle(webhook.to_message) }.to raise_error(intake::CrashLimit::Exceeded)
+    end
+  end
+
   describe "#consume", :multithreaded do
     let(:processor) { intake::Processor }
 

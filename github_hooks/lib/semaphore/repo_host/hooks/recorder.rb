@@ -20,6 +20,8 @@ class Semaphore::RepoHost::Hooks::Recorder
   def self.record_verified_hook(id, request, project, received_at)
     return if Workflow.exists?(id)
 
+    payload = ::RepoHost::Github::Payload.new(request["payload"])
+
     Workflow.transaction(:requires_new => true) do
       workflow = Workflow.create!(
         :id => id,
@@ -30,14 +32,14 @@ class Semaphore::RepoHost::Hooks::Recorder
         :provider => "github",
         :state => Workflow::STATE_PROCESSING,
         :result => Workflow::RESULT_OK,
+        # Written with the row, because an update would encode the whole request again.
+        :commit_sha => payload.head,
+        :commit_author => payload.commit_author,
+        :git_ref => payload.ref,
         :received_at => received_at,
         # Hooks are compared by created_at as the order they arrived in, not recorded in.
         :created_at => received_at
       )
-
-      set_commit_sha(workflow)
-      set_commit_author(workflow)
-      set_git_ref(workflow)
 
       [workflow, HookDelivery.start(workflow.id)]
     end
