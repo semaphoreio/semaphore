@@ -8,6 +8,13 @@
     <li>You won't remove the repository</li>
     <li>You’ll be able to add the same repository to Semaphore again</li>
   </ul>
+
+  <%= if hours = Front.artifact_purge_grace_hours() do %>
+    <div class="bg-washed-yellow ba b--black-15 ph3 pv2 mb3 br2 mw6">
+      The project’s artifacts will be permanently deleted after a grace period of <b><%= hours %> hours</b>.
+      <%= if Front.saas?() do %>Storage charges may apply until then.<% end %>
+    </div>
+  <% end %>
 </div>
 
 <div class="mw6">
