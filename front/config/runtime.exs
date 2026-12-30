@@ -134,11 +134,6 @@ if config_env() == :prod do
   config :front,
          :connect_github_app_url,
          "https://id.#{System.get_env("BASE_DOMAIN")}/github_app_manifest"
-
-  # Support Client tokens
-  config :front,
-    support_app_id: System.get_env("HELPSCOUT_APP_ID"),
-    support_app_secret: System.get_env("HELPSCOUT_APP_SECRET")
 end
 
 pylon_jwt_ttl_seconds =

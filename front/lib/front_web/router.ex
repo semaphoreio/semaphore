@@ -716,9 +716,6 @@ defmodule FrontWeb.Router do
     get("/support/pylon", SupportController, :pylon)
     get("/support", SupportController, :new)
 
-    post("/support", SupportController, :submit)
-    get("/support/thanks", SupportController, :thanks)
-
     # Activity Monitor
     get("/activity", ActivityMonitorController, :index)
     get("/activity/data", ActivityMonitorController, :activity_data)

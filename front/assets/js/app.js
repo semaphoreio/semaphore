@@ -377,7 +377,6 @@ export var App = {
     Timer.init();
     new Star();
   },
-  support: function () { },
   testResults: function () {
     Pollman.init({ interval: 4000 })
     TestResults({
