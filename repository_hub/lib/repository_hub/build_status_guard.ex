@@ -38,6 +38,7 @@ defmodule RepositoryHub.BuildStatusGuard do
   @lease_seconds 90
   @digest_column_key {__MODULE__, :digest_column_missing_until}
   @digest_column_probe_ms 60_000
+  @busy_message "Status delivery for this check is already in progress"
 
   @doc """
   Acquires the delivery lease for the request's check.
@@ -296,6 +297,13 @@ defmodule RepositoryHub.BuildStatusGuard do
       end
     end
   end
+
+  @doc """
+  The error message callers get when a claim is `:busy`. The endpoint uses it to
+  keep this expected, retried outcome out of Sentry.
+  """
+  @spec busy_message() :: String.t()
+  def busy_message, do: @busy_message
 
   @doc false
   def terminal_states, do: @terminal_states

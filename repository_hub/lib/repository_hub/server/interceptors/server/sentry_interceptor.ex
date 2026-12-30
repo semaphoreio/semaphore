@@ -10,7 +10,7 @@ defmodule RepositoryHub.Server.SentryInterceptor do
     next.(request, stream)
   rescue
     e in GRPC.RPCError ->
-      if capture_status?(e.status, opts) do
+      if capture_status?(e.status, opts) and not ignored_message?(e.message, opts) do
         metadata = fetch_metadata(status: GRPC.Status.code_name(e.status))
 
         Task.Supervisor.start_child(RepositoryHub.SentryEventSupervisor, fn ->
@@ -47,5 +47,9 @@ defmodule RepositoryHub.Server.SentryInterceptor do
     ]
 
     status in Keyword.get(opts, :status_codes_to_capture, default_status_codes)
+  end
+
+  defp ignored_message?(message, opts) do
+    message in Keyword.get(opts, :messages_to_ignore, [])
   end
 end
