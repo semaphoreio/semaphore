@@ -335,7 +335,7 @@ defmodule FrontWeb.ProjectSettingsController do
         case Project.destroy(project.id, user_id, org_id) do
           {:ok, _} ->
             conn
-            |> put_flash(:notice, "Project has been deleted.")
+            |> put_flash(:notice, project_deleted_notice(Front.artifact_purge_grace_hours()))
             |> redirect(to: dashboard_path(conn, :index))
 
           _ ->
@@ -369,6 +369,12 @@ defmodule FrontWeb.ProjectSettingsController do
         )
       end
     end)
+  end
+
+  defp project_deleted_notice(nil), do: "Project has been deleted."
+
+  defp project_deleted_notice(hours) do
+    "Project has been deleted. Its artifacts will be permanently deleted after a grace period of #{hours} hours."
   end
 
   def update_debug_sessions(conn, params) do
