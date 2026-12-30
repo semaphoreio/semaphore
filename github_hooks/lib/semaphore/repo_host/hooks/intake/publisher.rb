@@ -5,7 +5,11 @@ module Semaphore::RepoHost::Hooks::Intake
   class Publisher
     Error = Class.new(StandardError)
 
-    CONFIRM_TIMEOUT = 3.seconds
+    # Bounds each step that waits for the broker.
+    BROKER_TIMEOUT = 3.seconds
+    # After a failure publishing is refused at once for this long, then one request tries again
+    # while the others are still refused, so a silent broker cannot hold up every web thread.
+    RETRY_AFTER = 10.seconds
 
     # Bunny reports a lost connection by calling #raise on the session's error handler, by
     # default the thread that opened the session: a request thread busy with other work by
@@ -32,14 +36,36 @@ module Semaphore::RepoHost::Hooks::Intake
     class << self
       # Returns once the broker has stored every webhook in the intake queue; raises Error otherwise.
       def publish(webhooks)
-        @mutex.synchronize { publish_confirmed(webhooks) }
+        refuse_after_failure
+
+        @mutex.synchronize do
+          # The request that held the lock may have failed, or this one may be the next to try.
+          refuse_after_failure
+          @failed_at &&= monotonic_now
+          publish_confirmed(webhooks)
+          @failed_at = nil
+        end
       end
 
       def disconnect
-        @mutex.synchronize { close }
+        @mutex.synchronize do
+          close
+          @failed_at = nil
+        end
       end
 
       private
+
+      def refuse_after_failure
+        failed_at = @failed_at
+        return if failed_at.nil? || monotonic_now - failed_at >= RETRY_AFTER
+
+        raise Error, "the broker failed less than #{RETRY_AFTER.to_i} seconds ago"
+      end
+
+      def monotonic_now
+        Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      end
 
       def publish_confirmed(webhooks)
         exchange = open_exchange
@@ -53,11 +79,11 @@ module Semaphore::RepoHost::Hooks::Intake
 
         raise Error, "the broker did not confirm every hook" unless @channel.wait_for_confirms
         raise Error, "the broker could not route every hook" if @returned.any?
-      rescue Error
-        close
-        raise
       rescue StandardError => e
+        @failed_at = monotonic_now
         close
+        raise e if e.is_a?(Error)
+
         raise Error, "publishing failed: #{e.class.name}"
       end
 
@@ -69,12 +95,15 @@ module Semaphore::RepoHost::Hooks::Intake
         @pid = Process.pid
         @connection_loss = ConnectionLoss.new
         # Bunny's own recovery stays off after a network failure and after a close sent by the broker,
-        # so every lost connection reaches ConnectionLoss and the next publish reconnects.
+        # so every lost connection reaches ConnectionLoss and the next publish reconnects. The read
+        # timeout applies to the handshake; after it Bunny derives its own from the heartbeat.
         @session = Bunny.new(App.amqp_url, :automatically_recover => false,
                                            :recover_from_connection_close => false,
                                            :session_error_handler => @connection_loss,
-                                           :continuation_timeout => CONFIRM_TIMEOUT.in_milliseconds.to_i,
-                                           :connection_timeout => CONFIRM_TIMEOUT.to_i)
+                                           :continuation_timeout => BROKER_TIMEOUT.in_milliseconds.to_i,
+                                           :connection_timeout => BROKER_TIMEOUT.to_i,
+                                           :read_timeout => BROKER_TIMEOUT.to_i,
+                                           :write_timeout => BROKER_TIMEOUT.to_i)
         @session.start
 
         # Tackle declares the consumer's queues, so hooks accepted before a consumer first starts wait in them.
@@ -90,10 +119,10 @@ module Semaphore::RepoHost::Hooks::Intake
         @exchange
       end
 
+      # The transport goes first, so Bunny's close only cleans up locally. Otherwise it waits for
+      # replies, and leaves the connection open when the broker does not send them.
       def close
-        # After a lost connection the broker cannot answer, so the transport goes first and
-        # Bunny's close only cleans up locally instead of waiting for replies.
-        @session&.transport&.close if @connection_loss&.occurred?
+        @session&.transport&.close
         @session&.close
       rescue StandardError
         nil

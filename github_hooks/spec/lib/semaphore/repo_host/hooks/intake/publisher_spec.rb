@@ -114,13 +114,96 @@ RSpec.describe Semaphore::RepoHost::Hooks::Intake::Publisher do
     expect(pop_intake_message).to be_nil
   end
 
-  it "fails when the broker cannot be reached, then connects again" do
-    allow(App).to receive(:amqp_url).and_return("amqp://127.0.0.1:1")
-    expect { described_class.publish([build_intake_webhook(project)]) }.to raise_error(described_class::Error)
+  describe "after a failure" do
+    def fail_to_publish
+      allow(App).to receive(:amqp_url).and_return("amqp://127.0.0.1:1")
+      expect { described_class.publish([build_intake_webhook(project)]) }.to raise_error(described_class::Error, /publishing failed/)
+      allow(App).to receive(:amqp_url).and_call_original
+    end
 
-    allow(App).to receive(:amqp_url).and_call_original
-    described_class.publish([build_intake_webhook(project)])
+    def pass_time(duration)
+      now = Process.clock_gettime(Process::CLOCK_MONOTONIC) + duration
+      allow(described_class).to receive(:monotonic_now).and_return(now)
+    end
 
-    expect(pop_intake_message).to be_present
+    it "refuses hooks for a while even though the broker is back, then connects again" do
+      fail_to_publish
+
+      expect { described_class.publish([build_intake_webhook(project)]) }.to raise_error(described_class::Error, /seconds ago/)
+      expect(intake_queue_depth).to eq(0)
+
+      pass_time(described_class::RETRY_AFTER)
+      2.times { described_class.publish([build_intake_webhook(project)]) }
+      expect(intake_queue_depth).to eq(2)
+    end
+
+    it "keeps refusing the other requests while one tries the broker again" do
+      fail_to_publish
+      pass_time(described_class::RETRY_AFTER)
+      trying = Queue.new
+      answer = Queue.new
+      allow(described_class).to receive(:publish_confirmed) do
+        trying << true
+        answer.pop(:timeout => 2)
+      end
+
+      first = Thread.new { described_class.publish([]) }
+      trying.pop
+      expect { described_class.publish([]) }.to raise_error(described_class::Error, /seconds ago/)
+
+      answer << true
+      first.join
+      answer << true
+      expect { described_class.publish([]) }.not_to raise_error
+    end
+  end
+
+  describe "with a broker that does not answer" do
+    before { stub_const("#{described_class}::BROKER_TIMEOUT", 1.second) }
+
+    def elapsed
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      yield
+      Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+    end
+
+    it "gives up on the handshake after the timeout" do
+      silent_broker = TCPServer.new("127.0.0.1", 0)
+      allow(App).to receive(:amqp_url).and_return("amqp://127.0.0.1:#{silent_broker.addr[1]}")
+
+      duration = elapsed do
+        expect { described_class.publish([build_intake_webhook(project)]) }.to raise_error(described_class::Error)
+      end
+
+      expect(duration).to be < 5
+    ensure
+      silent_broker&.close
+    end
+
+    it "fails every waiting request within one timeout, and leaves no connection open" do
+      broker = URI(App.amqp_url)
+      proxy = BrokerProxy.new(broker.host, broker.port || 5672)
+      allow(App).to receive(:amqp_url).and_return(proxy.url(broker.to_s))
+      described_class.publish([build_intake_webhook(project)])
+      webhooks = Array.new(4) { build_intake_webhook(project) }
+      proxy.silence
+
+      errors = nil
+      duration = elapsed do
+        errors = webhooks.map do |webhook|
+          Thread.new do
+            described_class.publish([webhook])
+          rescue described_class::Error => e
+            e
+          end
+        end.map(&:value)
+      end
+
+      expect(errors).to all(be_a(described_class::Error))
+      expect(duration).to be < 3
+      Timeout.timeout(5) { sleep(0.05) until proxy.open_connections.zero? }
+    ensure
+      proxy&.close
+    end
   end
 end
