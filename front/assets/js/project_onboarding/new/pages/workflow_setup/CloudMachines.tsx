@@ -68,7 +68,17 @@ function MachineCard({ machine, profile, selected, onSelect }: {
 export function CloudMachines({ machines, selectedType, onSelect, getProfile = getLocalProfile }: Props) {
   return (
     <section className="mv3" aria-labelledby="cloud-machines-title">
-      <h3 id="cloud-machines-title" className="f2 mt0 mb3">Cloud Machines</h3>
+      <div className="flex flex-wrap items-center justify-between mb3">
+        <h3 id="cloud-machines-title" className="f2 mv0 mr3">Cloud Machines</h3>
+        <div className="flex flex-wrap f5">
+          <a className="mr3" href="https://docs.semaphore.io/reference/machine-types" target="_blank" rel="noopener noreferrer">
+            Machine specifications <span aria-hidden="true">↗</span>
+          </a>
+          <a href="https://semaphore.io/pricing" target="_blank" rel="noopener noreferrer">
+            View pricing <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
       <div className="cloud-machine-grid" role="radiogroup" aria-labelledby="cloud-machines-title">
         {machines.map(machine => (
           <MachineCard key={machine.type} machine={machine} selected={machine.type === selectedType}

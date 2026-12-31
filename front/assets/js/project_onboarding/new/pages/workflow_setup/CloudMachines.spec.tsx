@@ -43,10 +43,17 @@ describe(`CloudMachines`, () => {
     expect(root.textContent).not.to.match(/Intel|NVMe|Details|\/min|host load/);
   });
 
-  it(`keeps the cloud machine heading without external links`, () => {
-    mount(linux);
+  it(`links to the machine reference and pricing once per grid`, () => {
+    mount(linux, { ...linux, type: `r1-standard-2` });
     expect(root.querySelector(`h3`).textContent).to.equal(`Cloud Machines`);
-    expect(root.querySelector(`a`)).to.equal(null);
+    const links = Array.from(root.querySelectorAll(`a`));
+    expect(links.map(link => link.href)).to.deep.equal([
+      `https://docs.semaphore.io/reference/machine-types`, `https://semaphore.io/pricing`,
+    ]);
+    for (const link of links) {
+      expect(link.target).to.equal(`_blank`);
+      expect(link.rel).to.include(`noopener`);
+    }
   });
 
   it(`keeps image availability and YAML in sync when selecting another machine`, () => {
