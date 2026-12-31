@@ -43,6 +43,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
     with {:ok, ppl_req}          <- PplRequestsQueries.get_by_id(psi.ppl_id),
          :ok                     <- ReservedEnvVarsValidator.validate_parameters(ppl_req),
          {:ok, yaml, definition} <- acquire_definition(psi, ppl_req),
+         {:ok, _}                <- set_name_from_definition(ppl_req.id, definition),
          {:ok, pfcs}             <- acquire_pre_flight_checks(ppl_req),
          {:ok, settings}         <- acquire_organization_settings(ppl_req),
          {:ok, next_state}       <- next_state(ppl_req, definition, pfcs),
@@ -121,7 +122,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
       with {:ok, compl_task_id} <- Task.await(start_compilation),
            {:ok, project}       <- Task.await(describe_project),
            {:ok, _ppl_req}      <- update_ppl_request(ppl_req, project, pfcs),
-           {:ok, _ppl}          <- update_pipeline(ppl_req.id, compl_task_id),
+           {:ok, _ppl}          <- update_pipeline(ppl_req.id, %{compile_task_id: compl_task_id}),
       do: {:ok, fn _, _ -> {:ok, %{state: "compilation", compile_task_id: compl_task_id}} end}
   end
 
@@ -142,9 +143,18 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
     do: ppl_req |> PplRequests.changeset_compilation(params) |> Repo.update()
   end
 
-  defp update_pipeline(ppl_id, compl_task_id) do
+  # Lets a pipeline that fails during initialization report under its own name.
+  defp set_name_from_definition(ppl_id, %{"name" => name})
+       when is_binary(name) and name != "" do
+    if Compilation.Decider.templates_expression("name", name),
+      do: {:ok, :skipped},
+      else: update_pipeline(ppl_id, %{name: name})
+  end
+
+  defp set_name_from_definition(_ppl_id, _definition), do: {:ok, :skipped}
+
+  defp update_pipeline(ppl_id, params) do
     with {:ok, ppl} <- PplsQueries.get_by_id(ppl_id),
-         params     <- %{compile_task_id: compl_task_id},
     do: ppl |> Ppls.changeset(params) |> Repo.update()
   end
 
