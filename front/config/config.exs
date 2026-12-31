@@ -13,7 +13,10 @@ config :front, FrontWeb.Endpoint,
   http: [protocol_options: [max_request_line_length: 8192, max_header_value_length: 8192]],
   secret_key_base: System.get_env("SECRET_KEY_BASE"),
   render_errors: [view: FrontWeb.ErrorView, accepts: ~w(html json)],
-  pubsub_server: Front.PubSub
+  pubsub_server: Front.PubSub,
+  # How long open requests get to finish on shutdown. Cowboy then allows 5 more seconds,
+  # and the sum has to stay below the pod's termination grace period.
+  drainer: [shutdown: 20_000]
 
 config :front, :signing_salt, System.get_env("SESSION_SIGNING_SALT")
 

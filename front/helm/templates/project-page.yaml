@@ -64,6 +64,9 @@ spec:
 {{- end }}
 {{- end }}
       automountServiceAccountToken: false
+      # Must cover the preStop pause, the endpoint's drain limit (FrontWeb.Endpoint
+      # :drainer, 20s) and the 5s Cowboy allows after it.
+      terminationGracePeriodSeconds: 45
       volumes:
         - name: temporary-storage
           emptyDir:
@@ -189,6 +192,12 @@ spec:
                   key: INTERNAL_API_URL_BRANCH
             - name: PLUG_TMPDIR
               value: "/tmp"
+          # The pod is removed from the Service while it is being stopped, not before.
+          # Keep serving until no new connections are sent here.
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
           livenessProbe:
             httpGet:
               path: /is_alive

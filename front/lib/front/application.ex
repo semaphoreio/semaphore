@@ -16,21 +16,7 @@ defmodule Front.Application do
       {&:logger_filters.domain/2, {:stop, :equal, [:progress]}}
     )
 
-    base_children = [
-      {Phoenix.PubSub, [name: Front.PubSub, adapter: Phoenix.PubSub.PG2]},
-      FrontWeb.Endpoint,
-      {Task.Supervisor, [name: Front.TaskSupervisor]},
-      Front.Tracing.Store,
-      Front.FeatureProviderInvalidatorWorker
-    ]
-
-    children =
-      base_children ++
-        reactor() ++
-        cache() ++
-        telemetry() ++
-        feature_provider(provider) ++
-        clients()
+    children = children(provider)
 
     opts = [strategy: :one_for_one, name: Front.Supervisor, max_restarts: 1000]
 
@@ -43,6 +29,34 @@ defmodule Front.Application do
     end)
 
     Supervisor.start_link(children, opts)
+  end
+
+  # Runs before the supervised processes are stopped.
+  def prep_stop(state) do
+    FrontWeb.Plugs.CloseOnShutdown.activate()
+    state
+  end
+
+  @doc """
+  The supervised processes, in start order.
+
+  A supervisor stops its children in reverse order, so whatever a request needs
+  (caches, task supervisor, feature provider) must come before the endpoint. On
+  shutdown the endpoint then finishes its open requests while those processes are
+  still running. Nothing before the endpoint may depend on it.
+  """
+  def children(provider) do
+    [
+      {Phoenix.PubSub, [name: Front.PubSub, adapter: Phoenix.PubSub.PG2]},
+      {Task.Supervisor, [name: Front.TaskSupervisor]},
+      Front.Tracing.Store
+    ] ++
+      cache() ++
+      feature_provider(provider) ++
+      clients() ++
+      [FrontWeb.Endpoint, Front.FeatureProviderInvalidatorWorker] ++
+      reactor() ++
+      telemetry()
   end
 
   def cache do
