@@ -657,6 +657,8 @@ Response:
 HTTP status: 200
 ```
 
+If the pipeline does not exist, is not visible to you, or you lack the `project.job.rerun` permission, the endpoint responds with `HTTP status: 404` and includes the required permission in the error message.
+
 Example:
 
 ```shell

@@ -33,12 +33,12 @@ defmodule PipelinesAPI.Pipelines.Authorize do
     authorize_read(conn, opts)
   end
 
-  def authorize_read(conn, _opts) do
-    authorize("project.view", conn)
+  def authorize_read(conn, opts) do
+    authorize("project.view", conn, opts)
   end
 
-  def authorize_create(conn, _opts) do
-    authorize("project.job.rerun", conn)
+  def authorize_create(conn, opts) do
+    authorize("project.job.rerun", conn, opts)
   end
 
   def authorize_create_with_ppl_in_payload(conn, opts) do
@@ -49,20 +49,20 @@ defmodule PipelinesAPI.Pipelines.Authorize do
     end
   end
 
-  def authorize_update(conn, _opts) do
-    authorize("project.job.stop", conn)
+  def authorize_update(conn, opts) do
+    authorize("project.job.stop", conn, opts)
   end
 
   defp has_pipeline_id_in_payload?(conn), do: conn.params["pipeline_id"]
 
-  defp authorize(permission, conn) do
+  defp authorize(permission, conn, opts) do
     user_id = Conn.get_req_header(conn, "x-semaphore-user-id") |> Enum.at(0, "")
     org_id = Conn.get_req_header(conn, "x-semaphore-org-id") |> Enum.at(0, "")
 
     with {:ok, project_id} <- get_project_id(conn, org_id),
          ids <- collect_ids(user_id, org_id, project_id),
          {:ok, permissions} <- RBACClient.list_user_permissions(ids) do
-      authorize_or_halt(permissions, permission, conn)
+      authorize_or_halt(permissions, permission, conn, opts)
     else
       {:error, {:internal, _}} = error ->
         LT.error(error, "Plug.Authorize")
@@ -70,7 +70,7 @@ defmodule PipelinesAPI.Pipelines.Authorize do
 
       error ->
         LT.error(error, "Plug.Authorize")
-        conn |> authorization_failed(:user)
+        conn |> authorization_failed(:user, opts)
     end
   end
 
@@ -100,14 +100,26 @@ defmodule PipelinesAPI.Pipelines.Authorize do
     %{user_id: user_id, org_id: org_id, project_id: project_id}
   end
 
-  defp authorize_or_halt(permissions, permission, conn) do
+  defp authorize_or_halt(permissions, permission, conn, opts) do
     if Enum.member?(permissions, permission) do
       conn
     else
-      conn |> authorization_failed(:user)
+      conn |> authorization_failed(:user, opts)
     end
   end
 
-  defp authorization_failed(conn, :user), do: conn |> resp(404, "Not Found") |> halt
-  defp authorization_failed(conn, :internal), do: conn |> resp(500, "Internal error") |> halt
+  defp authorization_failed(conn, kind, opts \\ [])
+
+  defp authorization_failed(conn, :user, opts) do
+    # Some direct callers pass a string instead of plug keyword opts.
+    message =
+      if is_list(opts),
+        do: Keyword.get(opts, :not_found_message, "Not Found"),
+        else: "Not Found"
+
+    conn |> resp(404, message) |> halt
+  end
+
+  defp authorization_failed(conn, :internal, _opts),
+    do: conn |> resp(500, "Internal error") |> halt
 end
