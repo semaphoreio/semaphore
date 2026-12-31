@@ -72,15 +72,12 @@ export class Filter {
   id: string;
   name: string;
   value: string;
-  readOnly: boolean;
-
 
   static fromJSON(json: any): Filter {
     const filter = new Filter();
     filter.id = json.id as string;
     filter.name = json.name as string;
     filter.value = json.value as string;
-    filter.readOnly = false;
 
     return filter;
   }

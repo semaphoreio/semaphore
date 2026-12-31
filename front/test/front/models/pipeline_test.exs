@@ -165,6 +165,12 @@ defmodule Front.Models.PipelineTest do
       assert Models.Pipeline.find(nil) == nil
     end
 
+    test "when the pipeline is not found return nil" do
+      GrpcMock.stub(PipelineMock, :describe, InternalApi.Plumber.DescribeResponse.new())
+
+      assert Models.Pipeline.find(UUID.uuid4()) == nil
+    end
+
     test "when the response is successfull => returns a pipeline", %{pipeline: pipeline} do
       ppl = Models.Pipeline.find(pipeline.id)
 

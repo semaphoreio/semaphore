@@ -3,6 +3,34 @@ defmodule Front.Models.TestExplorer.FlakyTestDisruptionTest do
 
   alias Front.Models.TestExplorer.FlakyTestDisruption, as: FT
 
+  describe "from_proto/1" do
+    test "keeps a failure whose job is not found" do
+      Support.Stubs.init()
+      on_exit(&Support.Stubs.init/0)
+
+      GrpcMock.stub(InternalJobMock, :describe, fn _, _ ->
+        InternalApi.ServerFarm.Job.DescribeResponse.new(
+          status:
+            InternalApi.ResponseStatus.new(
+              code: InternalApi.ResponseStatus.Code.value(:BAD_PARAM)
+            )
+        )
+      end)
+
+      run_id = UUID.uuid4()
+
+      disruption =
+        FT.from_proto(%{
+          context: "main",
+          hash: "a41c9e07",
+          run_id: run_id,
+          timestamp: %{seconds: 1_764_600_000}
+        })
+
+      assert %FT{context: "main", hash: "a41c9e07", run_id: ^run_id, url: ""} = disruption
+    end
+  end
+
   describe "git_user_or_empty/1" do
     test "returns git_user if it is present and not nil" do
       ppl = %{triggerer: %{git_user: "test_user"}}

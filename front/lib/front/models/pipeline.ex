@@ -238,6 +238,9 @@ defmodule Front.Models.Pipeline do
         DescribeRequest.new(ppl_id: id, detailed: detailed)
         |> Clients.Pipeline.describe()
         |> case do
+          {:ok, %{pipeline: nil}} ->
+            nil
+
           {:ok, response} ->
             construct_single(response)
         end

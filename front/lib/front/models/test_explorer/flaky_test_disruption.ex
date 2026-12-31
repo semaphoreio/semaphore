@@ -55,6 +55,9 @@ defmodule Front.Models.TestExplorer.FlakyTestDisruption do
       {:error, _} ->
         flaky_test_disruption
 
+      nil ->
+        flaky_test_disruption
+
       job ->
         ppl_id = job.ppl_id
 
