@@ -1645,6 +1645,37 @@ RSpec.describe Semaphore::RepoHost::Hooks::Handler do
             described_class.run(@workflow, @logger)
           end
 
+          it "marks the hook as waiting while a stale merge commit is rescheduled" do
+            @workflow.update(:state => Workflow::STATE_PROCESSING)
+            stub_github_pr(repo_host, :head => webhook_head, :parents => [base_sha, other_head], :merge_sha => merge_sha)
+            allow(Semaphore::RepoHost::Hooks::Handler::Worker).to receive(:perform_in)
+
+            described_class.run(@workflow, @logger)
+
+            expect(@workflow.reload.state).to eq(Workflow::STATE_WAITING_MERGEABLE)
+          end
+
+          it "keeps waiting on a later stale merge reschedule" do
+            @workflow.update(:state => Workflow::STATE_WAITING_MERGEABLE)
+            stub_github_pr(repo_host, :head => webhook_head, :parents => [base_sha, other_head], :merge_sha => merge_sha)
+            expect(Semaphore::RepoHost::Hooks::Handler::Worker)
+              .to receive(:perform_in).with(1.minute, @workflow.id, anything, anything, 2, 2)
+
+            described_class.run(@workflow, @logger, "", "", 1, 1)
+
+            expect(@workflow.reload.state).to eq(Workflow::STATE_WAITING_MERGEABLE)
+          end
+
+          it "does not mark the hook as waiting when it gives up on the stale merge retries" do
+            @workflow.update(:state => Workflow::STATE_PROCESSING)
+            stub_github_pr(repo_host, :head => webhook_head, :parents => [base_sha, other_head], :merge_sha => merge_sha)
+            expect(Semaphore::RepoHost::Hooks::Handler::Worker).not_to receive(:perform_in)
+
+            described_class.run(@workflow, @logger, "", "", 3, 3)
+
+            expect(@workflow.reload.state).to eq(Workflow::STATE_PR_STALE_MERGE_COMMIT)
+          end
+
           it "gives up with its own state once the stale merge retries are exhausted" do
             stub_github_pr(repo_host, :head => webhook_head, :parents => [base_sha, other_head], :merge_sha => merge_sha)
             expect(Semaphore::RepoHost::Hooks::Handler::Worker).not_to receive(:perform_in)
@@ -1725,6 +1756,52 @@ RSpec.describe Semaphore::RepoHost::Hooks::Handler do
             described_class.run(@workflow, @logger)
 
             expect(@workflow.reload.state).not_to eq(Workflow::STATE_PR_NON_MERGEABLE)
+          end
+
+          it "marks the hook as waiting for mergeability while it is rescheduled" do
+            @workflow.update(:state => Workflow::STATE_PROCESSING)
+            allow(Semaphore::RepoHost::Hooks::Handler::Worker).to receive(:perform_in)
+
+            described_class.run(@workflow, @logger)
+
+            expect(@workflow.reload.state).to eq(Workflow::STATE_WAITING_MERGEABLE)
+          end
+
+          it "keeps waiting on a later reschedule" do
+            @workflow.update(:state => Workflow::STATE_WAITING_MERGEABLE)
+            expect(Semaphore::RepoHost::Hooks::Handler::Worker)
+              .to receive(:perform_in).with(2.minutes, @workflow.id, anything, anything, 2)
+
+            described_class.run(@workflow, @logger, "", "", 1)
+
+            expect(@workflow.reload.state).to eq(Workflow::STATE_WAITING_MERGEABLE)
+          end
+
+          it "gives up from the waiting state once retries are exhausted" do
+            @workflow.update(:state => Workflow::STATE_WAITING_MERGEABLE)
+            expect(Semaphore::RepoHost::Hooks::Handler::Worker).not_to receive(:perform_in)
+
+            described_class.run(@workflow, @logger, "", "", max_retries)
+
+            expect(@workflow.reload.state).to eq(Workflow::STATE_PR_NON_MERGEABLE)
+          end
+
+          it "does not mark the hook as waiting when it gives up on the rate limit" do
+            allow(repo_host).to receive(:last_response_rate_limit_remaining).and_return(reserve - 1)
+
+            described_class.run(@workflow, @logger)
+
+            expect(@workflow.reload.state).to eq(Workflow::STATE_PR_NON_MERGEABLE)
+          end
+
+          it "builds a waiting hook once GitHub resolves mergeability" do
+            @workflow.update(:state => Workflow::STATE_WAITING_MERGEABLE)
+            allow(described_class).to receive(:update_pr_data)
+              .and_return([:ok, { :ref => "refs/semaphoreci/#{@workflow.commit_sha}", :merge_commit_sha => @workflow.commit_sha }, ""])
+            expect(Semaphore::RepoHost::Hooks::Handler::Worker).not_to receive(:perform_in)
+            expect(described_class).to receive(:launch_pipeline)
+
+            described_class.run(@workflow, @logger, "", "", 1)
           end
 
           it "polls the pull request on the first run" do
