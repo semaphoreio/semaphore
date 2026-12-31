@@ -54,6 +54,8 @@ func (s *Scheduler) Start() {
 	s.ticker = time.NewTicker(s.Naptime)
 	s.Running = true
 
+	log.Printf("BucketCleaner Scheduler: purges of deleted projects scheduled: %t", purgesScheduled())
+
 	go func() {
 		s.workloop()
 
@@ -135,9 +137,10 @@ const purgeRetryInterval = "10 minutes"
 
 // dueForPurge is a storage whose grace period is up, or one being destroyed. It does
 // not wait for the daily pass, which would keep artifacts up to a day past their grace.
+// The first parameter is purgesScheduled: a mark counts only while something acts on it.
 const dueForPurge = `
 	(artifacts.deleted_at IS NOT NULL
-		OR artifacts.purge_requested_at < now() - CAST(? AS interval))
+		OR (? AND artifacts.purge_requested_at < now() - CAST(? AS interval)))
 	AND (retention_policies.scheduled_for_cleaning_at IS NULL
 		OR retention_policies.scheduled_for_cleaning_at < now() - interval '` + purgeRetryInterval + `')`
 
@@ -150,7 +153,7 @@ func (s *Scheduler) loadBatch(tx *gorm.DB) ([]string, error) {
 		Select("retention_policies.artifact_id").
 		Joins("JOIN artifacts ON artifacts.id = retention_policies.artifact_id").
 		Set("gorm:query_option", "FOR UPDATE").
-		Where("("+dueForRetention+") OR ("+dueForPurge+")", postgresInterval(PurgeGracePeriod)).
+		Where("("+dueForRetention+") OR ("+dueForPurge+")", purgesScheduled(), postgresInterval(PurgeGracePeriod)).
 		Limit(s.BatchSize)
 
 	err := query.Find(&policies).Error
