@@ -3332,8 +3332,24 @@ blocks:
             - make lint-root
             - make unit.test
   # Github Hooks
-  - name: "Github Hooks: Provision Test Image"
+  - name: "Github Hooks: Provision grpc Image"
     dependencies: []
+    run:
+      when: "change_in('/github_hooks', {pipeline_file: 'ignore', default_branch: 'main'})"
+    task:
+      env_vars:
+        - name: DOCKER_BUILDKIT
+          value: "1"
+      prologue:
+        commands:
+          - checkout && cd github_hooks
+      jobs:
+        - name: "Build grpc image"
+          commands:
+            - make test.grpc.image
+            - make grpc.image
+  - name: "Github Hooks: Provision Test Image"
+    dependencies: ["Github Hooks: Provision grpc Image"]
     run:
       when: "change_in('/github_hooks', {pipeline_file: 'ignore', default_branch: 'main'})"
     task:
@@ -3352,7 +3368,7 @@ blocks:
             - make build
             - make push
   - name: "Github Hooks: Provision Prod Image"
-    dependencies: []
+    dependencies: ["Github Hooks: Provision grpc Image"]
     run:
       when: "change_in('/github_hooks', {pipeline_file: 'ignore', default_branch: 'main'})"
     task:

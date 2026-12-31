@@ -1,4 +1,6 @@
-ARG BASE_IMAGE=ruby:3.3.11-slim-bookworm
+ARG BASE_IMAGE=ruby:4.0.10-slim-trixie
+# Stage or image that holds the compiled grpc gem. CI passes a published image.
+ARG GRPC_GEM=grpc-bundle
 
 FROM ${BASE_IMAGE} as base
 
@@ -13,7 +15,7 @@ RUN echo "Build of $APP_NAME for $RAILS_ENV environment started"
 RUN apt-get update && apt-get install --no-install-recommends -y -qq \
   libpq5 \
   libjemalloc2 \
-  libgnutls30 \
+  libgnutls30t64 \
   openssl \
   perl-base \
   && apt-get clean && rm -f /var/lib/apt/lists/*_*
@@ -22,13 +24,6 @@ ENV LANG=C.UTF-8 \
   BUNDLE_APP_CONFIG=/app/vendor/bundle \
   BUNDLE_PATH=/app/vendor/bundle \
   GEM_HOME=/app/vendor/bundle
-
-RUN gem update --system 3.5.23
-RUN gem install bundler -v '2.6.2' --no-document
-RUN gem install net-imap -v '0.5.15' --no-document && \
-  rm -rf /usr/local/lib/ruby/gems/3.3.0/gems/net-imap-0.4.21 && \
-  rm -f /usr/local/lib/ruby/gems/3.3.0/specifications/net-imap-0.4.21.gemspec \
-    /usr/local/lib/ruby/gems/3.3.0/specifications/default/net-imap-0.4.21.gemspec
 
 FROM base AS builder
 
@@ -82,13 +77,20 @@ RUN bundle install --jobs=${BUNDLE_JOBS} && \
     find "$BUNDLE_PATH"/ruby/*/extensions -type f -name '*.o' -delete && \
     rm -f "$BUNDLE_PATH/config"
 
+# Only the compiled bundle, so the published image stays small.
+FROM scratch AS grpc-bundle
+
+COPY --from=grpc-gem /app/vendor/bundle /app/vendor/bundle
+
+FROM ${GRPC_GEM} AS grpc
+
 FROM builder AS dev
 
 WORKDIR /app
 
-# Reuse the pre-compiled grpc from the cached grpc-gem layer, so this stage's
+# Reuse the pre-compiled grpc from the grpc stage, so this stage's
 # bundle install skips the C-core build and only installs the remaining gems.
-COPY --from=grpc-gem ${BUNDLE_PATH} ${BUNDLE_PATH}
+COPY --from=grpc ${BUNDLE_PATH} ${BUNDLE_PATH}
 COPY Gemfile Gemfile.lock ./
 RUN bundle install --jobs=${BUNDLE_JOBS}
 
@@ -105,15 +107,15 @@ FROM builder as production-builder
 
 WORKDIR /app
 
-# Reuse the pre-compiled grpc from the cached grpc-gem layer (see dev stage).
-COPY --from=grpc-gem ${BUNDLE_PATH} ${BUNDLE_PATH}
+# Reuse the pre-compiled grpc from the grpc stage (see dev stage).
+COPY --from=grpc ${BUNDLE_PATH} ${BUNDLE_PATH}
 COPY Gemfile Gemfile.lock ./
 RUN bundle config set --local deployment true && \
     bundle config set --local without 'development test' && \
     bundle config set --local clean 'true' && \
     bundle config set --local no-cache 'true' && \
     bundle install --jobs=${BUNDLE_JOBS} && \
-    rm -rf $BUNDLE_PATH/ruby/3.3.0/cache/*
+    rm -rf $BUNDLE_PATH/ruby/*/cache/*
 
 FROM base as runner
 
