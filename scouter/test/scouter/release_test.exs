@@ -9,12 +9,15 @@ defmodule Scouter.ReleaseTest do
     repo_config = Application.fetch_env!(:scouter, Scouter.Repo)
     migrations_path = Application.fetch_env!(:scouter, :migrations_path)
 
-    :ok = Supervisor.terminate_child(Scouter.Supervisor, Scouter.Repo)
+    database = "scouter_release_test_" <> String.replace(Ecto.UUID.generate(), "-", "")
 
     config =
       repo_config
       |> Keyword.delete(:pool)
-      |> Keyword.update!(:database, &(&1 <> "_release_test"))
+      |> Keyword.put(:database, database)
+
+    :down = Ecto.Adapters.Postgres.storage_status(config)
+    :ok = Supervisor.terminate_child(Scouter.Supervisor, Scouter.Repo)
 
     Application.put_env(:scouter, Scouter.Repo, config)
 
@@ -27,15 +30,13 @@ defmodule Scouter.ReleaseTest do
     # Every run loads the migration file again and defines its module again.
     compiler_options = Code.compiler_options(ignore_module_conflict: true)
 
-    Ecto.Adapters.Postgres.storage_down(config)
-
     on_exit(fn ->
       Code.compiler_options(compiler_options)
-      Ecto.Adapters.Postgres.storage_down(config)
       Application.put_env(:scouter, Scouter.Repo, repo_config)
       Application.put_env(:scouter, :migrations_path, migrations_path)
       {:ok, _} = Supervisor.restart_child(Scouter.Supervisor, Scouter.Repo)
       Ecto.Adapters.SQL.Sandbox.mode(Scouter.Repo, :manual)
+      :ok = Ecto.Adapters.Postgres.storage_down(config)
     end)
 
     [config: config]
