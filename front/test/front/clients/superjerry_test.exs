@@ -1,6 +1,8 @@
 defmodule Front.Clients.SuperjerryTest do
   use Front.TestCase
 
+  import ExUnit.CaptureLog
+
   alias InternalApi.Plumber
   alias InternalApi.Superjerry.{FlakyTestDisruption, FlakyTestDisruptionsResponse}
   alias Support.Stubs.DB
@@ -36,6 +38,35 @@ defmodule Front.Clients.SuperjerryTest do
 
       assert {:ok, {disruptions, _pagination}} = flaky_test_disruptions(run_ids)
       assert Enum.map(disruptions, &{&1.run_id, &1.url}) == Enum.map(run_ids, &{&1, ""})
+    end
+
+    test "keeps a failure whose workflow has no commit data", %{job_id: job_id} do
+      DB.clear(:hooks)
+      run_ids = [UUID.uuid4(), job_id, UUID.uuid4()]
+
+      assert {:ok, {disruptions, _pagination}} = flaky_test_disruptions(run_ids)
+
+      assert Enum.map(disruptions, &{&1.run_id, &1.url, &1.workflow_name}) == [
+               {hd(run_ids), "", ""},
+               {job_id, "/jobs/#{job_id}", ""},
+               {List.last(run_ids), "", ""}
+             ]
+    end
+
+    test "keeps a failure whose pipeline lookup fails, and logs its run", %{job_id: job_id} do
+      GrpcMock.stub(PipelineMock, :describe, fn _, _ ->
+        raise GRPC.RPCError, status: GRPC.Status.unavailable(), message: "unavailable"
+      end)
+
+      run_ids = [UUID.uuid4(), job_id, UUID.uuid4()]
+
+      log =
+        capture_log(fn ->
+          assert {:ok, {disruptions, _pagination}} = flaky_test_disruptions(run_ids)
+          assert Enum.map(disruptions, &{&1.run_id, &1.url}) == Enum.map(run_ids, &{&1, ""})
+        end)
+
+      assert log =~ job_id
     end
 
     test "returns an error when the service fails" do

@@ -1,4 +1,6 @@
 defmodule Front.Models.TestExplorer.FlakyTestDisruption do
+  require Logger
+
   alias __MODULE__
 
   defstruct [
@@ -76,16 +78,26 @@ defmodule Front.Models.TestExplorer.FlakyTestDisruption do
                 %{
                   flaky_test_disruption
                   | requester: git_user_or_empty(ppl),
-                    workflow_name: workflow.hook.commit_message,
+                    workflow_name: commit_message_or_empty(workflow.hook),
                     url: "/jobs/#{flaky_test_disruption.run_id}"
                 }
             end
         end
     end
+  rescue
+    e ->
+      Logger.error(
+        "Error loading the job of failing run #{flaky_test_disruption.run_id}: #{inspect(e)}"
+      )
+
+      flaky_test_disruption
   end
 
   def git_user_or_empty(%{triggerer: %{git_user: git_user}}) when not is_nil(git_user),
     do: git_user
 
   def git_user_or_empty(_), do: ""
+
+  defp commit_message_or_empty(%{commit_message: message}) when is_binary(message), do: message
+  defp commit_message_or_empty(_), do: ""
 end
