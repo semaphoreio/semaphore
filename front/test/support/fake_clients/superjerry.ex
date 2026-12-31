@@ -37,6 +37,9 @@ defmodule Support.FakeClients.Superjerry do
   end
 
   @impl Front.Superjerry.Behaviour
+  def flaky_test_details(_org_id, _project_id, "unavailable", _filters),
+    do: {:error, "failed to fetch flaky history"}
+
   def flaky_test_details(_org_id, _project_id, _test_id, _filters) do
     flaky_test_details = Front.Models.TestExplorer.DetailedFlakyTest.new(%{})
 
@@ -44,6 +47,9 @@ defmodule Support.FakeClients.Superjerry do
   end
 
   @impl Front.Superjerry.Behaviour
+  def flaky_test_disruptions(_org_id, _project_id, "unavailable", _page, _page_size, _filters),
+    do: {:error, "failed to fetch flaky test disruptions"}
+
   def flaky_test_disruptions(_org_id, _project_id, _test_id, _page, _page_size, _filters) do
     flaky_test_disruptions = []
 
