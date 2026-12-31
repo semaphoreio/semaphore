@@ -27,6 +27,31 @@ defmodule FrontWeb.ProjectOnboardingControllerTest do
   end
 
   describe "GET onboarding_index" do
+    for enabled <- [false, true] do
+      test "sets onboardingShowDetailedCloudMachineCards to #{enabled} for the organization", %{
+        conn: conn,
+        organization: organization,
+        user: user,
+        project: project
+      } do
+        Support.Stubs.PermissionPatrol.allow_everything(organization.id, user.id)
+
+        if unquote(enabled) do
+          Support.Stubs.Feature.enable_feature(
+            organization.id,
+            :onboarding_show_detailed_cloud_machine_cards
+          )
+        end
+
+        html =
+          conn
+          |> get("/x/projects/#{project.name}/onboarding/environment")
+          |> html_response(200)
+
+        assert html =~ ~s|"onboardingShowDetailedCloudMachineCards":#{unquote(enabled)}|
+      end
+    end
+
     test "encodes the stage from the path in the page config", %{
       conn: conn,
       organization: organization,

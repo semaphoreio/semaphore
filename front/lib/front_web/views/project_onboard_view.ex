@@ -20,6 +20,10 @@ defmodule FrontWeb.ProjectOnboardingView do
       "userProfileUrl" => people_path(conn, :show, conn.assigns.user.id),
       "domain" => Application.get_env(:front, :domain),
       "hasPipeline" => conn.assigns.has_pipeline_file?,
+      "onboardingShowDetailedCloudMachineCards" =>
+        FeatureProvider.feature_enabled?(:onboarding_show_detailed_cloud_machine_cards,
+          param: conn.assigns.organization_id
+        ),
       "agentTypes" => %{
         "cloud" => conn.assigns.cloud_agents,
         "selfHosted" =>
