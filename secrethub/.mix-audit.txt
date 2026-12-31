@@ -60,3 +60,7 @@ GHSA-mp55-p8c9-rfw2
 GHSA-pj7v-xfvx-wmjq
 GHSA-vq52-99r9-h5pw
 GHSA-9fm9-hp7p-53mf
+
+# Remove after the move to Erlang/OTP 27.
+GHSA-f37p-pc7r-rghm
+GHSA-v9x8-262p-f2g5
