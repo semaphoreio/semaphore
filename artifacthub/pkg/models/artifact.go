@@ -120,8 +120,9 @@ func (a *Artifact) RecordProjectRestored(tx *gorm.DB, at time.Time) error {
 	return nil
 }
 
-// ClearPurgeMark takes the mark off once the purge is done or the project is back. The
-// NULL is written through a map, since Update with a nil value does not write it reliably.
+// ClearPurgeMark takes the mark off when the project is back, whatever its value, so the
+// caller holds the row locked. The NULL is written through a map, since Update with a nil
+// value does not write it reliably.
 func (a *Artifact) ClearPurgeMark(tx *gorm.DB) error {
 	err := tx.Model(a).Updates(map[string]interface{}{"purge_requested_at": nil}).Error
 	if err != nil {
@@ -130,6 +131,29 @@ func (a *Artifact) ClearPurgeMark(tx *gorm.DB) error {
 
 	a.PurgeRequestedAt = nil
 	return nil
+}
+
+// ClearPurgeMarkIfUnchanged takes off only the mark this record was loaded with, and
+// reports whether it did. A delete handled since then has left a newer one, which stays.
+func (a *Artifact) ClearPurgeMarkIfUnchanged(tx *gorm.DB) (bool, error) {
+	if a.PurgeRequestedAt == nil {
+		return false, nil
+	}
+
+	res := tx.Model(&Artifact{}).
+		Where("id = ? AND purge_requested_at = ?", a.ID, *a.PurgeRequestedAt).
+		Updates(map[string]interface{}{"purge_requested_at": nil})
+	if res.Error != nil {
+		return false, res.Error
+	}
+
+	if res.RowsAffected == 0 {
+		return false, nil
+	}
+
+	a.PurgeRequestedAt = nil
+
+	return true, nil
 }
 
 // findArtifactByIdempotencyToken returns an artifact by its idempotency token, or an error.

@@ -215,6 +215,12 @@ config :front,
        :enforce_service_account_owner?,
        System.get_env("ENFORCE_SERVICE_ACCOUNT_OWNER") == "true"
 
+# Set only where the service that deletes the artifacts has it too, so the UI never
+# announces a deletion that won't happen. The value itself is not shown.
+config :front,
+       :artifacts_purged_after_delete?,
+       System.get_env("ARTIFACT_PURGE_GRACE_PERIOD") not in [nil, ""]
+
 config :front, :edition, edition
 
 config :front,

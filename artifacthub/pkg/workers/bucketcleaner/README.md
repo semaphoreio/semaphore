@@ -75,6 +75,20 @@ schedulers to gain optimal performance.
 
 For example, a production ready setup could be (2 schedulers, 10 workers).
 
+## Storages of deleted projects
+
+Deleting a project marks its storage, and the cleaner empties a marked storage once the
+grace period is up. The two components are deployed separately, so each needs its own
+settings:
+
+- Workers: `START_PROJECT_DELETION_WORKER=yes` turns the feature on, and
+  `ARTIFACT_PURGE_GRACE_PERIOD` sets the grace period.
+- Scheduler: the same `ARTIFACT_PURGE_GRACE_PERIOD`, and only while the workers have the
+  feature on. Without it, the scheduler leaves marked storages to the daily pass and
+  `bucketcleaner.oldest_purge_age` does not count them.
+
+To turn the feature off, remove the settings from both.
+
 ## Operating the cleaner
 
 Operators of the bucket cleaner need to pay attention to the number

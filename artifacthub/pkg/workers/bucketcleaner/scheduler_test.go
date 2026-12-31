@@ -162,6 +162,64 @@ func Test__Scheduler__DuePurgesJumpTheDailyPass(t *testing.T) {
 	})
 }
 
+// While purging is off the cleaner leaves a mark alone, so scheduling it every few
+// minutes would only repeat work that deletes nothing.
+func Test__Scheduler__PurgingDisabled(t *testing.T) {
+	models.PrepareDatabaseForTests()
+
+	withGracePeriod(t, 72*time.Hour)
+	withPurgeEnabled(t, false)
+
+	scheduler, err := NewScheduler(os.Getenv("AMQP_URL"), 1*time.Second, 10)
+	require.NoError(t, err)
+
+	t.Run("a marked storage goes back to the daily pass", func(t *testing.T) {
+		artifact, policy := createBucketWithRetentionPolicy(t)
+
+		require.NoError(t, privateapi.PurgeArtifactContents(artifact.IdempotencyToken, time.Now()))
+		require.NoError(t, agePurgeMark(artifact.ID, 73*time.Hour))
+
+		changeScheduledForCleaningAtTimestamp(t, policy, -11*time.Minute)
+
+		ids, err := scheduler.loadBatch(db.Conn())
+		require.NoError(t, err)
+		assert.NotContains(t, ids, policy.ArtifactID.String())
+
+		changeScheduledForCleaningAtTimestamp(t, policy, -25*time.Hour)
+
+		ids, err = scheduler.loadBatch(db.Conn())
+		require.NoError(t, err)
+		assert.Contains(t, ids, policy.ArtifactID.String())
+	})
+
+	t.Run("a storage being destroyed is still picked up", func(t *testing.T) {
+		artifact, policy := createBucketWithRetentionPolicy(t)
+
+		require.NoError(t, artifact.UpdateDeleteAt(db.Conn(), time.Now()))
+		changeScheduledForCleaningAtTimestamp(t, policy, -11*time.Minute)
+
+		ids, err := scheduler.loadBatch(db.Conn())
+		require.NoError(t, err)
+		assert.Contains(t, ids, policy.ArtifactID.String())
+	})
+
+	// The scheduler is deployed apart from the cleaner, so its own process never has the
+	// switch. A grace period in its environment is what says that purging is on.
+	t.Run("a scheduler given a grace period picks up a due purge", func(t *testing.T) {
+		withGracePeriodFromEnv(t, "72h")
+
+		artifact, policy := createBucketWithRetentionPolicy(t)
+
+		require.NoError(t, privateapi.PurgeArtifactContents(artifact.IdempotencyToken, time.Now()))
+		require.NoError(t, agePurgeMark(artifact.ID, 73*time.Hour))
+		changeScheduledForCleaningAtTimestamp(t, policy, -11*time.Minute)
+
+		ids, err := scheduler.loadBatch(db.Conn())
+		require.NoError(t, err)
+		assert.Contains(t, ids, policy.ArtifactID.String())
+	})
+}
+
 func setPolicyCleanedAt(artifactID uuid.UUID, at time.Time) error {
 	return db.Conn().
 		Table("retention_policies").
