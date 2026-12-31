@@ -298,7 +298,7 @@ In the general project settings, you can:
 
 :::danger
 
-Deleting a project is irreversible. All the pipelines, jobs, and artifacts associated with the project will be lost.
+When you delete a project, you lose access to all its pipelines, jobs, and artifacts. The artifacts are permanently deleted in the next few days.
 
 :::
 
