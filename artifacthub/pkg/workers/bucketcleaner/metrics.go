@@ -31,7 +31,8 @@ func SubmitMetrics() {
 
 // oldestPurgeAgeSeconds is how long the oldest due purge or destruction has been
 // overdue. It stays low while the cleaner keeps up, so alert on it (above an hour);
-// storages still inside their grace period are waiting on purpose and not counted.
+// storages still inside their grace period are waiting on purpose and not counted, and
+// neither is a mark while purging is off.
 func oldestPurgeAgeSeconds() (int64, error) {
 	var res sql.NullFloat64
 	grace := postgresInterval(PurgeGracePeriod)
@@ -42,7 +43,11 @@ func oldestPurgeAgeSeconds() (int64, error) {
 			"COALESCE(MAX(EXTRACT(EPOCH FROM (now() - COALESCE(deleted_at, purge_requested_at + CAST(? AS interval))))), 0)",
 			grace,
 		).
-		Where("deleted_at IS NOT NULL OR purge_requested_at < now() - CAST(? AS interval)", grace).
+		Where(
+			"deleted_at IS NOT NULL OR (? AND purge_requested_at < now() - CAST(? AS interval))",
+			purgesScheduled(),
+			grace,
+		).
 		Row().
 		Scan(&res)
 

@@ -99,3 +99,50 @@ func Test__OldestPurgeAge(t *testing.T) {
 		assert.InDelta(t, 3*time.Hour.Seconds(), float64(age), 60)
 	})
 }
+
+// A mark nobody is going to act on is not overdue work, and counting it would raise the
+// alert exactly when purging is turned off.
+func Test__OldestPurgeAge__FollowsTheSwitch(t *testing.T) {
+	const markedFor = 240 * time.Hour
+
+	cases := []struct {
+		name     string
+		enabled  bool
+		graceEnv string
+		expected time.Duration
+	}{
+		{name: "off, no grace period", enabled: false, graceEnv: "", expected: 0},
+		{name: "off here, but given a grace period", enabled: false, graceEnv: "72h", expected: markedFor - 72*time.Hour},
+		{name: "off here, but given one that can't be read", enabled: false, graceEnv: "3 days", expected: markedFor - DefaultPurgeGracePeriod},
+		{name: "on, no grace period", enabled: true, graceEnv: "", expected: markedFor - DefaultPurgeGracePeriod},
+		{name: "on, with a grace period", enabled: true, graceEnv: "72h", expected: markedFor - 72*time.Hour},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			models.PrepareDatabaseForTests()
+			withPurgeEnabled(t, tc.enabled)
+			withGracePeriodFromEnv(t, tc.graceEnv)
+
+			marked, _ := createBucketWithRetentionPolicy(t)
+			require.NoError(t, privateapi.PurgeArtifactContents(marked.IdempotencyToken, time.Now()))
+			require.NoError(t, agePurgeMark(marked.ID, markedFor))
+
+			age, err := oldestPurgeAgeSeconds()
+			require.NoError(t, err)
+			assert.InDelta(t, tc.expected.Seconds(), float64(age), 60)
+		})
+	}
+
+	t.Run("a destruction is counted while purging is off", func(t *testing.T) {
+		models.PrepareDatabaseForTests()
+		withPurgeEnabled(t, false)
+
+		destroyed, _ := createBucketWithRetentionPolicy(t)
+		require.NoError(t, destroyed.UpdateDeleteAt(db.Conn(), time.Now().Add(-3*time.Hour)))
+
+		age, err := oldestPurgeAgeSeconds()
+		require.NoError(t, err)
+		assert.InDelta(t, 3*time.Hour.Seconds(), float64(age), 60)
+	})
+}

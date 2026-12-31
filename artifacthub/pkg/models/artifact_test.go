@@ -211,3 +211,63 @@ func Test__FetchForCleaning(t *testing.T) {
 		assert.Equal(t, 0, len(buckets))
 	})
 }
+
+func TestClearPurgeMarkIfUnchanged(t *testing.T) {
+	PrepareDatabaseForTests()
+
+	marked := func(t *testing.T) *Artifact {
+		created, err := CreateArtifact(uuid.NewV4().String(), uuid.NewV4().String())
+		require.NoError(t, err)
+
+		// Not a whole second, so the comparison has to hold at the column's precision.
+		require.NoError(t, created.RequestPurge(db.Conn(), time.Now().Add(-time.Hour)))
+
+		loaded, err := FindArtifactByID(created.ID.String())
+		require.NoError(t, err)
+
+		return loaded
+	}
+
+	t.Run("the mark it was loaded with is taken off, on that record only", func(t *testing.T) {
+		artifact, other := marked(t), marked(t)
+
+		cleared, err := artifact.ClearPurgeMarkIfUnchanged(db.Conn())
+		require.NoError(t, err)
+		assert.True(t, cleared)
+		assert.Nil(t, artifact.PurgeRequestedAt)
+
+		stored, err := FindArtifactByID(artifact.ID.String())
+		require.NoError(t, err)
+		assert.Nil(t, stored.PurgeRequestedAt)
+
+		stored, err = FindArtifactByID(other.ID.String())
+		require.NoError(t, err)
+		assert.NotNil(t, stored.PurgeRequestedAt)
+	})
+
+	t.Run("a newer mark stays", func(t *testing.T) {
+		artifact := marked(t)
+
+		newer, err := FindArtifactByID(artifact.ID.String())
+		require.NoError(t, err)
+		require.NoError(t, newer.RequestPurge(db.Conn(), time.Now()))
+
+		cleared, err := artifact.ClearPurgeMarkIfUnchanged(db.Conn())
+		require.NoError(t, err)
+		assert.False(t, cleared)
+
+		stored, err := FindArtifactByID(artifact.ID.String())
+		require.NoError(t, err)
+		require.NotNil(t, stored.PurgeRequestedAt)
+		assert.WithinDuration(t, *newer.PurgeRequestedAt, *stored.PurgeRequestedAt, time.Millisecond)
+	})
+
+	t.Run("a record without a mark clears nothing", func(t *testing.T) {
+		artifact, err := CreateArtifact(uuid.NewV4().String(), uuid.NewV4().String())
+		require.NoError(t, err)
+
+		cleared, err := artifact.ClearPurgeMarkIfUnchanged(db.Conn())
+		require.NoError(t, err)
+		assert.False(t, cleared)
+	})
+}
