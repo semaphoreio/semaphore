@@ -548,6 +548,8 @@ blocks:
   # Docs
   - name: "Docs: Provision Prod Image"
     dependencies: []
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: APP_ENV
@@ -561,6 +563,8 @@ blocks:
             - make push
   - name: "Docs: Build test image"
     dependencies: []
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: APP_ENV
@@ -574,6 +578,8 @@ blocks:
             - make push
   - name: "Docs: QA"
     dependencies: ["Docs: Build test image"]
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: APP_ENV
@@ -2067,6 +2073,8 @@ blocks:
   # RBAC CE
   - name: "RBAC CE: Provision Test Image"
     dependencies: []
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
@@ -2083,6 +2091,8 @@ blocks:
             - make push
   - name: "RBAC CE: Provision Prod Image"
     dependencies: []
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
@@ -2100,6 +2110,8 @@ blocks:
             - make push
   - name: "RBAC CE: Deployment Preconditions"
     dependencies: ["RBAC CE: Provision Prod Image"]
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
@@ -2125,6 +2137,8 @@ blocks:
             - make check.docker
   - name: "RBAC CE: QA"
     dependencies: ["RBAC CE: Provision Test Image"]
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
@@ -2897,6 +2911,8 @@ blocks:
   # APIv2
   - name: "APIv2: Provision Test Image"
     dependencies: []
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
@@ -2913,6 +2929,8 @@ blocks:
             - make push
   - name: "APIv2: Provision Prod Image"
     dependencies: []
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
@@ -2930,6 +2948,8 @@ blocks:
             - make push
   - name: "APIv2: Deployment Preconditions"
     dependencies: ["APIv2: Provision Prod Image"]
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
@@ -2956,6 +2976,8 @@ blocks:
             - make check.docker
   - name: "APIv2: QA"
     dependencies: ["APIv2: Provision Test Image"]
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
@@ -3119,6 +3141,8 @@ blocks:
   # Statsd
   - name: "statsd: Provision Prod Image"
     dependencies: []
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: DOCKER_BUILDKIT
@@ -3137,6 +3161,8 @@ blocks:
             - make push
   - name: "statsd: Security Checks"
     dependencies: ["statsd: Provision Prod Image"]
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: DOCKER_BUILDKIT
@@ -3351,6 +3377,8 @@ blocks:
             - make build
   - name: "Scouter: Provision Test Image"
     dependencies: []
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
@@ -3367,6 +3395,8 @@ blocks:
             - make push
   - name: "Scouter: Provision Prod Image"
     dependencies: []
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
@@ -3384,6 +3414,8 @@ blocks:
             - make push
   - name: "Scouter: Deployment Preconditions"
     dependencies: ["Scouter: Provision Prod Image"]
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
@@ -3409,6 +3441,8 @@ blocks:
             - make check.docker
   - name: "Scouter: QA"
     dependencies: ["Scouter: Provision Test Image"]
+    skip:
+      when: "branch =~ '^onprem/'"
     task:
       env_vars:
         - name: MIX_ENV
