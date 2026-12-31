@@ -1,5 +1,6 @@
 defmodule Notifications.Workers.WebhookTest do
   use Notifications.DataCase
+  import ExUnit.CaptureLog
   import Mock
 
   alias Notifications.Workers.Webhook
@@ -334,6 +335,20 @@ defmodule Notifications.Workers.WebhookTest do
 
         assert {:error, _} = Webhook.publish("test-12", s, data)
         assert_not_called(HTTPoison.request(:_, :_, :_, :_, :_))
+      end
+    end
+
+    test "does not log the endpoint URL", %{data: data, settings: settings} do
+      endpoint = "https://hooks.slack.com/services/T000/B000/secret-token"
+      s = Notifications.Models.Rule.decode_webhook(%{settings | endpoint: endpoint, retries: 1})
+
+      with_mock HTTPoison,
+        request: fn _, _, _, _, _ -> {:error, %HTTPoison.Error{id: nil, reason: :timeout}} end do
+        log = capture_log(fn -> Webhook.publish("test-17", s, data) end)
+
+        assert log =~ "Timeout on attempt 1/2 with https://hooks.slack.com/[redacted]"
+        assert log =~ "Failure with https://hooks.slack.com/[redacted] after 2 attempts"
+        refute log =~ "secret-token"
       end
     end
 

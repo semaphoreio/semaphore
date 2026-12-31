@@ -74,6 +74,7 @@
 ## Security / Compliance
 - Secrets and service endpoints are supplied via env vars (e.g., `INTERNAL_API_URL_*`, `POSTGRES_DB_*`, `AMQP_URL`, `SENTRY_DSN`) (see `config/runtime.exs`).
 - Webhook signing pulls the `WEBHOOK_SECRET` env var from Secrethub (see `lib/notifications/workers/webhook/secret.ex`).
+- Slack and webhook endpoint URLs are credentials: log them only through `Notifications.Util.Endpoint.redact/1`. `Rule.slack`, `Rule.webhook` and `Notification.spec` are `redact: true`, so `inspect/1` of a rule or notification omits them (see `lib/notifications/util/endpoint.ex`, `lib/notifications/models/rule.ex`, `lib/notifications/models/notification.ex`).
 - Authorization is enforced via RBAC gRPC permissions (`organization.notifications.*`, `project.view`) (see `lib/notifications/auth.ex`).
 - Safe defaults for dev/test (DB creds, domain) are defined in runtime config and compose (see `config/runtime.exs`, `docker-compose.yml`).
 
