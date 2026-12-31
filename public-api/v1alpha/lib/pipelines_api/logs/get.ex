@@ -13,9 +13,17 @@ defmodule PipelinesAPI.Logs.Get do
   alias PipelinesAPI.ArtifactHubClient
   alias PipelinesAPI.LoghubClient
   alias PipelinesAPI.Loghub2Client
+  alias PipelinesAPI.Logs.Body
+  alias PipelinesAPI.Logs.Deadline
+  alias PipelinesAPI.Logs.Limiter
   alias PipelinesAPI.Logs.Params, as: LogsParams
   alias PipelinesAPI.Util.{Metrics, RequestMetrics, ToTuple}
   alias Plug.Conn
+
+  # Seconds a client should wait after a 503 because every log slot of the
+  # pod is taken. Slots free up as streams finish, within the response
+  # deadline (PipelinesAPI.Logs.Deadline).
+  @busy_retry_after "5"
 
   @artifact_job_log_paths ["agent/job_logs.txt", "agent/job_logs.txt.gz"]
   @artifacts_api_disabled_message "The artifacts api feature is not enabled for your organization. Please contact support"
@@ -78,26 +86,70 @@ defmodule PipelinesAPI.Logs.Get do
     end
   end
 
+  # Streams the log through to the client as loghub sends it (see
+  # PipelinesAPI.Logs.Body for how the status is chosen and what happens
+  # when the stream fails after the response started). The whole response,
+  # however slowly the client reads, ends at PipelinesAPI.Logs.Deadline.
   defp get_logs(conn, job = %{self_hosted: false}) do
-    case LoghubClient.get_log_events(source_job_id(job)) do
-      {:ok, events} ->
+    case Limiter.run(fn -> stream_within_deadline(conn, job) end) do
+      {:error, :busy} ->
+        conn = put_resp_header(conn, "retry-after", @busy_retry_after)
+
+        RespCommon.respond(
+          ToTuple.unavailable_error("Logs are temporarily unavailable, please retry"),
+          conn
+        )
+
+      conn ->
         conn
-        |> put_resp_content_type("application/json")
-        |> send_resp(200, prepare_response(events))
+    end
+  end
 
-      # The job produced no logs. If zebra recorded why it never ran (e.g. an
-      # invalid machine type), surface that reason instead of a bare not-found.
-      {:error, {:not_found, message}} ->
-        RespCommon.respond({:error, {:not_found, missing_logs_message(job, message)}}, conn)
+  defp stream_within_deadline(conn, job),
+    do: Deadline.run(conn, job.id, fn stop_deadline -> stream_logs(conn, job, stop_deadline) end)
 
-      e ->
-        RespCommon.respond(e, conn)
+  # A response that hasn't started yet is sent whole below, so the deadline is
+  # stopped first: once a whole response is out, cowboy may hand the
+  # connection to the next request, which a late deadline must not cut.
+  defp stream_logs(conn, job, stop_deadline) do
+    case LoghubClient.stream_log_events(source_job_id(job), Body.new(conn), &add_events/2) do
+      {:ok, body} ->
+        unless Body.sent?(body), do: stop_deadline.()
+        Body.finish(body)
+
+      # The client went away.
+      {:halted, body} ->
+        body.conn
+
+      {:error, error, body} ->
+        if Body.sent?(body) do
+          Logger.error(
+            "Log stream for #{job.id} failed after the response started: #{inspect(error)}"
+          )
+
+          Metrics.increment("PipelinesAPI.router", ["get_logs", "aborted"])
+
+          Body.abort(body)
+        else
+          stop_deadline.()
+          respond_error(error, job, conn)
+        end
     end
   rescue
     e ->
+      stop_deadline.()
       Logger.error("Error getting logs for #{job.id}: #{inspect(e)}")
       RespCommon.respond(e, conn)
   end
+
+  defp add_events(events, body), do: Body.add(body, events)
+
+  # The job produced no logs. If zebra recorded why it never ran (e.g. an
+  # invalid machine type), surface that reason instead of a bare not-found.
+  defp respond_error({:not_found, message}, job, conn),
+    do: RespCommon.respond({:error, {:not_found, missing_logs_message(job, message)}}, conn)
+
+  defp respond_error(error, _job, conn), do: RespCommon.respond({:error, error}, conn)
 
   # Mirrors the UI's behaviour of showing why a job produced no logs in place of
   # the logs themselves (see FrontWeb.JobView.missing_logs_message/1). Falls back
@@ -263,10 +315,6 @@ defmodule PipelinesAPI.Logs.Get do
       error ->
         error
     end
-  end
-
-  defp prepare_response(events) do
-    Enum.join(['{ "events": [', Enum.join(events, ","), "] }"], "")
   end
 
   defp build_loghub2_url(conn, job_id, token) do
