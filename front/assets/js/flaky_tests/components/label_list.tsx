@@ -1,164 +1,63 @@
-import { Fragment } from "preact";
-import Tippy from "@tippyjs/react";
-import { useContext, useRef, useState } from "preact/hooks";
+import { useContext, useState } from "preact/hooks";
 import * as stores from "../stores";
-import $ from "jquery";
+import * as toolbox from "js/toolbox";
+import { SendData } from "../network/request";
+import { isSearchable } from "../filter_text";
+import { Dropdown } from "./dropdown";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import { Notice } from "js/notice";
-import * as toolbox from "js/toolbox";
-import styled from "styled-components";
 
+interface Props {
+  testId: string;
+  labels: string[];
+  setLabels: (labels: string[]) => void;
+  onFilter?: (label: string) => void;
+}
 
-export const LabelList = ({ testId, labels, setLabels, labelClass = `flex items-center mt1` }: { testId: string, labels: string[], setLabels: any, labelClass?: string, }) => {
-  const config = useContext(stores.Config.Context);
-  const { state: filterState, dispatch: dispatchFilter } = useContext(stores.Filter.Context);
+export const LabelList = ({ testId, labels, setLabels, onFilter }: Props) => {
+  const { baseURL } = useContext(stores.Config.Context);
+  const [input, setInput] = useState(``);
 
-  labels = labels.filter((l) => l.length > 0);
+  const add = (close: () => void) => {
+    const label = input.trim();
+    if (!label || labels.includes(label)) return close();
 
-  const onCreate = (label: string) => {
-    if(labels.includes(label))
-      return;
-    // call api to create label
-    const endpoint = config.baseURL + `/${testId}/labels`;
-
-    const url = new URL(endpoint, location.origin);
-    const body = {
-      label: label,
-    };
-
-    fetch(url, {
-      credentials: `same-origin`,
-      method: `POST`,
-      body: JSON.stringify(body),
-      headers: {
-        "Content-Type": `application/json`,
-        "X-CSRF-Token": $(`meta[name='csrf-token']`).attr(`content`),
-      },
-    })
-      .then((response) => response.json())
+    SendData(`POST`, `${baseURL}/${testId}/labels`, { label })
       .then(() => {
         setLabels([...labels, label]);
+        setInput(``);
+        close();
       })
-      .catch(() => {
-        Notice.error(`Failed to create label.`);
-      });
+      .catch(() => Notice.error(`Failed to create label.`));
   };
 
-  const onDelete = (label: string) => {
-    const endpoint = config.baseURL + `/${testId}/labels/${label}`;
-    const url = new URL(endpoint, location.origin);
-    fetch(url, {
-      credentials: `same-origin`,
-      method: `DELETE`,
-      headers: {
-        "Content-Type": `application/json`,
-        "X-CSRF-Token": $(`meta[name='csrf-token']`).attr(`content`),
-      }
-    }).then((response) => {
-      if (response.status === 204) {
-        return response;
-      } else {
-        throw new Error(`Failed to delete label.`);
-      }
-    })
-      .then(() => {
-        setLabels(labels.filter((l) => l !== label));
-      })
+  const remove = (label: string) => {
+    SendData(`DELETE`, `${baseURL}/${testId}/labels/${encodeURIComponent(label)}`)
+      .then(() => setLabels(labels.filter((l) => l !== label)))
       .catch(() => Notice.error(`Failed to delete label.`));
   };
 
-  const filterByLabel = (label: string) => {
-    const query = filterState.query;
-    const setQuery = (q: string) => dispatchFilter({ type: `SET_QUERY`, value: q });
-    // If label is already in search filter - skip adding the same one
-    if(query.includes(`@label:"${label}"`))
-      return;
-    const newQuery =`${query} @label:"${label}"`;
-    setQuery(newQuery);
-  };
-
-  const LabelLink = styled.a<{ $label: string, }>`
-    background-color: ${({ $label }: { $label: string, }) => toolbox.Formatter.stringToHexColor($label, 30) };
-    border-color: ${({ $label }: { $label: string, }) => toolbox.Formatter.stringToHexColor($label, 60) };
-
-    &:hover {
-      background-color: ${({ $label }: { $label: string, }) => toolbox.Formatter.stringToHexColor($label, 60) };
-    }
-  `;
-
-  const TagLink = ({ label }: { label: string, }) => {
-    return (
-      <div className={labelClass}>
-        <LabelLink $label={label} className="link black ba ph2 pointer br3 br--left" onClick={() => { filterByLabel(label); }}>{label}</LabelLink>
-        <span className="self-stretch pointer material-symbols-outlined bg-washed-gray b--lightest-gray hover-bg-washed-red bt bb br b--gray br3 br--right" onClick={() => onDelete(label)}>
-          close
-        </span>
-      </div>
-    );
-  };
-
   return (
-    <Fragment>
-      {labels.map((label, idx) => (
-        <TagLink key={idx} label={label}/>
+    <div className="flaky-labels">
+      {labels.filter(Boolean).map((label) => (
+        <span key={label} className="flaky-label" style={{ backgroundColor: toolbox.Formatter.stringToHexColor(label, 25) }}>
+          {onFilter && isSearchable(label)
+            ? <button type="button" title={`Show only tests labelled ${label}`} onClick={() => onFilter(label)}>{label}</button>
+            : label}
+          <button type="button" aria-label={`Remove label ${label}`} onClick={() => remove(label)}>
+            <toolbox.MaterializeIcon name="close" aria-hidden="true"/>
+          </button>
+        </span>
       ))}
-      {labels.length < 3 && <CreateLabel onCreate={onCreate}/>}
-    </Fragment>
+      {labels.filter(Boolean).length < 3 &&
+        <Dropdown title="Add a label" button="+ Label" buttonClass="flaky-link">
+          {(close) =>
+            <form className="flex items-center" onSubmit={(e) => { e.preventDefault(); add(close); }}>
+              <input type="text" className="form-control w-100 mr2" aria-label="New label" value={input} onInput={(e) => setInput(e.currentTarget.value)}/>
+              <button type="submit" className="btn btn-primary btn-small">Add</button>
+            </form>}
+        </Dropdown>}
+    </div>
   );
-};
-
-const CreateLabel = ({ onCreate }: { onCreate: any, } ) => {
-  const inputRef = useRef<HTMLInputElement>();
-
-  const [label, setLabel] = useState(``);
-  const [visible, setVisible] = useState(false);
-  const hide = () => setVisible(false);
-  const show = () => {
-    setVisible(true);
-    setTimeout(() => {
-      inputRef.current.focus();
-    }, 100);
-  };
-
-  const onKeyPress = (e: any) => {
-    if (e.key === `Enter`) {
-      onClick();
-    }
-  };
-
-  const onInput = (e: any) => {
-    const value = e.target.value as string;
-    setLabel(value);
-  };
-
-  const onClick = () => {
-    if (label.length > 0) {
-      onCreate(label);
-      setLabel(``);
-    }
-    hide();
-  };
-
-  return <Tippy placement="right"
-    allowHTML={true}
-    interactive={true}
-    theme="light"
-    trigger="click"
-    visible={visible}
-    onClickOutside={hide}
-    content={
-      <div className="flex items-center justify-between pa2">
-        <input ref={inputRef}
-          className="mr1 form-control-sm"
-          type="text"
-          value={label}
-          onInput={onInput}
-          onKeyPress={onKeyPress}
-        />
-        <button className="btn btn-tiny btn-primary" onClick={onClick}>OK</button>
-      </div>
-    }>
-    <a className="pointer" data-tippy-content="Label this test for easier filtering" onClick={show}>+ add Label</a>
-  </Tippy>;
 };
