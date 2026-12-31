@@ -2,6 +2,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState.Test do
   use Ppl.IntegrationCase, async: false
 
   import Ecto.Query
+  import Mock
 
   alias Ppl.TaskClient
   alias Ppl.PplRequests.Model.PplRequestsQueries
@@ -400,5 +401,140 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState.Test do
     GrpcMock.verify!(ProjectServiceMock)
 
     Test.Helpers.stop_all_loopers(loopers)
+  end
+
+  describe "when fetching the YAML file fails" do
+    @token_error "Semaphore could not get a Bitbucket access token for the project owner."
+
+    @tag :integration
+    test "a retryable error is retried while attempts are left" do
+      psi = fetching_psi()
+
+      with_mock Block.CodeRepo, [:passthrough], get_file: fn _args, _wf_id -> {:error, @token_error} end do
+        assert {:ok, exit_func} = FetchingState.scheduling_handler(psi)
+        assert exit_func.(:repo, :changes) == {:error, {:fetch_failed, @token_error}}
+      end
+    end
+
+    @tag :integration
+    test "a retryable error on the last attempt fails the pipeline and says why" do
+      psi = fetching_psi() |> Map.put(:recovery_count, beholder_threshold())
+
+      with_mock Block.CodeRepo, [:passthrough], get_file: fn _args, _wf_id -> {:error, @token_error} end do
+        assert {:ok, exit_func} = FetchingState.scheduling_handler(psi)
+
+        assert {:ok, %{state: "done", result: "failed", result_reason: "stuck", error_description: desc}} =
+                 exit_func.(:repo, :changes)
+
+        assert desc == "Error: could not fetch the pipeline file from the repository: " <> @token_error
+      end
+    end
+
+    @tag :integration
+    test "a non-string error on the last attempt is logged, not shown" do
+      psi = fetching_psi() |> Map.put(:recovery_count, beholder_threshold())
+
+      crash =
+        {:shutdown,
+         {%MatchError{term: {:error, :econnrefused}},
+          [
+            {Block.RepoHubClient, :get_file_, 3,
+             [file: ~c"lib/block/repo_hub_client.ex", line: 35]}
+          ]}}
+
+      with_mock Block.CodeRepo, [:passthrough], get_file: fn _args, _wf_id -> {:error, crash} end do
+        log =
+          ExUnit.CaptureLog.capture_log(fn ->
+            assert {:ok, exit_func} = FetchingState.scheduling_handler(psi)
+
+            assert {:ok, %{result_reason: "stuck", error_description: desc}} =
+                     exit_func.(:repo, :changes)
+
+            assert desc ==
+                     "Error: could not fetch the pipeline file from the repository: " <>
+                       "An internal error occurred while fetching the pipeline file, please try again."
+
+            refute desc =~ "RepoHubClient"
+            refute desc =~ "repo_hub_client.ex"
+            refute desc =~ "econnrefused"
+          end)
+
+        assert log =~ "Last attempt to fetch the pipeline file failed"
+        assert log =~ "Block.RepoHubClient"
+        assert log =~ "econnrefused"
+      end
+    end
+
+    @tag :integration
+    test "a timeout on the last attempt is logged, not shown" do
+      psi = fetching_psi() |> Map.put(:recovery_count, beholder_threshold())
+
+      with_mock Block.CodeRepo, [:passthrough],
+        get_file: fn _args, _wf_id -> {:error, {:timeout, 3_000}} end do
+        log =
+          ExUnit.CaptureLog.capture_log(fn ->
+            assert {:ok, exit_func} = FetchingState.scheduling_handler(psi)
+
+            assert {:ok, %{result_reason: "stuck", error_description: desc}} =
+                     exit_func.(:repo, :changes)
+
+            assert desc =~ "An internal error occurred while fetching the pipeline file"
+            refute desc =~ "timeout"
+          end)
+
+        assert log =~ "{:timeout, 3000}"
+      end
+    end
+
+    @tag :integration
+    test "a malformed (not found) answer still fails on the first attempt" do
+      psi = fetching_psi()
+      not_found = {"File '.semaphore/semaphore.yml' is not available", "owner must reconnect"}
+
+      with_mock Block.CodeRepo, [:passthrough], get_file: fn _args, _wf_id -> {:error, {:malformed, not_found}} end do
+        assert {:ok, exit_func} = FetchingState.scheduling_handler(psi)
+
+        assert {:ok, %{state: "done", result: "failed", result_reason: "malformed", error_description: desc}} =
+                 exit_func.(:repo, :changes)
+
+        assert desc =~ "owner must reconnect"
+      end
+    end
+
+    @tag :integration
+    test "a successful fetch on the last attempt proceeds normally" do
+      psi = fetching_psi() |> Map.put(:recovery_count, beholder_threshold())
+
+      assert {:ok, exit_func} = FetchingState.scheduling_handler(psi)
+      assert exit_func.(:repo, :changes) == {:ok, %{state: "regular_init"}}
+    end
+  end
+
+  defp beholder_threshold, do: Application.get_env(:ppl, :beholder_sub_init_threshold_count)
+
+  defp fetching_psi do
+    loopers =
+      []
+      |> Enum.concat([Task.Supervisor.start_link(name: PplsTaskSupervisor)])
+      |> Enum.concat([Ppl.Ppls.STMHandler.InitializingState.start_link()])
+      |> Enum.concat([Ppl.Ppls.STMHandler.PendingState.start_link()])
+      |> Enum.concat([Ppl.PplSubInits.STMHandler.CreatedState.start_link()])
+
+    {:ok, %{ppl_id: ppl_id}} =
+      %{
+        "repo_name" => "22_skip_block",
+        "file_name" => "multiple_valid_whens.yml",
+        "label" => "multiple_valid_whens",
+        "branch_name" => "multiple_valid_whens"
+      }
+      |> Test.Helpers.schedule_request_factory(:local)
+      |> Actions.schedule()
+
+    :timer.sleep(2_000)
+    Test.Helpers.stop_all_loopers(loopers)
+
+    assert {:ok, psi} = PplSubInitsQueries.get_by_id(ppl_id)
+    assert psi.state == "fetching"
+    psi
   end
 end

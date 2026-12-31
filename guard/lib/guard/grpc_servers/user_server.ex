@@ -906,7 +906,9 @@ defmodule Guard.GrpcServers.UserServer do
     # Message must stay exactly "Token for not found." - repository_hub's
     # GithubAdapter.SyncRepositoryAction disconnect_error?/1
     # (adapters/github/sync_repository_action.ex) string-matches this exact
-    # gRPC error to decide whether to mark the repository not-connected.
+    # gRPC error to decide whether to mark the repository not-connected, and
+    # its Bitbucket GetFileAction maps it (and the "Token temporarily
+    # unavailable" prefix below) to a reconnect / retry message.
     # :transient/:network_error below must NOT reuse this string (or any
     # " not found" suffix), or a transient blip would also disconnect it.
     grpc_error!(:not_found, "Token for not found.")
@@ -935,6 +937,10 @@ defmodule Guard.GrpcServers.UserServer do
     grpc_error!(:unavailable, "Token temporarily unavailable, please retry.")
   end
 
+  # Unexpected errors reuse the "Token for not found." answer. repository_hub's
+  # Bitbucket GetFile maps that exact string to NOT_FOUND with a reconnect
+  # message (adapters/bitbucket/get_file_action.ex), so an unexpected error
+  # here fails the pipeline at once instead of being retried.
   defp handle_token_error(reason, provider, user_id) do
     Logger.error(
       "Unexpected error (#{inspect(reason)}) fetching token for User: '#{user_id}' and '#{provider}'."

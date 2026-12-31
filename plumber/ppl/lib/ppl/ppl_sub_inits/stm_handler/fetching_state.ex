@@ -6,6 +6,8 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
 
   import Ecto.Query
 
+  require Logger
+
   alias Ppl.PplSubInits.Model.PplSubInits
   alias Ppl.Ppls.Model.{Ppls, PplsQueries}
   alias Ppl.PplRequests.Model.{PplRequests, PplRequestsQueries}
@@ -49,7 +51,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
          {:ok, exit_func}        <- transition_to_state(ppl_req, {yaml, pfcs, settings}, next_state) do
       {:ok, exit_func}
     else
-      error -> handle_error(error)
+      error -> handle_error(error, psi)
     end
   end
 
@@ -82,7 +84,7 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
   defp get_and_validate_definition("git", _), do: {:ok, "", nil}
 
   defp get_and_validate_definition(_, ppl_req) do
-    with {:ok, yaml}       <- CodeRepo.get_file(ppl_req.request_args, ppl_req.wf_id),
+    with {:ok, yaml}       <- ppl_req.request_args |> CodeRepo.get_file(ppl_req.wf_id) |> tag_fetch_error(),
          {:ok, definition} <- DefinitionValidator.validate_yaml_string(yaml),
     do: {:ok, yaml, definition}
   end
@@ -148,14 +150,56 @@ defmodule Ppl.PplSubInits.STMHandler.FetchingState do
     do: ppl |> Ppls.changeset(params) |> Repo.update()
   end
 
-  defp handle_error({:error, {:malformed, msg}}) do
+  # Errors that are not :malformed are retried: the item stays in scheduling,
+  # Beholder recovers it until recovery_count reaches its threshold and then
+  # aborts it as "stuck" with no description. When fetching the YAML file still
+  # fails on that last attempt, fail it here instead, keeping the same result
+  # but saying why.
+  defp tag_fetch_error(e = {:error, {:malformed, _}}), do: e
+  defp tag_fetch_error({:error, reason}), do: {:error, {:fetch_failed, reason}}
+  defp tag_fetch_error(result), do: result
+
+  defp handle_error({:error, {:malformed, msg}}, _psi) do
     desc = "Error: #{inspect(msg)}"
     {:ok, fn _, _ ->
       {:ok, %{state: "done", error_description: desc, result: "failed", result_reason: "malformed"}}
     end}
   end
-  defp handle_error(e = {:error, _error}), do: {:ok, fn _, _ -> e end}
-  defp handle_error(error), do: {:ok, fn _, _ -> {:error, error} end}
+  defp handle_error(e = {:error, {:fetch_failed, reason}}, psi) do
+    if last_attempt?(psi) do
+      reason_text = describe(reason, psi)
+      desc = "Error: could not fetch the pipeline file from the repository: #{reason_text}"
+      {:ok, fn _, _ ->
+        {:ok, %{state: "done", error_description: desc, result: "failed", result_reason: "stuck"}}
+      end}
+    else
+      {:ok, fn _, _ -> e end}
+    end
+  end
+  defp handle_error(e = {:error, _error}, _psi), do: {:ok, fn _, _ -> e end}
+  defp handle_error(error, _psi), do: {:ok, fn _, _ -> {:error, error} end}
+
+  defp last_attempt?(%{recovery_count: count}) when is_integer(count),
+    do: count >= Application.get_env(:ppl, :beholder_sub_init_threshold_count)
+  defp last_attempt?(_psi), do: false
+
+  @internal_fetch_error "An internal error occurred while fetching the pipeline file, please try again."
+
+  # The description is shown on the pipeline page. Only service answers (binaries)
+  # go there as is; anything else (crash terms with stacktraces, timeouts) is
+  # logged and replaced by a fixed text.
+  defp describe(reason, _psi) when is_binary(reason), do: reason
+
+  defp describe(reason, psi) do
+    ppl_id = Map.get(psi, :ppl_id)
+
+    Logger.error(
+      "Last attempt to fetch the pipeline file failed for ppl #{inspect(ppl_id)}: " <>
+        inspect(reason)
+    )
+
+    @internal_fetch_error
+  end
 
   # credo:disable-for-next-line Credo.Check.Design.DuplicatedCode
   def epilogue_handler({:ok, data = %{user_exit_function: %{state: "done"}}}) do
