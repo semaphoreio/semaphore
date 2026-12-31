@@ -61,3 +61,7 @@ GHSA-q8gf-9rvj-gmgj
 # Path bindings overridable by query string and request body (high). Requires
 # HTTP transcoding of gRPC path bindings, which auth does not expose.
 GHSA-mwr4-5g34-j5cq
+
+# Remove after the move to Erlang/OTP 27.
+GHSA-f37p-pc7r-rghm
+GHSA-v9x8-262p-f2g5

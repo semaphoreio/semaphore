@@ -26,3 +26,7 @@ GHSA-r73h-97w8-m54h
 
 # protobuf 0.9.0 — recursion depth: only internal traffic decoded
 GHSA-rv48-qqj5-crxg
+
+# Remove after the move to Erlang/OTP 27.
+GHSA-f37p-pc7r-rghm
+GHSA-v9x8-262p-f2g5
