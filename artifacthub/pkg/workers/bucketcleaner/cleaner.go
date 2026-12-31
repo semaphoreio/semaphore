@@ -152,8 +152,16 @@ func (c *BatchCleaner) isPurging() bool {
 // finishPurge takes the mark off once the storage has been emptied. The storage
 // itself stays, so a restored project has somewhere to push to.
 func (c *BatchCleaner) finishPurge() error {
-	if err := c.artifactBucket.ClearPurgeMark(db.Conn()); err != nil {
+	cleared, err := c.artifactBucket.ClearPurgeMarkIfUnchanged(db.Conn())
+	if err != nil {
 		return err
+	}
+
+	// The project was restored while this ran. If it was deleted again too, that delete
+	// has a mark of its own, for a later run to act on.
+	if !cleared {
+		log.Printf("Artifact storage %s was emptied, but its purge mark changed during the run", c.artifactBucket.ID.String())
+		return nil
 	}
 
 	c.purgeCompleted = true

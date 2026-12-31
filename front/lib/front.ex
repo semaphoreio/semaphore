@@ -49,4 +49,14 @@ defmodule Front do
   def enforce_service_account_owner? do
     Application.get_env(:front, :enforce_service_account_owner?, false)
   end
+
+  @doc """
+  Whether deleting a project also deletes its artifacts for good a few days later.
+
+  The time between the two is only the earliest moment, so the UI doesn't name it.
+  """
+  @spec artifacts_purged_after_delete?() :: boolean()
+  def artifacts_purged_after_delete? do
+    Application.get_env(:front, :artifacts_purged_after_delete?, false)
+  end
 end

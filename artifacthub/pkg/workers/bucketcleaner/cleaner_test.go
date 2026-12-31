@@ -556,6 +556,88 @@ func Test__CleanerPurgeDisabled(t *testing.T) {
 	})
 }
 
+// A run can take long enough for its project to be restored, and even deleted again,
+// before it ends. The mark it finds then is not the one it acted on.
+func Test__CleanerPurgeMarkChangedDuringRun(t *testing.T) {
+	models.PrepareDatabaseForTests()
+	s := storage.NewInMemoryStorage()
+
+	withGracePeriod(t, time.Hour)
+
+	firstDelete := time.Now().Add(-3 * time.Hour)
+	restore := time.Now().Add(-2 * time.Minute)
+	secondDelete := time.Now().Add(-1 * time.Minute)
+
+	markedStorage := func(t *testing.T) (*models.Artifact, *storage.InMemoryBucket) {
+		artifact, _ := createBucketWithRetentionPolicy(t)
+		bucket := s.GetBucket(storage.BucketOptions{Name: artifact.BucketName}).(*storage.InMemoryBucket)
+		require.NoError(t, bucket.Add("/jobs/a/junit/a.txt", daysAgo(0)))
+		require.NoError(t, privateapi.PurgeArtifactContents(artifact.IdempotencyToken, firstDelete))
+
+		return artifact, bucket
+	}
+
+	t.Run("a newer delete keeps its mark and its own grace period", func(t *testing.T) {
+		artifact, bucket := markedStorage(t)
+
+		runCleaner(t, &interruptedStorage{Client: s, beforeDelete: func() {
+			require.NoError(t, privateapi.CancelArtifactPurge(artifact.IdempotencyToken, restore))
+			require.NoError(t, privateapi.PurgeArtifactContents(artifact.IdempotencyToken, secondDelete))
+		}}, artifact)
+
+		stored, err := models.FindArtifactByID(artifact.ID.String())
+		require.NoError(t, err)
+		require.NotNil(t, stored.PurgeRequestedAt)
+		assert.WithinDuration(t, secondDelete, *stored.PurgeRequestedAt, time.Second)
+
+		// Pushed between the restore and the second delete: kept for the new grace period.
+		require.NoError(t, bucket.Add("/jobs/b/junit/b.txt", daysAgo(0)))
+		require.NoError(t, refreshPolicyCleanedAt(artifact.ID))
+		runCleaner(t, s, artifact)
+		assert.Equal(t, 1, bucket.Size())
+
+		// And gone once that one is up.
+		require.NoError(t, agePurgeMark(artifact.ID, 2*time.Hour))
+		assert.True(t, runCleaner(t, s, artifact).purgeCompleted)
+		assert.Zero(t, bucket.Size())
+	})
+
+	t.Run("a restore leaves no mark behind", func(t *testing.T) {
+		artifact, _ := markedStorage(t)
+
+		cleaner := runCleaner(t, &interruptedStorage{Client: s, beforeDelete: func() {
+			require.NoError(t, privateapi.CancelArtifactPurge(artifact.IdempotencyToken, restore))
+		}}, artifact)
+
+		stored, err := models.FindArtifactByID(artifact.ID.String())
+		require.NoError(t, err)
+		assert.Nil(t, stored.PurgeRequestedAt)
+		assert.False(t, cleaner.purgeCompleted)
+	})
+}
+
+// interruptedStorage runs a callback before each delete, so a test can change the
+// database while a cleaner run is under way.
+type interruptedStorage struct {
+	storage.Client
+	beforeDelete func()
+}
+
+type interruptedBucket struct {
+	storage.Bucket
+	beforeDelete func()
+}
+
+func (s *interruptedStorage) GetBucket(options storage.BucketOptions) storage.Bucket {
+	return &interruptedBucket{Bucket: s.Client.GetBucket(options), beforeDelete: s.beforeDelete}
+}
+
+func (b *interruptedBucket) DeleteObjects(paths []string) error {
+	b.beforeDelete()
+
+	return b.Bucket.DeleteObjects(paths)
+}
+
 // On GCS every storage has a bucket of its own, so one whose bucket is gone holds nothing.
 func Test__CleanerBucketGone(t *testing.T) {
 	models.PrepareDatabaseForTests()
@@ -638,6 +720,18 @@ func withGracePeriod(t *testing.T, grace time.Duration) {
 	PurgeGracePeriod = grace
 
 	t.Cleanup(func() { PurgeGracePeriod = previous })
+}
+
+// withGracePeriodFromEnv configures the grace period the way the service does at start,
+// and puts the default back afterwards. An empty value counts as not set.
+func withGracePeriodFromEnv(t *testing.T, value string) {
+	t.Helper()
+
+	// Registered first, so it runs after Setenv has put the environment back.
+	t.Cleanup(ConfigurePurgeGracePeriod)
+	t.Setenv(PurgeGracePeriodEnvVar, value)
+
+	ConfigurePurgeGracePeriod()
 }
 
 // agePurgeMark backdates the mark, which is the only way to reach the far side of

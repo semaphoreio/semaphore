@@ -391,6 +391,26 @@ defmodule FrontWeb.ProjectSettingsControllerTest do
       assert redirected_to(conn) == dashboard_path(conn, :index)
     end
 
+    test "when artifacts are purged after a delete, the notice says so", %{
+      conn: conn,
+      project_name: project_name
+    } do
+      set_env(:artifacts_purged_after_delete?, true)
+
+      conn =
+        conn
+        |> put_req_header("content-type", "application/x-www-form-urlencoded")
+        |> post(
+          project_settings_path(conn, :submit_delete, project_name),
+          delete_confirmation: project_name,
+          reason: "Something is selected",
+          feedback: "Feedback"
+        )
+
+      assert get_flash(conn, :notice) ==
+               "Project has been deleted. Its artifacts will be permanently deleted in the next few days."
+    end
+
     test "when the user is not authorized to delete the project, it redirects and shows alert", %{
       conn: conn,
       project_name: project_name,
@@ -529,7 +549,41 @@ defmodule FrontWeb.ProjectSettingsControllerTest do
         conn
         |> get(project_settings_path(conn, :confirm_delete, project_name))
 
-      assert html_response(conn, 200) =~ "Delete Project"
+      html = html_response(conn, 200)
+
+      assert html =~ "Delete Project"
+      refute html =~ "permanently deleted"
+      refute html =~ "charges"
+    end
+
+    test "when artifacts are purged after a delete, the delete page says so and what applies until then",
+         %{conn: conn, project_name: project_name} do
+      set_env(:edition, nil)
+      set_env(:artifacts_purged_after_delete?, true)
+
+      html =
+        conn
+        |> get(project_settings_path(conn, :confirm_delete, project_name))
+        |> html_response(200)
+
+      assert html =~ "artifacts will be permanently deleted in the next few days."
+      assert html =~ "Storage charges may apply until then."
+    end
+
+    for edition <- ["ce", "ee", "onprem"] do
+      test "when artifacts are purged after a delete, the #{edition} delete page only says so",
+           %{conn: conn, project_name: project_name} do
+        set_env(:edition, unquote(edition))
+        set_env(:artifacts_purged_after_delete?, true)
+
+        html =
+          conn
+          |> get(project_settings_path(conn, :confirm_delete, project_name))
+          |> html_response(200)
+
+        assert html =~ "artifacts will be permanently deleted in the next few days."
+        refute html =~ "charges"
+      end
     end
 
     # Github Settings
@@ -678,5 +732,12 @@ defmodule FrontWeb.ProjectSettingsControllerTest do
         assert html_response(conn, 200) =~ "Control settings for starting"
       end
     end
+  end
+
+  defp set_env(key, value) do
+    previous = Application.get_env(:front, key)
+    on_exit(fn -> Application.put_env(:front, key, previous) end)
+
+    Application.put_env(:front, key, value)
   end
 end
