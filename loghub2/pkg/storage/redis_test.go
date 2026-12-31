@@ -5,10 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"io/ioutil"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/go-redis/redis/v8"
 	assert "github.com/stretchr/testify/assert"
 )
 
@@ -227,4 +230,111 @@ func DeletingAnExistentKeyWorks(t *testing.T) {
 	keysDeleted, err := redisStorage.DeleteLogs(context.Background(), jobId)
 	assert.Nil(t, err)
 	assert.Equal(t, keysDeleted, int64(1))
+}
+
+func Test__GetLogsAsFile(t *testing.T) {
+	t.Run("SuccessKeepsFileForCaller", func(t *testing.T) {
+		tmp := t.TempDir()
+		t.Setenv("TMPDIR", tmp)
+
+		jobId := "GetLogsAsFileSuccess"
+		logs := append(append([]string{}, logEvents1...), logEvents2...)
+		assert.Nil(t, redisStorage.AppendLogs(jobId, 0, logs))
+
+		fileName, logsRead, err := redisStorage.GetLogsAsFile(context.Background(), jobId, 2)
+		assert.Nil(t, err)
+		assert.Equal(t, len(logs), int(logsRead))
+		assert.Equal(t, tmp, filepath.Dir(fileName))
+
+		contents, err := os.ReadFile(fileName)
+		assert.Nil(t, err)
+		assert.Equal(t, strings.Join(logs, "\n")+"\n", string(contents))
+		assert.Nil(t, os.Remove(fileName))
+	})
+
+	t.Run("NoLogsLeavesNoFile", func(t *testing.T) {
+		tmp := t.TempDir()
+		t.Setenv("TMPDIR", tmp)
+
+		fileName, logsRead, err := redisStorage.GetLogsAsFile(context.Background(), "GetLogsAsFileMissingKey", 2)
+		assert.Nil(t, err)
+		assert.Equal(t, "", fileName)
+		assert.Equal(t, int64(0), logsRead)
+		assertDirEmpty(t, tmp)
+	})
+
+	t.Run("RedisErrorOnFirstReadLeavesNoFile", func(t *testing.T) {
+		tmp := t.TempDir()
+		t.Setenv("TMPDIR", tmp)
+
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+
+		fileName, _, err := redisStorage.GetLogsAsFile(ctx, "GetLogsAsFileCancelled", 2)
+		assert.NotNil(t, err)
+		assert.Equal(t, "", fileName)
+		assertDirEmpty(t, tmp)
+	})
+
+	t.Run("RedisErrorAfterPartialWriteLeavesNoFile", func(t *testing.T) {
+		tmp := t.TempDir()
+		t.Setenv("TMPDIR", tmp)
+
+		jobId := "GetLogsAsFilePartial"
+		assert.Nil(t, redisStorage.AppendLogs(jobId, 0, logEvents1))
+
+		// Cancel after the first chunk has been written to the file.
+		ctx, cancel := context.WithCancel(context.Background())
+		hook := &cancelAfterReads{n: 1, cancel: cancel}
+		client := redis.NewClient(&redis.Options{Addr: "redis:6379"})
+		client.AddHook(hook)
+		defer client.Close()
+		partial := &RedisStorage{Client: client}
+
+		fileName, logsRead, err := partial.GetLogsAsFile(ctx, jobId, 2)
+		assert.NotNil(t, err)
+		assert.Equal(t, "", fileName)
+		assert.Equal(t, int64(2), logsRead)
+		assertDirEmpty(t, tmp)
+	})
+
+	t.Run("CannotCreateTempFile", func(t *testing.T) {
+		t.Setenv("TMPDIR", filepath.Join(t.TempDir(), "does-not-exist"))
+
+		fileName, _, err := redisStorage.GetLogsAsFile(context.Background(), "GetLogsAsFileNoDir", 2)
+		assert.NotNil(t, err)
+		assert.Equal(t, "", fileName)
+	})
+}
+
+type cancelAfterReads struct {
+	n      int
+	cancel context.CancelFunc
+}
+
+func (h *cancelAfterReads) BeforeProcess(ctx context.Context, cmd redis.Cmder) (context.Context, error) {
+	return ctx, nil
+}
+
+func (h *cancelAfterReads) AfterProcess(ctx context.Context, cmd redis.Cmder) error {
+	h.n--
+	if h.n == 0 {
+		h.cancel()
+	}
+	return nil
+}
+
+func (h *cancelAfterReads) BeforeProcessPipeline(ctx context.Context, cmds []redis.Cmder) (context.Context, error) {
+	return ctx, nil
+}
+
+func (h *cancelAfterReads) AfterProcessPipeline(ctx context.Context, cmds []redis.Cmder) error {
+	return nil
+}
+
+func assertDirEmpty(t *testing.T, dir string) {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
+	assert.Nil(t, err)
+	assert.Empty(t, entries)
 }
