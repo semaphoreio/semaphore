@@ -20,6 +20,8 @@ import (
 	"github.com/semaphoreio/semaphore/loghub2/pkg/storage"
 )
 
+const logsBasePath = "/api/v1/logs"
+
 type Server struct {
 	httpServer            *http.Server
 	Router                *mux.Router
@@ -48,11 +50,9 @@ func NewServer(
 func (s *Server) InitRouter(additionalMiddlewares ...mux.MiddlewareFunc) {
 	r := mux.NewRouter().StrictSlash(true)
 
-	basePath := "/api/v1/logs"
-
 	authenticatedRoute := r.Methods(http.MethodPost, http.MethodGet).Subrouter()
-	authenticatedRoute.HandleFunc(basePath+"/{job_id}", s.ReceiveLogs).Methods("POST")
-	authenticatedRoute.HandleFunc(basePath+"/{job_id}", s.SendLogs).Methods("GET")
+	authenticatedRoute.HandleFunc(logsBasePath+"/{job_id}", s.ReceiveLogs).Methods("POST")
+	authenticatedRoute.HandleFunc(logsBasePath+"/{job_id}", s.SendLogs).Methods("GET")
 	authenticatedRoute.Use(authMiddleware)
 	authenticatedRoute.Use(additionalMiddlewares...)
 
@@ -65,23 +65,35 @@ func (s *Server) InitRouter(additionalMiddlewares ...mux.MiddlewareFunc) {
 func (s *Server) Serve(host string, port int) error {
 	address := fmt.Sprintf("%s:%d", host, port)
 
-	// NOTE: It would be good to have a smaller timeout for POST /logs
-	// than for GET /logs, but I didn't find a good way to do it yet.
-	// Having a bigger timeout than needed is still better than having no timeouts at all,
-	// so this is still an improvement.
 	s.httpServer = &http.Server{
 		Addr:         address,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 30 * time.Second,
 		IdleTimeout:  60 * time.Second,
-		Handler: http.TimeoutHandler(
-			handlers.LoggingHandler(os.Stdout, s.Router),
-			s.timeoutHandlerTimeout,
-			"request timed out",
-		),
+		Handler:      s.Handler(),
 	}
 
 	return s.httpServer.ListenAndServe()
+}
+
+// Handler returns the handler chain the server runs.
+//
+// GET /api/v1/logs/{job_id} skips http.TimeoutHandler, because TimeoutHandler
+// holds the whole response in memory until the handler returns, and finished
+// job logs can be hundreds of megabytes. That route is time-bounded by the
+// ingress mapping for GET /api/v1/logs/ instead, and SendLogs clears the
+// server's WriteTimeout for it. Every other route keeps both bounds.
+func (s *Server) Handler() http.Handler {
+	withTimeout := http.TimeoutHandler(s.Router, s.timeoutHandlerTimeout, "request timed out")
+
+	return handlers.LoggingHandler(os.Stdout, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, logsBasePath+"/") {
+			s.Router.ServeHTTP(w, r)
+			return
+		}
+
+		withTimeout.ServeHTTP(w, r)
+	}))
 }
 
 func (s *Server) SetTimeoutHandlerTimeout(t time.Duration) {
@@ -170,6 +182,11 @@ func (s *Server) ReceiveLogs(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) SendLogs(w http.ResponseWriter, r *http.Request) {
 	defer watchman.Benchmark(time.Now(), "logs.pull")
+
+	// Logs can take longer than the server's WriteTimeout to send; the ingress bounds this route.
+	if err := http.NewResponseController(w).SetWriteDeadline(time.Time{}); err != nil {
+		log.Printf("Error clearing write deadline for GET logs: %v", err)
+	}
 
 	vars := mux.Vars(r)
 	jobId := vars["job_id"]
