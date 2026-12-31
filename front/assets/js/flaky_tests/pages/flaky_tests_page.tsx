@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import { useSearchParams } from "react-router-dom";
 import * as components from "../components";
-import { DefaultText, withValue } from "../filter_text";
+import { DefaultText, isSearchable, withValue } from "../filter_text";
 
 export const FlakyTestsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -17,7 +17,7 @@ export const FlakyTestsPage = () => {
       <components.TopFlakyCharts query={query}/>
       <components.FlakyTestList key={query} query={query} sort={sort} onSort={setSort} onQuery={setQuery}
         onFilter={(key, value) => setQuery(withValue(query, key, value))}
-        onLabels={(seen) => setLabels((known) => [...new Set([...known, ...seen.filter(Boolean)])].sort())}/>
+        onLabels={(seen) => setLabels((known) => [...new Set([...known, ...seen.filter((label) => label && isSearchable(label))])].sort())}/>
     </div>
   );
 };

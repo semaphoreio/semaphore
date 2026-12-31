@@ -130,6 +130,21 @@ describe(`FilterBar`, () => {
     expect(queries).to.deep.equal([`@label:slow @label:payments @date.from:now-7d`]);
   });
 
+  [
+    { typed: `payments`, accepted: true },
+    { typed: `@smoke`, accepted: false },
+    { typed: `area:cart`, accepted: false },
+    { typed: `won't fix`, accepted: false },
+    { typed: `db,web`, accepted: true },
+  ].forEach(({ typed, accepted }) => {
+    test(`${accepted ? `accepts` : `refuses`} ${typed} typed as a label`, async () => {
+      await open(`@date.from:now-7d`);
+      await click(`Label`);
+      await type(`Another label`, typed);
+      expect(root.querySelector<HTMLInputElement>(`input[aria-label="Another label"]`).checkValidity()).to.equal(accepted);
+    });
+  });
+
   test(`replaces a choice between labels, which finds nothing next to another label`, async () => {
     await open(`@label:db,web @date.from:now-7d`);
     await click(`Label`);

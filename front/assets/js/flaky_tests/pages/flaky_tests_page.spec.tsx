@@ -12,16 +12,17 @@ describe(`FlakyTestsPage`, () => {
   const originalFetch = globalThis.fetch;
   const root = document.createElement(`div`);
   const config = { baseURL: `/flaky_tests`, flakyURL: `/list`, flakyHistoryURL: `/new`, disruptionHistoryURL: `/failures`, filtersURL: `/filters`, webhookSettingsURL: `/webhook` } as stores.Config.State;
-  let asked: string[];
+  let asked: string[], tests: ReturnType<typeof testNumber>[];
 
   beforeEach(() => {
     asked = [];
+    tests = [testNumber(1), testNumber(2)];
     globalThis.fetch = (url: URL) => {
       if (url.pathname !== `/list`) return Promise.resolve(new Response(`[]`));
 
       const newest = url.searchParams.get(`sort_field`) === `age`;
       asked.push(`${decodeURIComponent(url.searchParams.get(`query`) ?? ``)} by ${url.searchParams.get(`sort_field`)} ${url.searchParams.get(`sort_dir`)}`);
-      return Promise.resolve(new Response(JSON.stringify(newest ? [testNumber(2), testNumber(1)] : [testNumber(1), testNumber(2)]), { headers: { "X-TOTAL-RESULTS": `2` } }));
+      return Promise.resolve(new Response(JSON.stringify(newest ? [...tests].reverse() : tests), { headers: { "X-TOTAL-RESULTS": `2` } }));
     };
   });
   afterEach(() => { render(null, root); globalThis.fetch = originalFetch; location.search = ``; });
@@ -46,6 +47,18 @@ describe(`FlakyTestsPage`, () => {
     test(`${visit} asks for “${query}”, the most failures first`, async () => {
       await open(search);
       expect(asked).to.deep.equal([`${query} by total_disruptions_count desc`]);
+    });
+  });
+
+  [`@smoke`, `area:cart`, `"slow"`, `won't fix`, `db,web`].forEach((label) => {
+    test(`shows the label ${label} as plain text, because no filter finds it`, async () => {
+      tests = [{ ...testNumber(1), labels: [label, `slow`] }];
+      await open(``);
+      const buttons = () => [...root.querySelectorAll(`.flaky-label > button:not([aria-label])`)].map(({ textContent }) => textContent);
+      expect(root.querySelector(`.flaky-labels`).textContent).to.include(label);
+      expect(buttons()).to.deep.equal([`slow`]);
+      await act(() => root.querySelector<HTMLElement>(`[title=Label]`).click());
+      expect([...root.querySelectorAll(`.flaky-option`)].map(({ textContent }) => textContent)).to.deep.equal([`slow`]);
     });
   });
 

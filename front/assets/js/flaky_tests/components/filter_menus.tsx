@@ -157,7 +157,7 @@ const LabelChoice = ({ chosen, labels, onChoose }: { chosen: string[], labels: s
   return (
     <form onSubmit={add}>
       <div className="flex mb2">
-        <input type="text" className="form-control w-100 mr2" aria-label="Another label" placeholder="Type a label" value={text} onInput={(e) => setText(e.currentTarget.value)}/>
+        <input type="text" className="form-control w-100 mr2" aria-label="Another label" placeholder="Type a label" pattern={`[^":@']*`} title={`A label with ", ', : or @ can't be searched`} value={text} onInput={(e) => setText(e.currentTarget.value)}/>
         <button type="submit" className="btn btn-secondary btn-small">Add</button>
       </div>
       <div className="flaky-options">

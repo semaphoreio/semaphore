@@ -2,6 +2,7 @@ import { useContext, useState } from "preact/hooks";
 import * as stores from "../stores";
 import * as toolbox from "js/toolbox";
 import { SendData } from "../network/request";
+import { isSearchable } from "../filter_text";
 import { Dropdown } from "./dropdown";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -41,7 +42,7 @@ export const LabelList = ({ testId, labels, setLabels, onFilter }: Props) => {
     <div className="flaky-labels">
       {labels.filter(Boolean).map((label) => (
         <span key={label} className="flaky-label" style={{ backgroundColor: toolbox.Formatter.stringToHexColor(label, 25) }}>
-          {onFilter
+          {onFilter && isSearchable(label)
             ? <button type="button" title={`Show only tests labelled ${label}`} onClick={() => onFilter(label)}>{label}</button>
             : label}
           <button type="button" aria-label={`Remove label ${label}`} onClick={() => remove(label)}>

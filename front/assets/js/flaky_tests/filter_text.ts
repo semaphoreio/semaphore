@@ -40,5 +40,7 @@ export const withValue = (text: string, key: string, ...values: string[]): strin
   return [...added, others].join(` `).trim();
 };
 
+export const isSearchable = (label: string): boolean => !/[":@',]/.test(label);
+
 export const ignoredPart = (text: string): string =>
   text.replace(tokenPattern, (token, key) => key in Names ? `` : token).trim();
