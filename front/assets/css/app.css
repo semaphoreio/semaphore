@@ -490,3 +490,57 @@ sem-popover {
 .job-reused:hover { color: rgba(32, 43, 48, .85); }
 .job-reused:hover .gray { color: rgba(103, 114, 120, .85); }
 .job-reused:hover svg { fill-opacity: .85; }
+
+/* Project setup: size cards against the wizard column, not the viewport. */
+.cloud-machine-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(13rem, 30%)), 1fr));
+  gap: .625rem;
+}
+
+.cloud-machine {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+  padding: .75rem;
+  border: 1px solid #91afbf;
+  font-size: .875rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.cloud-machine:hover {
+  border-color: #00359f;
+}
+
+.cloud-machine.is-selected {
+  border-color: #00359f;
+  box-shadow: 0 0 0 2px #00359f;
+}
+
+.cloud-machine:has(input:focus-visible) {
+  outline: 2px solid #202b30;
+  outline-offset: 3px;
+}
+
+.cloud-machine .code {
+  font-size: 1.125rem;
+}
+
+.cloud-machine input[type="radio"] {
+  flex: none;
+  margin: .125rem 0 0 .25rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: #00359f;
+  cursor: pointer;
+}
+
+.cloud-machine-disk {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: auto;
+  padding-top: .5rem;
+  border-top: 1px solid #c4ccd2;
+}
