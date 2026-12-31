@@ -15,4 +15,10 @@ describe(`Ticket name`, () => {
       expect(ticketName(url)).to.equal(name);
     });
   });
+
+  [`1`, `A`].forEach((character) => {
+    test(`is Ticket for a very long text of ${character}`, () => {
+      expect(ticketName(character.repeat(200_000))).to.equal(`Ticket`);
+    });
+  });
 });

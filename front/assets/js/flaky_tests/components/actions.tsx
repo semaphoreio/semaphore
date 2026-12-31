@@ -9,6 +9,8 @@ import * as toolbox from "js/toolbox";
 import { Notice } from "js/notice";
 
 export const ticketName = (url: string): string => {
+  if (url.length > 2000) return `Ticket`;
+
   const number = url.match(/\d+(?=\/?$)/)?.[0];
   return url.match(/[A-Z][A-Z0-9]*-\d+/)?.[0] ?? (number ? `#${number}` : `Ticket`);
 };
