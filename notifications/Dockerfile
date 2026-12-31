@@ -60,7 +60,7 @@ HEALTHCHECK NONE
 RUN apk update && \
     apk upgrade --no-cache && \
     apk add --no-cache \
-    openssh-keygen openssl ncurses-libs libstdc++
+    "openssh-keygen>=10.0_p1-r12" openssl ncurses-libs libstdc++
 
 WORKDIR /app
 

@@ -1,6 +1,9 @@
 <%= if @permissions["organization.plans_and_billing.view"] do %>
   <div id="billing-app">
   </div>
+  <script nonce="<%= @conn.assigns[:script_src_nonce] %>">
+    window.InjectedDataByBackend.BillingConfig = <%= raw json_config(@conn) %>
+  </script>
 <% else %>
   <div class="pv6 tc">
     <div class="f00">🗝</div>
@@ -8,6 +11,3 @@
       Ask organization owner or any of the admins to give you access permission.</p>
     </div>
 <% end %>
-<script nonce="<%= @conn.assigns[:script_src_nonce] %>">
-  window.InjectedDataByBackend.BillingConfig = <%= raw json_config(@conn) %>
-</script>

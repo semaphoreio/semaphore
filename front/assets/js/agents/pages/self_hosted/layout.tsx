@@ -59,7 +59,7 @@ export const Layout = () => {
         <p className="mb3 pb1 measure-wide">
           <span
             onClick={() => {
-              navigate(`/`);
+              void navigate(`/`);
             }}
             className="pointer gray underline"
           >

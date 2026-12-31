@@ -18,7 +18,7 @@ export const ResetToken = () => {
     await agentType
       .resetToken(config.selfHostedUrl, disconnectRunningAgents)
       .then((token) => {
-        navigate(`..`);
+        void navigate(`..`);
         dispatch({ type: `SET_TOKEN`, value: token });
         dispatch({ type: `JUST_RESET` });
         Notice.notice(`Token reset successfully`);
@@ -64,7 +64,7 @@ export const ResetToken = () => {
           >
             Reset token
           </button>
-          <button className="btn btn-secondary" onClick={() => navigate(`..`)}>
+          <button className="btn btn-secondary" onClick={() => void navigate(`..`)}>
             Nevermind
           </button>
         </div>

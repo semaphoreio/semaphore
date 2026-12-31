@@ -61,7 +61,7 @@ export const CustomDashboards = ({
   const { show, toggle } = useToggle();
 
   if (!dashboard) {
-    navigate(`/performance`);
+    void navigate(`/performance`);
     return;
   }
 

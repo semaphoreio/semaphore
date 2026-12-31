@@ -90,7 +90,7 @@ export const Projectenvironment = () => {
       }
 
       // Navigate to starter template
-      navigate(`/starter_template`);
+      void navigate(`/starter_template`);
     } catch (error) {
       Notice.error(`Failed to update pipeline file. Please try again.`);
     }

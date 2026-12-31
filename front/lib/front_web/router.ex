@@ -3,6 +3,20 @@ defmodule FrontWeb.Router do
 
   require Logger
 
+  # COEP is omitted outside prod to allow the Phoenix LiveReload iframe.
+  @secure_browser_headers (if Application.compile_env(:front, :environment) == :prod do
+                             %{
+                               "cross-origin-resource-policy" => "same-site",
+                               "cross-origin-opener-policy" => "same-origin",
+                               "cross-origin-embedder-policy" => "credentialless"
+                             }
+                           else
+                             %{
+                               "cross-origin-resource-policy" => "same-site",
+                               "cross-origin-opener-policy" => "same-origin"
+                             }
+                           end)
+
   pipeline :browser do
     plug(Plug.RequestId)
 
@@ -18,19 +32,9 @@ defmodule FrontWeb.Router do
         subdomains: true,
         preload: true
       )
-
-      plug(:put_secure_browser_headers, %{
-        "cross-origin-resource-policy" => "same-site",
-        "cross-origin-opener-policy" => "same-origin",
-        "cross-origin-embedder-policy" => "credentialless"
-      })
-    else
-      plug(:put_secure_browser_headers, %{
-        "cross-origin-resource-policy" => "same-site",
-        "cross-origin-opener-policy" => "same-origin"
-        # Omit COEP in dev to allow Phoenix LiveReload iframe
-      })
     end
+
+    plug(:put_secure_browser_headers, @secure_browser_headers)
 
     plug(:protect_from_forgery)
 

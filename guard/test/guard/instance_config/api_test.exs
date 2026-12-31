@@ -92,6 +92,30 @@ defmodule Guard.InstanceConfig.ApiTest do
       assert String.contains?(redirect_url, "alert")
     end
 
+    test "when the code has characters a manifest code never has, make no request and redirect to front" do
+      for code <- [
+            "abc\r\nX-Injected: 1",
+            "abc/../../user",
+            "abc?x=1",
+            "abc def",
+            "..",
+            "abc%0d%0a"
+          ] do
+        {:ok, resp} =
+          send_manifest_flow_request(
+            path: "/github_app_manifest_callback",
+            query: [code: code],
+            token: token()
+          )
+
+        assert resp.status_code == 302
+        redirect_url = resp.headers |> List.keyfind("location", 0) |> elem(1)
+        assert String.contains?(redirect_url, "alert")
+        refute String.contains?(redirect_url, "/installations/new")
+        assert is_nil(Guard.InstanceConfig.Store.get(:CONFIG_TYPE_GITHUB_APP))
+      end
+    end
+
     test "when all params are correct fetch the github app data and redirect to github app installation" do
       {:ok, resp} =
         send_manifest_flow_request(
