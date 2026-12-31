@@ -26,7 +26,7 @@ defmodule Scouter.Release do
   defp ensure_repo_created(repo) do
     IO.puts("Create #{inspect(repo)} database if it doesn't exist")
 
-    case repo.__adapter__.storage_up(repo.config) do
+    case repo.__adapter__().storage_up(repo.config()) do
       :ok ->
         IO.puts("Database created!")
         :ok

@@ -6,7 +6,7 @@ defmodule Scouter.MixProject do
     [
       app: :scouter,
       version: "0.1.0",
-      elixir: "~> 1.17",
+      elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
@@ -52,13 +52,13 @@ defmodule Scouter.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test]},
       {:ecto, "~> 3.14"},
       {:ecto_sql, "~> 3.14"},
-      {:postgrex, "~> 0.22"},
+      {:postgrex, "~> 0.23.1"},
       {:watchman, github: "renderedtext/ex-watchman"},
       {:excoveralls, "~> 0.18", only: :test},
-      {:grpc, "~> 1.0"},
-      {:grpc_server, "~> 1.0"},
-      {:gun, "~> 2.4", only: :test},
-      {:protobuf, "~> 0.17"},
+      {:grpc, "~> 1.1"},
+      {:grpc_server, "~> 1.1"},
+      {:gun, "~> 2.7", only: :test},
+      {:protobuf, "~> 0.17.1"},
       {:junit_formatter, "~> 3.4", only: [:test]}
     ]
   end

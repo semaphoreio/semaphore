@@ -1,6 +1,5 @@
 defmodule Scouter.GRPC.MetricsInterceptor do
   @behaviour GRPC.ServerInterceptor
-  require Logger
 
   def init(options) do
     options
