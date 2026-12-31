@@ -50,7 +50,7 @@ defmodule RepositoryHub.MixProject do
       {:uuid, "~> 1.1"},
       {:mock, "~> 0.3.7", only: [:test]},
       {:junit_formatter, "~> 3.1", only: [:test]},
-      {:tentacat, github: "radwo/tentacat", branch: "rw/etag"},
+      {:tentacat, "~> 2.2.0"},
       {:mix_test_watch, "~> 1.0", only: [:dev, :test], runtime: false},
       {:ex_unit_notifier, "~> 1.2", only: :test},
       {:dialyxir, "~> 1.0", only: [:dev, :test], runtime: false},
