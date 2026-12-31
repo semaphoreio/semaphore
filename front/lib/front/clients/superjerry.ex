@@ -169,7 +169,12 @@ defmodule Front.Clients.Superjerry do
         disruptions = structs_to_maps(result.disruptions)
 
         flaky_test_disruptions =
-          Enum.map(disruptions, &FlakyTestDisruption.from_proto/1)
+          disruptions
+          |> Task.async_stream(&FlakyTestDisruption.from_proto/1,
+            max_concurrency: 10,
+            timeout: :infinity
+          )
+          |> Enum.map(fn {:ok, disruption} -> disruption end)
           |> Enum.reject(&is_nil/1)
 
         pagination = extract_pagination(result)

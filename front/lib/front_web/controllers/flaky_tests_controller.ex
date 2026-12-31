@@ -102,7 +102,9 @@ defmodule FrontWeb.FlakyTestsController do
         json(conn, flaky_test_details)
 
       {:error, message} ->
-        json(conn, %{message: message})
+        conn
+        |> put_status(:bad_request)
+        |> json(%{message: message})
     end
   end
 
@@ -130,7 +132,9 @@ defmodule FrontWeb.FlakyTestsController do
         |> json(flaky_test_disruptions)
 
       {:error, message} ->
-        json(conn, %{message: message})
+        conn
+        |> put_status(:bad_request)
+        |> json(%{message: message})
     end
   end
 

@@ -24,14 +24,6 @@ export class FlakyTestItem {
 
   age: number;
 
-  latestDisruptionSha(): string {
-    return this.latestDisruptionHash.slice(7);
-  }
-
-  daysAge(): string {
-    return this.age == 1 ? `${this.age} day old` : `${this.age} days old`;
-  }
-
   static fromJSON(json: any): FlakyTestItem {
     const item = new FlakyTestItem();
     item.testId = json.test_id as string;
