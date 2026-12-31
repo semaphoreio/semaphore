@@ -24,11 +24,23 @@ var PurgeGracePeriod = DefaultPurgeGracePeriod
 // unless the feature is enabled here, so turning it off stops purges at once.
 var PurgeEnabled = false
 
+// purgeGracePeriodSet is whether the environment gave this process a grace period.
+var purgeGracePeriodSet = false
+
+// purgesScheduled reports whether marked storages are scheduled ahead of the daily pass
+// and counted as overdue. A scheduler deployed apart from the cleaner has no switch of its
+// own, so give it a grace period only while purging is on.
+func purgesScheduled() bool {
+	return PurgeEnabled || purgeGracePeriodSet
+}
+
 // ConfigurePurgeGracePeriod reads the grace period from the environment. A value that
 // does not parse is logged and replaced by the default rather than stopping the service.
 func ConfigurePurgeGracePeriod() {
-	raw, set := os.LookupEnv(PurgeGracePeriodEnvVar)
-	if !set || raw == "" {
+	raw := os.Getenv(PurgeGracePeriodEnvVar)
+	purgeGracePeriodSet = raw != ""
+
+	if !purgeGracePeriodSet {
 		PurgeGracePeriod = DefaultPurgeGracePeriod
 		log.Printf("BucketCleaner: purge grace period %s (default)", PurgeGracePeriod)
 
