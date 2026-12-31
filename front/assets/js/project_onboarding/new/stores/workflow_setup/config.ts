@@ -37,6 +37,7 @@ export interface Config {
   templates?: Templates.Template[];
   templatesSetup?: Templates.TemplatesSetup;
   hasPipeline?: boolean;
+  onboardingShowDetailedCloudMachineCards?: boolean;
   agentTypes?: Agents;
   activityRefreshUrl?: string;
   projectUrl?: string;
