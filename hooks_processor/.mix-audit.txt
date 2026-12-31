@@ -107,5 +107,6 @@ GHSA-r73h-97w8-m54h
 # via postgrex/ecto, and 3.0 cascades an out-of-scope ecto bump.
 GHSA-rhv4-8758-jx7v
 
+# Remove after the move to Erlang/OTP 27.
 GHSA-f37p-pc7r-rghm
 GHSA-v9x8-262p-f2g5

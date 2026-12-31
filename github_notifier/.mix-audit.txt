@@ -66,5 +66,6 @@ GHSA-mwr4-5g34-j5cq
 # api pod. Not internet-reachable (see above); DoS only, no RCE or data exposure.
 GHSA-q8gf-9rvj-gmgj
 
+# Remove after the move to Erlang/OTP 27.
 GHSA-f37p-pc7r-rghm
 GHSA-v9x8-262p-f2g5

@@ -46,5 +46,6 @@ GHSA-2pg6-44cx-c49v
 GHSA-g586-ccqf-7x4r
 GHSA-mjqx-c6f6-7rc2
 
+# Remove after the move to Erlang/OTP 27.
 GHSA-f37p-pc7r-rghm
 GHSA-v9x8-262p-f2g5

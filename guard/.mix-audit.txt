@@ -92,6 +92,8 @@ GHSA-6ccx-9c9f-327w
 # unbounded request-body accumulation (DoS on the default path). Same in-cluster-only reachability.
 GHSA-q8gf-9rvj-gmgj
 
-GHSA-f37p-pc7r-rghm
 GHSA-jj2p-32j7-whj2
+
+# Remove after the move to Erlang/OTP 27.
+GHSA-f37p-pc7r-rghm
 GHSA-v9x8-262p-f2g5
