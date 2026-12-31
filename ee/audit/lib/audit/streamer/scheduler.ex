@@ -33,8 +33,12 @@ defmodule Audit.Streamer.Scheduler do
   On every tick, we load all the org ids that are set up to stream.
 
   For every such config that is not paused, we check if there are streams that are old to be exported.
+  Before that, for every stream, paused ones too, we report the age of its oldest event not exported yet.
   """
   def tick do
+    # First, so an export that raises cannot keep it from being sent.
+    report_oldest_unexported()
+
     streamer_configs =
       Watchman.benchmark("#{@metric_name}.tick.duration", fn ->
         Audit.Streamer.Config
@@ -57,6 +61,46 @@ defmodule Audit.Streamer.Scheduler do
       end)
       |> Enum.each(fn config -> lock_and_process(config.org_id) end)
     end
+  end
+
+  @doc """
+  For every organization with a stream, whatever its status, the age in seconds
+  of its oldest event that is not exported yet, or 0 when there is none.
+  """
+  def oldest_unexported_ages(now \\ DateTime.utc_now()) do
+    Audit.Streamer.Config
+    |> select([c], c.org_id)
+    |> distinct(true)
+    |> Audit.Repo.all()
+    |> Enum.map(fn org_id -> {org_id, oldest_unexported_age(org_id, now)} end)
+  end
+
+  defp oldest_unexported_age(org_id, now) do
+    Audit.Event
+    |> where([e], e.org_id == ^org_id and e.streamed == false)
+    |> select([e], type(min(e.timestamp), :utc_datetime))
+    |> Audit.Repo.one()
+    |> case do
+      nil -> 0
+      oldest -> max(DateTime.diff(now, oldest), 0)
+    end
+  end
+
+  # Sent for paused streams too, so a stream that stopped exporting shows up.
+  defp report_oldest_unexported do
+    Enum.each(oldest_unexported_ages(), fn {org_id, age} ->
+      Watchman.submit(
+        [
+          internal: {"#{@metric_name}.oldest_unexported_age", ["#{org_id}"]},
+          external: {"#{@external_metric_name}_oldest_unexported_age", [org_id: org_id]}
+        ],
+        age,
+        :gauge
+      )
+    end)
+  rescue
+    e in [Postgrex.Error, DBConnection.ConnectionError] ->
+      Logger.error("Reporting the oldest unexported events failed: #{inspect(e)}")
   end
 
   def lock_and_process(org_id) do
