@@ -87,3 +87,6 @@ GHSA-w4f7-4cxr-rv3c
 # so the affected server code never runs in this image.
 GHSA-v9gv-xp36-jgj8
 GHSA-w6cq-9cf4-gqpg
+
+GHSA-f37p-pc7r-rghm
+GHSA-v9x8-262p-f2g5

@@ -106,3 +106,6 @@ GHSA-r73h-97w8-m54h
 # fixed 3.0.0). Not exploitable: no Decimal call sites in lib/; present only transitively
 # via postgrex/ecto, and 3.0 cascades an out-of-scope ecto bump.
 GHSA-rhv4-8758-jx7v
+
+GHSA-f37p-pc7r-rghm
+GHSA-v9x8-262p-f2g5

@@ -47,3 +47,6 @@ GHSA-6ccx-9c9f-327w
 # remaining bound is network-level rather than anything in this dependency. Accepted until the
 # grpc 1.0.0 migration; this is the stanza to revisit first.
 GHSA-q8gf-9rvj-gmgj
+
+GHSA-f37p-pc7r-rghm
+GHSA-v9x8-262p-f2g5

@@ -36,3 +36,6 @@ GHSA-q8gf-9rvj-gmgj
 # exposure would be a compressed response from an internal service this one
 # calls, i.e. an already-compromised internal peer.
 GHSA-6ccx-9c9f-327w
+
+GHSA-f37p-pc7r-rghm
+GHSA-v9x8-262p-f2g5

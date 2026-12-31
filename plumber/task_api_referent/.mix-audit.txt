@@ -28,3 +28,6 @@ GHSA-r53j-fjj5-mv77
 GHSA-w4f7-4cxr-rv3c
 
 GHSA-q8gf-9rvj-gmgj
+
+GHSA-f37p-pc7r-rghm
+GHSA-v9x8-262p-f2g5

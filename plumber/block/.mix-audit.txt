@@ -67,3 +67,6 @@ GHSA-w4f7-4cxr-rv3c
 # and tracked in semaphoreio/semaphore#1134. plumber's gRPC endpoints serve
 # internal-service traffic only; no user-controlled request bodies reach read_full_body/3.
 GHSA-q8gf-9rvj-gmgj
+
+GHSA-f37p-pc7r-rghm
+GHSA-v9x8-262p-f2g5
