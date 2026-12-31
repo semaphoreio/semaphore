@@ -1,3 +1,4 @@
+import { formatOsImagesForDisplay } from "./formatOsImagesForDisplay";
 import { getLocalProfile, type MachineProfile } from "./machineProfiles";
 import type { AgentType } from "../../stores/workflow_setup/config";
 
@@ -9,16 +10,15 @@ interface Props {
   onSelect: (machine: AgentType) => void;
 }
 
-function imageNames(images: string[]) {
-  const versions = [...images].sort();
-  if (versions.every(image => /^ubuntu\d{4}$/.test(image))) {
-    const ubuntu = versions.map(image => `${image.slice(6, 8)}.${image.slice(8)}`);
-    return `Ubuntu ${ubuntu.join(` or `)}`;
-  }
-  if (versions.every(image => /^(macos-)?xcode\d/.test(image))) {
-    return `Xcode ${versions.map(image => image.split(`xcode`)[1]).join(` or `)}`;
-  }
-  return versions.join(` or `);
+const platformLabels: Record<string, string> = {
+  __proto__: null,
+  MAC: `macOS`,
+  LINUX: `Linux`,
+};
+
+function formatCapacity(value: string) {
+  const amount = Number(String(value).trim().replace(/GB$/i, ``));
+  return Number.isFinite(amount) && amount > 0 ? `${amount} GB` : null;
 }
 
 function MachineCard({ machine, profile, selected, onSelect }: {
@@ -28,10 +28,13 @@ function MachineCard({ machine, profile, selected, onSelect }: {
   onSelect: Props[`onSelect`];
 }) {
   const { type, platform, vcpu, ram, disk, available_os_images } = machine;
-  const os = platform === `MAC` ? `macOS` : platform === `LINUX` ? `Linux` : platform;
+  const os = platformLabels[platform] ?? platform;
+  const vcpuCount = Number(vcpu);
+  const memory = formatCapacity(ram);
+  const storage = formatCapacity(disk);
   const resources = [
-    Number(vcpu) > 0 && `${vcpu} ${Number(vcpu) === 1 ? `vCPU` : `vCPUs`}`,
-    Number(ram) > 0 && `${ram} GB RAM`,
+    vcpuCount > 0 && `${vcpu} vCPU${vcpuCount > 1 ? `s` : ``}`,
+    memory && `${memory} RAM`,
   ].filter(Boolean).join(` · `);
 
   return (
@@ -43,22 +46,22 @@ function MachineCard({ machine, profile, selected, onSelect }: {
       </span>
       <strong className="f4">{[os, profile?.architecture].filter(Boolean).join(` · `)}</strong>
       {resources && <span>{resources}</span>}
-      {available_os_images?.length > 0 && <span>{imageNames(available_os_images)}</span>}
+      {available_os_images?.length > 0 && <span>{formatOsImagesForDisplay(available_os_images)}</span>}
       {profile && (
         <span className="flex items-center justify-between">
-          <span className="mr1">Docker environment</span>
-          <span className={`b ph2 br-pill ${profile.docker ? `bg-washed-green dark-green` : `bg-lightest-gray`}`}>
+          <span className="mr1">Supports custom Docker images for jobs</span>
+          <span className={`b ph2 br-pill nowrap flex-shrink-0 ${profile.docker ? `bg-washed-green dark-green` : `bg-lightest-gray`}`}>
             {profile.docker ? `Yes` : `No`}
           </span>
         </span>
       )}
-      {Number(disk) > 0 && (
+      {storage && (
         <span className="cloud-machine-disk">
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
             <path d="M2 13 5 5h14l3 8v6H2z M2 13h20 M5 16h2m2 0h2"/>
           </svg>
-          {disk} GB disk
+          {storage} disk
         </span>
       )}
     </label>
