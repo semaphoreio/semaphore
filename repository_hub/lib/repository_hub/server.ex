@@ -181,7 +181,7 @@ defmodule RepositoryHub.Server do
 
         raise(GRPC.RPCError,
           status: GRPC.Status.unavailable(),
-          message: "Status delivery for this check is already in progress"
+          message: BuildStatusGuard.busy_message()
         )
 
       {:ok, fence} ->
@@ -342,6 +342,8 @@ defmodule RepositoryHub.Server do
         inspect(e),
         inspect(__STACKTRACE__)
       ])
+
+      Server.SentryInterceptor.put_original_exception(e, __STACKTRACE__)
 
       reraise(
         GRPC.RPCError,

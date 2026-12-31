@@ -204,6 +204,7 @@ defmodule Projecthub.Api.GrpcServer do
 
       with {:ok, user} <- Task.yield(fetch_user),
            {:ok, org} <- Task.yield(fetch_org),
+           :ok <- require_integration_enabled(org, integration_type),
            :ok <- require_owner_project(user, org, repo, integration_type),
            :ok <-
              ParamsChecker.run(
@@ -291,6 +292,7 @@ defmodule Projecthub.Api.GrpcServer do
 
       with {:ok, user} <- Task.yield(fetch_user),
            {:ok, org} <- Task.yield(fetch_org),
+           :ok <- require_integration_enabled(org, integration_type),
            :ok <- require_owner_project(user, org, repo, integration_type),
            :ok <-
              ParamsChecker.run(
@@ -344,6 +346,19 @@ defmodule Projecthub.Api.GrpcServer do
   defp error_fork_and_create_response(req, message) do
     ForkAndCreateResponse.new(metadata: status_failed_precondition(req, message))
   end
+
+  # The web app only offers generic Git when the `git` feature is enabled, but API
+  # clients choose the integration type themselves, so it has to be checked here too.
+  # If the features can't be fetched, the project is not created.
+  defp require_integration_enabled(org, "git") do
+    if FeatureProvider.feature_enabled?(:git, param: org.id) do
+      :ok
+    else
+      {:error, "Generic Git projects are not enabled for this organization."}
+    end
+  end
+
+  defp require_integration_enabled(_org, _integration_type), do: :ok
 
   defp require_owner_project(%User{service_account?: true}, org, repo, "github_app") do
     case Projecthub.RepoUrl.validate(repo.url) do

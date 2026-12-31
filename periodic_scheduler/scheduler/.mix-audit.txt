@@ -63,3 +63,7 @@ GHSA-vq52-99r9-h5pw
 # ecto; the bump cascades into an ecto major). No Decimal.new call sites in
 # lib/ — the scheduler parses no untrusted decimal strings.
 GHSA-rhv4-8758-jx7v
+
+# Remove after the move to Erlang/OTP 27.
+GHSA-f37p-pc7r-rghm
+GHSA-v9x8-262p-f2g5
