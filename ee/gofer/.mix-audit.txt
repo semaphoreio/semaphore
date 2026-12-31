@@ -38,3 +38,6 @@ GHSA-grp7-v8xh-rj7h
 GHSA-6ccx-9c9f-327w
 # unbounded request body: DoS only, internal gRPC endpoint
 GHSA-q8gf-9rvj-gmgj
+
+GHSA-f37p-pc7r-rghm
+GHSA-v9x8-262p-f2g5
