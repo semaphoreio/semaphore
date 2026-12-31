@@ -237,7 +237,7 @@ func (s *Server) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	agentName, err := s.assignAgentName(r.Context(), agentType, info.Name)
+	agentName, err := s.assignAgentName(r.Context(), agentType, info.Name, r.UserAgent())
 	if err != nil {
 		logging.ForAgentType(agentType).Errorf("Error assigning agent name: %v", err)
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -661,7 +661,7 @@ func findAgentType(r *http.Request) (*models.AgentType, error) {
 	return models.FindAgentTypeByTokenWithContext(r.Context(), orgID, tokenHash)
 }
 
-func (s *Server) assignAgentName(ctx context.Context, agentType *models.AgentType, nameFromAgent string) (string, error) {
+func (s *Server) assignAgentName(ctx context.Context, agentType *models.AgentType, nameFromAgent, agentUserAgent string) (string, error) {
 	// Agent type requires name to come from agent,
 	// so the name coming from the agent can't be a URL.
 	if agentType.AgentNameSettings.NameAssignmentOrigin == models.NameAssignmentOriginFromAgent {
@@ -686,5 +686,6 @@ func (s *Server) assignAgentName(ctx context.Context, agentType *models.AgentTyp
 		agentType.AgentNameSettings.AWSAccount,
 		rolePatterns,
 		nameFromAgent,
+		aws.UserAgent(agentType.OrganizationID.String(), agentType.Name, agentUserAgent),
 	)
 }

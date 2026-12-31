@@ -1,6 +1,9 @@
 package aws
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
 	"regexp"
 	"testing"
 
@@ -72,4 +75,41 @@ func Test__Validate(t *testing.T) {
 func wildcardAssert(t *testing.T, pattern, value string, expected bool) {
 	match, _ := regexp.MatchString(HandleWildcards(pattern), value)
 	assert.Equal(t, expected, match)
+}
+
+func Test__UserAgent(t *testing.T) {
+	assert.Equal(t,
+		"Semaphore-SelfHostedHub (org=org-1; agent-type=s1-aws; agent=Semaphore Agent/v1.2.3)",
+		UserAgent("org-1", "s1-aws", "Semaphore Agent/v1.2.3"),
+	)
+
+	t.Run("agent user agent is omitted when empty", func(t *testing.T) {
+		assert.Equal(t,
+			"Semaphore-SelfHostedHub (org=org-1; agent-type=s1-aws)",
+			UserAgent("org-1", "s1-aws", "  "),
+		)
+	})
+
+	t.Run("control characters are replaced", func(t *testing.T) {
+		assert.Equal(t,
+			"Semaphore-SelfHostedHub (org=o; agent-type=a_b; agent=x__y)",
+			UserAgent("o", "a\nb", "x\r\ny"),
+		)
+	})
+}
+
+func Test__execRequest_SetsUserAgent(t *testing.T) {
+	var gotUA, gotAccept string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotUA = r.Header.Get("User-Agent")
+		gotAccept = r.Header.Get("Accept")
+		_, _ = w.Write([]byte(`{"GetCallerIdentityResponse":{"GetCallerIdentityResult":{"Account":"1234","Arn":"arn:aws:sts::1234:assumed-role/role1/i-1","UserId":"x"}}}`))
+	}))
+	defer srv.Close()
+
+	res, err := execRequest(context.Background(), srv.Client(), srv.URL, UserAgent("org-1", "s1-aws", "Semaphore Agent/v1.2.3"))
+	assert.NoError(t, err)
+	assert.Equal(t, "1234", res.Account)
+	assert.Equal(t, "Semaphore-SelfHostedHub (org=org-1; agent-type=s1-aws; agent=Semaphore Agent/v1.2.3)", gotUA)
+	assert.Equal(t, "application/json", gotAccept)
 }
