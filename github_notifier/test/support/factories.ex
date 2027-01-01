@@ -244,7 +244,18 @@ defmodule Support.Factories do
     )
   end
 
-  def repo_proxy_describe_response do
+  def repo_proxy_not_found_response do
+    struct(InternalApi.RepoProxy.DescribeResponse,
+      status: Support.Factories.status_not_ok("Hook with id  not found")
+    )
+  end
+
+  def repo_proxy_describe_response(hook_overrides \\ []) do
+    response = base_repo_proxy_describe_response()
+    %{response | hook: struct(response.hook, hook_overrides)}
+  end
+
+  defp base_repo_proxy_describe_response do
     struct(InternalApi.RepoProxy.DescribeResponse,
       status: Support.Factories.status_ok(),
       hook:

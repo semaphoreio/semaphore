@@ -1,8 +1,6 @@
 defmodule GithubNotifier.Extractor do
   alias GithubNotifier.Models
 
-  def extract(nil, _block_id), do: nil
-
   def extract(pipeline, block_id, repo_proxy, project) do
     case levels(project, pipeline, block_id) do
       [] ->
