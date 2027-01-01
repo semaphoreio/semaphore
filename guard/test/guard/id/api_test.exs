@@ -744,6 +744,29 @@ defmodule Guard.Id.Api.Test do
                "https://github.com/login/oauth/authorize?client_id=github_client_id"
     end
 
+    test "redirects github sign-in to Mockatoo when enabled" do
+      github_config = Application.get_env(:ueberauth, Ueberauth.Strategy.Github.OAuth)
+
+      Application.put_env(:ueberauth, Ueberauth.Strategy.Github.OAuth,
+        client_id: "mockatoo",
+        client_secret: "mockatoo-secret",
+        site: "https://app.mockatoo.globalunderdog.com/github/api/v3",
+        authorize_url: "https://app.mockatoo.globalunderdog.com/github/login/oauth/authorize",
+        token_url: "https://app.mockatoo.globalunderdog.com/github/login/oauth/access_token"
+      )
+
+      on_exit(fn ->
+        Application.put_env(:ueberauth, Ueberauth.Strategy.Github.OAuth, github_config)
+      end)
+
+      {:ok, response} = send_login_request(path: "/oauth/github")
+
+      assert response.status_code == 302
+
+      assert response.body =~
+               "https://app.mockatoo.globalunderdog.com/github/login/oauth/authorize?client_id=mockatoo"
+    end
+
     test "301 to bitbucket for bitbucket provider" do
       {:ok, response} = send_login_request(path: "/oauth/bitbucket")
 
