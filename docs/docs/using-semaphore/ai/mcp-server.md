@@ -74,6 +74,15 @@ After you sign in, your client gets an access token that's valid for one hour, a
 
 Clients that don't support refresh tokens ask you to sign in again every hour.
 
+#### Automatio {#automatio}
+
+[Automatio](https://automatio.ai) connects with OAuth:
+
+1. Open **Integrations > MCP** and choose **Add by URL**
+2. Type the name `Semaphore` and the URL `https://mcp.semaphoreci.com/mcp`
+3. Choose **Sign in with the provider (OAuth)** and press **Save and continue**
+4. Complete the browser sign-in and grant access
+
 ### Connect with an API token
 
 If your client does not support OAuth yet, use an API token instead.
